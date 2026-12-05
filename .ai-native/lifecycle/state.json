@@ -21,12 +21,12 @@
     "verified-guide",
     "verified-workplane"
   ],
-  "last_transaction": "txn_3f19101796d84c18a29b7bd1b2224888",
+  "last_transaction": "txn_4d3b62b1e23d49528063a3921ef36793",
   "managed_files": [
     {
       "component": "ai-docs-tooling",
       "created_by_ainative": true,
-      "digest_at_install": "5ef7a2f544de0420e9009a6fe8c461f06358a8c44884b13fafc72f4bc011705b",
+      "digest_at_install": "6a763906fe3d964fda0e52c175fca4b3a913940b97fbc604729878aaaf4fd8c7",
       "kind": "file",
       "ownership": "MANAGED_IMMUTABLE",
       "path": "tools/ai_docs/assemble_context.py"
@@ -58,7 +58,7 @@
     {
       "component": "ai-docs-tooling",
       "created_by_ainative": true,
-      "digest_at_install": "0ec84c9a110c00e2bc5733986b7376d4f2727f892afcc0c259eb7ed1d1f20d39",
+      "digest_at_install": "09eae91182900f52a54b734550fc1e4b2575bb549b16369ba4e0d2f0c2402bf1",
       "kind": "file",
       "ownership": "MANAGED_IMMUTABLE",
       "path": "tools/ai_docs/generate_all.py"
@@ -66,7 +66,7 @@
     {
       "component": "ai-docs-tooling",
       "created_by_ainative": true,
-      "digest_at_install": "d699b15368169657f4577ce7f32c30e5ba7884cc4216728ee0137108cf4d5fc8",
+      "digest_at_install": "1e689ebd5d71b090f7d5753084e77de1dc699af3a3bd6e1d5c493b091d352624",
       "kind": "file",
       "ownership": "MANAGED_IMMUTABLE",
       "path": "tools/ai_docs/generate_metrics.py"
@@ -106,7 +106,7 @@
     {
       "component": "ai-docs-tooling",
       "created_by_ainative": true,
-      "digest_at_install": "138c0273c1b9d4bb217106266fc2301576be0505eb14c50a1937ae02baa897a9",
+      "digest_at_install": "74f8638642254991f84e3b2c33edd55b3d3c21d781c0f34259f4161df814ff4c",
       "kind": "file",
       "ownership": "MANAGED_IMMUTABLE",
       "path": "tools/ai_docs/update_on_edit.py"
@@ -186,7 +186,7 @@
     {
       "component": "machine-config",
       "created_by_ainative": true,
-      "digest_at_install": "38464b92233e3572819d20d132edf723d46ceb63587fb9f28363c2a8e0e39083",
+      "digest_at_install": null,
       "kind": "file",
       "ownership": "USER_DATA",
       "path": "tools/ai_docs/config.sh"
@@ -452,5 +452,5 @@
     "check_interval": 86400,
     "enabled": true
   },
-  "updated_at": "2026-12-05T22:52:15.488911+00:00"
+  "updated_at": "2026-12-05T22:58:11.952365+00:00"
 }

@@ -44,7 +44,8 @@ HIGH_CHURN_COMMITS = 5   # commits in last 30 days = "high churn"
 def git_run(args: list[str], cwd: Path) -> str:
     try:
         result = subprocess.run(
-            ["git"] + args, cwd=cwd, capture_output=True, text=True, timeout=10
+            ["git"] + args, cwd=cwd, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=10
         )
         return result.stdout.strip() if result.returncode == 0 else ""
     except Exception:

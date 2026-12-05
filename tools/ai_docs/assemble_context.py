@@ -142,7 +142,8 @@ def run_graphify_explain(graphify_bin: str, root: Path, file_path: Path) -> str 
     try:
         result = subprocess.run(
             [graphify_bin, "explain", file_path.name, "--graph", str(graph)],
-            capture_output=True, text=True, timeout=10, cwd=str(root),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=10, cwd=str(root),
         )
     except Exception:
         return None

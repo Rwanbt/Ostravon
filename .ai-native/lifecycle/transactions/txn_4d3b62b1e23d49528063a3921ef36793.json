@@ -1,0 +1,93 @@
+{
+  "backup_location": ".ai-native/lifecycle/backups/txn_4d3b62b1e23d49528063a3921ef36793",
+  "completed_changes": [
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/assemble_context.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install",
+      "result_digest": "6a763906fe3d964fda0e52c175fca4b3a913940b97fbc604729878aaaf4fd8c7"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/generate_all.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install",
+      "result_digest": "09eae91182900f52a54b734550fc1e4b2575bb549b16369ba4e0d2f0c2402bf1"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/generate_metrics.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install",
+      "result_digest": "1e689ebd5d71b090f7d5753084e77de1dc699af3a3bd6e1d5c493b091d352624"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/update_on_edit.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install",
+      "result_digest": "74f8638642254991f84e3b2c33edd55b3d3c21d781c0f34259f4161df814ff4c"
+    }
+  ],
+  "finished_at": "2026-12-05T22:58:11.955362+00:00",
+  "from_profile": "verified",
+  "id": "txn_4d3b62b1e23d49528063a3921ef36793",
+  "operation": "init",
+  "planned_changes": [
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/assemble_context.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/generate_all.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/generate_metrics.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install"
+    },
+    {
+      "action": "REPLACE",
+      "component": "ai-docs-tooling",
+      "kind": "file",
+      "ownership": "MANAGED_IMMUTABLE",
+      "path": "tools/ai_docs/update_on_edit.py",
+      "pruned": false,
+      "reason": "managed file is unchanged since install"
+    }
+  ],
+  "schema_version": 1,
+  "stack_version": "2.5.0",
+  "started_at": "2026-12-05T22:58:11.902462+00:00",
+  "state": "COMMITTED",
+  "state_backed_up": true,
+  "to_profile": "verified"
+}
