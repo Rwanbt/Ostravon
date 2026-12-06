@@ -100,7 +100,10 @@ func apply_command(direction: Vector2, yaw: float, pitch: float, sprint: bool, c
 func snapshot(peer_id: int) -> Array:
 	var pivot := body.first_person_camera.get_parent() as Node3D
 	var gun := [weapon.equipped, weapon.ammo.loaded, weapon.ammo.reserve, weapon.reload_remaining,
-		weapon.reload_duration, weapon.handling.aim_fraction, weapon.handling.modifiers, weapon.handling.accumulated]
+		weapon.reload_duration, weapon.handling.aim_fraction, weapon.handling.modifiers, weapon.handling.accumulated,
+		weapon.current_slot, weapon.weapon_revision, weapon.aim_recoil, weapon.shots,
+		weapon.ammo_for(GunplayWeapon.Slot.PISTOL).loaded, weapon.ammo_for(GunplayWeapon.Slot.PISTOL).reserve,
+		weapon.ammo_for(GunplayWeapon.Slot.SMG).loaded, weapon.ammo_for(GunplayWeapon.Slot.SMG).reserve]
 	return [peer_id, body.global_position, body.global_rotation.y, body.get_real_velocity(),
 		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun, body.capture_network_motion()]
 
@@ -129,9 +132,17 @@ func receive_snapshot(tick: int, sample: Array) -> void:
 
 
 func _receive_weapon(data: Array) -> void:
+	if not weapon.replicate_weapon(data[8], data[9]):
+		return
 	weapon.set_equipped(data[0])
-	weapon.ammo.loaded = data[1]
-	weapon.ammo.reserve = data[2]
+	var pistol := weapon.ammo_for(GunplayWeapon.Slot.PISTOL)
+	var smg := weapon.ammo_for(GunplayWeapon.Slot.SMG)
+	pistol.loaded = data[12]
+	pistol.reserve = data[13]
+	smg.loaded = data[14]
+	smg.reserve = data[15]
+	if int(data[11]) >= confirmed_shot:
+		weapon.aim_recoil = data[10]
 	var starts_reload := weapon.reload_remaining <= 0.0 and float(data[3]) > 0.0
 	weapon.reload_remaining = data[3]
 	weapon.reload_duration = data[4]
@@ -146,12 +157,15 @@ func _receive_weapon(data: Array) -> void:
 func _process(delta: float) -> void:
 	if not _authoritative:
 		weapon.hit_flash = maxf(0.0, weapon.hit_flash - delta)
+		weapon.aim_recoil *= exp(-weapon.config.aim_recoil_return * delta)
 		if _pose_buffer != null:
 			_present_buffered(delta)
 		elif prediction == null or duel.health <= 0.0:
 			_interpolate(1.0 - exp(-22.0 * delta))
 			if _presentation != null:
 				_presentation.present_replica(_state as FpsController.State, _velocity, delta)
+	if not _authoritative:
+		duel.set_preview_height((body.first_person_camera.get_parent() as Node3D).position.y)
 	if visual != null:
 		visual.visible = duel.health > 0.0
 

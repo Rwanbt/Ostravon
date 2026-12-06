@@ -59,6 +59,7 @@ const MIN_LANDING_SPEED: float = 4.0
 var weapon_zoom: float = 0.0
 var weapon_aim_fov: float = 56.0
 var weapon_kick := Vector2.ZERO
+var weapon_aim_recoil := Vector2.ZERO
 var network_view_offset := Vector3.ZERO
 
 var _motion_fov: float = 75.0
@@ -166,8 +167,8 @@ func _process(delta: float) -> void:
 	position = Vector3(_bob_x,
 		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend
 		+ parkour_offset, 0.0) + (get_parent() as Node3D).global_basis.inverse() * network_view_offset
-	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x)
-	rotation.y = deg_to_rad(weapon_kick.y)
+	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x + weapon_aim_recoil.x)
+	rotation.y = deg_to_rad(weapon_kick.y + weapon_aim_recoil.y)
 	rotation.z = _tilt
 
 

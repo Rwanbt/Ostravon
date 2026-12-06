@@ -4,6 +4,12 @@ extends Node
 signal fired(result: Dictionary)
 signal reloading(duration: float)
 signal equipment_changed(equipped: bool)
+signal weapon_changed(slot: Slot)
+
+enum Slot { PISTOL, SMG }
+
+const DEFAULT_PISTOL := preload("res://systems/gunplay/pistol_config.tres")
+const DEFAULT_SMG := preload("res://systems/gunplay/p90_config.tres")
 
 enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST }
 
@@ -17,8 +23,14 @@ var ammo := GunplayAmmunition.new()
 var resolver := GunplayHitscan.new()
 var handling := GunplayHandling.new()
 var spread_random := RandomNumberGenerator.new()
-var muzzle_provider: Callable
+var current_slot: Slot = Slot.PISTOL
+var weapon_revision := 0
+var aim_recoil := Vector2.ZERO
+var _configs: Array[GunplayConfig] = []
+var _magazines: Array[GunplayAmmunition] = []
+var _automatic_stream := false
 var server_ballistics := false
+var third_person_aim := false
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
 var equipped: bool = false
@@ -41,8 +53,57 @@ var _trigger_down := false
 
 
 func _ready() -> void:
-	ammo.stock(config.capacity(), 48)
+	_configs.assign([config, DEFAULT_SMG.duplicate() as GunplayConfig])
+	_magazines.assign([ammo, GunplayAmmunition.new()])
+	restock()
 	player.respawned.connect(_reset_actions)
+
+
+func config_for(slot: Slot) -> GunplayConfig:
+	return _configs[slot]
+
+
+func defaults_for(slot: Slot) -> GunplayConfig:
+	return DEFAULT_SMG if slot == Slot.SMG else DEFAULT_PISTOL
+
+
+func ammo_for(slot: Slot) -> GunplayAmmunition:
+	return _magazines[slot]
+
+
+func restock() -> void:
+	for slot in _magazines.size():
+		var definition := _configs[slot]
+		_magazines[slot].stock(definition.capacity(), definition.reserve_capacity)
+
+
+func select_weapon(slot: Slot) -> void:
+	if slot != current_slot:
+		_change_weapon(slot, weapon_revision + 1)
+	set_equipped(true)
+
+
+func replicate_weapon(slot: int, revision: int) -> bool:
+	if revision < weapon_revision or slot < Slot.PISTOL or slot > Slot.SMG:
+		return false
+	if slot != current_slot:
+		_change_weapon(slot as Slot, revision)
+	else:
+		weapon_revision = revision
+	return true
+
+
+func _change_weapon(slot: Slot, revision: int) -> void:
+	current_slot = slot
+	weapon_revision = revision
+	config = _configs[slot]
+	ammo = _magazines[slot]
+	_reset_actions()
+	weapon_changed.emit(slot)
+
+
+func sensitivity_multiplier() -> float:
+	return lerpf(1.0, config.aim_sensitivity, handling.aim_fraction)
 
 
 func set_equipped(value: bool) -> void:
@@ -56,6 +117,8 @@ func set_equipped(value: bool) -> void:
 func set_trigger(pressed: bool) -> void:
 	var fresh := pressed and not _trigger_down
 	_trigger_down = pressed
+	if not pressed or fresh:
+		_automatic_stream = false
 	if not fresh:
 		return
 	if reload_remaining > 0.0 and can_act() and ammo.loaded > 0 and cooldown <= TRIGGER_BUFFER_SECONDS:
@@ -71,7 +134,8 @@ func set_trigger(pressed: bool) -> void:
 
 func request_network_shot(command: int) -> void:
 	set_trigger(true)
-	set_trigger(false)
+	if not config.automatic:
+		set_trigger(false)
 	if _trigger_expires >= 0.0:
 		_shot_command = command
 
@@ -80,6 +144,11 @@ func present_confirmed_shot(result: Dictionary, ordinal: int, local: bool) -> vo
 	shots = ordinal
 	if local and float(result.get("damage", 0.0)) > 0.0:
 		_register_hit(result)
+	var revision: int = result.get("weapon_revision", weapon_revision)
+	if not replicate_weapon(int(result.get("weapon_slot", current_slot)), revision):
+		return
+	set_equipped(true)
+	aim_recoil = result.get("aim_recoil", aim_recoil)
 	fired.emit(result)
 
 
@@ -88,6 +157,7 @@ func cancel_input() -> void:
 		fire_status = FireStatus.CAPTURE_LOST
 	_trigger_expires = -1.0
 	_trigger_down = false
+	_automatic_stream = false
 	aim_requested = false
 
 
@@ -135,7 +205,9 @@ func reload_progress() -> float:
 func _physics_process(delta: float) -> void:
 	elapsed += delta
 	hit_flash = maxf(0.0, hit_flash - delta)
-	cooldown = maxf(0.0, cooldown - delta)
+	var minimum := -delta if _automatic_stream and _trigger_down else 0.0
+	cooldown = maxf(minimum, cooldown - delta)
+	aim_recoil *= exp(-config.aim_recoil_return * delta)
 	ammo.reconcile_capacity(config.capacity())
 	if reload_remaining > 0.0:
 		if player.is_parkouring():
@@ -151,13 +223,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _consume_trigger() -> void:
-	if _trigger_expires < 0.0:
+	var held := config.automatic and _trigger_down
+	if _trigger_expires < 0.0 and not held:
 		return
 	var refusal := _fire_refusal()
 	if refusal != FireStatus.NONE:
 		_trigger_expires = -1.0
 		fire_status = refusal
-	elif elapsed > _trigger_expires + 0.00001:
+	elif not held and elapsed > _trigger_expires + 0.00001:
 		_trigger_expires = -1.0
 		fire_status = FireStatus.COOLDOWN
 	elif cooldown <= 0.00001:
@@ -169,29 +242,17 @@ func _fire() -> void:
 	if not ammo.consume(config.infinite_ammo >= 0.5):
 		return
 	fire_status = FireStatus.FIRED
-	cooldown = 1.0 / maxf(config.fire_rate, 0.1)
+	# Retain a fractional tick within a burst so 12.5 shots/s does not round down to 12.
+	var carry := minf(0.0, cooldown) if _automatic_stream else 0.0
+	cooldown = 1.0 / maxf(config.fire_rate, 0.1) + carry
+	_automatic_stream = config.automatic and _trigger_down
 	shots += 1
 	if first_shot_time < 0.0:
 		first_shot_time = elapsed
 	var aim := _shot_geometry()
 	var eye := aim.origin
-	var direction := -aim.basis.z
-	var muzzle := aim * Vector3(0.16, -0.12, -0.51)
-	if not server_ballistics and muzzle_provider.is_valid():
-		muzzle = muzzle_provider.call()
-	var aim_camera := player.get_viewport().get_camera_3d()
-	if not server_ballistics and aim_camera != null and aim_camera != camera:
-		var center := camera.get_viewport().get_visible_rect().get_center()
-		eye = aim_camera.project_ray_origin(center)
-		direction = aim_camera.project_ray_normal(center)
-		# The third-person eye can be several metres behind the character.
-		var reticle_query := PhysicsRayQueryParameters3D.create(eye,
-			eye + direction * (config.weapon_range + 4.0), GunplayHitscan.WORLD_AND_TARGETS, [player.get_rid()])
-		reticle_query.collide_with_areas = true
-		var point: Vector3 = player.get_world_3d().direct_space_state.intersect_ray(reticle_query).get(
-			"position", eye + direction * config.weapon_range)
-		eye = camera.global_position
-		direction = eye.direction_to(point)
+	var direction := _intended_direction(aim)
+	var muzzle := _muzzle(aim)
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
 	var result := resolver.resolve(player.get_world_3d().direct_space_state,
@@ -201,17 +262,62 @@ func _fire() -> void:
 		result["tick"] = Engine.get_physics_frames()
 	result["spread_degrees"] = cone
 	result["shot_direction"] = sampled
+	result["aim_direction"] = direction
+	result["weapon_slot"] = current_slot
+	result["weapon_revision"] = weapon_revision
+	_apply_aim_impulse()
+	result["aim_recoil"] = aim_recoil
 	handling.record_shot(config)
 	if float(result.get("damage", 0.0)) > 0.0:
 		_register_hit(result)
 	fired.emit(result)
 
 
+func aim_direction() -> Vector3:
+	return -_shot_geometry().basis.z
+
+
+func preview_impact() -> Vector3:
+	var aim := _shot_geometry()
+	var direction := _intended_direction(aim)
+	return resolver.resolve(player.get_world_3d().direct_space_state, aim.origin, direction,
+		_muzzle(aim), player.get_rid(), config, hit_exclusions, false)["position"]
+
+
+func ammo_status() -> String:
+	if config.infinite_ammo >= 0.5:
+		return "∞"
+	var stock := "%d / %d" % [ammo.loaded, ammo.reserve]
+	return stock + " · Épuisé" if ammo.loaded == 0 and ammo.reserve == 0 else stock
+
+
+func _muzzle(aim: Transform3D) -> Vector3:
+	return aim * Vector3(0.16, -0.12, -0.51).lerp(Vector3(0.0, -0.075, -0.51), handling.aim_fraction)
+
+
+func _intended_direction(aim: Transform3D) -> Vector3:
+	if not third_person_aim:
+		return -aim.basis.z
+	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	var point := resolver.shoulder_target(player.get_world_3d().direct_space_state, pivot, aim_recoil,
+		handling.aim_fraction, handling.stance, config.weapon_range, exclusions)
+	var toward := aim.origin.direction_to(point)
+	# A wall clipped by the shoulder camera can be behind the player.
+	return toward if toward.dot(-aim.basis.z) > 0.05 else -aim.basis.z
+
+
 func _shot_geometry() -> Transform3D:
-	if server_ballistics:
-		return (camera.get_parent() as Node3D).global_transform.orthonormalized()
-	var center := camera.get_viewport().get_visible_rect().get_center()
-	return Transform3D(Basis.looking_at(camera.project_ray_normal(center)), camera.project_ray_origin(center))
+	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
+	var recoil := Vector3(deg_to_rad(aim_recoil.x), deg_to_rad(aim_recoil.y), 0.0)
+	return Transform3D(pivot.basis * Basis.from_euler(recoil), pivot.origin)
+
+
+func _apply_aim_impulse() -> void:
+	var side := 1.0 if shots % 2 == 0 else -1.0
+	var impulse := Vector2(config.recoil_vertical, config.recoil_horizontal * side)
+	aim_recoil = (aim_recoil + impulse * config.aim_recoil_scale * handling.modifiers.y).limit_length(10.0)
 
 
 func _register_hit(result: Dictionary) -> void:
@@ -241,4 +347,5 @@ func reset_statistics() -> void:
 func _reset_actions() -> void:
 	cancel_input()
 	handling.reset()
+	aim_recoil = Vector2.ZERO
 	reload_remaining = 0.0

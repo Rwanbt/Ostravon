@@ -6,6 +6,8 @@ signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, tapped: bool
 
 var network_input := false
 
+@onready var _weapon := get_parent().get_node_or_null("GunplayWeapon") as GunplayWeapon
+
 @export_range(0.01, 1.0) var mouse_sensitivity: float = 0.12
 
 @onready var _player: FpsController = get_parent() as FpsController
@@ -71,7 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_capture(true)
 	elif event is InputEventMouseMotion and _captured:
 		var motion: Vector2 = event.screen_relative
-		var radians_per_pixel := deg_to_rad(mouse_sensitivity)
+		var multiplier := _weapon.sensitivity_multiplier() if _weapon != null else 1.0
+		var radians_per_pixel := deg_to_rad(mouse_sensitivity) * multiplier
 		_player.apply_look(-motion.x * radians_per_pixel, -motion.y * radians_per_pixel)
 	else:
 		return

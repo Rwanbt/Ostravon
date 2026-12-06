@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/weapons/quaternius/p90.fbx" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Optic"]
+albedo_color = Color(0.11, 0.14, 0.15, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="OpticPost"]
+size = Vector3(0.005, 0.037, 0.009)
+material = SubResource("Optic")
+
+[sub_resource type="BoxMesh" id="OpticBridge"]
+size = Vector3(0.041, 0.005, 0.009)
+material = SubResource("Optic")
+
+[node name="P90Mount" type="Node3D"]
+
+[node name="p90" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.018, -0.09)
+scale = Vector3(0.045, 0.045, 0.045)
+
+[node name="RearSight" type="Marker3D" parent="."]
+position = Vector3(0.0007, 0.116, -0.169)
+
+[node name="FrontSight" type="Marker3D" parent="."]
+position = Vector3(0.0007, 0.116, -0.237)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0.0007, 0.025, -0.371)
+
+[node name="PrimaryGrip" type="Marker3D" parent="."]
+position = Vector3(0.024, -0.025, -0.155)
+rotation = Vector3(-1.379357457, 0.248228878, -0.222128198)
+
+[node name="SupportGrip" type="Marker3D" parent="."]
+position = Vector3(-0.027, -0.019, -0.235)
+
+[node name="Reflex" type="Node3D" parent="."]
+position = Vector3(0.0007, 0.116, -0.169)
+
+[node name="Left" type="MeshInstance3D" parent="Reflex"]
+position = Vector3(-0.018, 0, 0)
+mesh = SubResource("OpticPost")
+
+[node name="Right" type="MeshInstance3D" parent="Reflex"]
+position = Vector3(0.018, 0, 0)
+mesh = SubResource("OpticPost")
+
+[node name="Bridge" type="MeshInstance3D" parent="Reflex"]
+position = Vector3(0, 0.019, 0)
+mesh = SubResource("OpticBridge")
+
+[node name="Base" type="MeshInstance3D" parent="Reflex"]
+position = Vector3(0, -0.019, 0)
+mesh = SubResource("OpticBridge")

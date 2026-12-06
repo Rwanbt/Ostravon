@@ -3,7 +3,6 @@ extends CanvasLayer
 @export var weapon: GunplayWeapon
 var _status: Label
 var _details: Label
-var _mark: Label
 var _curve: GunplayFalloffPlot
 var _expanded := false
 
@@ -11,9 +10,6 @@ var _expanded := false
 func _ready() -> void:
 	_status = _label(Vector2(17, 119))
 	_details = _label(Vector2(17, 169))
-	_mark = _label(Vector2.ZERO)
-	_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_mark.add_theme_font_size_override("font_size", 25)
 	_curve = GunplayFalloffPlot.new()
 	_curve.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_curve.position = Vector2(17, 253)
@@ -25,30 +21,18 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(weapon):
 		return
+	_curve.config = weapon.config
 	_status.visible = weapon.equipped
 	_details.visible = _expanded
 	_curve.visible = _expanded
-	_mark.visible = weapon.equipped and weapon.hit_flash > 0.0 and weapon.config.effects_intensity > 0.0
 	var last := weapon.last_impact
-	if _mark.visible:
-		_mark.text = "✦" if last.get("zone") == &"head" else "×"
-		var strength := clampf(weapon.hit_flash / 0.16, 0.0, 1.0)
-		var tint := Color(1.0, 0.58, 0.24) if last.get("zone") == &"head" else Color.WHITE
-		tint.a = smoothstep(0.0, 0.64, strength) * minf(weapon.config.effects_intensity, 1.0)
-		_mark.modulate = tint
-		_mark.size = _mark.get_minimum_size()
-		_mark.pivot_offset = _mark.size * 0.5
-		_mark.scale = Vector2.ONE * (0.90 + strength * 0.36)
-		_mark.position = get_viewport().get_visible_rect().get_center() - _mark.pivot_offset
 	if weapon.equipped:
 		var extra := "  ·  Rechargement" if weapon.reload_remaining > 0.0 else ""
-		_status.text = "Pistolet  %d / %d%s" % [weapon.ammo.loaded, weapon.ammo.reserve, extra]
-		if weapon.config.infinite_ammo >= 0.5:
-			_status.text = "Pistolet  ∞" + extra
+		_status.text = "%s  %s%s" % [weapon.config.display_name, weapon.ammo_status(), extra]
 	if weapon.config.trigger_debug >= 0.5:
 		_status.visible = true
 		if not weapon.equipped:
-			_status.text = "Pistolet rangé"
+			_status.text = "%s rangé" % weapon.config.display_name
 		var reason := _trigger_status()
 		if not reason.is_empty():
 			_status.text += "\n" + reason

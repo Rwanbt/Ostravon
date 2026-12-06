@@ -25,10 +25,12 @@ func has_saved_settings() -> bool:
 	return FileAccess.file_exists(path)
 
 
-func save_settings(values: Dictionary, custom: Dictionary, last_profile: StringName) -> Error:
+func save_settings(values: Dictionary, custom: Dictionary, last_profile: StringName,
+		smg: Dictionary = {}) -> Error:
 	var payload := {
 		"version": FORMAT_VERSION,
 		"values": _sanitise(values),
+		"smg": _sanitise(smg),
 		"custom": _sanitise(custom),
 		"last_profile": String(last_profile),
 	}
@@ -72,6 +74,7 @@ func load_settings() -> Dictionary:
 		return {}
 	return {
 		"values": _sanitise(parsed.get("values", {})),
+		"smg": _sanitise(parsed.get("smg", {})),
 		"custom": _sanitise(parsed.get("custom", {})),
 		"last_profile": StringName(String(parsed.get("last_profile", ""))),
 	}

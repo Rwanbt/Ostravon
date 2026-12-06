@@ -9,29 +9,51 @@ var weapon: GunplayWeapon
 var rendered_angle: float = 0.0
 var pixel_radius: float = 0.0
 var visibility_alpha: float = 0.0
-var _perspective: FpsPresentation
+var reflex_alpha: float = 0.0
+var hit_alpha: float = 0.0
+var aim_screen := Vector2.ZERO
+var _hit_screen := Vector2.ZERO
+var _preview: Vector3
+var _has_preview := false
 
 
 func _ready() -> void:
-	_perspective = weapon.player.get_node("Presentation") as FpsPresentation
 	rendered_angle = weapon.handling.spread(weapon.config)
 
 
+func _physics_process(_delta: float) -> void:
+	_has_preview = is_instance_valid(weapon) and weapon.equipped
+	if _has_preview:
+		_preview = weapon.preview_impact()
+
+
 func _process(delta: float) -> void:
-	if not is_instance_valid(weapon):
+	var camera := get_viewport().get_camera_3d()
+	if not is_instance_valid(weapon) or camera == null or not weapon.equipped:
 		hide()
 		return
-	var angle := weapon.handling.spread(weapon.config)
-	rendered_angle = smooth_angle(rendered_angle, angle, delta)
-	var camera := get_viewport().get_camera_3d()
-	var first := _perspective.get_camera_view() != FpsPresentation.CameraView.THIRD_PERSON
-	var aim := weapon.handling.aim_fraction if first else 0.0
-	visibility_alpha = (1.0 - smoothstep(0.45, 0.88, aim)) * (0.90 if weapon.can_act() else 0.32)
-	visible = camera != null and weapon.equipped and weapon.config.dynamic_reticle >= 0.5 \
-		and visibility_alpha > 0.01
+	rendered_angle = smooth_angle(rendered_angle, weapon.handling.spread(weapon.config), delta)
+	var aim := weapon.handling.aim_fraction if not weapon.third_person_aim else 0.0
+	var fade := smoothstep(0.45, 0.88, aim)
+	visibility_alpha = (1.0 - fade) * (0.90 if weapon.can_act() else 0.32)
+	reflex_alpha = smoothstep(0.65, 0.90, aim) if weapon.current_slot == GunplayWeapon.Slot.SMG else 0.0
+	var strength := clampf(weapon.hit_flash / 0.16, 0.0, 1.0)
+	var confirmed := float(weapon.last_impact.get("damage", 0.0)) > 0.0
+	hit_alpha = smoothstep(0.0, 0.64, strength) if confirmed else 0.0
+	var center := get_viewport_rect().get_center()
+	aim_screen = _screen_point(camera, _preview, center) if _has_preview else center
+	_hit_screen = _screen_point(camera, weapon.last_impact.get("position", _preview), aim_screen) if hit_alpha > 0.0 else aim_screen
+	visible = maxf(visibility_alpha, maxf(reflex_alpha, hit_alpha)) > 0.01
 	if visible:
-		pixel_radius = project_radius(camera, rendered_angle, get_viewport_rect().get_center())
+		pixel_radius = project_radius(camera, rendered_angle, aim_screen)
 		queue_redraw()
+
+
+func _screen_point(camera: Camera3D, at: Vector3, fallback: Vector2) -> Vector2:
+	if camera.is_position_behind(at):
+		return fallback
+	var screen := camera.unproject_position(at)
+	return screen if get_viewport_rect().has_point(screen) else fallback
 
 
 static func smooth_angle(previous: float, desired: float, delta: float) -> float:
@@ -47,13 +69,34 @@ static func project_radius(camera: Camera3D, degrees: float, center: Vector2) ->
 
 func _draw() -> void:
 	var size_px := get_viewport_rect().size
-	var center := get_viewport_rect().get_center()
 	var scale_px := clampf(size_px.y / REFERENCE_HEIGHT, 0.7, 2.5)
-	var gap := minf(pixel_radius + 2.0 * scale_px, minf(center.x, center.y) * 0.65)
+	if visibility_alpha > 0.01:
+		if weapon.config.dynamic_reticle >= 0.5:
+			_draw_spread(scale_px, size_px)
+		else:
+			draw_circle(aim_screen, 2.0 * scale_px, Color(0.03, 0.04, 0.055, visibility_alpha), true, -1.0, true)
+			draw_circle(aim_screen, scale_px, Color(0.97, 0.99, 1.0, visibility_alpha), true, -1.0, true)
+	if reflex_alpha > 0.01:
+		draw_circle(aim_screen, 3.3 * scale_px, Color(0.45, 0.018, 0.012, reflex_alpha * 0.8), true, -1.0, true)
+		draw_circle(aim_screen, 1.7 * scale_px, Color(1.0, 0.09, 0.045, reflex_alpha), true, -1.0, true)
+	if hit_alpha > 0.01:
+		_draw_hit(scale_px)
+
+
+func _draw_spread(scale_px: float, size_px: Vector2) -> void:
+	var gap := minf(pixel_radius + 2.0 * scale_px, minf(size_px.x, size_px.y) * 0.325)
 	var line_length := (6.0 + minf(pixel_radius * 0.25, 4.0)) * scale_px
 	for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		var inner := center + direction * gap
+		var inner := aim_screen + direction * gap
 		var outer := inner + direction * line_length
 		draw_line(inner, outer, Color(0.03, 0.04, 0.055, visibility_alpha), 3.6 * scale_px, true)
 		draw_line(inner, outer, Color(0.97, 0.99, 1.0, visibility_alpha), 1.6 * scale_px, true)
 
+
+func _draw_hit(scale_px: float) -> void:
+	var tint := Color(1.0, 0.58, 0.26, hit_alpha) if weapon.last_impact.get("zone") == &"head" else Color(1, 1, 1, hit_alpha)
+	for diagonal: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var inner := _hit_screen + diagonal * 4.0 * scale_px
+		var outer := _hit_screen + diagonal * 9.0 * scale_px
+		draw_line(inner, outer, Color(0.03, 0.04, 0.055, hit_alpha), 4.0 * scale_px, true)
+		draw_line(inner, outer, tint, 2.0 * scale_px, true)

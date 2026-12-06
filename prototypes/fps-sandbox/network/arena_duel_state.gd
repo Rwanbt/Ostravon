@@ -29,24 +29,24 @@ func setup(body: FpsController, weapon: GunplayWeapon, spawn: Transform3D, serve
 	protection_remaining = _protection_time
 	process_physics_priority = 11
 	set_physics_process(server)
+	_build_hitboxes(server)
 	if server:
-		_build_hitboxes()
 		_weapon.set_equipped(true)
 
 
-func _build_hitboxes() -> void:
-	_add_zone(&"head", Vector3(0, 0.919, 0), Vector3(0.24, 0.162, 0.25))
-	_add_zone(&"torso", Vector3(0, 0.701, 0), Vector3(0.36, 0.275, 0.32))
-	_add_zone(&"abdomen", Vector3(0, 0.496, 0), Vector3(0.34, 0.135, 0.31))
+func _build_hitboxes(server: bool) -> void:
+	_add_zone(&"head", Vector3(0, 0.919, 0), Vector3(0.24, 0.162, 0.25), server)
+	_add_zone(&"torso", Vector3(0, 0.701, 0), Vector3(0.36, 0.275, 0.32), server)
+	_add_zone(&"abdomen", Vector3(0, 0.496, 0), Vector3(0.34, 0.135, 0.31), server)
 	for side in [-1, 1]:
-		_add_zone(&"arm", Vector3(side * 0.233, 0.638, -0.07), Vector3(0.105, 0.208, 0.23))
-		_add_zone(&"leg", Vector3(side * 0.094, 0.213, 0), Vector3(0.17, 0.426, 0.23))
+		_add_zone(&"arm", Vector3(side * 0.233, 0.638, -0.07), Vector3(0.105, 0.208, 0.23), server)
+		_add_zone(&"leg", Vector3(side * 0.094, 0.213, 0), Vector3(0.17, 0.426, 0.23), server)
 
 
-func _add_zone(zone: StringName, center: Vector3, size: Vector3) -> void:
+func _add_zone(zone: StringName, center: Vector3, size: Vector3, server: bool) -> void:
 	var area := GunplayHitbox.new()
 	area.zone = zone
-	area.receiver = self
+	area.receiver = self if server else null
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
@@ -96,9 +96,9 @@ func _respawn() -> void:
 	protection_remaining = _protection_time
 	_body.set_move_intent(Vector2.ZERO, false, false)
 	_body.set_spawn_transform(_spawn)
-	_weapon.ammo.stock(_weapon.config.capacity(), 48)
+	_weapon.restock()
 	_weapon.cooldown = 0.0
-	_weapon.set_equipped(true)
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
 	_body.set_physics_process(true)
 	_set_targetable(true)
 
@@ -112,8 +112,15 @@ func snapshot() -> Array:
 	return [health, maximum_health, respawn_remaining, protection_remaining, eliminations, deaths, life]
 
 
+func set_preview_height(eye_height: float) -> void:
+	scale.y = eye_height + FpsController.EYE_INSET
+
+
 func apply_snapshot(data: Array) -> void:
+	var was_alive := health > 0.0
 	health = data[0]
+	if was_alive != (health > 0.0):
+		_set_targetable(health > 0.0)
 	maximum_health = data[1]
 	respawn_remaining = data[2]
 	protection_remaining = data[3]

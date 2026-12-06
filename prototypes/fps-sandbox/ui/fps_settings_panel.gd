@@ -105,6 +105,7 @@ var _animation_reset: Button
 var _gunplay_reset: Button
 var _aim_advanced: CheckButton
 var _gunplay: GunplayConfig
+var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
 var _value_labels: Dictionary[StringName, Label] = {}
 var _row_nodes: Dictionary[StringName, HBoxContainer] = {}
@@ -133,9 +134,10 @@ func _ready() -> void:
 	_input = player.get_node_or_null("LocalInput") as LocalFpsInput
 	_camera = player.get_node_or_null("ViewPivot/FirstPersonCamera") as FpsCameraEffects
 	_visual = player.get_node_or_null("CharacterVisual") as CharacterVisual
-	var weapon := player.get_node_or_null("GunplayWeapon") as GunplayWeapon
-	if weapon != null:
-		_gunplay = weapon.config
+	_weapon = player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+	if _weapon != null:
+		_gunplay = _weapon.config
+		_weapon.weapon_changed.connect(_refresh_weapon_rows)
 	_build_rows()
 	for spec in ROW_SPECS:
 		if spec["group"] == GROUP_ANIMATIONS:
@@ -148,6 +150,8 @@ func _ready() -> void:
 	_gunplay_reset.text = "Rétablir les réglages du tir"
 	_gunplay_reset.pressed.connect(reset_gunplay_defaults)
 	_gunplay_reset.hide()
+	if _gunplay != null:
+		_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
 	_aim_advanced = CheckButton.new()
 	_aim_advanced.text = "Calibration avancée"
 	_aim_advanced.toggled.connect(set_aim_advanced)
@@ -269,11 +273,19 @@ func set_aim_advanced(enabled: bool) -> void:
 		set_category_filter(_active_category)
 
 
+func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
+	_gunplay = _weapon.config
+	_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
+	_update_all_rows()
+
+
 func reset_gunplay_defaults() -> void:
-	var defaults := GunplayConfig.new()
+	var defaults := _weapon.defaults_for(_weapon.current_slot) if _weapon != null else GunplayConfig.new()
+	var pistol_selected := _weapon == null or _weapon.current_slot == GunplayWeapon.Slot.PISTOL
 	for spec in GunplayTuning.ROWS:
 		var key: StringName = spec["key"]
-		_write_parameter(key, float(defaults.get(key)))
+		if spec["target"] != &"gunplay_dummies" or pistol_selected or _active_category == &"dummy":
+			_write_parameter(key, float(defaults.get(key)))
 	_update_all_rows()
 	_schedule_save()
 
@@ -356,6 +368,13 @@ func _restore_settings() -> void:
 		return
 	_loading = true
 	_apply_values(saved["values"])
+	if _weapon != null:
+		var p90 := _weapon.config_for(GunplayWeapon.Slot.SMG)
+		var values: Dictionary = saved["smg"]
+		for spec in GunplayTuning.ROWS:
+			var key: StringName = spec["key"]
+			if spec["target"] == &"gunplay" and values.has(key):
+				p90.set(key, clampf(values[key], float(spec["min"]), float(spec["max"])))
 	_loading = false
 	_update_all_rows()
 	_custom_values = saved["custom"]
@@ -390,7 +409,17 @@ func _schedule_save() -> void:
 func _save_settings() -> void:
 	if _loading or _store == null or not _settings_dirty:
 		return
-	_settings_dirty = _store.save_settings(current_values(), _custom_values, _current_profile) != OK
+	var values := current_values()
+	var p90_values: Dictionary[StringName, float] = {}
+	if is_instance_valid(_weapon):
+		var pistol := _weapon.config_for(GunplayWeapon.Slot.PISTOL)
+		var p90 := _weapon.config_for(GunplayWeapon.Slot.SMG)
+		for spec in GunplayTuning.ROWS:
+			var key: StringName = spec["key"]
+			values[key] = float(pistol.get(key))
+			if spec["target"] == &"gunplay":
+				p90_values[key] = float(p90.get(key))
+	_settings_dirty = _store.save_settings(values, _custom_values, _current_profile, p90_values) != OK
 
 
 func _update_custom_buttons() -> void:
@@ -538,6 +567,8 @@ func _target_object(target: StringName) -> Object:
 			return _visual
 		&"gunplay":
 			return _gunplay
+		&"gunplay_dummies":
+			return _weapon.config_for(GunplayWeapon.Slot.PISTOL) if _weapon != null else null
 	return null
 
 

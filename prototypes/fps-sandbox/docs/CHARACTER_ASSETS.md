@@ -70,6 +70,10 @@ Le générateur extrait la coupe de `FpsChest` depuis la surface originale et l�
 
 Les ressources intégrées ne contiennent aucun clip combinant le tir avec la glissade ou le rampement. Les clips de pistolet existants animent les bras. Le tronc reste piloté par la locomotion en glissade, allongé et en rampant. Une correction des deux poignets selon les prises de l’arme, les épaules et le regard ajuste la pose. La rotation en posture basse est bornée pour éviter de tordre les épaules. Pendant le rechargement, les clips reprennent le contrôle des mains. Le contact précis des doigts et des avant-bras sur les sols irréguliers reste approximatif.
 
+### P90 P0.6.4
+
+Le P90 provient du fichier FBX local du pack **Animated Guns** de Quaternius, sous CC0 1.0. Godot importe `P90Armature|Fire` (0,233 s), `P90Armature|Reload` (0,800 s) et `P90|Fire` (0,233 s). Le prototype joue les deux clips de l’armature et cale leur lecture sur les actions de jeu. Aucun clip de sortie d’arme dédié n’a été importé. Le P90 réutilise le mannequin et ses animations de prise en main. [Animated Guns Pack](https://quaternius.com/packs/animatedguns.html)
+
 ## Régénérer le GLB
 
 Depuis la racine du prototype, indiquer à l’outil le répertoire contenant les ZIP originaux et le dossier `KinemIQ/`. Python utilise uniquement sa bibliothèque standard.

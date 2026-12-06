@@ -5,6 +5,8 @@ param(
     [int]$Port = 17061,
     [switch]$HostMode,
     [switch]$Duel,
+    [switch]$Arsenal,
+    [switch]$AimHotfix,
     [switch]$Feel,
     [int]$LabRtt = 0,
     [int]$Jitter = 0,
@@ -12,7 +14,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (($Duel -or $Feel) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
+if (($Duel -or $Feel -or $Arsenal -or $AimHotfix) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
 $project = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path ([IO.Path]::GetTempPath()) ('ostravon-arena-probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $logDir | Out-Null
@@ -24,6 +26,8 @@ function Start-Probe([string]$role) {
     $arguments += ('"--probe-sync=' + (Join-Path $logDir 'bravo-checked') + '"')
     $arguments += @("--probe-rtt=$LabRtt", "--probe-jitter=$Jitter", "--probe-loss=$Loss")
     if ($Duel) { $arguments[6] = 'res://tests/arena_duel_probe.gd' }
+    if ($Arsenal) { $arguments[6] = 'res://tests/arena_arsenal_probe.gd' }
+    if ($AimHotfix) { $arguments[6] = 'res://tests/arena_aim_hotfix_probe.gd' }
     if ($Feel) { $arguments[6] = 'res://tests/arena_network_feel_probe.gd' }
     if ($HostMode) { $arguments += '--host-mode' }
     $processes[$role] = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $project `

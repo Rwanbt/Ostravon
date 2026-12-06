@@ -1,6 +1,17 @@
 class_name GunplayConfig
 extends Resource
 
+@export var display_name := "Pistolet"
+@export var viewmodel: PackedScene
+@export var fire_clip: StringName = &"PistolArmature|Fire"
+@export var reload_clip: StringName = &"PistolArmature|Reload"
+@export var equip_clip: StringName = &"PistolArmature|Slide"
+@export var automatic := false
+@export var reserve_capacity := 48
+@export var aim_sensitivity := 1.0
+@export var aim_recoil_scale := 0.30
+@export var aim_recoil_return := 6.0
+
 @export var base_damage: float = 25.0
 @export var magazine_capacity: float = 12.0
 @export var fire_rate: float = 5.0

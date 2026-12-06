@@ -43,7 +43,7 @@ func _process(_delta: float) -> void:
 	var first_person := player.get_viewport().get_camera_3d() == player.first_person_camera
 	var aim := _weapon_visual.aim_blend() if first_person and _weapon_visual != null else 0.0
 	_reticle.modulate.a = 1.0 - aim
-	_reticle.visible = _weapon == null or not _weapon.equipped or _weapon.config.dynamic_reticle < 0.5
+	_reticle.visible = _weapon == null or not _weapon.equipped
 	var position := player.global_position
 	var state := player.get_movement_state()
 	var grounded := player.is_on_floor() and not player.is_parkouring()

@@ -53,6 +53,12 @@ func add_muzzle(parent: Node3D, at: Vector3) -> void:
 	_flashes.append(burst)
 
 
+func retire_muzzles() -> void:
+	for burst in _flashes:
+		burst.hide()
+	_flashes.clear()
+
+
 func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: int) -> void:
 	_gain = visual_gain
 	_flash_age = 0.0

@@ -187,18 +187,18 @@ func _process(_delta: float) -> void:
 func _show_duel(local: ArenaNetworkAvatar) -> void:
 	var duel := local.duel
 	var weapon := local.weapon
-	var ammo := "%d / %d" % [weapon.ammo.loaded, weapon.ammo.reserve]
+	var ammo := weapon.ammo_status()
 	if not weapon.equipped:
 		ammo += " · rangé"
 	elif weapon.reload_remaining > 0.0:
 		ammo += " · rechargement"
-	_status.text += "\n%.0f / %.0f PV · Pistolet %s · Élim. %d · Morts %d" % [
-		ceilf(duel.health), duel.maximum_health, ammo, duel.eliminations, duel.deaths]
+	_status.text += "\n%.0f / %.0f PV · %s %s · Élim. %d · Morts %d" % [
+		ceilf(duel.health), duel.maximum_health, weapon.config.display_name, ammo, duel.eliminations, duel.deaths]
 	if duel.health <= 0.0:
 		_status.text += "\nRéapparition dans %.1f s" % duel.respawn_remaining
 	elif duel.protection_remaining > 0.0:
 		_status.text += "\nProtection %.1f s" % duel.protection_remaining
-	_status.text += "\n1 / 0 Équiper / Ranger · Clic droit ADS · R Recharger"
+	_status.text += "\n1 Pistolet · 2 P90 · 0 Ranger · F2 Caméra · Clic droit ADS · R Recharger"
 
 
 func _show_telemetry() -> void:

@@ -1,5 +1,17 @@
 # Historique des versions
 
+## P0.6.4.1 — Correctifs de l’arsenal
+
+- Alignement des tirs et du réticule en vue épaule pour les deux armes, avec obstruction vérifiée depuis l’arme côté serveur.
+- Point rouge du P90 en ADS FPS et marqueurs de touche confirmés pour les deux armes en solo et en duel.
+- Affichage explicite du stock épuisé.
+
+## P0.6.4 — Arsenal et sensations de tir
+
+- P90 automatique disponible en solo et en duel, avec ses clips de tir et de rechargement. **1** sélectionne le pistolet et **2** le P90.
+- Munitions indépendantes par arme et synchronisation des tirs automatiques et de la sélection côté serveur.
+- Recul de visée partagé entre solo et serveur, séparé de la dispersion et de la présentation. Sensibilité ADS et réglages persistants par arme dans F1.
+
 ## P0.6.3 — Réactivité réseau
 
 - Prédiction locale avec le contrôleur FPS, réconciliation des états confirmés et rejeu borné du déplacement.

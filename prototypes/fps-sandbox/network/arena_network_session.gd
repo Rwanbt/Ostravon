@@ -34,6 +34,8 @@ class Command:
 	var arrival_ms: int
 	var pitch: float
 	var aiming: bool
+	var trigger_held: bool
+	var third_person: bool
 	var life: int
 	var last_action: int
 	var action_life: int
@@ -259,9 +261,11 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
 	var look := Vector2(actor.body.global_rotation.y, actor.look_pitch())
 	var captured := actor.controls.is_captured()
 	var aiming := actor.weapon_input.aiming and captured
+	var trigger_held := actor.weapon_input.trigger_held and captured
+	var third_person := actor.weapon.third_person_aim
 	if _authority:
 		_accept_command(local_id, _send_sequence, direction, look, sprint, crouch,
-			_send_press_count, actor.duel.life, aiming, captured)
+			_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person)
 	else:
 		_sent_times[_send_sequence] = Time.get_ticks_msec()
 		_sent_times.erase(_send_sequence - PING_HISTORY)
@@ -270,45 +274,45 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
 				1.0 / float(Engine.physics_ticks_per_second))
 		if conditions.is_active():
 			conditions.offer(_send_movement.bind(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured), false)
+				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person), false)
 		else:
 			_send_movement(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured)
+				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person)
 		if tapped or _required_view_sequence == _send_sequence:
 			conditions.offer(_send_movement_edge.bind(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured), false, true)
+				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person), false, true)
 
 
 func _send_movement(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	if _peer != null:
 		_receive_command.rpc_id(SERVER_ID, sequence, direction, look, sprint, crouch,
-			press_count, life, aiming, captured)
+			press_count, life, aiming, captured, trigger_held, third_person)
 
 
 func _send_movement_edge(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	if _peer != null:
 		_receive_movement_edge.rpc_id(SERVER_ID, sequence, direction, look, sprint, crouch,
-			press_count, life, aiming, captured)
+			press_count, life, aiming, captured, trigger_held, third_person)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _receive_movement_edge(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
-	_receive_command(sequence, direction, look, sprint, crouch, press_count, life, aiming, captured)
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+	_receive_command(sequence, direction, look, sprint, crouch, press_count, life, aiming, captured, trigger_held, third_person)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
 func _receive_command(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	if _authority:
 		var id := multiplayer.get_remote_sender_id()
-		_accept_command(id, sequence, direction, look, sprint, crouch, press_count, life, aiming, captured)
+		_accept_command(id, sequence, direction, look, sprint, crouch, press_count, life, aiming, captured, trigger_held, third_person)
 
 
 func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	var command := _commands.get(id) as Command
 	if command == null or sequence <= command.sequence or not direction.is_finite() or not look.is_finite():
 		return
@@ -322,6 +326,8 @@ func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, 
 	command.pitch = clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0))
 	command.life = life
 	command.aiming = aiming
+	command.trigger_held = trigger_held
+	command.third_person = third_person
 	command.captured = captured
 	command.sprint = sprint
 	command.crouch = crouch
@@ -353,9 +359,12 @@ func _physics_process(_delta: float) -> void:
 		var tapped := command.press_count > command.last_consumed_press
 		actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, tapped)
 		actor.weapon.aim_requested = command.aiming
+		actor.weapon.third_person_aim = command.third_person
 		command.last_consumed_press = command.press_count
 		actor.acknowledged = command.sequence
 		if command.captured:
+			if actor.weapon.config.automatic and not command.trigger_held:
+				actor.weapon.set_trigger(false)
 			_apply_weapon_action(actor, command)
 		else:
 			command.actions.clear()
@@ -491,9 +500,11 @@ func _apply_weapon_action(actor: ArenaNetworkAvatar, command: Command) -> void:
 		return
 	command.actions.pop_front()
 	match int(queued[1]):
-		GunplayWeaponInput.Action.EQUIP: actor.weapon.set_equipped(true)
+		GunplayWeaponInput.Action.EQUIP: actor.weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.select_weapon(GunplayWeapon.Slot.SMG)
 		GunplayWeaponInput.Action.HOLSTER: actor.weapon.set_equipped(false)
 		GunplayWeaponInput.Action.FIRE: actor.weapon.request_network_shot(queued[0])
+		GunplayWeaponInput.Action.RELEASE_FIRE: actor.weapon.set_trigger(false)
 		GunplayWeaponInput.Action.RELOAD: actor.weapon.request_reload()
 
 

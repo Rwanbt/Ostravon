@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="GunplayConfig" format=3]
+
+[ext_resource type="Script" path="res://systems/gunplay/weapon_config.gd" id="1"]
+[ext_resource type="PackedScene" path="res://systems/gunplay/p90_viewmodel.tscn" id="2"]
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("1")
+display_name = "P90"
+viewmodel = ExtResource("2")
+fire_clip = &"P90Armature|Fire"
+reload_clip = &"P90Armature|Reload"
+equip_clip = &""
+automatic = true
+reserve_capacity = 90
+aim_sensitivity = 0.80
+aim_recoil_scale = 0.65
+aim_recoil_return = 4.4
+base_damage = 16.0
+magazine_capacity = 30.0
+fire_rate = 12.5
+reload_time = 2.0
+recoil_vertical = 1.5
+recoil_horizontal = 0.36
+recoil_camera = 0.24
+spread_base = 0.40
+spread_per_shot = 0.31
+spread_limit = 3.2
+spread_recovery = 1.25

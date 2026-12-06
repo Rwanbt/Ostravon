@@ -11,6 +11,9 @@ enum CameraView { FIRST_PERSON, THIRD_PERSON, TRUE_FIRST_PERSON }
 
 var _camera_view: CameraView = CameraView.FIRST_PERSON
 var _armed_body := false
+var _network_local := false
+
+@onready var _weapon := _body.get_node_or_null("GunplayWeapon") as GunplayWeapon
 
 
 func _ready() -> void:
@@ -20,7 +23,8 @@ func _ready() -> void:
 
 
 func configure_network(observer: bool, replica: bool) -> void:
-	set_process_unhandled_input(false)
+	_network_local = not observer
+	set_process_unhandled_input(not observer)
 	if observer:
 		_camera_view = CameraView.THIRD_PERSON
 		_sync_body_view()
@@ -41,6 +45,8 @@ func set_camera_view(view: CameraView) -> void:
 	_camera_view = view
 	_boom.process_mode = Node.PROCESS_MODE_INHERIT if view == CameraView.THIRD_PERSON else Node.PROCESS_MODE_DISABLED
 	_sync_body_view()
+	if _weapon != null:
+		_weapon.third_person_aim = view == CameraView.THIRD_PERSON
 	if view == CameraView.THIRD_PERSON:
 		_third_camera.make_current()
 	else:
@@ -63,7 +69,7 @@ func _sync_body_view() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_jump_style"):
+	if not _network_local and event.is_action_pressed(&"toggle_jump_style"):
 		var ninja := _visual.jump_style == CharacterVisual.JumpStyle.NINJA
 		_visual.jump_style = CharacterVisual.JumpStyle.STANDARD if ninja else CharacterVisual.JumpStyle.NINJA
 		print("Jump animation: ", "Standard" if ninja else "Ninja")
@@ -71,6 +77,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not event is InputEventKey or not event.is_action_pressed(&"toggle_character_view"):
 		return
+	if _network_local:
+		var controls := _body.get_node_or_null("LocalInput") as LocalFpsInput
+		if event.shift_pressed or controls == null or not controls.is_captured():
+			return
 	if event.shift_pressed:
 		set_camera_view(CameraView.FIRST_PERSON if _camera_view == CameraView.TRUE_FIRST_PERSON
 			else CameraView.TRUE_FIRST_PERSON)

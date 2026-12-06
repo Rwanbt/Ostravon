@@ -14,6 +14,20 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Arsenal P0.6.4.1
+
+**F5** lance le Movement Lab et le Gunplay Lab en solo. Pour un duel, ouvrir `res://network/multiplayer_lab.tscn` avec **F6** et saisir les informations de connexion. Les commandes PowerShell de la section P0.6.1 restent valables. Utiliser la même version du prototype sur les deux postes.
+
+**1** équipe le pistolet, **2** le P90, **0** range l’arme, **clic droit** vise et **R** recharge. Le pistolet tire une fois par appui. Maintenir le clic gauche avec le P90 lance une rafale. Le P90 expérimental dispose de 30 cartouches, d’une cadence de 750 tirs/min, de 16 points de dégâts de base et d’un rechargement de 2 s. Les deux armes gardent leur chargeur et leur réserve lors d’un changement. Changer d’arme interrompt le rechargement en cours. Les déplacements compatibles continuent pendant le rechargement.
+
+Le recul de visée déplace la direction des tirs en solo et sur le serveur. Il s’accumule pendant une rafale, décroît progressivement et peut être compensé à la souris. La dispersion se calcule séparément autour de cette direction. Le recul visuel de l’arme et les effets de caméra ne déterminent pas le rayon serveur. En solo, sélectionner une arme puis ouvrir **F1** pour régler sa sensibilité ADS et son recul. Les réglages sont enregistrés séparément. F2 bascule entre FPS et vue épaule en solo et en duel. Le réticule indique le point accessible depuis l’arme et tient compte des couvertures proches. En ADS FPS, le P90 affiche un point rouge. Le marqueur de touche signale un impact ayant infligé des dégâts. Un stock réellement vide est indiqué par « 0 / 0 · Épuisé ».
+
+Pour vérifier l’arsenal à trois processus depuis la racine du prototype, avec `$Godot` pointant vers l’exécutable console :
+
+```powershell
+./tests/run_arena_network_probe.ps1 -Godot $Godot -Port 17640 -Arsenal
+```
+
 ## Network Lab P0.6.3
 
 Ouvrir `res://network/multiplayer_lab.tscn` avec **F6**. Lancer un serveur et deux clients avec les commandes de P0.6.1 ci-dessous. En mode hôte, le joueur local partage déjà la simulation serveur. Chez un client, la prédiction est activée par défaut. Pour comparer à l’ancienne présentation, désactiver **Prédiction et interpolation réseau** avant de rejoindre, ou passer `--legacy-network`.
