@@ -85,6 +85,43 @@ const NAMES: Dictionary[StringName, String] = {
 	CUSTOM: "personnalisé",
 }
 
+## Slide presets are kept separate from movement profiles: applying a movement
+## profile must not silently retune the advanced slide feel. The P0.3 values
+## remain available as the direct comparison reference.
+const SLIDE_P03: StringName = &"slide_p03"
+const SLIDE_P031: StringName = &"slide_p031"
+
+const SLIDE_VALUES_P03: Dictionary[StringName, float] = {
+	&"slide_min_speed": 5.5,
+	&"slide_duration": 1.5,
+	&"slide_friction": 4.0,
+	&"slide_steering": 0.20,
+	&"slide_slope_influence": 1.0,
+	&"slide_input_buffer": 0.0,
+}
+
+## Experimental P0.3.1 variant requested for human validation. It keeps the
+## launch momentum (no artificial boost), lowers the entry threshold, extends
+## the maximum window and slows the bleed-off.
+const SLIDE_VALUES_P031: Dictionary[StringName, float] = {
+	&"slide_min_speed": 4.8,
+	&"slide_duration": 2.0,
+	&"slide_friction": 3.0,
+	&"slide_steering": 0.30,
+	&"slide_slope_influence": 1.0,
+	&"slide_input_buffer": 0.15,
+}
+
+const SLIDE_PRESETS: Dictionary[StringName, Dictionary] = {
+	SLIDE_P03: SLIDE_VALUES_P03,
+	SLIDE_P031: SLIDE_VALUES_P031,
+}
+
+const SLIDE_NAMES: Dictionary[StringName, String] = {
+	SLIDE_P03: "P0.3 (référence)",
+	SLIDE_P031: "P0.3.1 (expérimental)",
+}
+
 
 static func values(profile_id: StringName) -> Dictionary:
 	return BUILTIN.get(profile_id, {})
@@ -92,3 +129,11 @@ static func values(profile_id: StringName) -> Dictionary:
 
 static func display_name(profile_id: StringName) -> String:
 	return NAMES.get(profile_id, "personnalisé")
+
+
+static func slide_values(preset_id: StringName) -> Dictionary:
+	return SLIDE_PRESETS.get(preset_id, {})
+
+
+static func slide_display_name(preset_id: StringName) -> String:
+	return SLIDE_NAMES.get(preset_id, "personnalisé")

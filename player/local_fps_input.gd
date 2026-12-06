@@ -8,6 +8,8 @@ extends Node
 var _active := false
 var _captured := false
 var _suspended := false
+# A crouch tap shorter than one physics tick is invisible to Input polling.
+var _crouch_tap_pending := false
 
 
 func activate() -> void:
@@ -45,6 +47,8 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active or _suspended:
 		return
+	if event.is_action_pressed(&"crouch"):
+		_crouch_tap_pending = true
 	if event.is_action_pressed(&"release_mouse"):
 		_set_capture(false)
 	elif event is InputEventMouseButton and event.pressed and not _captured:
@@ -61,13 +65,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	var crouch_tap := _crouch_tap_pending
+	_crouch_tap_pending = false
 	if not _captured or _suspended:
 		return
 	_player.set_move_intent(
 		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward"),
-		Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch"))
+		Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch") or crouch_tap)
 	if Input.is_action_just_pressed(&"jump"):
 		_player.request_jump()
+	if Input.is_action_just_pressed(&"toggle_prone"):
+		_player.request_prone_toggle()
 
 
 func _set_capture(captured: bool) -> void:

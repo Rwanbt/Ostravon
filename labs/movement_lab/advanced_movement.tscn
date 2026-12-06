@@ -1,0 +1,115 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Track"]
+albedo_color = Color(0.20, 0.31, 0.34, 1)
+
+[sub_resource type="PlaneMesh" id="Runway"]
+material = SubResource("Track")
+size = Vector2(26, 7)
+
+[sub_resource type="StandardMaterial3D" id="Fixture"]
+albedo_color = Color(0.46, 0.59, 0.63, 1)
+
+[node name="AdvancedMovement" type="Node3D"]
+
+[node name="SlideTrack" type="Node3D" parent="."]
+
+[node name="Runway" type="MeshInstance3D" parent="SlideTrack"]
+position = Vector3(-31, 0.008, 43)
+mesh = SubResource("Runway")
+
+[node name="Sign" type="Label3D" parent="SlideTrack"]
+position = Vector3(-31, 2, 38.5)
+billboard = 1
+pixel_size = 0.015
+text = "SLIDE TRACK"
+font_size = 82
+
+[node name="StopWall" type="CSGBox3D" parent="SlideTrack"]
+position = Vector3(-19, 0.75, 45)
+use_collision = true
+size = Vector3(0.45, 1.5, 2.4)
+material = SubResource("Fixture")
+
+[node name="UphillLane" type="Node3D" parent="."]
+
+[node name="Ramp" type="CSGPolygon3D" parent="UphillLane"]
+position = Vector3(-44, 0, -42)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 18, 0, 18, 4)
+depth = 2.5
+material = SubResource("Fixture")
+
+[node name="Sign" type="Label3D" parent="UphillLane"]
+position = Vector3(-35, 2, -40)
+billboard = 1
+pixel_size = 0.015
+text = "UPHILL"
+font_size = 82
+
+[node name="DownhillLane" type="Node3D" parent="."]
+
+[node name="Ramp" type="CSGPolygon3D" parent="DownhillLane"]
+position = Vector3(-44, 0, -46)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 18, 0, 0, 4)
+depth = 2.5
+material = SubResource("Fixture")
+
+[node name="Sign" type="Label3D" parent="DownhillLane"]
+position = Vector3(-35, 2, -49)
+billboard = 1
+pixel_size = 0.015
+text = "DOWNHILL"
+font_size = 82
+
+[node name="CrawlTunnels" type="Node3D" parent="."]
+
+[node name="Sign" type="Label3D" parent="CrawlTunnels"]
+position = Vector3(8, 1.7, 37.5)
+billboard = 1
+pixel_size = 0.015
+text = "CRAWL  0.58 / 0.66 m"
+font_size = 82
+
+[node name="Tunnel58cm" type="Node3D" parent="CrawlTunnels"]
+position = Vector3(6, 0, 41)
+
+[node name="LeftWall" type="CSGBox3D" parent="CrawlTunnels/Tunnel58cm"]
+position = Vector3(-0.525, 0.375, 0)
+use_collision = true
+size = Vector3(0.2, 0.75, 6)
+material = SubResource("Fixture")
+
+[node name="RightWall" type="CSGBox3D" parent="CrawlTunnels/Tunnel58cm"]
+position = Vector3(0.525, 0.375, 0)
+use_collision = true
+size = Vector3(0.2, 0.75, 6)
+material = SubResource("Fixture")
+
+[node name="Roof" type="CSGBox3D" parent="CrawlTunnels/Tunnel58cm"]
+position = Vector3(0, 0.68, 0)
+use_collision = true
+size = Vector3(0.85, 0.2, 6)
+material = SubResource("Fixture")
+
+[node name="Tunnel66cm" type="Node3D" parent="CrawlTunnels"]
+position = Vector3(10, 0, 41)
+
+[node name="LeftWall" type="CSGBox3D" parent="CrawlTunnels/Tunnel66cm"]
+position = Vector3(-0.525, 0.375, 0)
+use_collision = true
+size = Vector3(0.2, 0.75, 6)
+material = SubResource("Fixture")
+
+[node name="RightWall" type="CSGBox3D" parent="CrawlTunnels/Tunnel66cm"]
+position = Vector3(0.525, 0.375, 0)
+use_collision = true
+size = Vector3(0.2, 0.75, 6)
+material = SubResource("Fixture")
+
+[node name="Roof" type="CSGBox3D" parent="CrawlTunnels/Tunnel66cm"]
+position = Vector3(0, 0.76, 0)
+use_collision = true
+size = Vector3(0.85, 0.2, 6)
+material = SubResource("Fixture")

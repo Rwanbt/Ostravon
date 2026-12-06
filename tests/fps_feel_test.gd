@@ -71,7 +71,10 @@ func _check_structure() -> void:
 		if event is InputEventKey and event.keycode == KEY_F1:
 			f1_found = true
 	_expect(f1_found, "toggle_settings is bound to F1")
-	_expect(_panel.parameter_keys().size() == 10, "Panel exposes exactly 10 parameters")
+	_expect(_panel.parameter_keys().slice(0, 10) == [
+		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration", &"mouse_sensitivity",
+		&"air_control", &"base_fov", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
+	], "Panel retains the ten P0.2.2 parameters")
 
 
 func _check_head_bob_disabled() -> void:
@@ -312,8 +315,9 @@ func _check_panel_parameters() -> void:
 	_expect(is_equal_approx(_camera.head_bob_intensity, 0.03), "Panel writes head bob live")
 	_panel.set_parameter(&"walk_speed", 99.0)
 	_expect(is_equal_approx(_player.walk_speed, 10.0), "Panel clamps values to its range")
-	var rows := _panel.get_node("Panel/Margin/Layout/Rows") as VBoxContainer
-	_expect(rows.get_child_count() == 10, "Panel builds one row per parameter")
+	var rows := _panel.get_node("Panel/Margin/Layout/Parameters/Rows") as VBoxContainer
+	_expect(rows.get_child_count() == _panel.parameter_keys().size(),
+		"Panel builds one row per parameter")
 	var first_row := rows.get_child(0) as HBoxContainer
 	var value_label := first_row.get_child(2) as Label
 	_expect(value_label.text == "10.0", "Panel displays the numeric value (%s)" % value_label.text)

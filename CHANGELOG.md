@@ -1,5 +1,20 @@
 # Historique des versions
 
+## P0.3.1 — Réglages de glissade et immersion (expérimental)
+
+- Variante de glissade configurable : 4,8 m/s de vitesse minimale, 2 s de durée maximale, décélération de 3 m/s², contrôle directionnel de 30 %. Les réglages P0.3 restent chargeables pour une comparaison directe. Mesures sur piste plane : décélération 3,00 m/s², durée 1,97 s après le déclenchement, distance 8,70 m contre 6,45 m pour P0.3, sans accélération artificielle.
+- Courte mémoire de la commande d'accroupissement (0,15 s) : un Ctrl pressé quelques images avant d'atteindre le seuil déclenche encore la glissade, et la cible de sprint reste active pendant la fenêtre au lieu de ralentir immédiatement. Une valeur de 0 conserve le déclenchement P0.3.
+- Effets d'immersion procéduraux, indépendants de la physique et désactivables à intensité nulle : inclinaison latérale pendant les déplacements, plongée de caméra à l'atterrissage, cadrage spécifique à la glissade (abaissement et champ de vision) avec fondu de transition. Les transitions de position allongée restent progressives sans lissage supplémentaire.
+- Panneau F1 réorganisé par catégories filtrables : Déplacements, Postures, Glissade, Caméra et immersion. Boutons de comparaison P0.3/P0.3.1, neutralisation de l'immersion et réinitialisation complète.
+- Persistance compatible : mêmes clés nommées et même version de format 2 ; les profils existants, y compris les fichiers de version 1, restent lisibles et les nouveaux réglages absents reprennent les valeurs de la scène.
+- Tests : nouvelle suite `p031_movement_test.gd` (48 vérifications). Les 164 vérifications existantes restent vertes.
+
+## P0.3 — Déplacements avancés (expérimental)
+
+- Glissade déclenchée depuis le sprint, avec conservation de l’élan, décélération, contrôle directionnel limité et effet réglable de la pente.
+- Position allongée avec capsule horizontale, rampement dans toutes les directions et vérification du dégagement avant les transitions et les rotations.
+- Parcours de glissade et tunnels de rampement ajoutés au Movement Lab. Paramètres intégrés à F1, avec lecture des préférences existantes et enregistrement en version 2.
+
 ## P0.2.2 — Déplacement hybride (expérimental, non validé)
 
 - Correction du blocage en haut des escaliers avec le profil Réaliste : le contact avec la contremarche annulait la vitesse horizontale et la faible accélération ne permettait plus de franchir la marche suivante. `_try_step_up` restaure désormais la vitesse visée après la montée d’une marche.

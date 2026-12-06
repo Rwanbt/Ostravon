@@ -2,8 +2,10 @@ class_name FpsController
 extends CharacterBody3D
 
 signal stepped_down(drop: float)
+signal respawned
 
-enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE }
+enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING }
+enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING }
 
 @export_group("Movement")
 @export_range(0.0, 20.0) var walk_speed: float = 4.5
@@ -22,6 +24,24 @@ enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE }
 @export_range(0.7, 3.0) var crouching_height: float = 1.1
 @export_range(0.1, 10.0) var stance_speed: float = 3.5
 
+@export_group("Slide")
+@export_range(1.0, 15.0) var slide_min_speed: float = 5.5
+@export_range(0.1, 3.0) var slide_duration: float = 1.5
+@export_range(0.0, 15.0) var slide_friction: float = 4.0
+@export_range(0.0, 0.50) var slide_steering: float = 0.20
+@export_range(0.0, 2.0) var slide_slope_influence: float = 1.0
+## Crouch command memory in seconds. The P0.3.1 variant uses a short window so
+## a crouch pressed a few frames before the sprint threshold still slides.
+## Zero reproduces the original one-frame trigger of P0.3 and is the default.
+@export_range(0.0, 0.4) var slide_input_buffer: float = 0.0
+
+@export_group("Prone")
+@export_range(0.30, 0.65) var prone_height: float = 0.45
+@export_range(1.0, 2.2) var prone_length: float = 1.65
+@export_range(0.2, 4.0) var prone_speed: float = 1.2
+@export_range(0.1, 1.5) var prone_lower_time: float = 0.45
+@export_range(0.1, 1.5) var prone_rise_time: float = 0.65
+
 @export_group("Respawn")
 @export var fall_limit: float = -12.0
 
@@ -33,6 +53,10 @@ const EYE_INSET: float = 0.12
 const STEP_CLEARANCE: float = 0.002
 const STEP_DOWN_GRACE: float = 0.12
 const STOP_SPEED: float = 0.05
+const FULL_STEERING_RATE: float = PI
+const POSTURE_PROBE_LIFT: float = 0.02
+const POSTURE_PROBE_SAMPLES: int = 12
+const MAX_YAW_PROBE_STEP: float = PI / 36.0
 
 var horizontal_speed: float = 0.0
 var _capsule: CapsuleShape3D
@@ -46,11 +70,27 @@ var _spawn_position := Vector3.ZERO
 var _spawn_yaw: float = 0.0
 var _smoothed_target_speed: float = 0.0
 var _step_down_grace: float = 0.0
+var _posture: Posture = Posture.UPRIGHT
+var _slide_requested := false
+var _slide_buffer_remaining: float = 0.0
+var _slide_pending: bool = false
+var _slide_armed := true
+var _slide_remaining: float = 0.0
+var _slide_velocity := Vector2.ZERO
+var _prone_requested := false
+var _prone_progress: float = 0.0
+var _prone_yaw: float = 0.0
+var _upright_radius: float
+var _upright_target_height: float
+var _active_prone_height: float
+var _active_prone_length: float
+var _posture_probe := CapsuleShape3D.new()
 
 
 func _ready() -> void:
 	_capsule = _collision.shape.duplicate() as CapsuleShape3D
 	_collision.shape = _capsule
+	_upright_radius = _capsule.radius
 	_headroom_shape.radius = _capsule.radius
 	_smoothed_target_speed = walk_speed
 	set_spawn_transform(global_transform)
@@ -66,17 +106,34 @@ func respawn() -> void:
 	global_position = _spawn_position
 	global_rotation = Vector3(0.0, _spawn_yaw, 0.0)
 	_view_pivot.rotation.x = 0.0
+	_posture = Posture.UPRIGHT
+	_prone_progress = 0.0
+	_prone_requested = false
+	_prone_yaw = 0.0
+	_slide_requested = false
+	_slide_buffer_remaining = 0.0
+	_slide_pending = false
+	_slide_armed = true
+	_slide_remaining = 0.0
+	_slide_velocity = Vector2.ZERO
+	_step_down_grace = 0.0
+	_capsule.radius = _upright_radius
+	_collision.rotation = Vector3.ZERO
 	_set_height(standing_height)
 	velocity = Vector3.ZERO
 	horizontal_speed = 0.0
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
+	respawned.emit()
 
 
 func set_move_intent(direction: Vector2, sprint: bool, crouch: bool) -> void:
 	_input_direction = direction.limit_length()
 	_sprint_requested = sprint
+	if crouch and not _crouch_requested:
+		_slide_requested = true
+		_slide_buffer_remaining = slide_input_buffer
 	_crouch_requested = crouch
 
 
@@ -84,13 +141,29 @@ func request_jump() -> void:
 	_jump_requested = true
 
 
+func request_prone_toggle() -> void:
+	_prone_requested = true
+
+
+func get_posture() -> Posture:
+	return _posture
+
+
 func apply_look(yaw_delta: float, pitch_delta: float) -> void:
-	rotate_y(yaw_delta)
+	if _posture == Posture.UPRIGHT or _posture == Posture.SLIDING:
+		rotate_y(yaw_delta)
+	else:
+		_prone_yaw = clampf(_prone_yaw + yaw_delta, -PI, PI)
 	_view_pivot.rotation.x = clampf(_view_pivot.rotation.x + pitch_delta,
 		deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
 func get_movement_state() -> State:
+	match _posture:
+		Posture.SLIDING: return State.SLIDING
+		Posture.LOWERING: return State.LOWERING
+		Posture.PRONE: return State.PRONE
+		Posture.RISING: return State.RISING
 	if not is_on_floor():
 		return State.AIRBORNE
 	if _is_crouched():
@@ -105,14 +178,46 @@ func _physics_process(delta: float) -> void:
 		respawn()
 		return
 
+	var toggle_prone := _prone_requested
+	var trigger_slide := _slide_requested
+	var buffered_slide := _slide_buffer_remaining > 0.0
+	_prone_requested = false
+	_slide_requested = false
+	if buffered_slide:
+		_slide_buffer_remaining = maxf(0.0, _slide_buffer_remaining - delta)
+	# While the crouch command is remembered, keep the sprint target alive so
+	# the player can reach the slide threshold instead of slowing into a crouch.
+	_slide_pending = (trigger_slide or buffered_slide) and _posture == Posture.UPRIGHT \
+		and _slide_armed and _sprint_requested and is_on_floor() \
+		and not _is_crouched() and not _input_direction.is_zero_approx()
+	if toggle_prone:
+		_try_toggle_prone()
+	if (trigger_slide or buffered_slide) and _can_slide():
+		_begin_slide()
+
+	match _posture:
+		Posture.SLIDING:
+			_update_slide(delta)
+		Posture.UPRIGHT:
+			_move_upright(delta)
+		_:
+			_move_prone(delta)
+	var actual_velocity := get_real_velocity()
+	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
+
+
+func _move_upright(delta: float) -> void:
 	_update_stance(delta)
+	if not _sprint_requested and not _crouch_requested and not _is_crouched() \
+			and is_on_floor() and horizontal_speed < slide_min_speed:
+		_slide_armed = true
 	var grounded := is_on_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
 	var jumping := _jump_requested and grounded
 	_jump_requested = false
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
 	var wanted_speed := sprint_speed if _sprint_requested else walk_speed
-	if _is_crouched():
+	if _is_crouched() or (_crouch_requested and not _slide_pending):
 		wanted_speed = crouch_speed
 	# Blend the walk/sprint/stance target so speed changes never snap.
 	if sprint_transition_rate > 0.0:
@@ -142,8 +247,143 @@ func _physics_process(delta: float) -> void:
 			and _step_down_grace > 0.0 and max_step_height > 0.0 \
 			and Vector2(velocity.x, velocity.z).length() > STOP_SPEED:
 		_try_step_down()
-	var actual_velocity := get_real_velocity()
-	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
+
+
+func _can_slide() -> bool:
+	return _posture == Posture.UPRIGHT and _slide_armed and is_on_floor() \
+		and _sprint_requested and not _is_crouched() \
+		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed
+
+
+func _begin_slide() -> void:
+	var actual := get_real_velocity()
+	_slide_velocity = Vector2(actual.x, actual.z)
+	_slide_remaining = slide_duration
+	_slide_armed = false
+	_step_down_grace = 0.0
+	_posture = Posture.SLIDING
+
+
+func _update_slide(delta: float) -> void:
+	_jump_requested = false
+	_update_stance(delta)
+	var heading := _slide_velocity.normalized()
+	var intent := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
+	var steering_axis := Vector2(intent.x, intent.z)
+	if not steering_axis.is_zero_approx():
+		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length()
+		heading = heading.rotated(clampf(heading.angle_to(steering_axis), -turn_limit, turn_limit))
+	var downhill := get_gravity().slide(get_floor_normal())
+	var slope_acceleration := Vector2(downhill.x, downhill.z).dot(heading)
+	var speed := maxf(0.0, _slide_velocity.length() +
+		(slope_acceleration * slide_slope_influence - slide_friction) * delta)
+	velocity = Vector3(heading.x * speed, 0.0, heading.y * speed)
+	move_and_slide()
+	_slide_remaining -= delta
+	_slide_velocity = Vector2(velocity.x, velocity.z) if is_on_wall() else heading * speed
+	if _slide_remaining <= 0.00001 or _slide_velocity.length() <= STOP_SPEED or not is_on_floor():
+		_posture = Posture.UPRIGHT
+
+
+func _try_toggle_prone() -> void:
+	if not is_on_floor():
+		return
+	match _posture:
+		Posture.UPRIGHT:
+			_upright_target_height = _capsule.height
+			_active_prone_height = prone_height
+			_active_prone_length = prone_length
+			if _posture_path_is_clear(0.0, 1.0):
+				_posture = Posture.LOWERING
+				_step_down_grace = 0.0
+		Posture.PRONE:
+			if not _crouch_requested and _try_rise(standing_height):
+				return
+			_try_rise(minf(crouching_height, standing_height))
+
+
+func _try_rise(height: float) -> bool:
+	_upright_target_height = height
+	if not _posture_path_is_clear(1.0, 0.0):
+		return false
+	_posture = Posture.RISING
+	return true
+
+
+func _move_prone(delta: float) -> void:
+	_jump_requested = false
+	_apply_prone_yaw()
+	var crawling := _posture == Posture.PRONE
+	_advance_prone_transition(delta)
+	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
+	var target := Vector2(direction.x, direction.z) * prone_speed if crawling else Vector2.ZERO
+	var horizontal := Vector2(velocity.x, velocity.z) if crawling else Vector2.ZERO
+	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor()) * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
+	if not is_on_floor():
+		velocity.y += get_gravity().y * delta
+	move_and_slide()
+
+
+func _advance_prone_transition(delta: float) -> void:
+	if _posture == Posture.PRONE:
+		return
+	var lowering := _posture == Posture.LOWERING
+	var target := 1.0 if lowering else 0.0
+	var duration := prone_lower_time if lowering else prone_rise_time
+	var progress := move_toward(_prone_progress, target, delta / duration)
+	if not _posture_path_is_clear(_prone_progress, progress, 2):
+		return
+	_prone_progress = progress
+	_collision.transform = _pose_capsule(_capsule, progress)
+	var eye_height := lerpf(_upright_target_height, _active_prone_height, progress)
+	_view_pivot.position.y = eye_height - EYE_INSET
+	if is_equal_approx(progress, target):
+		_posture = Posture.PRONE if lowering else Posture.UPRIGHT
+
+
+func _posture_path_is_clear(
+		from: float, to: float, samples: int = POSTURE_PROBE_SAMPLES) -> bool:
+	for sample in range(1, samples + 1):
+		var progress := lerpf(from, to, float(sample) / samples)
+		if not _pose_is_clear(global_transform, progress):
+			return false
+	return true
+
+
+func _pose_capsule(shape: CapsuleShape3D, progress: float) -> Transform3D:
+	shape.radius = lerpf(_upright_radius, _active_prone_height * 0.5, progress)
+	shape.height = lerpf(_upright_target_height, _active_prone_length, progress)
+	var tilt := progress * PI * 0.5
+	var diameter := shape.radius * 2.0
+	var vertical_extent := diameter + (shape.height - diameter) * cos(tilt)
+	return Transform3D(Basis(Vector3.RIGHT, tilt), Vector3.UP * vertical_extent * 0.5)
+
+
+func _pose_is_clear(body: Transform3D, progress: float) -> bool:
+	var pose := _pose_capsule(_posture_probe, progress)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _posture_probe
+	# Allow the touching floor while leaving clearance checks on sides and above.
+	query.transform = (body * pose).translated(Vector3.UP * POSTURE_PROBE_LIFT)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _apply_prone_yaw() -> void:
+	if is_zero_approx(_prone_yaw):
+		return
+	var steps := ceili(absf(_prone_yaw) / MAX_YAW_PROBE_STEP)
+	var increment := _prone_yaw / steps
+	_prone_yaw = 0.0
+	for step in range(steps):
+		var candidate := global_transform
+		candidate.basis = candidate.basis.rotated(Vector3.UP, increment)
+		if not _pose_is_clear(candidate, _prone_progress):
+			return
+		global_transform = candidate
 
 
 func _movement_rate(target: Vector2, horizontal: Vector2, grounded: bool) -> float:
@@ -162,7 +402,8 @@ func _movement_rate(target: Vector2, horizontal: Vector2, grounded: bool) -> flo
 
 func _update_stance(delta: float) -> void:
 	var target := standing_height
-	if _crouch_requested or (_is_crouched() and not _has_standing_clearance()):
+	if _posture == Posture.SLIDING or (_crouch_requested and not _slide_pending) \
+			or (_is_crouched() and not _has_standing_clearance()):
 		target = minf(crouching_height, standing_height)
 	if not is_equal_approx(_capsule.height, target):
 		_set_height(move_toward(_capsule.height, target, stance_speed * delta))

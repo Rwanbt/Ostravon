@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://labs/movement_lab/metric_grid.gd" id="1_grid"]
 [ext_resource type="Script" path="res://labs/movement_lab/movement_lab.gd" id="2_lab"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
 [ext_resource type="PackedScene" path="res://ui/fps_debug_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://ui/fps_settings_panel.tscn" id="6_settings"]
+[ext_resource type="PackedScene" path="res://labs/movement_lab/advanced_movement.tscn" id="7_advanced"]
 
 [sub_resource type="StandardMaterial3D" id="Ground"]
 albedo_color = Color(0.18, 0.22, 0.26, 1)
@@ -81,6 +82,8 @@ size = 102.0
 far = 260.0
 
 [node name="Zones" type="Node3D" parent="."]
+
+[node name="AdvancedMovement" parent="Zones" instance=ExtResource("7_advanced")]
 
 [node name="FreeMovement" type="Node3D" parent="Zones"]
 position = Vector3(-30, 0, -25)

@@ -8,28 +8,60 @@ extends CanvasLayer
 ## FpsController and the visual layer stays in FpsCameraEffects.
 ## Persistence is delegated to MovementSettingsStore; profile values live in
 ## MovementProfiles so tests can compare them without a scene.
+##
+## Rows stay a flat list in their historical order so saved settings keep
+## matching by name; the category bar only filters their visibility.
+
+const GROUP_MOVEMENT: StringName = &"movement"
+const GROUP_POSTURE: StringName = &"posture"
+const GROUP_SLIDE: StringName = &"slide"
+const GROUP_CAMERA: StringName = &"camera"
+
+const CATEGORIES: Array[Dictionary] = [
+	{"id": GROUP_MOVEMENT, "label": "Déplacements"},
+	{"id": GROUP_POSTURE, "label": "Postures"},
+	{"id": GROUP_SLIDE, "label": "Glissade"},
+	{"id": GROUP_CAMERA, "label": "Caméra et immersion"},
+]
 
 const ROW_SPECS: Array[Dictionary] = [
-	{"key": &"walk_speed", "label": "Vitesse de marche (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1},
-	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1},
-	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1},
-	{"key": &"deceleration", "label": "Décélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1},
-	{"key": &"mouse_sensitivity", "label": "Sensibilité souris (deg/px)", "target": &"input", "min": 0.01, "max": 1.0, "step": 0.01, "decimals": 2},
-	{"key": &"air_control", "label": "Contrôle aérien", "target": &"player", "min": 0.0, "max": 1.0, "step": 0.01, "decimals": 2},
-	{"key": &"base_fov", "label": "Champ de vision (°)", "target": &"camera", "min": 50.0, "max": 120.0, "step": 1.0, "decimals": 0},
-	{"key": &"head_bob_intensity", "label": "Intensité head bob (m)", "target": &"camera", "min": 0.0, "max": 0.06, "step": 0.001, "decimals": 3},
-	{"key": &"sprint_fov", "label": "FOV de sprint (°)", "target": &"camera", "min": 50.0, "max": 130.0, "step": 1.0, "decimals": 0},
-	{"key": &"stair_camera_smoothing", "label": "Lissage caméra escaliers", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2},
+	{"key": &"walk_speed", "label": "Vitesse de marche (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"deceleration", "label": "Décélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"mouse_sensitivity", "label": "Sensibilité souris (deg/px)", "target": &"input", "min": 0.01, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"air_control", "label": "Contrôle aérien", "target": &"player", "min": 0.0, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"base_fov", "label": "Champ de vision (°)", "target": &"camera", "min": 50.0, "max": 120.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
+	{"key": &"head_bob_intensity", "label": "Intensité head bob (m)", "target": &"camera", "min": 0.0, "max": 0.06, "step": 0.001, "decimals": 3, "group": GROUP_CAMERA},
+	{"key": &"sprint_fov", "label": "FOV de sprint (°)", "target": &"camera", "min": 50.0, "max": 130.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
+	{"key": &"stair_camera_smoothing", "label": "Lissage caméra escaliers", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_CAMERA},
+	{"key": &"slide_min_speed", "label": "Glissade : vitesse minimale (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
+	{"key": &"slide_duration", "label": "Glissade : durée maximale (s)", "target": &"player", "min": 0.1, "max": 3.0, "step": 0.05, "decimals": 2, "group": GROUP_SLIDE},
+	{"key": &"slide_friction", "label": "Glissade : décélération (m/s²)", "target": &"player", "min": 0.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
+	{"key": &"slide_steering", "label": "Glissade : contrôle directionnel", "target": &"player", "min": 0.0, "max": 0.50, "step": 0.01, "decimals": 2, "group": GROUP_SLIDE},
+	{"key": &"slide_slope_influence", "label": "Glissade : influence des pentes", "target": &"player", "min": 0.0, "max": 2.0, "step": 0.05, "decimals": 2, "group": GROUP_SLIDE},
+	{"key": &"slide_input_buffer", "label": "Glissade : mémoire accroupissement (s)", "target": &"player", "min": 0.0, "max": 0.4, "step": 0.01, "decimals": 2, "group": GROUP_SLIDE},
+	{"key": &"prone_height", "label": "Allongé : hauteur (m)", "target": &"player", "min": 0.30, "max": 0.65, "step": 0.01, "decimals": 2, "group": GROUP_POSTURE},
+	{"key": &"prone_length", "label": "Allongé : longueur (m)", "target": &"player", "min": 1.0, "max": 2.2, "step": 0.05, "decimals": 2, "group": GROUP_POSTURE},
+	{"key": &"prone_speed", "label": "Rampement : vitesse (m/s)", "target": &"player", "min": 0.2, "max": 4.0, "step": 0.1, "decimals": 1, "group": GROUP_POSTURE},
+	{"key": &"prone_lower_time", "label": "Allongé : temps pour descendre (s)", "target": &"player", "min": 0.1, "max": 1.5, "step": 0.05, "decimals": 2, "group": GROUP_POSTURE},
+	{"key": &"prone_rise_time", "label": "Allongé : temps pour se relever (s)", "target": &"player", "min": 0.1, "max": 1.5, "step": 0.05, "decimals": 2, "group": GROUP_POSTURE},
+	{"key": &"movement_tilt_degrees", "label": "Inclinaison latérale (°)", "target": &"camera", "min": 0.0, "max": 5.0, "step": 0.1, "decimals": 1, "group": GROUP_CAMERA},
+	{"key": &"landing_dip", "label": "Atterrissage : plongée caméra (m)", "target": &"camera", "min": 0.0, "max": 0.12, "step": 0.005, "decimals": 3, "group": GROUP_CAMERA},
+	{"key": &"slide_camera_drop", "label": "Glissade : abaissement caméra (m)", "target": &"camera", "min": 0.0, "max": 0.4, "step": 0.01, "decimals": 2, "group": GROUP_CAMERA},
+	{"key": &"slide_fov_boost", "label": "Glissade : gain de FOV (°)", "target": &"camera", "min": 0.0, "max": 15.0, "step": 0.5, "decimals": 1, "group": GROUP_CAMERA},
 ]
 
 const SAVE_DEBOUNCE_SECONDS: float = 0.4
 const LABEL_LAUNCH: String = "Profil : valeurs de lancement"
 const LABEL_CUSTOM: String = "Profil : personnalisé"
 const LABEL_CUSTOM_SAVED: String = "Profil : personnalisé (enregistré)"
+const CATEGORY_ALL: StringName = &"all"
 
 @export var player: FpsController
 
-@onready var _rows_box: VBoxContainer = $Panel/Margin/Layout/Rows
+@onready var _layout: VBoxContainer = $Panel/Margin/Layout
+@onready var _rows_box: VBoxContainer = $Panel/Margin/Layout/Parameters/Rows
 @onready var _profile_label: Label = $Panel/Margin/Layout/ProfileLabel
 @onready var _reset_button: Button = $Panel/Margin/Layout/Actions/ResetButton
 @onready var _original_button: Button = $Panel/Margin/Layout/Actions/OriginalButton
@@ -43,9 +75,12 @@ var _input: LocalFpsInput
 var _camera: FpsCameraEffects
 var _rows: Dictionary[StringName, HSlider] = {}
 var _value_labels: Dictionary[StringName, Label] = {}
+var _row_nodes: Dictionary[StringName, HBoxContainer] = {}
+var _active_category: StringName = CATEGORY_ALL
 var _open := false
 var _restore_capture := false
 var _loading := false
+var _settings_dirty := false
 var _current_profile: StringName = &""
 var _custom_values: Dictionary[StringName, float] = {}
 var _store: MovementSettingsStore
@@ -66,6 +101,8 @@ func _ready() -> void:
 	_input = player.get_node_or_null("LocalInput") as LocalFpsInput
 	_camera = player.get_node_or_null("ViewPivot/FirstPersonCamera") as FpsCameraEffects
 	_build_rows()
+	_build_category_bar()
+	_build_slide_actions()
 	_connect_buttons()
 	_restore_settings()
 
@@ -132,9 +169,51 @@ func apply_profile(profile_id: StringName) -> void:
 	_schedule_save()
 
 
+func apply_slide_preset(preset_id: StringName) -> void:
+	var values := MovementProfiles.slide_values(preset_id)
+	if values.is_empty():
+		return
+	_loading = true
+	_apply_values(values)
+	_loading = false
+	_update_all_rows()
+	_current_profile = MovementProfiles.CUSTOM
+	_profile_label.text = "Glissade : %s" % MovementProfiles.slide_display_name(preset_id)
+	_schedule_save()
+
+
+func neutralise_immersion() -> void:
+	for key: StringName in [&"movement_tilt_degrees", &"landing_dip",
+			&"slide_camera_drop", &"slide_fov_boost"]:
+		set_parameter(key, 0.0)
+	_profile_label.text = "Immersion neutre (effets visuels désactivés)"
+
+
+func category_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for category in CATEGORIES:
+		ids.append(category["id"])
+	return ids
+
+
+func active_category() -> StringName:
+	return _active_category
+
+
+func set_category_filter(category: StringName) -> void:
+	_active_category = category
+	for spec in ROW_SPECS:
+		var row: HBoxContainer = _row_nodes.get(spec["key"])
+		if row != null:
+			row.visible = category == CATEGORY_ALL or spec["group"] == category
+
+
 func reset_to_p02() -> void:
 	apply_profile(MovementProfiles.ORIGINAL)
-	_profile_label.text = "Réinitialisé : P0.2 (effets visuels neutres)"
+	apply_slide_preset(MovementProfiles.SLIDE_P03)
+	neutralise_immersion()
+	_current_profile = MovementProfiles.ORIGINAL
+	_profile_label.text = "Réinitialisé : P0.2 + glissade P0.3 (effets visuels neutres)"
 
 
 func save_custom_profile() -> void:
@@ -142,6 +221,7 @@ func save_custom_profile() -> void:
 	_current_profile = MovementProfiles.CUSTOM
 	_profile_label.text = LABEL_CUSTOM_SAVED
 	_update_custom_buttons()
+	_settings_dirty = true
 	_save_settings()
 
 
@@ -227,13 +307,14 @@ func _apply_values(values: Dictionary) -> void:
 func _schedule_save() -> void:
 	if _loading or _save_timer == null:
 		return
+	_settings_dirty = true
 	_save_timer.start()
 
 
 func _save_settings() -> void:
-	if _loading or _store == null:
+	if _loading or _store == null or not _settings_dirty:
 		return
-	_store.save_settings(current_values(), _custom_values, _current_profile)
+	_settings_dirty = _store.save_settings(current_values(), _custom_values, _current_profile) != OK
 
 
 func _update_custom_buttons() -> void:
@@ -264,6 +345,41 @@ func _build_rows() -> void:
 		_rows_box.add_child(line)
 		_rows[key] = slider
 		_value_labels[key] = value_label
+		_row_nodes[key] = line
+
+
+func _build_category_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.name = "CategoryBar"
+	var all_button := Button.new()
+	all_button.text = "Tout"
+	all_button.pressed.connect(set_category_filter.bind(CATEGORY_ALL))
+	bar.add_child(all_button)
+	for category in CATEGORIES:
+		var button := Button.new()
+		button.text = String(category["label"])
+		button.pressed.connect(set_category_filter.bind(category["id"]))
+		bar.add_child(button)
+	_layout.add_child(bar)
+	var parameters := _layout.get_node("Parameters") as Control
+	_layout.move_child(bar, parameters.get_index())
+
+
+func _build_slide_actions() -> void:
+	var bar := HBoxContainer.new()
+	bar.name = "SlideActions"
+	for preset: StringName in [MovementProfiles.SLIDE_P03, MovementProfiles.SLIDE_P031]:
+		var button := Button.new()
+		button.text = "Glissade : %s" % MovementProfiles.slide_display_name(preset)
+		button.pressed.connect(apply_slide_preset.bind(preset))
+		bar.add_child(button)
+	var neutral_button := Button.new()
+	neutral_button.text = "Immersion neutre"
+	neutral_button.pressed.connect(neutralise_immersion)
+	bar.add_child(neutral_button)
+	var actions := _layout.get_node("Actions") as Control
+	_layout.add_child(bar)
+	_layout.move_child(bar, actions.get_index())
 
 
 func _connect_buttons() -> void:

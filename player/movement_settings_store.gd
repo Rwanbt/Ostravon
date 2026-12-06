@@ -10,7 +10,9 @@ extends RefCounted
 const DEFAULT_PATH: String = "user://movement_settings.json"
 ## Tests override this project setting to isolate user:// writes.
 const PATH_SETTING: String = "movement/settings_path"
-const FORMAT_VERSION: int = 1
+# Format 1 already stores named values. The added fields can fall back to scene
+# defaults while existing values and the saved custom profile are restored.
+const FORMAT_VERSION: int = 2
 
 var path: String
 
@@ -30,13 +32,23 @@ func save_settings(values: Dictionary, custom: Dictionary, last_profile: StringN
 		"custom": _sanitise(custom),
 		"last_profile": String(last_profile),
 	}
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var temporary := "%s.%d.%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		var error := FileAccess.get_open_error()
 		push_warning("Cannot save movement settings to %s (error %d)." % [path, error])
 		return error
 	file.store_string(JSON.stringify(payload, "\t"))
-	return OK
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	var temporary_path := ProjectSettings.globalize_path(temporary)
+	if result == OK:
+		result = DirAccess.rename_absolute(temporary_path, ProjectSettings.globalize_path(path))
+	if result != OK:
+		DirAccess.remove_absolute(temporary_path)
+		push_warning("Cannot replace movement settings at %s (error %d)." % [path, result])
+	return result
 
 
 func load_settings() -> Dictionary:
