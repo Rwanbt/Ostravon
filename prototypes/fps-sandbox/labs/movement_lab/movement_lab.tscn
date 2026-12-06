@@ -1,0 +1,403 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://labs/movement_lab/metric_grid.gd" id="1_grid"]
+[ext_resource type="Script" path="res://labs/movement_lab/movement_lab.gd" id="2_lab"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
+[ext_resource type="PackedScene" path="res://ui/fps_debug_hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://ui/fps_settings_panel.tscn" id="6_settings"]
+[ext_resource type="PackedScene" path="res://labs/movement_lab/advanced_movement.tscn" id="7_advanced"]
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+albedo_color = Color(0.18, 0.22, 0.26, 1)
+
+[sub_resource type="StandardMaterial3D" id="Zone"]
+albedo_color = Color(0.22, 0.27, 0.31, 1)
+
+[sub_resource type="PlaneMesh" id="ZoneSurface"]
+material = SubResource("Zone")
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Fixture"]
+albedo_color = Color(0.51, 0.57, 0.61, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ramp"]
+albedo_color = Color(0.4, 0.57, 0.64, 1)
+
+[sub_resource type="StandardMaterial3D" id="Jump"]
+albedo_color = Color(0.53, 0.64, 0.56, 1)
+
+[sub_resource type="StandardMaterial3D" id="Crouch"]
+albedo_color = Color(0.63, 0.55, 0.44, 1)
+
+[sub_resource type="StandardMaterial3D" id="Spawn"]
+albedo_color = Color(0.33, 0.75, 0.7, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.19, 0.28, 0.42, 1)
+sky_horizon_color = Color(0.62, 0.70, 0.77, 1)
+ground_bottom_color = Color(0.16, 0.19, 0.23, 1)
+ground_horizon_color = Color(0.62, 0.70, 0.77, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.73, 0.79, 0.88, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.55
+
+[node name="MovementLab" type="Node3D"]
+script = ExtResource("2_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.05
+shadow_enabled = true
+directional_shadow_max_distance = 185.0
+
+[node name="Terrain" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, 0)
+use_collision = true
+size = Vector3(100, 1, 100)
+material = SubResource("Ground")
+
+[node name="MetricGrid" type="Node3D" parent="."]
+position = Vector3(0, 0.018, 0)
+script = ExtResource("1_grid")
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+position = Vector3(0, 75, 75)
+rotation_degrees = Vector3(-45, 0, 0)
+projection = 1
+current = true
+size = 102.0
+far = 260.0
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="AdvancedMovement" parent="Zones" instance=ExtResource("7_advanced")]
+
+[node name="FreeMovement" type="Node3D" parent="Zones"]
+position = Vector3(-30, 0, -25)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/FreeMovement"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(30, 1, 27)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/FreeMovement"]
+position = Vector3(0, 1, -15)
+billboard = 1
+pixel_size = 0.017
+text = "FREE MOVEMENT"
+font_size = 86
+
+[node name="Stairs" type="Node3D" parent="Zones"]
+position = Vector3(-1, 0, -25)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Stairs"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(17, 1, 17)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/Stairs"]
+position = Vector3(0, 1, -10)
+billboard = 1
+pixel_size = 0.017
+text = "STAIRS"
+font_size = 86
+
+[node name="LowStep1" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(-3, 0.08, 0)
+use_collision = true
+size = Vector3(2.4, 0.16, 0.42)
+material = SubResource("Fixture")
+
+[node name="LowStep2" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(-3, 0.16, 0.42)
+use_collision = true
+size = Vector3(2.4, 0.32, 0.42)
+material = SubResource("Fixture")
+
+[node name="LowStep3" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(-3, 0.24, 0.84)
+use_collision = true
+size = Vector3(2.4, 0.48, 0.42)
+material = SubResource("Fixture")
+
+[node name="LowStep4" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(-3, 0.32, 1.26)
+use_collision = true
+size = Vector3(2.4, 0.64, 0.42)
+material = SubResource("Fixture")
+
+[node name="LowStep5" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(-3, 0.4, 1.68)
+use_collision = true
+size = Vector3(2.4, 0.8, 0.42)
+material = SubResource("Fixture")
+
+[node name="HighStep1" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(2, 0.12, 0)
+use_collision = true
+size = Vector3(2.4, 0.24, 0.34)
+material = SubResource("Fixture")
+
+[node name="HighStep2" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(2, 0.24, 0.34)
+use_collision = true
+size = Vector3(2.4, 0.48, 0.34)
+material = SubResource("Fixture")
+
+[node name="HighStep3" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(2, 0.36, 0.68)
+use_collision = true
+size = Vector3(2.4, 0.72, 0.34)
+material = SubResource("Fixture")
+
+[node name="HighStep4" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(2, 0.48, 1.02)
+use_collision = true
+size = Vector3(2.4, 0.96, 0.34)
+material = SubResource("Fixture")
+
+[node name="HighStep5" type="CSGBox3D" parent="Zones/Stairs"]
+position = Vector3(2, 0.6, 1.36)
+use_collision = true
+size = Vector3(2.4, 1.2, 0.34)
+material = SubResource("Fixture")
+
+[node name="Ramps" type="Node3D" parent="Zones"]
+position = Vector3(27, 0, -25)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Ramps"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(26, 1, 22)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/Ramps"]
+position = Vector3(0, 1, -12.5)
+billboard = 1
+pixel_size = 0.017
+text = "RAMPS  ·  10°  /  20°  /  30°"
+font_size = 86
+
+[node name="Ramp10Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
+position = Vector3(-9, 0, 3)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 1.05796)
+depth = 2.5
+material = SubResource("Ramp")
+
+[node name="Ramp20Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
+position = Vector3(-2, 0, 3)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 2.18382)
+depth = 2.5
+material = SubResource("Ramp")
+
+[node name="Ramp30Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
+position = Vector3(5, 0, 3)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 3.4641)
+depth = 2.5
+material = SubResource("Ramp")
+
+[node name="Obstacles" type="Node3D" parent="Zones"]
+position = Vector3(-30, 0, 7)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Obstacles"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(28, 1, 15)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/Obstacles"]
+position = Vector3(0, 1, -9)
+billboard = 1
+pixel_size = 0.017
+text = "OBSTACLES"
+font_size = 86
+
+[node name="Obstacle25cm" type="CSGBox3D" parent="Zones/Obstacles"]
+position = Vector3(-9, 0.125, 0)
+use_collision = true
+size = Vector3(2.2, 0.25, 3.8)
+material = SubResource("Fixture")
+
+[node name="Obstacle50cm" type="CSGBox3D" parent="Zones/Obstacles"]
+position = Vector3(-3, 0.25, 0)
+use_collision = true
+size = Vector3(2.2, 0.5, 3.8)
+material = SubResource("Fixture")
+
+[node name="Obstacle100cm" type="CSGBox3D" parent="Zones/Obstacles"]
+position = Vector3(3, 0.5, 0)
+use_collision = true
+size = Vector3(2.2, 1, 3.8)
+material = SubResource("Fixture")
+
+[node name="Obstacle150cm" type="CSGBox3D" parent="Zones/Obstacles"]
+position = Vector3(9, 0.75, 0)
+use_collision = true
+size = Vector3(2.2, 1.5, 3.8)
+material = SubResource("Fixture")
+
+[node name="JumpPlatforms" type="Node3D" parent="Zones"]
+position = Vector3(0, 0, 7)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/JumpPlatforms"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(24, 1, 15)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/JumpPlatforms"]
+position = Vector3(0, 1, -9)
+billboard = 1
+pixel_size = 0.017
+text = "JUMP PLATFORMS"
+font_size = 86
+
+[node name="Platform1" type="CSGBox3D" parent="Zones/JumpPlatforms"]
+position = Vector3(-8, 0.175, 0)
+use_collision = true
+size = Vector3(3, 0.35, 3.4)
+material = SubResource("Jump")
+
+[node name="Platform2" type="CSGBox3D" parent="Zones/JumpPlatforms"]
+position = Vector3(-3.5, 0.35, 0)
+use_collision = true
+size = Vector3(3, 0.7, 3.4)
+material = SubResource("Jump")
+
+[node name="Platform3" type="CSGBox3D" parent="Zones/JumpPlatforms"]
+position = Vector3(1.5, 0.525, 0)
+use_collision = true
+size = Vector3(3, 1.05, 3.4)
+material = SubResource("Jump")
+
+[node name="Platform4" type="CSGBox3D" parent="Zones/JumpPlatforms"]
+position = Vector3(7, 0.7, 0)
+use_collision = true
+size = Vector3(3, 1.4, 3.4)
+material = SubResource("Jump")
+
+[node name="NarrowCorridors" type="Node3D" parent="Zones"]
+position = Vector3(29, 0, 7)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/NarrowCorridors"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(18, 1, 16)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/NarrowCorridors"]
+position = Vector3(0, 1, -9.5)
+billboard = 1
+pixel_size = 0.017
+text = "NARROW CORRIDORS"
+font_size = 86
+
+[node name="CorridorWall1" type="CSGBox3D" parent="Zones/NarrowCorridors"]
+position = Vector3(-2, 1.1, 0)
+use_collision = true
+size = Vector3(0.35, 2.2, 10)
+material = SubResource("Fixture")
+
+[node name="CorridorWall2" type="CSGBox3D" parent="Zones/NarrowCorridors"]
+position = Vector3(-0.75, 1.1, 0)
+use_collision = true
+size = Vector3(0.35, 2.2, 10)
+material = SubResource("Fixture")
+
+[node name="CorridorWall3" type="CSGBox3D" parent="Zones/NarrowCorridors"]
+position = Vector3(1, 1.1, 0)
+use_collision = true
+size = Vector3(0.35, 2.2, 10)
+material = SubResource("Fixture")
+
+[node name="LowPassages" type="Node3D" parent="Zones"]
+position = Vector3(29, 0, 31)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/LowPassages"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(20, 1, 13)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/LowPassages"]
+position = Vector3(0, 1, -8)
+billboard = 1
+pixel_size = 0.017
+text = "LOW PASSAGES  ·  1.2 m  /  1.5 m"
+font_size = 86
+
+[node name="PassageWall1" type="CSGBox3D" parent="Zones/LowPassages"]
+position = Vector3(-2, 0.875, 0)
+use_collision = true
+size = Vector3(0.5, 1.75, 6)
+material = SubResource("Crouch")
+
+[node name="PassageWall2" type="CSGBox3D" parent="Zones/LowPassages"]
+position = Vector3(0.5, 0.875, 0)
+use_collision = true
+size = Vector3(0.5, 1.75, 6)
+material = SubResource("Crouch")
+
+[node name="PassageWall3" type="CSGBox3D" parent="Zones/LowPassages"]
+position = Vector3(3, 0.875, 0)
+use_collision = true
+size = Vector3(0.5, 1.75, 6)
+material = SubResource("Crouch")
+
+[node name="Ceiling120cm" type="CSGBox3D" parent="Zones/LowPassages"]
+position = Vector3(-0.75, 1.3, 0)
+use_collision = true
+size = Vector3(2, 0.2, 6)
+material = SubResource("Crouch")
+
+[node name="Ceiling150cm" type="CSGBox3D" parent="Zones/LowPassages"]
+position = Vector3(1.75, 1.6, 0)
+use_collision = true
+size = Vector3(2, 0.2, 6)
+material = SubResource("Crouch")
+
+[node name="Spawn" type="Node3D" parent="Zones"]
+position = Vector3(-11, 0, 31)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Spawn"]
+position = Vector3(0, 0.006, 0)
+scale = Vector3(10, 1, 9)
+mesh = SubResource("ZoneSurface")
+
+[node name="Sign" type="Label3D" parent="Zones/Spawn"]
+position = Vector3(0, 1, 6)
+billboard = 1
+pixel_size = 0.017
+text = "SPAWN"
+font_size = 86
+
+[node name="SpawnPad" type="CSGBox3D" parent="Zones/Spawn"]
+position = Vector3(0, -0.015, 0)
+size = Vector3(2, 0.08, 2)
+material = SubResource("Spawn")
+
+[node name="PlayerSpawn" type="Marker3D" parent="Zones/Spawn"]
+position = Vector3(0, 0.05, 0)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("4_input")
+
+[node name="FpsDebugHud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("5_hud")]
+player = NodePath("../Player")
+
+[node name="FpsSettingsPanel" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6_settings")]
+player = NodePath("../Player")
