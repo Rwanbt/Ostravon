@@ -34,7 +34,6 @@ var _camera_kick := Vector2.ZERO
 var _sway := Vector2.ZERO
 var _previous_view_axis := Vector3.ZERO
 var _fire_time: float = 0.0
-var _reload_duration: float = 0.0
 var _reload_phase: float = 0.0
 var _feedback: GunplayFeedback
 var _step: float = 0.0
@@ -206,7 +205,7 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 	hip += Vector3(cfg.weapon_horizontal_offset, cfg.weapon_vertical_offset, cfg.weapon_depth_offset)
 	var low_ready := _lower * (1.0 - _aim)
 	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _raise)
-	var reload_lift := sin(PI * _reload_phase) * 0.095 if _reload_duration > 0.0 else 0.0
+	var reload_lift := sin(PI * _reload_phase) * 0.095 if _weapon.reload_remaining > 0.0 else 0.0
 	var hip_angles := Vector3(cfg.weapon_pitch_offset, cfg.weapon_yaw_offset, cfg.weapon_roll_offset) * PI / 180.0
 	var hip_transform := Transform3D(Basis.from_euler(hip_angles), hip)
 	var pose := hip_transform.interpolate_with(_ads_transform(cfg.ads_eye_distance), _aim)
@@ -277,31 +276,33 @@ func _update_poses(delta: float, usable: bool) -> void:
 	var clip: StringName = &"Pistol_Aim_Neutral" if _aim > 0.5 else &"Pistol_Idle"
 	var rate := 1.0
 	var phase := -1.0
-	if _reload_duration > 0.0:
+	if _weapon.reload_remaining > 0.0:
 		clip = &"Pistol_Reload"
-		rate = _pose_clip_length(clip) / _reload_duration
+		rate = _pose_clip_length(clip) / _weapon.reload_duration
 		phase = _reload_phase
 	elif _fire_time > 0.0:
 		clip = &"Pistol_Shoot"
 		rate = _pose_clip_length(clip) / SHOT_POSE_TIME
 		phase = 1.0 - _fire_time / SHOT_POSE_TIME
 	var action_time := _pose_clip_length(clip) * phase
-	_pose.update(_upper_weight, clip, rate, action_time, _low_pose.weight)
+	var weight := _upper_weight
+	if clip == &"Pistol_Reload" and _weapon.handling.stance in [
+			GunplayHandling.Stance.PRONE, GunplayHandling.Stance.SLIDE]:
+		weight = 0.0
+	_pose.update(weight, clip, rate, action_time, _low_pose.weight)
 	if _weapon.equipped:
 		_update_first_person_arms(clip, rate, action_time, delta)
 
 
 func _update_reload() -> void:
-	if _reload_duration <= 0.0:
-		return
 	if _weapon.reload_remaining <= 0.0:
-		_reload_duration = 0.0
-		_reload_phase = 0.0
-		if not _weapon.can_reload_here():
+		if _reload_phase > 0.0:
 			for animation in _clips:
-				animation.stop()
+				if animation.current_animation == FBX_RELOAD:
+					animation.stop()
+		_reload_phase = 0.0
 		return
-	var next := clampf(1.0 - _weapon.reload_remaining / _reload_duration, 0.0, 1.0)
+	var next := _weapon.reload_progress()
 	var gain := _weapon.config.sound_intensity
 	if _reload_phase < 0.26 and next >= 0.26:
 		_feedback.reload_cue(gain, 0.82)
@@ -350,7 +351,7 @@ func _update_first_person_arms(clip: StringName, rate: float, time: float, delta
 	_primary_pose.target_basis = primary.basis
 	var support := _left_grip.to_global(Vector3(cfg.support_horizontal_offset,
 		cfg.support_vertical_offset, cfg.support_depth_offset))
-	var usable := _reload_duration <= 0.0 and _stow < 0.08
+	var usable := _weapon.reload_remaining <= 0.0 and _stow < 0.08
 	var support_weight := (1.0 - _lower * 0.55) * 0.96 if usable else 0.0
 	_support.track(support, _first.to_global(Vector3(-0.26, -0.22, 0.13)), support_weight)
 	_arms_skeleton.advance(delta)
@@ -373,7 +374,6 @@ func _on_fire(result: Dictionary) -> void:
 
 
 func _on_reload(duration: float) -> void:
-	_reload_duration = duration
 	_reload_phase = 0.0
 	_play(FBX_RELOAD, duration)
 	_feedback.reload_cue(_weapon.config.sound_intensity)
@@ -398,7 +398,6 @@ func _reset_feedback() -> void:
 	_prone_view = 0.0
 	_raise = 0.0
 	_fire_time = 0.0
-	_reload_duration = 0.0
 	_reload_phase = 0.0
 	_feedback.reset()
 	for animation in _clips:

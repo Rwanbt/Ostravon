@@ -1,0 +1,61 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Godot,
+    [ValidateRange(1, 65535)]
+    [int]$Port = 17061,
+    [switch]$HostMode
+)
+
+$ErrorActionPreference = 'Stop'
+$project = Split-Path -Parent $PSScriptRoot
+$logDir = Join-Path ([IO.Path]::GetTempPath()) ('ostravon-arena-probe-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $logDir | Out-Null
+$processes = [ordered]@{}
+
+function Start-Probe([string]$role) {
+    $arguments = @('--headless', '--max-fps', '120', '--path', '.', '--script',
+        'res://tests/arena_network_probe.gd', '--', "--probe=$role", "--test-port=$Port")
+    if ($HostMode) { $arguments += '--host-mode' }
+    $processes[$role] = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $project `
+        -RedirectStandardOutput (Join-Path $logDir "$role.out") `
+        -RedirectStandardError (Join-Path $logDir "$role.err") -WindowStyle Hidden -PassThru
+}
+
+function Wait-ForServer([string]$marker) {
+    $deadline = [DateTime]::UtcNow.AddSeconds(6)
+    $log = Join-Path $logDir 'server.out'
+    while ([DateTime]::UtcNow -lt $deadline) {
+        if (Select-String -Quiet -SimpleMatch -Pattern $marker -LiteralPath $log -ErrorAction SilentlyContinue) { return }
+        if ($processes['server'].HasExited) { break }
+        Start-Sleep -Milliseconds 50
+    }
+    throw "Server did not report '$marker'. Logs: $logDir"
+}
+
+try {
+    Start-Probe 'server'
+    Wait-ForServer 'ENet server listens'
+    Start-Probe 'alpha'
+    if (!$HostMode) {
+        Wait-ForServer '1 joueur(s)'
+        Start-Probe 'bravo'
+    }
+    $ok = $true
+    foreach ($role in $processes.Keys) {
+        $process = $processes[$role]
+        if (!$process.WaitForExit(28000)) {
+            throw "$role timed out. Logs: $logDir"
+        }
+        Write-Output "=== $role (exit $($process.ExitCode)) ==="
+        Get-Content -LiteralPath (Join-Path $logDir "$role.out")
+        $errors = @(Get-Content -LiteralPath (Join-Path $logDir "$role.err"))
+        if ($errors.Count -gt 0) { $errors | Write-Output }
+        if ($process.ExitCode -ne 0 -or ($errors -match 'SCRIPT ERROR|^ERROR:')) { $ok = $false }
+    }
+    Write-Output "Logs: $logDir"
+    if (!$ok) { exit 1 }
+} finally {
+    foreach ($process in $processes.Values) {
+        if (!$process.HasExited) { Stop-Process -InputObject $process }
+    }
+}

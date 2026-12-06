@@ -22,6 +22,7 @@ var equipped: bool = false
 var aim_requested: bool = false
 var cooldown: float = 0.0
 var reload_remaining: float = 0.0
+var reload_duration: float = 0.0
 var shots: int = 0
 var hits: int = 0
 var total_damage: float = 0.0
@@ -54,6 +55,8 @@ func set_trigger(pressed: bool) -> void:
 	_trigger_down = pressed
 	if not fresh:
 		return
+	if reload_remaining > 0.0 and can_act() and ammo.loaded > 0 and cooldown <= TRIGGER_BUFFER_SECONDS:
+		reload_remaining = 0.0
 	var refusal := _fire_refusal()
 	if refusal != FireStatus.NONE:
 		_trigger_expires = -1.0
@@ -100,9 +103,16 @@ func can_reload_here() -> bool:
 
 
 func request_reload() -> void:
-	if can_reload_here() and reload_remaining <= 0.0 and cooldown <= 0.0 			and ammo.loaded < config.capacity() and ammo.reserve > 0 and config.infinite_ammo < 0.5:
-		reload_remaining = config.reload_time
-		reloading.emit(reload_remaining)
+	if can_reload_here() and reload_remaining <= 0.0 and cooldown <= 0.0 \
+			and ammo.loaded < config.capacity() and ammo.reserve > 0 and config.infinite_ammo < 0.5:
+		reload_duration = config.reload_time
+		reload_remaining = reload_duration
+		_trigger_expires = -1.0
+		reloading.emit(reload_duration)
+
+
+func reload_progress() -> float:
+	return 1.0 - reload_remaining / reload_duration if reload_remaining > 0.0 else 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -111,11 +121,11 @@ func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
 	ammo.reconcile_capacity(config.capacity())
 	if reload_remaining > 0.0:
-		if not can_reload_here():
+		if player.is_parkouring():
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)
-			if reload_remaining <= 0.0:
+			if reload_remaining <= 0.0 and config.infinite_ammo < 0.5:
 				ammo.refill(config.capacity())
 	var stance := GunplayHandling.stance_for(player.get_movement_state())
 	var speed_ratio := player.horizontal_speed / maxf(player.sprint_speed, 0.01)

@@ -2,6 +2,9 @@ class_name LocalFpsInput
 extends Node
 
 signal capture_changed(captured: bool)
+signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
+
+var network_input := false
 
 @export_range(0.01, 1.0) var mouse_sensitivity: float = 0.12
 
@@ -84,10 +87,13 @@ func _physics_process(_delta: float) -> void:
 	_jump_tap_pending = false
 	if not _captured or _suspended:
 		return
-	_player.set_move_intent(
-		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward"),
-		Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch"),
-		crouch_tap, crouch_release)
+	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
+	var sprint := Input.is_action_pressed(&"sprint")
+	var crouch := Input.is_action_pressed(&"crouch")
+	if network_input:
+		move_sampled.emit(direction, sprint, crouch, crouch_tap)
+		return
+	_player.set_move_intent(direction, sprint, crouch, crouch_tap, crouch_release)
 	if jump_tap or Input.is_action_just_pressed(&"jump"):
 		_player.request_jump()
 	if Input.is_action_just_pressed(&"toggle_prone"):

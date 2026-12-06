@@ -1,0 +1,155 @@
+extends SceneTree
+
+const MENU := preload("res://network/multiplayer_lab.tscn")
+
+var _session: ArenaNetworkSession
+var _failures := 0
+var _port := 7000
+var _role := ""
+var _host_mode := false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--probe="):
+			_role = argument.trim_prefix("--probe=")
+		if argument.begins_with("--test-port="):
+			_port = int(argument.trim_prefix("--test-port="))
+		if argument == "--host-mode":
+			_host_mode = true
+	create_timer(24.0).timeout.connect(func():
+		push_error("Probe timed out: %s (%s)" % [_role, _session.message])
+		quit(1))
+	var scene := MENU.instantiate()
+	root.add_child(scene)
+	_session = scene.get_node("Session") as ArenaNetworkSession
+	if _role == "server":
+		await _server()
+	elif _role in ["alpha", "bravo"]:
+		await _client()
+	else:
+		push_error("Use --probe=server, --probe=alpha or --probe=bravo")
+		_failures += 1
+	print("%s probe: %d failure(s)" % [_role, _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _server() -> void:
+	if not _expect(_session.host("Hôte", _port, not _host_mode) == OK, "ENet server listens"):
+		return
+	if _host_mode:
+		await _check_listen_host()
+		return
+	await _wait_for_players(2)
+	var actors := _session.players.values()
+	var first: ArenaNetworkAvatar = actors[0]
+	var second: ArenaNetworkAvatar = actors[1]
+	_expect(first.slot != second.slot and first.body != null and second.body != null,
+		"Server owns one controller per peer at separate spawns")
+	var origin_a := first.body.global_position
+	var origin_b := second.body.global_position
+	await create_timer(2.1).timeout
+	_expect(first.acknowledged > 0 and second.acknowledged > 0,
+		"Authoritative simulation consumes both command streams")
+	_expect(first.body.global_position.distance_to(origin_a) > 1.0
+		and second.body.global_position.distance_to(origin_b) > 1.0,
+		"Both characters move independently on the server")
+	await _wait_for_players(0)
+	await process_frame
+	_expect(_session.get_node("ArenaLab").get_children().filter(
+		func(node: Node): return node is ArenaNetworkAvatar).is_empty(),
+		"Server removes both characters on disconnect")
+	_session.disconnect_session()
+
+
+func _check_listen_host() -> void:
+	await _wait_for_players(2)
+	var local := _session.players.get(1) as ArenaNetworkAvatar
+	var remote: ArenaNetworkAvatar
+	for id in _session.players:
+		if id != 1:
+			remote = _session.players[id]
+	_expect(local != null and local.body != null and local.controls != null and remote.visual != null,
+		"Listen host reuses local controls and shows the remote character")
+	var origin := local.body.global_position
+	Input.action_press(&"move_right")
+	await create_timer(0.55).timeout
+	Input.action_release(&"move_right")
+	_expect(local.body.global_position.distance_to(origin) > 1.0 and local.acknowledged > 0,
+		"Listen host input runs through the authoritative command path")
+	await _wait_for_players(1)
+	_session.disconnect_session()
+
+
+func _client() -> void:
+	if not _expect(_session.join(_role, "127.0.0.1", _port) == OK, "Client starts ENet connection"):
+		return
+	await _wait_for_players(2)
+	var local := _session.players[_session.local_id]
+	var remote: ArenaNetworkAvatar
+	for id in _session.players:
+		if id != _session.local_id:
+			remote = _session.players[id]
+	var spawn_side := -1.0 if local.slot == 0 else 1.0
+	_expect(is_equal_approx(local.body.position.x, 0.0)
+		and is_equal_approx(local.global_position.x, spawn_side * 16.8),
+		"Local controller starts at the assigned arena spawn")
+	_expect(local.controls != null and remote != null and remote.body == null
+		and remote.visual != null and remote.visual.is_visible_in_tree()
+		and not local.body.is_physics_processing(), "One local controller and one visible remote mannequin")
+	var local_start := local.body.global_position
+	var remote_start := remote.global_position
+	if _role == "bravo":
+		await create_timer(0.60).timeout
+	Input.action_press(&"move_right")
+	Input.action_press(&"sprint")
+	var start_sprint := Time.get_ticks_msec()
+	while local._velocity.length() < 6.5 and Time.get_ticks_msec() - start_sprint < 800:
+		await process_frame
+	_expect(local._state == FpsController.State.SPRINTING, "Sprint state is replicated")
+	_key_c(true)
+	var start_slide := Time.get_ticks_msec()
+	while local._state != FpsController.State.SLIDING and Time.get_ticks_msec() - start_slide < 400:
+		await process_frame
+	_expect(local._state == FpsController.State.SLIDING, "C in sprint produces a replicated slide")
+	_key_c(false)
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_right")
+	await create_timer(1.05).timeout
+	_expect(local.acknowledged > 0 and _session.latency_ms >= 0
+		and local.body.global_position.distance_to(local_start) > 1.2,
+		"Local movement is driven by acknowledged snapshots")
+	_expect(remote.global_position.distance_to(remote_start) > 1.2,
+		"Remote mannequin interpolates the other player's movement")
+	if _role == "bravo":
+		await _wait_for_players(1)
+		_expect(_session.players.has(_session.local_id), "Remote departure leaves only the local character")
+	else:
+		await create_timer(0.85).timeout
+	_session.disconnect_session()
+	_expect(_session.players.is_empty() and _session.local_id == 0, "Client clears the session on disconnect")
+
+
+func _key_c(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_C
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _wait_for_players(count: int) -> void:
+	while _session.players.size() != count:
+		await process_frame
+
+
+func _expect(condition: bool, label: String) -> bool:
+	if condition:
+		print("PASS: ", label)
+	else:
+		_failures += 1
+		push_error("FAIL: " + label)
+	return condition

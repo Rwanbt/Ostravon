@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://network/multiplayer_lab.gd" id="1_menu"]
+[ext_resource type="Script" path="res://network/arena_network_session.gd" id="2_session"]
+
+[sub_resource type="StyleBoxFlat" id="MenuBackground"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.08, 0.1, 0.13, 0.97)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="MultiplayerLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_menu")
+
+[node name="Menu" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -192.0
+offset_top = -184.0
+offset_right = 192.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("MenuBackground")
+
+[node name="Rows" type="VBoxContainer" parent="Menu"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 16.0
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.09, 1)
+theme_override_constants/outline_size = 5
+mouse_filter = 2
+
+[node name="Session" type="Node" parent="."]
+script = ExtResource("2_session")

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## P0.6.1 — Fondations multijoueurs
+
+- Menu de connexion à deux joueurs, avec mode hôte, serveur dédié ENet, pseudo et diagnostic de session.
+- Simulation des déplacements côté serveur dans Arena Lab. Attribution des spawns, commandes numérotées et confirmées, instantanés interpolés et suppression des personnages déconnectés.
+- Minuteur de rechargement indépendant de la posture et des clips, reprise de la visée et interruption volontaire avec le chargeur encore alimenté.
+- Vérifications de rechargement en solo et sonde réseau multiprocessus.
+
 ## P0.5 — Arena Lab
 
 - Arène industrielle de 40 × 30 m avec deux spawns protégés, une cour, un entrepôt traversant, deux voies latérales et un toit desservi par deux rampes.

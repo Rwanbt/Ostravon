@@ -14,6 +14,26 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Arena Lab multijoueur P0.6.1
+
+Ouvrir `res://network/multiplayer_lab.tscn` et appuyer sur **F6**. Le menu permet de saisir un pseudo, d’héberger une partie à deux ou de rejoindre un hôte par adresse IP et port UDP. **Échap** ouvre le menu pour reprendre ou se déconnecter. Le menu donne aussi accès aux laboratoires solo. **F5** lance toujours le Movement Lab.
+
+Pour un serveur dédié et deux clients, placer le chemin de Godot dans `$Godot` dans trois terminaux PowerShell ouverts à la racine du prototype, puis exécuter une ligne par terminal.
+
+```powershell
+& $Godot --headless --path . res://network/multiplayer_lab.tscn -- --server --port=7000
+& $Godot --path . res://network/multiplayer_lab.tscn -- --join=127.0.0.1 --port=7000 --name=Alpha
+& $Godot --path . res://network/multiplayer_lab.tscn -- --join=127.0.0.1 --port=7000 --name=Bravo
+```
+
+La même arène sert aux vues solo et réseau. Le serveur attribue les spawns, utilise le contrôleur existant pour la simulation physique et confirme les dernières commandes prises en compte dans des instantanés à 20 Hz. Les clients envoient la direction, le regard horizontal et les boutons. Ils interpolent les positions reçues. Le diagnostic indique le rôle, l’identifiant, les joueurs connectés et le délai entre commande et confirmation quand un client reçoit les deux.
+
+La session réseau utilise les valeurs de déplacement du serveur. Marche, sprint, accroupissement et glissade avec **C** sont pris en charge. Le saut volontaire, le rampement, le parkour, F1 et le combat restent accessibles dans les laboratoires solo. La prédiction locale, la réconciliation et l’historique de rejeu sont reportés.
+
+En solo, le rechargement se poursuit pendant le sprint, le saut, la réception, la glissade et les changements de posture ou de caméra. Maintenir la visée pendant ce temps réactive l’ADS à la fin. Un tir volontaire peut interrompre le rechargement s’il reste des munitions dans le chargeur. Le rangement et les actions de parkour l’interrompent aussi. Les munitions ne sont transférées qu’à la fin du minuteur.
+
+Reproduire les tests réseau locaux avec `./tests/run_arena_network_probe.ps1 -Godot $Godot`. Ajouter `-HostMode` pour tester un hôte jouable et un client.
+
 ## Arena Lab P0.5
 
 Ouvrir **res://labs/arena_lab/arena_lab.tscn** dans l’éditeur Godot puis appuyer sur **F6** pour parcourir l’arène en solo. F5 lance toujours le Movement Lab, qui contient le Gunplay Lab.
