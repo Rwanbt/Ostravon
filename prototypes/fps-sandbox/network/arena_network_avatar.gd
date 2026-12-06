@@ -13,6 +13,7 @@ var nickname: String
 var slot: int
 var acknowledged: int = 0
 var confirmed_shot: int = 0
+var prediction: ArenaMovementPrediction
 
 var _presentation: FpsPresentation
 var _target_position: Vector3
@@ -23,15 +24,24 @@ var _velocity: Vector3
 var _state: int
 var _authoritative: bool
 var _snap_position := false
+var _pose_buffer: ArenaSnapshotBuffer
 
 
-func setup(spawn: Transform3D, simulate: bool, local: bool, render_actor: bool, rules: Vector3) -> void:
+func setup(spawn: Transform3D, simulate: bool, local: bool, render_actor: bool, rules: Vector3,
+		network_feel: bool) -> void:
 	_authoritative = simulate
 	global_transform = spawn
 	_target_position = spawn.origin
 	_target_yaw = spawn.basis.get_euler().y
 	_target_eye = 1.68
+	if not simulate and network_feel:
+		if local:
+			prediction = ArenaMovementPrediction.new()
+		else:
+			_pose_buffer = ArenaSnapshotBuffer.new()
 	_create_body(spawn, simulate, local, render_actor)
+	if prediction != null:
+		prediction.setup(body)
 	duel = ArenaDuelState.new()
 	duel.peer_id = int(str(name))
 	body.add_child(duel)
@@ -46,7 +56,7 @@ func _create_body(spawn: Transform3D, simulate: bool, local: bool, render_actor:
 	weapon.config = weapon.config.duplicate() as GunplayConfig
 	weapon.server_ballistics = simulate
 	body.collision_layer = 0
-	if not simulate:
+	if not simulate and prediction == null:
 		body.collision_mask = 0
 	if local:
 		controls = LocalFpsInput.new()
@@ -71,7 +81,7 @@ func _create_body(spawn: Transform3D, simulate: bool, local: bool, render_actor:
 	body.set_physics_process(simulate)
 	weapon.set_physics_process(simulate)
 	if _presentation != null:
-		_presentation.configure_network(not local, not simulate)
+		_presentation.configure_network(not local, not simulate and prediction == null)
 
 
 func _remove_node(node: Node) -> void:
@@ -84,10 +94,7 @@ func look_pitch() -> float:
 
 
 func apply_command(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool, tapped: bool) -> void:
-	body.global_rotation.y = yaw
-	var pivot := body.first_person_camera.get_parent() as Node3D
-	pivot.rotation.x = pitch
-	body.set_move_intent(direction, sprint, crouch, tapped, tapped and not crouch)
+	body.set_network_intent(direction, yaw, pitch, sprint, crouch, tapped)
 
 
 func snapshot(peer_id: int) -> Array:
@@ -95,10 +102,10 @@ func snapshot(peer_id: int) -> Array:
 	var gun := [weapon.equipped, weapon.ammo.loaded, weapon.ammo.reserve, weapon.reload_remaining,
 		weapon.reload_duration, weapon.handling.aim_fraction, weapon.handling.modifiers, weapon.handling.accumulated]
 	return [peer_id, body.global_position, body.global_rotation.y, body.get_real_velocity(),
-		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun]
+		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun, body.capture_network_motion()]
 
 
-func receive_snapshot(sample: Array) -> void:
+func receive_snapshot(tick: int, sample: Array) -> void:
 	_target_position = sample[1]
 	_target_yaw = sample[2]
 	_velocity = sample[3]
@@ -106,8 +113,18 @@ func receive_snapshot(sample: Array) -> void:
 	_target_eye = sample[5]
 	_target_pitch = sample[7]
 	var previous_life := duel.life
+	var was_alive := duel.health > 0.0
 	duel.apply_snapshot(sample[8])
-	_snap_position = _snap_position or previous_life != duel.life
+	var reset := previous_life != duel.life or was_alive != (duel.health > 0.0)
+	_snap_position = _snap_position or reset
+	if prediction != null:
+		if duel.health > 0.0:
+			prediction.receive(sample[6], sample[10], reset)
+		elif was_alive:
+			prediction.clear()
+	if _pose_buffer != null:
+		var discontinuity := global_position.distance_squared_to(_target_position) > 16.0
+		_pose_buffer.add(tick, sample, reset or discontinuity)
 	_receive_weapon(sample[9])
 
 
@@ -128,12 +145,36 @@ func _receive_weapon(data: Array) -> void:
 
 func _process(delta: float) -> void:
 	if not _authoritative:
-		_interpolate(1.0 - exp(-22.0 * delta))
 		weapon.hit_flash = maxf(0.0, weapon.hit_flash - delta)
-		if _presentation != null:
-			_presentation.present_replica(_state as FpsController.State, _velocity, delta)
+		if _pose_buffer != null:
+			_present_buffered(delta)
+		elif prediction == null or duel.health <= 0.0:
+			_interpolate(1.0 - exp(-22.0 * delta))
+			if _presentation != null:
+				_presentation.present_replica(_state as FpsController.State, _velocity, delta)
 	if visual != null:
 		visual.visible = duel.health > 0.0
+
+
+func _present_buffered(delta: float) -> void:
+	if not _pose_buffer.advance(delta):
+		return
+	var before := _pose_buffer.before
+	var after := _pose_buffer.after
+	var weight := _pose_buffer.weight
+	var pivot := body.first_person_camera.get_parent() as Node3D
+	var origin: Vector3 = before[1]
+	var velocity: Vector3 = before[3]
+	global_position = origin.lerp(after[1], weight)
+	rotation.y = lerp_angle(before[2], after[2], weight)
+	pivot.position.y = lerpf(before[5], after[5], weight)
+	pivot.rotation.x = lerpf(before[7], after[7], weight)
+	velocity = velocity.lerp(after[3], weight)
+	body.horizontal_speed = Vector2(velocity.x, velocity.z).length()
+	var state: int = after[4] if weight >= 1.0 else before[4]
+	weapon.handling.stance = GunplayHandling.stance_for(state as FpsController.State)
+	if _presentation != null:
+		_presentation.present_replica(state as FpsController.State, velocity, delta)
 
 
 func _interpolate(weight: float) -> void:

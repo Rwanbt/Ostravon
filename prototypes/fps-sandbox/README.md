@@ -14,6 +14,23 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Network Lab P0.6.3
+
+Ouvrir `res://network/multiplayer_lab.tscn` avec **F6**. Lancer un serveur et deux clients avec les commandes de P0.6.1 ci-dessous. En mode hôte, le joueur local partage déjà la simulation serveur. Chez un client, la prédiction est activée par défaut. Pour comparer à l’ancienne présentation, désactiver **Prédiction et interpolation réseau** avant de rejoindre, ou passer `--legacy-network`.
+
+La simulation réutilise le contrôleur FPS à 60 Hz. Le client garde au plus 128 entrées et états prédits, compare la dernière commande confirmée et rejoue au plus 32 commandes par correction. Le décalage visuel de la caméra se dissipe séparément de la correction physique. Le cache interne des contacts de Jolt ne peut pas être restitué exactement. Les joueurs distants avancent dans un tampon de 12 instantanés au maximum, avec un retard de présentation nominal de 100 ms pour absorber les variations de livraison. L’arme, les dégâts et les munitions restent sous autorité serveur.
+
+Dans le menu, choisir un **RTT ajouté au client** de 0, 30, 60, 100 ou 150 ms. La moitié du délai est ajoutée dans chaque sens, avec le jitter sélectionné par sens. La perte s’applique aux commandes de mouvement et aux instantanés. Les actions fiables et confirmations de tir subissent le délai en conservant leur ordre. Les actions d’arme et les appuis sur C disposent d’une copie fiable de la commande de mouvement associée. Le serveur revient à une entrée neutre après 425 ms sans commande fraîche. Le menu hôte joue directement sur le serveur. Régler la simulation sur chaque client qui doit être affecté. En ligne de commande, ajouter par exemple `--lab-rtt=100 --lab-jitter=8 --lab-loss=5` après `--`.
+
+**F4** affiche les FPS, le RTT natif ENet, l’écho d’une commande via un instantané, la fréquence de simulation et l’intervalle entre instantanés. Le RTT natif exclut le délai artificiel. Le client prédit affiche aussi le nombre de commandes en attente, les corrections et la profondeur du dernier rejeu.
+
+Pour l’essai humain, comparer la marche, le sprint, la glissade avec **C**, les inversions et les rampes avec puis sans prédiction. Ouvrir F4 pendant un duel, puis essayer 100 et 150 ms. Utiliser le même plafond d’images par seconde sur chaque instance, par exemple `--max-fps 120` avant le séparateur `--` des commandes de lancement.
+
+```powershell
+./tests/run_arena_network_probe.ps1 -Godot $Godot -Port 17410 -Feel -LabRtt 100 -Jitter 8 -Loss 5
+./tests/run_arena_network_probe.ps1 -Godot $Godot -Port 17411 -Duel -LabRtt 100 -Jitter 8 -Loss 5
+```
+
 ## Duel Arena Lab P0.6.2
 
 Ouvrir `res://network/multiplayer_lab.tscn` et appuyer sur **F6**. Héberger une partie ou rejoindre le serveur avec le menu. Les commandes PowerShell de la section suivante s’appliquent aussi à cette version. **F5** lance toujours les laboratoires solo.

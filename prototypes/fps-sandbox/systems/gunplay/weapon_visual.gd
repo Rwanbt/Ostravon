@@ -63,6 +63,8 @@ func _ready() -> void:
 
 
 func _setup() -> void:
+	if not is_inside_tree():
+		return
 	_weapon = get_parent() as GunplayWeapon
 	var player := _weapon.player
 	_camera = player.first_person_camera as FpsCameraEffects
@@ -257,7 +259,7 @@ func _update_third(delta: float, third: bool) -> void:
 
 
 func _align_third_grip() -> void:
-	if not _third.visible:
+	if not is_inside_tree() or not _third.is_visible_in_tree() or not _world_skeleton.is_inside_tree():
 		return
 	var wrist := _world_skeleton.global_transform * _world_skeleton.get_bone_global_pose(_world_wrist)
 	var held := wrist.orthonormalized() * _world_grip.transform.affine_inverse()

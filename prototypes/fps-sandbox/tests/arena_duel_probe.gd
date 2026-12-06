@@ -8,6 +8,9 @@ var _session: ArenaNetworkSession
 var _fails := 0
 var _role := ""
 var _port := 17064
+var _rtt := 0
+var _jitter := 0
+var _loss := 0.0
 
 
 func _initialize() -> void:
@@ -20,12 +23,19 @@ func _run() -> void:
 			_role = argument.trim_prefix("--probe=")
 		if argument.begins_with("--test-port="):
 			_port = int(argument.trim_prefix("--test-port="))
+		if argument.begins_with("--probe-rtt="):
+			_rtt = int(argument.trim_prefix("--probe-rtt="))
+		if argument.begins_with("--probe-jitter="):
+			_jitter = int(argument.trim_prefix("--probe-jitter="))
+		if argument.begins_with("--probe-loss="):
+			_loss = float(argument.trim_prefix("--probe-loss="))
 	create_timer(23.0).timeout.connect(func():
 		push_error("Duel probe timed out: %s (%s)" % [_role, _session.message])
 		quit(1))
 	var scene := MENU.instantiate()
 	root.add_child(scene)
 	_session = scene.get_node("Session") as ArenaNetworkSession
+	_session.conditions.configure(_rtt, _jitter, _loss)
 	if _role == "server":
 		_expect(_session.host("Duel", _port, true) == OK, "ENet server listens")
 	else:
@@ -120,11 +130,17 @@ func _check_equipment_and_reload(local: ArenaNetworkAvatar, rival: ArenaNetworkA
 	_click(&"reload_pistol")
 	await _wait(func(): return local.weapon.reload_remaining > 0.0)
 	_click(&"reload_pistol")
+	# Force a movement correction while the server reload is running.
+	var previous_corrections := local.prediction.corrections
+	var shots_before_reload := local.confirmed_shot
+	local.body.global_position += Vector3.UP * 0.25
 	_expect(local.weapon.ammo.loaded == loaded, "Reload begins without transferring rounds early")
 	await _wait(func(): return local.weapon.reload_remaining <= 0.0 and local.weapon.handling.aim_fraction > 0.8)
 	_expect(local.weapon.ammo.loaded == local.weapon.config.capacity()
 		and local.weapon.ammo.loaded + local.weapon.ammo.reserve == loaded + reserve,
 		"One server reload conserves rounds and resumes held ADS")
+	_expect(local.prediction.corrections > previous_corrections and local.confirmed_shot == shots_before_reload,
+		"Reconciling during reload does not generate another shot")
 	_expect(rival.confirmed_shot == 1, "Reverse shot effect is delivered once")
 
 
@@ -157,6 +173,7 @@ func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	_expect(is_equal_approx(rival.duel.health, 75.0), "Reverse shot updates the remote health")
 	await _wait(func(): return local.duel.health <= 0.0)
 	_click(&"fire_pistol")
+	_expect(local.prediction.pending_commands == 0, "Death clears pending movement predictions")
 	_expect(local.duel.deaths == 1 and rival.duel.eliminations == 1,
 		"Death and elimination counters also synchronize on the victim")
 	await _wait(func(): return local.duel.life == 2 and local.weapon.equipped)
@@ -194,8 +211,12 @@ func _action(action: StringName, pressed: bool) -> void:
 
 
 func _wait(predicate: Callable) -> void:
-	while not predicate.call():
+	while _session.is_running() and not predicate.call():
 		await process_frame
+	if not _session.is_running():
+		push_error("Duel disconnected before the expected state: " + _role)
+		quit(1)
+		await create_timer(1000).timeout
 
 
 func _by_name(nickname: String) -> ArenaNetworkAvatar:

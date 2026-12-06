@@ -1,5 +1,7 @@
 extends Control
 
+const RTT_PRESETS := [0, 30, 60, 100, 150]
+
 @onready var _session: ArenaNetworkSession = $Session
 @onready var _panel: PanelContainer = $Menu
 @onready var _rows: VBoxContainer = $Menu/Rows
@@ -13,6 +15,11 @@ var _join_button: Button
 var _leave_button: Button
 var _resume_button: Button
 var _reticle: GunplaySpreadReticle
+var _prediction_toggle: CheckButton
+var _rtt_field: OptionButton
+var _jitter_field: SpinBox
+var _loss_field: SpinBox
+var _show_network := false
 
 
 func _ready() -> void:
@@ -29,6 +36,7 @@ func _ready() -> void:
 	_port_field.max_value = 65535
 	_port_field.value = ArenaNetworkSession.DEFAULT_PORT
 	port_row.add_child(_port_field)
+	_build_network_options()
 	_host_button = _button("Héberger", _host)
 	_join_button = _button("Rejoindre", _join)
 	_resume_button = _button("Reprendre", _resume)
@@ -38,6 +46,31 @@ func _ready() -> void:
 	_session.status_changed.connect(_refresh)
 	_refresh()
 	_parse_arguments()
+
+
+func _build_network_options() -> void:
+	_prediction_toggle = CheckButton.new()
+	_prediction_toggle.text = "Prédiction et interpolation réseau"
+	_prediction_toggle.button_pressed = true
+	_rows.add_child(_prediction_toggle)
+	_rtt_field = OptionButton.new()
+	for value in RTT_PRESETS:
+		_rtt_field.add_item("%d ms" % value)
+	_row("RTT ajouté au client").add_child(_rtt_field)
+	_jitter_field = SpinBox.new()
+	_jitter_field.max_value = 60.0
+	_jitter_field.suffix = " ms"
+	_row("Jitter par sens").add_child(_jitter_field)
+	_loss_field = SpinBox.new()
+	_loss_field.max_value = 50.0
+	_loss_field.suffix = " %"
+	_row("Perte par sens").add_child(_loss_field)
+
+
+func _apply_network_options() -> void:
+	_session.legacy_network = not _prediction_toggle.button_pressed
+	_session.conditions.configure(RTT_PRESETS[_rtt_field.selected],
+		int(_jitter_field.value), _loss_field.value)
 
 
 func _row(title: String) -> HBoxContainer:
@@ -67,14 +100,21 @@ func _button(title: String, action: Callable) -> Button:
 
 
 func _host() -> void:
+	_session.legacy_network = not _prediction_toggle.button_pressed
+	_session.conditions.configure(0, 0, 0)
 	_session.host(_name_field.text, int(_port_field.value))
 
 
 func _join() -> void:
+	_apply_network_options()
 	_session.join(_name_field.text, _address_field.text.strip_edges(), int(_port_field.value))
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"gunplay_statistics"):
+		_show_network = not _show_network
+		get_viewport().set_input_as_handled()
+		return
 	if _session.local_id == 0 or not event.is_action_pressed(&"release_mouse"):
 		return
 	if _panel.visible:
@@ -104,6 +144,10 @@ func _open_solo(scene: String) -> void:
 
 func _refresh() -> void:
 	var running := _session.is_running()
+	_prediction_toggle.disabled = running
+	_rtt_field.disabled = running
+	_jitter_field.editable = not running
+	_loss_field.editable = not running
 	_host_button.disabled = running
 	_join_button.disabled = running
 	_leave_button.visible = running
@@ -128,18 +172,16 @@ func _refresh() -> void:
 func _process(_delta: float) -> void:
 	var role := _session.role if _session.is_running() else "Menu"
 	var id := str(_session.local_id) if _session.local_id != 0 else "—"
-	var latency := ("%d ms" % _session.latency_ms) if _session.latency_ms >= 0 else "—"
-	_status.text = "%s · %s\nID %s · Joueurs %d/2 · Écho commande %s" % [
-		role, _session.message, id, _session.players.size(), latency]
+	_status.text = "%s · %s\nID %s · Joueurs %d/2" % [role, _session.message, id, _session.players.size()]
 	if _session.local_id != 0:
 		var names := PackedStringArray()
 		for avatar in _session.players.values():
 			names.append(avatar.nickname)
 		_status.text += "\n%s · Échap Menu" % ", ".join(names)
 		_show_duel(_session.players[_session.local_id])
-		if _session.snapshot_interval_ms > 0.0:
-			var interval := _session.snapshot_interval_ms
-			_status.text += "\nInstantanés %.1f Hz · intervalle %.0f ms" % [1000.0 / interval, interval]
+	_status.text += "\nF4 · Diagnostic réseau"
+	if _show_network:
+		_show_telemetry()
 
 
 func _show_duel(local: ArenaNetworkAvatar) -> void:
@@ -159,6 +201,25 @@ func _show_duel(local: ArenaNetworkAvatar) -> void:
 	_status.text += "\n1 / 0 Équiper / Ranger · Clic droit ADS · R Recharger"
 
 
+func _show_telemetry() -> void:
+	var rtt := _session.rtt_ms()
+	var interval := _session.snapshot_interval_ms
+	var rate := 1000.0 / interval if interval > 0.0 else 0.0
+	_status.text += "\nFPS %d · RTT ENet %s · écho %s · simulation %.1f Hz" % [
+		Engine.get_frames_per_second(), "%.0f ms" % rtt if rtt >= 0.0 else "—",
+		"%d ms" % _session.latency_ms if _session.latency_ms >= 0 else "—", _session.simulation_hz]
+	_status.text += "\nInstantanés %.1f Hz · %.1f ms · Lab +%d ms / ±%d ms / %.0f %%" % [
+		rate, interval, _session.conditions.rtt_ms, _session.conditions.jitter_ms, _session.conditions.loss_percent]
+	var actor := _session.players.get(_session.local_id) as ArenaNetworkAvatar
+	var prediction := actor.prediction if actor != null else null
+	if prediction != null:
+		_status.text += "\nAttente %d · corrections %d · moy. %.3f m / max. %.3f m · rejeu %d" % [
+			prediction.pending_commands, prediction.corrections,
+			prediction.correction_sum / maxi(1, prediction.corrections), prediction.max_correction, prediction.last_replay]
+	elif _session.legacy_network:
+		_status.text += "\nMode historique : attente de l’état serveur"
+
+
 func _parse_arguments() -> void:
 	var args := OS.get_cmdline_user_args()
 	var address := ""
@@ -170,6 +231,15 @@ func _parse_arguments() -> void:
 				get_tree().quit(2)
 				return
 			_port_field.value = int(port)
+		elif argument == "--legacy-network":
+			_prediction_toggle.button_pressed = false
+		elif argument.begins_with("--lab-rtt="):
+			var index := RTT_PRESETS.find(int(argument.trim_prefix("--lab-rtt=")))
+			_rtt_field.select(maxi(index, 0))
+		elif argument.begins_with("--lab-jitter="):
+			_jitter_field.value = float(argument.trim_prefix("--lab-jitter="))
+		elif argument.begins_with("--lab-loss="):
+			_loss_field.value = float(argument.trim_prefix("--lab-loss="))
 		elif argument.begins_with("--name="):
 			_name_field.text = argument.trim_prefix("--name=")
 		elif argument.begins_with("--join="):

@@ -6,6 +6,10 @@ signal respawned
 
 enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING, VAULTING, MANTLING }
 enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
+enum MotionField {
+	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
+	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS
+}
 
 @export_group("Movement")
 @export_range(0.0, 20.0) var walk_speed: float = 4.5
@@ -113,6 +117,11 @@ const ParkourTrajectory = preload("res://player/fps_parkour_trajectory.gd")
 var _parkour: ParkourTrajectory
 var _parkour_elapsed: float = 0.0
 var _parkour_duration: float = 0.0
+var _network_floor_pending := false
+var _network_floor := false
+var _network_normal := Vector3.ZERO
+var _network_real_velocity := Vector3.ZERO
+var _replaying_motion := false
 
 
 func _ready() -> void:
@@ -158,7 +167,8 @@ func respawn() -> void:
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
-	respawned.emit()
+	if not _replaying_motion:
+		respawned.emit()
 
 
 func set_move_intent(direction: Vector2, sprint: bool, crouch: bool,
@@ -173,7 +183,7 @@ func set_move_intent(direction: Vector2, sprint: bool, crouch: bool,
 	if _posture == Posture.SLIDING and pressed:
 		_slide_cancel_requested = true
 		return
-	var compatible := _posture == Posture.UPRIGHT and is_on_floor() and not _is_crouched()
+	var compatible := _posture == Posture.UPRIGHT and _motion_has_floor() and not _is_crouched()
 	# A fresh crouch press is independent of holding or releasing sprint.
 	if compatible and (not crouch or crouch_released):
 		_slide_armed = true
@@ -259,6 +269,10 @@ func get_movement_state() -> State:
 
 
 func _physics_process(delta: float) -> void:
+	_advance_motion(delta)
+
+
+func _advance_motion(delta: float) -> void:
 	if global_position.y < fall_limit:
 		respawn()
 		return
@@ -273,7 +287,7 @@ func _physics_process(delta: float) -> void:
 	# While the crouch command is remembered, keep the sprint target alive so
 	# the player can reach the slide threshold instead of slowing into a crouch.
 	_slide_pending = (trigger_slide or buffered_slide) and _posture == Posture.UPRIGHT \
-		and _slide_armed and _sprint_requested and is_on_floor() \
+		and _slide_armed and _sprint_requested and _motion_has_floor() \
 		and not _is_crouched() and not _input_direction.is_zero_approx()
 	if toggle_prone:
 		_try_toggle_prone()
@@ -298,7 +312,7 @@ func _physics_process(delta: float) -> void:
 
 func _move_upright(delta: float) -> void:
 	_update_stance(delta)
-	var grounded := is_on_floor()
+	var grounded := _motion_has_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
 	var jumping := _jump_requested and grounded
 	_jump_requested = false
@@ -344,13 +358,13 @@ func _move_upright(delta: float) -> void:
 
 
 func _can_slide() -> bool:
-	return _posture == Posture.UPRIGHT and _slide_armed and is_on_floor() \
+	return _posture == Posture.UPRIGHT and _slide_armed and _motion_has_floor() \
 		and _sprint_requested and not _is_crouched() \
 		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed
 
 
 func _begin_slide() -> void:
-	var actual := get_real_velocity()
+	var actual := _network_real_velocity if _network_floor_pending else get_real_velocity()
 	_slide_velocity = Vector2(actual.x, actual.z)
 	_slide_remaining = slide_duration
 	_slide_armed = false
@@ -380,7 +394,7 @@ func _update_slide(delta: float) -> void:
 	if opposition == 0.0 and not steering_axis.is_zero_approx():
 		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length()
 		heading = heading.rotated(clampf(heading.angle_to(steering_axis), -turn_limit, turn_limit))
-	var downhill := get_gravity().slide(get_floor_normal())
+	var downhill := get_gravity().slide(_motion_floor_normal())
 	var slope_acceleration := Vector2(downhill.x, downhill.z).dot(heading)
 	var active_brake := slide_active_brake * opposition
 	var speed := maxf(0.0, _slide_velocity.length() +
@@ -655,4 +669,63 @@ func _try_step_down() -> void:
 		global_position = before
 		return
 	velocity.y = 0.0
-	stepped_down.emit(before.y - global_position.y)
+	if not _replaying_motion:
+		stepped_down.emit(before.y - global_position.y)
+
+func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool, tapped: bool) -> void:
+	global_rotation.y = yaw
+	_view_pivot.rotation.x = pitch
+	set_move_intent(direction, sprint, crouch, tapped, tapped and not crouch)
+
+
+func _motion_has_floor() -> bool:
+	return _network_floor if _network_floor_pending else is_on_floor()
+
+
+func _motion_floor_normal() -> Vector3:
+	return _network_normal if _network_floor_pending else get_floor_normal()
+
+
+func advance_network_motion(delta: float, replayed: bool) -> void:
+	_replaying_motion = replayed
+	_advance_motion(delta)
+	_network_floor_pending = false
+	_replaying_motion = false
+
+
+func capture_network_motion() -> Array:
+	var flags := int(_sprint_requested) | (int(_crouch_requested) << 1) | (int(_crouch_held) << 2) \
+		| (int(_ignore_crouch_until_release) << 3) | (int(_slide_requested) << 4) \
+		| (int(_slide_pending) << 5) | (int(_slide_armed) << 6) | (int(_slide_cancel_requested) << 7)
+	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
+		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
+		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags]
+
+
+func restore_network_motion(state: Array) -> void:
+	global_position = state[MotionField.POSITION]
+	global_rotation.y = state[MotionField.YAW]
+	_view_pivot.rotation.x = state[MotionField.PITCH]
+	velocity = state[MotionField.VELOCITY]
+	_network_real_velocity = state[MotionField.REAL_VELOCITY]
+	_network_floor = state[MotionField.GROUNDED]
+	_network_normal = state[MotionField.NORMAL]
+	_network_floor_pending = true
+	_set_height(state[MotionField.HEIGHT])
+	_posture = state[MotionField.POSTURE] as Posture
+	horizontal_speed = state[MotionField.SPEED]
+	_input_direction = state[MotionField.DIRECTION]
+	_smoothed_target_speed = state[MotionField.TARGET_SPEED]
+	_step_down_grace = state[MotionField.STEP_GRACE]
+	_slide_remaining = state[MotionField.SLIDE_TIME]
+	_slide_velocity = state[MotionField.SLIDE_VELOCITY]
+	_slide_buffer_remaining = state[MotionField.SLIDE_BUFFER]
+	var flags: int = state[MotionField.FLAGS]
+	_sprint_requested = bool(flags & 1)
+	_crouch_requested = bool(flags & 2)
+	_crouch_held = bool(flags & 4)
+	_ignore_crouch_until_release = bool(flags & 8)
+	_slide_requested = bool(flags & 16)
+	_slide_pending = bool(flags & 32)
+	_slide_armed = bool(flags & 64)
+	_slide_cancel_requested = bool(flags & 128)

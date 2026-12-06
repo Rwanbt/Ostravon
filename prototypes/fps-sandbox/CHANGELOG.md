@@ -1,5 +1,12 @@
 # Historique des versions
 
+## P0.6.3 — Réactivité réseau
+
+- Prédiction locale avec le contrôleur FPS, réconciliation des états confirmés et rejeu borné du déplacement.
+- Interpolation distante sur les ticks des instantanés, lissage des corrections de caméra et suppression des avatars au départ.
+- Network Lab avec comparaison au mode historique, RTT ajouté par sens, jitter, pertes et diagnostic F4.
+- Sondes de glissade, de rampes, de reconnexion et de duel en réseau dégradé.
+
 ## P0.6.2 — Duel multijoueur
 
 - Pistolet, visée, rechargement, munitions et états visuels synchronisés entre les deux joueurs de l’Arena Lab.

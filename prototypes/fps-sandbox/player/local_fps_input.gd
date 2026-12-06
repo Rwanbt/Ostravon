@@ -86,6 +86,8 @@ func _physics_process(_delta: float) -> void:
 	_crouch_release_pending = false
 	_jump_tap_pending = false
 	if not _captured or _suspended:
+		if network_input:
+			move_sampled.emit(Vector2.ZERO, false, false, false)
 		return
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
 	var sprint := Input.is_action_pressed(&"sprint")

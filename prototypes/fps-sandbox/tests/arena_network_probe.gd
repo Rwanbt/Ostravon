@@ -7,6 +7,7 @@ var _failures := 0
 var _port := 7000
 var _role := ""
 var _host_mode := false
+var _sync_file := ""
 
 
 func _initialize() -> void:
@@ -19,6 +20,8 @@ func _run() -> void:
 			_role = argument.trim_prefix("--probe=")
 		if argument.begins_with("--test-port="):
 			_port = int(argument.trim_prefix("--test-port="))
+		if argument.begins_with("--probe-sync="):
+			_sync_file = argument.trim_prefix("--probe-sync=")
 		if argument == "--host-mode":
 			_host_mode = true
 	create_timer(24.0).timeout.connect(func():
@@ -52,12 +55,19 @@ func _server() -> void:
 		"Server owns one controller per peer at separate spawns")
 	var origin_a := first.body.global_position
 	var origin_b := second.body.global_position
-	await create_timer(2.1).timeout
-	_expect(first.acknowledged > 0 and second.acknowledged > 0,
+	var limit := Time.get_ticks_msec() + 3000
+	while is_instance_valid(first) and is_instance_valid(second) and Time.get_ticks_msec() < limit:
+		if first.body.global_position.distance_to(origin_a) > 1.0 \
+				and second.body.global_position.distance_to(origin_b) > 1.0:
+			break
+		await process_frame
+	var present := is_instance_valid(first) and is_instance_valid(second)
+	_expect(present and first.acknowledged > 0 and second.acknowledged > 0,
 		"Authoritative simulation consumes both command streams")
-	_expect(first.body.global_position.distance_to(origin_a) > 1.0
+	_expect(present and first.body.global_position.distance_to(origin_a) > 1.0
 		and second.body.global_position.distance_to(origin_b) > 1.0,
 		"Both characters move independently on the server")
+	_mark(_sync_file + "-server")
 	await _wait_for_players(0)
 	await process_frame
 	_expect(_session.get_node("ArenaLab").get_children().filter(
@@ -114,14 +124,17 @@ func _client() -> void:
 		and not local.body.is_physics_processing(), "One local controller and one visible remote mannequin")
 	var local_start := local.body.global_position
 	var remote_start := remote.global_position
+	var remote_id := int(str(remote.name))
+	var tracked: WeakRef = weakref(remote)
 	if _role == "bravo":
 		await create_timer(0.60).timeout
 	Input.action_press(&"move_right")
 	Input.action_press(&"sprint")
+	var minimum_sequence := _session._send_sequence + 1
 	var start_sprint := Time.get_ticks_msec()
-	while local._velocity.length() < 6.5 and Time.get_ticks_msec() - start_sprint < 800:
+	while not _sprint_is_current(local, minimum_sequence) and Time.get_ticks_msec() - start_sprint < 1400:
 		await process_frame
-	_expect(local._state == FpsController.State.SPRINTING, "Sprint state is replicated")
+	_expect(_sprint_is_current(local, minimum_sequence), "Sprint comes from a recent acknowledged snapshot")
 	_key_c(true)
 	var start_slide := Time.get_ticks_msec()
 	while local._state != FpsController.State.SLIDING and Time.get_ticks_msec() - start_slide < 400:
@@ -134,15 +147,32 @@ func _client() -> void:
 	_expect(local.acknowledged > 0 and _session.latency_ms >= 0
 		and local.body.global_position.distance_to(local_start) > 1.2,
 		"Local movement is driven by acknowledged snapshots")
-	_expect(remote.global_position.distance_to(remote_start) > 1.2,
+	var current_remote := _session.players.get(remote_id) as ArenaNetworkAvatar
+	_expect(current_remote != null and current_remote.global_position.distance_to(remote_start) > 1.2,
 		"Remote mannequin interpolates the other player's movement")
 	if _role == "bravo":
+		_mark(_sync_file)
 		await _wait_for_players(1)
-		_expect(_session.players.has(_session.local_id), "Remote departure leaves only the local character")
-	else:
-		await create_timer(0.85).timeout
+		await process_frame
+		_expect(_session.players.has(_session.local_id) and tracked.get_ref() == null,
+			"Remote departure removes the actor while preserving the local character")
+	elif not _host_mode:
+		while not FileAccess.file_exists(_sync_file) or not FileAccess.file_exists(_sync_file + "-server"):
+			await process_frame
 	_session.disconnect_session()
 	_expect(_session.players.is_empty() and _session.local_id == 0, "Client clears the session on disconnect")
+
+
+func _mark(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_line("checked")
+		file.close()
+
+
+func _sprint_is_current(actor: ArenaNetworkAvatar, minimum_sequence: int) -> bool:
+	return actor.acknowledged >= minimum_sequence and Time.get_ticks_msec() - _session._received_at < 100 \
+		and actor._state == FpsController.State.SPRINTING and actor._velocity.length() >= 6.5
 
 
 func _key_c(pressed: bool) -> void:
