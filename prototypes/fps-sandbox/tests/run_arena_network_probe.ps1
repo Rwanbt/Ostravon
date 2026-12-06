@@ -3,10 +3,12 @@ param(
     [string]$Godot,
     [ValidateRange(1, 65535)]
     [int]$Port = 17061,
-    [switch]$HostMode
+    [switch]$HostMode,
+    [switch]$Duel
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Duel -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
 $project = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path ([IO.Path]::GetTempPath()) ('ostravon-arena-probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $logDir | Out-Null
@@ -15,6 +17,7 @@ $processes = [ordered]@{}
 function Start-Probe([string]$role) {
     $arguments = @('--headless', '--max-fps', '120', '--path', '.', '--script',
         'res://tests/arena_network_probe.gd', '--', "--probe=$role", "--test-port=$Port")
+    if ($Duel) { $arguments[6] = 'res://tests/arena_duel_probe.gd' }
     if ($HostMode) { $arguments += '--host-mode' }
     $processes[$role] = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $project `
         -RedirectStandardOutput (Join-Path $logDir "$role.out") `

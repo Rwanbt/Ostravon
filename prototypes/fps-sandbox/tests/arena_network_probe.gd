@@ -81,6 +81,17 @@ func _check_listen_host() -> void:
 	Input.action_release(&"move_right")
 	_expect(local.body.global_position.distance_to(origin) > 1.0 and local.acknowledged > 0,
 		"Listen host input runs through the authoritative command path")
+	var rounds := local.weapon.ammo.loaded
+	var trigger := InputEventAction.new()
+	trigger.action = &"fire_pistol"
+	trigger.pressed = true
+	Input.parse_input_event(trigger)
+	trigger = InputEventAction.new()
+	trigger.action = &"fire_pistol"
+	Input.parse_input_event(trigger)
+	await create_timer(0.25).timeout
+	_expect(local.confirmed_shot == 1 and local.weapon.ammo.loaded == rounds - 1,
+		"Listen host fires through the same authoritative pistol")
 	await _wait_for_players(1)
 	_session.disconnect_session()
 
@@ -98,7 +109,7 @@ func _client() -> void:
 	_expect(is_equal_approx(local.body.position.x, 0.0)
 		and is_equal_approx(local.global_position.x, spawn_side * 16.8),
 		"Local controller starts at the assigned arena spawn")
-	_expect(local.controls != null and remote != null and remote.body == null
+	_expect(local.controls != null and remote != null and not remote.body.is_physics_processing() and remote.controls == null
 		and remote.visual != null and remote.visual.is_visible_in_tree()
 		and not local.body.is_physics_processing(), "One local controller and one visible remote mannequin")
 	var local_start := local.body.global_position

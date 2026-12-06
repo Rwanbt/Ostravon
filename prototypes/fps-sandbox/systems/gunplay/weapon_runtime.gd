@@ -18,6 +18,9 @@ var resolver := GunplayHitscan.new()
 var handling := GunplayHandling.new()
 var spread_random := RandomNumberGenerator.new()
 var muzzle_provider: Callable
+var server_ballistics := false
+var hit_exclusions: Array[RID] = []
+var _shot_command: int = 0
 var equipped: bool = false
 var aim_requested: bool = false
 var cooldown: float = 0.0
@@ -64,6 +67,20 @@ func set_trigger(pressed: bool) -> void:
 		return
 	_trigger_expires = elapsed + TRIGGER_BUFFER_SECONDS
 	fire_status = FireStatus.BUFFERED if cooldown > 0.0 else FireStatus.NONE
+
+
+func request_network_shot(command: int) -> void:
+	set_trigger(true)
+	set_trigger(false)
+	if _trigger_expires >= 0.0:
+		_shot_command = command
+
+
+func present_confirmed_shot(result: Dictionary, ordinal: int, local: bool) -> void:
+	shots = ordinal
+	if local and float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	fired.emit(result)
 
 
 func cancel_input() -> void:
@@ -156,14 +173,15 @@ func _fire() -> void:
 	shots += 1
 	if first_shot_time < 0.0:
 		first_shot_time = elapsed
-	var center := camera.get_viewport().get_visible_rect().get_center()
-	var eye := camera.project_ray_origin(center)
-	var direction := camera.project_ray_normal(center)
-	var muzzle := camera.to_global(Vector3(0.16, -0.12, -0.51))
-	if muzzle_provider.is_valid():
+	var aim := _shot_geometry()
+	var eye := aim.origin
+	var direction := -aim.basis.z
+	var muzzle := aim * Vector3(0.16, -0.12, -0.51)
+	if not server_ballistics and muzzle_provider.is_valid():
 		muzzle = muzzle_provider.call()
 	var aim_camera := player.get_viewport().get_camera_3d()
-	if aim_camera != null and aim_camera != camera:
+	if not server_ballistics and aim_camera != null and aim_camera != camera:
+		var center := camera.get_viewport().get_visible_rect().get_center()
 		eye = aim_camera.project_ray_origin(center)
 		direction = aim_camera.project_ray_normal(center)
 		# The third-person eye can be several metres behind the character.
@@ -177,13 +195,23 @@ func _fire() -> void:
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
 	var result := resolver.resolve(player.get_world_3d().direct_space_state,
-		eye, sampled, muzzle, player.get_rid(), config)
+		eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+	if server_ballistics:
+		result["command"] = _shot_command
+		result["tick"] = Engine.get_physics_frames()
 	result["spread_degrees"] = cone
 	result["shot_direction"] = sampled
 	handling.record_shot(config)
-	if result.has("damage"):
+	if float(result.get("damage", 0.0)) > 0.0:
 		_register_hit(result)
 	fired.emit(result)
+
+
+func _shot_geometry() -> Transform3D:
+	if server_ballistics:
+		return (camera.get_parent() as Node3D).global_transform.orthonormalized()
+	var center := camera.get_viewport().get_visible_rect().get_center()
+	return Transform3D(Basis.looking_at(camera.project_ray_normal(center)), camera.project_ray_origin(center))
 
 
 func _register_hit(result: Dictionary) -> void:

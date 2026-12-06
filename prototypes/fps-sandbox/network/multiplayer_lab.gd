@@ -12,6 +12,7 @@ var _host_button: Button
 var _join_button: Button
 var _leave_button: Button
 var _resume_button: Button
+var _reticle: GunplaySpreadReticle
 
 
 func _ready() -> void:
@@ -108,9 +109,17 @@ func _refresh() -> void:
 	_leave_button.visible = running
 	_resume_button.visible = _session.local_id != 0
 	if _session.local_id == 0:
+		if is_instance_valid(_reticle):
+			_reticle.queue_free()
+			_reticle = null
 		_panel.show()
 	elif _session.message == "En jeu.":
 		var local := _session.players[_session.local_id]
+		if _reticle == null:
+			_reticle = GunplaySpreadReticle.new()
+			_reticle.weapon = local.weapon
+			_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_reticle)
 		if local.controls.is_captured():
 			_panel.hide()
 	print("%s %s · %d joueur(s)" % [_session.role, _session.message, _session.players.size()])
@@ -127,6 +136,27 @@ func _process(_delta: float) -> void:
 		for avatar in _session.players.values():
 			names.append(avatar.nickname)
 		_status.text += "\n%s · Échap Menu" % ", ".join(names)
+		_show_duel(_session.players[_session.local_id])
+		if _session.snapshot_interval_ms > 0.0:
+			var interval := _session.snapshot_interval_ms
+			_status.text += "\nInstantanés %.1f Hz · intervalle %.0f ms" % [1000.0 / interval, interval]
+
+
+func _show_duel(local: ArenaNetworkAvatar) -> void:
+	var duel := local.duel
+	var weapon := local.weapon
+	var ammo := "%d / %d" % [weapon.ammo.loaded, weapon.ammo.reserve]
+	if not weapon.equipped:
+		ammo += " · rangé"
+	elif weapon.reload_remaining > 0.0:
+		ammo += " · rechargement"
+	_status.text += "\n%.0f / %.0f PV · Pistolet %s · Élim. %d · Morts %d" % [
+		ceilf(duel.health), duel.maximum_health, ammo, duel.eliminations, duel.deaths]
+	if duel.health <= 0.0:
+		_status.text += "\nRéapparition dans %.1f s" % duel.respawn_remaining
+	elif duel.protection_remaining > 0.0:
+		_status.text += "\nProtection %.1f s" % duel.protection_remaining
+	_status.text += "\n1 / 0 Équiper / Ranger · Clic droit ADS · R Recharger"
 
 
 func _parse_arguments() -> void:

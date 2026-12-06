@@ -57,7 +57,7 @@ func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: in
 	_gain = visual_gain
 	_flash_age = 0.0
 	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
-	if result.has("damage"):
+	if float(result.get("damage", 0.0)) > 0.0:
 		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
 	if result.has("normal") and visual_gain > 0.0:
 		_start_impact(result)

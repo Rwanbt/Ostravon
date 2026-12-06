@@ -19,6 +19,20 @@ func _ready() -> void:
 	_visual.set_view(CharacterVisual.View.HIDDEN)
 
 
+func configure_network(observer: bool, replica: bool) -> void:
+	set_process_unhandled_input(false)
+	if observer:
+		_camera_view = CameraView.THIRD_PERSON
+		_sync_body_view()
+	if replica:
+		set_physics_process(false)
+
+
+func present_replica(state: FpsController.State, observed: Vector3, delta: float) -> void:
+	_visual.present(_motion_for(state), _body.global_basis.inverse() * observed,
+		state == FpsController.State.SPRINTING, 0.0, delta)
+
+
 func get_camera_view() -> CameraView:
 	return _camera_view
 

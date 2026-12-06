@@ -1,5 +1,12 @@
 # Historique des versions
 
+## P0.6.2 — Duel multijoueur
+
+- Pistolet, visée, rechargement, munitions et états visuels synchronisés entre les deux joueurs de l’Arena Lab.
+- Impacts et cadence validés côté serveur. Les tirs confirmés portent un numéro de commande et un tick serveur.
+- Points de vie, mort, réapparition, protection temporaire et compteurs d’éliminations et de morts.
+- Affichage de l’intervalle de réception des instantanés et scénario de duel reproductible à trois processus.
+
 ## P0.6.1 — Fondations multijoueurs
 
 - Menu de connexion à deux joueurs, avec mode hôte, serveur dédié ENet, pseudo et diagnostic de session.

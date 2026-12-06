@@ -14,6 +14,22 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Duel Arena Lab P0.6.2
+
+Ouvrir `res://network/multiplayer_lab.tscn` et appuyer sur **F6**. Héberger une partie ou rejoindre le serveur avec le menu. Les commandes PowerShell de la section suivante s’appliquent aussi à cette version. **F5** lance toujours les laboratoires solo.
+
+Chaque joueur apparaît avec le pistolet équipé. **Clic gauche** tire, **clic droit** vise, **R** recharge, **0** range et **1** équipe. Le HUD indique la santé, les munitions, les éliminations et les morts. Les spawns donnent 100 PV et 2 s de protection, retirée dès qu’un tir part. La réapparition rend la santé et l’équipement après 3 s. Ces trois valeurs sont réglables dans l’inspecteur du nœud serveur `Session` de la scène multijoueur.
+
+Le serveur valide chaque action d’arme avec le système de pistolet existant et effectue ses propres requêtes de collision. Les volumes corporels suivent la hauteur de la capsule et les impacts utilisent les multiplicateurs et la courbe de distance du pistolet. Les clients reçoivent les états de l’arme et les événements de tir confirmés avec leur numéro et le tick serveur. Le rechargement suit son minuteur logique. Les confirmations de commande et l’intervalle lissé des instantanés figurent dans le diagnostic.
+
+**Validation locale** depuis la racine du prototype avec `$Godot` pointant vers l’exécutable console.
+
+```powershell
+./tests/run_arena_network_probe.ps1 -Godot $Godot -Port 17064 -Duel
+```
+
+Les volumes de collision réseau sont des approximations des zones corporelles. Les tirs sont résolus dans l’état courant du serveur. La prédiction, la réconciliation et le rewind serveur avancé restent pour une passe ultérieure. F1, le parkour et les postures avancées restent disponibles en solo.
+
 ## Arena Lab multijoueur P0.6.1
 
 Ouvrir `res://network/multiplayer_lab.tscn` et appuyer sur **F6**. Le menu permet de saisir un pseudo, d’héberger une partie à deux ou de rejoindre un hôte par adresse IP et port UDP. **Échap** ouvre le menu pour reprendre ou se déconnecter. Le menu donne aussi accès aux laboratoires solo. **F5** lance toujours le Movement Lab.

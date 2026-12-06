@@ -9,6 +9,8 @@ const FBX_SLIDE: StringName = &"PistolArmature|Slide"
 const HIP := Vector3(0.164, -0.175, -0.32)
 const SHOT_POSE_TIME: float = 0.21
 
+var observer := false
+
 var _weapon: GunplayWeapon
 var _camera: FpsCameraEffects
 var _third_camera: Camera3D
@@ -78,7 +80,8 @@ func _setup() -> void:
 	_rear = _first.get_node("RearSight") as Marker3D
 	_front = _first.get_node("FrontSight") as Marker3D
 	_weapon.muzzle_provider = muzzle_position
-	_setup_first_person_arms()
+	if not observer:
+		_setup_first_person_arms()
 	if skeleton != null:
 		_world_skeleton = skeleton
 		_world_wrist = skeleton.find_bone(&"hand_r")
@@ -167,15 +170,13 @@ func _process(delta: float) -> void:
 
 func _posture_weights() -> Vector2:
 	# X lowers the weapon; Y withdraws the camera rig for tight body poses.
-	match _weapon.player.get_movement_state():
-		FpsController.State.SPRINTING: return Vector2(0.48, 0.0)
-		FpsController.State.CROUCHED: return Vector2(0.12, 0.0)
-		FpsController.State.AIRBORNE: return Vector2(0.36, 0.0)
-		FpsController.State.SLIDING: return Vector2(0.45, 0.0)
-		FpsController.State.PRONE: return Vector2(0.03, 0.0)
-		FpsController.State.LOWERING, FpsController.State.RISING:
-			return Vector2.ONE
-		FpsController.State.VAULTING, FpsController.State.MANTLING:
+	match _weapon.handling.stance:
+		GunplayHandling.Stance.SPRINT: return Vector2(0.48, 0.0)
+		GunplayHandling.Stance.CROUCH: return Vector2(0.12, 0.0)
+		GunplayHandling.Stance.AIR: return Vector2(0.36, 0.0)
+		GunplayHandling.Stance.SLIDE: return Vector2(0.45, 0.0)
+		GunplayHandling.Stance.PRONE: return Vector2(0.03, 0.0)
+		GunplayHandling.Stance.HANDS_BUSY:
 			return Vector2.ONE
 	return Vector2.ZERO
 
@@ -290,7 +291,7 @@ func _update_poses(delta: float, usable: bool) -> void:
 			GunplayHandling.Stance.PRONE, GunplayHandling.Stance.SLIDE]:
 		weight = 0.0
 	_pose.update(weight, clip, rate, action_time, _low_pose.weight)
-	if _weapon.equipped:
+	if _weapon.equipped and not observer:
 		_update_first_person_arms(clip, rate, action_time, delta)
 
 
@@ -370,7 +371,11 @@ func _on_fire(result: Dictionary) -> void:
 	_camera_kick = (_camera_kick + impulse * cfg.recoil_camera * lerpf(0.85, 0.75, _aim)).limit_length(6.0)
 	_fire_time = SHOT_POSE_TIME
 	_play(FBX_FIRE, minf(SHOT_POSE_TIME, 1.0 / cfg.fire_rate))
-	_feedback.shot(result, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
+	var feedback_event := result
+	if observer and result.has("damage"):
+		feedback_event = result.duplicate()
+		feedback_event.erase("damage")
+	_feedback.shot(feedback_event, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
 
 
 func _on_reload(duration: float) -> void:

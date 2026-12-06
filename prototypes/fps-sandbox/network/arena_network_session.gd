@@ -8,6 +8,11 @@ const SERVER_ID := 1
 const SNAPSHOT_TICKS := 3
 const COMMAND_TIMEOUT_MS := 250
 const PING_HISTORY := 128
+const ACTION_LIMIT := 8
+
+@export_range(1.0, 1000.0) var maximum_health := 100.0
+@export_range(0.1, 60.0) var respawn_delay := 3.0
+@export_range(0.0, 15.0) var spawn_protection := 2.0
 const ARENA := preload("res://labs/arena_lab/arena_lab.tscn")
 
 class Command:
@@ -19,12 +24,22 @@ class Command:
 	var press_count: int
 	var last_consumed_press: int
 	var arrival_ms: int
+	var pitch: float
+	var aiming: bool
+	var life: int
+	var last_action: int
+	var action_life: int
+	var captured: bool
+	var actions: Array[Vector3i] = []
 
 var players: Dictionary[int, ArenaNetworkAvatar] = {}
 var message := "Hors ligne"
 var role := ""
 var local_id := 0
 var latency_ms := -1
+var snapshot_interval_ms := 0.0
+var _received_at := 0
+var _send_action := 0
 
 var _authority := false
 var _dedicated := false
@@ -106,6 +121,9 @@ func disconnect_session(reason: String = "Déconnecté.") -> void:
 	players.clear()
 	_commands.clear()
 	_sent_times.clear()
+	_send_action = 0
+	snapshot_interval_ms = 0.0
+	_received_at = 0
 	_authority = false
 	_dedicated = false
 	_tick = 0
@@ -167,11 +185,15 @@ func _spawn_peer(id: int, nickname: String, slot: int) -> void:
 	actor.slot = slot
 	_arena.add_child(actor)
 	var local := multiplayer.get_unique_id() == id
-	actor.setup(marker.global_transform, _authority, local, not local and not _dedicated)
+	actor.setup(marker.global_transform, _authority, local, not _dedicated,
+		Vector3(maximum_health, respawn_delay, spawn_protection))
 	players[id] = actor
+	if _authority:
+		actor.weapon.fired.connect(_on_confirmed_shot.bind(id))
 	if local:
 		local_id = id
 		actor.controls.move_sampled.connect(_submit_local)
+		actor.weapon_input.action_requested.connect(_submit_weapon_action)
 		actor.controls.capture_changed.connect(func(captured: bool):
 			if not captured:
 				_submit_local(Vector2.ZERO, false, false, false)
@@ -211,33 +233,44 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
 		return
 	_send_sequence += 1
 	_send_press_count += int(tapped)
-	var yaw := players[local_id].body.global_rotation.y
+	var actor := players[local_id]
+	var look := Vector2(actor.body.global_rotation.y, actor.look_pitch())
+	var captured := actor.controls.is_captured()
+	var aiming := actor.weapon_input.aiming and captured
 	if _authority:
-		_accept_command(local_id, _send_sequence, direction, yaw, sprint, crouch, _send_press_count)
+		_accept_command(local_id, _send_sequence, direction, look, sprint, crouch,
+			_send_press_count, actor.duel.life, aiming, captured)
 	else:
 		_sent_times[_send_sequence] = Time.get_ticks_msec()
 		_sent_times.erase(_send_sequence - PING_HISTORY)
-		_receive_command.rpc_id(SERVER_ID, _send_sequence, direction, yaw, sprint, crouch, _send_press_count)
+		_receive_command.rpc_id(SERVER_ID, _send_sequence, direction, look, sprint, crouch,
+			_send_press_count, actor.duel.life, aiming, captured)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _receive_command(sequence: int, direction: Vector2, yaw: float, sprint: bool,
-		crouch: bool, press_count: int) -> void:
+func _receive_command(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
 	if _authority:
 		var id := multiplayer.get_remote_sender_id()
-		_accept_command(id, sequence, direction, yaw, sprint, crouch, press_count)
+		_accept_command(id, sequence, direction, look, sprint, crouch, press_count, life, aiming, captured)
 
 
-func _accept_command(id: int, sequence: int, direction: Vector2, yaw: float, sprint: bool,
-		crouch: bool, press_count: int) -> void:
+func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, sprint: bool,
+		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool) -> void:
 	var command := _commands.get(id) as Command
-	if command == null or sequence <= command.sequence or not direction.is_finite() or not is_finite(yaw):
+	if command == null or sequence <= command.sequence or not direction.is_finite() or not look.is_finite():
+		return
+	if life != players[id].duel.life:
 		return
 	if press_count < command.press_count or press_count > sequence:
 		return
 	command.sequence = sequence
 	command.direction = direction.limit_length()
-	command.yaw = wrapf(yaw, -PI, PI)
+	command.yaw = wrapf(look.x, -PI, PI)
+	command.pitch = clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0))
+	command.life = life
+	command.aiming = aiming
+	command.captured = captured
 	command.sprint = sprint
 	command.crouch = crouch
 	command.press_count = press_count
@@ -251,13 +284,26 @@ func _physics_process(_delta: float) -> void:
 	for id in _commands:
 		var command := _commands[id]
 		var actor := players[id]
+		if actor.duel.health <= 0.0 or command.action_life != actor.duel.life:
+			command.actions.clear()
+		if actor.duel.health <= 0.0 or actor.duel.life != command.life:
+			command.last_consumed_press = command.press_count
+			continue
 		if command.sequence == 0 or now - command.arrival_ms > COMMAND_TIMEOUT_MS:
 			actor.body.set_move_intent(Vector2.ZERO, false, false)
+			actor.weapon.cancel_input()
+			command.actions.clear()
 			continue
 		var tapped := command.press_count > command.last_consumed_press
-		actor.apply_command(command.direction, command.yaw, command.sprint, command.crouch, tapped)
+		actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, tapped)
+		actor.weapon.aim_requested = command.aiming
 		command.last_consumed_press = command.press_count
 		actor.acknowledged = command.sequence
+		if command.captured:
+			_apply_weapon_action(actor, command)
+		else:
+			command.actions.clear()
+			actor.weapon.cancel_input()
 
 
 func _process(_delta: float) -> void:
@@ -280,12 +326,17 @@ func _receive_snapshot(tick: int, samples: Array) -> void:
 	if _authority or tick <= _last_snapshot:
 		return
 	_last_snapshot = tick
+	var now := Time.get_ticks_msec()
+	if _received_at > 0:
+		var interval := float(now - _received_at)
+		snapshot_interval_ms = interval if snapshot_interval_ms <= 0.0 else lerpf(snapshot_interval_ms, interval, 0.2)
+	_received_at = now
 	for sample: Array in samples:
 		var id: int = sample[0]
 		var avatar := players.get(id) as ArenaNetworkAvatar
 		if avatar == null:
 			continue
-		avatar.receive_snapshot(sample[1], sample[2], sample[3], sample[4], sample[5])
+		avatar.receive_snapshot(sample)
 		var ack: int = sample[6]
 		if id == local_id and ack > avatar.acknowledged:
 			avatar.acknowledged = ack
@@ -297,3 +348,73 @@ func _receive_snapshot(tick: int, samples: Array) -> void:
 func _set_status(value: String) -> void:
 	message = value
 	status_changed.emit()
+
+func _submit_weapon_action(action: GunplayWeaponInput.Action) -> void:
+	var actor := players.get(local_id) as ArenaNetworkAvatar
+	if actor == null or actor.duel.health <= 0.0:
+		return
+	_send_action += 1
+	# Pair the edge with a fresh view command without requiring cross-channel order.
+	var buttons := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
+	_submit_local(buttons, Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch"), false)
+	if _authority:
+		_queue_weapon_action(local_id, actor.duel.life, _send_action, action, _send_sequence)
+	else:
+		_receive_weapon_action.rpc_id(SERVER_ID, actor.duel.life, _send_action, action, _send_sequence)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _receive_weapon_action(life: int, sequence: int, action: int, view_sequence: int) -> void:
+	if _authority:
+		_queue_weapon_action(multiplayer.get_remote_sender_id(), life, sequence, action, view_sequence)
+
+
+func _queue_weapon_action(id: int, life: int, sequence: int, action: int, view_sequence: int) -> void:
+	var command := _commands.get(id) as Command
+	if command == null or sequence <= command.last_action or action not in GunplayWeaponInput.Action.values():
+		return
+	var actor := players[id]
+	if actor.duel.health <= 0.0 or actor.duel.life != life:
+		return
+	if command.action_life != life:
+		command.actions.clear()
+		command.action_life = life
+	if command.actions.size() >= ACTION_LIMIT or view_sequence <= 0:
+		return
+	command.last_action = sequence
+	command.actions.append(Vector3i(sequence, action, view_sequence))
+
+
+func _apply_weapon_action(actor: ArenaNetworkAvatar, command: Command) -> void:
+	if command.actions.is_empty():
+		return
+	var queued: Vector3i = command.actions.front()
+	if queued.z > command.sequence:
+		return
+	command.actions.pop_front()
+	match queued.y:
+		GunplayWeaponInput.Action.EQUIP: actor.weapon.set_equipped(true)
+		GunplayWeaponInput.Action.HOLSTER: actor.weapon.set_equipped(false)
+		GunplayWeaponInput.Action.FIRE: actor.weapon.request_network_shot(queued.x)
+		GunplayWeaponInput.Action.RELOAD: actor.weapon.request_reload()
+
+
+func _on_confirmed_shot(result: Dictionary, id: int) -> void:
+	var actor := players[id]
+	actor.duel.protection_remaining = 0.0
+	if result.get("killed", false):
+		actor.duel.eliminations += 1
+	var ordinal := actor.weapon.shots
+	actor.confirmed_shot = ordinal
+	for recipient in multiplayer.get_peers():
+		if players.has(recipient):
+			_confirm_shot.rpc_id(recipient, id, actor.duel.life, ordinal, result)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _confirm_shot(id: int, life: int, ordinal: int, result: Dictionary) -> void:
+	var actor := players.get(id) as ArenaNetworkAvatar
+	if actor == null or life < actor.duel.life or ordinal <= actor.confirmed_shot:
+		return
+	actor.confirmed_shot = ordinal
+	actor.weapon.present_confirmed_shot(result, ordinal, id == local_id)
