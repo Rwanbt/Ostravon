@@ -1,5 +1,93 @@
 # Historique des versions
 
+## P0.5 — Arena Lab
+
+- Arène industrielle de 40 × 30 m avec deux spawns protégés, une cour, un entrepôt traversant, deux voies latérales et un toit desservi par deux rampes.
+- Lancement solo par F6 depuis la scène Arena Lab. Réutilisation du personnage, des armes, de C pour la glissade et des réglages existants.
+- Test d’intégration couvrant les collisions, les deux parcours vers le toit, le franchissement et un impact du pistolet sur la géométrie.
+
+## P0.4.7.2.1 — Réticule dynamique et combat en troisième personne
+
+- Réticule lissé selon la dispersion effective, avec projection à la résolution et au FOV courants. Estompage en visée FPS pour dégager les organes de visée.
+- Correction des deux bras en glissade et en position allongée, y compris en rampant. La locomotion reste responsable de la pose du tronc.
+- C remplace Ctrl pour s’accroupir, déclencher et annuler une glissade. La mémoire des appuis brefs et le réarmement avec Maj maintenue restent actifs.
+
+## P0.4.7.2 — Gunplay dynamique
+
+- Tir et visée disponibles dans les postures mobiles, en glissade, allongé et pendant un saut. Les actions mobilisant les deux mains gardent leurs restrictions. Le rampement montre les bras et le pistolet en FPS.
+- Dispersion réelle et cumulative, récupération progressive, réduction en visée et coefficients interpolés selon la posture et la vitesse. Les dégâts et la mémoire d’appui du tir semi-automatique sont conservés.
+- F1 ajoute **Combat en mouvement**, un diagnostic et un réticule optionnel. Les valeurs sont persistantes et réinitialisables.
+- 490 vérifications headless sous Godot 4.7.2, dont 19 nouvelles.
+
+## P0.4.7.1 — Viewmodel, visée et réactivité
+
+- La découpe du torse d’origine remplace la sphère FPS. Les repères des deux mains corrigent la prise, avec libération de la main d’appui pendant le rechargement.
+- Alignement ADS sur la hausse et le guidon, transition synchronisée avec le FOV et le réticule. Rapprochement de la vue épaule et orientation du pistolet selon le regard.
+- Un seul appui de tir en attente pendant 100 ms au maximum. Retour de recul distinct pour l’arme et la caméra. Calibration avancée F1, repères et diagnostic facultatifs.
+- 470 vérifications headless sous Godot 4.7.2, dont 19 nouvelles.
+
+## P0.4.7 — Immersion FPS et sensations de tir
+
+- Vue hybride équipée avec avant-bras caméra, bas du corps animé et fermeture de la coupe du torse. Le mannequin complet s’affiche en troisième personne et le rechargement suit la même phase dans les deux vues.
+- Impulsion de recul avec retour amorti, balancement à la marche et aux mouvements de caméra, alignement de la visée debout et accroupie. L’arme s’abaisse ou se retire selon la posture.
+- Flash et impacts temporaires, confirmation distincte des touches à la tête, signaux sonores synthétiques pour le tir et les étapes du rechargement.
+- Six réglages F1 persistants pour la position de l’arme et des avant-bras et le volume des retours visuels et sonores. 451 vérifications headless sous Godot 4.7.2, dont 12 nouvelles.
+
+## P0.4.6 — Gunplay Lab
+
+- Pistolet Quaternius semi-automatique, visée, rechargement, munitions, recul visuel et poses en première et troisième personne. La résolution du tir tient compte des couvertures.
+- Stand à 5, 15, 30 et 50 m, mannequins statique, marche et course, hitboxes par os, dégâts par zone et par distance, réaction aux impacts et réapparition.
+- Réglages F1 persistants pour l’arme, la visée, les dégâts et les mannequins. F4 ajoute le bilan de tir et la courbe de dégâts. T réinitialise le bilan affiché.
+- 439 vérifications headless sous Godot 4.7.2, dont 37 nouvelles vérifications du stand.
+
+## P0.4.5.2 — Freinage et contrôle au sol
+
+- Une commande opposée ralentit la glissade dans son axe et peut l’arrêter avant son échéance. En marche et en sprint, elle renforce aussi la décélération au sol.
+- Deux réglages F1 persistants contrôlent le freinage supplémentaire, à 12 m/s² au sol et 15 m/s² en glissade par défaut.
+- À 60 Hz sur piste plane, la glissade passe de 6,503 m sans commande à 1,367 m avec commande opposée. Dix suites headless passent, dont 14 nouvelles vérifications.
+- La comparaison du rampement source et retargeté confirme le besoin d’un cycle ventral plus bas. Le perfectionnement de la réception du saut et du hissage haut est reporté.
+
+## P0.4.5.1 — Diagnostic et réglages d’animation
+
+- Correction des contacts du mannequin par skinning CPU et réglage résiduel indépendant de l’IK. Cadence de rampement recalibrée à 1,5× pour 1,20 m/s.
+- Raccords ajustés pour les transitions allongées, la glissade, les deux styles de saut et le hissage. F3 conserve la comparaison du saut.
+- F1 ajoute la catégorie Animations, des réglages bornés et persistants, leur remise à zéro et un diagnostic en surimpression. Le format de sauvegarde reste compatible.
+- 388 vérifications headless sous Godot 4.7.2, dont 21 nouvelles. Maillage déformé contrôlé sur les animations importées et les transitions en jeu.
+
+## P0.4.5 — Qualité des animations et annulation de la glissade
+
+- Six clips retargetés pour se coucher, ramper, se relever, franchir et effectuer un hissage haut. Les cycles de rampement se raccordent. Les clips de parkour suivent la progression physique. Le hissage bas conserve `ClimbUp_1m` et les deux hauteurs conservent la correction des poignets.
+- F3 compare le saut standard aux clips Ninja pendant la session. Les deux styles utilisent les mêmes paramètres physiques.
+- Un nouvel appui sur Ctrl annule la glissade. Le joueur se redresse selon le dégagement et reprend ses commandes pendant `Slide_Exit`. Le relâchement de Ctrl ou Maj laisse la glissade se poursuivre.
+- 367 vérifications headless sous Godot 4.7.2, dont 15 nouvelles. Contrôle graphique sous Forward+ dans le Movement Lab.
+
+## P0.4.4 — Retouches du mouvement et des animations
+
+- Glissades successives sous sprint continu. Une fois la glissade finie, relâcher Ctrl, retrouver la posture et la vitesse nécessaires, puis appuyer de nouveau. Un appui bref suffit. Maintenir Ctrl ne relance rien.
+- Impulsion retouchée, phase aérienne et chute distinctes, réception adaptée à la vitesse de chute. L’impulsion et la gravité physiques du saut restent identiques.
+- Position ventrale, descente et remontée synchronisées avec la posture physique, cycle de rampement procédural clairement identifié.
+- Hissage calé sur les phases de la trajectoire, avec correction visuelle des poignets à portée du rebord. Le franchissement des obstacles bas reste identique.
+- 352 vérifications headless sous Godot 4.7.2, dont 20 nouvelles.
+
+## P0.4.3 — Personnage animé (expérimental)
+
+- Intégration du mannequin Quaternius provisoire avec un squelette et 14 clips ou poses in-place. La couche visuelle lit les états et la vitesse du contrôleur FPS et mélange les transitions sans piloter le corps physique.
+- F2 active la troisième personne. Maj+F2 affiche un maillage du bas du corps dans la caméra FPS existante.
+- Sources CC0 et remplacements documentés. Les 297 vérifications historiques et 35 nouvelles vérifications headless passent sous Godot 4.7.2.
+
+## P0.4.2 — Parkour et hissage (expérimental)
+
+- Le franchissement démarre au tick de la commande. Sa durée s’adapte à la vitesse d’approche et aux dimensions de l’obstacle. La trajectoire raccorde les vitesses entre la montée, le passage et la reprise.
+- Hissage sur plateforme profonde avec sélection contextuelle depuis Espace. Le planificateur commun vérifie le dessus, les appuis et le passage de la capsule. Le contrôleur interrompt le mouvement en cas de collision lors de l’exécution.
+- Parcours de parkour à l’est du Movement Lab, réglages F1 et lissage caméra communs, compatibilité du format de sauvegarde.
+- 260 vérifications historiques et 37 nouvelles vérifications headless réussies sous Godot 4.7.2.
+
+## P0.4.1 — Franchissement d’obstacles (expérimental)
+
+- Un appui sur Espace en marche ou en sprint tente le franchissement avant le saut classique. Le contrôleur vérifie les dimensions, le passage de la capsule et les appuis à l’atterrissage. Une collision en cours de franchissement interrompt le mouvement.
+- Parcours dédié au nord du Movement Lab avec obstacles successifs, plafonds bas et atterrissages obstrués ou sans appui.
+- HUD, cadrage caméra et réglages F1 étendus. Les anciens profils et le format de sauvegarde version 2 restent compatibles.
+
 ## P0.3.1 — Réglages de glissade et immersion (expérimental)
 
 - Variante de glissade configurable : 4,8 m/s de vitesse minimale, 2 s de durée maximale, décélération de 3 m/s², contrôle directionnel de 30 %. Les réglages P0.3 restent chargeables pour une comparaison directe. Mesures sur piste plane : décélération 3,00 m/s², durée 1,97 s après le déclenchement, distance 8,70 m contre 6,45 m pour P0.3, sans accélération artificielle.

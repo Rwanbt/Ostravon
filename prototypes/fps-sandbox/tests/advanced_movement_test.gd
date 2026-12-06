@@ -107,9 +107,9 @@ func _check_slide_stop_and_rearm() -> void:
 		"Repeat-slide check reaches sprint speed again")
 	Input.action_press(&"crouch")
 	await _frames(3)
-	_expect(_player.get_posture() != FpsController.Posture.SLIDING
+	_expect(_player.get_posture() == FpsController.Posture.SLIDING
 		and _player.horizontal_speed <= _player.sprint_speed + 0.03,
-		"Repeated crouch while holding the same sprint gives no new slide or speed boost")
+		"Fresh crouch during the same sprint gives a new slide without a speed boost")
 	_release_inputs()
 	await _frames(45)
 	await _sprint_right()

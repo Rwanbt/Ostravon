@@ -16,15 +16,17 @@ const GROUP_MOVEMENT: StringName = &"movement"
 const GROUP_POSTURE: StringName = &"posture"
 const GROUP_SLIDE: StringName = &"slide"
 const GROUP_CAMERA: StringName = &"camera"
+const GROUP_ANIMATIONS: StringName = &"animations"
 
-const CATEGORIES: Array[Dictionary] = [
+const MOVEMENT_CATEGORIES: Array[Dictionary] = [
 	{"id": GROUP_MOVEMENT, "label": "Déplacements"},
 	{"id": GROUP_POSTURE, "label": "Postures"},
 	{"id": GROUP_SLIDE, "label": "Glissade"},
 	{"id": GROUP_CAMERA, "label": "Caméra et immersion"},
+	{"id": GROUP_ANIMATIONS, "label": "Animations"},
 ]
 
-const ROW_SPECS: Array[Dictionary] = [
+const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"walk_speed", "label": "Vitesse de marche (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
@@ -50,7 +52,31 @@ const ROW_SPECS: Array[Dictionary] = [
 	{"key": &"landing_dip", "label": "Atterrissage : plongée caméra (m)", "target": &"camera", "min": 0.0, "max": 0.12, "step": 0.005, "decimals": 3, "group": GROUP_CAMERA},
 	{"key": &"slide_camera_drop", "label": "Glissade : abaissement caméra (m)", "target": &"camera", "min": 0.0, "max": 0.4, "step": 0.01, "decimals": 2, "group": GROUP_CAMERA},
 	{"key": &"slide_fov_boost", "label": "Glissade : gain de FOV (°)", "target": &"camera", "min": 0.0, "max": 15.0, "step": 0.5, "decimals": 1, "group": GROUP_CAMERA},
+	{"key": &"vault_min_height", "label": "Franchissement : hauteur min. (m)", "target": &"player", "min": 0.20, "max": 0.80, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_max_height", "label": "Franchissement : hauteur max. (m)", "target": &"player", "min": 0.60, "max": 1.50, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_max_depth", "label": "Franchissement : profondeur max. (m)", "target": &"player", "min": 0.30, "max": 2.00, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_detect_distance", "label": "Parkour : détection (m)", "target": &"player", "min": 0.40, "max": 3.00, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_duration", "label": "Franchissement : durée de base (s)", "target": &"player", "min": 0.20, "max": 1.00, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_momentum_keep", "label": "Franchissement : élan conservé", "target": &"player", "min": 0.25, "max": 1.00, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"vault_camera_weight", "label": "Parkour : cadrage caméra", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_CAMERA},
+	{"key": &"mantle_max_height", "label": "Hissage : hauteur maximale (m)", "target": &"player", "min": 1.0, "max": 2.5, "step": 0.05, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"mantle_min_depth", "label": "Hissage : profondeur minimale (m)", "target": &"player", "min": 0.85, "max": 2.5, "step": 0.05, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"mantle_duration", "label": "Hissage : durée de base (s)", "target": &"player", "min": 0.35, "max": 1.20, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
+	{"key": &"ground_active_brake", "label": "Freinage actif au sol (m/s²)", "target": &"player", "min": 0.0, "max": 40.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"slide_active_brake", "label": "Glissade : freinage actif (m/s²)", "target": &"player", "min": 0.0, "max": 40.0, "step": 0.5, "decimals": 1, "group": GROUP_SLIDE},
+	{"key": &"crawl_cadence_multiplier", "label": "Rampement : cadence (×)", "target": &"visual", "min": 0.35, "max": 1.8, "step": 0.05, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"prone_visual_offset", "label": "Allongé : correction résiduelle (m)", "target": &"visual", "min": -0.06, "max": 0.12, "step": 0.005, "decimals": 3, "group": GROUP_ANIMATIONS},
+	{"key": &"animation_fade", "label": "Fondus : durée (s)", "target": &"visual", "min": 0.04, "max": 0.30, "step": 0.01, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"slide_exit_time", "label": "Glissade : sortie visuelle (s)", "target": &"visual", "min": 0.14, "max": 0.55, "step": 0.01, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"prone_phase_smoothing", "label": "Allongé/debout : lissage", "target": &"visual", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"jump_phase_sync", "label": "Saut : synchronisation (×)", "target": &"visual", "min": 0.7, "max": 1.4, "step": 0.05, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"landing_phase_sync", "label": "Réception : synchronisation (×)", "target": &"visual", "min": 0.7, "max": 1.4, "step": 0.05, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"mantle_phase_smoothing", "label": "Hissage : lissage", "target": &"visual", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_ANIMATIONS},
+	{"key": &"animation_debug", "label": "Diagnostic animation (0/1)", "target": &"visual", "min": 0.0, "max": 1.0, "step": 1.0, "decimals": 0, "group": GROUP_ANIMATIONS},
 ]
+
+const CATEGORIES: Array[Dictionary] = MOVEMENT_CATEGORIES + GunplayTuning.CATEGORIES
+const ROW_SPECS: Array[Dictionary] = MOVEMENT_ROWS + GunplayTuning.ROWS
 
 const SAVE_DEBOUNCE_SECONDS: float = 0.4
 const LABEL_LAUNCH: String = "Profil : valeurs de lancement"
@@ -73,6 +99,12 @@ const CATEGORY_ALL: StringName = &"all"
 
 var _input: LocalFpsInput
 var _camera: FpsCameraEffects
+var _visual: CharacterVisual
+var _animation_defaults: Dictionary[StringName, float] = {}
+var _animation_reset: Button
+var _gunplay_reset: Button
+var _aim_advanced: CheckButton
+var _gunplay: GunplayConfig
 var _rows: Dictionary[StringName, HSlider] = {}
 var _value_labels: Dictionary[StringName, Label] = {}
 var _row_nodes: Dictionary[StringName, HBoxContainer] = {}
@@ -100,7 +132,26 @@ func _ready() -> void:
 		return
 	_input = player.get_node_or_null("LocalInput") as LocalFpsInput
 	_camera = player.get_node_or_null("ViewPivot/FirstPersonCamera") as FpsCameraEffects
+	_visual = player.get_node_or_null("CharacterVisual") as CharacterVisual
+	var weapon := player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+	if weapon != null:
+		_gunplay = weapon.config
 	_build_rows()
+	for spec in ROW_SPECS:
+		if spec["group"] == GROUP_ANIMATIONS:
+			_animation_defaults[spec["key"]] = get_parameter(spec["key"])
+	_animation_reset = Button.new()
+	_animation_reset.text = "Rétablir les réglages d’animation"
+	_animation_reset.pressed.connect(reset_animation_defaults)
+	_animation_reset.hide()
+	_gunplay_reset = Button.new()
+	_gunplay_reset.text = "Rétablir les réglages du tir"
+	_gunplay_reset.pressed.connect(reset_gunplay_defaults)
+	_gunplay_reset.hide()
+	_aim_advanced = CheckButton.new()
+	_aim_advanced.text = "Calibration avancée"
+	_aim_advanced.toggled.connect(set_aim_advanced)
+	_aim_advanced.hide()
 	_build_category_bar()
 	_build_slide_actions()
 	_connect_buttons()
@@ -184,7 +235,7 @@ func apply_slide_preset(preset_id: StringName) -> void:
 
 func neutralise_immersion() -> void:
 	for key: StringName in [&"movement_tilt_degrees", &"landing_dip",
-			&"slide_camera_drop", &"slide_fov_boost"]:
+			&"slide_camera_drop", &"slide_fov_boost", &"vault_camera_weight"]:
 		set_parameter(key, 0.0)
 	_profile_label.text = "Immersion neutre (effets visuels désactivés)"
 
@@ -205,7 +256,32 @@ func set_category_filter(category: StringName) -> void:
 	for spec in ROW_SPECS:
 		var row: HBoxContainer = _row_nodes.get(spec["key"])
 		if row != null:
-			row.visible = category == CATEGORY_ALL or spec["group"] == category
+			var advanced := category == &"aim" and bool(spec.get("advanced", false))
+			row.visible = (category == CATEGORY_ALL or spec["group"] == category) 				and (not advanced or _aim_advanced.button_pressed)
+	_animation_reset.visible = category == GROUP_ANIMATIONS
+	_aim_advanced.visible = category == &"aim"
+	_gunplay_reset.visible = category in [&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"]
+
+
+func set_aim_advanced(enabled: bool) -> void:
+	_aim_advanced.set_pressed_no_signal(enabled)
+	if _active_category == &"aim":
+		set_category_filter(_active_category)
+
+
+func reset_gunplay_defaults() -> void:
+	var defaults := GunplayConfig.new()
+	for spec in GunplayTuning.ROWS:
+		var key: StringName = spec["key"]
+		_write_parameter(key, float(defaults.get(key)))
+	_update_all_rows()
+	_schedule_save()
+
+
+func reset_animation_defaults() -> void:
+	_apply_values(_animation_defaults)
+	_update_all_rows()
+	_schedule_save()
 
 
 func reset_to_p02() -> void:
@@ -349,7 +425,7 @@ func _build_rows() -> void:
 
 
 func _build_category_bar() -> void:
-	var bar := HBoxContainer.new()
+	var bar := HFlowContainer.new()
 	bar.name = "CategoryBar"
 	var all_button := Button.new()
 	all_button.text = "Tout"
@@ -360,14 +436,20 @@ func _build_category_bar() -> void:
 		button.text = String(category["label"])
 		button.pressed.connect(set_category_filter.bind(category["id"]))
 		bar.add_child(button)
+	bar.add_child(_animation_reset)
+	bar.add_child(_gunplay_reset)
+	bar.add_child(_aim_advanced)
 	_layout.add_child(bar)
 	var parameters := _layout.get_node("Parameters") as Control
 	_layout.move_child(bar, parameters.get_index())
 
 
 func _build_slide_actions() -> void:
-	var bar := HBoxContainer.new()
+	var bar := HFlowContainer.new()
 	bar.name = "SlideActions"
+	var hint := Label.new()
+	hint.text = "C · Accroupissement / glissade"
+	bar.add_child(hint)
 	for preset: StringName in [MovementProfiles.SLIDE_P03, MovementProfiles.SLIDE_P031]:
 		var button := Button.new()
 		button.text = "Glissade : %s" % MovementProfiles.slide_display_name(preset)
@@ -424,7 +506,15 @@ func _update_value_label(key: StringName, value: float) -> void:
 	var label: Label = _value_labels.get(key)
 	if label == null:
 		return
-	label.text = ("%." + str(int(_spec(key)["decimals"])) + "f") % value
+	match key:
+		&"dummy_mode":
+			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
+		&"infinite_ammo", &"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
+			label.text = "Oui" if value >= 0.5 else "Non"
+		&"aim_speed":
+			label.text = "%.2f" % (GunplayHandling.ADS_TIME_SCALE / maxf(value, 0.1))
+		_:
+			label.text = ("%." + str(int(_spec(key)["decimals"])) + "f") % value
 
 
 func _write_parameter(key: StringName, value: float) -> void:
@@ -444,6 +534,10 @@ func _target_object(target: StringName) -> Object:
 			return _input
 		&"camera":
 			return _camera
+		&"visual":
+			return _visual
+		&"gunplay":
+			return _gunplay
 	return null
 
 

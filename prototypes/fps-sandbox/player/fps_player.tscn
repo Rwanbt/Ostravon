@@ -1,11 +1,20 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://player/fps_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://player/fps_camera_effects.gd" id="2_camera"]
+[ext_resource type="PackedScene" path="res://player/character_visual.tscn" id="3_visual"]
+[ext_resource type="Script" path="res://player/fps_presentation.gd" id="4_presentation"]
 
+[ext_resource type="Script" path="res://systems/gunplay/weapon_runtime.gd" id="weapon_runtime"]
+[ext_resource type="Script" path="res://systems/gunplay/weapon_input.gd" id="weapon_input"]
+[ext_resource type="Script" path="res://systems/gunplay/weapon_visual.gd" id="weapon_visual"]
+[ext_resource type="Resource" path="res://systems/gunplay/pistol_config.tres" id="pistol_config"]
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.32
 height = 1.8
+
+[sub_resource type="SphereShape3D" id="CameraProbe"]
+radius = 0.15
 
 [node name="FpsPlayer" type="CharacterBody3D"]
 floor_snap_length = 0.25
@@ -22,3 +31,34 @@ position = Vector3(0, 1.68, 0)
 fov = 75.0
 near = 0.05
 script = ExtResource("2_camera")
+
+
+[node name="ThirdPersonRig" type="SpringArm3D" parent="ViewPivot"]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("CameraProbe")
+spring_length = 3.2
+
+[node name="Camera" type="Camera3D" parent="ViewPivot/ThirdPersonRig"]
+rotation_degrees = Vector3(-11, 0, 0)
+fov = 70.0
+near = 0.07
+
+[node name="CharacterVisual" parent="." instance=ExtResource("3_visual")]
+
+[node name="Presentation" type="Node" parent="."]
+process_physics_priority = 10
+script = ExtResource("4_presentation")
+
+
+[node name="GunplayWeapon" type="Node" parent="."]
+process_physics_priority = 14
+script = ExtResource("weapon_runtime")
+config = ExtResource("pistol_config")
+
+[node name="Input" type="Node" parent="GunplayWeapon"]
+process_physics_priority = -9
+script = ExtResource("weapon_input")
+
+[node name="Visual" type="Node" parent="GunplayWeapon"]
+process_priority = -1
+script = ExtResource("weapon_visual")

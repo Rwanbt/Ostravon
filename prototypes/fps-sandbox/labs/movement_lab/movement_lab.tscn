@@ -1,12 +1,33 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3 uid="uid://c7tyic12lxohm"]
 
-[ext_resource type="Script" path="res://labs/movement_lab/metric_grid.gd" id="1_grid"]
-[ext_resource type="Script" path="res://labs/movement_lab/movement_lab.gd" id="2_lab"]
+[ext_resource type="Script" uid="uid://dxhhraml5o3se" path="res://labs/movement_lab/metric_grid.gd" id="1_grid"]
+[ext_resource type="Script" uid="uid://bjw5ujdi3tt74" path="res://labs/movement_lab/movement_lab.gd" id="2_lab"]
 [ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="3_player"]
-[ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
+[ext_resource type="Script" uid="uid://rq52br5ty5ga" path="res://player/local_fps_input.gd" id="4_input"]
 [ext_resource type="PackedScene" path="res://ui/fps_debug_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://ui/fps_settings_panel.tscn" id="6_settings"]
 [ext_resource type="PackedScene" path="res://labs/movement_lab/advanced_movement.tscn" id="7_advanced"]
+[ext_resource type="PackedScene" path="res://labs/movement_lab/vault_course.tscn" id="8_vault"]
+[ext_resource type="PackedScene" path="res://labs/movement_lab/parkour_course.tscn" id="9_parkour"]
+[ext_resource type="PackedScene" path="res://labs/gunplay_lab/gunplay_lab.tscn" id="10_gunlab"]
+[ext_resource type="Script" uid="uid://bqbweiq365x5k" path="res://ui/gunplay_hud.gd" id="11_gunhud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.19, 0.28, 0.42, 1)
+sky_horizon_color = Color(0.62, 0.7, 0.77, 1)
+ground_bottom_color = Color(0.16, 0.19, 0.23, 1)
+ground_horizon_color = Color(0.62, 0.7, 0.77, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.73, 0.79, 0.88, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.55
 
 [sub_resource type="StandardMaterial3D" id="Ground"]
 albedo_color = Color(0.18, 0.22, 0.26, 1)
@@ -33,371 +54,364 @@ albedo_color = Color(0.63, 0.55, 0.44, 1)
 [sub_resource type="StandardMaterial3D" id="Spawn"]
 albedo_color = Color(0.33, 0.75, 0.7, 1)
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.19, 0.28, 0.42, 1)
-sky_horizon_color = Color(0.62, 0.70, 0.77, 1)
-ground_bottom_color = Color(0.16, 0.19, 0.23, 1)
-ground_horizon_color = Color(0.62, 0.70, 0.77, 1)
-
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("SkyMaterial")
-
-[sub_resource type="Environment" id="Environment"]
-background_mode = 2
-sky = SubResource("Sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.73, 0.79, 0.88, 1)
-ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.55
-
-[node name="MovementLab" type="Node3D"]
+[node name="MovementLab" type="Node3D" unique_id=1802759472]
 script = ExtResource("2_lab")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=969544191]
 environment = SubResource("Environment")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -32, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1029088454]
+transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
 light_color = Color(1, 0.93, 0.84, 1)
 light_energy = 1.05
 shadow_enabled = true
 directional_shadow_max_distance = 185.0
 
-[node name="Terrain" type="CSGBox3D" parent="."]
-position = Vector3(0, -0.5, 0)
+[node name="Terrain" type="CSGBox3D" parent="." unique_id=1916618862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 use_collision = true
 size = Vector3(100, 1, 100)
 material = SubResource("Ground")
 
-[node name="MetricGrid" type="Node3D" parent="."]
-position = Vector3(0, 0.018, 0)
+[node name="MetricGrid" type="Node3D" parent="." unique_id=686217163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
 script = ExtResource("1_grid")
 
-[node name="OverviewCamera" type="Camera3D" parent="."]
-position = Vector3(0, 75, 75)
-rotation_degrees = Vector3(-45, 0, 0)
+[node name="OverviewCamera" type="Camera3D" parent="." unique_id=465112458]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 75, 75)
 projection = 1
 current = true
 size = 102.0
 far = 260.0
 
-[node name="Zones" type="Node3D" parent="."]
+[node name="Zones" type="Node3D" parent="." unique_id=79997008]
 
-[node name="AdvancedMovement" parent="Zones" instance=ExtResource("7_advanced")]
+[node name="AdvancedMovement" parent="Zones" unique_id=1157642787 instance=ExtResource("7_advanced")]
 
-[node name="FreeMovement" type="Node3D" parent="Zones"]
-position = Vector3(-30, 0, -25)
+[node name="VaultCourse" parent="Zones" unique_id=938771367 instance=ExtResource("8_vault")]
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/FreeMovement"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(30, 1, 27)
+[node name="ParkourCourse" parent="Zones" unique_id=1501092229 instance=ExtResource("9_parkour")]
+
+[node name="FreeMovement" type="Node3D" parent="Zones" unique_id=1242211484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -25)
+
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/FreeMovement" unique_id=1151794727]
+transform = Transform3D(30, 0, 0, 0, 1, 0, 0, 0, 27, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/FreeMovement"]
-position = Vector3(0, 1, -15)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/FreeMovement" unique_id=1114852709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -15)
 pixel_size = 0.017
+billboard = 1
 text = "FREE MOVEMENT"
 font_size = 86
 
-[node name="Stairs" type="Node3D" parent="Zones"]
-position = Vector3(-1, 0, -25)
+[node name="Stairs" type="Node3D" parent="Zones" unique_id=562496808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -25)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Stairs"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(17, 1, 17)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Stairs" unique_id=760510575]
+transform = Transform3D(17, 0, 0, 0, 1, 0, 0, 0, 17, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/Stairs"]
-position = Vector3(0, 1, -10)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/Stairs" unique_id=1422926287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
 pixel_size = 0.017
+billboard = 1
 text = "STAIRS"
 font_size = 86
 
-[node name="LowStep1" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(-3, 0.08, 0)
+[node name="LowStep1" type="CSGBox3D" parent="Zones/Stairs" unique_id=1615766284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.08, 0)
 use_collision = true
 size = Vector3(2.4, 0.16, 0.42)
 material = SubResource("Fixture")
 
-[node name="LowStep2" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(-3, 0.16, 0.42)
+[node name="LowStep2" type="CSGBox3D" parent="Zones/Stairs" unique_id=771269143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.16, 0.42)
 use_collision = true
 size = Vector3(2.4, 0.32, 0.42)
 material = SubResource("Fixture")
 
-[node name="LowStep3" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(-3, 0.24, 0.84)
+[node name="LowStep3" type="CSGBox3D" parent="Zones/Stairs" unique_id=50787335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.24, 0.84)
 use_collision = true
 size = Vector3(2.4, 0.48, 0.42)
 material = SubResource("Fixture")
 
-[node name="LowStep4" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(-3, 0.32, 1.26)
+[node name="LowStep4" type="CSGBox3D" parent="Zones/Stairs" unique_id=901280952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.32, 1.26)
 use_collision = true
 size = Vector3(2.4, 0.64, 0.42)
 material = SubResource("Fixture")
 
-[node name="LowStep5" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(-3, 0.4, 1.68)
+[node name="LowStep5" type="CSGBox3D" parent="Zones/Stairs" unique_id=1823178419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.4, 1.68)
 use_collision = true
 size = Vector3(2.4, 0.8, 0.42)
 material = SubResource("Fixture")
 
-[node name="HighStep1" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(2, 0.12, 0)
+[node name="HighStep1" type="CSGBox3D" parent="Zones/Stairs" unique_id=1519731612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.12, 0)
 use_collision = true
 size = Vector3(2.4, 0.24, 0.34)
 material = SubResource("Fixture")
 
-[node name="HighStep2" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(2, 0.24, 0.34)
+[node name="HighStep2" type="CSGBox3D" parent="Zones/Stairs" unique_id=657576673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.24, 0.34)
 use_collision = true
 size = Vector3(2.4, 0.48, 0.34)
 material = SubResource("Fixture")
 
-[node name="HighStep3" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(2, 0.36, 0.68)
+[node name="HighStep3" type="CSGBox3D" parent="Zones/Stairs" unique_id=1920036447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.36, 0.68)
 use_collision = true
 size = Vector3(2.4, 0.72, 0.34)
 material = SubResource("Fixture")
 
-[node name="HighStep4" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(2, 0.48, 1.02)
+[node name="HighStep4" type="CSGBox3D" parent="Zones/Stairs" unique_id=652655218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.48, 1.02)
 use_collision = true
 size = Vector3(2.4, 0.96, 0.34)
 material = SubResource("Fixture")
 
-[node name="HighStep5" type="CSGBox3D" parent="Zones/Stairs"]
-position = Vector3(2, 0.6, 1.36)
+[node name="HighStep5" type="CSGBox3D" parent="Zones/Stairs" unique_id=1905026026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.6, 1.36)
 use_collision = true
 size = Vector3(2.4, 1.2, 0.34)
 material = SubResource("Fixture")
 
-[node name="Ramps" type="Node3D" parent="Zones"]
-position = Vector3(27, 0, -25)
+[node name="Ramps" type="Node3D" parent="Zones" unique_id=1843973522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -25)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Ramps"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(26, 1, 22)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Ramps" unique_id=1375659293]
+transform = Transform3D(26, 0, 0, 0, 1, 0, 0, 0, 22, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/Ramps"]
-position = Vector3(0, 1, -12.5)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/Ramps" unique_id=178759670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -12.5)
 pixel_size = 0.017
+billboard = 1
 text = "RAMPS  ·  10°  /  20°  /  30°"
 font_size = 86
 
-[node name="Ramp10Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
-position = Vector3(-9, 0, 3)
+[node name="Ramp10Degrees" type="CSGPolygon3D" parent="Zones/Ramps" unique_id=1992079282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 3)
 use_collision = true
 polygon = PackedVector2Array(0, 0, 6, 0, 6, 1.05796)
 depth = 2.5
 material = SubResource("Ramp")
 
-[node name="Ramp20Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
-position = Vector3(-2, 0, 3)
+[node name="Ramp20Degrees" type="CSGPolygon3D" parent="Zones/Ramps" unique_id=657715355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 3)
 use_collision = true
 polygon = PackedVector2Array(0, 0, 6, 0, 6, 2.18382)
 depth = 2.5
 material = SubResource("Ramp")
 
-[node name="Ramp30Degrees" type="CSGPolygon3D" parent="Zones/Ramps"]
-position = Vector3(5, 0, 3)
+[node name="Ramp30Degrees" type="CSGPolygon3D" parent="Zones/Ramps" unique_id=498176574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
 use_collision = true
 polygon = PackedVector2Array(0, 0, 6, 0, 6, 3.4641)
 depth = 2.5
 material = SubResource("Ramp")
 
-[node name="Obstacles" type="Node3D" parent="Zones"]
-position = Vector3(-30, 0, 7)
+[node name="Obstacles" type="Node3D" parent="Zones" unique_id=369888023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 7)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Obstacles"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(28, 1, 15)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Obstacles" unique_id=14230083]
+transform = Transform3D(28, 0, 0, 0, 1, 0, 0, 0, 15, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/Obstacles"]
-position = Vector3(0, 1, -9)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/Obstacles" unique_id=601516835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -9)
 pixel_size = 0.017
+billboard = 1
 text = "OBSTACLES"
 font_size = 86
 
-[node name="Obstacle25cm" type="CSGBox3D" parent="Zones/Obstacles"]
-position = Vector3(-9, 0.125, 0)
+[node name="Obstacle25cm" type="CSGBox3D" parent="Zones/Obstacles" unique_id=475564655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.125, 0)
 use_collision = true
 size = Vector3(2.2, 0.25, 3.8)
 material = SubResource("Fixture")
 
-[node name="Obstacle50cm" type="CSGBox3D" parent="Zones/Obstacles"]
-position = Vector3(-3, 0.25, 0)
+[node name="Obstacle50cm" type="CSGBox3D" parent="Zones/Obstacles" unique_id=1261714867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.25, 0)
 use_collision = true
 size = Vector3(2.2, 0.5, 3.8)
 material = SubResource("Fixture")
 
-[node name="Obstacle100cm" type="CSGBox3D" parent="Zones/Obstacles"]
-position = Vector3(3, 0.5, 0)
+[node name="Obstacle100cm" type="CSGBox3D" parent="Zones/Obstacles" unique_id=2000411427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
 use_collision = true
 size = Vector3(2.2, 1, 3.8)
 material = SubResource("Fixture")
 
-[node name="Obstacle150cm" type="CSGBox3D" parent="Zones/Obstacles"]
-position = Vector3(9, 0.75, 0)
+[node name="Obstacle150cm" type="CSGBox3D" parent="Zones/Obstacles" unique_id=1553271807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, 0)
 use_collision = true
 size = Vector3(2.2, 1.5, 3.8)
 material = SubResource("Fixture")
 
-[node name="JumpPlatforms" type="Node3D" parent="Zones"]
-position = Vector3(0, 0, 7)
+[node name="JumpPlatforms" type="Node3D" parent="Zones" unique_id=771629094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/JumpPlatforms"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(24, 1, 15)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/JumpPlatforms" unique_id=664337811]
+transform = Transform3D(24, 0, 0, 0, 1, 0, 0, 0, 15, 0.016242981, 0.015337902, -0.0146865845)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/JumpPlatforms"]
-position = Vector3(0, 1, -9)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/JumpPlatforms" unique_id=1897213152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -9)
 pixel_size = 0.017
+billboard = 1
 text = "JUMP PLATFORMS"
 font_size = 86
 
-[node name="Platform1" type="CSGBox3D" parent="Zones/JumpPlatforms"]
-position = Vector3(-8, 0.175, 0)
+[node name="Platform1" type="CSGBox3D" parent="Zones/JumpPlatforms" unique_id=297115652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.175, 0)
 use_collision = true
 size = Vector3(3, 0.35, 3.4)
 material = SubResource("Jump")
 
-[node name="Platform2" type="CSGBox3D" parent="Zones/JumpPlatforms"]
-position = Vector3(-3.5, 0.35, 0)
+[node name="Platform2" type="CSGBox3D" parent="Zones/JumpPlatforms" unique_id=325952980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.35, 0)
 use_collision = true
 size = Vector3(3, 0.7, 3.4)
 material = SubResource("Jump")
 
-[node name="Platform3" type="CSGBox3D" parent="Zones/JumpPlatforms"]
-position = Vector3(1.5, 0.525, 0)
+[node name="Platform3" type="CSGBox3D" parent="Zones/JumpPlatforms" unique_id=17429785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.525, 0)
 use_collision = true
 size = Vector3(3, 1.05, 3.4)
 material = SubResource("Jump")
 
-[node name="Platform4" type="CSGBox3D" parent="Zones/JumpPlatforms"]
-position = Vector3(7, 0.7, 0)
+[node name="Platform4" type="CSGBox3D" parent="Zones/JumpPlatforms" unique_id=764486946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.7, 0)
 use_collision = true
 size = Vector3(3, 1.4, 3.4)
 material = SubResource("Jump")
 
-[node name="NarrowCorridors" type="Node3D" parent="Zones"]
-position = Vector3(29, 0, 7)
+[node name="NarrowCorridors" type="Node3D" parent="Zones" unique_id=629779870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 7)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/NarrowCorridors"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(18, 1, 16)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/NarrowCorridors" unique_id=998115521]
+transform = Transform3D(18, 0, 0, 0, 1, 0, 0, 0, 16, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/NarrowCorridors"]
-position = Vector3(0, 1, -9.5)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/NarrowCorridors" unique_id=519444401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -9.5)
 pixel_size = 0.017
+billboard = 1
 text = "NARROW CORRIDORS"
 font_size = 86
 
-[node name="CorridorWall1" type="CSGBox3D" parent="Zones/NarrowCorridors"]
-position = Vector3(-2, 1.1, 0)
+[node name="CorridorWall1" type="CSGBox3D" parent="Zones/NarrowCorridors" unique_id=2042307281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.1, 0)
 use_collision = true
 size = Vector3(0.35, 2.2, 10)
 material = SubResource("Fixture")
 
-[node name="CorridorWall2" type="CSGBox3D" parent="Zones/NarrowCorridors"]
-position = Vector3(-0.75, 1.1, 0)
+[node name="CorridorWall2" type="CSGBox3D" parent="Zones/NarrowCorridors" unique_id=372762705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.1, 0)
 use_collision = true
 size = Vector3(0.35, 2.2, 10)
 material = SubResource("Fixture")
 
-[node name="CorridorWall3" type="CSGBox3D" parent="Zones/NarrowCorridors"]
-position = Vector3(1, 1.1, 0)
+[node name="CorridorWall3" type="CSGBox3D" parent="Zones/NarrowCorridors" unique_id=475952089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.1, 0)
 use_collision = true
 size = Vector3(0.35, 2.2, 10)
 material = SubResource("Fixture")
 
-[node name="LowPassages" type="Node3D" parent="Zones"]
-position = Vector3(29, 0, 31)
+[node name="LowPassages" type="Node3D" parent="Zones" unique_id=2101796394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 31)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/LowPassages"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(20, 1, 13)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/LowPassages" unique_id=1822651583]
+transform = Transform3D(20, 0, 0, 0, 1, 0, 0, 0, 13, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/LowPassages"]
-position = Vector3(0, 1, -8)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/LowPassages" unique_id=521698603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -8)
 pixel_size = 0.017
+billboard = 1
 text = "LOW PASSAGES  ·  1.2 m  /  1.5 m"
 font_size = 86
 
-[node name="PassageWall1" type="CSGBox3D" parent="Zones/LowPassages"]
-position = Vector3(-2, 0.875, 0)
+[node name="PassageWall1" type="CSGBox3D" parent="Zones/LowPassages" unique_id=1685716434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.875, 0)
 use_collision = true
 size = Vector3(0.5, 1.75, 6)
 material = SubResource("Crouch")
 
-[node name="PassageWall2" type="CSGBox3D" parent="Zones/LowPassages"]
-position = Vector3(0.5, 0.875, 0)
+[node name="PassageWall2" type="CSGBox3D" parent="Zones/LowPassages" unique_id=757077762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.875, 0)
 use_collision = true
 size = Vector3(0.5, 1.75, 6)
 material = SubResource("Crouch")
 
-[node name="PassageWall3" type="CSGBox3D" parent="Zones/LowPassages"]
-position = Vector3(3, 0.875, 0)
+[node name="PassageWall3" type="CSGBox3D" parent="Zones/LowPassages" unique_id=1455747819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.875, 0)
 use_collision = true
 size = Vector3(0.5, 1.75, 6)
 material = SubResource("Crouch")
 
-[node name="Ceiling120cm" type="CSGBox3D" parent="Zones/LowPassages"]
-position = Vector3(-0.75, 1.3, 0)
+[node name="Ceiling120cm" type="CSGBox3D" parent="Zones/LowPassages" unique_id=1463748103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.3, 0)
 use_collision = true
 size = Vector3(2, 0.2, 6)
 material = SubResource("Crouch")
 
-[node name="Ceiling150cm" type="CSGBox3D" parent="Zones/LowPassages"]
-position = Vector3(1.75, 1.6, 0)
+[node name="Ceiling150cm" type="CSGBox3D" parent="Zones/LowPassages" unique_id=1899475771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.6, 0)
 use_collision = true
 size = Vector3(2, 0.2, 6)
 material = SubResource("Crouch")
 
-[node name="Spawn" type="Node3D" parent="Zones"]
-position = Vector3(-11, 0, 31)
+[node name="Spawn" type="Node3D" parent="Zones" unique_id=175892360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 31)
 
-[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Spawn"]
-position = Vector3(0, 0.006, 0)
-scale = Vector3(10, 1, 9)
+[node name="ZoneSurface" type="MeshInstance3D" parent="Zones/Spawn" unique_id=1526636906]
+transform = Transform3D(10, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0.006, 0)
 mesh = SubResource("ZoneSurface")
 
-[node name="Sign" type="Label3D" parent="Zones/Spawn"]
-position = Vector3(0, 1, 6)
-billboard = 1
+[node name="Sign" type="Label3D" parent="Zones/Spawn" unique_id=535297916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
 pixel_size = 0.017
+billboard = 1
 text = "SPAWN"
 font_size = 86
 
-[node name="SpawnPad" type="CSGBox3D" parent="Zones/Spawn"]
-position = Vector3(0, -0.015, 0)
+[node name="SpawnPad" type="CSGBox3D" parent="Zones/Spawn" unique_id=916883498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0)
 size = Vector3(2, 0.08, 2)
 material = SubResource("Spawn")
 
-[node name="PlayerSpawn" type="Marker3D" parent="Zones/Spawn"]
-position = Vector3(0, 0.05, 0)
+[node name="PlayerSpawn" type="Marker3D" parent="Zones/Spawn" unique_id=2027635584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
+[node name="GunplayLab" parent="Zones" unique_id=186277036 node_paths=PackedStringArray("player_weapon") instance=ExtResource("10_gunlab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, -16)
+player_weapon = NodePath("../../Player/GunplayWeapon")
 
-[node name="LocalInput" type="Node" parent="Player"]
+[node name="GunplayDirections" type="Label3D" parent="Zones" unique_id=1296753662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2.4, -16)
+pixel_size = 0.012
+billboard = 1
+text = "←  GUNPLAY LAB"
+font_size = 82
+
+[node name="Player" parent="." unique_id=991761873 instance=ExtResource("3_player")]
+
+[node name="LocalInput" type="Node" parent="Player" unique_id=955855755]
 process_physics_priority = -10
 script = ExtResource("4_input")
 
-[node name="FpsDebugHud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("5_hud")]
+[node name="FpsDebugHud" parent="." unique_id=606234764 node_paths=PackedStringArray("player") instance=ExtResource("5_hud")]
 player = NodePath("../Player")
 
-[node name="FpsSettingsPanel" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6_settings")]
+[node name="FpsSettingsPanel" parent="." unique_id=579550669 node_paths=PackedStringArray("player") instance=ExtResource("6_settings")]
 player = NodePath("../Player")
+
+[node name="GunplayHud" type="CanvasLayer" parent="." unique_id=1464145387 node_paths=PackedStringArray("weapon")]
+script = ExtResource("11_gunhud")
+weapon = NodePath("../Player/GunplayWeapon")

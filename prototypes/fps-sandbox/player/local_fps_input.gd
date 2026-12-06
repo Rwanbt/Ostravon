@@ -1,6 +1,8 @@
 class_name LocalFpsInput
 extends Node
 
+signal capture_changed(captured: bool)
+
 @export_range(0.01, 1.0) var mouse_sensitivity: float = 0.12
 
 @onready var _player: FpsController = get_parent() as FpsController
@@ -10,6 +12,8 @@ var _captured := false
 var _suspended := false
 # A crouch tap shorter than one physics tick is invisible to Input polling.
 var _crouch_tap_pending := false
+var _crouch_release_pending := false
+var _jump_tap_pending := false
 
 
 func activate() -> void:
@@ -31,6 +35,9 @@ func set_capture(captured: bool) -> void:
 func set_suspended(suspended: bool) -> void:
 	_suspended = suspended
 	if suspended:
+		_crouch_tap_pending = false
+		_crouch_release_pending = false
+		_jump_tap_pending = false
 		_player.set_move_intent(Vector2.ZERO, false, false)
 
 
@@ -47,8 +54,12 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active or _suspended:
 		return
-	if event.is_action_pressed(&"crouch"):
+	if _captured and event.is_action_pressed(&"crouch"):
 		_crouch_tap_pending = true
+	elif _captured and event.is_action_released(&"crouch"):
+		_crouch_release_pending = true
+	if _captured and event.is_action_pressed(&"jump"):
+		_jump_tap_pending = true
 	if event.is_action_pressed(&"release_mouse"):
 		_set_capture(false)
 	elif event is InputEventMouseButton and event.pressed and not _captured:
@@ -66,20 +77,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var crouch_tap := _crouch_tap_pending
+	var crouch_release := _crouch_release_pending
+	var jump_tap := _jump_tap_pending
 	_crouch_tap_pending = false
+	_crouch_release_pending = false
+	_jump_tap_pending = false
 	if not _captured or _suspended:
 		return
 	_player.set_move_intent(
 		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward"),
-		Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch") or crouch_tap)
-	if Input.is_action_just_pressed(&"jump"):
+		Input.is_action_pressed(&"sprint"), Input.is_action_pressed(&"crouch"),
+		crouch_tap, crouch_release)
+	if jump_tap or Input.is_action_just_pressed(&"jump"):
 		_player.request_jump()
 	if Input.is_action_just_pressed(&"toggle_prone"):
 		_player.request_prone_toggle()
 
 
 func _set_capture(captured: bool) -> void:
+	var changed := _captured != captured
 	_captured = captured
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+	if changed:
+		capture_changed.emit(captured)
 	if not captured:
+		_crouch_tap_pending = false
+		_crouch_release_pending = false
+		_jump_tap_pending = false
 		_player.set_move_intent(Vector2.ZERO, false, false)

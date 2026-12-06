@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://player/character_visual.gd" id="1_visual"]
+[ext_resource type="PackedScene" path="res://assets/characters/quaternius/mannequin-preview.glb" id="2_model"]
+
+[node name="CharacterVisual" type="Node3D"]
+script = ExtResource("1_visual")
+model_scene = ExtResource("2_model")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="ModelFacing" type="Node3D" parent="Body"]
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+active = false

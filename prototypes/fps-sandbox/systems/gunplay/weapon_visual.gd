@@ -1,0 +1,412 @@
+class_name GunplayWeaponVisual
+extends Node
+
+const ARMS_MODEL := preload("res://assets/characters/quaternius/mannequin-preview.glb")
+const VIEWMODEL := preload("res://systems/gunplay/pistol_viewmodel.tscn")
+const FBX_FIRE: StringName = &"PistolArmature|Fire"
+const FBX_RELOAD: StringName = &"PistolArmature|Reload"
+const FBX_SLIDE: StringName = &"PistolArmature|Slide"
+const HIP := Vector3(0.164, -0.175, -0.32)
+const SHOT_POSE_TIME: float = 0.21
+
+var _weapon: GunplayWeapon
+var _camera: FpsCameraEffects
+var _third_camera: Camera3D
+var _boom: SpringArm3D
+var _presentation: FpsPresentation
+var _world_skeleton: Skeleton3D
+var _world_wrist: int
+var _first: Node3D
+var _third: Node3D
+var _clips: Array[AnimationPlayer] = []
+var _pose := GunplayUpperBodyPose.new()
+var _pose_ready := false
+var _humanoid_animation: AnimationPlayer
+var _aim: float = 0.0
+var _lower: float = 0.0
+var _prone_view: float = 0.0
+var _stow: float = 0.0
+var _raise: float = 0.0
+var _upper_weight: float = 0.0
+var _recoil := Vector2.ZERO
+var _recoil_travel: float = 0.0
+var _camera_kick := Vector2.ZERO
+var _sway := Vector2.ZERO
+var _previous_view_axis := Vector3.ZERO
+var _fire_time: float = 0.0
+var _reload_duration: float = 0.0
+var _reload_phase: float = 0.0
+var _feedback: GunplayFeedback
+var _step: float = 0.0
+var _arms: Node3D
+var _arms_skeleton: Skeleton3D
+var _arms_animation: AnimationPlayer
+var _arms_clip: StringName
+var _grip_bone: int
+var _right_grip: Marker3D
+var _left_grip: Marker3D
+var _rear: Marker3D
+var _front: Marker3D
+var _world_grip: Marker3D
+var _world_support: Marker3D
+var _low_pose := GunplayLowPose.new()
+var _support: GunplaySupportHandPose
+var _primary_pose: GunplayPrimaryHandPose
+var _look_pose: GunplayLookPose
+var _character_visual: CharacterVisual
+var _debug_points: Array[MeshInstance3D] = []
+
+
+func _ready() -> void:
+	_setup.call_deferred()
+
+
+func _setup() -> void:
+	_weapon = get_parent() as GunplayWeapon
+	var player := _weapon.player
+	_camera = player.first_person_camera as FpsCameraEffects
+	_boom = player.get_node("ViewPivot/ThirdPersonRig") as SpringArm3D
+	_third_camera = _boom.get_node("Camera") as Camera3D
+	_presentation = player.get_node("Presentation") as FpsPresentation
+	var visual := player.get_node("CharacterVisual") as CharacterVisual
+	_character_visual = visual
+	var skeleton := visual.find_child("Skeleton3D", true, false) as Skeleton3D
+	_humanoid_animation = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_pose_ready = _pose.setup(visual)
+	_first = _make_mount(_camera)
+	_right_grip = _first.get_node("PrimaryGrip") as Marker3D
+	_left_grip = _first.get_node("SupportGrip") as Marker3D
+	_rear = _first.get_node("RearSight") as Marker3D
+	_front = _first.get_node("FrontSight") as Marker3D
+	_weapon.muzzle_provider = muzzle_position
+	_setup_first_person_arms()
+	if skeleton != null:
+		_world_skeleton = skeleton
+		_world_wrist = skeleton.find_bone(&"hand_r")
+		_third = _make_mount(player)
+		_world_grip = _third.get_node("PrimaryGrip") as Marker3D
+		_world_support = _third.get_node("SupportGrip") as Marker3D
+		_look_pose = GunplayLookPose.new()
+		_look_pose.influence = 0.0
+		skeleton.add_child(_look_pose)
+		_low_pose.setup(skeleton)
+		skeleton.skeleton_updated.connect(_align_third_grip)
+	_feedback = GunplayFeedback.new()
+	_feedback.name = "Feedback"
+	add_child(_feedback)
+	_feedback.add_muzzle(_first, (_first.get_node("Muzzle") as Marker3D).position)
+	if _third != null:
+		_feedback.add_muzzle(_third, (_third.get_node("Muzzle") as Marker3D).position)
+	_weapon.fired.connect(_on_fire)
+	_weapon.reloading.connect(_on_reload)
+	_weapon.equipment_changed.connect(_on_equip)
+	player.respawned.connect(_reset_feedback)
+
+
+func aim_blend() -> float:
+	return _aim
+
+
+func muzzle_position() -> Vector3:
+	var mount := _third if is_instance_valid(_third) and _third.visible else _first
+	return (mount.get_node("Muzzle") as Marker3D).global_position if is_instance_valid(mount) else _camera.global_position
+
+
+func _make_mount(parent: Node3D) -> Node3D:
+	var mount := VIEWMODEL.instantiate() as Node3D
+	parent.add_child(mount)
+	var animation := mount.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if animation:
+		_clips.append(animation)
+	var colors: Array[Color] = [Color.ORANGE, Color.CYAN, Color.YELLOW, Color.TOMATO, Color.LIME_GREEN]
+	var markers := ["RearSight", "FrontSight", "Muzzle", "PrimaryGrip", "SupportGrip"]
+	for index in markers.size():
+		var marker := mount.get_node(markers[index]) as Marker3D
+		var point := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.004
+		mesh.height = 0.008
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = colors[index]
+		mesh.material = material
+		point.mesh = mesh
+		point.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		marker.add_child(point)
+		point.hide()
+		_debug_points.append(point)
+	mount.hide()
+	return mount
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_first):
+		return
+	var cfg := _weapon.config
+	var usable := _weapon.can_act()
+	var third := _presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON
+	_aim = _weapon.handling.aim_fraction
+	var motion := _posture_weights()
+	_lower = lerpf(_lower, motion.x, 1.0 - exp(-14.0 * delta))
+	var prone := _weapon.handling.stance == GunplayHandling.Stance.PRONE
+	_prone_view = lerpf(_prone_view, float(prone), 1.0 - exp(-14.0 * delta))
+	_stow = lerpf(_stow, motion.y, 1.0 - exp(-26.0 * delta))
+	_raise = lerpf(_raise, float(_weapon.equipped), 1.0 - exp(-19.0 * delta))
+	_fire_time = maxf(0.0, _fire_time - delta)
+	_update_recoil(delta, cfg)
+	_update_reload()
+	_presentation.set_armed_body(_weapon.equipped)
+	_first.visible = _weapon.equipped and not third and _stow < 0.92
+	_update_viewmodel(delta, cfg)
+	_update_cameras(delta, cfg, third)
+	_update_third(delta, third)
+	_update_poses(delta, usable)
+	for point in _debug_points:
+		point.visible = cfg.viewmodel_debug >= 0.5
+	_feedback.advance(delta, cfg.effects_intensity)
+
+
+func _posture_weights() -> Vector2:
+	# X lowers the weapon; Y withdraws the camera rig for tight body poses.
+	match _weapon.player.get_movement_state():
+		FpsController.State.SPRINTING: return Vector2(0.48, 0.0)
+		FpsController.State.CROUCHED: return Vector2(0.12, 0.0)
+		FpsController.State.AIRBORNE: return Vector2(0.36, 0.0)
+		FpsController.State.SLIDING: return Vector2(0.45, 0.0)
+		FpsController.State.PRONE: return Vector2(0.03, 0.0)
+		FpsController.State.LOWERING, FpsController.State.RISING:
+			return Vector2.ONE
+		FpsController.State.VAULTING, FpsController.State.MANTLING:
+			return Vector2.ONE
+	return Vector2.ZERO
+
+
+func _update_recoil(delta: float, cfg: GunplayConfig) -> void:
+	_recoil *= exp(-cfg.recoil_return * delta)
+	_recoil_travel *= exp(-cfg.recoil_return * 1.16 * delta)
+	_camera_kick *= exp(-cfg.recoil_return * 0.78 * delta)
+
+
+func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
+	var pivot := _camera.get_parent() as Node3D
+	var look_axis := -pivot.global_basis.z
+	if _previous_view_axis.is_zero_approx():
+		_previous_view_axis = look_axis
+	var look_change := _camera.global_basis.inverse() * (look_axis - _previous_view_axis)
+	_previous_view_axis = look_axis
+	var mouse_sway := Vector2(-look_change.x, -look_change.y).limit_length(0.08) / 0.08
+	_sway = _sway.lerp(mouse_sway, 1.0 - exp(-13.0 * delta))
+	var speed := _weapon.player.horizontal_speed
+	_step = fposmod(_step + delta * speed * 2.45, TAU)
+	var stride := Vector2(sin(_step), cos(_step * 2.0) * 0.55) * clampf(speed / 5.0, 0.0, 1.0)
+	var modifiers := _weapon.handling.modifiers
+	var unstable := clampf(1.0 - modifiers.w, 0.0, 0.7)
+	var movement := (_sway * 0.72 + stride) * cfg.weapon_sway * modifiers.z * lerpf(1.0, unstable * 0.23, _aim)
+	var hip := HIP.lerp(Vector3(0.132, -0.079, -0.34), _prone_view)
+	hip += Vector3(cfg.weapon_horizontal_offset, cfg.weapon_vertical_offset, cfg.weapon_depth_offset)
+	var low_ready := _lower * (1.0 - _aim)
+	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _raise)
+	var reload_lift := sin(PI * _reload_phase) * 0.095 if _reload_duration > 0.0 else 0.0
+	var hip_angles := Vector3(cfg.weapon_pitch_offset, cfg.weapon_yaw_offset, cfg.weapon_roll_offset) * PI / 180.0
+	var hip_transform := Transform3D(Basis.from_euler(hip_angles), hip)
+	var pose := hip_transform.interpolate_with(_ads_transform(cfg.ads_eye_distance), _aim)
+	var kick := Vector3(deg_to_rad(_recoil.x) - 0.48 * low_ready - 0.38 * reload_lift,
+		deg_to_rad(_recoil.y), movement.x * 0.75)
+	pose.basis = Basis.from_euler(kick) * pose.basis
+	pose.origin += Vector3(movement.x, movement.y + tuck + reload_lift, _recoil_travel - reload_lift * 0.22)
+	_first.transform = pose
+
+
+func _ads_transform(distance: float) -> Transform3D:
+	var center := _camera.get_viewport().get_visible_rect().get_center()
+	var anchor := _camera.to_local(_camera.project_position(center, distance))
+	var axis := _camera.global_basis.inverse() * _camera.project_ray_normal(center)
+	var sight_axis := _rear.position.direction_to(_front.position)
+	var rotation := Basis.looking_at(axis) * Basis.looking_at(sight_axis).inverse()
+	return Transform3D(rotation, anchor - rotation * _rear.position)
+
+
+func _update_cameras(delta: float, cfg: GunplayConfig, third: bool) -> void:
+	_camera.weapon_zoom = _aim if _weapon.equipped else 0.0
+	_camera.weapon_aim_fov = cfg.aim_fov
+	_camera.weapon_kick = _camera_kick
+	_third_camera.fov = lerpf(70.0, cfg.aim_fov, _aim)
+	var shoulder := 0.0
+	var shoulder_height := 0.38
+	if third and _weapon.equipped:
+		shoulder = lerpf(0.62, 0.48, _aim) + 0.25 * _prone_view
+		var sliding := _weapon.handling.stance == GunplayHandling.Stance.SLIDE
+		shoulder_height += 0.45 * _prone_view + (0.17 if sliding else 0.0)
+	var camera_blend := 1.0 - exp(-12.0 * delta)
+	_boom.position.x = lerpf(_boom.position.x, shoulder, camera_blend)
+	_boom.position.y = lerpf(_boom.position.y, shoulder_height, camera_blend)
+	_boom.spring_length = lerpf(3.2, 1.92, _aim) if third else 3.2
+
+
+func _update_third(delta: float, third: bool) -> void:
+	if not is_instance_valid(_third):
+		return
+	_third.visible = _weapon.equipped and third and _stow < 0.92
+	_character_visual.set_weapon_facing(_third.visible and _aim > 0.15)
+	_look_pose.world_right = _weapon.player.global_basis.x
+	var low_ready := _third.visible and _weapon.can_act() and _weapon.reload_remaining <= 0.0
+	_low_pose.advance(delta, _weapon.handling.stance, low_ready, -_camera.global_basis.z,
+		_weapon.player.global_position.y, _world_grip.transform, _world_support.position)
+	_look_pose.influence = _aim * _upper_weight * (1.0 - _low_pose.weight) if _third.visible else 0.0
+	_look_pose.pitch = asin(clampf(-_camera.global_basis.z.y, -1.0, 1.0))
+
+
+func _align_third_grip() -> void:
+	if not _third.visible:
+		return
+	var wrist := _world_skeleton.global_transform * _world_skeleton.get_bone_global_pose(_world_wrist)
+	var held := wrist.orthonormalized() * _world_grip.transform.affine_inverse()
+	var look := -_camera.global_basis.z
+	var up := _weapon.player.global_basis.y
+	var oriented := Basis.looking_at(look, up)
+	var low := _low_pose.weight
+	var basis := held.basis.slerp(oriented, _aim).slerp(_low_pose.basis, low)
+	_third.global_transform = Transform3D(basis, wrist.origin - basis * _world_grip.position)
+
+
+func _update_poses(delta: float, usable: bool) -> void:
+	if not _pose_ready:
+		return
+	var desired_weight := float(is_instance_valid(_third) and _third.visible and usable)
+	_upper_weight = lerpf(_upper_weight, desired_weight, 1.0 - exp(-12.0 * delta))
+	var clip: StringName = &"Pistol_Aim_Neutral" if _aim > 0.5 else &"Pistol_Idle"
+	var rate := 1.0
+	var phase := -1.0
+	if _reload_duration > 0.0:
+		clip = &"Pistol_Reload"
+		rate = _pose_clip_length(clip) / _reload_duration
+		phase = _reload_phase
+	elif _fire_time > 0.0:
+		clip = &"Pistol_Shoot"
+		rate = _pose_clip_length(clip) / SHOT_POSE_TIME
+		phase = 1.0 - _fire_time / SHOT_POSE_TIME
+	var action_time := _pose_clip_length(clip) * phase
+	_pose.update(_upper_weight, clip, rate, action_time, _low_pose.weight)
+	if _weapon.equipped:
+		_update_first_person_arms(clip, rate, action_time, delta)
+
+
+func _update_reload() -> void:
+	if _reload_duration <= 0.0:
+		return
+	if _weapon.reload_remaining <= 0.0:
+		_reload_duration = 0.0
+		_reload_phase = 0.0
+		if not _weapon.can_reload_here():
+			for animation in _clips:
+				animation.stop()
+		return
+	var next := clampf(1.0 - _weapon.reload_remaining / _reload_duration, 0.0, 1.0)
+	var gain := _weapon.config.sound_intensity
+	if _reload_phase < 0.26 and next >= 0.26:
+		_feedback.reload_cue(gain, 0.82)
+	if _reload_phase < 0.76 and next >= 0.76:
+		_feedback.reload_cue(gain, 1.14)
+	_reload_phase = next
+
+
+func _setup_first_person_arms() -> void:
+	_arms = ARMS_MODEL.instantiate() as Node3D
+	_first.add_child(_arms)
+	_arms.rotation.y = PI
+	for child in _arms.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		mesh.visible = mesh.name == &"GunArms"
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arms_skeleton = _arms.find_child("Skeleton3D", true, false) as Skeleton3D
+	_arms_animation = _arms.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_grip_bone = _arms_skeleton.find_bone(&"hand_r")
+	_primary_pose = GunplayPrimaryHandPose.new()
+	_primary_pose.name = "PrimaryHandPose"
+	_arms_skeleton.add_child(_primary_pose)
+	_support = GunplaySupportHandPose.new()
+	_support.name = "SupportHandIK"
+	_arms_skeleton.add_child(_support)
+	_arms_skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+	_arms_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+
+
+func _update_first_person_arms(clip: StringName, rate: float, time: float, delta: float) -> void:
+	if _arms_clip != clip:
+		_arms_animation.play(clip, 0.09)
+		_arms_clip = clip
+	_arms_animation.speed_scale = rate
+	if time >= 0.0 and absf(_arms_animation.current_animation_position - time) > 0.075:
+		_arms_animation.seek(maxf(0.0, time - rate * delta))
+	_arms_animation.advance(delta)
+	var wrist := _arms_skeleton.global_transform * _arms_skeleton.get_bone_global_pose(_grip_bone)
+	var wrist_in_rig := _arms.global_transform.affine_inverse() * wrist
+	var cfg := _weapon.config
+	var primary := _right_grip.global_transform
+	primary.origin += _first.global_basis * Vector3(
+		cfg.arms_horizontal_offset, cfg.arms_vertical_offset, cfg.arms_depth_offset)
+	var rig_basis := Basis(Vector3.UP, PI)
+	_arms.transform = Transform3D(rig_basis, _first.to_local(primary.origin) - rig_basis * wrist_in_rig.origin)
+	_primary_pose.target_basis = primary.basis
+	var support := _left_grip.to_global(Vector3(cfg.support_horizontal_offset,
+		cfg.support_vertical_offset, cfg.support_depth_offset))
+	var usable := _reload_duration <= 0.0 and _stow < 0.08
+	var support_weight := (1.0 - _lower * 0.55) * 0.96 if usable else 0.0
+	_support.track(support, _first.to_global(Vector3(-0.26, -0.22, 0.13)), support_weight)
+	_arms_skeleton.advance(delta)
+
+
+func _pose_clip_length(clip: StringName) -> float:
+	return _humanoid_animation.get_animation(clip).length
+
+
+func _on_fire(result: Dictionary) -> void:
+	var cfg := _weapon.config
+	var side := 1.0 if _weapon.shots % 2 == 0 else -1.0
+	var impulse := Vector2(cfg.recoil_vertical, cfg.recoil_horizontal * side) * _weapon.handling.modifiers.y
+	_recoil = (_recoil + impulse * lerpf(1.0, 0.72, _aim)).limit_length(11.5)
+	_recoil_travel = minf(0.064, _recoil_travel + impulse.x * 0.012)
+	_camera_kick = (_camera_kick + impulse * cfg.recoil_camera * lerpf(0.85, 0.75, _aim)).limit_length(6.0)
+	_fire_time = SHOT_POSE_TIME
+	_play(FBX_FIRE, minf(SHOT_POSE_TIME, 1.0 / cfg.fire_rate))
+	_feedback.shot(result, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
+
+
+func _on_reload(duration: float) -> void:
+	_reload_duration = duration
+	_reload_phase = 0.0
+	_play(FBX_RELOAD, duration)
+	_feedback.reload_cue(_weapon.config.sound_intensity)
+
+
+func _on_equip(value: bool) -> void:
+	_presentation.set_armed_body(value)
+	if value:
+		_play(FBX_SLIDE, 0.25)
+		_feedback.reload_cue(_weapon.config.sound_intensity, 0.90)
+	else:
+		_reset_feedback()
+
+
+func _reset_feedback() -> void:
+	_recoil = Vector2.ZERO
+	_recoil_travel = 0.0
+	_camera_kick = Vector2.ZERO
+	_sway = Vector2.ZERO
+	_previous_view_axis = Vector3.ZERO
+	_aim = 0.0
+	_prone_view = 0.0
+	_raise = 0.0
+	_fire_time = 0.0
+	_reload_duration = 0.0
+	_reload_phase = 0.0
+	_feedback.reset()
+	for animation in _clips:
+		animation.stop()
+
+
+func _play(clip: StringName, duration: float) -> void:
+	for animation in _clips:
+		if animation.has_animation(clip):
+			animation.stop()
+			animation.play(clip, 0.02, animation.get_animation(clip).length / duration)

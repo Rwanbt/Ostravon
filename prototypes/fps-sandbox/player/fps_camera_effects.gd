@@ -45,6 +45,9 @@ extends Camera3D
 @export_range(0.0, 15.0) var slide_fov_boost: float = 4.0
 @export_range(0.0, 30.0) var slide_transition_rate: float = 10.0
 
+@export_group("Vault framing")
+@export_range(0.0, 1.0) var vault_camera_weight: float = 1.0
+
 const SMOOTHING_FAST_RATE: float = 38.0
 const SMOOTHING_SLOW_RATE: float = 7.0
 const BOB_FADE_RATE: float = 6.0
@@ -53,6 +56,11 @@ const BOB_FADE_RATE: float = 6.0
 ## impacts instead of the short walk-off at the bottom of a staircase.
 const MIN_LANDING_SPEED: float = 4.0
 
+var weapon_zoom: float = 0.0
+var weapon_aim_fov: float = 56.0
+var weapon_kick := Vector2.ZERO
+
+var _motion_fov: float = 75.0
 var _player: FpsController
 var _step_offset: float = 0.0
 var _previous_body_y: float = 0.0
@@ -65,14 +73,18 @@ var _landing_offset: float = 0.0
 var _slide_blend: float = 0.0
 var _previous_on_floor: bool = true
 var _previous_vertical_speed: float = 0.0
+var _vault_blend: float = 0.0
+var _parkour_view_y: float = 0.0
 
 
 func _ready() -> void:
 	_player = _find_player()
 	fov = base_fov
+	_motion_fov = base_fov
 	position = Vector3.ZERO
 	if is_instance_valid(_player):
 		_previous_body_y = _player.global_position.y
+		_parkour_view_y = _previous_body_y
 		_player.stepped_down.connect(_on_player_stepped_down)
 		_player.respawned.connect(_on_player_respawned)
 
@@ -91,10 +103,17 @@ func _on_player_respawned() -> void:
 	_tilt = 0.0
 	_previous_on_floor = true
 	_previous_vertical_speed = 0.0
+	_vault_blend = 0.0
+	_parkour_view_y = _player.global_position.y
 
 
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(_player):
+		return
+	if _player.is_parkouring():
+		_previous_body_y = _player.global_position.y
+		_previous_vertical_speed = 0.0
+		_previous_on_floor = false
 		return
 	_track_landing()
 	_track_stair_steps()
@@ -141,9 +160,25 @@ func _process(delta: float) -> void:
 	_update_slide_framing(delta)
 	_update_field_of_view(delta)
 	_update_head_bob(delta)
+	var parkour_offset := _update_parkour_framing(delta)
 	position = Vector3(_bob_x,
-		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend, 0.0)
+		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend
+		+ parkour_offset, 0.0)
+	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x)
+	rotation.y = deg_to_rad(weapon_kick.y)
 	rotation.z = _tilt
+
+
+func _update_parkour_framing(delta: float) -> float:
+	var body_y := _player.global_position.y
+	var target := vault_camera_weight * sin(PI * _player.get_parkour_progress())
+	_vault_blend = lerpf(_vault_blend, target, 1.0 - exp(-22.0 * delta))
+	if not _player.is_parkouring() and _vault_blend < 0.001:
+		_vault_blend = 0.0
+		_parkour_view_y = body_y
+		return 0.0
+	_parkour_view_y = lerpf(_parkour_view_y, body_y, 1.0 - exp(-28.0 * delta))
+	return vault_camera_weight * clampf(_parkour_view_y - body_y, -0.18, 0.18) - 0.075 * _vault_blend
 
 
 func _decay_step_offset(delta: float) -> void:
@@ -198,11 +233,12 @@ func _update_field_of_view(delta: float) -> void:
 		target = sprint_fov
 	target += slide_fov_boost * _slide_blend
 	if fov_transition_rate <= 0.0:
-		fov = target
-		return
-	fov = lerpf(fov, target, 1.0 - exp(-fov_transition_rate * delta))
-	if absf(fov - target) < 0.01:
-		fov = target
+		_motion_fov = target
+	else:
+		_motion_fov = lerpf(_motion_fov, target, 1.0 - exp(-fov_transition_rate * delta))
+		if absf(_motion_fov - target) < 0.01:
+			_motion_fov = target
+	fov = lerpf(_motion_fov, weapon_aim_fov, weapon_zoom)
 
 
 func _update_head_bob(delta: float) -> void:

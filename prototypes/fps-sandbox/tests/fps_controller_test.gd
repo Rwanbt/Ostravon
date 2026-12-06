@@ -8,7 +8,7 @@ const BINDINGS: Dictionary[StringName, Array] = {
 	&"move_right": [KEY_D],
 	&"sprint": [KEY_SHIFT],
 	&"jump": [KEY_SPACE],
-	&"crouch": [KEY_CTRL],
+	&"crouch": [KEY_C],
 	&"release_mouse": [KEY_ESCAPE],
 }
 
@@ -81,6 +81,9 @@ func _check_bindings() -> void:
 			for event in InputMap.action_get_events(action):
 				if event is InputEventKey:
 					actual.append(event.keycode)
+		if action == &"crouch":
+			_expect(actual == [KEY_C], "InputMap crouch uses C exclusively")
+			continue
 		for expected: Key in BINDINGS[action]:
 			_expect(actual.has(expected), "InputMap %s includes %s" %
 				[action, OS.get_keycode_string(expected)])

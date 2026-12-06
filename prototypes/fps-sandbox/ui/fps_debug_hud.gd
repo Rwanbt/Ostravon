@@ -10,19 +10,50 @@ const STATE_NAMES: Dictionary[FpsController.State, String] = {
 	FpsController.State.PRONE: "Prone",
 	FpsController.State.LOWERING: "Lowering to prone",
 	FpsController.State.RISING: "Rising from prone",
+	FpsController.State.VAULTING: "Vaulting",
+	FpsController.State.MANTLING: "Mantling",
 }
 
 @export var player: FpsController
 
 @onready var _readout: Label = $Hud/Stats/Readout
+@onready var _reticle: Label = $Hud/Reticle
+@onready var _weapon_visual := player.get_node_or_null("GunplayWeapon/Visual") as GunplayWeaponVisual if player != null else null
+@onready var _visual: CharacterVisual = player.get_node_or_null("CharacterVisual") as CharacterVisual if player != null else null
+
+
+var _weapon: GunplayWeapon
+
+
+func _ready() -> void:
+	if not is_instance_valid(player):
+		return
+	_weapon = player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+	if _weapon:
+		var spread := GunplaySpreadReticle.new()
+		spread.name = "SpreadReticle"
+		spread.weapon = _weapon
+		spread.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(spread)
 
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	var first_person := player.get_viewport().get_camera_3d() == player.first_person_camera
+	var aim := _weapon_visual.aim_blend() if first_person and _weapon_visual != null else 0.0
+	_reticle.modulate.a = 1.0 - aim
+	_reticle.visible = _weapon == null or not _weapon.equipped or _weapon.config.dynamic_reticle < 0.5
 	var position := player.global_position
+	var state := player.get_movement_state()
+	var grounded := player.is_on_floor() and not player.is_parkouring()
 	_readout.text = "FPS  %d\nSpeed  %.2f m/s\nPosition  %.2f, %.2f, %.2f\n%s  ·  %s" % [
 		Engine.get_frames_per_second(), player.horizontal_speed,
-		position.x, position.y, position.z, STATE_NAMES[player.get_movement_state()],
-		"Grounded" if player.is_on_floor() else "In air",
+		position.x, position.y, position.z, STATE_NAMES[state],
+		"Grounded" if grounded else "In air",
 	]
+	if _visual != null and _visual.animation_debug >= 0.5:
+		_readout.text += "\nClip  %s\nCadence  %.2f×  ·  Phase  %d%%\nCorrection verticale  %+.3f m" % [
+			_visual.get_requested_clip(), _visual.get_playback_rate(),
+			roundi(_visual.get_animation_phase() * 100.0), _visual.get_vertical_correction(),
+		]

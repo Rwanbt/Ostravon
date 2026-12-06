@@ -1,0 +1,336 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://labs/arena_lab/arena_lab.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="3_input"]
+[ext_resource type="PackedScene" path="res://ui/fps_debug_hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://ui/fps_settings_panel.tscn" id="5_settings"]
+[ext_resource type="Script" path="res://ui/gunplay_hud.gd" id="6_gunhud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.23, 0.39, 0.53, 1)
+sky_horizon_color = Color(0.65, 0.72, 0.76, 1)
+ground_bottom_color = Color(0.30, 0.34, 0.36, 1)
+ground_horizon_color = Color(0.65, 0.72, 0.76, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.83, 0.89, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Asphalt"]
+albedo_color = Color(0.2, 0.24, 0.25, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Concrete"]
+albedo_color = Color(0.48, 0.53, 0.53, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Roof"]
+albedo_color = Color(0.28, 0.32, 0.34, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Cover"]
+albedo_color = Color(0.55, 0.5, 0.4, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.38, 0.47, 0.49, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="West"]
+albedo_color = Color(0.25, 0.57, 0.6, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="East"]
+albedo_color = Color(0.72, 0.44, 0.28, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Lane"]
+albedo_color = Color(0.75, 0.65, 0.45, 1)
+roughness = 0.88
+
+[node name="ArenaLab" type="Node3D" node_paths=PackedStringArray("solo_spawn")]
+script = ExtResource("1_arena")
+solo_spawn = NodePath("Spawns/West")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.94, -0.57, 0)
+light_color = Color(1, 0.93, 0.83, 1)
+light_energy = 1.12
+shadow_enabled = true
+directional_shadow_max_distance = 75.0
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+position = Vector3(14, 43, 27)
+rotation = Vector3(-0.948, 0.478, 0)
+projection = 1
+size = 43.0
+far = 120.0
+
+[node name="Ground" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.4, 0)
+use_collision = true
+size = Vector3(40, 0.8, 30)
+material = SubResource("Asphalt")
+
+[node name="Perimeter" type="Node3D" parent="."]
+
+[node name="North" type="CSGBox3D" parent="Perimeter"]
+position = Vector3(0, 1.9, -14.75)
+use_collision = true
+size = Vector3(40, 3.8, 0.5)
+material = SubResource("Concrete")
+
+[node name="West" type="CSGBox3D" parent="Perimeter"]
+position = Vector3(-19.75, 1.9, 0)
+use_collision = true
+size = Vector3(0.5, 3.8, 29)
+material = SubResource("Concrete")
+
+[node name="South" type="CSGBox3D" parent="Perimeter"]
+position = Vector3(0, 1.9, 14.75)
+use_collision = true
+size = Vector3(40, 3.8, 0.5)
+material = SubResource("Concrete")
+
+[node name="East" type="CSGBox3D" parent="Perimeter"]
+position = Vector3(19.75, 1.9, 0)
+use_collision = true
+size = Vector3(0.5, 3.8, 29)
+material = SubResource("Concrete")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="West" type="Marker3D" parent="Spawns" groups=["arena_spawn"]]
+position = Vector3(-16.8, 0.05, -5)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="WestScreen" type="CSGBox3D" parent="Spawns"]
+position = Vector3(-13.8, 1.35, -5)
+use_collision = true
+size = Vector3(0.5, 2.7, 5.4)
+material = SubResource("West")
+
+[node name="WestReturn" type="CSGBox3D" parent="Spawns"]
+position = Vector3(-15.25, 1.35, -7.45)
+use_collision = true
+size = Vector3(2.4, 2.7, 0.5)
+material = SubResource("West")
+
+[node name="WestMark" type="CSGBox3D" parent="Spawns"]
+position = Vector3(-16.8, 0.012, -5)
+size = Vector3(2.8, 0.024, 2.8)
+material = SubResource("West")
+
+[node name="East" type="Marker3D" parent="Spawns" groups=["arena_spawn"]]
+position = Vector3(16.8, 0.05, 5)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="EastScreen" type="CSGBox3D" parent="Spawns"]
+position = Vector3(13.8, 1.35, 5)
+use_collision = true
+size = Vector3(0.5, 2.7, 5.4)
+material = SubResource("East")
+
+[node name="EastReturn" type="CSGBox3D" parent="Spawns"]
+position = Vector3(15.25, 1.35, 7.45)
+use_collision = true
+size = Vector3(2.4, 2.7, 0.5)
+material = SubResource("East")
+
+[node name="EastMark" type="CSGBox3D" parent="Spawns"]
+position = Vector3(16.8, 0.012, 5)
+size = Vector3(2.8, 0.024, 2.8)
+material = SubResource("East")
+
+[node name="Warehouse" type="Node3D" parent="."]
+
+[node name="Deck" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(0, 3.03, 0)
+use_collision = true
+size = Vector3(10, 0.34, 8)
+material = SubResource("Roof")
+
+[node name="NorthWestWall" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(-3.2, 1.43, -3.8)
+use_collision = true
+size = Vector3(3.6, 2.86, 0.4)
+material = SubResource("Concrete")
+
+[node name="NorthEastWall" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(3.2, 1.43, -3.8)
+use_collision = true
+size = Vector3(3.6, 2.86, 0.4)
+material = SubResource("Concrete")
+
+[node name="WestLintel" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(-4.8, 2.65, 0)
+use_collision = true
+size = Vector3(0.4, 0.42, 7.2)
+material = SubResource("Steel")
+
+[node name="NorthRoofRail" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(0, 3.56, -3.8)
+use_collision = true
+size = Vector3(9.4, 0.72, 0.22)
+material = SubResource("Steel")
+
+[node name="WestRamp" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(-9, 1.46, 0)
+rotation = Vector3(0, 0, 0.38051)
+use_collision = true
+size = Vector3(8.65, 0.3, 2.9)
+material = SubResource("Steel")
+
+[node name="NorthDoorMark" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(0, 0.012, -4.09)
+size = Vector3(2.65, 0.024, 0.2)
+material = SubResource("Lane")
+
+[node name="SouthWestWall" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(-3.2, 1.43, 3.8)
+use_collision = true
+size = Vector3(3.6, 2.86, 0.4)
+material = SubResource("Concrete")
+
+[node name="SouthEastWall" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(3.2, 1.43, 3.8)
+use_collision = true
+size = Vector3(3.6, 2.86, 0.4)
+material = SubResource("Concrete")
+
+[node name="EastLintel" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(4.8, 2.65, 0)
+use_collision = true
+size = Vector3(0.4, 0.42, 7.2)
+material = SubResource("Steel")
+
+[node name="SouthRoofRail" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(0, 3.56, 3.8)
+use_collision = true
+size = Vector3(9.4, 0.72, 0.22)
+material = SubResource("Steel")
+
+[node name="EastRamp" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(9, 1.46, 0)
+rotation = Vector3(0, 0, -0.38051)
+use_collision = true
+size = Vector3(8.65, 0.3, 2.9)
+material = SubResource("Steel")
+
+[node name="SouthDoorMark" type="CSGBox3D" parent="Warehouse"]
+position = Vector3(0, 0.012, 4.09)
+size = Vector3(2.65, 0.024, 0.2)
+material = SubResource("Lane")
+
+[node name="Courtyard" type="Node3D" parent="."]
+
+[node name="NorthContainer" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(-5.25, 1.12, -7.5)
+use_collision = true
+size = Vector3(5.4, 2.24, 2.55)
+material = SubResource("Steel")
+
+[node name="NorthLoadingCrate" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(-8.15, 0.42, -7.5)
+use_collision = true
+size = Vector3(0.95, 0.84, 2.05)
+material = SubResource("Cover")
+
+[node name="NorthVault" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(4, 0.33, -8.15)
+use_collision = true
+size = Vector3(2.8, 0.66, 0.55)
+material = SubResource("Cover")
+
+[node name="NorthLowWall" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(9.4, 0.47, -5.2)
+use_collision = true
+size = Vector3(0.44, 0.94, 2.15)
+material = SubResource("Concrete")
+
+[node name="SouthContainer" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(5.25, 1.12, 7.5)
+use_collision = true
+size = Vector3(5.4, 2.24, 2.55)
+material = SubResource("Steel")
+
+[node name="SouthLoadingCrate" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(8.15, 0.42, 7.5)
+use_collision = true
+size = Vector3(0.95, 0.84, 2.05)
+material = SubResource("Cover")
+
+[node name="SouthVault" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(-4, 0.33, 8.15)
+use_collision = true
+size = Vector3(2.8, 0.66, 0.55)
+material = SubResource("Cover")
+
+[node name="SouthLowWall" type="CSGBox3D" parent="Courtyard"]
+position = Vector3(-9.4, 0.47, 5.2)
+use_collision = true
+size = Vector3(0.44, 0.94, 2.15)
+material = SubResource("Concrete")
+
+[node name="SideLanes" type="Node3D" parent="."]
+
+[node name="NorthDivider" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(-1.9, 0.55, -10.15)
+use_collision = true
+size = Vector3(3.4, 1.1, 0.55)
+material = SubResource("Concrete")
+
+[node name="NorthCrate" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(10.2, 0.36, -11.3)
+use_collision = true
+size = Vector3(1.5, 0.72, 1.4)
+material = SubResource("Cover")
+
+[node name="NorthLaneMark" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(0, 0.012, -13)
+size = Vector3(27, 0.024, 0.15)
+material = SubResource("Lane")
+
+[node name="SouthDivider" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(1.9, 0.55, 10.15)
+use_collision = true
+size = Vector3(3.4, 1.1, 0.55)
+material = SubResource("Concrete")
+
+[node name="SouthCrate" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(-10.2, 0.36, 11.3)
+use_collision = true
+size = Vector3(1.5, 0.72, 1.4)
+material = SubResource("Cover")
+
+[node name="SouthLaneMark" type="CSGBox3D" parent="SideLanes"]
+position = Vector3(0, 0.012, 13)
+size = Vector3(27, 0.024, 0.15)
+material = SubResource("Lane")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("3_input")
+
+[node name="FpsDebugHud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("4_hud")]
+player = NodePath("../Player")
+
+[node name="FpsSettingsPanel" parent="." node_paths=PackedStringArray("player") instance=ExtResource("5_settings")]
+player = NodePath("../Player")
+
+[node name="GunplayHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("weapon")]
+script = ExtResource("6_gunhud")
+weapon = NodePath("../Player/GunplayWeapon")

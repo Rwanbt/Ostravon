@@ -86,8 +86,9 @@ func _check_presets() -> void:
 
 func _check_categories() -> void:
 	var ids := _panel.category_ids()
-	_expect(ids == [&"movement", &"posture", &"slide", &"camera"],
-		"F1 exposes exactly the four requested categories")
+	_expect(ids == [&"movement", &"posture", &"slide", &"camera", &"animations",
+		&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"], "F1 preserves movement categories and adds gunplay categories")
+	_panel.set_aim_advanced(true)
 	var covered := true
 	for key: StringName in _panel.parameter_keys():
 		var found := false
@@ -96,7 +97,8 @@ func _check_categories() -> void:
 			var row := _row(key)
 			found = found or (row != null and row.visible)
 		covered = covered and found
-	_expect(covered, "Every F1 parameter belongs to a category")
+	_panel.set_aim_advanced(false)
+	_expect(covered, "Every F1 parameter belongs to a category, including advanced calibration")
 	_panel.set_category_filter(&"slide")
 	var slide_visible := _row(&"slide_min_speed") != null and _row(&"slide_min_speed").visible
 	var walk_hidden := _row(&"walk_speed") == null or not _row(&"walk_speed").visible
@@ -302,11 +304,11 @@ func _check_brief_crouch_tap() -> void:
 
 func _tap_crouch() -> void:
 	var press := InputEventKey.new()
-	press.keycode = KEY_CTRL
+	press.keycode = KEY_C
 	press.pressed = true
 	Input.parse_input_event(press)
 	var release := InputEventKey.new()
-	release.keycode = KEY_CTRL
+	release.keycode = KEY_C
 	release.pressed = false
 	Input.parse_input_event(release)
 

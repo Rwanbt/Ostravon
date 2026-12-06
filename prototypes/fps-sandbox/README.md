@@ -14,15 +14,89 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
-## Prototype P0.3
+## Arena Lab P0.5
 
-F5 place le personnage au point d’apparition du Movement Lab et active sa caméra. Utiliser ZQSD ou WASD pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et Ctrl pour s’accroupir. Échap libère le curseur et un clic gauche le capture de nouveau.
+Ouvrir **res://labs/arena_lab/arena_lab.tscn** dans l’éditeur Godot puis appuyer sur **F6** pour parcourir l’arène en solo. F5 lance toujours le Movement Lab, qui contient le Gunplay Lab.
 
-Pendant le sprint, appuyer sur **Ctrl** pour glisser. Pour recommencer, relâcher le sprint le temps de ralentir, puis reprendre de l’élan. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+Le site industriel de 40 × 30 m comporte deux spawns protégés, une cour centrale, un entrepôt à plusieurs entrées, deux voies latérales et un toit praticable à 3,2 m desservi par deux rampes. La disposition est symétrique par rotation de 180°. Les repères cyan et ocre signalent les spawns. Le test solo démarre à l’ouest. Pour partir de l’autre côté, sélectionner la scène racine et régler **Solo Spawn** sur le Marker3D `Spawns/East`. Les deux repères sont aussi repérables via le groupe `arena_spawn`.
 
-Le panneau **F1** propose quatre profils expérimentaux — Original P0.2, Dynamique, Réaliste et Ostravon Hybrid — ainsi qu'un profil personnalisé. Les réglages sont classés en quatre catégories filtrables : **Déplacements**, **Postures**, **Glissade**, **Caméra et immersion**. Les boutons « Glissade : P0.3 » et « Glissade : P0.3.1 » chargent les deux variantes pour une comparaison directe, et « Immersion neutre » désactive les effets de caméra ajoutés. « Réinitialiser » restaure P0.2, la glissade P0.3 et une immersion neutre. Les profils prédéfinis conservent les réglages avancés courants. La hauteur et la longueur configurées de la capsule allongée s'appliquent à la prochaine entrée dans cette posture.
+**1** équipe le pistolet existant, le clic gauche tire et le clic droit vise. **C** sert à s’accroupir ou glisser, **Espace** à sauter ou franchir et **F1** ouvre les réglages existants.
 
-La variante expérimentale P0.3.1 de la glissade se déclenche dès 4,8 m/s, dure au plus 2 s, décélère de 3 m/s² et conserve 30 % du contrôle directionnel. Une courte mémoire de 0,15 s retient la commande d'accroupissement : un Ctrl pressé juste avant d'atteindre le seuil déclenche encore la glissade. La variante P0.3 reste disponible telle quelle pour la comparaison.
+Le test headless s’exécute avec `godot --headless --path . --fixed-fps 60 --script res://tests/arena_lab_test.gd`. Il vérifie les collisions, les spawns, les parcours, le franchissement et le tir. L’équilibrage en duel reste à mesurer à deux.
+
+## Réticule et poses de combat P0.4.7.2.1
+
+Le réticule dynamique affiche le demi-angle de dispersion effectif, projeté selon le FOV et la résolution de la caméra. Il réagit aux changements de posture, à la vitesse réelle et aux tirs successifs, puis se resserre avec la récupération de la précision. Il s’affiche à la hanche en FPS et en troisième personne, y compris en visée épaule. En ADS FPS, il s’estompe pour dégager la hausse et le guidon. **F1 → Combat en mouvement** permet de le désactiver. Il est activé par défaut et la préférence déjà enregistrée est conservée.
+
+En glissade, allongé et en rampant, la présentation en troisième personne conserve la posture du tronc et utilise une correction des deux bras pour suivre les prises de l’arme. Les clips actuels servent de base à ces poses.
+
+## Gunplay dynamique P0.4.7.2
+
+Le tir semi-automatique et la visée restent disponibles en marche/course, en sprint, accroupi, en glissade, allongé et en l’air. Se coucher, se relever, franchir, se hisser et recharger mobilisent les mains et interrompent le tir et la visée. Le rechargement démarre toujours depuis une posture au sol stable. Les bras et l’arme restent visibles en FPS pendant le rampement.
+
+**F1 → Combat en mouvement** règle la dispersion, le recul, le balancement et la stabilité de la visée pour chaque posture. La vitesse horizontale réelle influence aussi ces quatre valeurs. La transition est progressive. Le cône de dispersion agit sur les impacts et peut s’élargir aux tirs successifs. Le diagnostic optionnel affiche le demi-angle du cône et les valeurs effectives. **D** désigne la dispersion, **R** le recul, **B** le balancement et **S** la stabilité. Le réticule dynamique affiche l’ouverture du cône à l’écran et peut être désactivé.
+
+## Viewmodel et réactivité P0.4.7.1
+
+La visée FPS aligne la hausse et le guidon sur le centre de la caméra en position debout et accroupie. Le point central s’efface pendant la transition vers les organes de visée. En troisième personne, la caméra se rapproche par-dessus l’épaule et l’arme suit l’inclinaison du regard.
+
+Un nouvel appui volontaire dans les **100 ms** qui précèdent la disponibilité de l’arme peut être mémorisé. Maintenir le bouton produit toujours un seul tir. Le rangement, l’ouverture de F1, la perte de focus, un rechargement ou une posture incompatible annulent l’appui en attente. Un appui frais à la sortie du sprint peut partir dès que la posture le permet.
+
+**F1 → Visée et sensations** présente les réglages de transition, de recul et de balancement. **Calibration avancée** ouvre les réglages de position et d’orientation de l’arme, des mains et de distance entre l’œil et la hausse. Les repères de calibration et le diagnostic des refus de tir sont facultatifs. Orange indique la hausse, cyan le guidon, jaune le départ du tir, rouge la prise principale et vert la main d’appui. **Rétablir les réglages du tir** conserve les réglages de déplacement.
+
+## Immersion FPS P0.4.7
+
+Équiper le pistolet avec **1** active la vue hybride. Les avant-bras et l’arme suivent la caméra tandis que le bas du mannequin suit la locomotion. Regarder vers le sol permet de voir le corps. **0** range le pistolet et restaure la vue précédente. **F2** affiche le mannequin entier en troisième personne et **Maj+F2** conserve le mode corps expérimental sans arme.
+
+L’arme s’abaisse en sprint, en glissade et pendant un saut. La visée reste centrée en marchant et en position accroupie. La vue FPS retire les parties susceptibles d’entrer dans la caméra pendant la position allongée, le franchissement et le hissage. Un rechargement en cours continue lors du passage en troisième personne.
+
+Dans **F1 → Visée et sensations**, les réglages existants ajustent le recul, le balancement et la vitesse de visée. Les nouveaux réglages déplacent séparément l’arme à la hanche et les avant-bras, et dosent les effets visuels et sonores. La position de l’arme revient vers le centre en visée. Les réglages sont enregistrés avec le profil local et se restaurent avec **Rétablir les réglages du tir**.
+
+## Gunplay Lab P0.4.6
+
+Le stand prolonge le bord ouest du Movement Lab, à hauteur des panneaux **Gunplay Lab**. Il comporte des cibles à 5, 15, 30 et 50 m depuis la ligne, trois mannequins et une zone avec des couvertures pour tirer en mouvement.
+
+| Commande | Action |
+| --- | --- |
+| **1** / **0** | Équiper / ranger le pistolet |
+| **Clic gauche** | Tirer une fois par pression |
+| **Clic droit** | Maintenir pour viser |
+| **R** | Recharger depuis la réserve |
+| **F2** | Basculer entre première et troisième personne |
+| **F4** | Afficher ou masquer le bilan et la courbe de dégâts |
+| **T** | Remettre à zéro le bilan quand il est affiché |
+
+**F1** ajoute les catégories **Arme**, **Visée et sensations**, **Dégâts** et **Mannequins**. Les réglages s’appliquent en direct, sont sauvegardés avec le profil local et se réinitialisent via **Rétablir les réglages du tir**. Le mode **Par cible** garde le parcours propre à chaque mannequin. Le mode de visualisation des hitboxes se trouve dans **Mannequins**.
+
+Les dégâts de référence sont de 25 au torse et 50 à la tête à courte distance, pour une cible à 100 PV. La décroissance part de 15 m et atteint 50 % à 50 m. Le temps d’élimination mesure l’intervalle entre le premier impact et le dernier impact sur la cible. Le DPS de session est calculé à partir du premier tir. Les valeurs sont expérimentales. Les crédits et les clips sont détaillés dans la documentation. [Sources du personnage et du pistolet](docs/CHARACTER_ASSETS.md)
+
+## Prototype P0.4.5.2
+
+Pendant une glissade, appuyer dans la direction opposée freine dans l’axe du déplacement et peut terminer la glissade avant son échéance. Sans commande, la friction et la pente déterminent l’inertie. En marche et en sprint, une commande opposée raccourcit aussi l’arrêt.
+
+Le freinage supplémentaire se règle dans **F1 → Déplacements** pour la marche et le sprint (12 m/s² par défaut) et dans **F1 → Glissade** (15 m/s² par défaut). Le freinage dépend de la part de la commande opposée à la vitesse. Les deux valeurs sont enregistrées avec le profil local.
+
+## Personnage et caméras
+
+**F2** bascule entre les vues à la première et à la troisième personne. **Maj+F2** active ou désactive la vue expérimentale du corps. Le bas du corps est visible en regardant vers les pieds. Il est masqué pendant certaines postures pour garder la vue dégagée.
+
+Le mannequin masculin provisoire utilise les animations in-place Quaternius. Le contrôleur FPS conserve la capsule et pilote seul le déplacement. Les clips de rampement et de franchissement sont retargetés. **F3** compare les deux styles de saut. [Sources et licences du personnage](docs/CHARACTER_ASSETS.md)
+
+## Déplacements
+
+F5 place le personnage au point d’apparition du Movement Lab et active sa caméra. Utiliser ZQSD ou WASD pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap libère le curseur et un clic gauche le capture de nouveau.
+
+Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+
+En avançant vers un obstacle, appuyer une fois sur **Espace**. Le jeu tente de franchir un obstacle étroit ou de se hisser sur une plateforme assez profonde. Si aucun passage sûr n’est possible, Espace déclenche le saut habituel lorsque la posture le permet. Le parcours **Vault Course** se trouve au nord du Movement Lab. Le nouveau parcours **Parkour Course**, à l’est, enchaîne saut, franchissement et hissage et comporte des cas de refus.
+
+Par défaut, le franchissement accepte les obstacles entre 0,40 et 1,10 m de haut et jusqu’à 0,80 m de profondeur. La durée de base est de 0,45 s et s’adapte à la géométrie et à la vitesse d’approche. La vitesse avant restituée à la sortie est de 75 %. Le hissage accepte un dessus stable à partir de 0,95 m, jusqu’à 2 m par défaut, avec au moins 1,10 m de profondeur. Une fois sur la plateforme, relâcher le déplacement permet de rester dessus.
+
+La détection commune et les paramètres des deux actions sont dans **F1 → Déplacements**. Le cadrage se règle dans **Caméra et immersion** et peut être neutralisé. Le format de sauvegarde reste compatible avec les profils existants.
+
+Le panneau **F1** propose quatre profils expérimentaux — Original P0.2, Dynamique, Réaliste et Ostravon Hybrid — ainsi qu'un profil personnalisé. Les réglages sont répartis entre **Déplacements**, **Postures**, **Glissade**, **Caméra et immersion** et **Animations**. Les boutons « Glissade : P0.3 » et « Glissade : P0.3.1 » chargent les deux variantes pour une comparaison directe, et « Immersion neutre » désactive les effets de caméra ajoutés. « Réinitialiser » restaure P0.2, la glissade P0.3 et une immersion neutre. Les profils prédéfinis conservent les réglages avancés courants. La hauteur et la longueur configurées de la capsule allongée s'appliquent à la prochaine entrée dans cette posture.
+
+La variante expérimentale P0.3.1 de la glissade se déclenche dès 4,8 m/s, dure au plus 2 s, décélère de 3 m/s² et conserve 30 % du contrôle directionnel. Une courte mémoire de 0,15 s retient la commande d'accroupissement : un appui sur C juste avant d'atteindre le seuil déclenche encore la glissade. La variante P0.3 reste disponible telle quelle pour la comparaison.
 
 Les réglages et le dernier profil utilisé sont enregistrés localement dans `user://movement_settings.json`. Les fichiers de version 1 restent lisibles. Un nouvel enregistrement utilise la version 2.
 
@@ -34,6 +108,13 @@ godot --headless --path . --fixed-fps 60 --script res://tests/fps_controller_tes
 godot --headless --path . --fixed-fps 60 --script res://tests/fps_feel_test.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/advanced_movement_test.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/p031_movement_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/vaulting_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/parkour_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/character_animation_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/slide_rearm_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/animation_tuning_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/ground_control_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/gunplay_lab_test.gd
 ```
 
 Le test termine avec le code 1 si une vérification échoue. La prise en main au clavier et à la souris ainsi que les sensations de déplacement se valident en jeu.

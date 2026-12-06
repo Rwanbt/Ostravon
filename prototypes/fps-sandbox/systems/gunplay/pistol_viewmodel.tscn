@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/weapons/quaternius/pistol.fbx" id="1"]
+
+[node name="PistolMount" type="Node3D"]
+
+[node name="pistol" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, -0.07125)
+rotation = Vector3(0, 1.570796327, 0)
+scale = Vector3(0.025, 0.025, 0.025)
+
+[node name="RearSight" type="Marker3D" parent="."]
+position = Vector3(0, 0.076375, 0.0045)
+
+[node name="FrontSight" type="Marker3D" parent="."]
+position = Vector3(0, 0.075, -0.17625)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, -0.191)
+
+[node name="PrimaryGrip" type="Marker3D" parent="."]
+position = Vector3(0.024, -0.039, 0.096)
+rotation = Vector3(-1.379357457, 0.248228878, -0.222128198)
+
+[node name="SupportGrip" type="Marker3D" parent="."]
+position = Vector3(-0.049, -0.093, 0.112)

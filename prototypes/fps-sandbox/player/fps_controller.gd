@@ -4,8 +4,8 @@ extends CharacterBody3D
 signal stepped_down(drop: float)
 signal respawned
 
-enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING }
-enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING }
+enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING, VAULTING, MANTLING }
+enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
 
 @export_group("Movement")
 @export_range(0.0, 20.0) var walk_speed: float = 4.5
@@ -14,6 +14,7 @@ enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING }
 @export_range(0.0, 30.0) var jump_impulse: float = 4.5
 @export_range(0.0, 60.0) var acceleration: float = 20.0
 @export_range(0.0, 60.0) var deceleration: float = 18.0
+@export_range(0.0, 40.0) var ground_active_brake: float = 12.0
 ## How fast the walk/sprint target speed blends, in m/s per second. Zero snaps.
 @export_range(0.0, 60.0) var sprint_transition_rate: float = 30.0
 @export_range(0.0, 1.0) var air_control: float = 0.35
@@ -28,6 +29,7 @@ enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING }
 @export_range(1.0, 15.0) var slide_min_speed: float = 5.5
 @export_range(0.1, 3.0) var slide_duration: float = 1.5
 @export_range(0.0, 15.0) var slide_friction: float = 4.0
+@export_range(0.0, 40.0) var slide_active_brake: float = 15.0
 @export_range(0.0, 0.50) var slide_steering: float = 0.20
 @export_range(0.0, 2.0) var slide_slope_influence: float = 1.0
 ## Crouch command memory in seconds. The P0.3.1 variant uses a short window so
@@ -41,6 +43,25 @@ enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING }
 @export_range(0.2, 4.0) var prone_speed: float = 1.2
 @export_range(0.1, 1.5) var prone_lower_time: float = 0.45
 @export_range(0.1, 1.5) var prone_rise_time: float = 0.65
+
+@export_group("Vault")
+## Lower bound of the vaultable obstacle height band, in meters.
+@export_range(0.20, 0.80) var vault_min_height: float = 0.40
+## Upper bound of the vaultable obstacle height band, in meters.
+@export_range(0.60, 1.50) var vault_max_height: float = 1.10
+## Deepest obstacle the vault can cross, in meters.
+@export_range(0.30, 2.00) var vault_max_depth: float = 0.80
+## How far ahead of the player a vaultable obstacle is detected, in meters.
+@export_range(0.40, 3.00) var vault_detect_distance: float = 1.20
+## Reference duration before the vault is scaled to the obstacle and approach speed.
+@export_range(0.20, 1.00) var vault_duration: float = 0.45
+## Fraction of the entry momentum kept while vaulting.
+@export_range(0.25, 1.00) var vault_momentum_keep: float = 0.75
+
+@export_group("Mantle")
+@export_range(1.0, 2.5) var mantle_max_height: float = 2.0
+@export_range(0.85, 2.5) var mantle_min_depth: float = 1.10
+@export_range(0.35, 1.20) var mantle_duration: float = 0.62
 
 @export_group("Respawn")
 @export var fall_limit: float = -12.0
@@ -65,6 +86,8 @@ var _step_hit := KinematicCollision3D.new()
 var _input_direction := Vector2.ZERO
 var _sprint_requested := false
 var _crouch_requested := false
+var _crouch_held := false
+var _ignore_crouch_until_release := false
 var _jump_requested := false
 var _spawn_position := Vector3.ZERO
 var _spawn_yaw: float = 0.0
@@ -72,6 +95,7 @@ var _smoothed_target_speed: float = 0.0
 var _step_down_grace: float = 0.0
 var _posture: Posture = Posture.UPRIGHT
 var _slide_requested := false
+var _slide_cancel_requested := false
 var _slide_buffer_remaining: float = 0.0
 var _slide_pending: bool = false
 var _slide_armed := true
@@ -85,6 +109,10 @@ var _upright_target_height: float
 var _active_prone_height: float
 var _active_prone_length: float
 var _posture_probe := CapsuleShape3D.new()
+const ParkourTrajectory = preload("res://player/fps_parkour_trajectory.gd")
+var _parkour: ParkourTrajectory
+var _parkour_elapsed: float = 0.0
+var _parkour_duration: float = 0.0
 
 
 func _ready() -> void:
@@ -111,11 +139,16 @@ func respawn() -> void:
 	_prone_requested = false
 	_prone_yaw = 0.0
 	_slide_requested = false
+	_slide_cancel_requested = false
+	_ignore_crouch_until_release = false
 	_slide_buffer_remaining = 0.0
 	_slide_pending = false
 	_slide_armed = true
 	_slide_remaining = 0.0
 	_slide_velocity = Vector2.ZERO
+	_parkour = null
+	_parkour_elapsed = 0.0
+	_parkour_duration = 0.0
 	_step_down_grace = 0.0
 	_capsule.radius = _upright_radius
 	_collision.rotation = Vector3.ZERO
@@ -128,13 +161,28 @@ func respawn() -> void:
 	respawned.emit()
 
 
-func set_move_intent(direction: Vector2, sprint: bool, crouch: bool) -> void:
+func set_move_intent(direction: Vector2, sprint: bool, crouch: bool,
+		crouch_pressed: bool = false, crouch_released: bool = false) -> void:
 	_input_direction = direction.limit_length()
 	_sprint_requested = sprint
-	if crouch and not _crouch_requested:
+	var pressed := crouch_pressed or (crouch and not _crouch_held)
+	_crouch_held = crouch
+	if not crouch or crouch_released:
+		_ignore_crouch_until_release = false
+	_crouch_requested = crouch and not _ignore_crouch_until_release
+	if _posture == Posture.SLIDING and pressed:
+		_slide_cancel_requested = true
+		return
+	var compatible := _posture == Posture.UPRIGHT and is_on_floor() and not _is_crouched()
+	# A fresh crouch press is independent of holding or releasing sprint.
+	if compatible and (not crouch or crouch_released):
+		_slide_armed = true
+	if not sprint:
+		_slide_requested = false
+		_slide_buffer_remaining = 0.0
+	elif pressed and compatible and _slide_armed:
 		_slide_requested = true
 		_slide_buffer_remaining = slide_input_buffer
-	_crouch_requested = crouch
 
 
 func request_jump() -> void:
@@ -149,8 +197,43 @@ func get_posture() -> Posture:
 	return _posture
 
 
+func is_parkouring() -> bool:
+	return _parkour != null
+
+
+func get_parkour_progress() -> float:
+	return _parkour_elapsed / _parkour_duration if is_parkouring() else 0.0
+
+
+func get_parkour_duration() -> float:
+	return _parkour_duration
+
+
+func get_visual_phase() -> float:
+	if _posture == Posture.LOWERING or _posture == Posture.RISING:
+		return _prone_progress
+	if _posture == Posture.MANTLING:
+		return _parkour.mantle_clip_phase(get_parkour_progress())
+	if _posture == Posture.VAULTING:
+		return get_parkour_progress()
+	return -1.0
+
+
+func get_mantle_height() -> float:
+	return _parkour.mantle_height if _posture == Posture.MANTLING else 0.0
+
+
+func get_mantle_contact_weight() -> float:
+	return _parkour.mantle_hand_weight(get_parkour_progress()) if _posture == Posture.MANTLING else 0.0
+
+
+func get_mantle_contact() -> Transform3D:
+	return _parkour.mantle_contact if _posture == Posture.MANTLING else Transform3D.IDENTITY
+
+
 func apply_look(yaw_delta: float, pitch_delta: float) -> void:
-	if _posture == Posture.UPRIGHT or _posture == Posture.SLIDING:
+	if _posture == Posture.UPRIGHT or _posture == Posture.SLIDING \
+			or is_parkouring():
 		rotate_y(yaw_delta)
 	else:
 		_prone_yaw = clampf(_prone_yaw + yaw_delta, -PI, PI)
@@ -164,6 +247,8 @@ func get_movement_state() -> State:
 		Posture.LOWERING: return State.LOWERING
 		Posture.PRONE: return State.PRONE
 		Posture.RISING: return State.RISING
+		Posture.VAULTING: return State.VAULTING
+		Posture.MANTLING: return State.MANTLING
 	if not is_on_floor():
 		return State.AIRBORNE
 	if _is_crouched():
@@ -195,6 +280,9 @@ func _physics_process(delta: float) -> void:
 	if (trigger_slide or buffered_slide) and _can_slide():
 		_begin_slide()
 
+	if is_parkouring():
+		_update_parkour(delta)
+		return
 	match _posture:
 		Posture.SLIDING:
 			_update_slide(delta)
@@ -202,15 +290,14 @@ func _physics_process(delta: float) -> void:
 			_move_upright(delta)
 		_:
 			_move_prone(delta)
+	if is_parkouring():
+		return
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
 
 
 func _move_upright(delta: float) -> void:
 	_update_stance(delta)
-	if not _sprint_requested and not _crouch_requested and not _is_crouched() \
-			and is_on_floor() and horizontal_speed < slide_min_speed:
-		_slide_armed = true
 	var grounded := is_on_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
 	var jumping := _jump_requested and grounded
@@ -225,12 +312,19 @@ func _move_upright(delta: float) -> void:
 			sprint_transition_rate * delta)
 	else:
 		_smoothed_target_speed = wanted_speed
-	var target := Vector2(direction.x, direction.z) * _smoothed_target_speed
+	var planar_intent := Vector2(direction.x, direction.z)
+	var target := planar_intent * _smoothed_target_speed
 	var horizontal := Vector2(velocity.x, velocity.z)
-	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, grounded) * delta)
+	var rate := _movement_rate(target, horizontal, grounded)
+	if grounded and not jumping and not target.is_zero_approx():
+		rate += ground_active_brake * _opposition(horizontal.normalized(), planar_intent)
+	horizontal = horizontal.move_toward(target, rate * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	if jumping:
+		if _try_parkour(direction):
+			_update_parkour(delta)
+			return
 		velocity.y = jump_impulse
 	elif not grounded:
 		velocity.y += get_gravity().y * delta
@@ -260,29 +354,100 @@ func _begin_slide() -> void:
 	_slide_velocity = Vector2(actual.x, actual.z)
 	_slide_remaining = slide_duration
 	_slide_armed = false
+	_slide_buffer_remaining = 0.0
+	_slide_pending = false
 	_step_down_grace = 0.0
 	_posture = Posture.SLIDING
 
 
 func _update_slide(delta: float) -> void:
+	if _slide_cancel_requested:
+		_slide_cancel_requested = false
+		_slide_remaining = 0.0
+		_posture = Posture.UPRIGHT
+		_ignore_crouch_until_release = _crouch_held
+		_crouch_requested = false
+		_update_stance(delta)
+		move_and_slide()
+		return
 	_jump_requested = false
 	_update_stance(delta)
 	var heading := _slide_velocity.normalized()
 	var intent := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
 	var steering_axis := Vector2(intent.x, intent.z)
-	if not steering_axis.is_zero_approx():
+	var opposition := _opposition(heading, steering_axis)
+	# Opposing input spends its authority on braking instead of turning the slide.
+	if opposition == 0.0 and not steering_axis.is_zero_approx():
 		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length()
 		heading = heading.rotated(clampf(heading.angle_to(steering_axis), -turn_limit, turn_limit))
 	var downhill := get_gravity().slide(get_floor_normal())
 	var slope_acceleration := Vector2(downhill.x, downhill.z).dot(heading)
+	var active_brake := slide_active_brake * opposition
 	var speed := maxf(0.0, _slide_velocity.length() +
-		(slope_acceleration * slide_slope_influence - slide_friction) * delta)
+		(slope_acceleration * slide_slope_influence - slide_friction - active_brake) * delta)
+	if active_brake > 0.0 and speed <= STOP_SPEED:
+		speed = 0.0
 	velocity = Vector3(heading.x * speed, 0.0, heading.y * speed)
 	move_and_slide()
 	_slide_remaining -= delta
 	_slide_velocity = Vector2(velocity.x, velocity.z) if is_on_wall() else heading * speed
 	if _slide_remaining <= 0.00001 or _slide_velocity.length() <= STOP_SPEED or not is_on_floor():
 		_posture = Posture.UPRIGHT
+
+
+func _try_parkour(direction: Vector3) -> bool:
+	if _is_crouched() or _crouch_requested or direction.is_zero_approx():
+		return false
+	var heading := Vector3(direction.x, 0.0, direction.z).normalized()
+	if heading.dot(-global_basis.z) < 0.5:
+		return false
+	var plan := ParkourTrajectory.new()
+	plan.vault_min_height = vault_min_height
+	plan.vault_max_height = vault_max_height
+	plan.vault_max_depth = vault_max_depth
+	plan.detect_distance = vault_detect_distance
+	plan.vault_duration = vault_duration
+	plan.momentum_keep = vault_momentum_keep
+	plan.mantle_max_height = mantle_max_height
+	plan.mantle_min_depth = mantle_min_depth
+	plan.mantle_duration = mantle_duration
+	var entry_speed := maxf(0.0, get_real_velocity().dot(heading))
+	if not plan.fit(self, heading, _capsule.radius, entry_speed):
+		return false
+	_parkour = plan
+	_parkour_elapsed = 0.0
+	_parkour_duration = plan.duration
+	_step_down_grace = 0.0
+	_slide_buffer_remaining = 0.0
+	_posture = Posture.VAULTING if plan.action == ParkourTrajectory.Action.VAULT else Posture.MANTLING
+	return true
+
+
+func _update_parkour(delta: float) -> void:
+	_jump_requested = false
+	_parkour_elapsed = minf(_parkour_elapsed + delta, _parkour_duration)
+	if is_equal_approx(_parkour_elapsed, _parkour_duration):
+		_parkour_elapsed = _parkour_duration
+	var before := global_position
+	var collision := move_and_collide(_parkour.position_at(get_parkour_progress()) - before)
+	var actual := (global_position - before) / delta
+	horizontal_speed = Vector2(actual.x, actual.z).length()
+	velocity = actual
+	if collision != null:
+		_finish_parkour(Vector3.ZERO, false)
+	elif _parkour_elapsed >= _parkour_duration:
+		_finish_parkour(_parkour.exit_velocity, true)
+
+
+func _finish_parkour(exit_velocity: Vector3, completed: bool) -> void:
+	_parkour = null
+	_posture = Posture.UPRIGHT
+	# Refresh contacts before accepting another grounded action.
+	velocity = Vector3.ZERO
+	move_and_slide()
+	if completed and not is_on_floor():
+		apply_floor_snap()
+	velocity = exit_velocity
 
 
 func _try_toggle_prone() -> void:
@@ -384,6 +549,10 @@ func _apply_prone_yaw() -> void:
 		if not _pose_is_clear(candidate, _prone_progress):
 			return
 		global_transform = candidate
+
+
+func _opposition(heading: Vector2, intent: Vector2) -> float:
+	return maxf(0.0, -heading.dot(intent))
 
 
 func _movement_rate(target: Vector2, horizontal: Vector2, grounded: bool) -> float:

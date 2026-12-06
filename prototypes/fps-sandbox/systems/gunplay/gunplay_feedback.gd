@@ -1,0 +1,173 @@
+class_name GunplayFeedback
+extends Node3D
+## Presentation of confirmed shot events. Effects own no collision or damage state.
+
+const FLASH_DURATION: float = 0.045
+const IMPACT_DURATION: float = 0.19
+const RATE: int = 22050
+var _flashes: Array[Node3D] = []
+var _impact: Node3D
+var _impact_pieces: Array[MeshInstance3D] = []
+var _impact_directions: Array[Vector3] = []
+var _effect_material: StandardMaterial3D
+var _audio: AudioStreamPlayer
+var _confirmation: AudioStreamPlayer
+var _shot: AudioStreamWAV
+var _reload: AudioStreamWAV
+var _hit: AudioStreamWAV
+var _head: AudioStreamWAV
+var _flash_age: float = FLASH_DURATION
+var _impact_age: float = IMPACT_DURATION
+var _gain: float = 1.0
+
+
+func _ready() -> void:
+	_audio = AudioStreamPlayer.new()
+	_confirmation = AudioStreamPlayer.new()
+	add_child(_audio)
+	add_child(_confirmation)
+	_shot = _cue(0.135, 125.0, 0.52, 33.0)
+	_reload = _cue(0.069, 810.0, 0.31, 57.0)
+	_hit = _cue(0.07, 710.0, 0.04, 49.0)
+	_head = _cue(0.095, 1050.0, 0.04, 38.0)
+	_build_impact()
+
+
+func add_muzzle(parent: Node3D, at: Vector3) -> void:
+	var burst := Node3D.new()
+	burst.name = "MuzzleFlash"
+	parent.add_child(burst)
+	burst.position = at
+	var hot := _material(Color(1.0, 0.89, 0.55), 2.0)
+	var warm := _material(Color(1.0, 0.43, 0.12), 1.45)
+	for index in range(3):
+		var ray := MeshInstance3D.new()
+		var diamond := PrismMesh.new()
+		diamond.size = Vector3(0.028, 0.065, 0.025)
+		diamond.material = hot if index == 0 else warm
+		ray.mesh = diamond
+		ray.rotation = Vector3(-PI * 0.45, 0.0, TAU * index / 3.0)
+		ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		burst.add_child(ray)
+	burst.hide()
+	_flashes.append(burst)
+
+
+func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: int) -> void:
+	_gain = visual_gain
+	_flash_age = 0.0
+	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
+	if result.has("damage"):
+		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
+	if result.has("normal") and visual_gain > 0.0:
+		_start_impact(result)
+	else:
+		_impact_age = IMPACT_DURATION
+
+
+func reload_cue(gain: float, pitch: float = 1.0) -> void:
+	_play(_audio, _reload, gain, -18.0, pitch)
+
+
+func advance(delta: float, gain: float) -> void:
+	_flash_age = minf(FLASH_DURATION, _flash_age + delta)
+	_impact_age = minf(IMPACT_DURATION, _impact_age + delta)
+	for burst in _flashes:
+		burst.visible = _flash_age < FLASH_DURATION and gain > 0.0
+		if burst.visible:
+			var progress := _flash_age / FLASH_DURATION
+			burst.scale = Vector3.ONE * (0.65 + gain * 0.55) * (1.0 - 0.5 * progress)
+	_impact.visible = _impact_age < IMPACT_DURATION and gain > 0.0
+	if _impact.visible:
+		var step := _impact_age / IMPACT_DURATION
+		_effect_material.albedo_color.a = (1.0 - smoothstep(0.25, 1.0, step)) * minf(_gain, gain)
+		for index in _impact_pieces.size():
+			var particle := _impact_pieces[index]
+			particle.position = _impact_directions[index] * (0.026 + step * 0.22)
+			particle.scale = Vector3.ONE * (1.0 - 0.55 * step)
+
+
+func reset() -> void:
+	_flash_age = FLASH_DURATION
+	_impact_age = IMPACT_DURATION
+	for burst in _flashes:
+		burst.hide()
+	_impact.hide()
+
+
+func _build_impact() -> void:
+	_impact = Node3D.new()
+	_impact.name = "ImpactBurst"
+	_impact.top_level = true
+	add_child(_impact)
+	_impact.hide()
+	_effect_material = _material(Color(0.65, 0.86, 0.94), 1.1)
+	_effect_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.009, 0.011, 0.034)
+	mesh.material = _effect_material
+	for index in range(6):
+		var particle := MeshInstance3D.new()
+		particle.mesh = mesh
+		particle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_impact.add_child(particle)
+		var heading := TAU * index / 6.0
+		var direction := Vector3(cos(heading) * 0.64, sin(heading) * 0.64, -0.75).normalized()
+		particle.basis = Basis.looking_at(direction)
+		_impact_pieces.append(particle)
+		_impact_directions.append(direction)
+
+
+func _start_impact(result: Dictionary) -> void:
+	var normal: Vector3 = result["normal"]
+	if normal.is_zero_approx():
+		_impact_age = IMPACT_DURATION
+		return
+	var position: Vector3 = result["position"]
+	var up := Vector3.FORWARD if absf(normal.dot(Vector3.UP)) > 0.94 else Vector3.UP
+	_impact.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.014)
+	var color := Color(0.96, 0.80, 0.37) if result.has("damage") else Color(0.69, 0.85, 0.93)
+	_effect_material.albedo_color = color
+	_effect_material.emission = color
+	_impact_age = 0.0
+
+
+func _material(color: Color, energy: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = energy
+	return material
+
+
+func _play(player: AudioStreamPlayer, clip: AudioStreamWAV, gain: float,
+		volume: float, pitch: float = 1.0) -> void:
+	if gain <= 0.0 or DisplayServer.get_name() == "headless":
+		return
+	player.stream = clip
+	player.volume_db = volume + linear_to_db(gain)
+	player.pitch_scale = pitch
+	player.play()
+
+
+func _cue(duration: float, tone: float, noise: float, decay: float) -> AudioStreamWAV:
+	var count := int(duration * RATE)
+	var samples := PackedByteArray()
+	samples.resize(count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(tone) + 47
+	for index in count:
+		var time := float(index) / RATE
+		var body := sin(TAU * time * tone * (1.0 - time * 0.6)) * exp(-time * decay)
+		var snap := rng.randf_range(-1.0, 1.0) * exp(-time * decay * 1.6)
+		var window := minf(1.0, index / 13.0) * minf(1.0, (count - index - 1) / 80.0)
+		var value := clampf((body * (1.0 - noise) + snap * noise) * window, -1.0, 1.0)
+		samples.encode_s16(index * 2, int(value * 26500.0))
+	var clip := AudioStreamWAV.new()
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.mix_rate = RATE
+	clip.data = samples
+	return clip
+
