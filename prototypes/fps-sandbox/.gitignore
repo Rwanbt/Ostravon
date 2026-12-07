@@ -3,3 +3,4 @@
 /android/
 # Local session handoff, never committed
 HANDOFF.local.md
+/build_info.json
