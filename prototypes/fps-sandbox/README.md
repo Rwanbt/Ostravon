@@ -9,7 +9,7 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 ## Ouvrir le projet
 
 1. Importer `project.godot` dans **Godot 4.7.2** avec le moteur de rendu **Forward+**.
-2. Appuyer sur **F5** pour lancer la scène principale.
+2. Appuyer sur **F5** pour ouvrir le menu principal, ou ouvrir un laboratoire et appuyer sur **F6**.
 3. Ouvrir `labs/movement_lab/movement_lab.tscn` pour modifier la carte. Chaque zone a son propre groupe dans l'arbre de scène. Les primitives CSG portent aussi leurs collisions.
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
@@ -151,7 +151,7 @@ Le mannequin masculin provisoire utilise les animations in-place Quaternius. Le 
 
 ## Déplacements
 
-F5 place le personnage au point d’apparition du Movement Lab et active sa caméra. Utiliser ZQSD ou WASD pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap libère le curseur et un clic gauche le capture de nouveau.
+Depuis le menu principal, Movement Lab place le personnage à son point d’apparition et active sa caméra. Utiliser ZQSD en AZERTY ou WASD en QWERTY (mêmes touches physiques) pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap ouvre la pause ; « Reprendre » ou Échap recapture la souris sans tirer. Un Alt+Tab ouvre aussi la pause, pour que le retour en jeu ne déclenche ni tir ni déplacement.
 
 Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
 
@@ -186,6 +186,19 @@ godot --headless --path . --fixed-fps 60 --script res://tests/gunplay_lab_test.g
 
 Le test termine avec le code 1 si une vérification échoue. La prise en main au clavier et à la souris ainsi que les sensations de déplacement se valident en jeu.
 
+Sous Linux (et sous Windows avec Git Bash), `tests/run_all.sh` importe le projet, lance toutes les suites, la cadence d’image à 144 Hz et les sondes réseau, puis affiche le total. `--skip-network` limite l’exécution aux suites headless.
+
+```bash
+tests/run_all.sh /chemin/vers/godot
+tests/run_arena_network_probe.sh --godot /chemin/vers/godot --parity --rtt 100 --jitter 8 --loss 5
+```
+
+## Démo autonome
+
+Le jeu démarre sur le menu principal : Movement Lab et Gunplay Lab, Arena Lab en solo, Multijoueur, Paramètres et Quitter. Échap ouvre la pause dans les laboratoires, F11 bascule le plein écran, F4 affiche le diagnostic.
+
+`tools/build_exports.sh /chemin/vers/godot` produit les archives Windows et Linux dans `build/fps-sandbox/` à partir du commit courant, avec `BUILD_INFO.txt` (version et commit) et `SHA256SUMS`. Les modèles d’export Godot 4.7.2 doivent être installés. Un serveur dédié se lance depuis l’exécutable exporté avec `-- --server --port=7000`.
+
 ## Organisation
 
 | Dossier | Rôle |
@@ -196,8 +209,9 @@ Le test termine avec le code 1 si une vérification échoue. La prise en main au
 | `systems/` | Systèmes de jeu partagés |
 | `network/` | Code de communication et de réplication |
 | `assets/` | Ressources réutilisables |
-| `ui/` | Interfaces en jeu |
+| `ui/` | Interfaces en jeu : ATH, menus et diagnostic |
 | `tests/` | Tests du projet |
+| `tools/` | Scripts de build et d’export |
 | `docs/` | Documentation et feuille de route |
 
 Voir [la feuille de route](docs/ROADMAP.md) et [l’historique des versions](CHANGELOG.md).

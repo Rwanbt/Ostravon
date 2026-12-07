@@ -1,5 +1,17 @@
 # Historique des versions
 
+## P0.6.4.2 — Stabilisation de la démo jouable
+
+- Menu principal, pause (Échap), paramètres joueur et retour au menu, en solo comme en multijoueur. Le jeu exporté démarre sur le menu et atteint tous les laboratoires sans l’éditeur.
+- Paramètres persistants dans `user://preferences.json` : mode d’affichage avec retour automatique sans confirmation, résolution, VSync, limite d’images, échelle de rendu, MSAA, volumes par bus (général, effets, interface, musique), inversion de l’axe vertical. La sensibilité et le champ de vision restent enregistrés avec les réglages F1, sans double source.
+- Remappage des commandes avec échange en cas de conflit et retour aux valeurs par défaut. Les touches sont liées par position physique : ZQSD en AZERTY et WASD en QWERTY sans doublons, et la touche 1/& sélectionne bien le pistolet en AZERTY. Actions génériques `fire`, `aim`, `reload`, `weapon_slot_1`, `weapon_slot_2`, `holster_weapon` ; F11 bascule le plein écran.
+- Caméra interpolée entre les ticks physiques : avance régulière à 144 Hz, aucune latence de visée, pas de rebond dans les escaliers.
+- Parité solo/réseau : saut, franchissement, hissage et position allongée en multijoueur, prédits par le client, confirmés par le serveur et visibles chez l’adversaire.
+- Le serveur simule chaque commande une seule fois et dans l’ordre. Chaque paquet répète les huit dernières commandes et un trou plus long est rempli par la dernière commande connue. Les instantanés n’envoient l’état de prédiction qu’à son propriétaire et restent sous le MTU.
+- ATH joueur ancré aux bords (arme, munitions, rechargement, santé et réapparition en duel). Les informations techniques passent sous F4.
+- Sons des armes des autres joueurs spatialisés, polyphonie des rafales, origine logique du tir configurable par arme.
+- Lanceurs bash des tests (`tests/run_all.sh`, `tests/run_arena_network_probe.sh`), exports Windows et Linux versionnés (`tools/build_exports.sh`) avec sommes SHA-256. Deux nouvelles suites : cadence d’image et parité réseau. Correction d’une course entre clients dans la sonde Feel.
+
 ## P0.6.4.1 — Correctifs de l’arsenal
 
 - Alignement des tirs et du réticule en vue épaule pour les deux armes, avec obstruction vérifiée depuis l’arme côté serveur.
