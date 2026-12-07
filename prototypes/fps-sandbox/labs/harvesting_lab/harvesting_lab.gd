@@ -5,6 +5,8 @@ const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
 const Equipment = preload("res://systems/inventory/inventory_tool_equipment.gd")
 const ToolView = preload("res://labs/harvesting_lab/tool_view.gd")
+const ResourceNode = preload("res://labs/harvesting_lab/resource_node.gd")
+const REACH_METERS: float = 2.5
 const EQUIP_TOOL: StringName = &"inventory_equip_tool"
 const EQUIP_FREE: StringName = &"inventory_equip_free"
 const HOLSTER: StringName = &"inventory_holster_tool"
@@ -20,11 +22,15 @@ var _ready_for_input: bool = false
 @onready var _player: FpsController = $Player
 @onready var _local_input: LocalFpsInput = $Player/LocalInput
 @onready var _status: Label = $Hud/Status
+@onready var _resource_prompt: Label = $Hud/ResourcePrompt
 
 
 func _ready() -> void:
 	if not _seed():
 		_status.text = "Initialisation du sac impossible."
+		return
+	if not _spawn_resources():
+		_status.text = "Initialisation des gisements impossible."
 		return
 	_install_key(EQUIP_TOOL, KEY_3)
 	_install_key(EQUIP_FREE, KEY_6)
@@ -101,3 +107,49 @@ func _update_view() -> void:
 	_view.present(stack.get("item_id", ""))
 	var active: String = "Rangé" if stack.is_empty() else _catalog.definition(stack["item_id"])["display_name"]
 	_status.text = "Outil : %s | Sac : %.2f kg" % [active, _bag.weight_grams() / 1000.0]
+
+
+func _spawn_resources() -> bool:
+	var layouts: Array[Dictionary] = [
+		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "position": Vector3(-3, 0, 0)},
+		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "position": Vector3(-4, 0, -3)},
+		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "position": Vector3(2, 0, 0)},
+		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "position": Vector3(4, 0, -2)},
+		{"resource": "lab_iron_ore", "tool": "lab_pickaxe", "capacity": 8, "position": Vector3(0, 0, -4)},
+	]
+	for layout: Dictionary in layouts:
+		var node := ResourceNode.new()
+		if node.configure(_catalog, layout["resource"], layout["tool"], layout["capacity"]) != OK:
+			node.free()
+			return false
+		$Resources.add_child(node)
+		node.position = layout["position"]
+	return true
+
+
+func _aimed_resource() -> ResourceNode:
+	var camera := _player.first_person_camera
+	var origin := camera.global_position
+	var endpoint := origin - camera.global_basis.z * REACH_METERS
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 1, [_player.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.get("collider") as ResourceNode
+
+
+func _physics_process(_delta: float) -> void:
+	if not _ready_for_input:
+		return
+	if not _local_input.is_captured() or not _player.first_person_camera.current:
+		_resource_prompt.text = ""
+		return
+	var node := _aimed_resource()
+	if node == null:
+		_resource_prompt.text = ""
+		return
+	var deposit := node.deposit
+	var tool := _catalog.definition(deposit.required_tool_id())
+	var compatible := _equipment.matches_tool(deposit.required_tool_id())
+	_resource_prompt.text = "%s | %d/%d\nOutil : %s — %s" % [
+		_catalog.definition(deposit.resource_id())["display_name"],
+		deposit.remaining(), deposit.capacity(), tool["display_name"],
+		"compatible" if compatible else "requis"]
