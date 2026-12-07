@@ -38,6 +38,7 @@ func _check_burst_and_recoil() -> void:
 	_expect(pistol.loaded == 12 and not _weapon.config.automatic, "Pistol retains its semi-auto and 12 rounds")
 	var key := InputEventKey.new()
 	key.keycode = KEY_2
+	key.physical_keycode = KEY_2
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _frames(8)

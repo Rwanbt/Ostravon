@@ -51,7 +51,7 @@ func _run() -> void:
 
 
 func _check_import() -> void:
-	for action: StringName in [&"equip_pistol", &"holster_pistol", &"fire_pistol", &"aim_pistol", &"reload_pistol"]:
+	for action: StringName in [&"weapon_slot_1", &"holster_weapon", &"fire", &"aim", &"reload"]:
 		_expect(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(),
 			"InputMap includes %s" % action)
 	var mount := _player.first_person_camera.get_node("PistolMount") as Node3D
@@ -93,6 +93,7 @@ func _check_live_input() -> void:
 func _input_key(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
+	event.physical_keycode = key
 	event.pressed = true
 	Input.parse_input_event(event)
 	var release := event.duplicate() as InputEventKey

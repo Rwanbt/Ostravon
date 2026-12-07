@@ -2,9 +2,10 @@ extends SceneTree
 
 const PLAYER_SCENE: String = "res://player/fps_player.tscn"
 const BINDINGS: Dictionary[StringName, Array] = {
-	&"move_forward": [KEY_W, KEY_Z],
+	# Physical positions: Z and Q on AZERTY, W and A on QWERTY.
+	&"move_forward": [KEY_W],
 	&"move_backward": [KEY_S],
-	&"move_left": [KEY_A, KEY_Q],
+	&"move_left": [KEY_A],
 	&"move_right": [KEY_D],
 	&"sprint": [KEY_SHIFT],
 	&"jump": [KEY_SPACE],
@@ -41,8 +42,8 @@ func _run() -> void:
 	standalone.free()
 
 	_check_bindings()
-	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	if not _expect(change_scene_to_file(main_scene) == OK, "Project main scene loads"):
+	var main_scene: String = "res://labs/movement_lab/movement_lab.tscn"
+	if not _expect(change_scene_to_file(main_scene) == OK, "Movement Lab loads"):
 		quit(1)
 		return
 	await scene_changed
@@ -80,7 +81,7 @@ func _check_bindings() -> void:
 		if InputMap.has_action(action):
 			for event in InputMap.action_get_events(action):
 				if event is InputEventKey:
-					actual.append(event.keycode)
+					actual.append(event.physical_keycode)
 		if action == &"crouch":
 			_expect(actual == [KEY_C], "InputMap crouch uses C exclusively")
 			continue
@@ -92,6 +93,7 @@ func _check_bindings() -> void:
 func _check_mouse_controls(player: FpsController) -> void:
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
 	escape.pressed = true
 	Input.parse_input_event(escape)
 	await _frames(2)
@@ -101,6 +103,8 @@ func _check_mouse_controls(player: FpsController) -> void:
 	Input.action_release(&"move_right")
 	_expect(player.global_position.distance_to(start) < 0.02,
 		"Escape releases control and stops movement input")
+	var pause: Array[Node] = current_scene.find_children("*", "PauseMenu", true, false)
+	_expect(pause.size() == 1 and (pause[0] as PauseMenu).is_open(), "Escape opens the pause menu")
 
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -108,12 +112,17 @@ func _check_mouse_controls(player: FpsController) -> void:
 	click.position = root.get_visible_rect().get_center()
 	Input.parse_input_event(click)
 	await _frames(2)
+	var controls := player.get_node("LocalInput") as LocalFpsInput
+	_expect(not controls.is_captured(), "A click during the pause neither resumes nor fires")
+	Input.parse_input_event(escape)
+	await _frames(2)
+	_expect(controls.is_captured() and not (pause[0] as PauseMenu).is_open(), "Escape again resumes the game")
 	var mouse := InputEventMouseMotion.new()
 	mouse.screen_relative = Vector2(50.0, -25.0)
 	Input.parse_input_event(mouse)
 	await _frames(2)
 	_expect(player.rotation.y < -0.02 and player.first_person_camera.global_rotation.x > 0.01,
-		"Left click restores yaw and pitch from mouse motion")
+		"Resuming restores yaw and pitch from mouse motion")
 	player.respawn()
 	await _frames(8)
 

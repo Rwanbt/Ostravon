@@ -17,7 +17,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -206,6 +206,7 @@ func _approach(target_z: float, sprint: bool = false) -> void:
 func _tap_jump() -> void:
 	var press := InputEventKey.new()
 	press.keycode = KEY_SPACE
+	press.physical_keycode = KEY_SPACE
 	press.pressed = true
 	Input.parse_input_event(press)
 	var release := press.duplicate() as InputEventKey
