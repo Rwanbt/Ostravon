@@ -1,0 +1,7 @@
+---
+wireguard_interface: wg0
+wireguard_address: 10.66.0.1/24
+wireguard_listen_port: 51820
+# [{name, public_key, address}]; preshared keys come from
+# vault_wireguard_preshared_keys[name], the server key from vault_wireguard_private_key.
+wireguard_peers: []

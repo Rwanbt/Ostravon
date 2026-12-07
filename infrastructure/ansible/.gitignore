@@ -1,0 +1,4 @@
+.collections/
+# Real inventories and vaults live outside Git (see infrastructure/README.md).
+inventories/*
+!inventories/example/

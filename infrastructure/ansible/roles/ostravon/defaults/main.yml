@@ -1,0 +1,11 @@
+---
+ostravon_repository: Rwanbt/Ostravon
+# [{name: dev|stable, port, enabled, public}]
+ostravon_channels: []
+ostravon_max_defer_minutes: 30
+ostravon_github_token: "{{ vault_ostravon_github_token | default('') }}"
+ostravon_lib_dir: /usr/local/lib/ostravon
+ostravon_cosign_version: "3.1.6"
+ostravon_cosign_sha256: ad32dc7a46ca449109a07180d2d0f44b1b462dce82b09337f626c0afca87601c
+ostravon_releases_source: "{{ role_path }}/../../../deployment"
+ostravon_units_source: "{{ role_path }}/../../../systemd"

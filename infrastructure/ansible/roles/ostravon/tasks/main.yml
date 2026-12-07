@@ -1,0 +1,97 @@
+---
+- name: Check channel definitions
+  ansible.builtin.assert:
+    that:
+      - item.name in ['dev', 'stable']
+      - item.port | int > 0
+    fail_msg: "Invalid channel {{ item }}"
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install deploy dependencies
+  ansible.builtin.apt:
+    name: [curl, jq, tar, util-linux, logrotate]
+    state: present
+
+- name: Download cosign (provenance verification)
+  ansible.builtin.get_url:
+    url: "https://github.com/sigstore/cosign/releases/download/v{{ ostravon_cosign_version }}/cosign_{{ ostravon_cosign_version }}_amd64.deb"
+    dest: "/var/cache/cosign_{{ ostravon_cosign_version }}_amd64.deb"
+    checksum: "sha256:{{ ostravon_cosign_sha256 }}"
+    mode: "0644"
+
+- name: Install cosign
+  ansible.builtin.apt:
+    deb: "/var/cache/cosign_{{ ostravon_cosign_version }}_amd64.deb"
+    state: present
+
+- name: Create one system user per channel
+  ansible.builtin.user:
+    name: "ostravon-{{ item.name }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "/var/lib/ostravon/{{ item.name }}/game"
+    create_home: false
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create the channel layout
+  ansible.builtin.include_tasks: layout.yml
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    loop_var: channel
+    label: "{{ channel.name }}"
+
+- name: Install deploy and rollback scripts
+  ansible.builtin.copy:
+    src: "{{ ostravon_releases_source }}/{{ item }}"
+    dest: "{{ ostravon_lib_dir }}/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - ostravon-common.sh
+    - ostravon-deploy.sh
+    - ostravon-rollback.sh
+
+- name: Expose the scripts on PATH
+  ansible.builtin.file:
+    src: "{{ ostravon_lib_dir }}/{{ item }}.sh"
+    dest: "/usr/local/sbin/{{ item }}"
+    state: link
+  loop: [ostravon-deploy, ostravon-rollback]
+
+- name: Install systemd units
+  ansible.builtin.copy:
+    src: "{{ ostravon_units_source }}/{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - ostravon@.service
+    - ostravon-deploy@.service
+    - ostravon-deploy@.timer
+  notify: Reload systemd
+
+- name: Rotate deploy history logs
+  ansible.builtin.copy:
+    src: logrotate-ostravon
+    dest: /etc/logrotate.d/ostravon
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Apply unit changes before enabling channels
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable or disable each channel (server and deploy timer)
+  ansible.builtin.systemd_service:
+    name: "{{ item.1 }}@{{ item.0.name }}.{{ 'timer' if item.1 == 'ostravon-deploy' else 'service' }}"
+    enabled: "{{ item.0.enabled | bool }}"
+    state: "{{ 'started' if item.0.enabled | bool else 'stopped' }}"
+  loop: "{{ ostravon_channels | product(['ostravon', 'ostravon-deploy']) | list }}"
+  loop_control:
+    label: "{{ item.1 }}@{{ item.0.name }}"

@@ -1,0 +1,18 @@
+---
+- name: Check the SSH mode
+  ansible.builtin.assert:
+    that:
+      - firewall_ssh_mode in ['public', 'vpn']
+    fail_msg: firewall_ssh_mode must be public or vpn.
+
+# Lock-out guard: closing public SSH is only allowed once an administrator has
+# proven the tunnel works, and only from a session that already uses it.
+- name: Refuse to close public SSH unless this run itself goes through the VPN
+  ansible.builtin.assert:
+    that:
+      - firewall_vpn_verified | bool
+      - ansible_host == (wireguard_address | split('/') | first)
+    fail_msg: >-
+      Connect through WireGuard (ansible_host = the server VPN address) and pass
+      -e firewall_vpn_verified=true before switching firewall_ssh_mode to vpn.
+  when: firewall_ssh_mode == 'vpn'

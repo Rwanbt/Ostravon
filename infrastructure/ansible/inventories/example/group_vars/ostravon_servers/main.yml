@@ -1,0 +1,40 @@
+---
+# Administrators: one account per developer, key-only SSH, passwordless sudo.
+base_admins:
+  - name: erwan
+    ssh_public_keys:
+      - "ssh-ed25519 AAAA_REPLACE_WITH_ERWAN_PUBLIC_KEY erwan@example"
+  - name: scott
+    ssh_public_keys:
+      - "ssh-ed25519 AAAA_REPLACE_WITH_SCOTT_PUBLIC_KEY scott@example"
+# Keep the cloud image user until both admins have logged in (runbook step 4).
+base_keep_bootstrap_user: true
+
+# SSH exposure: "public" (rate-limited, bootstrap) then "vpn" (wg0 only).
+# Switching to "vpn" also requires firewall_vpn_verified=true (see README).
+firewall_ssh_mode: public
+firewall_vpn_verified: false
+
+wireguard_address: 10.66.0.1/24
+wireguard_listen_port: 51820
+# Public keys only; private and preshared keys live in vault.yml.
+wireguard_peers:
+  - name: erwan
+    public_key: "REPLACE_WITH_ERWAN_WIREGUARD_PUBLIC_KEY="
+    address: 10.66.0.2/32
+  - name: scott
+    public_key: "REPLACE_WITH_SCOTT_WIREGUARD_PUBLIC_KEY="
+    address: 10.66.0.3/32
+
+ostravon_repository: Rwanbt/Ostravon
+ostravon_channels:
+  - name: dev
+    port: 7000
+    enabled: true
+    # Reachable from the Internet: the dev server is for playtests.
+    public: true
+  - name: stable
+    port: 7001
+    # Production stays off, and VPN-only, until its security review passes.
+    enabled: false
+    public: false

@@ -1,0 +1,11 @@
+---
+# Template for vault.yml. Create the real file with:
+#   ansible-vault create inventories/ovh/group_vars/ostravon_servers/vault.yml
+# Generate keys on the server or an admin machine, never in CI:
+#   wg genkey | tee server.key | wg pubkey > server.pub ; wg genpsk
+vault_wireguard_private_key: "REPLACE_WITH_SERVER_PRIVATE_KEY="
+vault_wireguard_preshared_keys:
+  erwan: "REPLACE_WITH_PRESHARED_KEY_ERWAN="
+  scott: "REPLACE_WITH_PRESHARED_KEY_SCOTT="
+# Optional read-only GitHub token (public repo: anonymous works with ETags).
+vault_ostravon_github_token: ""

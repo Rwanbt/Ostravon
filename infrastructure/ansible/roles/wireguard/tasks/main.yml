@@ -1,0 +1,31 @@
+---
+- name: Refuse placeholder WireGuard keys
+  ansible.builtin.assert:
+    that:
+      - vault_wireguard_private_key is defined
+      - "'REPLACE_WITH' not in vault_wireguard_private_key"
+      - wireguard_peers | map(attribute='public_key') | select('search', 'REPLACE_WITH') | list | length == 0
+      - wireguard_peers | map(attribute='name') | difference(vault_wireguard_preshared_keys.keys() | list) | length == 0
+    fail_msg: Fill wireguard_peers and the vault (private key, one preshared key per peer).
+  no_log: true
+
+- name: Install WireGuard
+  ansible.builtin.apt:
+    name: wireguard-tools
+    state: present
+
+- name: Write the WireGuard configuration
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: "/etc/wireguard/{{ wireguard_interface }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Reload wireguard
+
+- name: Enable and start WireGuard
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    enabled: true
+    state: started

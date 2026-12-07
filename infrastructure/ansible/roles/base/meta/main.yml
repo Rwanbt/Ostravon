@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: Ostravon
+  description: Admin accounts, key-only SSH and automatic security updates
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+dependencies: []
