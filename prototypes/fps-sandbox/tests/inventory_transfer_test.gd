@@ -1,8 +1,8 @@
 extends SceneTree
 
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
-const Container = preload("res://systems/inventory/inventory_container.gd")
-const R = Container.Result
+const Bag = preload("res://systems/inventory/inventory_container.gd")
+const R = Bag.Result
 
 var _checks: int = 0
 var _failures: int = 0
@@ -81,8 +81,8 @@ func _check_rejections(catalog: Catalog) -> void:
 	_expect(bag.transfer_to(other, 0, 0, 20, 10) == R.CATALOG_MISMATCH, "Containers require common catalog")
 
 
-func _bag(catalog: Catalog, capacity: int, weight: int) -> Container:
-	var bag := Container.new()
+func _bag(catalog: Catalog, capacity: int, weight: int) -> Bag:
+	var bag := Bag.new()
 	_expect(bag.configure(catalog, capacity, weight) == OK, "Test container configured")
 	return bag
 

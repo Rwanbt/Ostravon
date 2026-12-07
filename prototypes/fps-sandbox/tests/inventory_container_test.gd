@@ -1,8 +1,8 @@
 extends SceneTree
 
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
-const Container = preload("res://systems/inventory/inventory_container.gd")
-const R = Container.Result
+const Bag = preload("res://systems/inventory/inventory_container.gd")
+const R = Bag.Result
 
 var _checks: int = 0
 var _failures: int = 0
@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _check_configuration(catalog: Catalog) -> void:
-	var bag := Container.new()
+	var bag := Bag.new()
 	_expect(bag.insert(0, 1, "lab_component", 1) == R.NOT_CONFIGURED, "Unconfigured insertion refused")
 	_expect(bag.configure(null, 16, 30000) != OK, "Missing catalog refused")
 	_expect(bag.configure(catalog, 0, 30000) != OK, "Zero capacity refused")
@@ -83,8 +83,8 @@ func _check_moves(catalog: Catalog) -> void:
 	_expect(bag.find_instance(999) == -1 and bag.slot(-1).is_empty(), "Missing identity or slot returns empty")
 
 
-func _bag(catalog: Catalog, capacity: int, weight: int) -> Container:
-	var bag := Container.new()
+func _bag(catalog: Catalog, capacity: int, weight: int) -> Bag:
+	var bag := Bag.new()
 	_expect(bag.configure(catalog, capacity, weight) == OK, "Test container configured")
 	return bag
 
