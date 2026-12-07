@@ -47,7 +47,8 @@ jobs:
           ansible-playbook --syntax-check playbooks/site.yml
           ansible-playbook tests/render.yml
       - name: Shell scripts pass shellcheck
-        run: git ls-files -z '.github/*.sh' 'prototypes/*.sh' 'infrastructure/*.sh' | xargs -0 shellcheck
+        # **/ so the nested deployment and role scripts are covered too.
+        run: git ls-files -z '.github/**/*.sh' 'prototypes/**/*.sh' 'infrastructure/**/*.sh' | xargs -0 shellcheck
 
   tests:
     runs-on: ubuntu-26.04
