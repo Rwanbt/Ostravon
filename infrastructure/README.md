@@ -1,6 +1,6 @@
 # Infrastructure Ostravon — de zéro à un serveur fonctionnel
 
-Ce dossier décrit tout ce qu'il faut pour faire tourner les serveurs dédiés Ostravon sur une instance OVHcloud Public Cloud sous **Ubuntu 24.04 LTS**. Les décisions sont dans `docs/adr/0001` à `0003`, les procédures dans `docs/runbooks/`.
+Ce dossier décrit tout ce qu'il faut pour faire tourner les serveurs dédiés Ostravon sur une instance OVHcloud Public Cloud sous **Ubuntu 26.04 LTS** (ADR-0004 ; le playbook refuse toute autre distribution). Les décisions sont dans `docs/adr/0001` à `0003`, les procédures dans `docs/runbooks/`.
 
 ```text
 infrastructure/
@@ -17,6 +17,12 @@ Principe (ADR-0001) : un push sur `dev` publie une pre-release signée, un push 
 |---|---|---|---|---|
 | `dev` | `dev` | UDP 7000 public | `ostravon-dev` | actif |
 | `stable` | `main` | UDP 7001, **VPN seulement** | `ostravon-stable` | désactivé jusqu'à la revue de sécurité |
+
+## Particularités d'Ubuntu 26.04
+
+- `sudo` est **sudo-rs** : le rôle `base` valide `/etc/sudoers.d/ostravon-admins` avec `visudo` (visudo-rs).
+- La plupart des coreutils viennent de **uutils** (Rust) ; `mv`, `cp` et `rm` restent GNU. Les scripts de déploiement sont testés sur ce mélange, en CI sur `ubuntu-26.04`.
+- OpenSSH 10.2, systemd 259, Python 3.14 (interpréteur cible d'Ansible).
 
 ## 0. Prérequis sur le poste d'administration
 
@@ -39,7 +45,7 @@ chmod 600 ~/.wg-ostravon.key
 
 ## 1. Créer l'instance (hors de ce dépôt)
 
-L'instance est provisionnée séparément (OVHcloud, modèle selon ADR-0003). Image : Ubuntu 24.04. Clé SSH initiale : celle d'Erwan ou de Scott, avec l'utilisateur de l'image `ubuntu`. Notez l'IPv4 publique ; elle n'est **jamais** commitée.
+L'instance est provisionnée séparément (OVHcloud, modèle selon ADR-0003). Image : **Ubuntu 26.04 LTS** (disponibilité chez OVH à confirmer à la commande). Clé SSH initiale : celle d'Erwan ou de Scott, avec l'utilisateur de l'image `ubuntu`. Notez l'IPv4 publique ; elle n'est **jamais** commitée.
 
 ## 2. Inventaire réel (hors Git)
 
@@ -124,5 +130,6 @@ Après la revue de sécurité (checklist dans `docs/runbooks/deploy.md`) : `stab
 | shellcheck, actionlint, ansible-lint (production), `--syntax-check`, rendu des templates | CI `policy` + local | vérifié |
 | Serveur sous durcissement systemd (seccomp, `ProtectSystem=strict`, `MemoryDenyWriteExecute`) | `systemd-run --user` local | vérifié partiellement (sans `User=`) |
 | Signature cosign réelle et vérification sur le serveur | premier push sur `dev` | **NON VÉRIFIÉ** |
-| Playbook sur Ubuntu 24.04 réel (UFW, WireGuard, sshd, utilisateurs) | instance OVH | **NON VÉRIFIÉ** |
+| Compatibilité Ubuntu 26.04 (uutils, sudo-rs, OpenSSH 10.2, Python 3.14, systemd 259, cosign) | poste 26.04.1 + CI `ubuntu-26.04` | vérifié (matrice dans ADR-0004) |
+| Playbook sur Ubuntu 26.04 réel (UFW, WireGuard, sshd, utilisateurs) | instance OVH | **NON VÉRIFIÉ** |
 | Budgets de tick et réseau sur l'instance | instance OVH (ADR-0003) | **NON VÉRIFIÉ** |

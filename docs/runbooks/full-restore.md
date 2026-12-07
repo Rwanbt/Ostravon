@@ -10,7 +10,7 @@ Cas : instance perdue, compromise, ou changement de modèle (ADR-0003). L'état 
 
 ## Procédure (≈ 20 min)
 
-1. Créer une nouvelle instance Ubuntu 24.04 (hors dépôt), avec la clé SSH initiale d'un développeur.
+1. Créer une nouvelle instance Ubuntu 26.04 LTS (hors dépôt), avec la clé SSH initiale d'un développeur.
 2. Dans `inventories/ovh/hosts.yml` : nouvelle IPv4, `ansible_user: ubuntu`. Dans `main.yml` : `firewall_ssh_mode: public`, `base_keep_bootstrap_user: true`.
 3. `ansible-playbook -i inventories/ovh/hosts.yml playbooks/site.yml --ask-vault-pass`.
    La clé WireGuard du serveur, restaurée depuis le vault, est inchangée : les clients n'ont qu'à mettre à jour `Endpoint`.
