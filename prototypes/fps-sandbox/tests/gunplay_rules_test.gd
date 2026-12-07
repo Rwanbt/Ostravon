@@ -41,6 +41,8 @@ func _run() -> void:
 	for action in ACTIONS:
 		for index in STATES.size():
 			await _check_cell(action, STATES[index], MATRIX[action][index])
+	await _check_interrupted_reload()
+	_check_capacity_change()
 	print("Gunplay rules: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -124,6 +126,35 @@ func _enter(state: StringName) -> void:
 			_input.set_capture(false)
 			_input.set_suspended(true)
 			await _frames(2)
+
+
+func _check_interrupted_reload() -> void:
+	await _enter(&"idle")
+	var loaded := _weapon.ammo.loaded
+	_weapon.request_reload()
+	await _frames(10)
+	_weapon.request_weapon(GunplayWeapon.Slot.SMG)
+	await _frames(roundi(_weapon.config_for(GunplayWeapon.Slot.PISTOL).reload_time * 60.0) + 10)
+	var pistol := _weapon.ammo_for(GunplayWeapon.Slot.PISTOL)
+	_expect(pistol.loaded == loaded and pistol.reserve == RESERVE and _ammo_total_all() == _all_before,
+		"A reload interrupted by a switch transfers nothing and loses nothing")
+	_weapon.request_weapon(GunplayWeapon.Slot.PISTOL)
+	await _frames(20)
+	_weapon.request_reload()
+	await _frames(roundi(_weapon.config.reload_time * 60.0) + 10)
+	_expect(pistol.loaded == _weapon.config.capacity() and pistol.reserve == RESERVE - 3,
+		"A completed reload moves exactly the missing rounds from the reserve")
+
+
+func _check_capacity_change() -> void:
+	var magazine := GunplayAmmunition.new()
+	magazine.stock(30, 60)
+	magazine.reconcile_capacity(20)
+	_expect(magazine.loaded == 20 and magazine.reserve == 70, "Shrinking a magazine returns rounds to the reserve")
+	magazine.reserve = 2
+	magazine.loaded = 5
+	magazine.refill(20)
+	_expect(magazine.loaded == 7 and magazine.reserve == 0, "A refill never takes more than the reserve holds")
 
 
 func _state_reached(state: StringName) -> bool:
