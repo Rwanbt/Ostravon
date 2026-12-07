@@ -49,9 +49,31 @@ const TAKEOFF_WINDOW: float = 0.14
 const WALK_CADENCE: float = 0.975
 const JOG_CADENCE: float = 5.357
 const SPRINT_CADENCE: float = 8.25
+const SPRINT_CLIP_MIN_SPEED: float = 5.4
 const CROUCH_CADENCE: float = 0.75
 const IDLE_THRESHOLD: float = 0.16
 const CROSSFADE_SECONDS: float = 0.12
+const FADE_MINIMUM: float = 0.04
+const FADE_MAXIMUM: float = 0.30
+const DEFAULT_FADE_KIND: StringName = &"default"
+
+## Share of the adjustable fade ceiling each transition kind gets. AnimationNodeTransition
+## applies one fade to every input it leaves, so the incoming clip's share is the
+## transition's own duration. Fades are fixed when the request is made, which keeps them
+## identical in local play and on a replica fed the same states.
+const FADE_KINDS: Dictionary = {
+	&"launch": 0.70,
+	&"landing": 1.00,
+	&"mantle": 1.00,
+	&"posture": 0.85,
+	&"cycle": 0.85,
+	DEFAULT_FADE_KIND: 0.85,
+}
+const LAUNCH_CLIPS: Array[StringName] = [TAKEOFF, NINJA_START]
+const LANDING_CLIPS: Array[StringName] = [LAND, LAND_SOFT, NINJA_LAND]
+const POSTURE_CLIPS: Array[StringName] = [PRONE_ENTER, PRONE_EXIT, CROUCH_IDLE, CROUCH_MOVE,
+	PRONE_IDLE, CRAWL]
+const SLIDE_EXIT_CLIPS: Array[StringName] = [SLIDE_EXIT]
 
 @export var model_scene: PackedScene
 @export_range(0.35, 1.8) var crawl_cadence_multiplier: float = 1.0
@@ -86,6 +108,7 @@ var _clip: StringName = &""
 var _rate: float = 1.0
 var _ready_to_animate := false
 var _clip_time: float = 0.0
+var _fade_kind: StringName = DEFAULT_FADE_KIND
 var _phase: float = 0.0
 var _last_phase_sample: float = 0.0
 var _righting_slide := false
@@ -205,18 +228,33 @@ func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 	if not _ready_to_animate:
 		return
 	_age += delta
+	# The landing transition has to read the speed of the descent, and the first
+	# frame back on the floor only reports the residual motion: keep the fastest
+	# descent and reset it once airborne again.
+	_remember_descent(local_velocity.y, motion)
 	if motion != _motion:
 		_change_motion(motion)
-	_last_vertical = local_velocity.y
 	var planar := Vector2(local_velocity.x, local_velocity.z)
-	var clip := _select_clip(planar.length(), local_velocity.y, sprinting, prone_rising, mantle_height)
-	var target_rate := _clip_rate(clip, planar.length(), action_duration)
+	var speed := planar.length()
+	_update_sprint_recovery(speed, sprinting)
+	var clip := _select_clip(speed, local_velocity.y, sprinting, prone_rising, mantle_height)
+	var target_rate := _clip_rate(clip, speed, action_duration)
 	var changed := clip != _clip
 	var rate := target_rate if changed else lerpf(_rate, target_rate, 1.0 - exp(-13.0 * delta))
 	_request_clip(clip, rate)
 	_update_facing(planar, delta)
 	_update_visual_offset(pose_phase, prone_rising, delta)
 	_update_playhead(clip, pose_phase, delta, changed)
+
+
+## Remembers how fast the body was falling, so the touchdown can choose between a
+## soft and a hard landing whichever node runs first on that tick.
+func _remember_descent(vertical: float, motion: Motion) -> void:
+	if motion == Motion.AIR:
+		_last_vertical = minf(_last_vertical, vertical)
+	elif motion != Motion.GROUND and motion != Motion.CROUCH:
+		# Sliding or vaulting: no descent to carry into a landing.
+		_last_vertical = 0.0
 
 
 func _change_motion(motion: Motion) -> void:
@@ -317,6 +355,18 @@ func place_mantle_hands(contact: Transform3D, weight: float) -> void:
 		hand.update_ledge(contact, visible_weight)
 
 
+func _update_sprint_recovery(speed: float, sprinting: bool) -> void:
+	if _ground_transition == &"" or _motion != Motion.GROUND or not sprinting \
+			or speed < SPRINT_CLIP_MIN_SPEED:
+		return
+	var duration := _recovery_time()
+	# Overlap the tail instead of waiting for recovery and then fading. A wide
+	# fade must still leave at least half the recovery window for the impact pose.
+	var overlap := minf(_fade_duration(_fade_kind_for(SPRINT)), duration * 0.5)
+	if _age >= duration - overlap:
+		_ground_transition = &""
+
+
 func _select_clip(speed: float, vertical: float, sprinting: bool,
 		prone_rising: bool, mantle_height: float) -> StringName:
 	if _ground_transition != &"" and _age < _recovery_time():
@@ -338,7 +388,7 @@ func _select_clip(speed: float, vertical: float, sprinting: bool,
 		Motion.MANTLE: return MANTLE_HIGH if mantle_height >= HIGH_MANTLE_THRESHOLD else MANTLE
 	if speed < IDLE_THRESHOLD:
 		return IDLE
-	if sprinting and speed >= 5.4:
+	if sprinting and speed >= SPRINT_CLIP_MIN_SPEED:
 		return SPRINT
 	if speed >= 2.45:
 		return JOG
@@ -371,16 +421,38 @@ func _clip_rate(clip: StringName, speed: float, action_duration: float) -> float
 
 func _request_clip(clip: StringName, rate: float) -> void:
 	if clip != _clip:
-		var fade := animation_fade
-		if clip == TAKEOFF or clip == NINJA_START or clip == SLIDE_EXIT:
-			fade = minf(fade, 0.085)
-		elif _clip == MANTLE or _clip == MANTLE_HIGH:
-			fade += 0.10 * mantle_phase_smoothing
-		_selector.xfade_time = fade
+		# Every transition goes through the same rule: the F1 ceiling scales the
+		# kind's share. A launch used to bypass the setting entirely.
+		_fade_kind = _fade_kind_for(clip)
+		_selector.xfade_time = _fade_duration(_fade_kind)
 		_tree.set("parameters/Selector/transition_request", str(clip))
 		_clip = clip
 	_tree.set("parameters/Rate_%s/scale" % clip, rate)
 	_rate = rate
+
+
+func _fade_duration(kind: StringName) -> float:
+	return clampf(animation_fade * float(FADE_KINDS[kind]),
+		FADE_MINIMUM, FADE_MAXIMUM)
+
+
+## @return the transition kind that sets how long the selector takes to reach this clip.
+func _fade_kind_for(clip: StringName) -> StringName:
+	if clip in LAUNCH_CLIPS:
+		# The impulse must read as instant, so it gets the shortest share.
+		return &"launch"
+	if clip in LANDING_CLIPS:
+		return &"landing"
+	if clip == MANTLE or clip == MANTLE_HIGH:
+		return &"mantle"
+	if clip in SLIDE_EXIT_CLIPS:
+		# Standing back up after a slide is a recovery, not a posture change.
+		return &"launch"
+	if clip in POSTURE_CLIPS and _clip not in POSTURE_CLIPS:
+		return &"posture"
+	if clip in CYCLIC and _clip in CYCLIC:
+		return &"cycle"
+	return DEFAULT_FADE_KIND
 
 
 func set_weapon_facing(enabled: bool) -> void:
