@@ -1,0 +1,14 @@
+# Polls GitHub Releases for channel %i every 60 s (pull model, ADR-0001).
+# Disable it for a channel to freeze deployments: systemctl disable --now ostravon-deploy@stable.timer
+[Unit]
+Description=Ostravon pull deployment timer (%i)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60s
+AccuracySec=5s
+RandomizedDelaySec=5s
+Unit=ostravon-deploy@%i.service
+
+[Install]
+WantedBy=timers.target
