@@ -1,11 +1,8 @@
 ---
-# The first run is triggered by the role itself; later runs reload both units
-# so a changed script or timer takes effect without a reboot.
+# Only the timer is restarted: the sample itself exits non-zero when a
+# threshold is crossed, which is its job, and must not abort the play.
 - name: Restart health timer
   ansible.builtin.systemd_service:
-    name: "{{ item }}"
+    name: ostravon-health.timer
     state: restarted
     daemon_reload: true
-  loop:
-    - ostravon-health.timer
-    - ostravon-health.service
