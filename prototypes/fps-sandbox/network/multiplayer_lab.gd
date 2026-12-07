@@ -238,16 +238,19 @@ func _show_telemetry() -> void:
 
 func _parse_arguments() -> void:
 	var args := OS.get_cmdline_user_args()
+	var launch := ServerLaunchConfig.parse(args, ServerLaunchConfig.process_environment())
+	if not launch.error.is_empty():
+		push_error(launch.error)
+		get_tree().quit(2)
+		return
+	_port_field.value = launch.port
+	_session.version_gate.channel = launch.channel
+	if launch.is_probe():
+		_run_probe(launch)
+		return
 	var address := ""
 	for argument in args:
-		if argument.begins_with("--port="):
-			var port := argument.trim_prefix("--port=")
-			if not port.is_valid_int() or int(port) < 1 or int(port) > 65535:
-				push_error("Port UDP invalide.")
-				get_tree().quit(2)
-				return
-			_port_field.value = int(port)
-		elif argument == "--legacy-network":
+		if argument == "--legacy-network":
 			_prediction_toggle.button_pressed = false
 		elif argument.begins_with("--lab-rtt="):
 			var index := RTT_PRESETS.find(int(argument.trim_prefix("--lab-rtt=")))
@@ -261,9 +264,25 @@ func _parse_arguments() -> void:
 		elif argument.begins_with("--join="):
 			address = argument.trim_prefix("--join=")
 	if args.has("--server"):
-		var result := _session.host("", int(_port_field.value), true)
-		if result != OK:
-			get_tree().quit(1)
+		_start_dedicated_server(launch)
 	elif not address.is_empty():
 		_address_field.text = address
 		_join()
+
+
+func _start_dedicated_server(launch: ServerLaunchConfig) -> void:
+	var result := _session.host("", int(_port_field.value), true)
+	if result != OK:
+		get_tree().quit(1)
+		return
+	print("Ostravon server %s · channel %s · release %s · UDP %d" % [
+		BuildInfo.label(), launch.channel, launch.release if not launch.release.is_empty() else "-",
+		launch.port])
+	add_child(ServerTickMonitor.new())
+
+
+func _run_probe(launch: ServerLaunchConfig) -> void:
+	var probe := ServerProbe.new()
+	add_child(probe)
+	var healthy := await probe.run(_session.version_gate, launch.probe_address, launch.probe_port)
+	get_tree().quit(0 if healthy else 1)

@@ -67,7 +67,8 @@ func _ready() -> void:
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:
 	for argument in arguments:
-		if argument == "--server" or argument.begins_with("--join="):
+		if argument == "--server" or argument.begins_with("--join=") \
+				or ServerLaunchConfig.is_probe_argument(argument):
 			return true
 	return false
 
