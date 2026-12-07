@@ -5,8 +5,12 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 AuthenticationMethods publickey
+PermitEmptyPasswords no
 MaxAuthTries 3
 LoginGraceTime 30
 X11Forwarding no
-AllowTcpForwarding no
+# "local", not "no": VS Code Remote-SSH opens a local forward to reach its
+# server component. Remote forwarding stays forbidden.
+AllowTcpForwarding local
+AllowAgentForwarding no
 AllowUsers {{ (base_admins | map(attribute='name') | list + ([base_bootstrap_user] if base_keep_bootstrap_user else [])) | join(' ') }}

@@ -25,6 +25,8 @@
   ansible.builtin.apt:
     deb: "/var/cache/cosign_{{ ostravon_cosign_version }}_amd64.deb"
     state: present
+  # get_url is skipped in check mode, so the file cannot exist yet.
+  when: not ansible_check_mode
 
 - name: Create one system user per channel
   ansible.builtin.user:
@@ -43,6 +45,14 @@
   loop_control:
     loop_var: channel
     label: "{{ channel.name }}"
+
+- name: Create the shared script directory
+  ansible.builtin.file:
+    path: "{{ ostravon_lib_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: Install deploy and rollback scripts
   ansible.builtin.copy:
