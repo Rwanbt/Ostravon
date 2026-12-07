@@ -91,7 +91,7 @@ remove_release() {
 run_deploy() {
 	env OSTRAVON_CONFIG_ROOT="$root/etc" OSTRAVON_INSTALL_ROOT="$root/opt" OSTRAVON_STATE_ROOT="$root/var" \
 		OSTRAVON_API="file://$root/api" OSTRAVON_COSIGN="$root/bin/cosign" OSTRAVON_SYSTEMCTL="$root/bin/systemctl" \
-		OSTRAVON_PROBE_ATTEMPTS=2 OSTRAVON_PROBE_INTERVAL_SECONDS=0 "${extra_env[@]}" "$@" > "$root/last.log" 2>&1
+		OSTRAVON_HISTORY_DIR="$root" OSTRAVON_PROBE_ATTEMPTS=2 OSTRAVON_PROBE_INTERVAL_SECONDS=0 "${extra_env[@]}" "$@" > "$root/last.log" 2>&1
 	local status=$?
 	sed 's/^/    | /' "$root/last.log"
 	return $status
@@ -185,6 +185,8 @@ expect "deploy after unblock" run_deploy "$deploy" dev
 expect "current is dev-0000004d again" is "$(current dev)" dev-0000004d
 expect "systemctl targeted the channel unit" grep -q "restart ostravon@dev.service" "$root/systemctl.log"
 expect "stable unit restarted once" is "$(grep -c 'ostravon@stable' "$root/systemctl.log")" 1
+
+expect "history records deploys and rollbacks" grep -q "manual rollback dev-0000004d -> dev-0000002a" "$root/dev-deploy.log"
 
 echo "Deploy tests: $((checks - failures)) passed, $failures failed."
 [[ $failures -eq 0 ]]

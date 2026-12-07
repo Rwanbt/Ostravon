@@ -234,6 +234,7 @@ deploy() {
 	rm -f "$state_root/deferred-$tag"
 	prune_releases
 	log "deployed $tag (version $version, build $build_number)"
+	record_history "deployed $tag version=$version build=$build_number previous=${previous:-none}"
 }
 
 main() {
