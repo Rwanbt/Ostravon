@@ -112,9 +112,14 @@ func _check_posture_exclusions() -> void:
 	await _approach(-40.84, true)
 	Input.action_press(&"crouch")
 	await _frames(2)
+	# This suite checks vault eligibility, so the slide jump is disabled here;
+	# jump_slide_landing_test.gd owns the slide-jump behaviour itself.
+	_player.slide_jump_enabled = false
 	await _tap_jump()
 	_expect(_player.get_posture() == FpsController.Posture.SLIDING,
-		"Jump tap does not override an active slide")
+		"A jump tap does not convert a slide into a vault")
+	_player.slide_jump_enabled = true
+	Input.action_release(&"crouch")
 
 
 func _check_interruption() -> void:

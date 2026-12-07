@@ -31,9 +31,13 @@ func _run() -> void:
 	_check_rebind_swaps_conflicts()
 	_check_preferences_round_trip()
 	_check_corrupt_file_falls_back()
+	_check_legacy_binding_migration()
+	await _check_device_capture_and_reset()
 	await _check_main_menu_navigation()
 	await _check_settings_menu_writes_owners()
 	await _check_invert_look()
+	await _check_menu_is_centred()
+	await _check_main_menu_is_centred()
 
 	_preferences.reset_controls()
 	for path in [PREFERENCES_PATH, MOVEMENT_PATH]:
@@ -112,6 +116,151 @@ func _check_corrupt_file_falls_back() -> void:
 	_preferences.save()
 
 
+func _check_legacy_binding_migration() -> void:
+	JsonFile.write_atomic(PREFERENCES_PATH, {"version": 1, "bindings": {
+		"fire": [{"key": int(KEY_G)}], "jump": [{"pad_button": int(JOY_BUTTON_X)}],
+		"reload": [{"pad_button": int(JOY_BUTTON_A)}],
+		"weapon_slot_1": [{"pad_button": int(JOY_BUTTON_RIGHT_SHOULDER)}],
+	}, "gamepad": {"vibration": 0.25}})
+	var reloaded := _reload_preferences()
+	_expect(_send_pad(JOY_BUTTON_X, &"jump") and _send_pad(JOY_BUTTON_A, &"reload"),
+		"Legacy gamepad swaps remain active when injected on a different device")
+	_expect(_send_key(KEY_G, &"fire") and _send_key(KEY_SPACE, &"jump")
+		and _send_key(KEY_R, &"reload") and _send_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0, &"fire"),
+		"Migration restores missing device defaults without losing explicit overrides")
+	_expect(_send_pad(JOY_BUTTON_RIGHT_SHOULDER, &"weapon_slot_1")
+		and not _send_pad(JOY_BUTTON_RIGHT_SHOULDER, &"next_weapon"),
+		"A recovered default does not duplicate another action’s migrated binding")
+	_expect(reloaded.save() == OK and is_equal_approx(reloaded.gamepad.get_value(&"vibration"), 0.25),
+		"Migration keeps gamepad tuning and saves successfully")
+	reloaded.free()
+	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
+	_expect(int(stored.version) == 2 and stored.bindings.gamepad.has("jump")
+		and stored.bindings.keyboard_mouse.has("fire"), "V2 persists per-device differences")
+	reloaded = _reload_preferences()
+	_expect(_send_pad(JOY_BUTTON_X, &"jump") and _send_key(KEY_G, &"fire"),
+		"Independent bindings survive a v2 restart")
+	_expect(not _send_pad(JOY_BUTTON_RIGHT_SHOULDER, &"next_weapon"),
+		"An explicit empty device override survives a v2 restart")
+	reloaded.free()
+	_preferences.reset_controls()
+	_preferences.reset_gamepad()
+
+
+func _reload_preferences() -> PlayerPreferences:
+	InputBindings.restore_defaults()
+	ProjectSettings.set_setting(PlayerPreferences.PATH_SETTING, PREFERENCES_PATH)
+	var reloaded := PlayerPreferences.new()
+	root.add_child(reloaded)
+	ProjectSettings.set_setting(PlayerPreferences.PATH_SETTING, "")
+	return reloaded
+
+
+func _check_device_capture_and_reset() -> void:
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	var tabs := menu.get_child(0).get_child(1) as TabContainer
+	var gamepad := InputBindings.Device.GAMEPAD
+	var desktop := InputBindings.Device.KEYBOARD_MOUSE
+	var menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
+	var tabs_style := tabs.get_theme_stylebox("panel") as StyleBoxFlat
+	_expect(menu_style != null and menu_style.bg_color.a == 1.0
+		and tabs_style != null and tabs_style.bg_color.a == 1.0, "Both settings surfaces are opaque")
+	tabs.current_tab = 3
+	await process_frame
+	await _activate_button(menu._binding_buttons[gamepad][&"jump"])
+	_send_key(KEY_G, &"jump")
+	_send_axis(JOY_AXIS_RIGHT_X, 0.35, &"jump")
+	_expect(menu.is_capturing(), "Gamepad capture ignores keyboard input and stick drift")
+	_send_pad(JOY_BUTTON_BACK, &"jump")
+	_expect(not menu.is_capturing() and _send_pad(JOY_BUTTON_A, &"jump"),
+		"Select cancels capture without changing the existing mapping")
+	await _activate_button(menu._binding_buttons[gamepad][&"jump"])
+	_send_pad(JOY_BUTTON_X, &"reload")
+	_expect(not menu.is_capturing() and _send_pad(JOY_BUTTON_X, &"jump")
+		and _send_pad(JOY_BUTTON_A, &"reload") and _send_key(KEY_SPACE, &"jump")
+		and _send_key(KEY_R, &"reload"), "The menu swaps gamepad conflicts without touching keys")
+	await _activate_button(menu._binding_buttons[gamepad][&"jump"])
+	_send_axis(JOY_AXIS_LEFT_X, -1.0, &"move_left")
+	_expect(_send_axis(JOY_AXIS_LEFT_X, -1.0, &"jump")
+		and not _send_axis(JOY_AXIS_LEFT_X, 1.0, &"jump")
+		and _send_pad(JOY_BUTTON_X, &"move_left"), "Signed axes are remappable and swap correctly")
+	tabs.current_tab = 4
+	await process_frame
+	await _activate_button(menu._binding_buttons[desktop][&"jump"])
+	_send_pad(JOY_BUTTON_Y, &"jump")
+	_expect(menu.is_capturing(), "Keyboard/mouse capture ignores gamepad buttons")
+	_send_key(KEY_G, &"jump")
+	_expect(_send_key(KEY_G, &"jump") and _send_axis(JOY_AXIS_LEFT_X, -1.0, &"jump"),
+		"Editing a key does not erase the gamepad override")
+	tabs.current_tab = 3
+	var page := tabs.get_tab_control(3)
+	var tuning := _preferences.gamepad
+	_preferences.set_gamepad_value(&"vibration", 0.15)
+	for iteration in range(2):
+		await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
+		_expect(tabs.get_tab_count() == 5 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
+			"Gamepad reset %d retains the selected page without a ghost tab" % (iteration + 1))
+	_expect(tuning == _preferences.gamepad and is_equal_approx(tuning.get_value(&"vibration"), 0.6)
+		and _send_pad(JOY_BUTTON_A, &"jump") and _send_key(KEY_G, &"jump"),
+		"Gamepad reset restores live tuning and pad defaults but keeps the key override")
+	menu.queue_free()
+	await process_frame
+	_preferences.reset_controls()
+
+
+func _activate_button(button: Button) -> void:
+	button.grab_focus()
+	await process_frame
+	_send_key(KEY_ENTER, &"ui_accept")
+	await process_frame
+
+
+func _send_pad(button: JoyButton, action: StringName) -> bool:
+	var event := InputEventJoypadButton.new()
+	event.device = 2
+	event.button_index = button
+	event.pressed = true
+	_inject(event)
+	var matched := Input.is_action_pressed(action)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	_inject(release)
+	return matched
+
+
+func _send_axis(axis: JoyAxis, value: float, action: StringName) -> bool:
+	var event := InputEventJoypadMotion.new()
+	event.device = 2
+	event.axis = axis
+	event.axis_value = value
+	_inject(event)
+	var matched := Input.is_action_pressed(action)
+	var release := event.duplicate() as InputEventJoypadMotion
+	release.axis_value = 0.0
+	_inject(release)
+	return matched
+
+
+func _send_key(key: Key, action: StringName) -> bool:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = true
+	_inject(event)
+	var matched := Input.is_action_pressed(action)
+	var release := event.duplicate() as InputEventKey
+	release.pressed = false
+	_inject(release)
+	return matched
+
+
+func _inject(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
 func _check_main_menu_navigation() -> void:
 	_expect(ProjectSettings.get_setting("application/run/main_scene") == MAIN_MENU,
 		"The exported game starts on the main menu")
@@ -163,6 +312,78 @@ func _check_invert_look() -> void:
 	await process_frame
 	_expect(pivot.rotation.x < before - 0.01, "Inverted look turns an upward motion into a downward pitch")
 	_preferences.set_value(&"controls", &"invert_y", false)
+
+
+## Regression: the menu block and the settings panel used to be pinned to the
+## top-left corner, so they only looked centred for one viewport size.
+func _check_main_menu_is_centred() -> void:
+	change_scene_to_file(MAIN_MENU)
+	await scene_changed
+	await process_frame
+	await process_frame
+	for viewport_size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720),
+			Vector2i(1152, 648)]:
+		root.content_scale_size = viewport_size
+		root.size = viewport_size
+		await process_frame
+		await process_frame
+		var column := current_scene.get_child(1) as Control
+		var rect := column.get_global_rect()
+		var expected := (Vector2(viewport_size) - rect.size) * 0.5
+		_expect(rect.position.is_equal_approx(expected),
+			"The main menu block is centred in %s (got %s, expected %s)"
+				% [viewport_size, rect.position, expected])
+		_expect(root.get_visible_rect().encloses(rect),
+			"The main menu block stays inside %s" % viewport_size)
+
+
+func _check_menu_is_centred() -> void:
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	for viewport_size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720),
+			Vector2i(1366, 768), Vector2i(1152, 648)]:
+		root.content_scale_size = viewport_size
+		root.size = viewport_size
+		await process_frame
+		await process_frame
+		await process_frame
+		var rect := menu.get_global_rect()
+		var expected := (Vector2(viewport_size) - menu.size) * 0.5
+		_expect(rect.position.is_equal_approx(expected)
+				and is_equal_approx(rect.position.x + rect.size.x, Vector2(viewport_size).x - expected.x),
+			"The settings panel stays centred in %s (got %s, expected %s)"
+				% [viewport_size, rect.position, expected])
+	var viewport := root.get_visible_rect()
+	var title := menu.get_child(0).get_child(0) as Label
+	_expect(viewport.encloses(title.get_global_rect()),
+		"The settings title of the smallest window stays inside the viewport")
+	var tabs := menu.get_child(0).get_child(1) as TabContainer
+	var rail := tabs.get_child(0) as Control
+	_expect(viewport.encloses(rail.get_global_rect()),
+		"The settings tab rail starts inside the viewport instead of being cut at the left")
+	# TabContainer only lays out the current page, so each tab is opened in turn.
+	for page_index: int in range(1, tabs.get_child_count()):
+		tabs.current_tab = page_index
+		await process_frame
+		await process_frame
+		var page := tabs.get_child(page_index) as VBoxContainer
+		var scroll := page.get_child(0) as ScrollContainer
+		var rows := scroll.get_child(0)
+		_expect(scroll.size.y > 0.0 and scroll.size.x > 0.0,
+			"The %s tab keeps a scroll area sized by its page (got %s)"
+				% [page.name, scroll.size])
+		var overflow: Array[String] = []
+		for row: Control in rows.get_children():
+			# Rows below the fold scroll vertically, but nothing may hide sideways.
+			if row.get_global_rect().position.x < page.get_global_rect().position.x \
+				or row.get_global_rect().end.x > page.get_global_rect().end.x:
+				overflow.append("%s %s" % [row.get_class(), row.get_global_rect()])
+		_expect(overflow.is_empty(), "No %s row spills sideways in %s (offenders: %s)"
+			% [page.name, viewport.size, overflow])
+	menu.queue_free()
+	await process_frame
 
 
 class MainMenuScenes:
