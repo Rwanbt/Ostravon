@@ -197,7 +197,9 @@ tests/run_arena_network_probe.sh --godot /chemin/vers/godot --parity --rtt 100 -
 
 Le jeu démarre sur le menu principal : Movement Lab et Gunplay Lab, Arena Lab en solo, Multijoueur, Paramètres et Quitter. Échap ouvre la pause dans les laboratoires, F11 bascule le plein écran, F4 affiche le diagnostic.
 
-`tools/build_exports.sh /chemin/vers/godot` produit les archives Windows et Linux dans `build/fps-sandbox/` à partir du commit courant, avec `BUILD_INFO.txt` (version et commit) et `SHA256SUMS`. Les modèles d’export Godot 4.7.2 doivent être installés. Un serveur dédié se lance depuis l’exécutable exporté avec `-- --server --port=7000`.
+`tools/build_exports.sh /chemin/vers/godot [server|linux|windows|clients|all] [--release]` produit, à partir du commit courant, dans `build/fps-sandbox/` : l'archive du serveur dédié (`Linux Server`, `.tar.gz`) et celles des clients `Linux Client` et `Windows Client` (`.zip`). Chaque archive contient `BUILD_INFO.txt` et `SHA256SUMS`. Les modèles d'export Godot 4.7.2 doivent être installés. La version vient du fichier `VERSION`, que `tools/check_version.sh` compare à `project.godot` ; le commit est inscrit dans le paquet au moment du build.
+
+Serveur dédié exporté : `ostravon-server.x86_64 --headless -- --server`. Le port, le canal et l'identifiant de release se lisent dans `OSTRAVON_PORT`, `OSTRAVON_CHANNEL` et `OSTRAVON_RELEASE`, ou dans `--port=`, `--channel=` et `--release=` (prioritaires). Le serveur refuse un client d'une autre version et journalise toutes les 10 s le temps de calcul par tick (`TICK_STATS` P50/P95/P99, budgets 12 ms et 16,67 ms). `--probe hôte:port` vérifie un serveur sans prendre de place de joueur et sort avec 0 (sain, même version) ou 1. Déploiement : `infrastructure/README.md`.
 
 ## Organisation
 
