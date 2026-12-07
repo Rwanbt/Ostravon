@@ -77,10 +77,8 @@ func _check_look_speeds() -> void:
 	var settings := GamepadSettings.new()
 	var hip := settings.look_rate(&"hip")
 	var ads := settings.look_rate(&"ads")
-	var scope := settings.look_rate(&"scope")
-	_expect(hip > ads and ads > scope,
-		"Look speed narrows with the zoom stage (hip %.0f > ads %.0f > scope %.0f deg/s)"
-			% [rad_to_deg(hip), rad_to_deg(ads), rad_to_deg(scope)])
+	_expect(hip > ads, "Look speed narrows when aiming (hip %.0f > ads %.0f deg/s)"
+		% [rad_to_deg(hip), rad_to_deg(ads)])
 	var custom := GamepadSettings.new()
 	custom.set_value(&"look_speed_ads", 200.0)
 	_expect(is_equal_approx(rad_to_deg(custom.look_rate(&"ads")), 200.0),

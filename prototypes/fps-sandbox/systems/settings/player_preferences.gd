@@ -32,7 +32,8 @@ const WINDOW_MODES: Array[StringName] = [&"windowed", &"borderless", &"fullscree
 const VSYNC_MODES: Array[StringName] = [&"on", &"adaptive", &"off"]
 const FRAME_LIMITS: Array[int] = [0, 30, 60, 120, 144, 165, 240]
 const MSAA_LEVELS: Array[int] = [0, 2, 4]
-const AUDIO_BUSES: Array[StringName] = [&"Master", &"Effects", &"Interface", &"Music"]
+## Only buses with players; Interface and Music return with their sounds.
+const AUDIO_BUSES: Array[StringName] = [&"Master", &"Effects"]
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080),
 	Vector2i(2560, 1440), Vector2i(3840, 2160),
@@ -43,7 +44,7 @@ const DEFAULTS := {
 		&"window_mode": &"windowed", &"resolution": Vector2i(1600, 900), &"vsync": &"on",
 		&"max_fps": 0, &"render_scale": 1.0, &"msaa": 0,
 	},
-	&"audio": {&"Master": 0.8, &"Effects": 1.0, &"Interface": 1.0, &"Music": 0.7},
+	&"audio": {&"Master": 0.8, &"Effects": 1.0},
 	&"controls": {&"invert_y": false},
 	&"view": {
 		&"mouse_sensitivity": 0.12, &"ads_sensitivity": 1.0, &"base_fov": 75.0,

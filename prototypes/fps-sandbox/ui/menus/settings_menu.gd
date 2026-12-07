@@ -30,8 +30,7 @@ const DISPLAY_CONFIRM_SECONDS: float = 12.0
 const WINDOW_MODE_LABELS := {&"windowed": "Fenêtré", &"borderless": "Plein écran fenêtré",
 	&"fullscreen": "Plein écran exclusif"}
 const VSYNC_LABELS := {&"on": "Activée", &"adaptive": "Adaptative", &"off": "Désactivée"}
-const BUS_LABELS := {&"Master": "Volume général", &"Effects": "Effets", &"Interface": "Interface",
-	&"Music": "Musique"}
+const BUS_LABELS := {&"Master": "Volume général", &"Effects": "Effets"}
 
 var _preferences: PlayerPreferences
 ## True while a slider applies its value, so the write is debounced.
@@ -247,7 +246,7 @@ func _build_gamepad_tab() -> void:
 	var rows := _tab(GAMEPAD_TAB)
 	var device := InputBindings.Device.GAMEPAD
 	_reset_button(rows, "Rétablir les réglages et commandes manette", device)
-	_heading(rows, "Réglages de visée et vibration")
+	_heading(rows, "Réglages de visée")
 	_slider(rows, "Zone morte du stick", 0.0, 0.6, 0.02, _gamepad_value(&"deadzone_inner"),
 		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
 		func(value: float): _store_gamepad(&"deadzone_inner", value))
@@ -262,9 +261,6 @@ func _build_gamepad_tab() -> void:
 			_gamepad_value(StringName("look_speed_%s" % stage)),
 			func(value: float) -> String: return "%d °/s" % roundi(value),
 			func(value: float): _store_gamepad(StringName("look_speed_%s" % stage), value))
-	_slider(rows, "Vibration", 0.0, 1.0, 0.05, _gamepad_value(&"vibration"),
-		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
-		func(value: float): _store_gamepad(&"vibration", value))
 	for axis in [&"invert_x", &"invert_y"]:
 		var toggle := CheckButton.new()
 		toggle.text = "Inverser l'axe horizontal" if axis == &"invert_x" else "Inverser l'axe vertical"
@@ -275,7 +271,7 @@ func _build_gamepad_tab() -> void:
 
 
 const _STAGE_LABELS: Dictionary[StringName, String] = {
-	&"hip": "hanche", &"ads": "visée", &"scope": "lunette"}
+	&"hip": "hanche", &"ads": "visée"}
 
 
 func _gamepad_value(key: StringName) -> Variant:

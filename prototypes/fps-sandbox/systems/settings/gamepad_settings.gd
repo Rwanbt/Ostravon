@@ -19,7 +19,6 @@ extends RefCounted
 const LOOK_SPEEDS: Dictionary[StringName, float] = {
 	&"hip": 190.0,
 	&"ads": 110.0,
-	&"scope": 60.0,
 }
 
 const DEFAULTS := {
@@ -28,10 +27,8 @@ const DEFAULTS := {
 	&"curve": 1.4,
 	&"look_speed_hip": 190.0,
 	&"look_speed_ads": 110.0,
-	&"look_speed_scope": 60.0,
 	&"invert_x": false,
 	&"invert_y": false,
-	&"vibration": 0.6,
 }
 
 const RANGES := {
@@ -40,8 +37,6 @@ const RANGES := {
 	&"curve": Vector2(1.0, 3.0),
 	&"look_speed_hip": Vector2(40.0, 600.0),
 	&"look_speed_ads": Vector2(20.0, 400.0),
-	&"look_speed_scope": Vector2(10.0, 300.0),
-	&"vibration": Vector2(0.0, 1.0),
 }
 
 var _values: Dictionary = {}
@@ -115,4 +110,5 @@ func look_rate(stage: StringName) -> float:
 	return deg_to_rad(float(get_value(key if DEFAULTS.has(key) else &"look_speed_hip")))
 
 
-const AIM_STAGES: Array[StringName] = [&"hip", &"ads", &"scope"]
+## Only these stages exist in play; add one with the zoom that uses it.
+const AIM_STAGES: Array[StringName] = [&"hip", &"ads"]
