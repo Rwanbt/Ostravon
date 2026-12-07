@@ -292,7 +292,7 @@ func ammo_status() -> String:
 
 
 func _muzzle(aim: Transform3D) -> Vector3:
-	return aim * Vector3(0.16, -0.12, -0.51).lerp(Vector3(0.0, -0.075, -0.51), handling.aim_fraction)
+	return aim * config.hip_muzzle_offset.lerp(config.aim_muzzle_offset, handling.aim_fraction)
 
 
 func _intended_direction(aim: Transform3D) -> Vector3:

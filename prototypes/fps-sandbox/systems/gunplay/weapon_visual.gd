@@ -84,6 +84,8 @@ func _setup() -> void:
 	_feedback = GunplayFeedback.new()
 	_feedback.name = "Feedback"
 	add_child(_feedback)
+	if observer:
+		_feedback.attach_observed_source(player)
 	_rebuild_mounts(_weapon.current_slot)
 	_weapon.weapon_changed.connect(_rebuild_mounts)
 	_weapon.fired.connect(_on_fire)
