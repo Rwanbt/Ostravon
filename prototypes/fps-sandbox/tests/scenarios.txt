@@ -1,0 +1,35 @@
+# Shared by run_all.sh and run_all.ps1. Format: kind|name|arguments
+# suite: headless script res://tests/<name>.gd, arguments = fixed FPS
+# network: probe flags for run_arena_network_probe.{sh,ps1}
+suite|advanced_movement_test|60
+suite|animation_transition_test|60
+suite|animation_tuning_test|60
+suite|arena_lab_test|60
+suite|character_animation_test|60
+suite|fps_controller_test|60
+suite|fps_feel_test|60
+suite|frame_pacing_test|144
+suite|gamepad_settings_test|60
+suite|ground_control_test|60
+suite|gunplay_aim_hotfix_test|60
+suite|gunplay_arsenal_test|60
+suite|gunplay_lab_test|60
+suite|gunplay_reload_test|60
+suite|jump_slide_landing_test|60
+suite|network_snapshot_buffer_test|60
+suite|p031_movement_test|60
+suite|parkour_test|60
+suite|settings_menu_test|60
+suite|slide_rearm_test|60
+suite|vaulting_test|60
+suite|wheel_and_melee_test|60
+network|basic|
+network|host-mode|--host-mode
+network|duel|--duel
+network|arsenal|--arsenal
+network|aim-hotfix|--aim-hotfix
+network|feel|--feel
+network|feel-degraded|--feel --rtt 100 --jitter 8 --loss 5
+network|duel-degraded|--duel --rtt 100 --jitter 8 --loss 5
+network|parity|--parity
+network|parity-degraded|--parity --rtt 100 --jitter 8 --loss 5
