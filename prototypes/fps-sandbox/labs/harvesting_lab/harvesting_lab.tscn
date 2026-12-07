@@ -36,6 +36,8 @@ mesh = SubResource("FloorMesh")
 [node name="Collision" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("FloorShape")
 
+[node name="Resources" type="Node3D" parent="."]
+
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.05, 2.8)
 
@@ -74,3 +76,17 @@ theme_override_font_sizes/font_size = 24
 text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ResourcePrompt" type="Label" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 35.0
+offset_right = 300.0
+offset_bottom = 95.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
