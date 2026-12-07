@@ -27,6 +27,7 @@ var _initialized: bool = false
 @onready var _player: FpsController = $Player
 @onready var _local_input: LocalFpsInput = $Player/LocalInput
 @onready var _prompt: Label = $Hud/Prompt
+@onready var _crosshair: Label = $Hud/Crosshair
 
 
 func _ready() -> void:
@@ -88,11 +89,16 @@ func _physics_process(_delta: float) -> void:
 		if not reachable:
 			_close_shop()
 		return
-	_prompt.text = "Commercer avec le marchand" if reachable else "Approchez-vous du marchand."
+	_prompt.text = "%s — Commercer" % _interaction_hint() if reachable else "Approchez-vous du marchand."
 	if _pending_open:
 		_pending_open = false
 		if reachable and _local_input.is_captured():
 			_open_shop()
+
+
+func _interaction_hint() -> String:
+	var events := InputMap.action_get_events(INTERACT)
+	return events[0].as_text() if not events.is_empty() else "Interaction"
 
 
 func _can_interact() -> bool:
@@ -111,11 +117,13 @@ func _open_shop() -> void:
 	_local_input.set_suspended(true)
 	_panel.refresh("Choisissez une pile à acheter ou à vendre.")
 	_prompt.hide()
+	_crosshair.hide()
 	_panel.show()
 
 
 func _close_shop() -> void:
 	_panel.hide()
 	_prompt.show()
+	_crosshair.show()
 	_local_input.set_suspended(false)
 	_local_input.set_capture(true)
