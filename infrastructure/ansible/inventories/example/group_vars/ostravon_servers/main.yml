@@ -39,7 +39,9 @@ ostravon_channels:
     port: 7000
     enabled: true
     public: false
+    cpu_weight: 50
   - name: stable
     port: 7001
     enabled: false
     public: false
+    cpu_weight: 200

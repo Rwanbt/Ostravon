@@ -1,0 +1,6 @@
+[Service]
+# Relative CPU share only: STABLE keeps priority over DEV when both are busy,
+# without a hard quota that would throttle a single server when it is alone.
+# No memory cap is applied on purpose: the working set of a played match is not
+# measured yet, and an arbitrary MemoryMax would turn a spike into an OOM kill.
+CPUWeight={{ channel.cpu_weight | default(100) }}
