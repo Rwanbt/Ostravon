@@ -20,6 +20,9 @@ const COMMAND_REDUNDANCY := 8
 const WIRE_TYPES: Array[int] = [TYPE_INT, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_BOOL, TYPE_BOOL,
 	TYPE_VECTOR3I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL]
 const COMMAND_BACKLOG := 30
+# Server ticks of credit a player may bank while waiting, to catch up after a
+# delivery gap. Bounds the extra speed a client gains by sending faster.
+const CATCH_UP_TICKS := 15
 
 @export_range(1.0, 1000.0) var maximum_health := 100.0
 @export_range(0.1, 60.0) var respawn_delay := 3.0
@@ -55,6 +58,11 @@ class Command:
 	var pending: Array[Array] = []
 	var received_sequence: int
 	var received_presses := Vector3i.ZERO
+	## Server ticks this player may still simulate; earned from the server clock.
+	var credit := 0.0
+	var discard_edges := false
+	## Commands simulated so far, for diagnostics and tests.
+	var simulated := 0
 
 var players: Dictionary[int, ArenaNetworkAvatar] = {}
 var message := "Hors ligne"
@@ -350,13 +358,17 @@ func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, 
 	var lowest := presses - command.received_presses
 	if mini(lowest.x, mini(lowest.y, lowest.z)) < 0 or maxi(presses.x, maxi(presses.y, presses.z)) > sequence:
 		return
+	# WHY: after a gap longer than the timeout, the press counter may carry a
+	# press of unknown age; consuming it silently avoids replaying a stale jump.
+	var stale_gap := command.received_sequence > 0 \
+		and sequence - command.received_sequence > _timeout_commands()
 	_fill_lost_commands(command, sequence)
 	command.received_sequence = sequence
 	command.received_presses = presses
 	command.arrival_ms = Time.get_ticks_msec()
 	command.pending.append([sequence, direction.limit_length(), wrapf(look.x, -PI, PI),
 		clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0)), sprint, crouch, presses, life,
-		aiming, trigger_held, third_person, captured])
+		aiming, trigger_held, third_person, captured, stale_gap])
 	while command.pending.size() > COMMAND_BACKLOG:
 		command.pending.pop_front()
 
@@ -372,12 +384,14 @@ func _fill_lost_commands(command: Command, sequence: int) -> void:
 	for missing in range(first, sequence):
 		var filler := last.duplicate()
 		filler[0] = missing
+		filler[12] = false
 		command.pending.append(filler)
 
 
 func _last_applied(command: Command) -> Array:
 	return [command.sequence, command.direction, command.yaw, command.pitch, command.sprint, command.crouch,
-		command.presses, command.life, command.aiming, command.trigger_held, command.third_person, command.captured]
+		command.presses, command.life, command.aiming, command.trigger_held, command.third_person, command.captured,
+		false]
 
 
 func _take_pending(command: Command) -> void:
@@ -394,6 +408,11 @@ func _take_pending(command: Command) -> void:
 	command.trigger_held = entry[9]
 	command.third_person = entry[10]
 	command.captured = entry[11]
+	command.discard_edges = entry[12]
+
+
+func _timeout_commands() -> int:
+	return ceili(COMMAND_TIMEOUT_MS * Engine.physics_ticks_per_second / 1000.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -414,7 +433,9 @@ func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, del
 	if actor.duel.health <= 0.0:
 		command.pending.clear()
 		command.last_consumed = command.received_presses
+		command.credit = 0.0
 		return
+	command.credit = minf(command.credit + 1.0, CATCH_UP_TICKS)
 	if command.pending.is_empty():
 		if command.sequence == 0 or now - command.arrival_ms > COMMAND_TIMEOUT_MS:
 			actor.body.set_move_intent(Vector2.ZERO, false, false)
@@ -424,13 +445,22 @@ func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, del
 		# Otherwise hold the body: the next command continues from this tick.
 		return
 	for step in mini(command.pending.size(), COMMANDS_PER_TICK):
+		if command.credit < 1.0:
+			break
+		command.credit -= 1.0
+		command.simulated += 1
 		_take_pending(command)
-		if actor.duel.life != command.life:
+		if actor.duel.life != command.life or command.discard_edges:
 			command.last_consumed = command.presses
+		if actor.duel.life != command.life:
 			continue
 		var pressed := (command.presses - command.last_consumed).clamp(Vector3i.ZERO, Vector3i.ONE)
 		command.last_consumed = command.presses
-		actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, pressed)
+		if command.captured:
+			actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, pressed)
+		else:
+			# A suspended or unfocused client only keeps its view.
+			actor.apply_command(Vector2.ZERO, command.yaw, command.pitch, false, false, Vector3i.ZERO)
 		actor.body.advance_network_motion(delta, false)
 		actor.weapon.aim_requested = command.aiming
 		actor.weapon.third_person_aim = command.third_person
