@@ -106,3 +106,30 @@ Le réseau VPN privé OVH (`10.42.0.0/24`, `ens4`) est distinct : il ne doit pas
   (migration des clés vers `ansible-vault`).
 - `dev` n'est atteignable que par le VPN : les tests multijoueurs hors VPN
   passent par `ssh ostravon` ou par un client WireGuard enrôlé.
+
+## Amendement — enrôlement, droits et révocation (2026-12-08)
+
+La revue du commit `f14940c` a montré qu'un mode `existing` correctement
+vérifié ne suffisait pas : il ne savait pas **appliquer** `wireguard_peers`.
+
+1. **Enrôlement additif** : `infrastructure/scripts/ostravon-peer.sh` ajoute ou
+   retire un bloc `[Peer]`, jamais le `[Interface]`. Sauvegarde avant écriture,
+   application par `wg syncconf` (aucun tunnel coupé), refus des doublons de
+   nom, de clé et d'adresse, idempotence, PSK masquée dans `list`. Le rôle
+   l'utilise en mode `existing` ; `peer_test.sh` le vérifie sans root et sans
+   clé réelle.
+2. **PSK optionnelle** : le mode `managed` exigeait une PSK par pair alors que
+   le tunnel existant n'en a pas. La PSK devient facultative, ce qui rend la
+   migration vers `managed` compatible avec l'existant.
+3. **Trois droits distincts** : `wireguard_peers` (jeu DEV), `base_ssh_users`
+   (SSH sans sudo), `base_admins` (SSH + sudo). Aucun ne donne les autres.
+4. **Révocation effective** : retirer une entrée de `base_admins` laissait les
+   clés, le groupe `sudo` et les privilèges. `base_revoked_users` supprime
+   `authorized_keys`, retire du groupe `sudo` et verrouille le mot de passe ;
+   `base_deleted_users` supprime le compte. Un administrateur à sudo par mot de
+   passe dont le hash est verrouillé est refusé : sinon le compte ne pourrait
+   jamais élever ses privilèges.
+
+Priorité CPU : `CPUWeight` 200 pour STABLE, 50 pour DEV — un partage relatif,
+sans quota dur ni plafond mémoire, la consommation d'une partie n'étant pas
+encore mesurée.
