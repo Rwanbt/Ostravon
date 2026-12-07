@@ -1,0 +1,95 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://labs/merchant_lab/merchant_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="3_input"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.13, 0.18, 0.23, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.86, 1, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.32, 0.37, 0.40, 1)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(12, 0.2, 12)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(12, 0.2, 12)
+
+[sub_resource type="StandardMaterial3D" id="MerchantMaterial"]
+albedo_color = Color(0.63, 0.52, 0.31, 1)
+
+[sub_resource type="CapsuleShape3D" id="MerchantShape"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="MerchantMesh"]
+material = SubResource("MerchantMaterial")
+radius = 0.32
+height = 1.8
+
+[node name="MerchantLab" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Merchant" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Merchant"]
+mesh = SubResource("MerchantMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Merchant"]
+shape = SubResource("MerchantShape")
+
+[node name="Name" type="Label3D" parent="Merchant"]
+position = Vector3(0, 1.15, 0)
+billboard = 1
+text = "MARCHAND"
+font_size = 48
+pixel_size = 0.004
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 2.8)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("3_input")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Prompt" type="Label" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 32.0
+offset_right = 300.0
+offset_bottom = 65.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+text = "Approchez-vous du marchand."
