@@ -1,5 +1,15 @@
 # Historique des versions
 
+## En cours — Stabilisation P0.7-alpha
+
+- **Lanceurs de tests** : `run_all.sh` et le nouveau `run_all.ps1` lisent une seule liste `tests/scenarios.txt`, échouent sur une erreur d’import, une suite sans résumé ou un dépassement de délai, isolent `user://` par suite et conservent les journaux dans `build/test-logs/<commit>-<heure>`. Un auto-test injecte un échec, une suite muette et un blocage avant de lancer les vraies suites. `run_all.ps1` n’a pas encore été exécuté sous Windows.
+- `tools/build_exports.sh … --release` refuse un arbre de travail modifié.
+- La sonde réseau `--arsenal` échouait 10 fois sur 10 : elle vérifiait l’arme distante une image après le changement, avant la fin de la descente visuelle.
+- **Préférences** : sensibilité, sensibilité en visée, champ de vision et caméra au lancement quittent la calibration F1 (format 3, reprise automatique des anciennes valeurs). Elles s’appliquent aussi aux avatars réseau, hôte comme client, et survivent au respawn. Les modes d’affichage ne sont enregistrés qu’après confirmation ; F11 bascule pour la session. Les valeurs non finies ou mal typées reviennent au défaut. Les curseurs n’écrivent plus le fichier à chaque pas.
+- **Réseau** : le serveur simule au plus une commande par tick de son horloge (réserve de rattrapage de 15 ticks) ; un client qui inondait obtenait 3× la vitesse. Un client en pause ne déplace plus son avatar, et un appui d’âge inconnu après une coupure n’est plus rejoué.
+- **Entrées** : les aides et invites affichent les touches actives. « Aide au ciblage » est retirée : elle ralentissait le stick de 14 % sans tenir compte des cibles. Vibration, volumes Interface et Musique et vitesse « lunette » sont retirés tant qu’ils n’ont pas d’effet.
+- **Gunplay** : les touches 1/2 et l’action réseau d’équipement ne changent plus d’arme pendant un franchissement ou un hissage. Une matrice teste tir, rechargement, mêlée et changement d’arme dans huit états, avec le bilan des munitions.
+
 ## En cours — Ergonomie et transitions
 
 - Affectations manette et clavier/souris séparées. La réinitialisation de la manette conserve les touches clavier/souris et ne crée plus d’onglet parasite. Le menu Paramètres est opaque et organisé par catégories.
