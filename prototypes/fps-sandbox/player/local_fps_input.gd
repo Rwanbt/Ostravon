@@ -2,7 +2,13 @@ class_name LocalFpsInput
 extends Node
 
 signal capture_changed(captured: bool)
-signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
+## Discrete presses sampled on a physics tick, as a bit set for network commands.
+enum Press { CROUCH = 1, JUMP = 2, PRONE = 4 }
+
+## Written by the player preferences; read here so input never depends on UI.
+const INVERT_LOOK_SETTING: String = "input/invert_look_y"
+
+signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 
 var network_input := false
 
@@ -75,7 +81,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: Vector2 = event.screen_relative
 		var multiplier := _weapon.sensitivity_multiplier() if _weapon != null else 1.0
 		var radians_per_pixel := deg_to_rad(mouse_sensitivity) * multiplier
-		_player.apply_look(-motion.x * radians_per_pixel, -motion.y * radians_per_pixel)
+		var vertical := 1.0 if ProjectSettings.get_setting(INVERT_LOOK_SETTING, false) else -1.0
+		_player.apply_look(-motion.x * radians_per_pixel, vertical * motion.y * radians_per_pixel)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -90,18 +97,22 @@ func _physics_process(_delta: float) -> void:
 	_jump_tap_pending = false
 	if not _captured or _suspended:
 		if network_input:
-			move_sampled.emit(Vector2.ZERO, false, false, false)
+			move_sampled.emit(Vector2.ZERO, false, false, 0)
 		return
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
 	var sprint := Input.is_action_pressed(&"sprint")
 	var crouch := Input.is_action_pressed(&"crouch")
+	var jump := jump_tap or Input.is_action_just_pressed(&"jump")
+	var prone := Input.is_action_just_pressed(&"toggle_prone")
 	if network_input:
-		move_sampled.emit(direction, sprint, crouch, crouch_tap)
+		var presses := (Press.CROUCH if crouch_tap else 0) | (Press.JUMP if jump else 0) \
+			| (Press.PRONE if prone else 0)
+		move_sampled.emit(direction, sprint, crouch, presses)
 		return
 	_player.set_move_intent(direction, sprint, crouch, crouch_tap, crouch_release)
-	if jump_tap or Input.is_action_just_pressed(&"jump"):
+	if jump:
 		_player.request_jump()
-	if Input.is_action_just_pressed(&"toggle_prone"):
+	if prone:
 		_player.request_prone_toggle()
 
 

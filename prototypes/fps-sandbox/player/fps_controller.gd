@@ -8,7 +8,8 @@ enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWER
 enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
-	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS
+	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
+	PRONE, PARKOUR
 }
 
 @export_group("Movement")
@@ -672,10 +673,15 @@ func _try_step_down() -> void:
 	if not _replaying_motion:
 		stepped_down.emit(before.y - global_position.y)
 
-func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool, tapped: bool) -> void:
+func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool,
+		tapped: bool, jump: bool = false, prone: bool = false) -> void:
 	global_rotation.y = yaw
 	_view_pivot.rotation.x = pitch
 	set_move_intent(direction, sprint, crouch, tapped, tapped and not crouch)
+	if jump:
+		request_jump()
+	if prone:
+		request_prone_toggle()
 
 
 func _motion_has_floor() -> bool:
@@ -696,10 +702,15 @@ func advance_network_motion(delta: float, replayed: bool) -> void:
 func capture_network_motion() -> Array:
 	var flags := int(_sprint_requested) | (int(_crouch_requested) << 1) | (int(_crouch_held) << 2) \
 		| (int(_ignore_crouch_until_release) << 3) | (int(_slide_requested) << 4) \
-		| (int(_slide_pending) << 5) | (int(_slide_armed) << 6) | (int(_slide_cancel_requested) << 7)
+		| (int(_slide_pending) << 5) | (int(_slide_armed) << 6) | (int(_slide_cancel_requested) << 7) \
+		| (int(_jump_requested) << 8) | (int(_prone_requested) << 9)
+	var prone := [_prone_progress, _prone_yaw, _upright_target_height, _active_prone_height,
+		_active_prone_length, _capsule.radius]
+	var parkour := [_parkour_elapsed, _parkour.to_state()] if is_parkouring() else []
 	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
 		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
-		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags]
+		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags,
+		prone, parkour]
 
 
 func restore_network_motion(state: Array) -> void:
@@ -711,8 +722,9 @@ func restore_network_motion(state: Array) -> void:
 	_network_floor = state[MotionField.GROUNDED]
 	_network_normal = state[MotionField.NORMAL]
 	_network_floor_pending = true
-	_set_height(state[MotionField.HEIGHT])
 	_posture = state[MotionField.POSTURE] as Posture
+	_restore_network_posture(state[MotionField.HEIGHT], state[MotionField.PRONE])
+	_restore_network_parkour(state[MotionField.PARKOUR])
 	horizontal_speed = state[MotionField.SPEED]
 	_input_direction = state[MotionField.DIRECTION]
 	_smoothed_target_speed = state[MotionField.TARGET_SPEED]
@@ -729,3 +741,32 @@ func restore_network_motion(state: Array) -> void:
 	_slide_pending = bool(flags & 32)
 	_slide_armed = bool(flags & 64)
 	_slide_cancel_requested = bool(flags & 128)
+	_jump_requested = bool(flags & 256)
+	_prone_requested = bool(flags & 512)
+
+
+func _restore_network_posture(height: float, prone: Array) -> void:
+	_prone_progress = prone[0]
+	_prone_yaw = prone[1]
+	_upright_target_height = prone[2]
+	_active_prone_height = prone[3]
+	_active_prone_length = prone[4]
+	if _posture in [Posture.LOWERING, Posture.PRONE, Posture.RISING]:
+		_collision.transform = _pose_capsule(_capsule, _prone_progress)
+		_view_pivot.position.y = lerpf(_upright_target_height, _active_prone_height, _prone_progress) - EYE_INSET
+	else:
+		_capsule.radius = prone[5]
+		_collision.rotation = Vector3.ZERO
+		_set_height(height)
+
+
+func _restore_network_parkour(parkour: Array) -> void:
+	if parkour.is_empty():
+		_parkour = null
+		_parkour_elapsed = 0.0
+		_parkour_duration = 0.0
+		return
+	_parkour = ParkourTrajectory.new()
+	_parkour.restore_state(parkour[1])
+	_parkour_elapsed = parkour[0]
+	_parkour_duration = _parkour.duration

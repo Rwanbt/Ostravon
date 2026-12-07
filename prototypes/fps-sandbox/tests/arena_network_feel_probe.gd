@@ -97,8 +97,12 @@ func _client() -> void:
 		"Remote poses move through a bounded interpolation buffer")
 	await _compare_authority(local)
 	if _role == "bravo":
+		# Alpha still reads this actor; leaving earlier freed it under alpha.
+		while not FileAccess.file_exists(_barrier + "-alpha-observed"):
+			await process_frame
 		await _rejoin(local)
 	else:
+		_write_marker("-alpha-observed")
 		await _observe_reconnect(original_id, tracked)
 
 

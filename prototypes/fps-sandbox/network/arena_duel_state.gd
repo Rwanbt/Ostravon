@@ -86,7 +86,6 @@ func _die() -> void:
 	respawn_remaining = _respawn_delay
 	_weapon.set_equipped(false)
 	_body.set_move_intent(Vector2.ZERO, false, false)
-	_body.set_physics_process(false)
 	_set_targetable(false)
 
 
@@ -99,7 +98,6 @@ func _respawn() -> void:
 	_weapon.restock()
 	_weapon.cooldown = 0.0
 	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
-	_body.set_physics_process(true)
 	_set_targetable(true)
 
 

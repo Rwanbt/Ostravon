@@ -149,6 +149,30 @@ func _prepare_curve(direction: Vector3, entry_speed: float) -> void:
 		_join_speed(cross_speed, land_speed), minf(exit_velocity.length(), land_speed * 2.0))
 
 
+## Fitted plan as plain values, so network prediction can rebuild a trajectory
+## that is already under way without probing the world again.
+func to_state() -> Array:
+	return [action, duration, exit_velocity, mantle_height, mantle_contact, mantle_hands_supported,
+		_start, _lift, _cross, _landing, _lift_end, _cross_end, _distances, _speeds]
+
+
+func restore_state(state: Array) -> void:
+	action = state[0]
+	duration = state[1]
+	exit_velocity = state[2]
+	mantle_height = state[3]
+	mantle_contact = state[4]
+	mantle_hands_supported = state[5]
+	_start = state[6]
+	_lift = state[7]
+	_cross = state[8]
+	_landing = state[9]
+	_lift_end = state[10]
+	_cross_end = state[11]
+	_distances = state[12]
+	_speeds = state[13]
+
+
 func mantle_clip_phase(progress: float) -> float:
 	if progress <= _lift_end:
 		return 0.43 * progress / _lift_end
