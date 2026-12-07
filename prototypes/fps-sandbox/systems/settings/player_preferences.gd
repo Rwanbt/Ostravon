@@ -25,6 +25,8 @@ const VIEW_RANGES := {
 	&"base_fov": Vector2(55.0, 110.0),
 }
 const LABEL: String = "Player preferences"
+## A slider emits a value per step; one write after the movement settles.
+const SAVE_DEBOUNCE_SECONDS: float = 0.4
 
 const WINDOW_MODES: Array[StringName] = [&"windowed", &"borderless", &"fullscreen"]
 const VSYNC_MODES: Array[StringName] = [&"on", &"adaptive", &"off"]
@@ -54,12 +56,18 @@ var _values: Dictionary = {}
 var _default_bindings: Dictionary = {}
 ## Display values applied but not yet confirmed, mapped to their saved value.
 var _unconfirmed_display: Dictionary = {}
+var _save_timer: Timer
 
 
 func _ready() -> void:
 	path = String(ProjectSettings.get_setting(PATH_SETTING, ""))
 	if path.is_empty():
 		path = DEFAULT_PATH
+	_save_timer = Timer.new()
+	_save_timer.one_shot = true
+	_save_timer.wait_time = SAVE_DEBOUNCE_SECONDS
+	_save_timer.timeout.connect(save)
+	add_child(_save_timer)
 	_default_bindings = InputBindings.capture_defaults()
 	_values = DEFAULTS.duplicate(true)
 	_load()
@@ -78,7 +86,31 @@ func get_value(section: StringName, key: StringName) -> Variant:
 	return _values.get(section, {}).get(key, DEFAULTS[section][key])
 
 
-func set_value(section: StringName, key: StringName, value: Variant) -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		flush_pending_save()
+
+
+## Writes a debounced change now, e.g. before quitting.
+func flush_pending_save() -> void:
+	if _save_timer != null and not _save_timer.is_stopped():
+		_save_timer.stop()
+		save()
+
+
+func has_pending_save() -> bool:
+	return _save_timer != null and not _save_timer.is_stopped()
+
+
+func _persist(debounced: bool) -> void:
+	if debounced and _save_timer != null and _save_timer.is_inside_tree():
+		_save_timer.start()
+	else:
+		flush_pending_save()
+		save()
+
+
+func set_value(section: StringName, key: StringName, value: Variant, debounced := false) -> void:
 	if not DEFAULTS.has(section) or not DEFAULTS[section].has(key):
 		push_warning("Unknown preference %s/%s." % [section, key])
 		return
@@ -86,7 +118,7 @@ func set_value(section: StringName, key: StringName, value: Variant) -> void:
 	if section == &"display":
 		_unconfirmed_display.erase(key)
 	_apply(section, key)
-	save()
+	_persist(debounced)
 	changed.emit(section, key)
 
 
@@ -124,9 +156,9 @@ func revert_display() -> void:
 var gamepad := GamepadSettings.new()
 
 
-func set_gamepad_value(key: StringName, value: Variant) -> void:
+func set_gamepad_value(key: StringName, value: Variant, debounced := false) -> void:
 	gamepad.set_value(key, value)
-	save()
+	_persist(debounced)
 	changed.emit(&"gamepad", key)
 
 

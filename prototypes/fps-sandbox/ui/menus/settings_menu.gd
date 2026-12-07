@@ -34,6 +34,8 @@ const BUS_LABELS := {&"Master": "Volume général", &"Effects": "Effets", &"Inte
 	&"Music": "Musique"}
 
 var _preferences: PlayerPreferences
+## True while a slider applies its value, so the write is debounced.
+var _slider_editing := false
 var _tabs: TabContainer
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
@@ -290,7 +292,7 @@ func _gamepad_value(key: StringName) -> Variant:
 
 func _store_gamepad(key: StringName, value: Variant) -> void:
 	if _preferences:
-		_preferences.set_gamepad_value(key, value)
+		_preferences.set_gamepad_value(key, value, _slider_editing)
 
 
 # --- Controls ----------------------------------------------------------------
@@ -410,7 +412,7 @@ func _pref(section: StringName, key: StringName) -> Variant:
 
 func _store_pref(section: StringName, key: StringName, value: Variant) -> void:
 	if _preferences:
-		_preferences.set_value(section, key, value)
+		_preferences.set_value(section, key, value, _slider_editing)
 
 
 func _tab(title: String) -> VBoxContainer:
@@ -499,7 +501,9 @@ func _slider(rows: VBoxContainer, title: String, minimum: float, maximum: float,
 	readout.text = format.call(value)
 	slider.value_changed.connect(func(changed: float):
 		readout.text = format.call(changed)
-		apply.call(changed))
+		_slider_editing = true
+		apply.call(changed)
+		_slider_editing = false)
 	row.add_child(slider)
 	row.add_child(readout)
 	return slider
