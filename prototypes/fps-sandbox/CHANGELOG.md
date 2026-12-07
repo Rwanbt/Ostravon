@@ -1,5 +1,42 @@
 # Historique des versions
 
+## En cours — Ergonomie et transitions
+
+- Affectations manette et clavier/souris séparées. La réinitialisation de la manette conserve les touches clavier/souris et ne crée plus d’onglet parasite. Le menu Paramètres est opaque et organisé par catégories.
+- Le corps à corps anime le bras gauche, même arme rangée et même si le coup manque. En réseau, la confirmation du coup ne réutilise plus le compteur des tirs.
+- En première personne, le poing suit un arc de préparation, frappe et retour. L’arme s’efface légèrement pendant le geste et la main gauche se refond dans sa prise. Aucun changement de portée, de dégâts ni de cadence.
+- La reprise du sprint se fond dans la fin de l’atterrissage et de la sortie de glissade debout, sans modifier la physique ni la sortie accroupie.
+
+## P0.6.4.6 — Manette remappable, mêlée visible, fondus obéissants
+
+- **Manette remappable** : boutons et axes se capturent depuis l’onglet Commandes, avec un libellé lisible (« A / Croix », « Gâchette droite », « Stick droit X + »). Un conflit échange les liaisons comme au clavier. Start ouvre la pause via l’action `pause`, elle aussi remappable.
+- **Correction d’une perte de liaisons** : l’enregistrement ne conservait que le premier événement d’une action, si bien que recharger les préférences supprimait la gâchette de `fire` ou la touche de `sprint`. Toutes les liaisons sont désormais stockées et restaurées.
+- **Corps à corps visible** : le coup joue une pose de viewmodel dédiée de 0,32 s, avec une confirmation sonore à l’impact et rien dans le vide. Aucune armature ne fournit de clip de mêlée, la pose est donc portée par le haut du corps existant.
+- **Fondus réellement réglables** : tous les types de transition passent par le plafond F1 (`animation_fade`) ; le décollage et la sortie de glissade contournaient le réglage.
+- Le sous-agent d’animation a invalidé sa propre mesure de gain (3,2×) : le code correspondant réappliquait un seek chaque tick et aggravait l’écart des pieds (1,22 m contre 0,08 m). Il a été retiré.
+
+## P0.6.4.5 — Manette, molette et corps à corps
+
+- Changement d’arme à la molette (haut : arme suivante, bas : précédente, avec bouclage) et au bouton manette RB, en solo comme en multijoueur : les actions `NEXT_WEAPON`/`PREVIOUS_WEAPON` passent par le même canal que les touches 1/2, avec la même politique de refus (parkour, mains occupées).
+- Corps à corps sur clic molette, V et clic stick droit : trace en cône de 1,9 m devant la vue, ignore dispersion et munitions, 42 dégâts, 0,65 s de récupération. Il émet un résultat même dans le vide, pour que l’animation puisse jouer un coup manqué.
+- Commandes manette : stick gauche en déplacement, stick droit en visée analogique (taux), RT tirer, LB sprint, A sauter, B accroupir/glisser, X recharger, Start pause, RB arme suivante.
+- Nouvel onglet **Manette** dans les paramètres : aide au ciblage (désactivée/standard/renforcée), zone morte interne et externe, courbe de réponse, vitesse de visée par étage (hanche/visée/lunette), inversion X/Y, vibration, et restauration par défaut. Tout est persisté dans `preferences.json`.
+- Les fondus d’animation sont gradués par type de transition (décollage, atterrissage, posture, cycle), le plafond restant réglable depuis F1. Un test verrouille que la pose dessinée reste à moins de 0,48 m de la phase commandée pendant un balayage de vitesse.
+- Limite connue et documentée : la phase du cycle redémarre à zéro lors d’un passage marche→trot (environ un demi-cycle). `AnimationNodeTransition` force le nouveau clip à la position 0 et ignore les seeks de ses entrées pendant le fondu ; le corriger demande un banc de cycles synchronisés (`AnimationNodeSync`), traité séparément.
+
+## P0.6.4.4 — Saut en glissade et atterrissage en course
+
+- Sauter pendant une glissade ne la subit plus : l’appui déclenche le saut au tick suivant, le personnage se relève et conserve son élan. La vitesse de sortie est plafonnée (`slide_jump_speed_cap`, 7,5 m/s), comme `slideMaxJumpSpeed` du modèle de mouvement de référence, pour que la glissade ne devienne pas un boost de vitesse. Réglable et désactivable par `slide_jump_enabled`.
+- L’atterrissage joue enfin son clip. La vitesse de descente était écrasée par le mouvement résiduel du premier tick au sol, sous le seuil de 1,5 m/s : aucun clip `Jump_Land`/`Land_Soft` ne se déclenchait. Le pic de descente est maintenant mémorisé pendant tout le vol.
+- Une réception en course reprend la course avec le clip d’atterrissage. Une sortie de glissade encore active ne prend plus le pas sur l’atterrissage, ce qui supprimait le rebond « debout en glissant ».
+- Le bloc du menu principal est centré quelle que soit la taille de la fenêtre, au lieu d’être ancré à 96 px du bord gauche.
+
+## P0.6.4.3 — Menus centrés
+
+- Le panneau des paramètres et celui de la pause restent centrés à toute taille de fenêtre. Ils grandissaient depuis leur coin supérieur gauche : le preset de centrage était appliqué sans direction de croissance, ce qui les pinçait en haut à gauche et laissait des colonnes hors écran.
+- Chaque onglet des paramètres défile dans sa propre zone au lieu de se replier sur une hauteur nulle : la page de l’onglet s’étirait sur la hauteur de ses lignes et laissait le contenu collé sous le titre. Le contenu défile verticalement et ne déborde plus horizontalement.
+- Le panneau des paramètres demande 720 × 520 px, avec une colonne de libellés et une valeur de curseur réglées pour tenir côte à côte dès 1280 px de large.
+
 ## P0.6.4.2 — Stabilisation de la démo jouable
 
 - Menu principal, pause (Échap), paramètres joueur et retour au menu, en solo comme en multijoueur. Le jeu exporté démarre sur le menu et atteint tous les laboratoires sans l’éditeur.
