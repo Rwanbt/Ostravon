@@ -23,7 +23,7 @@ Principe (ADR-0001) : un push sur `dev` publie une pre-release signée, un push 
 ```bash
 sudo apt install -y python3-venv wireguard-tools git
 python3 -m venv ~/.venvs/ostravon-ansible
-~/.venvs/ostravon-ansible/bin/pip install ansible-core==2.22.1 ansible-lint==26.11.1
+~/.venvs/ostravon-ansible/bin/pip install ansible-core==2.21.7 ansible-lint==26.11.1
 export PATH="$HOME/.venvs/ostravon-ansible/bin:$PATH"
 git clone https://github.com/Rwanbt/Ostravon.git && cd Ostravon/infrastructure/ansible
 ansible-galaxy collection install -r requirements.yml -p .collections
