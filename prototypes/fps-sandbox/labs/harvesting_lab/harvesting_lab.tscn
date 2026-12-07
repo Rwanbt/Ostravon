@@ -1,0 +1,76 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://labs/harvesting_lab/harvesting_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="3_input"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.16, 0.22, 0.27, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.86, 1, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(12, 0.2, 12)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(12, 0.2, 12)
+
+[node name="HarvestingLab" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 2.8)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("3_input")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Instructions" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+text = "Outils — 3 : hache | 6 : pioche | 0 : ranger | Clic gauche : utiliser (touches par défaut)"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+
+[node name="Status" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 40.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+
+[node name="Crosshair" type="Label" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -16.0
+offset_right = 12.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
