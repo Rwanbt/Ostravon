@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "items": [
+    {"id":"lab_component", "category":"resource", "display_name":"Composant", "description":"Objet de test.", "weight_grams":150, "max_stack":20},
+    {"id":"lab_cell", "category":"resource", "display_name":"Cellule énergétique", "description":"Objet de test.", "weight_grams":300, "max_stack":10},
+    {"id":"lab_bandage", "category":"medical", "display_name":"Bandage", "description":"Objet de test.", "weight_grams":50, "max_stack":5},
+    {"id":"lab_tool", "category":"tool", "display_name":"Outil", "description":"Objet de test.", "weight_grams":600, "max_stack":1},
+    {"id":"lab_pistol", "category":"weapon", "display_name":"Pistolet", "description":"Objet de test, sans lien avec les armes existantes.", "weight_grams":1100, "max_stack":1},
+    {"id":"lab_ammo", "category":"ammo", "display_name":"Munitions", "description":"Objet de test.", "weight_grams":12, "max_stack":60}
+  ]
+}
