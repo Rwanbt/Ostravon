@@ -1,0 +1,54 @@
+# Ostravon dedicated server for one channel (%i = dev or stable).
+# Runs as its own system user per channel; reads /etc/ostravon/%i.env
+# (OSTRAVON_CHANNEL, OSTRAVON_PORT). See docs/adr/0001-pull-deployment.md.
+[Unit]
+Description=Ostravon dedicated server (%i)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/ostravon/%i/current/server/ostravon-server.x86_64
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=ostravon-%i
+Group=ostravon-%i
+EnvironmentFile=/etc/ostravon/%i.env
+Environment=HOME=/var/lib/ostravon/%i/game XDG_DATA_HOME=/var/lib/ostravon/%i/game
+WorkingDirectory=/var/lib/ostravon/%i/game
+ExecStart=/opt/ostravon/%i/current/server/ostravon-server.x86_64 --headless -- --server
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+# Hardening: the server only needs UDP, its state directory and read access to
+# its release. Checked with the exported Godot 4.7.2 server under systemd-run.
+NoNewPrivileges=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/ostravon/%i/game
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+# One pull-deployment pass for a channel (%i), started by ostravon-deploy@%i.timer.
+# Runs as root only to replace /opt/ostravon/%i and restart ostravon@%i; the
+# health probe itself runs as the channel's user. GitHub never connects here.
+[Unit]
+Description=Ostravon pull deployment (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ostravon/ostravon-deploy.sh %i
+Environment=OSTRAVON_PROBE_USER=ostravon-%i OSTRAVON_PROBE_HOME=/var/lib/ostravon/%i/probe
+TimeoutStartSec=15min
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/ostravon/%i /var/lib/ostravon/%i
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0022
