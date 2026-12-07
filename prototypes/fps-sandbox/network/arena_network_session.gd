@@ -621,8 +621,8 @@ func _apply_weapon_action(actor: ArenaNetworkAvatar, command: Command) -> void:
 		return
 	command.actions.pop_front()
 	match int(queued[1]):
-		GunplayWeaponInput.Action.EQUIP: actor.weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
-		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.select_weapon(GunplayWeapon.Slot.SMG)
+		GunplayWeaponInput.Action.EQUIP: actor.weapon.request_weapon(GunplayWeapon.Slot.PISTOL)
+		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.request_weapon(GunplayWeapon.Slot.SMG)
 		GunplayWeaponInput.Action.NEXT_WEAPON: actor.weapon.cycle_weapon(1)
 		GunplayWeaponInput.Action.PREVIOUS_WEAPON: actor.weapon.cycle_weapon(-1)
 		GunplayWeaponInput.Action.MELEE: actor.weapon.request_melee()

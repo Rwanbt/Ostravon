@@ -194,8 +194,7 @@ func _fire_refusal() -> FireStatus:
 ## Cycles to the other carried weapon. The wheel is the natural control, so the
 ## refusal rules are the ones the slot keys already obey.
 func cycle_weapon(step: int = 1) -> bool:
-	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
-			== GunplayHandling.Stance.HANDS_BUSY:
+	if _hands_busy():
 		return false
 	var slots: Array[Slot] = [Slot.PISTOL, Slot.SMG]
 	var next := slots[(slots.find(current_slot) + step + slots.size()) % slots.size()]
@@ -203,9 +202,23 @@ func cycle_weapon(step: int = 1) -> bool:
 	return true
 
 
+## Player-requested selection (slot keys, network EQUIP): refused, like the
+## wheel, while both hands are busy. select_weapon stays unconditional for
+## respawn and replication.
+func request_weapon(slot: Slot) -> bool:
+	if _hands_busy():
+		return false
+	select_weapon(slot)
+	return true
+
+
+func _hands_busy() -> bool:
+	return player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+		== GunplayHandling.Stance.HANDS_BUSY
+
+
 func melee_refusal() -> FireStatus:
-	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
-			== GunplayHandling.Stance.HANDS_BUSY:
+	if _hands_busy():
 		return FireStatus.INCOMPATIBLE
 	return FireStatus.COOLDOWN if melee_cooldown > 0.0 else FireStatus.NONE
 
