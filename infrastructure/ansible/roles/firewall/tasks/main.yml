@@ -7,12 +7,25 @@
     name: ufw
     state: present
 
-- name: Allow SSH from anywhere, rate-limited (bootstrap)
+# "limit" (ufw's 6 connections per 30 s) is deliberately not used: Ansible
+# opens one SSH connection per task, so the administrator locks itself out
+# mid-run. SSH stays key-only with MaxAuthTries 3 (docs/adr/0005).
+- name: Allow SSH from anywhere (bootstrap)
+  community.general.ufw:
+    rule: allow
+    port: "{{ firewall_ssh_port }}"
+    proto: tcp
+    comment: ssh-public
+  when: firewall_ssh_mode == 'public'
+
+# An earlier revision used "limit"; the 6-connection threshold throttles the
+# administrative SSH session itself (docs/adr/0005).
+- name: Drop the legacy SSH rate-limit rule
   community.general.ufw:
     rule: limit
     port: "{{ firewall_ssh_port }}"
     proto: tcp
-    comment: ssh-public
+    delete: true
   when: firewall_ssh_mode == 'public'
 
 - name: Allow SSH through the VPN
@@ -71,7 +84,7 @@
 
 - name: Close public SSH once the VPN path is proven
   community.general.ufw:
-    rule: limit
+    rule: allow
     port: "{{ firewall_ssh_port }}"
     proto: tcp
     delete: true

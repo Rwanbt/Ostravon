@@ -1,7 +1,13 @@
 ---
 wireguard_interface: wg0
-wireguard_address: 10.66.0.1/24
+# OVH private network is 10.42.0.0/24 (ens4, DHCP); the VPN is a separate /24.
+wireguard_address: 10.77.0.1/24
 wireguard_listen_port: 51820
 # [{name, public_key, address}]; preshared keys come from
 # vault_wireguard_preshared_keys[name], the server key from vault_wireguard_private_key.
 wireguard_peers: []
+# "managed": the role owns /etc/wireguard/<interface>.conf and rewrites it from
+# the vault. "existing": the keys already live on the server and must not be
+# regenerated (migration path, see docs/adr/0005); the role only verifies the
+# files, permissions and service state.
+wireguard_config_mode: managed

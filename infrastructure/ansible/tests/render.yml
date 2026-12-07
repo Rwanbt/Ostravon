@@ -12,10 +12,10 @@
         ssh_public_keys: ["ssh-ed25519 AAAATESTKEY erwan@test"]
     base_keep_bootstrap_user: false
     base_bootstrap_user: ubuntu
-    wireguard_address: 10.66.0.1/24
+    wireguard_address: 10.77.0.1/24
     wireguard_listen_port: 51820
     wireguard_peers:
-      - {name: erwan, public_key: "TESTPUBLICKEY=", address: 10.66.0.2/32}
+      - {name: erwan, public_key: "TESTPUBLICKEY=", address: 10.77.0.2/32}
     vault_wireguard_private_key: "TESTPRIVATEKEY="
     vault_wireguard_preshared_keys: {erwan: "TESTPSK="}
     ostravon_repository: Rwanbt/Ostravon
@@ -51,7 +51,7 @@
           - "'PermitRootLogin no' in sshd"
           - "'PasswordAuthentication no' in sshd"
           - "'AllowUsers erwan\n' in sshd"
-          - "'AllowedIPs = 10.66.0.2/32' in wireguard"
+          - "'AllowedIPs = 10.77.0.2/32' in wireguard"
           - "'OSTRAVON_CHANNEL=stable\nOSTRAVON_PORT=7001' in channel_env"
       vars:
         sshd: "{{ rendered.results[0].content | b64decode }}"
@@ -79,4 +79,4 @@
       vars:
         firewall_ssh_mode: vpn
         firewall_vpn_verified: true
-        ansible_host: 10.66.0.1
+        ansible_host: 10.77.0.1

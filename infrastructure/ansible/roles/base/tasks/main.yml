@@ -20,9 +20,61 @@
     content: |
       APT::Periodic::Update-Package-Lists "1";
       APT::Periodic::Unattended-Upgrade "1";
+      # A kernel update must not cut a live session: the reboot is planned
+      # (docs/runbooks/maintenance.md), never automatic.
+      Unattended-Upgrade::Automatic-Reboot "false";
     owner: root
     group: root
     mode: "0644"
+
+# Created by hand before this role existed, with the same effect. Removing it
+# keeps a single owner for the periodic-upgrade policy.
+- name: Remove the redundant upgrade policy drop-in
+  ansible.builtin.file:
+    path: /etc/apt/apt.conf.d/99-ostravon-auto-upgrades
+    state: absent
+
+- name: Set the persistent hostname
+  ansible.builtin.hostname:
+    name: "{{ base_hostname }}"
+    use: systemd
+
+- name: Pin the hostname against cloud-init
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-ostravon-hostname.cfg
+    content: |
+      # Managed by Ansible (role base): OVH images reset the hostname on boot.
+      preserve_hostname: {{ base_preserve_hostname | bool | lower }}
+    owner: root
+    group: root
+    mode: "0644"
+
+# A duplicate 127.0.1.1 line can predate this role; collapsing it first keeps
+# the second task idempotent (a single canonical line never matches this one).
+- name: Collapse duplicate loopback hostname entries
+  ansible.builtin.replace:
+    path: /etc/hosts
+    regexp: '(?m)^127\.0\.1\.1.*(?:\n127\.0\.1\.1.*)+'
+    replace: "127.0.1.1 {{ base_hostname }}"
+
+- name: Map the hostname to the loopback address
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ base_hostname }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Stop desktop and hypervisor daemons with no role here
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: "{{ base_disable_services }}"
+  loop_control:
+    label: "{{ item }}"
+  failed_when: false
 
 - name: Create one account per administrator
   ansible.builtin.user:
@@ -45,7 +97,7 @@
   loop_control:
     label: "{{ item.name }}"
 
-- name: Allow administrators to sudo without a password (passwords are disabled)
+- name: Allow passwordless sudo when explicitly requested
   ansible.builtin.copy:
     dest: /etc/sudoers.d/ostravon-admins
     content: |
@@ -56,11 +108,25 @@
     group: root
     mode: "0440"
     validate: /usr/sbin/visudo -cf %s
+  when: base_admin_sudo_mode == 'nopasswd'
+
+- name: Keep the distribution sudo policy otherwise
+  ansible.builtin.file:
+    path: /etc/sudoers.d/ostravon-admins
+    state: absent
+  when: base_admin_sudo_mode != 'nopasswd'
+
+- name: Remove SSH drop-ins from the earlier layout
+  ansible.builtin.file:
+    path: "/etc/ssh/sshd_config.d/{{ item }}"
+    state: absent
+  loop: "{{ base_ssh_config_obsolete }}"
+  notify: Reload ssh
 
 - name: Harden sshd (no root, keys only, named users)
   ansible.builtin.template:
     src: sshd-ostravon.conf.j2
-    dest: /etc/ssh/sshd_config.d/10-ostravon.conf
+    dest: "/etc/ssh/sshd_config.d/{{ base_ssh_config_name }}"
     owner: root
     group: root
     mode: "0644"
