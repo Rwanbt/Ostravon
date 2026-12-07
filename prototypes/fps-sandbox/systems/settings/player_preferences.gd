@@ -15,7 +15,7 @@ const DEFAULT_PATH: String = "user://preferences.json"
 ## Tests override this project setting to isolate user:// writes.
 const PATH_SETTING: String = "preferences/path"
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
-const FORMAT_VERSION: int = 1
+const FORMAT_VERSION: int = 2
 const LABEL: String = "Player preferences"
 
 const WINDOW_MODES: Array[StringName] = [&"windowed", &"borderless", &"fullscreen"]
@@ -52,7 +52,7 @@ func _ready() -> void:
 	apply_all()
 
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		var fullscreen: bool = get_value(&"display", &"window_mode") == &"fullscreen"
 		set_value(&"display", &"window_mode", &"windowed" if fullscreen else &"fullscreen")
@@ -73,6 +73,24 @@ func set_value(section: StringName, key: StringName, value: Variant) -> void:
 	changed.emit(section, key)
 
 
+## The gamepad conditioning is owned by GamepadSettings but persisted here, so a
+## player keeps one settings file whatever the input device.
+var gamepad := GamepadSettings.new()
+
+
+func set_gamepad_value(key: StringName, value: Variant) -> void:
+	gamepad.set_value(key, value)
+	save()
+	changed.emit(&"gamepad", key)
+
+
+func reset_gamepad() -> void:
+	gamepad.load_data(GamepadSettings.DEFAULTS)
+	InputBindings.restore_device_defaults(_default_bindings, InputBindings.Device.GAMEPAD)
+	save()
+	changed.emit(&"gamepad", &"")
+
+
 func rebind(action: StringName, event: InputEvent) -> StringName:
 	var displaced := InputBindings.rebind(action, event)
 	save()
@@ -81,7 +99,7 @@ func rebind(action: StringName, event: InputEvent) -> StringName:
 
 
 func reset_controls() -> void:
-	InputBindings.restore_defaults()
+	InputBindings.restore_device_defaults(_default_bindings, InputBindings.Device.KEYBOARD_MOUSE)
 	_values[&"controls"] = DEFAULTS[&"controls"].duplicate(true)
 	_apply(&"controls", &"invert_y")
 	save()
@@ -102,6 +120,7 @@ func save() -> Error:
 			entries[String(key)] = _to_json(_values[section][key])
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
+	stored["gamepad"] = gamepad.to_data()
 	stored["version"] = FORMAT_VERSION
 	return JsonFile.write_atomic(path, stored)
 
@@ -124,7 +143,11 @@ func _load() -> void:
 		for key: StringName in DEFAULTS[section]:
 			if stored.has(String(key)):
 				_values[section][key] = _sanitised(section, key, _from_json(DEFAULTS[section][key], stored[String(key)]))
-	InputBindings.apply_custom(parsed.get("bindings", {}))
+	var bindings: Variant = parsed.get("bindings", {})
+	if int(parsed.get("version", FORMAT_VERSION)) == 1:
+		bindings = InputBindings.migrate_v1(bindings)
+	InputBindings.apply_custom(bindings)
+	gamepad.load_data(parsed.get("gamepad", {}))
 
 
 func _apply(section: StringName, key: StringName) -> void:

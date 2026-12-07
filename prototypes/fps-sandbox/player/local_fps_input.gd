@@ -16,6 +16,12 @@ var network_input := false
 
 @export_range(0.01, 1.0) var mouse_sensitivity: float = 0.12
 
+## Gamepad conditioning, shared with the settings screen so one value has one
+## owner. Falls back to the defaults when the autoload is absent in a test.
+@onready var _gamepad: GamepadSettings = (
+	(get_node_or_null("/root/Preferences") as PlayerPreferences).gamepad
+	if get_node_or_null("/root/Preferences") != null else GamepadSettings.new())
+
 @onready var _player: FpsController = get_parent() as FpsController
 
 var _active := false
@@ -71,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_crouch_release_pending = true
 	if _captured and event.is_action_pressed(&"jump"):
 		_jump_tap_pending = true
-	if event.is_action_pressed(&"release_mouse"):
+	if event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
 		_set_capture(false)
 	elif event is InputEventMouseButton and event.pressed and not _captured:
 		if event.button_index != MOUSE_BUTTON_LEFT:
@@ -88,7 +94,36 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _physics_process(_delta: float) -> void:
+## The right stick is a rate, not a delta: a held deflection turns the view by a
+## speed, with the inner dead zone removing drift and the curve shaping the
+## middle of the travel.
+func _sample_gamepad_look(delta: float) -> void:
+	if not _captured or _suspended or not InputMap.has_action(&"look_left"):
+		return
+	# Read raw strength so the configurable radial dead zone is applied once.
+	var stick := Vector2(
+		Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
+		Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
+	var strength := _gamepad.response(stick.length())
+	if is_zero_approx(strength):
+		return
+	var stage := _zoom_stage()
+	var rate := _gamepad.look_rate(stage)
+	var damping := 1.0 - _gamepad.aim_assist_strength(stage) * (1.0 - strength)
+	var turn := stick.normalized() * strength * rate * damping * delta
+	_player.apply_look(turn.x if _gamepad.get_value(&"invert_x") else -turn.x,
+		turn.y if _gamepad.get_value(&"invert_y") else -turn.y)
+
+
+func _zoom_stage() -> StringName:
+	var weapon := _weapon
+	if weapon == null:
+		return &"hip"
+	return &"ads" if weapon.aim_requested else &"hip"
+
+
+func _physics_process(delta: float) -> void:
+	_sample_gamepad_look(delta)
 	var crouch_tap := _crouch_tap_pending
 	var crouch_release := _crouch_release_pending
 	var jump_tap := _jump_tap_pending
