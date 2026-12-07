@@ -8,7 +8,7 @@
 
 Le serveur simule à 60 Hz. Budgets par tick : P95 ≤ 12 ms et P99 ≤ 16,67 ms. Le processus Godot est essentiellement **mono-thread** pour la simulation : la fréquence et la régularité d'un cœur comptent davantage que le nombre de vCPU. Deux canaux (dev, plus tard stable) partagent la même machine.
 
-Mesure de référence (poste de dev, pas OVH), `infrastructure/benchmarks/tick-bench.sh`, serveur exporté et 2 clients headless, 40 s :
+Mesure de référence (poste de dev sous Ubuntu 26.04.1, pas OVH), `infrastructure/benchmarks/tick-bench.sh`, serveur exporté et 2 clients headless, 40 s :
 
 ```text
 Machine: 16 vCPU, AMD Ryzen 7 2700 Eight-Core Processor
@@ -34,7 +34,7 @@ Prix HT et TTC, et usage des crédits : **décision en attente** (voir rapport d
 
 Sur chaque candidat, instance horaire supprimée après mesure :
 
-1. `ansible-playbook playbooks/site.yml` avec `stable.enabled: false`.
+1. Image Ubuntu 26.04 LTS (ADR-0004), puis `ansible-playbook playbooks/site.yml` avec `stable.enabled: false`.
 2. `tick-bench.sh /opt/ostravon/dev/current/server/ostravon-server.x86_64 600` trois fois, dont une pendant un `stress-ng --cpu 1` concurrent qui simule le second canal.
 3. `network-bench.sh <ip> 7000 <binaire>` depuis chez Erwan et chez Scott (RTT P50/P95/P99, perte).
 4. Retenir l'instance **la moins chère** dont le pire P99 sur les trois passes reste ≤ 16,67 ms et le pire P95 ≤ 12 ms, avec une perte réseau < 1 %.

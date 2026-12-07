@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Le serveur dédié Godot (ENet, simulation 60 Hz, autorité serveur) doit tourner sur une instance OVHcloud Public Cloud sous Ubuntu 24.04. Deux développeurs poussent sur `dev` et `main`. Chaque push sur ces branches doit être déployé, quel qu'en soit l'auteur. GitHub Actions ne doit jamais avoir d'accès SSH au serveur.
+Le serveur dédié Godot (ENet, simulation 60 Hz, autorité serveur) doit tourner sur une instance OVHcloud Public Cloud sous Ubuntu 26.04 LTS (ADR-0004). Deux développeurs poussent sur `dev` et `main`. Chaque push sur ces branches doit être déployé, quel qu'en soit l'auteur. GitHub Actions ne doit jamais avoir d'accès SSH au serveur.
 
 ## Décision
 
