@@ -1,10 +1,10 @@
 extends SceneTree
 
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
-const Container = preload("res://systems/inventory/inventory_container.gd")
+const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
 const R = Quickbar.Result
-const C = Container.Result
+const C = Bag.Result
 
 var _checks: int = 0
 var _failures: int = 0
@@ -85,8 +85,8 @@ func _check_lifecycle(catalog: Catalog) -> void:
 	_expect(bar.resolve(3).is_empty() and bar.exchange(3, 4) == R.UNBOUND, "Removal clears binding")
 
 
-func _bag(catalog: Catalog) -> Container:
-	var bag := Container.new()
+func _bag(catalog: Catalog) -> Bag:
+	var bag := Bag.new()
 	_expect(bag.configure(catalog, 16, 30000) == OK, "Test bag configured")
 	return bag
 

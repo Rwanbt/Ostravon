@@ -1,18 +1,18 @@
 class_name InventoryQuickbar
 extends RefCounted
 
-const Container = preload("res://systems/inventory/inventory_container.gd")
+const Bag = preload("res://systems/inventory/inventory_container.gd")
 const SLOT_COUNT: int = 6
 const SLOT_CATEGORIES: Array[String] = ["weapon", "weapon", "tool", "medical", "shield", ""]
 const USABLE_CATEGORIES: Array[String] = ["weapon", "tool", "medical", "shield", "consumable"]
 
 enum Result { ACCEPTED, INVALID_SLOT, INVALID_INSTANCE, UNBOUND, INCOMPATIBLE_CATEGORY }
 
-var _bag: Container
+var _bag: Bag
 var _bindings: Array[int] = [0, 0, 0, 0, 0, 0]
 
 
-func _init(bag: Container) -> void:
+func _init(bag: Bag) -> void:
 	_bag = bag
 
 

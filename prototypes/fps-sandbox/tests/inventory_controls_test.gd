@@ -11,6 +11,11 @@ func _initialize() -> void:
 func _run() -> void:
 	var lab := LabScene.instantiate()
 	root.add_child(lab)
+	if not lab.has_method("select_modified") or lab.get("_bag") == null:
+		push_error("FAIL: Inventory lab did not initialize")
+		lab.queue_free()
+		quit(1)
+		return
 	lab.call("select_modified", 0, false)
 	lab.call("select_modified", 3, true)
 	_expect(lab.get("_selection") == [1, 2, 3, 4], "Range includes intermediate occupied slots")
