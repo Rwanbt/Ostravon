@@ -1,0 +1,5 @@
+# WHY: ubuntu-26.04 is a GitHub-hosted GA label (actions/runner-images README),
+# but actionlint 1.7 predates it. Remove once actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

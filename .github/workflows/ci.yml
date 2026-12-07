@@ -23,7 +23,7 @@ env:
 
 jobs:
   policy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,7 +32,7 @@ jobs:
       - name: Deployment rule matches the workflow triggers
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.2
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.3
           "$RUNNER_TEMP/venv/bin/python" .github/scripts/check_release_triggers.py
       - name: Deploy and rollback scripts against a fake GitHub
         run: infrastructure/tests/deploy_test.sh
@@ -50,7 +50,7 @@ jobs:
         run: git ls-files -z '.github/*.sh' 'prototypes/*.sh' 'infrastructure/*.sh' | xargs -0 shellcheck
 
   tests:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,7 +75,7 @@ jobs:
           retention-days: 7
 
   server-smoke:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
