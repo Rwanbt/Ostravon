@@ -15,6 +15,7 @@ suite|gunplay_aim_hotfix_test|60
 suite|gunplay_arsenal_test|60
 suite|gunplay_lab_test|60
 suite|gunplay_reload_test|60
+suite|input_prompts_test|60
 suite|jump_slide_landing_test|60
 suite|network_command_test|60
 suite|network_snapshot_buffer_test|60

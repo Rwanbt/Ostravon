@@ -53,7 +53,9 @@ func _ready() -> void:
 	_status.modulate = Color(1, 0.6, 0.5)
 	column.add_child(_status)
 	var help := Label.new()
-	help.text = "Échap : pause · F1 : calibration · F2 : caméra · F11 : plein écran"
+	var prompt := BindingPrompt.new()
+	prompt.template = "{pause} : pause · {toggle_settings} : calibration · {toggle_character_view} : caméra · {toggle_fullscreen} : plein écran"
+	help.add_child(prompt)
 	help.modulate = Color(1, 1, 1, 0.55)
 	column.add_child(help)
 	_settings = SettingsMenu.new()

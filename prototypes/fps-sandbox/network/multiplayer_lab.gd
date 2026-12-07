@@ -200,21 +200,21 @@ func _process(_delta: float) -> void:
 		var names := PackedStringArray()
 		for avatar in _session.players.values():
 			names.append(avatar.nickname)
-		_status.text += "\n%s · Échap Menu" % ", ".join(names)
+		_status.text += "\n%s · %s Menu" % [", ".join(names), _key(&"pause")]
 		_show_duel(_session.players[_session.local_id])
-	_status.text += "\nF4 · Diagnostic réseau"
+	_status.text += "\n%s · Diagnostic réseau" % _key(&"gunplay_statistics")
 	if _show_network:
 		_show_telemetry()
 
 
 func _show_duel(_local: ArenaNetworkAvatar) -> void:
-	_status.text += "\n%s Pistolet · %s P90 · %s Ranger · F2 Caméra · %s Viser · %s Recharger" % [
-		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"holster_weapon"), _key(&"aim"), _key(&"reload")]
+	_status.text += "\n%s Pistolet · %s P90 · %s Ranger · %s Caméra · %s Viser · %s Recharger" % [
+		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"holster_weapon"),
+		_key(&"toggle_character_view"), _key(&"aim"), _key(&"reload")]
 
 
 static func _key(action: StringName) -> String:
-	var event := InputBindings.primary_event(action)
-	return InputBindings.describe(event) if event != null else "—"
+	return InputBindings.key_label(action)
 
 
 func _show_telemetry() -> void:
