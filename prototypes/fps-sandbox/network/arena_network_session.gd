@@ -593,6 +593,9 @@ func _apply_weapon_action(actor: ArenaNetworkAvatar, command: Command) -> void:
 	match int(queued[1]):
 		GunplayWeaponInput.Action.EQUIP: actor.weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
 		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.select_weapon(GunplayWeapon.Slot.SMG)
+		GunplayWeaponInput.Action.NEXT_WEAPON: actor.weapon.cycle_weapon(1)
+		GunplayWeaponInput.Action.PREVIOUS_WEAPON: actor.weapon.cycle_weapon(-1)
+		GunplayWeaponInput.Action.MELEE: actor.weapon.request_melee()
 		GunplayWeaponInput.Action.HOLSTER: actor.weapon.set_equipped(false)
 		GunplayWeaponInput.Action.FIRE: actor.weapon.request_network_shot(queued[0])
 		GunplayWeaponInput.Action.RELEASE_FIRE: actor.weapon.set_trigger(false)
@@ -604,11 +607,27 @@ func _on_confirmed_shot(result: Dictionary, id: int) -> void:
 	actor.duel.protection_remaining = 0.0
 	if result.get("killed", false):
 		actor.duel.eliminations += 1
+	if result.get("melee", false):
+		for recipient in multiplayer.get_peers():
+			if players.has(recipient):
+				_confirm_melee.rpc_id(recipient, id, actor.duel.life, result)
+		return
 	var ordinal := actor.weapon.shots
 	actor.confirmed_shot = ordinal
 	for recipient in multiplayer.get_peers():
 		if players.has(recipient):
 			_confirm_shot.rpc_id(recipient, id, actor.duel.life, ordinal, result)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _confirm_melee(id: int, life: int, result: Dictionary) -> void:
+	conditions.offer(_present_melee.bind(id, life, result), true, true)
+
+
+func _present_melee(id: int, life: int, result: Dictionary) -> void:
+	var actor := players.get(id) as ArenaNetworkAvatar
+	if actor != null and actor.duel.life == life:
+		actor.weapon.present_confirmed_melee(result, id == local_id)
 
 
 @rpc("authority", "call_remote", "reliable")

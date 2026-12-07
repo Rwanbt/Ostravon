@@ -94,6 +94,12 @@ func reload_cue(gain: float, pitch: float = 1.0) -> void:
 	_play(_audio, _reload, gain, -18.0, pitch)
 
 
+## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
+func melee(landed: bool, gain: float = 1.0) -> void:
+	if landed:
+		_play(_audio, _hit, gain, -16.0, 0.72)
+
+
 func advance(delta: float, gain: float) -> void:
 	_flash_age = minf(FLASH_DURATION, _flash_age + delta)
 	_impact_age = minf(IMPACT_DURATION, _impact_age + delta)

@@ -1,7 +1,7 @@
 class_name GunplayWeaponInput
 extends Node
 
-enum Action { EQUIP, HOLSTER, FIRE, RELOAD, EQUIP_SMG, RELEASE_FIRE }
+enum Action { EQUIP, HOLSTER, FIRE, RELOAD, EQUIP_SMG, RELEASE_FIRE, NEXT_WEAPON, PREVIOUS_WEAPON, MELEE }
 
 signal action_requested(action: Action)
 
@@ -42,6 +42,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
 	elif event.is_action_pressed(&"weapon_slot_2"):
 		_weapon.select_weapon(GunplayWeapon.Slot.SMG)
+	elif event.is_action_pressed(&"next_weapon"):
+		_weapon.cycle_weapon(1)
+	elif event.is_action_pressed(&"previous_weapon"):
+		_weapon.cycle_weapon(-1)
+	elif event.is_action_pressed(&"melee"):
+		_weapon.request_melee()
 	elif event.is_action_pressed(&"holster_weapon"):
 		_weapon.set_equipped(false)
 	elif event.is_action_pressed(&"fire"):
@@ -64,6 +70,12 @@ func _send_network_action(event: InputEvent) -> bool:
 		action_requested.emit(Action.EQUIP)
 	elif event.is_action_pressed(&"weapon_slot_2"):
 		action_requested.emit(Action.EQUIP_SMG)
+	elif event.is_action_pressed(&"next_weapon"):
+		action_requested.emit(Action.NEXT_WEAPON)
+	elif event.is_action_pressed(&"previous_weapon"):
+		action_requested.emit(Action.PREVIOUS_WEAPON)
+	elif event.is_action_pressed(&"melee"):
+		action_requested.emit(Action.MELEE)
 	elif event.is_action_pressed(&"holster_weapon"):
 		action_requested.emit(Action.HOLSTER)
 	elif event.is_action_pressed(&"fire"):
