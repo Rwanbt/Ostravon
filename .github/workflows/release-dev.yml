@@ -1,0 +1,28 @@
+# Every push to dev, whoever the author, publishes a dev pre-release once CI
+# passes. The dev server pulls it (ADR-0001). No SSH access from GitHub.
+name: Release dev
+
+on:
+  push:
+    branches: [dev]
+
+permissions: {}
+
+concurrency:
+  group: release-dev
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: ci
+    uses: ./.github/workflows/release-publish.yml
+    with:
+      channel: dev
+    permissions:
+      contents: write
+      id-token: write
