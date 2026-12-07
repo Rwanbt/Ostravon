@@ -1,0 +1,35 @@
+---
+# Controlled reboot, with a guard: it is only allowed once two independent
+# access paths are known to work (docs/runbooks/maintenance.md).
+# Usage:
+#   ansible-playbook -i inventories/ovh/hosts.yml playbooks/reboot.yml \
+#     --ask-become-pass -e ostravon_reboot_confirmed=true
+- name: Ostravon planned reboot
+  hosts: ostravon_servers
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Refuse an unconfirmed reboot
+      ansible.builtin.assert:
+        that:
+          - ostravon_reboot_confirmed | default(false) | bool
+        fail_msg: >-
+          Confirm with -e ostravon_reboot_confirmed=true only after checking
+          that public SSH and WireGuard both work: a reboot is not a rollback.
+
+    - name: Reboot and wait for the host to answer again
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+        connect_timeout: 20
+        post_reboot_delay: 5
+        msg: Reboot planifie Ostravon (maintenance)
+
+    - name: Report the new boot time
+      ansible.builtin.command:
+        cmd: uptime -s
+      register: ostravon_boot_time
+      changed_when: false
+
+    - name: Show the boot time
+      ansible.builtin.debug:
+        msg: "Host rebooted, boot time: {{ ostravon_boot_time.stdout }}"
