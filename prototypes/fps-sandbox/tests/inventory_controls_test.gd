@@ -19,6 +19,7 @@ func _run() -> void:
 	var controls: Node = lab.get_child(lab.get_child_count() - 1)
 	var replacement := InputEventKey.new()
 	replacement.keycode = KEY_F
+	replacement.device = -1
 	_expect(controls.call("rebind_action", &"inventory_context", replacement), "Context action can be rebound")
 	_expect(InputMap.action_has_event(&"inventory_context", replacement), "New binding registered")
 	var joy_retained := false

@@ -116,6 +116,13 @@ func rebind_action(action: StringName, event: InputEvent) -> bool:
 	# Plain left click is reserved for ordinary button activation and dragging.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.ctrl_pressed and not event.shift_pressed and not event.alt_pressed and not event.meta_pressed:
 		return false
+	# Built-in navigation and activation are not replaceable in this isolated lab.
+	for reserved: StringName in [&"ui_accept", &"ui_focus_next", &"ui_focus_prev",
+			&"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
+		if InputMap.has_action(reserved):
+			for existing: InputEvent in InputMap.action_get_events(reserved):
+				if event.is_match(existing, true):
+					return false
 	for other: StringName in ACTIONS:
 		if other == action:
 			continue

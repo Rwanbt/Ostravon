@@ -46,6 +46,15 @@ func _gui_input(event: InputEvent) -> void:
 	elif not _quick and event.is_action_pressed(&"inventory_select_toggle", false, true):
 		_lab.call("select_modified", _index, false)
 	else:
-		return
+		var action_found := false
+		for action: StringName in [&"inventory_select_all", &"inventory_clear_selection",
+				&"inventory_split", &"inventory_move_here"]:
+			if event.is_action_pressed(action, false, true):
+				grab_focus()
+				_lab.call("action_on_focus", action)
+				action_found = true
+				break
+		if not action_found:
+			return
 	_consumed_button = event.button_index
 	accept_event()
