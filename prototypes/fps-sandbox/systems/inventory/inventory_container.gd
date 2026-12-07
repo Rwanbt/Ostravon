@@ -6,7 +6,8 @@ const MAX_SLOTS: int = 1024
 const MAX_WEIGHT_GRAMS: int = 1000000000
 
 enum Result { ACCEPTED, NOT_CONFIGURED, INVALID_SLOT, INVALID_INSTANCE,
-	UNKNOWN_ITEM, INVALID_QUANTITY, OCCUPIED, TOO_HEAVY, EMPTY_SLOT }
+	UNKNOWN_ITEM, INVALID_QUANTITY, OCCUPIED, TOO_HEAVY, EMPTY_SLOT,
+	INCOMPATIBLE_STACK, CATALOG_MISMATCH }
 
 var _catalog: Catalog
 var _slots: Array[Dictionary] = []
@@ -67,7 +68,7 @@ func find_instance(instance_id: int) -> int:
 
 
 # Instance IDs come from the authority, not the UI. Uniqueness here is container-local.
-# This lot inserts complete stacks; splitting, merging and cross-container transfers follow.
+# Use transfer_to for existing stacks; insert is only for authority-created items.
 func insert(index: int, instance_id: int, item_id: String, quantity: int) -> Result:
 	if _catalog == null:
 		return Result.NOT_CONFIGURED
@@ -112,6 +113,83 @@ func move(source: int, destination: int) -> Result:
 	_slots[source] = _slots[destination]
 	_slots[destination] = stack
 	return Result.ACCEPTED
+
+
+# Authority-only, synchronous transaction. Source identity detects stale slot selections.
+# A partial move into an empty slot needs a new, authority-allocated instance ID.
+func transfer_to(destination: InventoryContainer, source_index: int, destination_index: int,
+		expected_instance_id: int, quantity: int, new_instance_id: int = 0) -> Result:
+	if _catalog == null or destination == null or destination._catalog == null:
+		return Result.NOT_CONFIGURED
+	if _catalog != destination._catalog:
+		return Result.CATALOG_MISMATCH
+	if not _valid_slot(source_index) or not destination._valid_slot(destination_index):
+		return Result.INVALID_SLOT
+	if destination == self and source_index == destination_index:
+		return Result.INVALID_SLOT
+	var source := _slots[source_index]
+	if source.is_empty():
+		return Result.EMPTY_SLOT
+	if expected_instance_id <= 0 or source["instance_id"] != expected_instance_id:
+		return Result.INVALID_INSTANCE
+	if quantity <= 0 or quantity > int(source["quantity"]):
+		return Result.INVALID_QUANTITY
+	if destination != self and destination.find_instance(expected_instance_id) != -1:
+		return Result.INVALID_INSTANCE
+	var definition := _catalog.definition(source["item_id"])
+	if definition.is_empty():
+		return Result.UNKNOWN_ITEM
+	if int(definition["weight_grams"]) != int(source["unit_weight_grams"]):
+		return Result.CATALOG_MISMATCH
+	var existing := destination._slots[destination_index]
+	var check := _check_destination(destination, source, existing, quantity,
+		new_instance_id, int(definition["max_stack"]))
+	if check != Result.ACCEPTED:
+		return check
+	var moved_weight := int(source["unit_weight_grams"]) * quantity
+	if destination != self and moved_weight > destination._max_weight_grams - destination.weight_grams():
+		return Result.TOO_HEAVY
+	_commit_transfer(destination, source_index, destination_index, quantity, new_instance_id)
+	return Result.ACCEPTED
+
+
+func _check_destination(destination: InventoryContainer, source: Dictionary, existing: Dictionary,
+		quantity: int, new_instance_id: int, max_stack: int) -> Result:
+	if not existing.is_empty():
+		if existing["item_id"] != source["item_id"] or existing["unit_weight_grams"] != source["unit_weight_grams"]:
+			return Result.INCOMPATIBLE_STACK
+		if new_instance_id != 0:
+			return Result.INVALID_INSTANCE
+		if int(existing["quantity"]) + quantity > max_stack:
+			return Result.INVALID_QUANTITY
+	else:
+		if quantity > max_stack:
+			return Result.INVALID_QUANTITY
+		if quantity == int(source["quantity"]):
+			if new_instance_id != 0:
+				return Result.INVALID_INSTANCE
+		elif new_instance_id <= 0 or find_instance(new_instance_id) != -1 or destination.find_instance(new_instance_id) != -1:
+			return Result.INVALID_INSTANCE
+	return Result.ACCEPTED
+
+
+func _commit_transfer(destination: InventoryContainer, source_index: int, destination_index: int,
+		quantity: int, new_instance_id: int) -> void:
+	var source := _slots[source_index]
+	var existing := destination._slots[destination_index]
+	var remainder := int(source["quantity"]) - quantity
+	if existing.is_empty():
+		var moved := source.duplicate(true)
+		moved["quantity"] = quantity
+		if remainder > 0:
+			moved["instance_id"] = new_instance_id
+		destination._slots[destination_index] = moved
+	else:
+		existing["quantity"] = int(existing["quantity"]) + quantity
+	if remainder == 0:
+		_slots[source_index] = {}
+	else:
+		source["quantity"] = remainder
 
 
 func _valid_slot(index: int) -> bool:
