@@ -1,0 +1,229 @@
+class_name PlayerPreferences
+extends Node
+
+## Player-facing preferences: display, audio and controls, saved per user.
+##
+## Registered as the "Preferences" autoload.
+## WHY: the window mode, the audio buses and the key bindings must be applied at
+## boot, before any lab scene, and survive scene changes between the menu, the
+## labs and the multiplayer session. Gameplay feel (sensitivity, field of view)
+## stays owned by MovementSettingsStore so a value never has two sources.
+
+signal changed(section: StringName, key: StringName)
+
+const DEFAULT_PATH: String = "user://preferences.json"
+## Tests override this project setting to isolate user:// writes.
+const PATH_SETTING: String = "preferences/path"
+const INVERT_LOOK_SETTING: String = "input/invert_look_y"
+const FORMAT_VERSION: int = 1
+const LABEL: String = "Player preferences"
+
+const WINDOW_MODES: Array[StringName] = [&"windowed", &"borderless", &"fullscreen"]
+const VSYNC_MODES: Array[StringName] = [&"on", &"adaptive", &"off"]
+const FRAME_LIMITS: Array[int] = [0, 30, 60, 120, 144, 165, 240]
+const MSAA_LEVELS: Array[int] = [0, 2, 4]
+const AUDIO_BUSES: Array[StringName] = [&"Master", &"Effects", &"Interface", &"Music"]
+const RESOLUTIONS: Array[Vector2i] = [
+	Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080),
+	Vector2i(2560, 1440), Vector2i(3840, 2160),
+]
+
+const DEFAULTS := {
+	&"display": {
+		&"window_mode": &"windowed", &"resolution": Vector2i(1600, 900), &"vsync": &"on",
+		&"max_fps": 0, &"render_scale": 1.0, &"msaa": 0,
+	},
+	&"audio": {&"Master": 0.8, &"Effects": 1.0, &"Interface": 1.0, &"Music": 0.7},
+	&"controls": {&"invert_y": false},
+}
+
+var path: String
+var _values: Dictionary = {}
+var _default_bindings: Dictionary = {}
+
+
+func _ready() -> void:
+	path = String(ProjectSettings.get_setting(PATH_SETTING, ""))
+	if path.is_empty():
+		path = DEFAULT_PATH
+	_default_bindings = InputBindings.capture_defaults()
+	_values = DEFAULTS.duplicate(true)
+	_load()
+	apply_all()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_fullscreen"):
+		var fullscreen: bool = get_value(&"display", &"window_mode") == &"fullscreen"
+		set_value(&"display", &"window_mode", &"windowed" if fullscreen else &"fullscreen")
+		get_viewport().set_input_as_handled()
+
+
+func get_value(section: StringName, key: StringName) -> Variant:
+	return _values.get(section, {}).get(key, DEFAULTS[section][key])
+
+
+func set_value(section: StringName, key: StringName, value: Variant) -> void:
+	if not DEFAULTS.has(section) or not DEFAULTS[section].has(key):
+		push_warning("Unknown preference %s/%s." % [section, key])
+		return
+	_values[section][key] = _sanitised(section, key, value)
+	_apply(section, key)
+	save()
+	changed.emit(section, key)
+
+
+func rebind(action: StringName, event: InputEvent) -> StringName:
+	var displaced := InputBindings.rebind(action, event)
+	save()
+	changed.emit(&"controls", action)
+	return displaced
+
+
+func reset_controls() -> void:
+	InputBindings.restore_defaults()
+	_values[&"controls"] = DEFAULTS[&"controls"].duplicate(true)
+	_apply(&"controls", &"invert_y")
+	save()
+	changed.emit(&"controls", &"")
+
+
+func apply_all() -> void:
+	for section: StringName in DEFAULTS:
+		for key: StringName in DEFAULTS[section]:
+			_apply(section, key)
+
+
+func save() -> Error:
+	var stored := {}
+	for section: StringName in _values:
+		var entries := {}
+		for key: StringName in _values[section]:
+			entries[String(key)] = _to_json(_values[section][key])
+		stored[String(section)] = entries
+	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
+	stored["version"] = FORMAT_VERSION
+	return JsonFile.write_atomic(path, stored)
+
+
+func available_resolutions() -> Array[Vector2i]:
+	var screen := DisplayServer.screen_get_size()
+	var fitting: Array[Vector2i] = []
+	for size in RESOLUTIONS:
+		if screen.x <= 0 or (size.x <= screen.x and size.y <= screen.y):
+			fitting.append(size)
+	return fitting
+
+
+func _load() -> void:
+	var parsed := JsonFile.read_versioned(path, FORMAT_VERSION, LABEL)
+	for section: StringName in DEFAULTS:
+		var stored: Variant = parsed.get(String(section), {})
+		if not stored is Dictionary:
+			continue
+		for key: StringName in DEFAULTS[section]:
+			if stored.has(String(key)):
+				_values[section][key] = _sanitised(section, key, _from_json(DEFAULTS[section][key], stored[String(key)]))
+	InputBindings.apply_custom(parsed.get("bindings", {}))
+
+
+func _apply(section: StringName, key: StringName) -> void:
+	var value: Variant = get_value(section, key)
+	match section:
+		&"display": _apply_display(key, value)
+		&"audio": _apply_volume(key, value)
+		&"controls": ProjectSettings.set_setting(INVERT_LOOK_SETTING, bool(value))
+
+
+func _apply_display(key: StringName, value: Variant) -> void:
+	match key:
+		&"max_fps": Engine.max_fps = int(value)
+		&"render_scale": get_viewport().scaling_3d_scale = float(value)
+		&"msaa": get_viewport().msaa_3d = _msaa_mode(int(value))
+	if DisplayServer.get_name() == "headless":
+		return
+	match key:
+		&"window_mode": _apply_window_mode(value)
+		&"resolution": _apply_window_size(value)
+		&"vsync": DisplayServer.window_set_vsync_mode(_vsync_mode(value))
+
+
+func _apply_window_mode(mode: StringName) -> void:
+	match mode:
+		&"fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		&"borderless":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			_apply_window_size(get_value(&"display", &"resolution"))
+
+
+func _apply_window_size(size: Vector2i) -> void:
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	var screen := DisplayServer.screen_get_usable_rect()
+	size = Vector2i(mini(size.x, screen.size.x), mini(size.y, screen.size.y))
+	DisplayServer.window_set_size(size)
+	DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
+
+
+func _apply_volume(bus: StringName, linear: float) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index < 0:
+		return
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.0001)))
+	AudioServer.set_bus_mute(index, linear <= 0.0)
+
+
+func _sanitised(section: StringName, key: StringName, value: Variant) -> Variant:
+	var fallback: Variant = DEFAULTS[section][key]
+	match key:
+		&"window_mode": return StringName(value) if StringName(value) in WINDOW_MODES else fallback
+		&"vsync": return StringName(value) if StringName(value) in VSYNC_MODES else fallback
+		&"max_fps": return int(value) if int(value) in FRAME_LIMITS else fallback
+		&"msaa": return int(value) if int(value) in MSAA_LEVELS else fallback
+		&"render_scale": return clampf(float(value), 0.5, 1.0)
+		&"resolution":
+			var size := value as Vector2i
+			return size if size.x >= 640 and size.y >= 360 else fallback
+		&"invert_y": return bool(value)
+	if section == &"audio":
+		return clampf(float(value), 0.0, 1.0)
+	return fallback
+
+
+static func _to_json(value: Variant) -> Variant:
+	if value is Vector2i:
+		return [value.x, value.y]
+	if value is StringName:
+		return String(value)
+	return value
+
+
+static func _from_json(fallback: Variant, stored: Variant) -> Variant:
+	if fallback is Vector2i:
+		return Vector2i(int(stored[0]), int(stored[1])) if stored is Array and stored.size() == 2 else fallback
+	if fallback is StringName:
+		return StringName(String(stored))
+	if fallback is bool:
+		return bool(stored)
+	if fallback is int:
+		return int(stored)
+	if fallback is float:
+		return float(stored)
+	return fallback
+
+
+static func _vsync_mode(mode: StringName) -> DisplayServer.VSyncMode:
+	match mode:
+		&"off": return DisplayServer.VSYNC_DISABLED
+		&"adaptive": return DisplayServer.VSYNC_ADAPTIVE
+	return DisplayServer.VSYNC_ENABLED
+
+
+static func _msaa_mode(samples: int) -> Viewport.MSAA:
+	match samples:
+		2: return Viewport.MSAA_2X
+		4: return Viewport.MSAA_4X
+	return Viewport.MSAA_DISABLED

@@ -93,11 +93,11 @@ func _check_listen_host() -> void:
 		"Listen host input runs through the authoritative command path")
 	var rounds := local.weapon.ammo.loaded
 	var trigger := InputEventAction.new()
-	trigger.action = &"fire_pistol"
+	trigger.action = &"fire"
 	trigger.pressed = true
 	Input.parse_input_event(trigger)
 	trigger = InputEventAction.new()
-	trigger.action = &"fire_pistol"
+	trigger.action = &"fire"
 	Input.parse_input_event(trigger)
 	await create_timer(0.25).timeout
 	_expect(local.confirmed_shot == 1 and local.weapon.ammo.loaded == rounds - 1,
@@ -178,6 +178,7 @@ func _sprint_is_current(actor: ArenaNetworkAvatar, minimum_sequence: int) -> boo
 func _key_c(pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = KEY_C
+	event.physical_keycode = KEY_C
 	event.pressed = pressed
 	Input.parse_input_event(event)
 

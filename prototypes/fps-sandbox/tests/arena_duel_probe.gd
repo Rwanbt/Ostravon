@@ -100,7 +100,7 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(first._first.is_visible_in_tree() and third._third.is_visible_in_tree(),
 		"Local viewmodel and rival's held pistol are both visible")
 	_aim_at(local, rival.body.global_position)
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 1)
 	_session._receive_weapon_action.rpc_id(1, local.duel.life, _session._send_action,
 		GunplayWeaponInput.Action.FIRE, _session._send_sequence)
@@ -108,7 +108,7 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(local.confirmed_shot == 1 and rival.duel.health == 100.0,
 		"Cover and duplicate command replicate no extra hit or shot")
 	_aim_at(local, EAST_LANE)
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 2 and local.duel.health < 100.0)
 	_expect(is_equal_approx(local.duel.health, 75.0) and rival.duel.health == 100.0,
 		"Both snapshots agree on protected and unprotected impacts")
@@ -117,19 +117,19 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 
 
 func _check_equipment_and_reload(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
-	_click(&"holster_pistol")
+	_click(&"holster_weapon")
 	await _wait(func(): return not local.weapon.equipped)
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await create_timer(0.25).timeout
 	_expect(local.confirmed_shot == 2, "Server refuses a shot while holstered")
-	_click(&"equip_pistol")
+	_click(&"weapon_slot_1")
 	await _wait(func(): return local.weapon.equipped)
 	var loaded := local.weapon.ammo.loaded
 	var reserve := local.weapon.ammo.reserve
-	_action(&"aim_pistol", true)
-	_click(&"reload_pistol")
+	_action(&"aim", true)
+	_click(&"reload")
 	await _wait(func(): return local.weapon.reload_remaining > 0.0)
-	_click(&"reload_pistol")
+	_click(&"reload")
 	# Force a movement correction while the server reload is running.
 	var previous_corrections := local.prediction.corrections
 	var shots_before_reload := local.confirmed_shot
@@ -150,16 +150,16 @@ func _finish_duel(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 			break
 		_aim_at(local, EAST_LANE)
 		var count := local.confirmed_shot
-		_click(&"fire_pistol")
+		_click(&"fire")
 		if shot == 0:
-			_click(&"fire_pistol")
+			_click(&"fire")
 		await _wait(func(): return local.confirmed_shot > count)
 		await create_timer(0.27).timeout
 		if shot == 0:
 			_expect(local.confirmed_shot == count + 1, "Server rejects a second tap above the pistol fire rate")
 	_expect(local.duel.eliminations == 1 and rival.duel.health <= 0.0 and rival.duel.deaths == 1,
 		"Health, death and score synchronize on the attacker")
-	_action(&"aim_pistol", false)
+	_action(&"aim", false)
 	await _wait(func(): return _session.players.size() == 1)
 	_expect(_session.players.has(_session.local_id), "Remote departure leaves the other duelist active")
 
@@ -168,11 +168,11 @@ func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	await _wait(func(): return rival.confirmed_shot == 2)
 	_expect(local.duel.health == 100.0, "Protected duelist keeps full health")
 	_aim_at(local, WEST_LANE)
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 1 and rival.duel.health < 100.0)
 	_expect(is_equal_approx(rival.duel.health, 75.0), "Reverse shot updates the remote health")
 	await _wait(func(): return local.duel.health <= 0.0)
-	_click(&"fire_pistol")
+	_click(&"fire")
 	_expect(local.prediction.pending_commands == 0, "Death clears pending movement predictions")
 	_expect(local.duel.deaths == 1 and rival.duel.eliminations == 1,
 		"Death and elimination counters also synchronize on the victim")
@@ -180,7 +180,7 @@ func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	_expect(local.confirmed_shot == 1 and local.duel.protection_remaining > 1.0
 		and local.weapon.ammo.loaded == local.weapon.config.capacity(),
 		"No dead shot fires after respawn; protection and stock are restored")
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 2 and local.duel.protection_remaining <= 0.0)
 	_expect(local.duel.health == 100.0, "Firing cancels spawn protection without self-damage")
 

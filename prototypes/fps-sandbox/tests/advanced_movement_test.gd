@@ -23,7 +23,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -182,7 +182,7 @@ func _slope_deceleration(downhill: bool, influence: float) -> float:
 func _check_prone_transition() -> void:
 	var using_x := false
 	for event in InputMap.action_get_events(&"toggle_prone"):
-		if event is InputEventKey and event.keycode == KEY_X:
+		if event is InputEventKey and event.physical_keycode == KEY_X:
 			using_x = true
 	_expect(using_x, "Prone action defaults to X")
 	await _place(Vector3(2.0, 0.05, 46.0))

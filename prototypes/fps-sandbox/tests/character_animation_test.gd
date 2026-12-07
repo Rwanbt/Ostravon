@@ -20,7 +20,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -169,6 +169,7 @@ func _check_ninja_jump() -> void:
 	var standard := await _measure_jump(CharacterVisual.JumpStyle.STANDARD)
 	var key := InputEventKey.new()
 	key.keycode = KEY_F3
+	key.physical_keycode = KEY_F3
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _frames(2)
@@ -346,6 +347,7 @@ func _mesh(node_name: String) -> MeshInstance3D:
 func _f2(shift: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = KEY_F2
+	event.physical_keycode = KEY_F2
 	event.shift_pressed = shift
 	event.pressed = true
 	Input.parse_input_event(event)

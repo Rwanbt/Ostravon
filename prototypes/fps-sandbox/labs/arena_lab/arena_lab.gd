@@ -12,6 +12,12 @@ func _ready() -> void:
 		return
 	_player.set_spawn_transform(solo_spawn.global_transform)
 	_local_input.activate()
+	var pause := PauseMenu.new()
+	pause.setup(_local_input, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel)
+	add_child(pause)
+	var hud := PlayerHud.new()
+	hud.weapon = _player.get_node("GunplayWeapon") as GunplayWeapon
+	add_child(hud)
 
 
 func configure_network_mode() -> void:

@@ -34,43 +34,12 @@ func save_settings(values: Dictionary, custom: Dictionary, last_profile: StringN
 		"custom": _sanitise(custom),
 		"last_profile": String(last_profile),
 	}
-	var temporary := "%s.%d.%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		var error := FileAccess.get_open_error()
-		push_warning("Cannot save movement settings to %s (error %d)." % [path, error])
-		return error
-	file.store_string(JSON.stringify(payload, "\t"))
-	file.flush()
-	var result := file.get_error()
-	file.close()
-	var temporary_path := ProjectSettings.globalize_path(temporary)
-	if result == OK:
-		result = DirAccess.rename_absolute(temporary_path, ProjectSettings.globalize_path(path))
-	if result != OK:
-		DirAccess.remove_absolute(temporary_path)
-		push_warning("Cannot replace movement settings at %s (error %d)." % [path, result])
-	return result
+	return JsonFile.write_atomic(path, payload)
 
 
 func load_settings() -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_warning("Cannot read movement settings from %s." % path)
-		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if not parsed is Dictionary:
-		push_warning("Movement settings at %s are not a JSON object; using defaults." % path)
-		return {}
-	var version := int(parsed.get("version", 0))
-	if version > FORMAT_VERSION:
-		push_warning("Movement settings version %d is newer than %d; using defaults." %
-			[version, FORMAT_VERSION])
-		return {}
-	if version < 1:
-		push_warning("Movement settings at %s have no supported version; using defaults." % path)
+	var parsed := JsonFile.read_versioned(path, FORMAT_VERSION, "Movement settings")
+	if parsed.is_empty():
 		return {}
 	return {
 		"values": _sanitise(parsed.get("values", {})),
