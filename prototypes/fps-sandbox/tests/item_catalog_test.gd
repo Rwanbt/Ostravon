@@ -10,7 +10,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	var catalog := Catalog.new()
 	_expect(catalog.load_file(LAB_DATA) == OK, "Fixture loads")
-	_expect(catalog.size() == 9, "Nine fixture definitions")
+	_expect(catalog.size() == 12, "Twelve fixture definitions")
 	_expect(catalog.contains("lab_component"), "Stable ID lookup")
 	_expect(catalog.definition("lab_missing").is_empty(), "Unknown ID returns empty")
 	var item := catalog.definition("lab_component")
@@ -35,7 +35,7 @@ func _initialize() -> void:
 		entry.merge(invalid, true)
 		_reject(catalog, _document([entry]), "Invalid definition: %s" % str(invalid))
 	_reject(catalog, _document([valid, valid]), "Duplicate ID")
-	_expect(catalog.size() == 9 and catalog.contains("lab_component"), "Failed reload preserves catalog")
+	_expect(catalog.size() == 12 and catalog.contains("lab_component"), "Failed reload preserves catalog")
 	_expect(catalog.load_json(_document([valid])) == OK and catalog.size() == 1,
 		"Successful reload replaces catalog")
 	_expect(not catalog.contains("lab_component") and catalog.last_error.is_empty(), "Reload clears old entries and error")
