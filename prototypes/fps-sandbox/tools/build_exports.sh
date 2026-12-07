@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 # Builds the Linux and Windows demo from one commit, with its version, commit,
 # checksums and portable archives. Requires Godot 4.7.2 and its export templates.
-# Usage: tools/build_exports.sh /path/to/godot [linux|windows|all]
+# Usage: tools/build_exports.sh /path/to/godot [linux|windows|all] [--release]
+# --release refuses a dirty tree (tracked changes or untracked files) so a
+# published archive always matches its commit.
 set -euo pipefail
 
-godot="${1:?Usage: $0 /path/to/godot [linux|windows|all]}"
+godot="${1:?Usage: $0 /path/to/godot [linux|windows|all] [--release]}"
 target="${2:-all}"
+mode="${3:-}"
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repository="$(git -C "$project" rev-parse --show-toplevel)"
 output="$repository/build/fps-sandbox"
 version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$project/project.godot")"
 commit="$(git -C "$project" rev-parse --short HEAD)"
 dirty=""
-git -C "$project" diff --quiet HEAD -- . || dirty="-dirty"
+[[ -z "$(git -C "$project" status --porcelain -- .)" ]] || dirty="-dirty"
+if [[ "$mode" == --release && -n "$dirty" ]]; then
+	echo "Release export refused: uncommitted changes under $project." >&2
+	git -C "$project" status --short -- . >&2
+	exit 1
+fi
 stamp="$version+$commit$dirty"
 
 export_one() {
