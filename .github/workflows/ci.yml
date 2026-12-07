@@ -34,6 +34,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.2
           "$RUNNER_TEMP/venv/bin/python" .github/scripts/check_release_triggers.py
+      - name: Deploy and rollback scripts against a fake GitHub
+        run: infrastructure/tests/deploy_test.sh
       - name: Shell scripts pass shellcheck
         run: git ls-files -z '.github/*.sh' 'prototypes/*.sh' 'infrastructure/*.sh' | xargs -0 shellcheck
 
