@@ -5,6 +5,9 @@ signal status_changed
 
 const DEFAULT_PORT := 7000
 const SERVER_ID := 1
+const MAX_PLAYERS := 2
+## ENet connections kept beyond the player slots so a health probe always gets in.
+const PROBE_PEER_SLOTS := 2
 const SNAPSHOT_TICKS := 3
 # Covers the command delivery gaps observed on local multiclient runs.
 const COMMAND_TIMEOUT_MS := 425
@@ -73,6 +76,7 @@ var snapshot_interval_ms := 0.0
 var simulation_hz := 0.0
 var legacy_network := false
 var conditions := ArenaNetworkConditions.new()
+var version_gate := ArenaVersionGate.new()
 var _clock_start := 0
 var _clock_tick := 0
 var _received_at := 0
@@ -99,6 +103,12 @@ func _ready() -> void:
 	clock.session = self
 	clock.process_physics_priority = 30
 	add_child(clock)
+	version_gate.name = "VersionGate"
+	version_gate.admitted.connect(_register)
+	version_gate.refused.connect(disconnect_session)
+	version_gate.has_free_slot = func() -> bool: return players.size() < MAX_PLAYERS
+	version_gate.player_count = func() -> int: return players.size()
+	add_child(version_gate)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): disconnect_session("Serveur inaccessible."))
 	multiplayer.server_disconnected.connect(func(): disconnect_session("Connexion au serveur fermée."))
@@ -109,11 +119,13 @@ func host(nickname: String, port: int, dedicated: bool = false) -> Error:
 	if is_running():
 		return ERR_ALREADY_IN_USE
 	var peer := ENetMultiplayerPeer.new()
-	var result := peer.create_server(port, 2 if dedicated else 1, 3)
+	var result := peer.create_server(port,
+		(MAX_PLAYERS if dedicated else MAX_PLAYERS - 1) + PROBE_PEER_SLOTS, 3)
 	if result != OK:
 		_set_status("Impossible d’ouvrir le port UDP %d (%s)." % [port, error_string(result)])
 		return result
 	_dedicated = dedicated
+	version_gate.is_server = true
 	_start(peer, nickname, true)
 	role = "Serveur dédié" if dedicated else "Hôte"
 	_set_status("Écoute sur le port UDP %d." % port)
@@ -174,6 +186,7 @@ func disconnect_session(reason: String = "Déconnecté.") -> void:
 	conditions.clear()
 	_authority = false
 	_dedicated = false
+	version_gate.is_server = false
 	_tick = 0
 	_last_snapshot = 0
 	_send_sequence = 0
@@ -190,18 +203,14 @@ func is_running() -> bool:
 
 
 func _on_connected() -> void:
-	_register_peer.rpc_id(SERVER_ID, _nickname)
+	if not is_running():
+		return
+	version_gate.request_slot(_nickname)
 	_set_status("Connexion établie. Attribution du spawn…")
 
 
-@rpc("any_peer", "call_remote", "reliable")
-func _register_peer(nickname: String) -> void:
-	if _authority:
-		_register(multiplayer.get_remote_sender_id(), nickname)
-
-
 func _register(id: int, nickname: String) -> void:
-	if players.has(id) or players.size() >= 2:
+	if players.has(id) or players.size() >= MAX_PLAYERS:
 		return
 	var slot := 0
 	for avatar in players.values():

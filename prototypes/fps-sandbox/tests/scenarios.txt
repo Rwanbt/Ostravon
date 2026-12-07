@@ -24,6 +24,7 @@ suite|network_snapshot_buffer_test|60
 suite|p031_movement_test|60
 suite|preferences_test|60
 suite|parkour_test|60
+suite|server_operations_test|60
 suite|settings_menu_test|60
 suite|slide_rearm_test|60
 suite|vaulting_test|60
