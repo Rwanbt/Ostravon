@@ -11,6 +11,9 @@ Type=oneshot
 ExecStart=/usr/local/lib/ostravon/ostravon-deploy.sh %i
 Environment=OSTRAVON_PROBE_USER=ostravon-%i OSTRAVON_PROBE_HOME=/var/lib/ostravon/%i/probe
 Environment=OSTRAVON_HISTORY_DIR=/var/log/ostravon
+# cosign caches the Sigstore trust root under $HOME; ProtectHome=yes makes
+# /root inaccessible, so without this every signature check would fail.
+Environment=HOME=/var/lib/ostravon/%i/deploy
 TimeoutStartSec=15min
 
 NoNewPrivileges=yes
@@ -30,4 +33,9 @@ RestrictRealtime=yes
 LockPersonality=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryDenyWriteExecute=yes
+ProtectProc=invisible
+ProcSubset=pid
+# RestrictSUIDSGID stays off: it broke the deploy scripts in testing.
 UMask=0022
