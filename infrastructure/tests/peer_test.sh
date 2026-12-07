@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests the peer administration script against a temporary configuration.
 # Never touches /etc/wireguard, never applies anything (WG_APPLY=0), and never
-# uses a real device key: the keys below are throwaway test values.
+# uses a real device key: the values below are throwaway test material.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +13,6 @@ conf="$work/wg0.conf"
 export WG_APPLY=0
 export WG_CONF="$conf"
 
-# Valid 32-byte base64 keys, generated for this test only.
 key_a="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 key_b="BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
 key_c="CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
@@ -21,14 +20,25 @@ key_c="CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
 failures=0
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
-expect_ok() { if "$@" >/dev/null 2>&1; then pass "$*"; else fail "$*"; fi; }
-expect_rc() {
-	local expected="$1"
+
+expect_ok() {
+	local description="$1"
 	shift
+	if "$@" >/dev/null 2>&1; then pass "$description"; else fail "$description"; fi
+}
+expect_status() {
+	local expected="$1" description="$2"
+	shift 2
 	local rc=0
 	"$@" >/dev/null 2>&1 || rc=$?
-	[[ "$rc" == "$expected" ]] && pass "rc=$expected: $*" || fail "rc=$rc (expected $expected): $*"
+	if [[ "$rc" == "$expected" ]]; then
+		pass "$description"
+	else
+		fail "$description (rc=$rc, expected $expected)"
+	fi
 }
+block_present() { grep -qE "^# ${1}$" "$conf"; }
+key_present() { grep -qE "^PublicKey = ${1}$" "$conf"; }
 
 cat > "$conf" <<EOF
 [Interface]
@@ -46,44 +56,68 @@ seed_sum="$(sha256sum "$conf" | cut -d' ' -f1)"
 seed_interface="$(sed -n '/^\[Interface\]/,/^$/p' "$conf")"
 
 echo "== dry run changes nothing"
-expect_ok "$script" add scott "$key_b" 10.77.0.10/32 --dry-run
-[[ "$(sha256sum "$conf" | cut -d' ' -f1)" == "$seed_sum" ]] && pass "dry run left the file untouched" || fail "dry run wrote to the file"
+expect_ok "dry run exits 0" "$script" add scott "$key_b" 10.77.0.10/32 --dry-run
+if [[ "$(sha256sum "$conf" | cut -d' ' -f1)" == "$seed_sum" ]]; then
+	pass "dry run left the file untouched"
+else
+	fail "dry run wrote to the file"
+fi
 
 echo "== add is idempotent"
-expect_ok "$script" add scott "$key_b" 10.77.0.10/32
-grep -q "^# scott$" "$conf" && pass "peer block added" || fail "peer block missing"
+expect_ok "peer added" "$script" add scott "$key_b" 10.77.0.10/32
+if block_present scott; then pass "peer block present"; else fail "peer block missing"; fi
 first_sum="$(sha256sum "$conf" | cut -d' ' -f1)"
-expect_ok "$script" add scott "$key_b" 10.77.0.10/32
-[[ "$(sha256sum "$conf" | cut -d' ' -f1)" == "$first_sum" ]] && pass "second add is a no-op" || fail "second add rewrote the file"
+expect_ok "second add exits 0" "$script" add scott "$key_b" 10.77.0.10/32
+if [[ "$(sha256sum "$conf" | cut -d' ' -f1)" == "$first_sum" ]]; then
+	pass "second add is a no-op"
+else
+	fail "second add rewrote the file"
+fi
 
 echo "== the interface section is preserved verbatim"
-[[ "$(sed -n '/^\[Interface\]/,/^$/p' "$conf")" == "$seed_interface" ]] && pass "interface untouched" || fail "interface changed"
+if [[ "$(sed -n '/^\[Interface\]/,/^$/p' "$conf")" == "$seed_interface" ]]; then
+	pass "interface untouched"
+else
+	fail "interface changed"
+fi
 
 echo "== check reports presence and absence"
-expect_rc 0 "$script" check scott "$key_b" 10.77.0.10/32
-expect_rc 1 "$script" check scott "$key_c" 10.77.0.10/32
-expect_rc 1 "$script" check absent "$key_b" 10.77.0.10/32
+expect_status 0 "check finds the enrolled peer" "$script" check scott "$key_b" 10.77.0.10/32
+expect_status 1 "check rejects another key" "$script" check scott "$key_c" 10.77.0.10/32
+expect_status 1 "check rejects an unknown name" "$script" check absent "$key_b" 10.77.0.10/32
 
-echo "== duplicate address and duplicate name are refused"
-expect_rc 1 "$script" add other "$key_c" 10.77.0.10/32
-expect_rc 1 "$script" add scott "$key_c" 10.77.0.11/32
-expect_rc 1 "$script" add bad "$key_c" 10.77.0.1/32
-expect_rc 1 "$script" add bad "not-a-key" 10.77.0.12/32
+echo "== duplicate address, name and invalid input are refused"
+expect_status 1 "duplicate address refused" "$script" add other "$key_c" 10.77.0.10/32
+expect_status 1 "duplicate name refused" "$script" add scott "$key_c" 10.77.0.11/32
+expect_status 1 "server address refused" "$script" add bad "$key_c" 10.77.0.1/32
+expect_status 1 "invalid key refused" "$script" add bad "not-a-key" 10.77.0.12/32
 
 echo "== remove drops only the target and keeps the interface"
-expect_ok "$script" remove scott
-grep -q "^# scott$" "$conf" && fail "peer block still present" || pass "peer block removed"
-grep -q "^PublicKey = $key_b$" "$conf" && fail "removed peer key still present" || pass "removed peer key is gone"
-[[ "$(grep -cE '^\[Peer\]' "$conf")" == 1 ]] && pass "exactly the other peer remains" || fail "unexpected peer count"
-grep -q "^PublicKey = $key_a$" "$conf" && pass "other peer preserved" || fail "other peer lost"
-[[ "$(sed -n '/^\[Interface\]/,/^$/p' "$conf")" == "$seed_interface" ]] && pass "interface still untouched" || fail "interface changed on removal"
-expect_ok "$script" remove scott
+expect_ok "peer removed" "$script" remove scott
+if block_present scott; then fail "peer block still present"; else pass "peer block removed"; fi
+if key_present "$key_b"; then fail "removed peer key still present"; else pass "removed peer key is gone"; fi
+if [[ "$(grep -cE '^\[Peer\]' "$conf")" == 1 ]]; then
+	pass "exactly the other peer remains"
+else
+	fail "unexpected peer count"
+fi
+if key_present "$key_a"; then pass "other peer preserved"; else fail "other peer lost"; fi
+if [[ "$(sed -n '/^\[Interface\]/,/^$/p' "$conf")" == "$seed_interface" ]]; then
+	pass "interface still untouched"
+else
+	fail "interface changed on removal"
+fi
+expect_ok "removing an absent peer is a no-op" "$script" remove scott
 
-echo "== a hidden preshared key is never printed by list"
+echo "== a preshared key is stored but never printed by list"
 printf 'PSKSECRETSECRETSECRETSECRETSECRETSECRETSECR=\n' > "$work/psk"
-"$script" add scott "$key_b" 10.77.0.10/32 --psk-file "$work/psk" >/dev/null
+expect_ok "peer added with a preshared key" "$script" add scott "$key_b" 10.77.0.10/32 --psk-file "$work/psk"
 if "$script" list | grep -q 'PSKSECRET'; then fail "list leaked the preshared key"; else pass "list redacts the preshared key"; fi
-grep -q '^PresharedKey = PSKSECRET' "$conf" && pass "preshared key stored when provided" || fail "preshared key not stored"
+if grep -qE '^PresharedKey = PSKSECRET' "$conf"; then
+	pass "preshared key stored when provided"
+else
+	fail "preshared key not stored"
+fi
 
 echo
 if ((failures > 0)); then
