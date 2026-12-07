@@ -38,6 +38,7 @@ var aim_requested: bool = false
 var cooldown: float = 0.0
 var reload_remaining: float = 0.0
 var reload_duration: float = 0.0
+var melee_cooldown: float = 0.0
 var shots: int = 0
 var hits: int = 0
 var total_damage: float = 0.0
@@ -152,6 +153,12 @@ func present_confirmed_shot(result: Dictionary, ordinal: int, local: bool) -> vo
 	fired.emit(result)
 
 
+func present_confirmed_melee(result: Dictionary, local: bool) -> void:
+	if local and float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	fired.emit(result)
+
+
 func cancel_input() -> void:
 	if _trigger_expires >= 0.0:
 		fire_status = FireStatus.CAPTURE_LOST
@@ -184,6 +191,48 @@ func _fire_refusal() -> FireStatus:
 	return FireStatus.NONE
 
 
+## Cycles to the other carried weapon. The wheel is the natural control, so the
+## refusal rules are the ones the slot keys already obey.
+func cycle_weapon(step: int = 1) -> bool:
+	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+			== GunplayHandling.Stance.HANDS_BUSY:
+		return false
+	var slots: Array[Slot] = [Slot.PISTOL, Slot.SMG]
+	var next := slots[(slots.find(current_slot) + step + slots.size()) % slots.size()]
+	select_weapon(next)
+	return true
+
+
+func melee_refusal() -> FireStatus:
+	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+			== GunplayHandling.Stance.HANDS_BUSY:
+		return FireStatus.INCOMPATIBLE
+	return FireStatus.COOLDOWN if melee_cooldown > 0.0 else FireStatus.NONE
+
+
+## Strikes in front of the player without spending ammunition. Returns true when
+## the strike landed, so the caller can confirm it to the local client.
+func request_melee() -> bool:
+	if melee_refusal() != FireStatus.NONE:
+		return false
+	melee_cooldown = GunplayMelee.COOLDOWN_SECONDS
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	var result := GunplayMelee.resolve(player.get_world_3d().direct_space_state, aim.origin,
+		_intended_direction(aim), exclusions)
+	# The strike always reports, so the viewmodel can swing on a miss as well;
+	# only the returned value says whether something was actually in reach.
+	var landed := not result.is_empty()
+	result["weapon_slot"] = current_slot
+	result["weapon_revision"] = weapon_revision
+	result["melee"] = true
+	if float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	fired.emit(result)
+	return landed
+
+
 func can_reload_here() -> bool:
 	return can_act() and player.get_movement_state() in [
 		FpsController.State.IDLE, FpsController.State.WALKING, FpsController.State.CROUCHED]
@@ -204,6 +253,7 @@ func reload_progress() -> float:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	melee_cooldown = maxf(0.0, melee_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	var minimum := -delta if _automatic_stream and _trigger_down else 0.0
 	cooldown = maxf(minimum, cooldown - delta)
