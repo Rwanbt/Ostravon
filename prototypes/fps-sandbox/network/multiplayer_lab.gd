@@ -128,7 +128,9 @@ func _input(event: InputEvent) -> void:
 		_show_network = not _show_network
 		get_viewport().set_input_as_handled()
 		return
-	if _session.local_id == 0 or not event.is_action_pressed(&"release_mouse"):
+	if _session.local_id == 0:
+		return
+	if not (event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause")):
 		return
 	if _panel.visible:
 		_resume()
