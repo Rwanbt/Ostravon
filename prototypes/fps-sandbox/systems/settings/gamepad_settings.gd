@@ -71,12 +71,14 @@ func set_value(key: StringName, value: Variant) -> void:
 static func sanitised(key: StringName, value: Variant) -> Variant:
 	var fallback: Variant = DEFAULTS[key]
 	if fallback is bool:
-		return bool(value)
+		return value if value is bool else fallback
 	if fallback is StringName:
-		return StringName(value) if StringName(value) in AIM_ASSIST_MODES else fallback
-	var number := float(value)
-	if not is_finite(number):
+		if (value is String or value is StringName) and StringName(value) in AIM_ASSIST_MODES:
+			return StringName(value)
 		return fallback
+	if not SettingsValues.is_finite_number(value):
+		return fallback
+	var number := float(value)
 	if RANGES.has(key):
 		var span: Vector2 = RANGES[key]
 		return clampf(number, span.x, span.y)
