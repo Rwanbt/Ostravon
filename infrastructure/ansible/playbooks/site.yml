@@ -17,6 +17,8 @@
       tags: [always, distribution]
   roles:
     - role: base
+    - role: tuning
     - role: wireguard
     - role: firewall
     - role: ostravon
+    - role: monitoring

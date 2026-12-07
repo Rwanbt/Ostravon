@@ -1,0 +1,17 @@
+# One health sample (see ostravon-health.sh). Oneshot: a failing sample shows
+# up in `systemctl --failed` and in the journal instead of hiding in a daemon.
+[Unit]
+Description=Ostravon health sample
+After=network-online.target wg-quick@wg0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ostravon/ostravon-health.sh
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+# The sample directory must be writable: ProtectSystem=strict makes /run and
+# /var read-only, and the paths below must already exist (role monitoring).
+ReadWritePaths=/var/log/ostravon /var/lib/ostravon/monitor
+PrivateTmp=yes
