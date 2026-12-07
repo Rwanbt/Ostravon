@@ -1,11 +1,21 @@
 ---
+# Three distinct rights, deliberately separated:
+#   wireguard_peers -> network access to DEV only
+#   base_ssh_users  -> SSH, no sudo
+#   base_admins     -> SSH and sudo (password-based by default)
 - name: Refuse to lock SSH down without an administrator key
   ansible.builtin.assert:
     that:
       - base_admins | length > 0
       - base_admins | map(attribute='ssh_public_keys') | flatten | select('match', '^ssh-') | list | length > 0
-      - base_admins | map(attribute='ssh_public_keys') | flatten | select('search', 'REPLACE_WITH') | list | length == 0
+      - (base_admins + base_ssh_users) | map(attribute='ssh_public_keys') | flatten | select('search', 'REPLACE_WITH') | list | length == 0
     fail_msg: Set real SSH public keys in base_admins before running the base role.
+
+- name: Refuse a name declared both as administrator and as SSH-only user
+  ansible.builtin.assert:
+    that:
+      - base_admins | map(attribute='name') | intersect(base_ssh_users | map(attribute='name')) | length == 0
+    fail_msg: A name cannot be both in base_admins (sudo) and base_ssh_users (no sudo).
 
 - name: Install base packages
   ansible.builtin.apt:
@@ -76,17 +86,56 @@
     label: "{{ item }}"
   failed_when: false
 
-- name: Create one account per administrator
+# base_admins are administrators (sudo), base_ssh_users have SSH only. Keeping
+# the two lists distinct removes any ambiguity about who may elevate.
+- name: Create or update the administrators
   ansible.builtin.user:
     name: "{{ item.name }}"
     shell: /bin/bash
     groups: sudo
     append: true
-    password: "!"
-    update_password: on_create
+    password: "{{ item.password_hash | default('!') }}"
+    update_password: "{{ 'always' if item.password_hash is defined else 'on_create' }}"
   loop: "{{ base_admins }}"
   loop_control:
     label: "{{ item.name }}"
+
+- name: Create or update the SSH-only users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: /bin/bash
+    groups: users
+    append: true
+    password: "{{ item.password_hash | default('!') }}"
+    update_password: "{{ 'always' if item.password_hash is defined else 'on_create' }}"
+  loop: "{{ base_ssh_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Read the shadow entry of each administrator
+  ansible.builtin.command:
+    cmd: getent shadow {{ item.name }}
+  register: base_shadow_entries
+  changed_when: false
+  failed_when: false
+  loop: "{{ base_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: base_admin_sudo_mode == 'password'
+
+- name: Refuse a password-sudo administrator whose password is locked
+  ansible.builtin.assert:
+    that:
+      - (item.stdout.split(':')[1] | default('!')) is match('^\$')
+    fail_msg: >-
+      {{ item.item.name }} has no usable password, so with
+      base_admin_sudo_mode=password it could never sudo. Set password_hash for
+      this account (from the vault) or keep it in base_ssh_users until its
+      password is initialised.
+  loop: "{{ base_shadow_entries.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: base_admin_sudo_mode == 'password'
 
 - name: Install administrator SSH keys (exclusive)
   ansible.posix.authorized_key:
@@ -97,11 +146,20 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Install SSH-only users' keys (exclusive)
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_public_keys | join('\n') }}"
+    exclusive: true
+  loop: "{{ base_ssh_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Allow passwordless sudo when explicitly requested
   ansible.builtin.copy:
     dest: /etc/sudoers.d/ostravon-admins
     content: |
-      {% for admin in base_admins %}
+      {% for admin in base_sudo_admins %}
       {{ admin.name }} ALL=(ALL) NOPASSWD:ALL
       {% endfor %}
     owner: root
@@ -115,6 +173,45 @@
     path: /etc/sudoers.d/ostravon-admins
     state: absent
   when: base_admin_sudo_mode != 'nopasswd'
+
+# Revocation must remove every right, not only the declared key: a former
+# administrator left in the sudo group keeps its privileges.
+- name: Revoke SSH keys of users removed from the inventory
+  ansible.builtin.file:
+    path: "/home/{{ item }}/.ssh/authorized_keys"
+    state: absent
+  loop: "{{ base_revoked_users }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Revoke sudo membership
+  ansible.builtin.command:
+    cmd: gpasswd -d {{ item }} sudo
+  loop: "{{ base_revoked_users }}"
+  loop_control:
+    label: "{{ item }}"
+  register: base_sudo_revocation
+  changed_when: base_sudo_revocation.rc == 0
+  failed_when:
+    - base_sudo_revocation.rc != 0
+    - "'is not a member' not in base_sudo_revocation.stderr"
+
+- name: Lock the revoked accounts
+  ansible.builtin.user:
+    name: "{{ item }}"
+    password_lock: true
+  loop: "{{ base_revoked_users }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Delete accounts that must not exist any more
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: true
+  loop: "{{ base_deleted_users }}"
+  loop_control:
+    label: "{{ item }}"
 
 - name: Remove SSH drop-ins from the earlier layout
   ansible.builtin.file:

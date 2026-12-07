@@ -13,4 +13,4 @@ X11Forwarding no
 # server component. Remote forwarding stays forbidden.
 AllowTcpForwarding local
 AllowAgentForwarding no
-AllowUsers {{ (base_admins | map(attribute='name') | list + ([base_bootstrap_user] if base_keep_bootstrap_user else [])) | join(' ') }}
+AllowUsers {{ (base_admins | map(attribute='name') | list + base_ssh_users | map(attribute='name') | list + ([base_bootstrap_user] if base_keep_bootstrap_user else [])) | join(' ') }}

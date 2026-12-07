@@ -11,6 +11,7 @@
       - name: erwan
         ssh_public_keys: ["ssh-ed25519 AAAATESTKEY erwan@test"]
     base_keep_bootstrap_user: false
+    base_ssh_users: []
     base_bootstrap_user: ubuntu
     wireguard_address: 10.77.0.1/24
     wireguard_listen_port: 51820

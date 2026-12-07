@@ -1,5 +1,13 @@
 ---
+# Administrators: SSH by key and sudo. SSH-only users: SSH by key, no sudo.
+# Access to the game DEV channel is a third right, granted by wireguard_peers.
 base_admins: []
+base_ssh_users: []
+# Leave a name here to remove every right (keys, sudo group, password) without
+# deleting the account; list it in base_deleted_users to delete it as well.
+base_revoked_users: []
+base_deleted_users: []
+
 base_keep_bootstrap_user: true
 base_bootstrap_user: ubuntu
 base_packages:
@@ -22,8 +30,9 @@ base_ssh_config_obsolete:
   - 10-ostravon.conf
 
 # "password" keeps the distribution default (sudo asks for the account
-# password). "nopasswd" is only for accounts whose password is locked; it
-# weakens the administrator boundary and must be an explicit choice.
+# password) and requires every administrator to have a real password hash.
+# "nopasswd" is only for accounts whose password is locked; it weakens the
+# administrator boundary and must be an explicit choice.
 base_admin_sudo_mode: password
 
 # Desktop/VM daemons with no role on a game server. Masking is deliberately
