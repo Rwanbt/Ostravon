@@ -40,7 +40,7 @@ jobs:
         working-directory: infrastructure/ansible
         run: |
           python3 -m venv "$RUNNER_TEMP/ansible"
-          "$RUNNER_TEMP/ansible/bin/pip" install --quiet ansible-core==2.22.1 ansible-lint==26.11.1
+          "$RUNNER_TEMP/ansible/bin/pip" install --quiet ansible-core==2.21.7 ansible-lint==26.11.1
           export PATH="$RUNNER_TEMP/ansible/bin:$PATH"
           ansible-galaxy collection install -r requirements.yml -p .collections
           ansible-lint --profile production
