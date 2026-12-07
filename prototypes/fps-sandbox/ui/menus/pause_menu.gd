@@ -22,6 +22,9 @@ func _ready() -> void:
 	layer = 20
 	_panel = PanelContainer.new()
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	# Without these, the centred preset pins the panel to the top-left corner.
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_panel.custom_minimum_size = Vector2(320, 0)
 	add_child(_panel)
 	var column := VBoxContainer.new()
@@ -50,7 +53,11 @@ func is_open() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"release_mouse") or _settings.visible:
+	# Escape and the gamepad Start button are separate actions, so a controller
+	# player reaches the menu without a keyboard.
+	var toggled := event.is_action_pressed(&"release_mouse") \
+		or event.is_action_pressed(&"pause")
+	if not toggled or _settings.visible:
 		return
 	if _calibration != null and _calibration.is_open():
 		return
