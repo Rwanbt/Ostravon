@@ -4,6 +4,7 @@ const Catalog = preload("res://systems/inventory/item_catalog.gd")
 const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
 const Slot = preload("res://labs/inventory_lab/inventory_slot.gd")
+const Controls = preload("res://labs/inventory_lab/inventory_controls.gd")
 const SLOT_LABELS: Array[String] = ["ARME 1", "ARME 2", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const ACCENT := Color("80b7af")
 const MUTED := Color("9aaeb5")
@@ -26,6 +27,7 @@ var _status: Label
 var _context: PopupMenu
 var _context_id: int = 0
 var _generation: int = 0
+var _range_anchor: int = -1
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _reset_lab() -> void:
 			_status.text = "Échec de préparation des raccourcis."
 			return
 	_generation += 1
+	_range_anchor = -1
 	_selected_id = 0
 	_selection.clear()
 	_multi.set_pressed_no_signal(false)
@@ -171,6 +174,9 @@ func _build_ui() -> void:
 	_context.add_item("Diviser la pile", 1)
 	_context.add_item("Annuler la sélection", 2)
 	_context.id_pressed.connect(_context_action)
+	var controls := Controls.new()
+	controls.configure(self, root)
+	add_child(controls)
 
 
 func _select_bag_slot(index: int) -> void:
@@ -189,7 +195,57 @@ func _select_bag_slot(index: int) -> void:
 		_selection.clear()
 		if instance_id != 0 and instance_id != previous:
 			_selection.append(instance_id)
+	_range_anchor = index
 	_refresh("Sélection mise à jour.")
+
+
+func select_modified(index: int, range_selection: bool) -> void:
+	if _bag == null or index < 0 or index >= _bag.capacity():
+		return
+	var stack := _bag.slot(index)
+	if range_selection and _range_anchor >= 0:
+		_selection.clear()
+		for position in range(mini(_range_anchor, index), maxi(_range_anchor, index) + 1):
+			var entry := _bag.slot(position)
+			if not entry.is_empty():
+				_selection.append(int(entry["instance_id"]))
+	elif not stack.is_empty():
+		var identity: int = stack["instance_id"]
+		if _selection.has(identity):
+			_selection.erase(identity)
+		else:
+			_selection.append(identity)
+		_range_anchor = index
+	_multi.set_pressed_no_signal(true)
+	_refresh("Sélection mise à jour.")
+
+
+func action_on_focus(action: StringName) -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	var index := _bag_buttons.find(focus)
+	var quick_index := _quick_buttons.find(focus)
+	match action:
+		&"inventory_select_all":
+			_select_all()
+		&"inventory_clear_selection":
+			_clear_selection()
+		&"inventory_select_toggle":
+			if index >= 0:
+				select_modified(index, false)
+		&"inventory_select_range":
+			if index >= 0:
+				select_modified(index, true)
+		&"inventory_context":
+			if index >= 0 or quick_index >= 0:
+				open_slot_context(quick_index >= 0, quick_index if quick_index >= 0 else index)
+				_context.position = Vector2i(focus.get_global_rect().end)
+		&"inventory_split":
+			_split_selected()
+		&"inventory_move_here":
+			if _selection.is_empty() or (index < 0 and quick_index < 0):
+				return
+			var source := _bag.find_instance(_selection[0])
+			drop_slot(quick_index >= 0, quick_index if quick_index >= 0 else index, drag_payload(false, source))
 
 
 func _set_multi_select(enabled: bool) -> void:
@@ -215,6 +271,7 @@ func _select_all() -> void:
 
 
 func _clear_selection() -> void:
+	_range_anchor = -1
 	if _bag == null or _quickbar == null:
 		return
 	_selection.clear()
