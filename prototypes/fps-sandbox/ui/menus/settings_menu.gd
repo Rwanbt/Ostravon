@@ -43,7 +43,6 @@ var _waiting_action: StringName = &""
 var _confirm_bar: HBoxContainer
 var _confirm_label: Label
 var _confirm_timer: Timer
-var _confirm_restore := {}
 
 
 func _ready() -> void:
@@ -172,24 +171,23 @@ func _build_confirm_bar(layout: VBoxContainer) -> void:
 ## A display change that leaves the player without a usable screen reverts by
 ## itself unless it is confirmed within a few seconds.
 func _set_display_with_confirmation(key: StringName, value: Variant) -> void:
-	if not _confirm_restore.has(key):
-		_confirm_restore[key] = _pref(&"display", key)
-	_store_pref(&"display", key, value)
+	if _preferences:
+		_preferences.preview_display(key, value)
 	_confirm_timer.start(DISPLAY_CONFIRM_SECONDS)
 	_confirm_bar.show()
 
 
 func _keep_display() -> void:
 	_confirm_timer.stop()
-	_confirm_restore.clear()
+	if _preferences:
+		_preferences.confirm_display()
 	_confirm_bar.hide()
 
 
 func _revert_display() -> void:
 	_confirm_timer.stop()
-	for key: StringName in _confirm_restore:
-		_store_pref(&"display", key, _confirm_restore[key])
-	_confirm_restore.clear()
+	if _preferences:
+		_preferences.revert_display()
 	_confirm_bar.hide()
 	_build_display_tab()
 

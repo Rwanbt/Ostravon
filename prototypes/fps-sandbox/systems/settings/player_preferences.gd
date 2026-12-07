@@ -52,6 +52,8 @@ const DEFAULTS := {
 var path: String
 var _values: Dictionary = {}
 var _default_bindings: Dictionary = {}
+## Display values applied but not yet confirmed, mapped to their saved value.
+var _unconfirmed_display: Dictionary = {}
 
 
 func _ready() -> void:
@@ -67,7 +69,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		var fullscreen: bool = get_value(&"display", &"window_mode") == &"fullscreen"
-		set_value(&"display", &"window_mode", &"windowed" if fullscreen else &"fullscreen")
+		# WHY: F11 is a session toggle; only the settings screen confirms a mode.
+		preview_display(&"window_mode", &"windowed" if fullscreen else &"fullscreen")
 		get_viewport().set_input_as_handled()
 
 
@@ -80,9 +83,40 @@ func set_value(section: StringName, key: StringName, value: Variant) -> void:
 		push_warning("Unknown preference %s/%s." % [section, key])
 		return
 	_values[section][key] = _sanitised(section, key, value)
+	if section == &"display":
+		_unconfirmed_display.erase(key)
 	_apply(section, key)
 	save()
 	changed.emit(section, key)
+
+
+## Applies a display value for this session only; save() keeps writing the
+## last confirmed value until confirm_display() is called.
+func preview_display(key: StringName, value: Variant) -> void:
+	if not DEFAULTS[&"display"].has(key):
+		push_warning("Unknown display preference %s." % key)
+		return
+	if not _unconfirmed_display.has(key):
+		_unconfirmed_display[key] = get_value(&"display", key)
+	_values[&"display"][key] = _sanitised(&"display", key, value)
+	if _values[&"display"][key] == _unconfirmed_display[key]:
+		_unconfirmed_display.erase(key)
+	_apply(&"display", key)
+	changed.emit(&"display", key)
+
+
+func confirm_display() -> void:
+	_unconfirmed_display.clear()
+	save()
+
+
+func revert_display() -> void:
+	var restored := _unconfirmed_display.duplicate()
+	_unconfirmed_display.clear()
+	for key: StringName in restored:
+		_values[&"display"][key] = restored[key]
+		_apply(&"display", key)
+		changed.emit(&"display", key)
 
 
 ## The gamepad conditioning is owned by GamepadSettings but persisted here, so a
@@ -129,7 +163,10 @@ func save() -> Error:
 	for section: StringName in _values:
 		var entries := {}
 		for key: StringName in _values[section]:
-			entries[String(key)] = _to_json(_values[section][key])
+			var value: Variant = _values[section][key]
+			if section == &"display" and _unconfirmed_display.has(key):
+				value = _unconfirmed_display[key]
+			entries[String(key)] = _to_json(value)
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
