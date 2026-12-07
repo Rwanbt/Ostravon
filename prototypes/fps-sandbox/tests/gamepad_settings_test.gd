@@ -29,7 +29,7 @@ func _run() -> void:
 	_check_dead_zone()
 	_check_curve()
 	_check_look_speeds()
-	_check_aim_assist_policy()
+	await _check_no_hidden_slowdown()
 	_check_clamping()
 	_check_persistence()
 	_check_gamepad_rebinding()
@@ -87,19 +87,34 @@ func _check_look_speeds() -> void:
 		"A custom stage speed is applied")
 
 
-func _check_aim_assist_policy() -> void:
-	var settings := GamepadSettings.new()
-	settings.set_value(&"aim_assist", &"off")
-	_expect(not settings.aim_assist_enabled(), "The off policy disables the assist")
-	_expect(is_zero_approx(settings.aim_assist_strength(&"hip")),
-		"The off policy applies no strength")
-	settings.set_value(&"aim_assist", &"standard")
-	var standard := settings.aim_assist_strength(&"hip")
-	settings.set_value(&"aim_assist", &"assisted")
-	_expect(settings.aim_assist_strength(&"hip") > standard,
-		"The assisted policy is stronger than standard")
-	_expect(settings.aim_assist_strength(&"scope") < settings.aim_assist_strength(&"hip"),
-		"The assist weakens with the zoom stage")
+## The former "aim assist" only damped partial deflections whatever the target:
+## a hidden slowdown. The stick must turn at exactly response × stage speed.
+func _check_no_hidden_slowdown() -> void:
+	var body := (load("res://player/fps_player.tscn") as PackedScene).instantiate() as FpsController
+	root.add_child(body)
+	var controls := LocalFpsInput.new()
+	controls.name = "LocalInput"
+	body.add_child(controls)
+	await process_frame
+	controls.activate()
+	var axis := InputEventJoypadMotion.new()
+	axis.axis = JOY_AXIS_RIGHT_X
+	axis.axis_value = 0.6
+	Input.parse_input_event(axis)
+	await physics_frame
+	var before := body.global_rotation.y
+	await physics_frame
+	var turned := absf(angle_difference(before, body.global_rotation.y))
+	var expected := _preferences.gamepad.response(0.6) * _preferences.gamepad.look_rate(&"hip") \
+		/ Engine.physics_ticks_per_second
+	_expect(is_equal_approx(snappedf(turned, 0.0001), snappedf(expected, 0.0001)),
+		"A partial stick deflection turns at response × look speed (%.5f vs %.5f rad)" % [turned, expected])
+	axis.axis_value = 0.0
+	Input.parse_input_event(axis)
+	_expect(not GamepadSettings.DEFAULTS.has(&"aim_assist"),
+		"No aim-assist setting is offered while no target-based assist exists")
+	controls.set_capture(false)
+	body.queue_free()
 
 
 func _check_clamping() -> void:
@@ -111,15 +126,11 @@ func _check_clamping() -> void:
 		"An out-of-range dead zone is clamped to %s" % top)
 	settings.set_value(&"curve", -3.0)
 	_expect(float(settings.get_value(&"curve")) >= 1.0, "A curve below the range is clamped")
-	settings.set_value(&"aim_assist", &"nonsense")
-	_expect(StringName(settings.get_value(&"aim_assist")) in GamepadSettings.AIM_ASSIST_MODES,
-		"An unknown aim-assist policy falls back to a known one")
 
 
 func _check_persistence() -> void:
 	_preferences.reset_gamepad()
 	_preferences.set_gamepad_value(&"deadzone_inner", 0.31)
-	_preferences.set_gamepad_value(&"aim_assist", &"assisted")
 	var reloaded := PlayerPreferences.new()
 	reloaded.path = PREFERENCES_PATH
 	# Mirror the autoload boot sequence without touching the display settings.
@@ -127,8 +138,6 @@ func _check_persistence() -> void:
 		PlayerPreferences.FORMAT_VERSION, PlayerPreferences.LABEL).get("gamepad", {}))
 	_expect(is_equal_approx(float(reloaded.gamepad.get_value(&"deadzone_inner")), 0.31),
 		"The dead zone survives a restart")
-	_expect(StringName(reloaded.gamepad.get_value(&"aim_assist")) == &"assisted",
-		"The aim-assist policy survives a restart")
 	reloaded.free()
 
 

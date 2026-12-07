@@ -248,11 +248,6 @@ func _build_gamepad_tab() -> void:
 	var device := InputBindings.Device.GAMEPAD
 	_reset_button(rows, "Rétablir les réglages et commandes manette", device)
 	_heading(rows, "Réglages de visée et vibration")
-	_choice(rows, "Aide au ciblage", GamepadSettings.AIM_ASSIST_MODES.map(
-		func(mode: StringName) -> String: return _AIM_ASSIST_LABELS.get(mode, String(mode))),
-		GamepadSettings.AIM_ASSIST_MODES.find(_gamepad_value(&"aim_assist"))
-	).item_selected.connect(func(index: int):
-		_store_gamepad(&"aim_assist", GamepadSettings.AIM_ASSIST_MODES[index]))
 	_slider(rows, "Zone morte du stick", 0.0, 0.6, 0.02, _gamepad_value(&"deadzone_inner"),
 		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
 		func(value: float): _store_gamepad(&"deadzone_inner", value))
@@ -276,12 +271,9 @@ func _build_gamepad_tab() -> void:
 		toggle.button_pressed = bool(_gamepad_value(axis))
 		toggle.toggled.connect(func(enabled: bool): _store_gamepad(axis, enabled))
 		rows.add_child(toggle)
-	_note(rows, "L'aide au ciblage reste hors de la parité classée tant qu'elle n'a pas été validée en test.")
 	_build_bindings(rows, device)
 
 
-const _AIM_ASSIST_LABELS: Dictionary[StringName, String] = {
-	&"off": "Désactivée", &"standard": "Standard", &"assisted": "Renforcée"}
 const _STAGE_LABELS: Dictionary[StringName, String] = {
 	&"hip": "hanche", &"ads": "visée", &"scope": "lunette"}
 

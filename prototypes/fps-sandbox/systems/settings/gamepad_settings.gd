@@ -1,8 +1,9 @@
 class_name GamepadSettings
 extends RefCounted
 
-## Controller conditioning: dead zones, response curve, look speed and the
-## aim-assist policy, kept apart from the key bindings.
+## Controller conditioning: dead zones, response curve and look speed, kept
+## apart from the key bindings. There is no aim assist: the former policy only
+## damped partial deflections whatever the target (a hidden slowdown).
 ##
 ## WHY a separate owner: the bindings live in the InputMap and are rebindable
 ## per action, while these values describe how an analogue stick is turned into
@@ -21,10 +22,6 @@ const LOOK_SPEEDS: Dictionary[StringName, float] = {
 	&"scope": 60.0,
 }
 
-## Aim assist is a policy per device and mode, never a hidden global multiplier:
-## a ranked mode may one day ship it off without touching the movement code.
-const AIM_ASSIST_MODES: Array[StringName] = [&"off", &"standard", &"assisted"]
-
 const DEFAULTS := {
 	&"deadzone_inner": 0.18,
 	&"deadzone_outer": 0.92,
@@ -34,7 +31,6 @@ const DEFAULTS := {
 	&"look_speed_scope": 60.0,
 	&"invert_x": false,
 	&"invert_y": false,
-	&"aim_assist": &"standard",
 	&"vibration": 0.6,
 }
 
@@ -72,10 +68,6 @@ static func sanitised(key: StringName, value: Variant) -> Variant:
 	var fallback: Variant = DEFAULTS[key]
 	if fallback is bool:
 		return value if value is bool else fallback
-	if fallback is StringName:
-		if (value is String or value is StringName) and StringName(value) in AIM_ASSIST_MODES:
-			return StringName(value)
-		return fallback
 	if not SettingsValues.is_finite_number(value):
 		return fallback
 	var number := float(value)
@@ -123,23 +115,4 @@ func look_rate(stage: StringName) -> float:
 	return deg_to_rad(float(get_value(key if DEFAULTS.has(key) else &"look_speed_hip")))
 
 
-func aim_assist_enabled() -> bool:
-	return StringName(get_value(&"aim_assist")) != &"off"
-
-
-## Strength of the aim assist for a zoom stage, zero when the policy is off.
-## Deliberately mild: the analysed games expose the architecture but none of
-## their coefficients, so these are original, conservative values.
-const AIM_ASSIST_STRENGTH: Dictionary[StringName, Dictionary] = {
-	&"standard": {&"hip": 0.25, &"ads": 0.16, &"scope": 0.10},
-	&"assisted": {&"hip": 0.45, &"ads": 0.30, &"scope": 0.18},
-}
-
 const AIM_STAGES: Array[StringName] = [&"hip", &"ads", &"scope"]
-
-
-func aim_assist_strength(stage: StringName) -> float:
-	var policy: StringName = StringName(get_value(&"aim_assist"))
-	if not AIM_ASSIST_STRENGTH.has(policy):
-		return 0.0
-	return float(AIM_ASSIST_STRENGTH[policy].get(stage, 0.0))

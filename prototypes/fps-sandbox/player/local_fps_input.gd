@@ -138,8 +138,7 @@ func _sample_gamepad_look(delta: float) -> void:
 		return
 	var stage := _zoom_stage()
 	var rate := _gamepad.look_rate(stage)
-	var damping := 1.0 - _gamepad.aim_assist_strength(stage) * (1.0 - strength)
-	var turn := stick.normalized() * strength * rate * damping * delta
+	var turn := stick.normalized() * strength * rate * delta
 	_player.apply_look(turn.x if _gamepad.get_value(&"invert_x") else -turn.x,
 		turn.y if _gamepad.get_value(&"invert_y") else -turn.y)
 
