@@ -16,7 +16,16 @@ readonly PROBE_INTERVAL_SECONDS="${OSTRAVON_PROBE_INTERVAL_SECONDS:-3}"
 readonly ENV_KEY_PATTERN='^OSTRAVON_[A-Z0-9_]+$'
 
 log() { printf '%s [%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${channel:-?}" "$*"; }
-fail() { log "ERROR: $*" >&2; exit 1; }
+fail() { log "ERROR: $*" >&2; record_history "failed: $*"; exit 1; }
+
+# One line per outcome in /var/log/ostravon/<channel>-deploy.log (rotated by
+# logrotate), for "what ran when" questions after the journal has moved on.
+record_history() {
+	local directory="${OSTRAVON_HISTORY_DIR:-/var/log/ostravon}"
+	[[ -d "$directory" && -w "$directory" ]] || return 0
+	printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${channel:-?}" "$*" \
+		>> "$directory/${channel:-unknown}-deploy.log"
+}
 
 require_channel() {
 	case "$1" in

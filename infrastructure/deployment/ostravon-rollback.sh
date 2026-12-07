@@ -30,3 +30,4 @@ restart_server
 wait_until_healthy "$previous" "$(manifest_field "$releases_dir/$previous/manifest.json" version)" \
 	|| fail "$previous is unhealthy after rollback (docs/runbooks/diagnostic.md)"
 log "rollback to $previous done in $((SECONDS - started)) s"
+record_history "manual rollback $current -> $previous"

@@ -10,12 +10,13 @@ After=network-online.target
 Type=oneshot
 ExecStart=/usr/local/lib/ostravon/ostravon-deploy.sh %i
 Environment=OSTRAVON_PROBE_USER=ostravon-%i OSTRAVON_PROBE_HOME=/var/lib/ostravon/%i/probe
+Environment=OSTRAVON_HISTORY_DIR=/var/log/ostravon
 TimeoutStartSec=15min
 
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/opt/ostravon/%i /var/lib/ostravon/%i
+ReadWritePaths=/opt/ostravon/%i /var/lib/ostravon/%i /var/log/ostravon
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectKernelTunables=yes
