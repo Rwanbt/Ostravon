@@ -5,7 +5,8 @@
 # `ostravon-deploy.sh <channel> --unblock <id>` re-allows it once fixed.
 set -euo pipefail
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# readlink -f: the scripts are invoked through /usr/local/sbin symlinks.
+script_dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=ostravon-common.sh
 source "${OSTRAVON_LIB:-$script_dir/ostravon-common.sh}"
 
