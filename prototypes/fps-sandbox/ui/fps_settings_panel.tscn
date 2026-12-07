@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/fps_settings_panel.gd" id="1_panel"]
+[ext_resource type="Script" uid="uid://d10fh8krcgx7x" path="res://ui/binding_prompt.gd" id="binding_prompt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxPanel"]
 bg_color = Color(0.07, 0.08, 0.1, 0.94)
@@ -99,3 +100,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.74, 0.8, 1)
 theme_override_font_sizes/font_size = 12
 text = "F1 ou Échap ferme le panneau. Les réglages sont enregistrés localement. Profils expérimentaux : aucun n'est validé."
+
+[node name="Prompt" type="Node" parent="Panel/Margin/Layout/Hint"]
+script = ExtResource("binding_prompt")
+template = "{toggle_settings} ou {pause} ferme le panneau. Les réglages sont enregistrés localement. Profils expérimentaux : aucun n'est validé."

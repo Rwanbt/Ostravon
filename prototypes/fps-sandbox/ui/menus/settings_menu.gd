@@ -223,7 +223,7 @@ func _build_gameplay_tab() -> void:
 	invert.toggled.connect(func(enabled: bool): _store_pref(&"controls", &"invert_y", enabled))
 	rows.add_child(invert)
 	_invert_mouse = invert
-	_note(rows, "La sensibilité en visée multiplie celle calibrée pour chaque arme (F1).")
+	_note(rows, InputBindings.format_prompt("La sensibilité en visée multiplie celle calibrée pour chaque arme ({toggle_settings})."))
 
 
 static func _horizontal_fov(vertical_degrees: float) -> float:
