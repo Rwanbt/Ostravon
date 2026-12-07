@@ -97,11 +97,40 @@
 - name: Apply unit changes before enabling channels
   ansible.builtin.meta: flush_handlers
 
-- name: Enable or disable each channel (server and deploy timer)
+- name: Enable or disable each channel unit
   ansible.builtin.systemd_service:
     name: "{{ item.1 }}@{{ item.0.name }}.{{ 'timer' if item.1 == 'ostravon-deploy' else 'service' }}"
     enabled: "{{ item.0.enabled | bool }}"
-    state: "{{ 'started' if item.0.enabled | bool else 'stopped' }}"
   loop: "{{ ostravon_channels | product(['ostravon', 'ostravon-deploy']) | list }}"
   loop_control:
     label: "{{ item.1 }}@{{ item.0.name }}"
+
+- name: Start or stop the deploy timer
+  ansible.builtin.systemd_service:
+    name: "ostravon-deploy@{{ item.name }}.timer"
+    state: "{{ 'started' if item.enabled | bool else 'stopped' }}"
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# A channel without an installed release has nothing to run: its unit stays
+# inactive because of ConditionPathExists, and asking for "started" again would
+# report a change on every convergence.
+- name: Check whether each channel has an installed release
+  ansible.builtin.stat:
+    path: "/opt/ostravon/{{ item.name }}/current"
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: ostravon_release_links
+
+- name: Start the server only when a release is installed
+  ansible.builtin.systemd_service:
+    name: "ostravon@{{ item.name }}.service"
+    state: started
+  loop: "{{ ostravon_channels }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.enabled | bool
+    - (ostravon_release_links.results | selectattr('item.name', 'equalto', item.name) | first).stat.exists
