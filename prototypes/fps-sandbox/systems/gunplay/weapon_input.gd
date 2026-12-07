@@ -39,9 +39,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"weapon_slot_1"):
-		_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+		_weapon.request_weapon(GunplayWeapon.Slot.PISTOL)
 	elif event.is_action_pressed(&"weapon_slot_2"):
-		_weapon.select_weapon(GunplayWeapon.Slot.SMG)
+		_weapon.request_weapon(GunplayWeapon.Slot.SMG)
 	elif event.is_action_pressed(&"next_weapon"):
 		_weapon.cycle_weapon(1)
 	elif event.is_action_pressed(&"previous_weapon"):
