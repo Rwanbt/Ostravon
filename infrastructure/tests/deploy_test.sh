@@ -175,7 +175,8 @@ echo 0 > "$root/players"
 
 echo "== manual rollback"
 start=$SECONDS
-expect "rollback succeeds" run_deploy "$rollback" dev
+ln -s "$rollback" "$root/bin/ostravon-rollback"
+expect "rollback succeeds through a PATH symlink" run_deploy "$root/bin/ostravon-rollback" dev
 expect "rollback under a minute" is "$(( SECONDS - start < 60 ))" 1
 expect "current is dev-0000002a" is "$(current dev)" dev-0000002a
 expect "rolled-back release is not reinstalled" run_deploy "$deploy" dev
