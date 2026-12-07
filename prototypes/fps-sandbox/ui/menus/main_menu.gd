@@ -24,8 +24,12 @@ func _ready() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	column.position = Vector2(96, -220)
+	# A centred preset pins the node to the top-left corner unless it grows both
+	# ways, which is what keeps the whole menu block centred at any window size.
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	column.custom_minimum_size.x = 320
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
 	var title := Label.new()
