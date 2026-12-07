@@ -121,7 +121,7 @@ func _check_legacy_binding_migration() -> void:
 		"fire": [{"key": int(KEY_G)}], "jump": [{"pad_button": int(JOY_BUTTON_X)}],
 		"reload": [{"pad_button": int(JOY_BUTTON_A)}],
 		"weapon_slot_1": [{"pad_button": int(JOY_BUTTON_RIGHT_SHOULDER)}],
-	}, "gamepad": {"vibration": 0.25}})
+	}, "gamepad": {"curve": 2.25}})
 	var reloaded := _reload_preferences()
 	_expect(_send_pad(JOY_BUTTON_X, &"jump") and _send_pad(JOY_BUTTON_A, &"reload"),
 		"Legacy gamepad swaps remain active when injected on a different device")
@@ -131,7 +131,7 @@ func _check_legacy_binding_migration() -> void:
 	_expect(_send_pad(JOY_BUTTON_RIGHT_SHOULDER, &"weapon_slot_1")
 		and not _send_pad(JOY_BUTTON_RIGHT_SHOULDER, &"next_weapon"),
 		"A recovered default does not duplicate another action’s migrated binding")
-	_expect(reloaded.save() == OK and is_equal_approx(reloaded.gamepad.get_value(&"vibration"), 0.25),
+	_expect(reloaded.save() == OK and is_equal_approx(reloaded.gamepad.get_value(&"curve"), 2.25),
 		"Migration keeps gamepad tuning and saves successfully")
 	reloaded.free()
 	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
@@ -197,12 +197,12 @@ func _check_device_capture_and_reset() -> void:
 	tabs.current_tab = 3
 	var page := tabs.get_tab_control(3)
 	var tuning := _preferences.gamepad
-	_preferences.set_gamepad_value(&"vibration", 0.15)
+	_preferences.set_gamepad_value(&"curve", 2.5)
 	for iteration in range(2):
 		await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
 		_expect(tabs.get_tab_count() == 5 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
 			"Gamepad reset %d retains the selected page without a ghost tab" % (iteration + 1))
-	_expect(tuning == _preferences.gamepad and is_equal_approx(tuning.get_value(&"vibration"), 0.6)
+	_expect(tuning == _preferences.gamepad and is_equal_approx(tuning.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
 		and _send_pad(JOY_BUTTON_A, &"jump") and _send_key(KEY_G, &"jump"),
 		"Gamepad reset restores live tuning and pad defaults but keeps the key override")
 	menu.queue_free()

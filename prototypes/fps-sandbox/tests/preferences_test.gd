@@ -29,6 +29,7 @@ func _run() -> void:
 	_check_rejects_invalid_values()
 	await _check_display_is_transactional()
 	await _check_slider_saves_are_debounced()
+	await _check_every_setting_has_an_effect()
 	_clean()
 	print("Preferences: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -109,7 +110,7 @@ func _check_rejects_invalid_values() -> void:
 	_preferences.set_value(&"view", &"base_fov", 75.0)
 	_write_json(PREFERENCES_PATH, {"version": 3,
 		"display": {"render_scale": "big", "resolution": ["a", {}], "max_fps": [60], "window_mode": 7, "msaa": "x"},
-		"audio": {"Master": [0.3], "Music": "quiet", "Effects": 1e400},
+		"audio": {"Master": [0.3], "Effects": "quiet"},
 		"controls": {"invert_y": "yes"},
 		"view": {"mouse_sensitivity": {}, "camera_view": 3, "ads_sensitivity": null},
 		"gamepad": {"curve": "steep", "look_speed_hip": [1], "invert_x": 4}})
@@ -143,7 +144,7 @@ func _check_display_is_transactional() -> void:
 	await process_frame
 	_expect(_preferences.get_value(&"display", &"window_mode") == &"fullscreen"
 		and _saved_display("window_mode") == "windowed", "F11 switches the session without persisting it")
-	_preferences.set_value(&"audio", &"Music", 0.3)
+	_preferences.set_value(&"audio", &"Effects", 0.3)
 	_expect(_saved_display("window_mode") == "windowed",
 		"Saving another preference never persists an unconfirmed display mode")
 	Input.parse_input_event(fullscreen)
@@ -165,7 +166,7 @@ func _check_display_is_transactional() -> void:
 	_expect(_saved_display("resolution") == Vector2i(1280, 720), "Confirming persists the display change")
 	menu.queue_free()
 	_preferences.set_value(&"display", &"resolution", Vector2i(1600, 900))
-	_preferences.set_value(&"audio", &"Music", 0.7)
+	_preferences.set_value(&"audio", &"Effects", 1.0)
 
 
 func _check_slider_saves_are_debounced() -> void:
@@ -173,25 +174,38 @@ func _check_slider_saves_are_debounced() -> void:
 	var menu := SettingsMenu.new()
 	root.add_child(menu)
 	await process_frame
-	var slider := _find_slider(menu, "Musique")
-	if not _expect(slider != null, "The settings screen exposes a music slider"):
+	var slider := _find_slider(menu, "Effets")
+	if not _expect(slider != null, "The settings screen exposes an effects slider"):
 		return
 	for step in range(10):
 		slider.value = 0.1 + step * 0.05
 	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.7) and _preferences.has_pending_save()
-		and is_equal_approx(_preferences.get_value(&"audio", &"Music"), 0.55),
+	_expect(is_equal_approx(float(saved["audio"]["Effects"]), 1.0) and _preferences.has_pending_save()
+		and is_equal_approx(_preferences.get_value(&"audio", &"Effects"), 0.55),
 		"Dragging a slider applies live but defers the file write")
 	await create_timer(PlayerPreferences.SAVE_DEBOUNCE_SECONDS + 0.2).timeout
 	saved = JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.55) and not _preferences.has_pending_save(),
+	_expect(is_equal_approx(float(saved["audio"]["Effects"]), 0.55) and not _preferences.has_pending_save(),
 		"The settled slider value is written once")
 	slider.value = 0.25
 	_preferences.flush_pending_save()
 	saved = JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.25), "A pending write is flushed on demand (quit)")
+	_expect(is_equal_approx(float(saved["audio"]["Effects"]), 0.25), "A pending write is flushed on demand (quit)")
 	menu.queue_free()
-	_preferences.set_value(&"audio", &"Music", 0.7)
+	_preferences.set_value(&"audio", &"Effects", 1.0)
+
+
+## Each listed control was shown without any consumer: no audio player on the
+## Interface and Music buses, no rumble call, no scoped zoom stage.
+func _check_every_setting_has_an_effect() -> void:
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	for title in ["Interface", "Musique", "Vibration", "Vitesse de visée · lunette"]:
+		_expect(_find_slider(menu, title) == null, "No inert « %s » slider is offered" % title)
+	_expect(_find_slider(menu, "Effets") != null and _find_slider(menu, "Volume général") != null,
+		"The volumes with real consumers stay available")
+	menu.queue_free()
 
 
 func _find_slider(menu: Node, title: String) -> HSlider:
