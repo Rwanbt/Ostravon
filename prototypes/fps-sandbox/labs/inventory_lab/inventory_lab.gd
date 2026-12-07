@@ -3,6 +3,7 @@ extends Control
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
 const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
+const Slot = preload("res://labs/inventory_lab/inventory_slot.gd")
 const SLOT_LABELS: Array[String] = ["ARME 1", "ARME 2", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const ACCENT := Color("80b7af")
 const MUTED := Color("9aaeb5")
@@ -22,6 +23,9 @@ var _capacity_label: Label
 var _weight: ProgressBar
 var _detail: Label
 var _status: Label
+var _context: PopupMenu
+var _context_id: int = 0
+var _generation: int = 0
 
 
 func _ready() -> void:
@@ -50,6 +54,7 @@ func _reset_lab() -> void:
 		if _quickbar.bind_slot(index, instance_id) != Quickbar.Result.ACCEPTED:
 			_status.text = "Échec de préparation des raccourcis."
 			return
+	_generation += 1
 	_selected_id = 0
 	_selection.clear()
 	_multi.set_pressed_no_signal(false)
@@ -91,7 +96,7 @@ func _build_ui() -> void:
 	quick_row.add_theme_constant_override("separation", 6)
 	root.add_child(quick_row)
 	for index in range(Quickbar.SLOT_COUNT):
-		var button := _slot_button(Vector2(108, 78))
+		var button := _slot_button(Vector2(108, 78), true, index)
 		button.pressed.connect(_select_quick_slot.bind(index))
 		_quick_buttons.append(button)
 		quick_row.add_child(button)
@@ -133,7 +138,7 @@ func _build_ui() -> void:
 	grid.add_theme_constant_override("v_separation", 6)
 	storage.add_child(grid)
 	for index in range(16):
-		var button := _slot_button(Vector2(108, 74))
+		var button := _slot_button(Vector2(108, 74), false, index)
 		button.pressed.connect(_select_bag_slot.bind(index))
 		_bag_buttons.append(button)
 		grid.add_child(button)
@@ -159,7 +164,13 @@ func _build_ui() -> void:
 	_status = _label("", 15, ACCENT)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_status)
-	root.add_child(_label("Prototype local • Glisser-déposer, menu contextuel et raccourcis remappables à venir.", 13, MUTED))
+	root.add_child(_label("Prototype local • Déplacer, fusionner ou assigner par glisser-déposer. Dépôt physique à venir.", 13, MUTED))
+	_context = PopupMenu.new()
+	add_child(_context)
+	_context.add_item("Inspecter", 0)
+	_context.add_item("Diviser la pile", 1)
+	_context.add_item("Annuler la sélection", 2)
+	_context.id_pressed.connect(_context_action)
 
 
 func _select_bag_slot(index: int) -> void:
@@ -286,13 +297,120 @@ func _refresh(message: String) -> void:
 	_status.text = message
 
 
+# Drag data is a lab-local intent, not an inventory snapshot or a network request.
+func drag_payload(quick: bool, index: int) -> Dictionary:
+	if _bag == null or _quickbar == null:
+		return {}
+	var stack := _quickbar.resolve(index) if quick else _bag.slot(index)
+	if stack.is_empty():
+		return {}
+	var identity: int = stack["instance_id"]
+	var ids: Array[int] = [identity]
+	if not quick and _selection.has(identity) and _selection.size() > 1:
+		ids.assign(_selection)
+	return {"generation": _generation, "quick": quick, "index": index,
+		"id": identity, "ids": ids}
+
+
+func can_drop_slot(quick: bool, index: int, data: Variant) -> bool:
+	if not data is Dictionary or _bag == null or _quickbar == null:
+		return false
+	if data.get("generation") != _generation or not data.get("quick") is bool:
+		return false
+	if not data.get("index") is int or not data.get("id") is int or not data.get("ids") is Array:
+		return false
+	var source: Dictionary = drag_payload(data["quick"], data["index"])
+	if source.is_empty() or source["id"] != data["id"] or source["ids"] != data["ids"]:
+		return false
+	if data["quick"] == quick and data["index"] == index:
+		return false
+	if quick:
+		return index >= 0 and index < Quickbar.SLOT_COUNT and data["ids"].size() == 1
+	return not data["quick"] and index >= 0 and index < _bag.capacity()
+
+
+func drop_slot(quick: bool, index: int, data: Variant) -> void:
+	if not can_drop_slot(quick, index, data):
+		return
+	if quick:
+		var result: Quickbar.Result
+		if data["quick"]:
+			result = _quickbar.exchange(data["index"], index)
+		else:
+			result = _quickbar.bind_slot(index, data["id"])
+		_refresh("Raccourci modifié." if result == Quickbar.Result.ACCEPTED else "Raccourci incompatible.")
+		return
+	if data["ids"].size() > 1:
+		_move_group(index, data["ids"])
+		return
+	var source_index: int = data["index"]
+	var source := _bag.slot(source_index)
+	var target := _bag.slot(index)
+	var result: Bag.Result
+	if not target.is_empty() and source["item_id"] == target["item_id"] and int(_catalog.definition(source["item_id"])["max_stack"]) > 1:
+		result = _bag.transfer_to(_bag, source_index, index, source["instance_id"], source["quantity"])
+	else:
+		result = _bag.move(source_index, index)
+	_refresh("Objet déplacé." if result == Bag.Result.ACCEPTED else "Déplacement refusé.")
+
+
+# In this local lab a group can move to a contiguous run of empty slots.
+# Every destination is checked before mutation; move cannot fail after that check.
+func _move_group(start: int, ids: Array) -> void:
+	var sources: Array[int] = []
+	for identity: int in ids:
+		var source := _bag.find_instance(identity)
+		if source < 0 or sources.has(source):
+			_refresh("Sélection obsolète.")
+			return
+		sources.append(source)
+	sources.sort()
+	if start + sources.size() > _bag.capacity():
+		_refresh("Pas assez de places contiguës.")
+		return
+	for offset in range(sources.size()):
+		if not _bag.slot(start + offset).is_empty():
+			_refresh("La destination groupée doit être libre.")
+			return
+	for offset in range(sources.size()):
+		var result := _bag.move(sources[offset], start + offset)
+		assert(result == Bag.Result.ACCEPTED)
+	_refresh("Sélection déplacée.")
+
+
+func open_slot_context(quick: bool, index: int) -> void:
+	if _bag == null or _quickbar == null:
+		return
+	var stack := _quickbar.resolve(index) if quick else _bag.slot(index)
+	if stack.is_empty():
+		return
+	_context_id = stack["instance_id"]
+	_context.set_item_disabled(1, quick or int(stack["quantity"]) < 2)
+	_context.position = Vector2i(get_global_mouse_position())
+	_context.popup()
+
+
+func _context_action(action: int) -> void:
+	if action == 2:
+		_clear_selection()
+		return
+	if _bag.find_instance(_context_id) < 0:
+		_refresh("Objet absent.")
+		return
+	_selection.assign([_context_id])
+	_refresh("Objet sélectionné.")
+	if action == 1 and not _split_button.disabled:
+		_split_amount.get_line_edit().grab_focus()
+
+
 func _stack_text(stack: Dictionary) -> String:
 	var definition := _catalog.definition(stack["item_id"])
 	return "%s\n×%d" % [definition.get("display_name", stack["item_id"]), stack["quantity"]]
 
 
-func _slot_button(minimum: Vector2) -> Button:
-	var button := Button.new()
+func _slot_button(minimum: Vector2, quick: bool, index: int) -> Button:
+	var button := Slot.new()
+	button.configure(self, quick, index)
 	button.custom_minimum_size = minimum
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 13)
