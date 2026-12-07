@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MENU := preload("res://network/multiplayer_lab.tscn")
+const REMOTE_MOVEMENT_TIMEOUT_MS := 4000
 
 var _session: ArenaNetworkSession
 var _failures := 0
@@ -147,8 +148,12 @@ func _client() -> void:
 	_expect(local.acknowledged > 0 and _session.latency_ms >= 0
 		and local.body.global_position.distance_to(local_start) > 1.2,
 		"Local movement is driven by acknowledged snapshots")
-	var current_remote := _session.players.get(remote_id) as ArenaNetworkAvatar
-	_expect(current_remote != null and current_remote.global_position.distance_to(remote_start) > 1.2,
+	# The other client may start moving later (bravo joins second and waits
+	# 0.6 s), so wait for its displacement instead of sampling it once.
+	var remote_deadline := Time.get_ticks_msec() + REMOTE_MOVEMENT_TIMEOUT_MS
+	while not _remote_moved(remote_id, remote_start) and Time.get_ticks_msec() < remote_deadline:
+		await process_frame
+	_expect(_remote_moved(remote_id, remote_start),
 		"Remote mannequin interpolates the other player's movement")
 	if _role == "bravo":
 		_mark(_sync_file)
@@ -161,6 +166,11 @@ func _client() -> void:
 			await process_frame
 	_session.disconnect_session()
 	_expect(_session.players.is_empty() and _session.local_id == 0, "Client clears the session on disconnect")
+
+
+func _remote_moved(remote_id: int, remote_start: Vector3) -> bool:
+	var current_remote := _session.players.get(remote_id) as ArenaNetworkAvatar
+	return current_remote != null and current_remote.global_position.distance_to(remote_start) > 1.2
 
 
 func _mark(path: String) -> void:
