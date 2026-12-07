@@ -41,6 +41,11 @@ enum MotionField {
 ## a crouch pressed a few frames before the sprint threshold still slides.
 ## Zero reproduces the original one-frame trigger of P0.3 and is the default.
 @export_range(0.0, 0.4) var slide_input_buffer: float = 0.0
+## Slide jumps are a first-class move in the reference movement model: Titanfall
+## 2 keeps jumping out of a slide and only caps the horizontal speed on the way
+## out (slideMaxJumpSpeed 350 against a 320 max walk speed, so 7.5 m/s here).
+@export var slide_jump_enabled: bool = true
+@export_range(0.0, 20.0) var slide_jump_speed_cap: float = 7.5
 
 @export_group("Prone")
 @export_range(0.30, 0.65) var prone_height: float = 0.45
@@ -385,6 +390,9 @@ func _update_slide(delta: float) -> void:
 		_update_stance(delta)
 		move_and_slide()
 		return
+	# A slide is the fastest way to carry momentum into a jump, so the request is
+	# kept instead of being swallowed, as the reference jump-grace model does.
+	var jumping := _jump_requested and slide_jump_enabled
 	_jump_requested = false
 	_update_stance(delta)
 	var heading := _slide_velocity.normalized()
@@ -402,7 +410,18 @@ func _update_slide(delta: float) -> void:
 		(slope_acceleration * slide_slope_influence - slide_friction - active_brake) * delta)
 	if active_brake > 0.0 and speed <= STOP_SPEED:
 		speed = 0.0
-	velocity = Vector3(heading.x * speed, 0.0, heading.y * speed)
+	# The launch keeps the slide momentum, capped like the reference does, so the
+	# jump neither stalls the player nor turns the slide into a free speed boost.
+	var launch_speed := minf(speed, slide_jump_speed_cap) if slide_jump_speed_cap > 0.0 else speed
+	velocity = Vector3(heading.x * launch_speed, 0.0, heading.y * launch_speed)
+	if jumping:
+		# Leave the slide upright on the same frame as the jump, so the capsule
+		# stands and the airborne path starts from the slide momentum.
+		_posture = Posture.UPRIGHT
+		_slide_remaining = 0.0
+		velocity.y = jump_impulse
+		move_and_slide()
+		return
 	move_and_slide()
 	_slide_remaining -= delta
 	_slide_velocity = Vector2(velocity.x, velocity.z) if is_on_wall() else heading * speed
