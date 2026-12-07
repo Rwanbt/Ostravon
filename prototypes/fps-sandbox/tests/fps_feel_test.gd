@@ -26,8 +26,8 @@ func _run() -> void:
 	create_timer(60.0).timeout.connect(_timeout)
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
-	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	if not _expect(change_scene_to_file(main_scene) == OK, "Project main scene loads"):
+	var main_scene: String = "res://labs/movement_lab/movement_lab.tscn"
+	if not _expect(change_scene_to_file(main_scene) == OK, "Movement Lab loads"):
 		quit(1)
 		return
 	await scene_changed
@@ -68,7 +68,7 @@ func _check_structure() -> void:
 	_expect(InputMap.has_action(&"toggle_settings"), "InputMap exposes toggle_settings")
 	var f1_found := false
 	for event in InputMap.action_get_events(&"toggle_settings"):
-		if event is InputEventKey and event.keycode == KEY_F1:
+		if event is InputEventKey and event.physical_keycode == KEY_F1:
 			f1_found = true
 	_expect(f1_found, "toggle_settings is bound to F1")
 	_expect(_panel.parameter_keys().slice(0, 10) == [
@@ -86,7 +86,7 @@ func _check_head_bob_disabled() -> void:
 	var peak := 0.0
 	for i in 60:
 		await physics_frame
-		peak = maxf(peak, absf(_camera.position.y))
+		peak = maxf(peak, absf(_camera.effects_offset.y))
 	Input.action_release(&"move_forward")
 	await _frames(20)
 	_expect(peak < 0.001, "Disabled head bob leaves the camera still (peak %.4f m)" % peak)
@@ -100,13 +100,13 @@ func _check_head_bob_enabled() -> void:
 	var peak := 0.0
 	for i in 90:
 		await physics_frame
-		peak = maxf(peak, absf(_camera.position.y))
+		peak = maxf(peak, absf(_camera.effects_offset.y))
 	_expect(peak > 0.004 and peak <= 0.02,
 		"Enabled head bob stays subtle (peak %.4f m)" % peak)
 	Input.action_release(&"move_forward")
 	await _frames(90)
-	_expect(absf(_camera.position.y) < 0.002,
-		"Head bob fades out when the player stops (%.4f m)" % absf(_camera.position.y))
+	_expect(absf(_camera.effects_offset.y) < 0.002,
+		"Head bob fades out when the player stops (%.4f m)" % absf(_camera.effects_offset.y))
 
 
 func _check_sprint_fov() -> void:
@@ -144,7 +144,7 @@ func _check_stair_camera_smoothing() -> void:
 	await _frames(20)
 	var smoothed := await _measure_stairs(&"move_backward", 70)
 
-	var resting := absf(_camera.position.y)
+	var resting := absf(_camera.effects_offset.y)
 	_camera.stair_camera_smoothing = 0.5
 	_expect(raw["raw_dy"] > 0.12,
 		"Raw stair ascent snaps the body %.3f m in one frame" % raw["raw_dy"])
@@ -207,7 +207,7 @@ func _measure_descent() -> Dictionary:
 		max_camera_dy = maxf(max_camera_dy, absf(camera_y - previous_camera))
 		previous_camera = camera_y
 		max_fall_speed = maxf(max_fall_speed, absf(minf(_player.velocity.y, 0.0)))
-		var offset := absf(_camera.position.y)
+		var offset := absf(_camera.effects_offset.y)
 		max_offset = maxf(max_offset, offset)
 		if offset > 0.01:
 			offset_frames += 1
@@ -438,6 +438,7 @@ func _check_settings_restore() -> void:
 func _check_panel_suspends_input() -> void:
 	var open_event := InputEventKey.new()
 	open_event.keycode = KEY_F1
+	open_event.physical_keycode = KEY_F1
 	open_event.pressed = true
 	Input.parse_input_event(open_event)
 	await _frames(2)
@@ -467,7 +468,7 @@ func _measure_stairs(action: StringName, frames: int) -> Dictionary:
 		var pivot_y: float = pivot.global_position.y
 		raw_dy = maxf(raw_dy, absf(pivot_y - previous_pivot))
 		previous_pivot = pivot_y
-		var offset := absf(_camera.position.y)
+		var offset := absf(_camera.effects_offset.y)
 		max_offset = maxf(max_offset, offset)
 		if offset > 0.01:
 			offset_frames += 1
