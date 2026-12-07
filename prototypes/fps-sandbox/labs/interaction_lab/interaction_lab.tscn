@@ -1,0 +1,129 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://labs/interaction_lab/interaction_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="3_input"]
+[ext_resource type="Script" path="res://systems/interaction/interaction_target.gd" id="4_target"]
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.13, 0.18, 0.23, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.86, 1, 1)
+ambient_light_energy = 0.7
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.35, 0.39, 0.42, 1)
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.6, 0.48, 0.32, 1)
+[sub_resource type="StandardMaterial3D" id="ItemMaterial"]
+albedo_color = Color(0.1, 0.65, 0.85, 1)
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(12, 0.2, 12)
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(12, 0.2, 12)
+[sub_resource type="BoxShape3D" id="StandShape"]
+size = Vector3(0.8, 1.15, 0.8)
+[sub_resource type="BoxMesh" id="StandMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(0.8, 1.15, 0.8)
+[sub_resource type="BoxShape3D" id="ItemShape"]
+size = Vector3(0.36, 0.36, 0.36)
+[sub_resource type="BoxMesh" id="ItemMesh"]
+material = SubResource("ItemMaterial")
+size = Vector3(0.36, 0.36, 0.36)
+
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(1.3, 2, 0.2)
+[sub_resource type="BoxMesh" id="WallMesh"]
+material = SubResource("WallMaterial")
+size = Vector3(1.3, 2, 0.2)
+
+[node name="InteractionLab" type="Node3D"]
+script = ExtResource("1_lab")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+shadow_enabled = true
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+[node name="Stand" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.575, 1.3)
+[node name="Mesh" type="MeshInstance3D" parent="Stand"]
+mesh = SubResource("StandMesh")
+[node name="Collision" type="CollisionShape3D" parent="Stand"]
+shape = SubResource("StandShape")
+[node name="Occluder" type="StaticBody3D" parent="."]
+position = Vector3(3, 1, 1.5)
+[node name="Mesh" type="MeshInstance3D" parent="Occluder"]
+mesh = SubResource("WallMesh")
+[node name="Collision" type="CollisionShape3D" parent="Occluder"]
+shape = SubResource("WallShape")
+[node name="Targets" type="Node3D" parent="."]
+[node name="Component" type="StaticBody3D" parent="Targets"]
+position = Vector3(0, 1.33, 1.3)
+collision_mask = 0
+script = ExtResource("4_target")
+target_id = 1
+display_name = "Composant"
+[node name="Mesh" type="MeshInstance3D" parent="Targets/Component"]
+mesh = SubResource("ItemMesh")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Targets/Component"]
+shape = SubResource("ItemShape")
+[node name="HiddenComponent" type="StaticBody3D" parent="Targets"]
+position = Vector3(3, 0.18, 0.5)
+collision_mask = 0
+script = ExtResource("4_target")
+target_id = 2
+display_name = "Cellule énergétique"
+[node name="Mesh" type="MeshInstance3D" parent="Targets/HiddenComponent"]
+mesh = SubResource("ItemMesh")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Targets/HiddenComponent"]
+shape = SubResource("ItemShape")
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 3)
+[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("3_input")
+[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Crosshair" type="Label" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -16.0
+offset_right = 12.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+[node name="Prompt" type="Label" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 32.0
+offset_right = 300.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+[node name="Status" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 600.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "Interaction Lab — E : ramasser | G : déposer | Échap : souris"
