@@ -100,6 +100,31 @@ func insert(index: int, instance_id: int, item_id: String, quantity: int) -> Res
 	return Result.ACCEPTED
 
 
+# Authority-created resource unit. Prefer an existing compatible stack; only
+# allocate a new stack when necessary. Failed grants never change the bag.
+func grant_resource_unit(item_id: String, new_instance_id: int) -> Result:
+	if _catalog == null:
+		return Result.NOT_CONFIGURED
+	var definition := _catalog.definition(item_id)
+	if definition.get("category", "") != "resource":
+		return Result.UNKNOWN_ITEM
+	var unit_weight: int = definition["weight_grams"]
+	if unit_weight > _max_weight_grams - weight_grams():
+		return Result.TOO_HEAVY
+	for stack: Dictionary in _slots:
+		if stack.get("item_id", "") != item_id:
+			continue
+		if stack["unit_weight_grams"] != unit_weight:
+			return Result.CATALOG_MISMATCH
+		if int(stack["quantity"]) < int(definition["max_stack"]):
+			stack["quantity"] = int(stack["quantity"]) + 1
+			return Result.ACCEPTED
+	var destination := first_free_slot()
+	if destination < 0:
+		return Result.OCCUPIED
+	return insert(destination, new_instance_id, item_id, 1)
+
+
 func remove(index: int) -> Dictionary:
 	if not _valid_slot(index):
 		return {}

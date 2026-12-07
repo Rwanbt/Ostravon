@@ -59,3 +59,7 @@ func reconcile() -> void:
 func matches_tool(item_id: String) -> bool:
 	var stack := active_tool()
 	return not stack.is_empty() and stack.get("item_id") == item_id
+
+
+func belongs_to(bag: Bag) -> bool:
+	return bag != null and _bag == bag
