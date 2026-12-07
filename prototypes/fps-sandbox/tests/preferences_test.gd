@@ -26,6 +26,7 @@ func _run() -> void:
 	_clean()
 	_check_migration_from_calibration()
 	await _check_applies_to_network_avatar()
+	_check_rejects_invalid_values()
 	_clean()
 	print("Preferences: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -91,6 +92,37 @@ func _check_applies_to_network_avatar() -> void:
 	body.queue_free()
 	for key: StringName in [&"mouse_sensitivity", &"ads_sensitivity", &"base_fov"]:
 		_preferences.set_value(&"view", key, PlayerPreferences.DEFAULTS[&"view"][key])
+
+
+func _check_rejects_invalid_values() -> void:
+	for value: Variant in [NAN, INF, -INF, "loud", [1.0], {}, null]:
+		_preferences.set_value(&"audio", &"Master", value)
+		_expect(is_equal_approx(_preferences.get_value(&"audio", &"Master"), 0.8),
+			"Master volume rejects %s" % var_to_str(value))
+		_preferences.set_value(&"view", &"base_fov", value)
+		_expect(is_equal_approx(_preferences.get_value(&"view", &"base_fov"), 75.0),
+			"Field of view rejects %s" % var_to_str(value))
+	_preferences.set_value(&"view", &"base_fov", 500.0)
+	_expect(is_equal_approx(_preferences.get_value(&"view", &"base_fov"), 110.0), "Field of view is clamped")
+	_preferences.set_value(&"view", &"base_fov", 75.0)
+	_write_json(PREFERENCES_PATH, {"version": 3,
+		"display": {"render_scale": "big", "resolution": ["a", {}], "max_fps": [60], "window_mode": 7, "msaa": "x"},
+		"audio": {"Master": [0.3], "Music": "quiet", "Effects": 1e400},
+		"controls": {"invert_y": "yes"},
+		"view": {"mouse_sensitivity": {}, "camera_view": 3, "ads_sensitivity": null},
+		"gamepad": {"curve": "steep", "vibration": [1], "aim_assist": 4}})
+	_reload()
+	var defaults := PlayerPreferences.DEFAULTS
+	var intact := true
+	for section: StringName in defaults:
+		for key: StringName in defaults[section]:
+			intact = intact and _preferences.get_value(section, key) == defaults[section][key]
+	_expect(intact, "A hand-edited file with wrong types falls back to every default")
+	_expect(is_equal_approx(_preferences.gamepad.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
+		and _preferences.gamepad.get_value(&"aim_assist") == GamepadSettings.DEFAULTS[&"aim_assist"],
+		"Gamepad values with wrong types fall back to their defaults")
+	_clean()
+	_reload()
 
 
 func _expect(condition: bool, label: String) -> bool:

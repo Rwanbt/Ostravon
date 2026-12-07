@@ -222,25 +222,39 @@ func _apply_volume(bus: StringName, linear: float) -> void:
 	AudioServer.set_bus_mute(index, linear <= 0.0)
 
 
+## Any value from a file or a caller is untrusted: a wrong type or a non-finite
+## number falls back to the default instead of reaching the engine.
 func _sanitised(section: StringName, key: StringName, value: Variant) -> Variant:
 	var fallback: Variant = DEFAULTS[section][key]
+	if fallback is bool:
+		return value if value is bool else fallback
+	if fallback is StringName:
+		var choices: Array[StringName] = _choices_for(key)
+		if (value is String or value is StringName) and StringName(value) in choices:
+			return StringName(value)
+		return fallback
+	if fallback is Vector2i:
+		return value if value is Vector2i and value.x >= 640 and value.y >= 360 else fallback
+	if not SettingsValues.is_finite_number(value):
+		return fallback
 	match key:
-		&"window_mode": return StringName(value) if StringName(value) in WINDOW_MODES else fallback
-		&"vsync": return StringName(value) if StringName(value) in VSYNC_MODES else fallback
 		&"max_fps": return int(value) if int(value) in FRAME_LIMITS else fallback
 		&"msaa": return int(value) if int(value) in MSAA_LEVELS else fallback
 		&"render_scale": return clampf(float(value), 0.5, 1.0)
-		&"resolution":
-			var size := value as Vector2i
-			return size if size.x >= 640 and size.y >= 360 else fallback
-		&"invert_y": return bool(value)
-		&"camera_view": return StringName(value) if StringName(value) in CAMERA_VIEWS else fallback
 	if section == &"audio":
 		return clampf(float(value), 0.0, 1.0)
 	if VIEW_RANGES.has(key):
 		var span: Vector2 = VIEW_RANGES[key]
 		return clampf(float(value), span.x, span.y)
 	return fallback
+
+
+static func _choices_for(key: StringName) -> Array[StringName]:
+	match key:
+		&"window_mode": return WINDOW_MODES
+		&"vsync": return VSYNC_MODES
+		&"camera_view": return CAMERA_VIEWS
+	return []
 
 
 static func _to_json(value: Variant) -> Variant:
@@ -253,16 +267,11 @@ static func _to_json(value: Variant) -> Variant:
 
 static func _from_json(fallback: Variant, stored: Variant) -> Variant:
 	if fallback is Vector2i:
-		return Vector2i(int(stored[0]), int(stored[1])) if stored is Array and stored.size() == 2 else fallback
-	if fallback is StringName:
-		return StringName(String(stored))
-	if fallback is bool:
-		return bool(stored)
-	if fallback is int:
-		return int(stored)
-	if fallback is float:
-		return float(stored)
-	return fallback
+		if stored is Array and stored.size() == 2 and SettingsValues.is_finite_number(stored[0]) \
+				and SettingsValues.is_finite_number(stored[1]):
+			return Vector2i(int(stored[0]), int(stored[1]))
+		return fallback
+	return stored
 
 
 static func _vsync_mode(mode: StringName) -> DisplayServer.VSyncMode:
