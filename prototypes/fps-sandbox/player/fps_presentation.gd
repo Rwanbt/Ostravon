@@ -90,6 +90,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		set_camera_view(CameraView.FIRST_PERSON if _camera_view == CameraView.THIRD_PERSON
 			else CameraView.THIRD_PERSON)
+		var preferences := get_node_or_null("/root/Preferences") as PlayerPreferences
+		if preferences != null:
+			preferences.set_value(&"view", &"camera_view",
+				&"third_person" if _camera_view == CameraView.THIRD_PERSON else &"first_person")
 	get_viewport().set_input_as_handled()
 
 

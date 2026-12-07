@@ -27,10 +27,6 @@ const LABEL_COLUMN_WIDTH := 220
 const READOUT_MINIMUM_WIDTH := 150
 
 const DISPLAY_CONFIRM_SECONDS: float = 12.0
-const SENSITIVITY_KEY: StringName = &"mouse_sensitivity"
-const FOV_KEY: StringName = &"base_fov"
-const DEFAULT_SENSITIVITY: float = 0.12
-const DEFAULT_FOV: float = 75.0
 const WINDOW_MODE_LABELS := {&"windowed": "Fenêtré", &"borderless": "Plein écran fenêtré",
 	&"fullscreen": "Plein écran exclusif"}
 const VSYNC_LABELS := {&"on": "Activée", &"adaptive": "Adaptative", &"off": "Désactivée"}
@@ -208,51 +204,30 @@ func _process(_delta: float) -> void:
 func _build_gameplay_tab() -> void:
 	var rows := _tab("Jouabilité")
 	_heading(rows, "Caméra et souris")
-	_slider(rows, "Sensibilité de la souris", 0.02, 0.5, 0.005,
-		_movement_value(SENSITIVITY_KEY, DEFAULT_SENSITIVITY),
+	_slider(rows, "Sensibilité de la souris", 0.02, 0.5, 0.005, _pref(&"view", &"mouse_sensitivity"),
 		func(value: float) -> String: return "%.3f °/px" % value,
-		func(value: float): _write_movement_value(SENSITIVITY_KEY, value))
-	_slider(rows, "Champ de vision vertical", 55.0, 100.0, 1.0, _movement_value(FOV_KEY, DEFAULT_FOV),
+		func(value: float): _store_pref(&"view", &"mouse_sensitivity", value))
+	_slider(rows, "Sensibilité en visée (ADS)", 0.1, 2.0, 0.05, _pref(&"view", &"ads_sensitivity"),
+		func(value: float) -> String: return "× %.2f" % value,
+		func(value: float): _store_pref(&"view", &"ads_sensitivity", value))
+	_slider(rows, "Champ de vision vertical", 55.0, 100.0, 1.0, _pref(&"view", &"base_fov"),
 		func(value: float) -> String: return "%d° (≈ %d° horizontal en 16:9)" % [roundi(value), roundi(_horizontal_fov(value))],
-		func(value: float): _write_movement_value(FOV_KEY, value))
+		func(value: float): _store_pref(&"view", &"base_fov", value))
+	var views := _choice(rows, "Caméra au lancement", ["Première personne", "Troisième personne"],
+		PlayerPreferences.CAMERA_VIEWS.find(_pref(&"view", &"camera_view")))
+	views.item_selected.connect(func(index: int):
+		_store_pref(&"view", &"camera_view", PlayerPreferences.CAMERA_VIEWS[index]))
 	var invert := CheckButton.new()
 	invert.text = "Inverser l'axe vertical"
 	invert.button_pressed = _pref(&"controls", &"invert_y")
 	invert.toggled.connect(func(enabled: bool): _store_pref(&"controls", &"invert_y", enabled))
 	rows.add_child(invert)
 	_invert_mouse = invert
-	_note(rows, "La sensibilité en visée se règle par arme dans le panneau de calibration F1.")
+	_note(rows, "La sensibilité en visée multiplie celle calibrée pour chaque arme (F1).")
 
 
 static func _horizontal_fov(vertical_degrees: float) -> float:
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical_degrees) * 0.5) * 16.0 / 9.0))
-
-
-func _movement_panel() -> FpsSettingsPanel:
-	var scene := get_tree().current_scene
-	return scene.find_child("FpsSettingsPanel", true, false) as FpsSettingsPanel if scene else null
-
-
-func _movement_value(key: StringName, fallback: float) -> float:
-	var panel := _movement_panel()
-	if panel != null:
-		return panel.get_parameter(key)
-	var saved := MovementSettingsStore.new().load_settings()
-	return float(saved.get("values", {}).get(key, fallback))
-
-
-## Writes through the F1 panel when a player is loaded, otherwise into the same
-## saved file, so the menu and the panel never disagree about a value.
-func _write_movement_value(key: StringName, value: float) -> void:
-	var panel := _movement_panel()
-	if panel != null:
-		panel.set_parameter(key, value)
-		return
-	var store := MovementSettingsStore.new()
-	var saved := store.load_settings()
-	var values: Dictionary = saved.get("values", {})
-	values[key] = value
-	store.save_settings(values, saved.get("custom", {}), saved.get("last_profile", &""), saved.get("smg", {}))
 
 
 # --- Audio -------------------------------------------------------------------

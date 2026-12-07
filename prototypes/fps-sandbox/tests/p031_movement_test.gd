@@ -113,10 +113,12 @@ func _check_panel_rows() -> void:
 	var rows := _rows()
 	_expect(rows.get_child_count() == _panel.parameter_keys().size(),
 		"Category filtering keeps the flat historical row list")
-	_expect(_panel.parameter_keys().slice(0, 10) == [
-		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration", &"mouse_sensitivity",
-		&"air_control", &"base_fov", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
-	], "The first ten parameters keep their order")
+	_expect(_panel.parameter_keys().slice(0, 8) == [
+		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration",
+		&"air_control", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
+	] and not _panel.parameter_keys().has(&"mouse_sensitivity")
+		and not _panel.parameter_keys().has(&"base_fov"),
+		"F1 keeps its P0.2.2 calibration order; sensitivity and FOV are player preferences")
 	for key: StringName in [&"slide_input_buffer", &"movement_tilt_degrees", &"landing_dip",
 			&"slide_camera_drop", &"slide_fov_boost"]:
 		_expect(_panel.parameter_keys().has(key), "F1 exposes %s" % key)

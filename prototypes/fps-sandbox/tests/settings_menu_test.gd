@@ -135,8 +135,8 @@ func _check_legacy_binding_migration() -> void:
 		"Migration keeps gamepad tuning and saves successfully")
 	reloaded.free()
 	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
-	_expect(int(stored.version) == 2 and stored.bindings.gamepad.has("jump")
-		and stored.bindings.keyboard_mouse.has("fire"), "V2 persists per-device differences")
+	_expect(int(stored.version) == PlayerPreferences.FORMAT_VERSION and stored.bindings.gamepad.has("jump")
+		and stored.bindings.keyboard_mouse.has("fire"), "The current format persists per-device differences")
 	reloaded = _reload_preferences()
 	_expect(_send_pad(JOY_BUTTON_X, &"jump") and _send_key(KEY_G, &"fire"),
 		"Independent bindings survive a v2 restart")
@@ -277,24 +277,19 @@ func _check_main_menu_navigation() -> void:
 
 
 func _check_settings_menu_writes_owners() -> void:
-	var menu := SettingsMenu.new()
-	root.add_child(menu)
-	await process_frame
-	menu._write_movement_value(&"mouse_sensitivity", 0.2)
-	var panel := current_scene.find_child("FpsSettingsPanel", true, false) as FpsSettingsPanel
-	_expect(panel != null and is_equal_approx(panel.get_parameter(&"mouse_sensitivity"), 0.2),
-		"In a lab, sensitivity goes through the F1 panel")
-	change_scene_to_file(MAIN_MENU)
-	await scene_changed
-	await create_timer(0.6).timeout
-	menu._write_movement_value(&"base_fov", 82.0)
-	var saved := MovementSettingsStore.new().load_settings()
-	_expect(is_equal_approx(float(saved.get("values", {}).get(&"base_fov", 0.0)), 82.0)
-		and is_equal_approx(float(saved.values.get(&"mouse_sensitivity", 0.0)), 0.2),
-		"From the main menu, the field of view is saved with the panel's other values")
-	_expect(is_equal_approx(menu._movement_value(&"base_fov", 75.0), 82.0),
-		"The settings menu reads back the saved field of view")
-	menu.queue_free()
+	var player := current_scene.find_child("Player", true, false) as FpsController
+	_preferences.set_value(&"view", &"mouse_sensitivity", 0.2)
+	_preferences.set_value(&"view", &"base_fov", 82.0)
+	var input := player.get_node("LocalInput") as LocalFpsInput if player else null
+	var camera := player.get_node("ViewPivot/FirstPersonCamera") as FpsCameraEffects if player else null
+	_expect(input != null and is_equal_approx(input.mouse_sensitivity, 0.2)
+		and is_equal_approx(camera.base_fov, 82.0),
+		"In a lab, view preferences reach the local avatar live")
+	var calibration := MovementSettingsStore.new().load_settings().get("values", {}) as Dictionary
+	_expect(not calibration.has(&"mouse_sensitivity") and not calibration.has(&"base_fov"),
+		"View preferences are never written into the F1 calibration file")
+	_preferences.set_value(&"view", &"mouse_sensitivity", 0.12)
+	_preferences.set_value(&"view", &"base_fov", 75.0)
 
 
 func _check_invert_look() -> void:

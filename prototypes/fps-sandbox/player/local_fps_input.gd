@@ -15,6 +15,8 @@ var network_input := false
 @onready var _weapon := get_parent().get_node_or_null("GunplayWeapon") as GunplayWeapon
 
 @export_range(0.01, 1.0) var mouse_sensitivity: float = 0.12
+## Player multiplier on top of the weapon's calibrated ADS sensitivity.
+var ads_sensitivity: float = 1.0
 
 ## Gamepad conditioning, shared with the settings screen so one value has one
 ## owner. Falls back to the defaults when the autoload is absent in a test.
@@ -23,6 +25,7 @@ var network_input := false
 	if get_node_or_null("/root/Preferences") != null else GamepadSettings.new())
 
 @onready var _player: FpsController = get_parent() as FpsController
+@onready var _preferences := get_node_or_null("/root/Preferences") as PlayerPreferences
 
 var _active := false
 var _captured := false
@@ -33,9 +36,32 @@ var _crouch_release_pending := false
 var _jump_tap_pending := false
 
 
+## Every local avatar (solo, host, client) owns one LocalFpsInput, so applying
+## the view preferences here reaches all of them without a scene-specific hook.
+func _ready() -> void:
+	if _preferences == null:
+		return
+	_apply_view_preferences(&"view", &"")
+	_preferences.changed.connect(_apply_view_preferences)
+
+
+func _apply_view_preferences(section: StringName, _key: StringName) -> void:
+	if section != &"view":
+		return
+	mouse_sensitivity = float(_preferences.get_value(&"view", &"mouse_sensitivity"))
+	ads_sensitivity = float(_preferences.get_value(&"view", &"ads_sensitivity"))
+	var camera := _player.get_node_or_null("ViewPivot/FirstPersonCamera") as FpsCameraEffects
+	if camera != null:
+		camera.base_fov = float(_preferences.get_value(&"view", &"base_fov"))
+
+
 func activate() -> void:
 	_active = true
 	_player.first_person_camera.make_current()
+	var presentation := _player.get_node_or_null("Presentation") as FpsPresentation
+	if presentation != null and _preferences != null \
+			and _preferences.get_value(&"view", &"camera_view") == &"third_person":
+		presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
 	_set_capture(true)
 
 
@@ -85,7 +111,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_capture(true)
 	elif event is InputEventMouseMotion and _captured:
 		var motion: Vector2 = event.screen_relative
-		var multiplier := _weapon.sensitivity_multiplier() if _weapon != null else 1.0
+		var multiplier := 1.0
+		if _weapon != null:
+			multiplier = _weapon.sensitivity_multiplier() \
+				* lerpf(1.0, ads_sensitivity, _weapon.handling.aim_fraction)
 		var radians_per_pixel := deg_to_rad(mouse_sensitivity) * multiplier
 		var vertical := 1.0 if ProjectSettings.get_setting(INVERT_LOOK_SETTING, false) else -1.0
 		_player.apply_look(-motion.x * radians_per_pixel, vertical * motion.y * radians_per_pixel)
