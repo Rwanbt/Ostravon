@@ -66,3 +66,18 @@ func apply_request(actor_id: int, request_id: int, action: int, target_id: int,
 			return Result.NOT_HELD
 		_holders[target_id] = WORLD_OWNER
 	return Result.ACCEPTED
+
+
+# Authority-only lifecycle operation, after a safe world placement was found.
+func recover_target(actor_id: int, target_id: int) -> bool:
+	if actor_id <= 0 or holder_of(target_id) != actor_id:
+		return false
+	_holders[target_id] = WORLD_OWNER
+	return true
+
+
+func forget_actor(actor_id: int) -> bool:
+	if _holders.values().has(actor_id):
+		return false
+	_last_request.erase(actor_id)
+	return true
