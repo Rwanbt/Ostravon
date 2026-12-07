@@ -112,7 +112,7 @@ func _check_rejects_invalid_values() -> void:
 		"audio": {"Master": [0.3], "Music": "quiet", "Effects": 1e400},
 		"controls": {"invert_y": "yes"},
 		"view": {"mouse_sensitivity": {}, "camera_view": 3, "ads_sensitivity": null},
-		"gamepad": {"curve": "steep", "vibration": [1], "aim_assist": 4}})
+		"gamepad": {"curve": "steep", "look_speed_hip": [1], "invert_x": 4}})
 	_reload()
 	var defaults := PlayerPreferences.DEFAULTS
 	var intact := true
@@ -121,7 +121,7 @@ func _check_rejects_invalid_values() -> void:
 			intact = intact and _preferences.get_value(section, key) == defaults[section][key]
 	_expect(intact, "A hand-edited file with wrong types falls back to every default")
 	_expect(is_equal_approx(_preferences.gamepad.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
-		and _preferences.gamepad.get_value(&"aim_assist") == GamepadSettings.DEFAULTS[&"aim_assist"],
+		and _preferences.gamepad.get_value(&"invert_x") == GamepadSettings.DEFAULTS[&"invert_x"],
 		"Gamepad values with wrong types fall back to their defaults")
 	_clean()
 	_reload()
