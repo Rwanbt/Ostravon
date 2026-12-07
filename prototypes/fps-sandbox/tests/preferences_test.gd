@@ -1,0 +1,103 @@
+extends SceneTree
+
+## Player preferences: ownership split from the F1 calibration, migration,
+## application to every local avatar, transactional display and validation.
+
+const PREFERENCES_PATH: String = "user://__preferences_suite.json"
+const MOVEMENT_PATH: String = "user://__preferences_suite_movement.json"
+const PLAYER_SCENE: String = "res://player/fps_player.tscn"
+
+var _failures: int = 0
+var _checks: int = 0
+var _preferences: PlayerPreferences
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	create_timer(30.0).timeout.connect(func():
+		push_error("Preferences test timed out.")
+		quit(1))
+	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, MOVEMENT_PATH)
+	_preferences = root.get_node("Preferences") as PlayerPreferences
+	_preferences.path = PREFERENCES_PATH
+	_clean()
+	_check_migration_from_calibration()
+	await _check_applies_to_network_avatar()
+	_clean()
+	print("Preferences: %d passed, %d failed." % [_checks - _failures, _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _clean() -> void:
+	for path in [PREFERENCES_PATH, MOVEMENT_PATH]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _write_json(path: String, payload: Dictionary) -> void:
+	JsonFile.write_atomic(path, payload)
+
+
+func _reload() -> void:
+	_preferences._values = PlayerPreferences.DEFAULTS.duplicate(true)
+	_preferences._load()
+
+
+func _check_migration_from_calibration() -> void:
+	MovementSettingsStore.new().save_settings(
+		{&"mouse_sensitivity": 0.31, &"base_fov": 88.0, &"walk_speed": 5.0}, {}, &"")
+	_write_json(PREFERENCES_PATH, {"version": 2, "audio": {"Master": 0.4}})
+	_reload()
+	_expect(is_equal_approx(_preferences.get_value(&"view", &"mouse_sensitivity"), 0.31)
+		and is_equal_approx(_preferences.get_value(&"view", &"base_fov"), 88.0)
+		and is_equal_approx(_preferences.get_value(&"audio", &"Master"), 0.4),
+		"A v2 file adopts sensitivity and FOV from the old calibration without losing audio")
+	_preferences.save()
+	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	_expect(int(saved.get("version", 0)) == 3 and is_equal_approx(float(saved["view"]["base_fov"]), 88.0),
+		"The migrated values are saved in format 3")
+	MovementSettingsStore.new().save_settings({&"mouse_sensitivity": 0.05}, {}, &"")
+	_reload()
+	_expect(is_equal_approx(_preferences.get_value(&"view", &"mouse_sensitivity"), 0.31),
+		"Once in format 3, a stale calibration value never overrides the preference")
+	_preferences.set_value(&"view", &"mouse_sensitivity", 0.12)
+	_preferences.set_value(&"view", &"base_fov", 75.0)
+
+
+## The multiplayer session builds its local input by code (host and client
+## alike), so it must receive the preferences like the solo lab player.
+func _check_applies_to_network_avatar() -> void:
+	_preferences.set_value(&"view", &"mouse_sensitivity", 0.27)
+	_preferences.set_value(&"view", &"ads_sensitivity", 0.6)
+	_preferences.set_value(&"view", &"base_fov", 90.0)
+	var body := (load(PLAYER_SCENE) as PackedScene).instantiate() as FpsController
+	root.add_child(body)
+	var controls := LocalFpsInput.new()
+	controls.name = "LocalInput"
+	controls.network_input = true
+	body.add_child(controls)
+	await process_frame
+	var camera := body.get_node("ViewPivot/FirstPersonCamera") as FpsCameraEffects
+	_expect(is_equal_approx(controls.mouse_sensitivity, 0.27) and is_equal_approx(controls.ads_sensitivity, 0.6)
+		and is_equal_approx(camera.base_fov, 90.0), "A code-built network avatar receives the view preferences")
+	body.respawned.emit()
+	await process_frame
+	_expect(is_equal_approx(camera.base_fov, 90.0) and is_equal_approx(controls.mouse_sensitivity, 0.27),
+		"Respawn keeps the view preferences")
+	_preferences.set_value(&"view", &"base_fov", 70.0)
+	_expect(is_equal_approx(camera.base_fov, 70.0), "A preference change reaches the avatar live")
+	body.queue_free()
+	for key: StringName in [&"mouse_sensitivity", &"ads_sensitivity", &"base_fov"]:
+		_preferences.set_value(&"view", key, PlayerPreferences.DEFAULTS[&"view"][key])
+
+
+func _expect(condition: bool, label: String) -> bool:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		push_error("FAIL: " + label)
+	else:
+		print("PASS: ", label)
+	return condition

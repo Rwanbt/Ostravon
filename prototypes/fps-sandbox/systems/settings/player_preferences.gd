@@ -6,8 +6,9 @@ extends Node
 ## Registered as the "Preferences" autoload.
 ## WHY: the window mode, the audio buses and the key bindings must be applied at
 ## boot, before any lab scene, and survive scene changes between the menu, the
-## labs and the multiplayer session. Gameplay feel (sensitivity, field of view)
-## stays owned by MovementSettingsStore so a value never has two sources.
+## labs and the multiplayer session. Sensitivity, ADS scale, field of view and
+## camera view are player preferences applied to every local avatar; the F1
+## calibration (MovementSettingsStore) only owns movement and weapon tuning.
 
 signal changed(section: StringName, key: StringName)
 
@@ -15,7 +16,14 @@ const DEFAULT_PATH: String = "user://preferences.json"
 ## Tests override this project setting to isolate user:// writes.
 const PATH_SETTING: String = "preferences/path"
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
-const FORMAT_VERSION: int = 2
+## v3 moved sensitivity and field of view out of the F1 calibration file.
+const FORMAT_VERSION: int = 3
+const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
+const VIEW_RANGES := {
+	&"mouse_sensitivity": Vector2(0.01, 1.0),
+	&"ads_sensitivity": Vector2(0.1, 2.0),
+	&"base_fov": Vector2(55.0, 110.0),
+}
 const LABEL: String = "Player preferences"
 
 const WINDOW_MODES: Array[StringName] = [&"windowed", &"borderless", &"fullscreen"]
@@ -35,6 +43,10 @@ const DEFAULTS := {
 	},
 	&"audio": {&"Master": 0.8, &"Effects": 1.0, &"Interface": 1.0, &"Music": 0.7},
 	&"controls": {&"invert_y": false},
+	&"view": {
+		&"mouse_sensitivity": 0.12, &"ads_sensitivity": 1.0, &"base_fov": 75.0,
+		&"camera_view": &"first_person",
+	},
 }
 
 var path: String
@@ -148,6 +160,17 @@ func _load() -> void:
 		bindings = InputBindings.migrate_v1(bindings)
 	InputBindings.apply_custom(bindings)
 	gamepad.load_data(parsed.get("gamepad", {}))
+	if int(parsed.get("version", 0)) < 3:
+		_migrate_view_from_calibration()
+
+
+## Before v3 the sensitivity and field of view lived in the F1 calibration file;
+## adopt them once so an upgrade never resets a player's aim.
+func _migrate_view_from_calibration() -> void:
+	var calibration: Dictionary = MovementSettingsStore.new().load_settings().get("values", {})
+	for key: StringName in [&"mouse_sensitivity", &"base_fov"]:
+		if calibration.has(key):
+			_values[&"view"][key] = _sanitised(&"view", key, calibration[key])
 
 
 func _apply(section: StringName, key: StringName) -> void:
@@ -211,8 +234,12 @@ func _sanitised(section: StringName, key: StringName, value: Variant) -> Variant
 			var size := value as Vector2i
 			return size if size.x >= 640 and size.y >= 360 else fallback
 		&"invert_y": return bool(value)
+		&"camera_view": return StringName(value) if StringName(value) in CAMERA_VIEWS else fallback
 	if section == &"audio":
 		return clampf(float(value), 0.0, 1.0)
+	if VIEW_RANGES.has(key):
+		var span: Vector2 = VIEW_RANGES[key]
+		return clampf(float(value), span.x, span.y)
 	return fallback
 
 

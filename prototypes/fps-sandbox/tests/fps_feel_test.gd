@@ -71,10 +71,12 @@ func _check_structure() -> void:
 		if event is InputEventKey and event.physical_keycode == KEY_F1:
 			f1_found = true
 	_expect(f1_found, "toggle_settings is bound to F1")
-	_expect(_panel.parameter_keys().slice(0, 10) == [
-		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration", &"mouse_sensitivity",
-		&"air_control", &"base_fov", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
-	], "Panel retains the ten P0.2.2 parameters")
+	_expect(_panel.parameter_keys().slice(0, 8) == [
+		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration",
+		&"air_control", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
+	] and not _panel.parameter_keys().has(&"mouse_sensitivity")
+		and not _panel.parameter_keys().has(&"base_fov"),
+		"F1 keeps its P0.2.2 calibration order; sensitivity and FOV are player preferences")
 
 
 func _check_head_bob_disabled() -> void:
@@ -309,8 +311,6 @@ func _check_panel_parameters() -> void:
 
 	_panel.set_parameter(&"walk_speed", 6.0)
 	_expect(is_equal_approx(_player.walk_speed, 6.0), "Panel writes walk speed live")
-	_panel.set_parameter(&"mouse_sensitivity", 0.4)
-	_expect(is_equal_approx(_input.mouse_sensitivity, 0.4), "Panel writes mouse sensitivity live")
 	_panel.set_parameter(&"head_bob_intensity", 0.03)
 	_expect(is_equal_approx(_camera.head_bob_intensity, 0.03), "Panel writes head bob live")
 	_panel.set_parameter(&"walk_speed", 99.0)
