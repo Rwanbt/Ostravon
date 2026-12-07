@@ -77,7 +77,7 @@ offset_left = 16.0
 offset_top = 12.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "Inventaire 3D — N : objet suivant | G : déposer | E : ramasser (touches par défaut)"
+text = "Inventaire 3D — N : objet suivant | B : marquer | G : déposer | H : déposer groupe | E : ramasser"
 
 [node name="Summary" type="Label" parent="Hud"]
 offset_left = 16.0
@@ -115,7 +115,7 @@ anchor_bottom = 0.5
 offset_left = -300.0
 offset_top = 32.0
 offset_right = 300.0
-offset_bottom = 62.0
+offset_bottom = 160.0
 mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
