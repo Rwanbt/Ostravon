@@ -11,6 +11,10 @@ extends Resource
 @export var aim_sensitivity := 1.0
 @export var aim_recoil_scale := 0.30
 @export var aim_recoil_return := 6.0
+## Logical shot origin in the eye frame, at the hip and fully aimed. The server
+## resolves obstruction from here, independently of the animated muzzle marker.
+@export var hip_muzzle_offset := Vector3(0.16, -0.12, -0.51)
+@export var aim_muzzle_offset := Vector3(0.0, -0.075, -0.51)
 
 @export var base_damage: float = 25.0
 @export var magazine_capacity: float = 12.0
