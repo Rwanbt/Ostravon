@@ -4,7 +4,7 @@ extends RefCounted
 const SCHEMA_VERSION: int = 1
 const MAX_INTEGER: int = 1000000000
 const ID_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
-const CATEGORIES: Array[String] = ["weapon", "tool", "medical", "ammo", "resource", "equipment", "consumable"]
+const CATEGORIES: Array[String] = ["weapon", "tool", "medical", "ammo", "resource", "equipment", "consumable", "shield"]
 
 var last_error: String = ""
 var _definitions: Dictionary[String, Dictionary] = {}

@@ -67,6 +67,14 @@ func find_instance(instance_id: int) -> int:
 	return -1
 
 
+# Resolve against the owning catalog, never a client-provided category.
+func category_of(instance_id: int) -> String:
+	var index := find_instance(instance_id)
+	if index < 0 or _catalog == null:
+		return ""
+	return _catalog.definition(_slots[index]["item_id"]).get("category", "")
+
+
 # Instance IDs come from the authority, not the UI. Uniqueness here is container-local.
 # Use transfer_to for existing stacks; insert is only for authority-created items.
 func insert(index: int, instance_id: int, item_id: String, quantity: int) -> Result:

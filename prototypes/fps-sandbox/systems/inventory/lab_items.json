@@ -6,6 +6,7 @@
     {"id":"lab_bandage", "category":"medical", "display_name":"Bandage", "description":"Objet de test.", "weight_grams":50, "max_stack":5},
     {"id":"lab_tool", "category":"tool", "display_name":"Outil", "description":"Objet de test.", "weight_grams":600, "max_stack":1},
     {"id":"lab_pistol", "category":"weapon", "display_name":"Pistolet", "description":"Objet de test, sans lien avec les armes existantes.", "weight_grams":1100, "max_stack":1},
-    {"id":"lab_ammo", "category":"ammo", "display_name":"Munitions", "description":"Objet de test.", "weight_grams":12, "max_stack":60}
+    {"id":"lab_ammo", "category":"ammo", "display_name":"Munitions", "description":"Objet de test.", "weight_grams":12, "max_stack":60},
+    {"id":"lab_shield_cell", "category":"shield", "display_name":"Recharge de bouclier", "description":"Objet de test.", "weight_grams":300, "max_stack":5}
   ]
 }
