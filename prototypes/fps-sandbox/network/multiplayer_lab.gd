@@ -15,11 +15,13 @@ var _join_button: Button
 var _leave_button: Button
 var _resume_button: Button
 var _reticle: GunplaySpreadReticle
+var _hud: PlayerHud
 var _prediction_toggle: CheckButton
 var _rtt_field: OptionButton
 var _jitter_field: SpinBox
 var _loss_field: SpinBox
 var _show_network := false
+var _settings: SettingsMenu
 
 
 func _ready() -> void:
@@ -41,8 +43,12 @@ func _ready() -> void:
 	_join_button = _button("Rejoindre", _join)
 	_resume_button = _button("Reprendre", _resume)
 	_leave_button = _button("Se déconnecter", func(): _session.disconnect_session())
-	_button("Arena Lab solo", func(): _open_solo("res://labs/arena_lab/arena_lab.tscn"))
-	_button("Movement Lab et Gunplay Lab", func(): _open_solo("res://labs/movement_lab/movement_lab.tscn"))
+	_button("Paramètres", _show_settings)
+	_button("Menu principal", func(): _open_solo("res://ui/menus/main_menu.tscn"))
+	_settings = SettingsMenu.new()
+	_settings.hide()
+	_settings.closed.connect(func(): _panel.show())
+	add_child(_settings)
 	_session.status_changed.connect(_refresh)
 	_refresh()
 	_parse_arguments()
@@ -110,7 +116,14 @@ func _join() -> void:
 	_session.join(_name_field.text, _address_field.text.strip_edges(), int(_port_field.value))
 
 
+func _show_settings() -> void:
+	_panel.hide()
+	_settings.show()
+
+
 func _input(event: InputEvent) -> void:
+	if _settings.visible:
+		return
 	if event.is_action_pressed(&"gunplay_statistics"):
 		_show_network = not _show_network
 		get_viewport().set_input_as_handled()
@@ -139,7 +152,7 @@ func _open_solo(scene: String) -> void:
 	_session.disconnect_session()
 	var result := get_tree().change_scene_to_file(scene)
 	if result != OK:
-		_status.text = "Impossible d’ouvrir le laboratoire (%s)." % error_string(result)
+		_status.text = "Impossible d’ouvrir la scène (%s)." % error_string(result)
 
 
 func _refresh() -> void:
@@ -156,6 +169,9 @@ func _refresh() -> void:
 		if is_instance_valid(_reticle):
 			_reticle.queue_free()
 			_reticle = null
+		if is_instance_valid(_hud):
+			_hud.queue_free()
+			_hud = null
 		_panel.show()
 	elif _session.message == "En jeu.":
 		var local := _session.players[_session.local_id]
@@ -164,6 +180,11 @@ func _refresh() -> void:
 			_reticle.weapon = local.weapon
 			_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(_reticle)
+		if _hud == null:
+			_hud = PlayerHud.new()
+			_hud.weapon = local.weapon
+			_hud.duel = local.duel
+			add_child(_hud)
 		if local.controls.is_captured():
 			_panel.hide()
 	print("%s %s · %d joueur(s)" % [_session.role, _session.message, _session.players.size()])
@@ -184,21 +205,14 @@ func _process(_delta: float) -> void:
 		_show_telemetry()
 
 
-func _show_duel(local: ArenaNetworkAvatar) -> void:
-	var duel := local.duel
-	var weapon := local.weapon
-	var ammo := weapon.ammo_status()
-	if not weapon.equipped:
-		ammo += " · rangé"
-	elif weapon.reload_remaining > 0.0:
-		ammo += " · rechargement"
-	_status.text += "\n%.0f / %.0f PV · %s %s · Élim. %d · Morts %d" % [
-		ceilf(duel.health), duel.maximum_health, weapon.config.display_name, ammo, duel.eliminations, duel.deaths]
-	if duel.health <= 0.0:
-		_status.text += "\nRéapparition dans %.1f s" % duel.respawn_remaining
-	elif duel.protection_remaining > 0.0:
-		_status.text += "\nProtection %.1f s" % duel.protection_remaining
-	_status.text += "\n1 Pistolet · 2 P90 · 0 Ranger · F2 Caméra · Clic droit ADS · R Recharger"
+func _show_duel(_local: ArenaNetworkAvatar) -> void:
+	_status.text += "\n%s Pistolet · %s P90 · %s Ranger · F2 Caméra · %s Viser · %s Recharger" % [
+		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"holster_weapon"), _key(&"aim"), _key(&"reload")]
+
+
+static func _key(action: StringName) -> String:
+	var event := InputBindings.primary_event(action)
+	return InputBindings.describe(event) if event != null else "—"
 
 
 func _show_telemetry() -> void:

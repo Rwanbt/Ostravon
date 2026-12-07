@@ -32,9 +32,12 @@ func configure_network(observer: bool, replica: bool) -> void:
 		set_physics_process(false)
 
 
-func present_replica(state: FpsController.State, observed: Vector3, delta: float) -> void:
+func present_replica(state: FpsController.State, observed: Vector3, delta: float,
+		pose: Vector3 = Vector3(-1.0, 0.0, 0.0)) -> void:
 	_visual.present(_motion_for(state), _body.global_basis.inverse() * observed,
-		state == FpsController.State.SPRINTING, 0.0, delta)
+		state == FpsController.State.SPRINTING, pose.y, delta, pose.x,
+		state == FpsController.State.RISING, pose.z)
+
 
 
 func get_camera_view() -> CameraView:
@@ -105,7 +108,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _visual_phase(state: FpsController.State) -> float:
-	var phase := _body.get_visual_phase()
+	return visual_phase_of(_body, state)
+
+
+## Phase, action duration and mantle height of the body pose. A dedicated
+## server has no presentation, so replicas receive these with each snapshot.
+static func capture_pose(body: FpsController) -> Vector3:
+	return Vector3(visual_phase_of(body, body.get_movement_state()), body.get_parkour_duration(),
+		body.get_mantle_height())
+
+
+static func visual_phase_of(body: FpsController, state: FpsController.State) -> float:
+	var phase := body.get_visual_phase()
 	return 1.0 - phase if state == FpsController.State.RISING else phase
 
 

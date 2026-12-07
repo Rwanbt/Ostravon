@@ -61,6 +61,7 @@ func _reconcile(delta: float) -> void:
 		clear()
 		_confirmed = ack
 		_body.restore_network_motion(state)
+		_body.reset_physics_interpolation()
 		return
 
 	var predicted: Variant = _history[ack % HISTORY_SIZE]
@@ -100,7 +101,7 @@ func _matches(predicted: Array, state: Array) -> bool:
 
 func _simulate(input: Array, delta: float, replayed: bool) -> void:
 	var look: Vector2 = input[1]
-	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4])
+	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4], input[5], input[6])
 	_body.advance_network_motion(delta, replayed)
 
 
