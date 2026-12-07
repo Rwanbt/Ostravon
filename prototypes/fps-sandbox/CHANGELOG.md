@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Serveur dédié et exploitation** (#23) : preset `Linux Server`, et presets clients renommés `Linux Client` et `Windows Client`. Le fichier `VERSION` devient la source unique de version, et le commit est inscrit dans le build. Le serveur refuse proprement un client d'une autre version (ou un joueur de trop) avant de lui attribuer une place. `--probe hôte:port` sert de vérification de santé sans place de joueur. Le port, le canal et la release se règlent par l'environnement ou la ligne de commande. Les statistiques `TICK_STATS` (P50/P95/P99) sont journalisées toutes les 10 s, et le serveur dédié vide sa sortie à chaque ligne pour le journal systemd.
+- La sonde réseau `basic` attend le déplacement du joueur distant au lieu de l'échantillonner une seule fois ; elle échouait sur les runners GitHub (#24).
 - **Lanceurs de tests** : `run_all.sh` et le nouveau `run_all.ps1` lisent une seule liste `tests/scenarios.txt`, échouent sur une erreur d’import, une suite sans résumé ou un dépassement de délai, isolent `user://` par suite et conservent les journaux dans `build/test-logs/<commit>-<heure>`. Un auto-test injecte un échec, une suite muette et un blocage avant de lancer les vraies suites. `run_all.ps1` n’a pas encore été exécuté sous Windows.
 - `tools/build_exports.sh … --release` refuse un arbre de travail modifié.
 - La sonde réseau `--arsenal` échouait 10 fois sur 10 : elle vérifiait l’arme distante une image après le changement, avant la fin de la descente visuelle.
