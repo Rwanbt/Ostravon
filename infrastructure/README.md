@@ -1,12 +1,12 @@
 # Infrastructure Ostravon — de zéro à un serveur fonctionnel
 
-Ce dossier décrit tout ce qu'il faut pour faire tourner les serveurs dédiés Ostravon sur une instance OVHcloud Public Cloud sous **Ubuntu 26.04 LTS** (ADR-0004 ; le playbook refuse toute autre distribution). Les décisions sont dans `docs/adr/0001` à `0003`, les procédures dans `docs/runbooks/`.
+Ce dossier décrit tout ce qu'il faut pour faire tourner les serveurs dédiés Ostravon sur une instance OVHcloud Public Cloud sous **Ubuntu 26.04 LTS** (ADR-0004 ; le playbook refuse toute autre distribution). Les décisions sont dans `docs/adr/0001` à `0005`, les procédures dans `docs/runbooks/`. L'ADR-0005 documente la réconciliation avec l'instance réelle et pourquoi certains réglages diffèrent du premier jet.
 
 ```text
 infrastructure/
   deployment/   ostravon-deploy.sh, ostravon-rollback.sh, ostravon-common.sh
   systemd/      ostravon@.service, ostravon-deploy@.service, ostravon-deploy@.timer
-  ansible/      rôles base, firewall, wireguard, ostravon ; inventaire d'exemple
+  ansible/      rôles base, tuning, wireguard, firewall, ostravon, monitoring
   benchmarks/   tick-bench.sh (tick P95/P99), network-bench.sh (RTT, perte, probe)
   tests/        deploy_test.sh (déploiement et rollback contre un faux GitHub)
 ```
@@ -15,8 +15,16 @@ Principe (ADR-0001) : un push sur `dev` publie une pre-release signée, un push 
 
 | Canal | Branche | Port | Utilisateur | État initial |
 |---|---|---|---|---|
-| `dev` | `dev` | UDP 7000 public | `ostravon-dev` | actif |
-| `stable` | `main` | UDP 7001, **VPN seulement** | `ostravon-stable` | désactivé jusqu'à la revue de sécurité |
+| `dev` | `dev` | UDP 7000, **VPN seulement** | `ostravon-dev` | actif dès la première pre-release |
+| `stable` | `main` | UDP 7001, **public après revue** | `ostravon-stable` | désactivé (`enabled: false`) |
+
+`dev` n'est jamais exposé publiquement : il se teste depuis un appareil enrôlé
+dans WireGuard (`10.77.0.0/24`). Rien n'est ouvert au départ : `stable` reste
+`enabled: false` **et** `public: false`. Ouvrir PROD est un geste explicite à
+deux drapeaux (règle UFW puis unité) après la revue applicative et réseau.
+
+La convergence demande le mot de passe sudo (`base_admin_sudo_mode: password`,
+défaut) : `ansible-playbook … --ask-become-pass`.
 
 ## Particularités d'Ubuntu 26.04
 
@@ -68,7 +76,7 @@ ansible-playbook -i inventories/ovh/hosts.yml playbooks/site.yml --ask-vault-pas
 ansible-playbook -i inventories/ovh/hosts.yml playbooks/site.yml --ask-vault-pass
 ```
 
-Résultat : comptes `erwan` et `scott` (clés seules, sudo), root et mot de passe interdits en SSH, UFW actif (22/tcp limité, 51820/udp, 7000/udp, 7001/udp via `wg0` uniquement), WireGuard actif, canal `dev` installé, timer actif. Le serveur démarre dès la première pre-release `dev` disponible.
+Résultat : comptes `erwan` et `scott` (clés seules, sudo), root et mot de passe interdits en SSH, UFW actif (22/tcp autorisé, clé seule ; 51820/udp ; 7000/udp et 7001/udp via `wg0` uniquement), WireGuard actif et vérifié, canal `dev` installé, timer actif. Le serveur démarre dès la première pre-release `dev` disponible.
 
 ## 4. Vérifier chaque accès, puis retirer l'utilisateur d'amorçage
 
@@ -89,18 +97,18 @@ Puis passez `base_keep_bootstrap_user: false`, `ansible_user: <prenom>`, et rela
    ```ini
    [Interface]
    PrivateKey = <contenu de ~/.wg-ostravon.key>
-   Address = 10.66.0.2/32
+   Address = 10.77.0.2/32
 
    [Peer]
    PublicKey = <clé publique du serveur>
    PresharedKey = <clé pré-partagée d'Erwan>
    Endpoint = <IPv4>:51820
-   AllowedIPs = 10.66.0.1/32
+   AllowedIPs = 10.77.0.1/32
    PersistentKeepalive = 25
    ```
 
-2. `sudo wg-quick up ./ostravon.conf` puis `ssh <prenom>@10.66.0.1` : la connexion doit réussir **pour les deux développeurs**.
-3. Dans l'inventaire : `ansible_host: 10.66.0.1`, `firewall_ssh_mode: vpn`.
+2. `sudo wg-quick up ./ostravon.conf` puis `ssh <prenom>@10.77.0.1` : la connexion doit réussir **pour les deux développeurs**.
+3. Dans l'inventaire : `ansible_host: 10.77.0.1`, `firewall_ssh_mode: vpn`.
 4. `ansible-playbook -i inventories/ovh/hosts.yml playbooks/site.yml --ask-vault-pass -e firewall_vpn_verified=true`
 
 Le rôle `firewall` refuse de fermer le SSH public si la session Ansible elle-même ne passe pas par le VPN, ou sans `firewall_vpn_verified=true`. En cas de perte d'accès : console KVM/VNC d'OVH, puis `sudo ufw limit 22/tcp`.
