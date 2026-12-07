@@ -6,7 +6,9 @@ const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
 const Equipment = preload("res://systems/inventory/inventory_tool_equipment.gd")
 const ToolView = preload("res://labs/harvesting_lab/tool_view.gd")
 const ResourceNode = preload("res://labs/harvesting_lab/resource_node.gd")
-const REACH_METERS: float = 2.5
+const Harvest = preload("res://systems/harvesting/harvest_transaction.gd")
+const REACH_METERS: float = Harvest.REACH_METERS
+const SWING_INTERVAL: float = 0.6
 const EQUIP_TOOL: StringName = &"inventory_equip_tool"
 const EQUIP_FREE: StringName = &"inventory_equip_free"
 const HOLSTER: StringName = &"inventory_holster_tool"
@@ -18,6 +20,10 @@ var _bar: Quickbar
 var _equipment: Equipment
 var _view: ToolView
 var _ready_for_input: bool = false
+var _harvest := Harvest.new()
+var _next_instance_id: int = 3
+var _pending_swing: bool = false
+var _cooldown: float = 0.0
 
 @onready var _player: FpsController = $Player
 @onready var _local_input: LocalFpsInput = $Player/LocalInput
@@ -87,9 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_equipment.holster()
 		_update_view()
 	elif event.is_action_pressed(USE_TOOL, false, true):
-		var stack := _equipment.active_tool()
-		if not stack.is_empty() and _view.swing():
-			_status.text = "Outil utilisé : " + _catalog.definition(stack["item_id"])["display_name"]
+		_pending_swing = true
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -127,22 +131,60 @@ func _spawn_resources() -> bool:
 	return true
 
 
-func _aimed_resource() -> ResourceNode:
+func _resource_hit() -> Dictionary:
 	var camera := _player.first_person_camera
 	var origin := camera.global_position
 	var endpoint := origin - camera.global_basis.z * REACH_METERS
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 1, [_player.get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return hit.get("collider") as ResourceNode
+	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-func _physics_process(_delta: float) -> void:
+func _harvest_swing(hit: Dictionary) -> void:
+	if _cooldown > 0.0:
+		return
+	if _equipment.active_tool().is_empty():
+		_status.text = "Équipez un outil."
+		return
+	if not _view.swing():
+		return
+	_cooldown = SWING_INTERVAL
+	var node := hit.get("collider") as ResourceNode
+	if node == null:
+		_status.text = "Aucun gisement à portée."
+		return
+	var point: Vector3 = hit["position"]
+	var distance := _player.first_person_camera.global_position.distance_to(point)
+	var result := _harvest.harvest(_bag, _equipment, node.deposit, distance, true, _next_instance_id)
+	if result == Harvest.Result.ACCEPTED:
+		_next_instance_id += 1
+		var name_text: String = _catalog.definition(node.deposit.resource_id())["display_name"]
+		_status.text = "+1 %s | Sac : %.2f / %.2f kg" % [
+			name_text, _bag.weight_grams() / 1000.0, _bag.max_weight_grams() / 1000.0]
+		return
+	match result:
+		Harvest.Result.WRONG_TOOL:
+			_status.text = "Outil incompatible."
+		Harvest.Result.DEPLETED:
+			_status.text = "Gisement épuisé."
+		Harvest.Result.INVENTORY_REFUSED:
+			_status.text = "Récolte refusée : " + str(Bag.Result.keys()[_harvest.last_inventory_result])
+		_:
+			_status.text = "Récolte impossible."
+
+
+func _physics_process(delta: float) -> void:
 	if not _ready_for_input:
 		return
+	_cooldown = maxf(0.0, _cooldown - delta)
+	var swing_requested := _pending_swing
+	_pending_swing = false
 	if not _local_input.is_captured() or not _player.first_person_camera.current:
 		_resource_prompt.text = ""
 		return
-	var node := _aimed_resource()
+	var hit := _resource_hit()
+	if swing_requested:
+		_harvest_swing(hit)
+	var node := hit.get("collider") as ResourceNode
 	if node == null:
 		_resource_prompt.text = ""
 		return
@@ -153,3 +195,5 @@ func _physics_process(_delta: float) -> void:
 		_catalog.definition(deposit.resource_id())["display_name"],
 		deposit.remaining(), deposit.capacity(), tool["display_name"],
 		"compatible" if compatible else "requis"]
+	if deposit.is_depleted():
+		_resource_prompt.text += "\nGisement épuisé."
