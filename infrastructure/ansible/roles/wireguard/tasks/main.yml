@@ -11,8 +11,7 @@
       - vault_wireguard_private_key is defined
       - "'REPLACE_WITH' not in vault_wireguard_private_key"
       - wireguard_peers | map(attribute='public_key') | select('search', 'REPLACE_WITH') | list | length == 0
-      - wireguard_peers | map(attribute='name') | difference(vault_wireguard_preshared_keys.keys() | list) | length == 0
-    fail_msg: Fill wireguard_peers and the vault (private key, one preshared key per peer).
+    fail_msg: Fill wireguard_peers with real public keys and the vault with the server key.
   no_log: true
   when: wireguard_config_mode == 'managed'
 
@@ -64,6 +63,40 @@
       loop: "{{ wireguard_existing.results }}"
       loop_control:
         label: "{{ item.item }}"
+
+- name: Install the peer administration script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../scripts/ostravon-peer.sh"
+    dest: "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Expose the peer script on PATH
+  ansible.builtin.file:
+    src: "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+    dest: /usr/local/sbin/ostravon-peer
+    state: link
+    force: true
+
+# Additive enrolment: an already-enrolled peer is reported unchanged, a new one
+# is appended and applied with wg syncconf, which keeps existing tunnels up.
+- name: Enrol the declared peers without rewriting the interface
+  ansible.builtin.command:
+    argv:
+      - "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+      - add
+      - "{{ item.name }}"
+      - "{{ item.public_key }}"
+      - "{{ item.address }}"
+  environment:
+    WG_CONF: "/etc/wireguard/{{ wireguard_interface }}.conf"
+  loop: "{{ wireguard_peers }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: wireguard_enrolment
+  changed_when: "' added ' in ' ' ~ (wireguard_enrolment.stdout | default('')) ~ ' '"
+  when: wireguard_config_mode == 'existing'
 
 - name: Enable and start WireGuard
   ansible.builtin.systemd_service:

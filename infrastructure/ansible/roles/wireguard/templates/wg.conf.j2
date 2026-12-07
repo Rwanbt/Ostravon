@@ -1,4 +1,4 @@
-# Managed by Ansible (role wireguard). One [Peer] per developer.
+# Managed by Ansible (role wireguard). One [Peer] per enrolled device.
 [Interface]
 Address = {{ wireguard_address }}
 ListenPort = {{ wireguard_listen_port }}
@@ -8,6 +8,8 @@ PrivateKey = {{ vault_wireguard_private_key }}
 [Peer]
 # {{ peer.name }}
 PublicKey = {{ peer.public_key }}
+{% if peer.name in (vault_wireguard_preshared_keys | default({})) %}
 PresharedKey = {{ vault_wireguard_preshared_keys[peer.name] }}
+{% endif %}
 AllowedIPs = {{ peer.address }}
 {% endfor %}
