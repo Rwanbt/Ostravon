@@ -24,7 +24,9 @@ func configure(player: Bag, stock: Bag, prices: Dictionary,
 		return ERR_INVALID_PARAMETER
 	if player.capacity() <= 0 or stock.capacity() <= 0:
 		return ERR_INVALID_PARAMETER
-	if player_credits < 0 or merchant_credits < 0 or player_credits + merchant_credits > MAX_CREDITS:
+	if player_credits < 0 or player_credits > MAX_CREDITS or merchant_credits < 0 or merchant_credits > MAX_CREDITS:
+		return ERR_INVALID_PARAMETER
+	if player_credits + merchant_credits > MAX_CREDITS:
 		return ERR_INVALID_PARAMETER
 	for item: Variant in prices:
 		if not item is String or not prices[item] is Dictionary:
