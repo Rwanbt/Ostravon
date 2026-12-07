@@ -4,3 +4,6 @@ tools/ai_docs/config.sh
 .ai-native/lifecycle/update-cache.json
 .ai-native/state/
 # <<< END ai-native-dev-stack
+
+# Exported builds of the prototypes
+/build/
