@@ -7,7 +7,7 @@ const MAX_WEIGHT_GRAMS: int = 1000000000
 
 enum Result { ACCEPTED, NOT_CONFIGURED, INVALID_SLOT, INVALID_INSTANCE,
 	UNKNOWN_ITEM, INVALID_QUANTITY, OCCUPIED, TOO_HEAVY, EMPTY_SLOT,
-	INCOMPATIBLE_STACK, CATALOG_MISMATCH }
+	INCOMPATIBLE_STACK, CATALOG_MISMATCH, INVALID_SELECTION }
 
 var _catalog: Catalog
 var _slots: Array[Dictionary] = []
@@ -190,6 +190,54 @@ func _commit_transfer(destination: InventoryContainer, source_index: int, destin
 		_slots[source_index] = {}
 	else:
 		source["quantity"] = remainder
+
+
+# Whole-stack batch between distinct containers. Explicit destinations allow merges.
+# The authority resolves permissions and allocates identities before calling this method.
+func transfer_group_to(destination: InventoryContainer, selection: Array[Dictionary]) -> Result:
+	if _catalog == null or destination == null or destination._catalog == null:
+		return Result.NOT_CONFIGURED
+	if _catalog != destination._catalog:
+		return Result.CATALOG_MISMATCH
+	if destination == self or selection.is_empty() or selection.size() > capacity():
+		return Result.INVALID_SELECTION
+	var seen: Dictionary[int, bool] = {}
+	var source_copy := _transaction_copy()
+	var destination_copy := destination._transaction_copy()
+	for entry: Dictionary in selection:
+		for key: String in ["source", "destination", "instance_id", "quantity"]:
+			if not entry.get(key) is int:
+				return Result.INVALID_SELECTION
+		var source_index: int = entry["source"]
+		if seen.has(source_index):
+			return Result.INVALID_SELECTION
+		seen[source_index] = true
+		if not _valid_slot(source_index):
+			return Result.INVALID_SLOT
+		var original := _slots[source_index]
+		if original.is_empty():
+			return Result.EMPTY_SLOT
+		if original["instance_id"] != entry["instance_id"]:
+			return Result.INVALID_INSTANCE
+		if original["quantity"] != entry["quantity"]:
+			return Result.INVALID_QUANTITY
+		var result := source_copy.transfer_to(destination_copy, source_index,
+			entry["destination"], entry["instance_id"], entry["quantity"])
+		if result != Result.ACCEPTED:
+			return result
+	# No live state changed before this point. No yields or callbacks between commits.
+	_slots = source_copy._slots
+	destination._slots = destination_copy._slots
+	return Result.ACCEPTED
+
+
+func _transaction_copy() -> InventoryContainer:
+	var copy := InventoryContainer.new()
+	copy._catalog = _catalog
+	copy._max_weight_grams = _max_weight_grams
+	for stack: Dictionary in _slots:
+		copy._slots.append(stack.duplicate(true))
+	return copy
 
 
 func _valid_slot(index: int) -> bool:
