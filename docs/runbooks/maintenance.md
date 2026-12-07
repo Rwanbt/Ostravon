@@ -43,7 +43,7 @@ Après redémarrage :
 systemctl is-active ssh wg-quick@wg0 ufw ostravon-health.timer
 sudo wg show | head -20
 systemctl status 'ostravon@*' --no-pager
-cat /var/lib/ostravon/monitor/latest.json
+sudo cat /var/lib/ostravon/monitor/latest.json
 ```
 
 Les deux canaux redémarrent seuls (`Restart=on-failure`, timers

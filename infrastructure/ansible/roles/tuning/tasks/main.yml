@@ -93,22 +93,15 @@
 
 - name: Read the journald start time and the configuration timestamp
   ansible.builtin.command:
-    cmd: date -d "$(systemctl show -p ActiveEnterTimestamp --value systemd-journald)" +%s
-  register: tuning_journald_started
+    cmd: >-
+      test "$(stat -c %Y /etc/systemd/journald.conf.d/60-ostravon.conf)"
+      -gt "$(date -d "$(systemctl show -p ActiveEnterTimestamp --value systemd-journald)" +%s)"
+  register: tuning_journald_stale
   changed_when: false
   failed_when: false
 
-- name: Read the configuration timestamp
-  ansible.builtin.stat:
-    path: /etc/systemd/journald.conf.d/60-ostravon.conf
-  register: tuning_journald_conf
-  changed_when: false
-
-- name: Restart journald only when it started before the configuration was written
+- name: Restart journald when its configuration is newer than the running service
   ansible.builtin.systemd_service:
     name: systemd-journald
     state: restarted
-  when:
-    - tuning_journald_started.rc == 0
-    - tuning_journald_started.stdout | trim | length > 0
-    - tuning_journald_conf.stat.mtime | int > tuning_journald_started.stdout | trim | int
+  when: tuning_journald_stale.rc == 0
