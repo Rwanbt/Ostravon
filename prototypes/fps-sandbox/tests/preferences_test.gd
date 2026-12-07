@@ -27,6 +27,7 @@ func _run() -> void:
 	_check_migration_from_calibration()
 	await _check_applies_to_network_avatar()
 	_check_rejects_invalid_values()
+	await _check_display_is_transactional()
 	_clean()
 	print("Preferences: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -123,6 +124,47 @@ func _check_rejects_invalid_values() -> void:
 		"Gamepad values with wrong types fall back to their defaults")
 	_clean()
 	_reload()
+
+
+func _saved_display(key: String) -> Variant:
+	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	var value: Variant = saved.get("display", {}).get(key)
+	return Vector2i(int(value[0]), int(value[1])) if value is Array else value
+
+
+func _check_display_is_transactional() -> void:
+	_preferences.save()
+	var fullscreen := InputEventAction.new()
+	fullscreen.action = &"toggle_fullscreen"
+	fullscreen.pressed = true
+	Input.parse_input_event(fullscreen)
+	await process_frame
+	await process_frame
+	_expect(_preferences.get_value(&"display", &"window_mode") == &"fullscreen"
+		and _saved_display("window_mode") == "windowed", "F11 switches the session without persisting it")
+	_preferences.set_value(&"audio", &"Music", 0.3)
+	_expect(_saved_display("window_mode") == "windowed",
+		"Saving another preference never persists an unconfirmed display mode")
+	Input.parse_input_event(fullscreen)
+	await process_frame
+	await process_frame
+	_expect(_preferences.get_value(&"display", &"window_mode") == &"windowed", "F11 toggles back")
+
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu._set_display_with_confirmation(&"resolution", Vector2i(1280, 720))
+	_expect(_preferences.get_value(&"display", &"resolution") == Vector2i(1280, 720)
+		and _saved_display("resolution") == Vector2i(1600, 900), "A menu display change is previewed, not saved")
+	menu._revert_display()
+	_expect(_preferences.get_value(&"display", &"resolution") == Vector2i(1600, 900)
+		and _saved_display("resolution") == Vector2i(1600, 900), "Cancelling restores the previous resolution")
+	menu._set_display_with_confirmation(&"resolution", Vector2i(1280, 720))
+	menu._keep_display()
+	_expect(_saved_display("resolution") == Vector2i(1280, 720), "Confirming persists the display change")
+	menu.queue_free()
+	_preferences.set_value(&"display", &"resolution", Vector2i(1600, 900))
+	_preferences.set_value(&"audio", &"Music", 0.7)
 
 
 func _expect(condition: bool, label: String) -> bool:
