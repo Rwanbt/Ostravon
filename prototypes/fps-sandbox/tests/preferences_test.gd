@@ -28,6 +28,7 @@ func _run() -> void:
 	await _check_applies_to_network_avatar()
 	_check_rejects_invalid_values()
 	await _check_display_is_transactional()
+	await _check_slider_saves_are_debounced()
 	_clean()
 	print("Preferences: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -165,6 +166,40 @@ func _check_display_is_transactional() -> void:
 	menu.queue_free()
 	_preferences.set_value(&"display", &"resolution", Vector2i(1600, 900))
 	_preferences.set_value(&"audio", &"Music", 0.7)
+
+
+func _check_slider_saves_are_debounced() -> void:
+	_preferences.save()
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	var slider := _find_slider(menu, "Musique")
+	if not _expect(slider != null, "The settings screen exposes a music slider"):
+		return
+	for step in range(10):
+		slider.value = 0.1 + step * 0.05
+	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.7) and _preferences.has_pending_save()
+		and is_equal_approx(_preferences.get_value(&"audio", &"Music"), 0.55),
+		"Dragging a slider applies live but defers the file write")
+	await create_timer(PlayerPreferences.SAVE_DEBOUNCE_SECONDS + 0.2).timeout
+	saved = JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.55) and not _preferences.has_pending_save(),
+		"The settled slider value is written once")
+	slider.value = 0.25
+	_preferences.flush_pending_save()
+	saved = JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	_expect(is_equal_approx(float(saved["audio"]["Music"]), 0.25), "A pending write is flushed on demand (quit)")
+	menu.queue_free()
+	_preferences.set_value(&"audio", &"Music", 0.7)
+
+
+func _find_slider(menu: Node, title: String) -> HSlider:
+	for label: Node in menu.find_children("*", "Label", true, false):
+		if (label as Label).text == title:
+			return label.get_parent().find_children("*", "HSlider", true, false).front() \
+				if not label.get_parent().find_children("*", "HSlider", true, false).is_empty() else null
+	return null
 
 
 func _expect(condition: bool, label: String) -> bool:
