@@ -36,6 +36,16 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" .github/scripts/check_release_triggers.py
       - name: Deploy and rollback scripts against a fake GitHub
         run: infrastructure/tests/deploy_test.sh
+      - name: Ansible lint, syntax check and template rendering
+        working-directory: infrastructure/ansible
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ansible"
+          "$RUNNER_TEMP/ansible/bin/pip" install --quiet ansible-core==2.22.1 ansible-lint==26.11.1
+          export PATH="$RUNNER_TEMP/ansible/bin:$PATH"
+          ansible-galaxy collection install -r requirements.yml -p .collections
+          ansible-lint --profile production
+          ansible-playbook --syntax-check playbooks/site.yml
+          ansible-playbook tests/render.yml
       - name: Shell scripts pass shellcheck
         run: git ls-files -z '.github/*.sh' 'prototypes/*.sh' 'infrastructure/*.sh' | xargs -0 shellcheck
 

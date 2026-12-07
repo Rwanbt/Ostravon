@@ -1,0 +1,10 @@
+---
+base_admins: []
+base_keep_bootstrap_user: true
+base_bootstrap_user: ubuntu
+base_packages:
+  - ca-certificates
+  - curl
+  - jq
+  - tar
+  - unattended-upgrades

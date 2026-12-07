@@ -1,0 +1,7 @@
+---
+# Reload applies peer changes with wg syncconf, without dropping the tunnel
+# an administrator may be using.
+- name: Reload wireguard
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    state: reloaded

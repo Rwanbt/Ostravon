@@ -1,0 +1,78 @@
+---
+- name: Check the SSH mode and the lock-out guard
+  ansible.builtin.include_tasks: guard.yml
+
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Allow SSH from anywhere, rate-limited (bootstrap)
+  community.general.ufw:
+    rule: limit
+    port: "{{ firewall_ssh_port }}"
+    proto: tcp
+    comment: ssh-public
+  when: firewall_ssh_mode == 'public'
+
+- name: Allow SSH through the VPN
+  community.general.ufw:
+    rule: allow
+    interface: "{{ firewall_vpn_interface }}"
+    direction: in
+    port: "{{ firewall_ssh_port }}"
+    proto: tcp
+    comment: ssh-vpn
+
+- name: Allow WireGuard
+  community.general.ufw:
+    rule: allow
+    port: "{{ wireguard_listen_port }}"
+    proto: udp
+    comment: wireguard
+
+- name: Allow public game ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: udp
+    comment: "ostravon-{{ item.name }}"
+  loop: "{{ ostravon_channels | selectattr('public') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Allow private game ports through the VPN only
+  community.general.ufw:
+    rule: allow
+    interface: "{{ firewall_vpn_interface }}"
+    direction: in
+    port: "{{ item.port }}"
+    proto: udp
+    comment: "ostravon-{{ item.name }}-vpn"
+  loop: "{{ ostravon_channels | rejectattr('public') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove public rules of channels that are no longer public
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: udp
+    delete: true
+  loop: "{{ ostravon_channels | rejectattr('public') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deny incoming, allow outgoing, enable UFW
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+
+- name: Close public SSH once the VPN path is proven
+  community.general.ufw:
+    rule: limit
+    port: "{{ firewall_ssh_port }}"
+    proto: tcp
+    delete: true
+  when: firewall_ssh_mode == 'vpn'

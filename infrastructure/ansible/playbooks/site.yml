@@ -1,0 +1,10 @@
+---
+# Full convergence of an Ostravon server. Idempotent; safe to re-run.
+- name: Ostravon server
+  hosts: ostravon_servers
+  become: true
+  roles:
+    - role: base
+    - role: wireguard
+    - role: firewall
+    - role: ostravon

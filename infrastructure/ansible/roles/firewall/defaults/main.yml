@@ -1,0 +1,7 @@
+---
+# "public": SSH open to the Internet, rate-limited (bootstrap only).
+# "vpn": SSH accepted on wg0 only. See README, step "lock SSH to the VPN".
+firewall_ssh_mode: public
+firewall_vpn_verified: false
+firewall_ssh_port: 22
+firewall_vpn_interface: wg0

@@ -1,0 +1,12 @@
+# Managed by Ansible (role base). Loaded before the distribution defaults,
+# so the first value wins.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowTcpForwarding no
+AllowUsers {{ (base_admins | map(attribute='name') | list + ([base_bootstrap_user] if base_keep_bootstrap_user else [])) | join(' ') }}

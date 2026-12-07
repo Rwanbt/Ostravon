@@ -1,0 +1,11 @@
+# Deploy history written by ostravon-deploy.sh (one line per install/rollback).
+# Server output goes to the systemd journal, which rotates on its own.
+/var/log/ostravon/*.log {
+    weekly
+    rotate 12
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+}
