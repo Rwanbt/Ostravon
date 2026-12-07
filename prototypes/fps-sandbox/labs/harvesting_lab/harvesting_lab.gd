@@ -9,6 +9,9 @@ const ResourceNode = preload("res://labs/harvesting_lab/resource_node.gd")
 const Harvest = preload("res://systems/harvesting/harvest_transaction.gd")
 const REACH_METERS: float = Harvest.REACH_METERS
 const SWING_INTERVAL: float = 0.6
+const WOOD_REGENERATION: float = 20.0
+const STONE_REGENERATION: float = 30.0
+const IRON_REGENERATION: float = 45.0
 const EQUIP_TOOL: StringName = &"inventory_equip_tool"
 const EQUIP_FREE: StringName = &"inventory_equip_free"
 const HOLSTER: StringName = &"inventory_holster_tool"
@@ -115,15 +118,16 @@ func _update_view() -> void:
 
 func _spawn_resources() -> bool:
 	var layouts: Array[Dictionary] = [
-		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "position": Vector3(-3, 0, 0)},
-		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "position": Vector3(-4, 0, -3)},
-		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "position": Vector3(2, 0, 0)},
-		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "position": Vector3(4, 0, -2)},
-		{"resource": "lab_iron_ore", "tool": "lab_pickaxe", "capacity": 8, "position": Vector3(0, 0, -4)},
+		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "regeneration": WOOD_REGENERATION, "position": Vector3(-3, 0, 0)},
+		{"resource": "lab_wood", "tool": "lab_axe", "capacity": 12, "regeneration": WOOD_REGENERATION, "position": Vector3(-4, 0, -3)},
+		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "regeneration": STONE_REGENERATION, "position": Vector3(2, 0, 0)},
+		{"resource": "lab_stone", "tool": "lab_pickaxe", "capacity": 10, "regeneration": STONE_REGENERATION, "position": Vector3(4, 0, -2)},
+		{"resource": "lab_iron_ore", "tool": "lab_pickaxe", "capacity": 8, "regeneration": IRON_REGENERATION, "position": Vector3(0, 0, -4)},
 	]
 	for layout: Dictionary in layouts:
 		var node := ResourceNode.new()
-		if node.configure(_catalog, layout["resource"], layout["tool"], layout["capacity"]) != OK:
+		if node.configure(_catalog, layout["resource"], layout["tool"], layout["capacity"],
+				layout["regeneration"]) != OK:
 			node.free()
 			return false
 		$Resources.add_child(node)
@@ -157,6 +161,7 @@ func _harvest_swing(hit: Dictionary) -> void:
 	var result := _harvest.harvest(_bag, _equipment, node.deposit, distance, true, _next_instance_id)
 	if result == Harvest.Result.ACCEPTED:
 		_next_instance_id += 1
+		node.refresh_visual()
 		var name_text: String = _catalog.definition(node.deposit.resource_id())["display_name"]
 		_status.text = "+1 %s | Sac : %.2f / %.2f kg" % [
 			name_text, _bag.weight_grams() / 1000.0, _bag.max_weight_grams() / 1000.0]
@@ -175,6 +180,10 @@ func _harvest_swing(hit: Dictionary) -> void:
 func _physics_process(delta: float) -> void:
 	if not _ready_for_input:
 		return
+	for child: Node in $Resources.get_children():
+		var resource := child as ResourceNode
+		if resource != null:
+			resource.advance(delta)
 	_cooldown = maxf(0.0, _cooldown - delta)
 	var swing_requested := _pending_swing
 	_pending_swing = false
@@ -196,4 +205,7 @@ func _physics_process(delta: float) -> void:
 		deposit.remaining(), deposit.capacity(), tool["display_name"],
 		"compatible" if compatible else "requis"]
 	if deposit.is_depleted():
-		_resource_prompt.text += "\nGisement épuisé."
+		if deposit.regeneration_enabled():
+			_resource_prompt.text += "\nÉpuisé — retour dans %d s" % ceili(deposit.regeneration_left())
+		else:
+			_resource_prompt.text += "\nGisement épuisé."
