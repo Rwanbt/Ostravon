@@ -11,6 +11,11 @@ var _catalog := Catalog.new()
 var _bag: Bag
 var _quickbar: Quickbar
 var _selected_id: int = 0
+var _selection: Array[int] = []
+var _multi: Button
+var _split_amount: SpinBox
+var _split_button: Button
+var _next_instance_id: int = 9
 var _bag_buttons: Array[Button] = []
 var _quick_buttons: Array[Button] = []
 var _capacity_label: Label
@@ -46,6 +51,9 @@ func _reset_lab() -> void:
 			_status.text = "Échec de préparation des raccourcis."
 			return
 	_selected_id = 0
+	_selection.clear()
+	_multi.set_pressed_no_signal(false)
+	_next_instance_id = 9
 	_refresh("Sélectionner un objet, puis un emplacement rapide pour l'assigner.")
 
 
@@ -104,6 +112,21 @@ func _build_ui() -> void:
 	_weight.add_theme_stylebox_override("fill", _style(ACCENT, ACCENT))
 	_weight.add_theme_stylebox_override("background", _style(Color("29343b"), Color("29343b")))
 	storage.add_child(_weight)
+	var selection_row := HBoxContainer.new()
+	storage.add_child(selection_row)
+	_multi = Button.new()
+	_multi.text = "Sélection multiple"
+	_multi.toggle_mode = true
+	_multi.toggled.connect(_set_multi_select)
+	selection_row.add_child(_multi)
+	var select_all := Button.new()
+	select_all.text = "Tout"
+	select_all.pressed.connect(_select_all)
+	selection_row.add_child(select_all)
+	var clear := Button.new()
+	clear.text = "Annuler"
+	clear.pressed.connect(_clear_selection)
+	selection_row.add_child(clear)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 6)
@@ -122,10 +145,21 @@ func _build_ui() -> void:
 	_detail = _label("", 18, Color.WHITE)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(_detail)
+	side.add_child(_label("DIVISER UNE PILE", 15, MUTED))
+	_split_amount = SpinBox.new()
+	_split_amount.min_value = 1
+	_split_amount.max_value = 1
+	_split_amount.step = 1
+	_split_amount.editable = false
+	side.add_child(_split_amount)
+	_split_button = Button.new()
+	_split_button.text = "Diviser"
+	_split_button.pressed.connect(_split_selected)
+	side.add_child(_split_button)
 	_status = _label("", 15, ACCENT)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_status)
-	root.add_child(_label("Prototype local • Images, déplacement, sélection multiple et commandes personnalisables à venir.", 13, MUTED))
+	root.add_child(_label("Prototype local • Glisser-déposer, menu contextuel et raccourcis remappables à venir.", 13, MUTED))
 
 
 func _select_bag_slot(index: int) -> void:
@@ -133,15 +167,73 @@ func _select_bag_slot(index: int) -> void:
 		return
 	var stack := _bag.slot(index)
 	var instance_id: int = stack.get("instance_id", 0)
-	_selected_id = 0 if instance_id == _selected_id else instance_id
-	_refresh("Objet sélectionné." if _selected_id != 0 else "Sélection annulée.")
+	if _multi.button_pressed:
+		if instance_id != 0:
+			if _selection.has(instance_id):
+				_selection.erase(instance_id)
+			else:
+				_selection.append(instance_id)
+	else:
+		var previous := _selected_id
+		_selection.clear()
+		if instance_id != 0 and instance_id != previous:
+			_selection.append(instance_id)
+	_refresh("Sélection mise à jour.")
+
+
+func _set_multi_select(enabled: bool) -> void:
+	if _bag == null or _quickbar == null:
+		return
+	if not enabled and _selection.size() > 1:
+		var first: int = _selection[0]
+		_selection.clear()
+		_selection.append(first)
+	_refresh("Mode de sélection modifié.")
+
+
+func _select_all() -> void:
+	if _bag == null or _quickbar == null:
+		return
+	_multi.set_pressed_no_signal(true)
+	_selection.clear()
+	for index in range(_bag.capacity()):
+		var stack := _bag.slot(index)
+		if not stack.is_empty():
+			_selection.append(int(stack["instance_id"]))
+	_refresh("Tous les objets sélectionnés.")
+
+
+func _clear_selection() -> void:
+	if _bag == null or _quickbar == null:
+		return
+	_selection.clear()
+	_refresh("Sélection annulée.")
+
+
+func _split_selected() -> void:
+	if _bag == null or _quickbar == null or _selection.size() != 1:
+		return
+	var source_index := _bag.find_instance(_selection[0])
+	var source := _bag.slot(source_index)
+	var quantity := int(_split_amount.value)
+	if source.is_empty() or quantity < 1 or quantity >= int(source["quantity"]):
+		_refresh("Quantité à diviser invalide.")
+		return
+	var destination := _bag.first_free_slot()
+	if destination < 0:
+		_refresh("Division impossible : sac plein.")
+		return
+	var result := _bag.transfer_to(_bag, source_index, destination, _selection[0], quantity, _next_instance_id)
+	if result == Bag.Result.ACCEPTED:
+		_next_instance_id += 1
+	_refresh("Pile divisée." if result == Bag.Result.ACCEPTED else "Division refusée.")
 
 
 func _select_quick_slot(index: int) -> void:
 	if _quickbar == null:
 		return
-	if _selected_id == 0:
-		_refresh("Sélectionner d'abord un objet dans le sac.")
+	if _selection.size() != 1:
+		_refresh("Sélectionner un seul objet pour assigner un raccourci.")
 		return
 	var result := _quickbar.bind_slot(index, _selected_id)
 	_refresh("Raccourci assigné." if result == Quickbar.Result.ACCEPTED
@@ -150,12 +242,20 @@ func _select_quick_slot(index: int) -> void:
 
 func _refresh(message: String) -> void:
 	_quickbar.reconcile()
+	for index in range(_selection.size() - 1, -1, -1):
+		if _bag.find_instance(_selection[index]) < 0:
+			_selection.remove_at(index)
+	_selected_id = _selection[0] if _selection.size() == 1 else 0
+	var selected_weight: int = 0
 	var used: int = 0
 	for index in range(_bag_buttons.size()):
 		var stack := _bag.slot(index)
 		var button := _bag_buttons[index]
 		button.text = "%02d\nLIBRE" % (index + 1) if stack.is_empty() else _stack_text(stack)
-		var selected: bool = _selected_id != 0 and stack.get("instance_id", 0) == _selected_id
+		var selected: bool = _selection.has(int(stack.get("instance_id", 0)))
+		if selected:
+			selected_weight += int(stack["quantity"]) * int(stack["unit_weight_grams"])
+			button.text = "✓ " + button.text
 		button.add_theme_stylebox_override("normal", _style(Color("293e43") if selected else Color("1b282f"),
 			ACCENT if selected else Color("41535b")))
 		if not stack.is_empty():
@@ -169,7 +269,13 @@ func _refresh(message: String) -> void:
 	_weight.max_value = _bag.max_weight_grams()
 	_weight.value = _bag.weight_grams()
 	var selected_stack := _bag.slot(_bag.find_instance(_selected_id))
-	if selected_stack.is_empty():
+	var can_split: bool = not selected_stack.is_empty() and int(selected_stack.get("quantity", 0)) > 1
+	_split_amount.max_value = maxi(1, int(selected_stack.get("quantity", 0)) - 1)
+	_split_amount.editable = can_split
+	_split_button.disabled = not can_split
+	if _selection.size() > 1:
+		_detail.text = "%d piles sélectionnées\nMasse : %.2f kg" % [_selection.size(), selected_weight / 1000.0]
+	elif selected_stack.is_empty():
 		_detail.text = "Aucun objet sélectionné."
 	else:
 		var definition := _catalog.definition(selected_stack["item_id"])
