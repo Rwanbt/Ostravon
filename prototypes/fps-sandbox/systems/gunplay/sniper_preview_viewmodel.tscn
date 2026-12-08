@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/weapons/quaternius/sniper_rifle.fbx" id="1"]
+
+[node name="SniperPreviewMount" type="Node3D"]
+
+[node name="Sniper" parent="." instance=ExtResource("1")]
+position = Vector3(0, -0.02, -0.13)
+scale = Vector3(0.055, 0.055, 0.055)
+
+[node name="RearSight" type="Marker3D" parent="."]
+position = Vector3(0, 0.035, -0.08)
+
+[node name="FrontSight" type="Marker3D" parent="."]
+position = Vector3(0, 0.035, -0.25)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, -0.008, -0.39)
+
+[node name="PrimaryGrip" type="Marker3D" parent="."]
+position = Vector3(0.024, -0.025, -0.035)
+rotation = Vector3(-1.379357457, 0.248228878, -0.222128198)
+
+[node name="SupportGrip" type="Marker3D" parent="."]
+position = Vector3(-0.027, -0.019, -0.235)

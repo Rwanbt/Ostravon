@@ -4,7 +4,7 @@
 set -euo pipefail
 
 usage() {
-	echo "Usage: $0 --godot PATH [--port N] [--host-mode] [--duel|--arsenal|--aim-hotfix|--feel|--parity|--projectiles] [--rtt MS] [--jitter MS] [--loss PCT]" >&2
+	echo "Usage: $0 --godot PATH [--port N] [--host-mode] [--duel|--arsenal|--aim-hotfix|--feel|--parity|--projectiles|--pvp-sprint] [--rtt MS] [--jitter MS] [--loss PCT]" >&2
 	exit 2
 }
 
@@ -23,6 +23,7 @@ while [[ $# -gt 0 ]]; do
 		--projectiles) probe_script="res://tests/arena_projectile_probe.gd"; shift ;;
 		--duel) probe_script="res://tests/arena_duel_probe.gd"; shift ;;
 		--arsenal) probe_script="res://tests/arena_arsenal_probe.gd"; shift ;;
+		--pvp-sprint) probe_script="res://tests/arena_pvp_sprint_probe.gd"; shift ;;
 		--aim-hotfix) probe_script="res://tests/arena_aim_hotfix_probe.gd"; shift ;;
 		--feel) probe_script="res://tests/arena_network_feel_probe.gd"; shift ;;
 		--parity) probe_script="res://tests/arena_parity_probe.gd"; shift ;;

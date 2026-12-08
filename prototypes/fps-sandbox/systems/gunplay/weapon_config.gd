@@ -26,6 +26,7 @@ extends Resource
 @export var recoil_return: float = 10.0
 @export var aim_speed: float = 12.0
 @export var aim_fov: float = 56.0
+@export_range(1.0, 8.0, 0.1) var scope_zoom: float = 1.0
 @export var weapon_sway: float = 0.012
 @export var recoil_camera: float = 0.55
 @export var weapon_vertical_offset: float = 0.0

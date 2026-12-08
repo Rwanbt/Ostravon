@@ -96,7 +96,8 @@ func _matches(predicted: Array, state: Array) -> bool:
 		and speed_error.length_squared() <= VELOCITY_TOLERANCE * VELOCITY_TOLERANCE \
 		and predicted[Field.POSTURE] == state[Field.POSTURE] and predicted[Field.GROUNDED] == state[Field.GROUNDED] \
 		and absf(predicted[Field.HEIGHT] - state[Field.HEIGHT]) <= 0.06 \
-		and absf(predicted[Field.SLIDE_TIME] - state[Field.SLIDE_TIME]) <= 0.05
+		and absf(predicted[Field.SLIDE_TIME] - state[Field.SLIDE_TIME]) <= 0.05 \
+		and (predicted[Field.JUMP_PAD] as Vector2).is_equal_approx(state[Field.JUMP_PAD])
 
 
 func _simulate(input: Array, delta: float, replayed: bool) -> void:
