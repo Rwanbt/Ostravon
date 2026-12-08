@@ -11,6 +11,8 @@
 - **Réseau** : le serveur simule au plus une commande par tick de son horloge (réserve de rattrapage de 15 ticks) ; un client qui inondait obtenait 3× la vitesse. Un client en pause ne déplace plus son avatar, et un appui d’âge inconnu après une coupure n’est plus rejoué.
 - **Entrées** : les aides et invites affichent les touches actives. « Aide au ciblage » est retirée : elle ralentissait le stick de 14 % sans tenir compte des cibles. Vibration, volumes Interface et Musique et vitesse « lunette » sont retirés tant qu’ils n’ont pas d’effet.
 - **Gunplay** : les touches 1/2 et l’action réseau d’équipement ne changent plus d’arme pendant un franchissement ou un hissage. Une matrice teste tir, rechargement, mêlée et changement d’arme dans huit états, avec le bilan des munitions.
+- **Postures** : la position allongée ne se quitte plus uniquement avec **X**. **Espace**, un nouvel appui sur **Maj** ou sur **C** lancent le redressement, et **C** maintenu laisse le personnage accroupi. Sauter depuis la position allongée redresse sans décoller. Un sprint déjà maintenu avant de se coucher ne relève pas le personnage : il faut relâcher puis rappuyer.
+- **Rechargement** : il peut démarrer en sprint, en plus de la marche et de l’accroupissement ; il conserve ensuite son minuteur comme avant.
 
 ## En cours — Ergonomie et transitions
 

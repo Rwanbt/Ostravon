@@ -77,7 +77,7 @@ La même arène sert aux vues solo et réseau. Le serveur attribue les spawns, u
 
 La session réseau utilise les valeurs de déplacement du serveur. Marche, sprint, accroupissement et glissade avec **C** sont pris en charge. Le saut volontaire, le rampement, le parkour, F1 et le combat restent accessibles dans les laboratoires solo. La prédiction locale, la réconciliation et l’historique de rejeu sont reportés.
 
-En solo, le rechargement se poursuit pendant le sprint, le saut, la réception, la glissade et les changements de posture ou de caméra. Maintenir la visée pendant ce temps réactive l’ADS à la fin. Un tir volontaire peut interrompre le rechargement s’il reste des munitions dans le chargeur. Le rangement et les actions de parkour l’interrompent aussi. Les munitions ne sont transférées qu’à la fin du minuteur.
+En solo, le rechargement peut démarrer en marche, en sprint ou accroupi, depuis une posture au sol stable. Il se poursuit pendant le saut, la réception, la glissade et les changements de posture ou de caméra. Maintenir la visée pendant ce temps réactive l’ADS à la fin. Un tir volontaire peut interrompre le rechargement s’il reste des munitions dans le chargeur. Le rangement et les actions de parkour l’interrompent aussi. Les munitions ne sont transférées qu’à la fin du minuteur.
 
 Reproduire les tests réseau locaux avec `./tests/run_arena_network_probe.ps1 -Godot $Godot`. Ajouter `-HostMode` pour tester un hôte jouable et un client.
 
@@ -99,7 +99,7 @@ En glissade, allongé et en rampant, la présentation en troisième personne con
 
 ## Gunplay dynamique P0.4.7.2
 
-Le tir semi-automatique et la visée restent disponibles en marche/course, en sprint, accroupi, en glissade, allongé et en l’air. Se coucher, se relever, franchir, se hisser et recharger mobilisent les mains et interrompent le tir et la visée. Le rechargement démarre toujours depuis une posture au sol stable. Les bras et l’arme restent visibles en FPS pendant le rampement.
+Le tir semi-automatique et la visée restent disponibles en marche/course, en sprint, accroupi, en glissade, allongé et en l’air. Se coucher, se relever, franchir, se hisser et recharger mobilisent les mains et interrompent le tir et la visée. Le rechargement démarre en marche, en sprint ou accroupi, depuis une posture au sol stable. Les bras et l’arme restent visibles en FPS pendant le rampement.
 
 **F1 → Combat en mouvement** règle la dispersion, le recul, le balancement et la stabilité de la visée pour chaque posture. La vitesse horizontale réelle influence aussi ces quatre valeurs. La transition est progressive. Le cône de dispersion agit sur les impacts et peut s’élargir aux tirs successifs. Le diagnostic optionnel affiche le demi-angle du cône et les valeurs effectives. **D** désigne la dispersion, **R** le recul, **B** le balancement et **S** la stabilité. Le réticule dynamique affiche l’ouverture du cône à l’écran et peut être désactivé.
 
@@ -153,7 +153,7 @@ Le mannequin masculin provisoire utilise les animations in-place Quaternius. Le 
 
 Depuis le menu principal, Movement Lab place le personnage à son point d’apparition et active sa caméra. Utiliser ZQSD en AZERTY ou WASD en QWERTY (mêmes touches physiques) pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap ouvre la pause ; « Reprendre » ou Échap recapture la souris sans tirer. Un Alt+Tab ouvre aussi la pause, pour que le retour en jeu ne déclenche ni tir ni déplacement.
 
-Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Sauter, sprinter ou s’accroupir en sort aussi : **Espace**, **Maj** ou **C** déclenchent le redressement, et **C** maintenu laisse le personnage accroupi. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
 
 En avançant vers un obstacle, appuyer une fois sur **Espace**. Le jeu tente de franchir un obstacle étroit ou de se hisser sur une plateforme assez profonde. Si aucun passage sûr n’est possible, Espace déclenche le saut habituel lorsque la posture le permet. Le parcours **Vault Course** se trouve au nord du Movement Lab. Le nouveau parcours **Parkour Course**, à l’est, enchaîne saut, franchissement et hissage et comporte des cas de refus.
 

@@ -99,6 +99,10 @@ var _crouch_requested := false
 var _crouch_held := false
 var _ignore_crouch_until_release := false
 var _jump_requested := false
+# One-tick intents, consumed by the next motion step: a jump, a fresh sprint
+# press and a fresh crouch press all leave the prone stance.
+var _crouch_press_pending := false
+var _sprint_press_pending := false
 var _spawn_position := Vector3.ZERO
 var _spawn_yaw: float = 0.0
 var _smoothed_target_speed: float = 0.0
@@ -156,6 +160,8 @@ func respawn() -> void:
 	_slide_requested = false
 	_slide_cancel_requested = false
 	_ignore_crouch_until_release = false
+	_crouch_press_pending = false
+	_sprint_press_pending = false
 	_slide_buffer_remaining = 0.0
 	_slide_pending = false
 	_slide_armed = true
@@ -180,8 +186,11 @@ func respawn() -> void:
 func set_move_intent(direction: Vector2, sprint: bool, crouch: bool,
 		crouch_pressed: bool = false, crouch_released: bool = false) -> void:
 	_input_direction = direction.limit_length()
+	# A held sprint is not a new order: only the press edge stands the player up.
+	_sprint_press_pending = _sprint_press_pending or (sprint and not _sprint_requested)
 	_sprint_requested = sprint
 	var pressed := crouch_pressed or (crouch and not _crouch_held)
+	_crouch_press_pending = _crouch_press_pending or pressed
 	_crouch_held = crouch
 	if not crouch or crouch_released:
 		_ignore_crouch_until_release = false
@@ -279,6 +288,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_motion(delta: float) -> void:
+	# Both intents live for exactly one motion step, whatever the posture that
+	# consumes them, so a press made while upright never leaks into a later prone.
+	var crouch_pressed := _crouch_press_pending
+	var sprint_pressed := _sprint_press_pending
+	_crouch_press_pending = false
+	_sprint_press_pending = false
 	if global_position.y < fall_limit:
 		respawn()
 		return
@@ -309,7 +324,7 @@ func _advance_motion(delta: float) -> void:
 		Posture.UPRIGHT:
 			_move_upright(delta)
 		_:
-			_move_prone(delta)
+			_move_prone(delta, crouch_pressed, sprint_pressed)
 	if is_parkouring():
 		return
 	var actual_velocity := get_real_velocity()
@@ -496,9 +511,15 @@ func _try_toggle_prone() -> void:
 				_posture = Posture.LOWERING
 				_step_down_grace = 0.0
 		Posture.PRONE:
-			if not _crouch_requested and _try_rise(standing_height):
-				return
-			_try_rise(minf(crouching_height, standing_height))
+			_leave_prone()
+
+
+## Leaves the prone stance at the tallest height the ceiling allows: a held
+## crouch keeps the player down, otherwise the player stands.
+func _leave_prone() -> void:
+	if not _crouch_requested and _try_rise(standing_height):
+		return
+	_try_rise(minf(crouching_height, standing_height))
 
 
 func _try_rise(height: float) -> bool:
@@ -509,8 +530,13 @@ func _try_rise(height: float) -> bool:
 	return true
 
 
-func _move_prone(delta: float) -> void:
+func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> void:
+	var jumping := _jump_requested
 	_jump_requested = false
+	# Jumping, running and crouching are all natural ways out of the prone
+	# stance, so each one starts the rise instead of being swallowed here.
+	if _posture != Posture.RISING and (jumping or crouch_pressed or sprint_pressed):
+		_leave_prone()
 	_apply_prone_yaw()
 	var crawling := _posture == Posture.PRONE
 	_advance_prone_transition(delta)

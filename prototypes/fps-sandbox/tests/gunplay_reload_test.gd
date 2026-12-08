@@ -22,6 +22,7 @@ func _run() -> void:
 	var controls := _player.get_node("LocalInput") as LocalFpsInput
 	controls.set_suspended(true)
 	await _check_sprint_and_slide()
+	await _check_reload_from_sprint()
 	await _check_jump_and_landing()
 	await _check_prone()
 	await _check_trigger_and_mantle()
@@ -64,6 +65,31 @@ func _check_sprint_and_slide() -> void:
 	await _frames(53)
 	_expect(_weapon.reload_remaining == 0.0 and _weapon.ammo.loaded == capacity
 		and _weapon.ammo.reserve == 22 - capacity, "Sliding reload transfers ammunition exactly once")
+
+
+func _check_reload_from_sprint() -> void:
+	await _start_at()
+	await _frames(95)
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	await _frames(6)
+	var capacity := _weapon.config.capacity()
+	_weapon.ammo.loaded = capacity - 1
+	_weapon.ammo.reserve = 20
+	_player.set_move_intent(Vector2.UP, true, false)
+	await _frames(16)
+	_weapon.request_reload()
+	await _frames(3)
+	var phase := _weapon.reload_progress()
+	_expect(_player.get_movement_state() == FpsController.State.SPRINTING and phase > 0.0,
+		"A reload starts while the player is sprinting")
+	await _frames(30)
+	_expect(_weapon.reload_progress() > phase,
+		"The sprint reload keeps its timeline while sprint is held")
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	await _frames(60)
+	_expect(_weapon.reload_remaining == 0.0 and _weapon.ammo.loaded == capacity
+		and _weapon.ammo.reserve == 20 - 1,
+		"The sprint reload completes and transfers ammunition once")
 
 
 func _check_jump_and_landing() -> void:

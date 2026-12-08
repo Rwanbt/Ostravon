@@ -247,8 +247,11 @@ func request_melee() -> bool:
 
 
 func can_reload_here() -> bool:
+	# Sprinting is a stable grounded posture like walking: the player may start a
+	# reload while running instead of being forced to stop.
 	return can_act() and player.get_movement_state() in [
-		FpsController.State.IDLE, FpsController.State.WALKING, FpsController.State.CROUCHED]
+		FpsController.State.IDLE, FpsController.State.WALKING,
+		FpsController.State.SPRINTING, FpsController.State.CROUCHED]
 
 
 func request_reload() -> void:

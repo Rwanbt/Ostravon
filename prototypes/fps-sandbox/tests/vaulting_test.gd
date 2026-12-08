@@ -104,9 +104,13 @@ func _check_posture_exclusions() -> void:
 	Input.action_release(&"toggle_prone")
 	await _frames(32)
 	await _approach(-40.85, false)
+	var ground_y := _player.global_position.y
 	await _tap_jump()
-	_expect(_player.get_posture() == FpsController.Posture.PRONE and _player.is_on_floor(),
-		"Prone cannot jump or vault")
+	# Jumping out of prone now starts the rise, but it must never become a vault
+	# nor launch the horizontal capsule off the floor.
+	_expect(not _vaulting() and _player.is_on_floor()
+		and absf(_player.global_position.y - ground_y) < 0.05,
+		"A prone jump neither vaults nor leaves the ground")
 
 	await _place(Vector3(-6.0, 0.05, -36.0))
 	await _approach(-40.84, true)
