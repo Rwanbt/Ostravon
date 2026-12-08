@@ -39,9 +39,12 @@ modifiez jamais `authorized_keys` ni `wg0.conf` à la main.
    ```
 
    Le rôle installe `ostravon-peer` et ajoute le pair sans réécrire
-   `wg0.conf` : le `[Interface]` et les clés existantes ne sont pas touchés, et
-   `wg syncconf` ne coupe pas les tunnels en cours. Une clé ou une adresse déjà
-   présente est un no-op.
+   `wg0.conf` : le `[Interface]` et les clés existantes ne sont pas touchés.
+   Chaque pair est appliqué individuellement avec `wg set`, qui ne coupe aucun
+   tunnel et ne peut pas retirer un pair absent du fichier. Un pair déjà déclaré
+   mais absent de l'interface active est réappliqué : le fichier seul ne prouve
+   jamais l'enrôlement. Une clé ou une adresse déjà présente et active est un
+   no-op.
 
 ## Ajouter un administrateur (SSH + sudo)
 
@@ -93,8 +96,11 @@ sudo ostravon-peer list                  # pairs déclarés (PSK masquée)
 ssh <prenom>@10.77.0.1            # doit fonctionner via le VPN
 ssh root@10.77.0.1                # doit être refusé
 sudo wg show                      # un handshake récent par appareil
-sudo ostravon-peer check scott <clé-publique> 10.77.0.10/32   # code 0 si enrôlé
+sudo ostravon-peer check scott <clé-publique> 10.77.0.10/32 --live   # 0 si déclaré et actif
 ```
+
+`check` sans `--live` ne lit que le fichier ; `--live` interroge aussi `wg show`
+et échoue si le pair n'est pas réellement porté par l'interface.
 
 Une clé pré-partagée par pair reste possible (`vault_wireguard_preshared_keys`)
 en mode `managed` ; elle est optionnelle, le tunnel existant d'Erwan n'en utilise

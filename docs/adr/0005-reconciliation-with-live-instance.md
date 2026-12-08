@@ -114,10 +114,13 @@ vérifié ne suffisait pas : il ne savait pas **appliquer** `wireguard_peers`.
 
 1. **Enrôlement additif** : `infrastructure/scripts/ostravon-peer.sh` ajoute ou
    retire un bloc `[Peer]`, jamais le `[Interface]`. Sauvegarde avant écriture,
-   application par `wg syncconf` (aucun tunnel coupé), refus des doublons de
-   nom, de clé et d'adresse, idempotence, PSK masquée dans `list`. Le rôle
-   l'utilise en mode `existing` ; `peer_test.sh` le vérifie sans root et sans
-   clé réelle.
+   application d'un ajout par `wg set` sur le seul pair concerné (aucun tunnel
+   coupé, aucun autre pair retiré) et d'un retrait par `wg syncconf`. Un pair
+   déclaré dans le fichier mais absent de l'interface active est réappliqué :
+   le fichier n'est pas la preuve de l'enrôlement. Refus des doublons de nom, de
+   clé et d'adresse, idempotence, PSK masquée dans `list`. Le rôle l'utilise en
+   mode `existing` ; `peer_test.sh` le vérifie sans root, sans clé réelle et
+   avec un `wg` simulé pour couvrir la dérive fichier/interface.
 2. **PSK optionnelle** : le mode `managed` exigeait une PSK par pair alors que
    le tunnel existant n'en a pas. La PSK devient facultative, ce qui rend la
    migration vers `managed` compatible avec l'existant.
