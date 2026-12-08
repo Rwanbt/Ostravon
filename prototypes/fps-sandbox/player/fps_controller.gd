@@ -92,7 +92,7 @@ const MAX_YAW_PROBE_STEP: float = PI / 36.0
 var horizontal_speed: float = 0.0
 # Opt-in local lab until the surface state is part of network replay.
 var surface_motion_enabled := false
-var armed_sprint_multiplier := 0.87
+var armed_sprint_multiplier := 0.75
 @onready var _carried_weapon := get_node_or_null("GunplayWeapon") as GunplayWeapon
 var ground_surface: StringName = CombatSurface.DEFAULT
 var floating_prone := false

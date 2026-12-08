@@ -324,7 +324,10 @@ se déplacer, C maintenu pour plonger, Espace pour remonter, X pour flotter
 allongé puis revenir à la nage active. Sortir par la rampe. F4 indique
 le matériau sous les pieds, la nage (profondeur de la base du corps) et la flottaison.
 Le corps utilise une capsule horizontale inclinée selon la nage et un mouvement
-procédural des bras et jambes ; les armes sont indisponibles dans l’eau profonde.
+procédural des bras et jambes : cycle de crawl alterné, trajectoires des mains,
+cinématique inverse des coudes, doigts ouverts et chevilles en extension.
+À l'arrêt, les bras passent à un mouvement de sustentation. Les armes sont
+indisponibles dans l’eau profonde.
 Ce contrôle reste solo et expérimental, sans animation de production, respiration,
 oxygène, courant ni réplication réseau.
 
@@ -339,20 +342,24 @@ sur béton sont la banque active. Voir `assets/audio/CREDITS.md`.
 ### Calibration audio et sprint
 
 **F1 → Audio** : huit bus séparés (pas, tirs, impacts personnages, cibles,
-décor, rechargement, manipulations, mêlée), avec réglages en dB de -48 à +6,
+décor, rechargement, manipulations, mêlée), avec réglages en dB de -48 à +6
+(+12 pour les tirs),
 lecture de test et audition de chaque clip par banque et index. La valeur de
 l'événement et la correction de banque sont distinctes du trim. Les bus
 alimentent Effects, avec limiteur de sécurité à -1 dB ; Master et Effects
 restent les préférences générales. Enregistrer/charger localement dans
 `user://lab_audio_mix.cfg`, ou copier/coller le profil JSON entre collaborateurs.
-Le réglage de référence réduit les pas de 4 dB au niveau du bus et relève
-les tirs de 5 dB au niveau des événements. Aucune valeur n'est validée comme
-mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
+Le réglage de référence réduit les pas de 4 dB au niveau du bus et place
+les tirs à +6 dB, avec une réserve commune de 7 dB sur les événements.
+Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence.
+Aucune valeur n'est validée comme mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
 et les huit routes de mixage avec le pilote Dummy.
 
-**F1 → Balistique & physique → Sprint armé** : multiplier la vitesse de sprint
-sans arme par 0,87 par défaut (réglable 0,60–1,00). Le sprint sans arme conserve
-la valeur de référence du profil de déplacement ; arme en main, la vitesse
-est réduite. Ce réglage est local au lab et n'est pas répliqué en réseau.
+**F1 → Déplacements** : régler Sprint sans arme (m/s) et Sprint armé
+(multiplicateur 0,60–1,00, défaut 0,75). Le sprint armé affiche aussi sa vitesse
+calculée. Avec une référence de 7,5 m/s, il donne 5,625 m/s arme en main.
+Les profils sauvegardent ces paramètres ; F4 indique l'état de l'arme et la
+vitesse cible. Ranger avec 0 (configuration par défaut) pendant le sprint.
+Le multiplicateur reste local au lab et n'est pas répliqué en réseau.
 Le test `lab_audio_mobility_test.gd` contrôle contacts, vitesse, orientation
 et transitions de nage, ainsi que l'indépendance et le partage du mixeur.

@@ -147,3 +147,59 @@ Thus 1,284 expected checks have passing evidence across runs, not a fully green
 single run. The intermittent parity failure is recorded, not claimed fixed.
 Targeted lab audio/mobility test 20/20 included in local total. Vault catalogue
 updated at `38c707d`. No merge, no deployment, local project.godot preserved.
+
+## Follow-up — swim articulation, accessible sprint calibration and headroom
+
+User acceptance: concrete footsteps improved and suction-like sounds no longer
+heard; keep all samples unchanged. User preferred gunshot trim +6 dB, could
+not locate unarmed sprint speed, and rejected arm penetration and right-angle
+ankles in the swim pose.
+
+Sprint: expose the unarmed speed and armed multiplier together in the normal
+movement panel and persisted profiles. Proposed multiplier 0.75 instead of 0.87;
+reference 7.5 m/s gives 5.625 m/s equipped. F4 shows equipment and sprint target.
+Actual action injection during a continuous sprint on clear ground measured
+6.0 -> 8.0 m/s using a test profile. The lab-only modifier is not replicated;
+slide feel at the new speed is still a user acceptance criterion.
+
+Swim references:
+- Quaternius Universal Animation Library (https://quaternius.com/packs/universalanimationlibrary.html)
+  and KinemIQ (https://kinemiq.app/animations/move-swimming/).
+  Inspected the original UAL1 GLB and CC0 License.txt from the public
+  WaviestSun/atelier-packs characters-1 archive. SHA-256 of archive:
+  cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724.
+  The rig matches our mannequin; Swim_Fwd_Loop is a symmetric breaststroke,
+  not alternating crawl, and Swim_Idle_Loop is vertical treading. Neither
+  imported; preserve the approved alternating leg motion.
+- High elbow and stroke phases: https://pmc.ncbi.nlm.nih.gov/articles/PMC3438875/
+  and https://pubmed.ncbi.nlm.nih.gov/37440758/.
+- Ankle plantarflexion and lower-limb coordination:
+  https://pubmed.ncbi.nlm.nih.gov/19855342/ and https://pubmed.ncbi.nlm.nih.gov/17127596/.
+- Godot SkeletonModifier3D:
+  https://docs.godotengine.org/en/stable/classes/class_skeletonmodifier3d.html.
+- Local REA-Game Subnautica 2 water/locomotion analysis (09) informs depth,
+  swim state, speed and tilt; Veloren physics analysis (04) informs distinct
+  fluid locomotion. Neither provides reusable crawl animation data.
+
+Original procedural stroke: eight cyclic wrist waypoints, interpolated
+periodically, two-link elbow IK with outward pole, side derived from the
+actual shoulder position, open bind-pose fingers, ankle extension following
+shin direction, gentle sculling at idle. Physics capsule and water controls
+unchanged. Real Vulkan Forward+ RTX 3060 renders inspected in two passes
+(side, three-quarter, overhead/front). 240 sampled post-modifier poses:
+torso clearance proxy passed, ankle deviation from shin max 17.30 degrees,
+elbow flexion max 90.17 degrees. Proxy is not a mesh-level collision proof;
+subjective movement and transitions need user testing.
+
+Mix: preferred +6 dB gunshot trim is now the default, maximum +12 dB for
+gunshots only. Uniform -7 dB event headroom preserves relative mix and
+existing config/JSON trim semantics, reduces absolute levels. No samples
+changed. Dummy-driver render probe 23/23, reference pistol peak 0.43978,
++12 dB peak 0.87748 (2.00x), six overlapping voices peak 0.89126, limiter
+ceiling -1 dBFS (0.89125, rounding). These are signal measures, not loudness
+or listening acceptance.
+
+Targeted Godot 4.7.2 suites: lab audio/mobility 28/28, FPS feel 70/70,
+P0.3.1 movement 52/52, character animation 55/55, world physics 60/60.
+Do not start advanced audio until the user's listening acceptance.
+No merge/deployment; preserve pre-existing local project.godot changes.

@@ -26,7 +26,7 @@ func _ready() -> void:
 	_preview = AudioStreamPlayer.new()
 	add_child(_preview)
 	var help := Label.new()
-	help.text = "Mixage de développement (dB) · Master / Effets dans les préférences générales · limiteur de sécurité à -1 dB."
+	help.text = "Mixage de développement (dB) · Master / Effets dans les préférences générales · limiteur de sécurité à -1 dB. Tirs : référence +6 dB, marge jusqu’à +12 dB (7 dB de réserve commune)."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(help)
 	for bus: StringName in LabAudioMix.DEFAULTS:
@@ -75,7 +75,7 @@ func _add_bus(bus: StringName) -> void:
 	row.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = LabAudioMix.MIN_DB
-	slider.max_value = LabAudioMix.MAX_DB
+	slider.max_value = LabAudioMix.max_gain_db(bus)
 	slider.step = 1.0
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(slider)

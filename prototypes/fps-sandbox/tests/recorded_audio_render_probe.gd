@@ -56,5 +56,55 @@ func _run() -> void:
 	var shots_louder := float(peaks[&"Gunshots"]) > float(peaks[&"Footsteps"]) * 3.0
 	print("DEFAULT MIX shot/step peak ratio=%.2f" % (float(peaks[&"Gunshots"]) / maxf(float(peaks[&"Footsteps"]), 0.0001)))
 	failed += int(not shots_louder)
-	print("Audio render checks: %d passed, %d failed." % [21 - failed, failed])
+	# Single-shot headroom: changing the trim must really change the signal
+	# instead of immediately saturating the safety limiter.
+	LabAudioMix.set_gain(&"Gunshots", 12.0)
+	capture.clear_buffer()
+	voice.bus = &"Gunshots"
+	voice.stream = RecordedAudio.BANKS[&"pistol_shot"][0]
+	voice.volume_db = LabAudioMix.event_gain_db(&"Gunshots")
+	voice.play()
+	await create_timer(0.7).timeout
+	voice.stop()
+	var boosted := _peak(capture.get_buffer(capture.get_frames_available()))
+	var ceiling := db_to_linear(-1.0)
+	var nominal: float = peaks[&"Gunshots"]
+	print("HEADROOM nominal=%.5f boosted=%.5f ratio=%.2f ceiling=%.5f" % [nominal, boosted, boosted / nominal, ceiling])
+	failed += int(boosted < nominal * 1.65 or boosted > ceiling + 0.015)
+	# Overlapping maximum-trim automatic shots and other effects: exercise
+	# the real output limiter rather than testing only a resource setting.
+	var voices: Array[AudioStreamPlayer] = []
+	for bank: StringName in [&"smg_shot", &"smg_shot", &"pistol_shot", &"pistol_shot", &"concrete", &"body_impact"]:
+		var other := AudioStreamPlayer.new()
+		other.bus = &"Footsteps" if bank == &"concrete" else (&"BodyHits" if bank == &"body_impact" else &"Gunshots")
+		other.stream = RecordedAudio.BANKS[bank][0]
+		other.volume_db = LabAudioMix.event_gain_db(other.bus, bank)
+		root.add_child(other)
+		voices.append(other)
+	capture.clear_buffer()
+	for repeat in 5:
+		for other in voices:
+			other.play()
+		await create_timer(0.09).timeout
+	await create_timer(0.45).timeout
+	var concurrent := _peak(capture.get_buffer(capture.get_frames_available()))
+	print("CONCURRENT peak=%.5f ceiling=%.5f voices=%d" % [concurrent, ceiling, voices.size()])
+	failed += int(concurrent < 0.1 or concurrent > ceiling + 0.015)
+	for other in voices:
+		other.stop()
+		other.queue_free()
+	voices.clear()
+	voice.stop()
+	voice.queue_free()
+	await process_frame
+	await create_timer(0.15).timeout
+	LabAudioMix.apply(LabAudioMix.DEFAULTS)
+	print("Audio render checks: %d passed, %d failed." % [23 - failed, failed])
 	quit(int(failed > 0))
+
+
+func _peak(samples: PackedVector2Array) -> float:
+	var peak := 0.0
+	for sample in samples:
+		peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
+	return peak

@@ -37,7 +37,7 @@ bus/5/name = &"Gunshots"
 bus/5/solo = false
 bus/5/mute = false
 bus/5/bypass_fx = false
-bus/5/volume_db = 0.0
+bus/5/volume_db = 6.0
 bus/5/send = &"Effects"
 
 bus/6/name = &"BodyHits"

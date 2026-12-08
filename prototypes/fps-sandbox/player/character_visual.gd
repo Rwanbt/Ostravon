@@ -365,7 +365,7 @@ func set_swim_pose(enabled: bool, local_velocity: Vector3, delta: float,
 		_body.position += center - rotated_center
 	_swim_pose.active = enabled
 	_swim_pose.stroke_speed = 1.15 if moving else 0.45
-	_swim_pose.stroke_strength = 1.0 if moving else 0.35
+	_swim_pose.stroke_strength = 1.0 if moving else 0.0
 
 
 func _phase_for_clip(clip: StringName, phase: float, delta: float, changed: bool) -> float:

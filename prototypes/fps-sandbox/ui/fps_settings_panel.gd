@@ -28,13 +28,14 @@ const MOVEMENT_CATEGORIES: Array[Dictionary] = [
 
 const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"walk_speed", "label": "Vitesse de marche (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
-	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"sprint_speed", "label": "Sprint sans arme (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"deceleration", "label": "Décélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"air_control", "label": "Contrôle aérien", "target": &"player", "min": 0.0, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
 	{"key": &"head_bob_intensity", "label": "Intensité head bob (m)", "target": &"camera", "min": 0.0, "max": 0.06, "step": 0.001, "decimals": 3, "group": GROUP_CAMERA},
 	{"key": &"sprint_fov", "label": "FOV de sprint (°)", "target": &"camera", "min": 50.0, "max": 130.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
 	{"key": &"stair_camera_smoothing", "label": "Lissage caméra escaliers", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_CAMERA},
+	{"key": &"armed_sprint_multiplier", "label": "Sprint armé (Lab, ×)", "target": &"player", "min": 0.60, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
 	{"key": &"slide_min_speed", "label": "Glissade : vitesse minimale (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
 	{"key": &"slide_duration", "label": "Glissade : durée maximale (s)", "target": &"player", "min": 0.1, "max": 3.0, "step": 0.05, "decimals": 2, "group": GROUP_SLIDE},
 	{"key": &"slide_friction", "label": "Glissade : décélération (m/s²)", "target": &"player", "min": 0.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
@@ -214,6 +215,8 @@ func set_parameter(key: StringName, value: float) -> void:
 	if slider != null:
 		slider.set_value_no_signal(clamped)
 	_update_value_label(key, clamped)
+	if key == &"sprint_speed":
+		_update_value_label(&"armed_sprint_multiplier", player.armed_sprint_multiplier)
 	if not _loading:
 		_current_profile = MovementProfiles.CUSTOM
 		_profile_label.text = LABEL_CUSTOM
@@ -603,19 +606,6 @@ func _build_projectile_toggles() -> void:
 		go.text = entry[0]
 		go.pressed.connect(_teleport_lab.bind(String(entry[1])))
 		_projectile_parameters.add_child(go)
-	var mobility := HBoxContainer.new()
-	_projectile_parameters.add_child(mobility)
-	var mobility_label := Label.new()
-	mobility_label.text = "Sprint armé (× vitesse sans arme)"
-	mobility_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mobility.add_child(mobility_label)
-	var mobility_value := SpinBox.new()
-	mobility_value.min_value = 0.6
-	mobility_value.max_value = 1.0
-	mobility_value.step = 0.01
-	mobility_value.value = player.armed_sprint_multiplier
-	mobility_value.value_changed.connect(func(value: float): player.armed_sprint_multiplier = value)
-	mobility.add_child(mobility_value)
 	var reset_world := Button.new()
 	reset_world.text = "Réinitialiser les objets"
 	reset_world.pressed.connect(func():
@@ -760,6 +750,8 @@ func _update_value_label(key: StringName, value: float) -> void:
 			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
 		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
 			label.text = "Oui" if value >= 0.5 else "Non"
+		&"armed_sprint_multiplier":
+			label.text = "%.2f× / %.2f m/s" % [value, player.sprint_speed * value]
 		&"aim_speed":
 			label.text = "%.2f" % (GunplayHandling.ADS_TIME_SCALE / maxf(value, 0.1))
 		_:

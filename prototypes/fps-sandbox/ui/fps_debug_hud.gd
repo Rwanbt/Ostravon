@@ -60,6 +60,9 @@ func _process(_delta: float) -> void:
 		position.x, position.y, position.z, STATE_NAMES[state],
 		"Grounded" if grounded else "In air",
 	]
+	if player.surface_motion_enabled and is_instance_valid(_weapon):
+		_readout.text += "\nArme %s · sprint cible %.2f m/s" % [
+			"équipée" if _weapon.equipped else "rangée", player.effective_sprint_speed()]
 	if _visual != null and _visual.animation_debug >= 0.5:
 		_readout.text += "\nClip  %s\nCadence  %.2f×  ·  Phase  %d%%\nCorrection verticale  %+.3f m" % [
 			_visual.get_requested_clip(), _visual.get_playback_rate(),

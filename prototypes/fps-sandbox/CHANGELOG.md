@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Retours de recette** : sprint sans arme et multiplicateur armé dans F1 Déplacements et profils persistants, vitesse cible dans F4 ; crawl procédural avec trajectoires des mains et cinématique inverse des coudes, doigts ouverts, pieds en extension ; référence tirs +6 dB, plafond +12 dB et réserve commune de 7 dB. Banque béton inchangée. Validation humaine de la nage et du mixage encore ouverte.
+
 - **Recette audio et mobilité** : pas synchronisés aux contacts du cycle d’animation, huit pas de bottes sur béton CC0, mixeur F1 avec huit bus, audition individuelle, profil JSON partageable et limiteur de sécurité ; sprint armé configurable, capsule de nage horizontale et inclinable avec mouvements procéduraux des membres. 125 clips documentés.
 - **Recette audio et piscine** : matériau lu sous les pieds à chaque tick, sons de pas de sol dur, impacts corporels et métalliques distincts, cibles sphériques réactives avec réapparition et reset, piscine de 20 × 10 m et profondeur 2,6 m avec rampe et nage solo expérimentale. 117 clips redistribuables avec provenance.
 - **Recette physique et audio** : suppression des surfaces coplanaires du laboratoire, traceurs hitscan bornés, flottabilité du personnage allongé, zone de gravité visible et agrandie, sons enregistrés par matériau et arme (103 clips CC0/CC BY, crédits inclus). Tests ciblés sur géométrie, saut, flottabilité, ressources audio et traceurs.
