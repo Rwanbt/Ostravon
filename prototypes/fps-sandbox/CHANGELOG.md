@@ -2,6 +2,7 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Recette audio et mobilité** : pas synchronisés aux contacts du cycle d’animation, huit pas de bottes sur béton CC0, mixeur F1 avec huit bus, audition individuelle, profil JSON partageable et limiteur de sécurité ; sprint armé configurable, capsule de nage horizontale et inclinable avec mouvements procéduraux des membres. 125 clips documentés.
 - **Recette audio et piscine** : matériau lu sous les pieds à chaque tick, sons de pas de sol dur, impacts corporels et métalliques distincts, cibles sphériques réactives avec réapparition et reset, piscine de 20 × 10 m et profondeur 2,6 m avec rampe et nage solo expérimentale. 117 clips redistribuables avec provenance.
 - **Recette physique et audio** : suppression des surfaces coplanaires du laboratoire, traceurs hitscan bornés, flottabilité du personnage allongé, zone de gravité visible et agrandie, sons enregistrés par matériau et arme (103 clips CC0/CC BY, crédits inclus). Tests ciblés sur géométrie, saut, flottabilité, ressources audio et traceurs.
 - **Balistique et physique expérimentales** : profils de vol indépendants, relecture visuelle sans resimulation, pas de tir 100–250 m, diagnostics de charge, 20 surfaces solides et parcours de sols, sons de pas, intégrité de caisse, objets rigides, flottabilité et zone de gravité. Pool d'impacts et marques temporaires. Mode projectiles serveur optionnel avec événements distincts et extrapolation visuelle client. Tests de simulation, physique du monde et réseau normal/dégradé ; hitscan par défaut conservé.

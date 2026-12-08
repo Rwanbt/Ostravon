@@ -5,6 +5,16 @@ extends RefCounted
 
 const BANKS := {
 	&"concrete": [
+		preload("res://assets/audio/footsteps/concrete_dry/step_01.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_02.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_03.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_04.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_05.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_06.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_07.wav"),
+		preload("res://assets/audio/footsteps/concrete_dry/step_08.wav"),
+	],
+	&"subway": [
 		preload("res://assets/audio/footsteps/concrete/01-footstep_0.ogg"),
 		preload("res://assets/audio/footsteps/concrete/02-footstep.ogg"),
 		preload("res://assets/audio/footsteps/concrete/03-footstep.ogg"),
@@ -174,11 +184,11 @@ const BANKS := {
 }
 const FOOTSTEPS := {
 	&"generic": &"concrete", &"concrete": &"concrete", &"asphalt": &"concrete",
-	&"metal": &"metal", &"wood": &"wood", &"glass": &"tile", &"stone": &"stone",
+	&"metal": &"metal", &"wood": &"wood", &"glass": &"concrete", &"stone": &"stone",
 	&"brick": &"stone", &"soil": &"mud", &"sand": &"sand", &"ice": &"ice",
-	&"snow": &"snow", &"rubber": &"boots", &"plastic": &"tile", &"ceramic": &"tile",
+	&"snow": &"snow", &"rubber": &"concrete", &"plastic": &"concrete", &"ceramic": &"concrete",
 	&"fabric": &"leaves", &"gravel": &"gravel", &"grass": &"grass", &"mud": &"mud",
-	&"composite": &"boots", &"wet_tile": &"tile", &"water": &"water",
+	&"composite": &"concrete", &"wet_tile": &"concrete", &"water": &"water",
 }
 
 
@@ -200,4 +210,4 @@ static func footstep_bank(surface: StringName) -> StringName:
 static func footstep_gain_db(bank: StringName) -> float:
 	# These two quiet source banks need compensation to remain audible at
 	# the same gait; preserve their original audio files.
-	return 14.0 if bank in [&"mud", &"concrete"] else 0.0
+	return 14.0 if bank in [&"mud", &"subway"] else 0.0

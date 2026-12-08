@@ -1,0 +1,132 @@
+class_name LabAudioMixPanel
+extends ScrollContainer
+
+const LABELS := {&"Footsteps": "Pas", &"Gunshots": "Tirs", &"BodyHits": "Impacts personnages",
+	&"TargetHits": "Impacts cibles", &"WorldImpacts": "Impacts décor", &"Reloads": "Rechargement",
+	&"Handling": "Manipulations", &"Melee": "Mêlée"}
+const PREVIEWS := {&"Footsteps": &"concrete", &"Gunshots": &"pistol_shot", &"BodyHits": &"body_impact",
+	&"TargetHits": &"target_impact", &"WorldImpacts": &"stone_impact", &"Reloads": &"pistol_reload",
+	&"Handling": &"handling", &"Melee": &"body_impact"}
+var _sliders: Dictionary[StringName, HSlider] = {}
+var _labels: Dictionary[StringName, Label] = {}
+var _preview: AudioStreamPlayer
+var _bank_select: OptionButton
+var _sample: SpinBox
+var _sample_label: Label
+var _status: Label
+var _bank_ids: Array[StringName] = []
+var _content: VBoxContainer
+
+func _ready() -> void:
+	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	LabAudioMix.load_mix()
+	_content = VBoxContainer.new()
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_content)
+	_preview = AudioStreamPlayer.new()
+	add_child(_preview)
+	var help := Label.new()
+	help.text = "Mixage de développement (dB) · Master / Effets dans les préférences générales · limiteur de sécurité à -1 dB."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(help)
+	for bus: StringName in LabAudioMix.DEFAULTS:
+		_add_bus(bus)
+	var actions := HFlowContainer.new()
+	_content.add_child(actions)
+	_button(actions, "Défauts", func(): LabAudioMix.apply(LabAudioMix.DEFAULTS); refresh())
+	_button(actions, "Enregistrer localement", func(): _status.text = "Mix enregistré" if LabAudioMix.save_mix() == OK else "Échec de l'enregistrement")
+	_button(actions, "Charger", func(): _status.text = "Mix chargé" if LabAudioMix.load_mix() == OK else "Pas de mix enregistré"; refresh())
+	_button(actions, "Copier le mix JSON", func(): DisplayServer.clipboard_set(JSON.stringify(LabAudioMix.snapshot(), "  ")); _status.text = "Mix copié")
+	_button(actions, "Coller le mix JSON", func():
+		_status.text = "Mix appliqué" if LabAudioMix.import_json(DisplayServer.clipboard_get()) else "JSON de mix invalide"
+		refresh())
+	_status = Label.new()
+	_content.add_child(_status)
+	var label := Label.new()
+	label.text = "Audition des échantillons (identifier un son gênant)"
+	_content.add_child(label)
+	var row := HFlowContainer.new()
+	_content.add_child(row)
+	_bank_select = OptionButton.new()
+	for bank: StringName in RecordedAudio.BANKS:
+		_bank_ids.append(bank)
+		_bank_select.add_item(String(bank))
+	row.add_child(_bank_select)
+	_sample = SpinBox.new()
+	_sample.min_value = 1
+	_sample.step = 1
+	row.add_child(_sample)
+	_button(row, "Écouter", _play_sample)
+	_button(row, "Stop", _preview.stop)
+	_sample_label = Label.new()
+	_sample_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(_sample_label)
+	_bank_select.item_selected.connect(func(_index: int): _sample.value = 1; _refresh_sample())
+	_sample.value_changed.connect(func(_value: float): _refresh_sample())
+	_refresh_sample()
+	refresh()
+
+func _add_bus(bus: StringName) -> void:
+	var row := HBoxContainer.new()
+	_content.add_child(row)
+	var label := Label.new()
+	label.text = LABELS[bus]
+	label.custom_minimum_size.x = 190
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = LabAudioMix.MIN_DB
+	slider.max_value = LabAudioMix.MAX_DB
+	slider.step = 1.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+	var value := Label.new()
+	value.custom_minimum_size.x = 55
+	row.add_child(value)
+	_sliders[bus] = slider
+	_labels[bus] = value
+	slider.value_changed.connect(func(db: float): LabAudioMix.set_gain(bus, db); value.text = "%+.0f dB" % db)
+	_button(row, "Test", func(): _audition(PREVIEWS[bus], 0, bus))
+
+func _button(parent: Container, title: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = title
+	button.pressed.connect(action)
+	parent.add_child(button)
+
+func refresh() -> void:
+	for bus: StringName in _sliders:
+		var db := LabAudioMix.gain(bus)
+		_sliders[bus].set_value_no_signal(db)
+		_labels[bus].text = "%+.0f dB" % db
+
+func _refresh_sample() -> void:
+	var bank := _bank_ids[_bank_select.selected]
+	var clips: Array = RecordedAudio.BANKS[bank]
+	_sample.max_value = clips.size()
+	var clip: AudioStream = clips[clampi(int(_sample.value) - 1, 0, clips.size() - 1)]
+	_sample_label.text = clip.resource_path.trim_prefix("res://assets/audio/")
+
+func _play_sample() -> void:
+	var bank := _bank_ids[_bank_select.selected]
+	var bus: StringName = &"Footsteps"
+	for candidate: StringName in PREVIEWS:
+		if PREVIEWS[candidate] == bank:
+			bus = candidate
+			break
+	if bank in [&"smg_shot", &"pistol_shot"]: bus = &"Gunshots"
+	elif bank in [&"smg_reload", &"pistol_reload"]: bus = &"Reloads"
+	elif bank in [&"metal_impact", &"wood_impact", &"stone_impact"]: bus = &"WorldImpacts"
+	_audition(bank, int(_sample.value) - 1, bus)
+
+func _audition(bank: StringName, index: int, bus: StringName) -> void:
+	_preview.stop()
+	_preview.bus = bus
+	_preview.stream = RecordedAudio.BANKS[bank][index]
+	# Preview at conservative representative gain, not normalized to full scale.
+	_preview.volume_db = LabAudioMix.event_gain_db(bus, bank, 0.6 if bus == &"Footsteps" else 1.0)
+	if DisplayServer.get_name() != "headless":
+		_preview.play()
+
+func stop_preview() -> void:
+	if _preview != null:
+		_preview.stop()

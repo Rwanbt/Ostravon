@@ -34,5 +34,27 @@ func _run() -> void:
 			peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
 		print("AUDIO %s frames=%d peak=%.5f" % [bank, available, peak])
 		failed += int(available == 0 or peak < 0.001)
-	print("Audio render checks: %d passed, %d failed." % [12 - failed, failed])
+	# Verify actual category routing and compare the default walking/tir trim.
+	LabAudioMix.apply(LabAudioMix.DEFAULTS)
+	var peaks := {}
+	for category: StringName in LabAudioMix.DEFAULTS:
+		var bank: StringName = LabAudioMixPanel.PREVIEWS[category]
+		capture.clear_buffer()
+		voice.bus = category
+		voice.stream = RecordedAudio.BANKS[bank][0]
+		voice.volume_db = LabAudioMix.event_gain_db(category, bank, 0.6 if category == &"Footsteps" else 1.0)
+		voice.play()
+		await create_timer(0.7).timeout
+		voice.stop()
+		var samples := capture.get_buffer(capture.get_frames_available())
+		var peak := 0.0
+		for sample in samples:
+			peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
+		peaks[category] = peak
+		print("MIX %s peak=%.5f" % [category, peak])
+		failed += int(peak < 0.001)
+	var shots_louder := float(peaks[&"Gunshots"]) > float(peaks[&"Footsteps"]) * 3.0
+	print("DEFAULT MIX shot/step peak ratio=%.2f" % (float(peaks[&"Gunshots"]) / maxf(float(peaks[&"Footsteps"]), 0.0001)))
+	failed += int(not shots_louder)
+	print("Audio render checks: %d passed, %d failed." % [21 - failed, failed])
 	quit(int(failed > 0))

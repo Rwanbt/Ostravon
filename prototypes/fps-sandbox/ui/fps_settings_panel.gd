@@ -108,6 +108,7 @@ var _trajectory_toggle: CheckButton
 var _projectile_scroll: ScrollContainer
 var _projectile_parameters: VBoxContainer
 var _projectile_category: Button
+var _audio_mix_panel: LabAudioMixPanel
 var _projectile_inputs: Dictionary[StringName, SpinBox] = {}
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
@@ -164,6 +165,7 @@ func _ready() -> void:
 	_build_category_bar()
 	_build_lab_toggle()
 	_build_projectile_toggles()
+	_build_audio_mix()
 	_build_slide_actions()
 	_connect_buttons()
 	_restore_settings()
@@ -369,6 +371,10 @@ func toggle() -> void:
 	visible = _open
 	if _open:
 		_sync_lab_toggle()
+		if _audio_mix_panel != null:
+			_audio_mix_panel.refresh()
+	elif _audio_mix_panel != null:
+		_audio_mix_panel.stop_preview()
 	_apply_input_state()
 	if not _open:
 		_save_settings()
@@ -597,6 +603,19 @@ func _build_projectile_toggles() -> void:
 		go.text = entry[0]
 		go.pressed.connect(_teleport_lab.bind(String(entry[1])))
 		_projectile_parameters.add_child(go)
+	var mobility := HBoxContainer.new()
+	_projectile_parameters.add_child(mobility)
+	var mobility_label := Label.new()
+	mobility_label.text = "Sprint armé (× vitesse sans arme)"
+	mobility_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mobility.add_child(mobility_label)
+	var mobility_value := SpinBox.new()
+	mobility_value.min_value = 0.6
+	mobility_value.max_value = 1.0
+	mobility_value.step = 0.01
+	mobility_value.value = player.armed_sprint_multiplier
+	mobility_value.value_changed.connect(func(value: float): player.armed_sprint_multiplier = value)
+	mobility.add_child(mobility_value)
 	var reset_world := Button.new()
 	reset_world.text = "Réinitialiser les objets"
 	reset_world.pressed.connect(func():
@@ -643,13 +662,32 @@ func _reset_projectile_profile() -> void:
 	_sync_projectile_parameters()
 
 
+func _build_audio_mix() -> void:
+	var button := Button.new()
+	button.text = "Audio"
+	button.pressed.connect(set_category_filter.bind(&"audio_lab"))
+	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(button)
+	_audio_mix_panel = LabAudioMixPanel.new()
+	_audio_mix_panel.name = "LabAudioMix"
+	var parameters := _layout.get_node("Parameters") as Control
+	_audio_mix_panel.custom_minimum_size = parameters.custom_minimum_size
+	_layout.add_child(_audio_mix_panel)
+	_layout.move_child(_audio_mix_panel, parameters.get_index())
+	_audio_mix_panel.hide()
+
+
 func _sync_projectile_parameters() -> void:
 	if _projectile_parameters == null or not is_instance_valid(_weapon):
 		return
 	var manager := _weapon.projectile_manager
 	var showing := is_instance_valid(manager) and _active_category == &"projectiles"
 	_projectile_scroll.visible = showing
-	(_layout.get_node("Parameters") as Control).visible = not showing
+	var audio_showing := _audio_mix_panel != null and _active_category == &"audio_lab"
+	if _audio_mix_panel != null:
+		_audio_mix_panel.visible = audio_showing
+		if not audio_showing:
+			_audio_mix_panel.stop_preview()
+	(_layout.get_node("Parameters") as Control).visible = not showing and not audio_showing
 	if showing:
 		for key in _projectile_inputs:
 			_projectile_inputs[key].set_value_no_signal(float(_weapon.config.projectile_profile.get(key)))

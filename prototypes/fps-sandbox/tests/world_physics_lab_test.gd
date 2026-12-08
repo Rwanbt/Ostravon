@@ -131,7 +131,7 @@ func _check_pool() -> void:
 	var pool := _course.get_node("DeepPool") as LabFluidVolume
 	await _place(Vector3(pool.global_position.x - 3.0, pool.surface_height() - 2.3, pool.global_position.z))
 	await _frames(110)
-	_expect(_player.swimming and not _player.is_on_floor(), "Deep pool supports the upright character without standing on the bottom")
+	_expect(_player.swimming and not _player.is_on_floor(), "Deep pool supports the swimming character without standing on the bottom")
 	var before := _player.global_position
 	_player.set_move_intent(Vector2.UP, false, false)
 	await _frames(50)
@@ -151,7 +151,7 @@ func _check_pool() -> void:
 	_expect(_player.floating_prone and _player.global_position.y > pool.surface_height() - 0.55, "Deep pool also supports horizontal flotation")
 	_player.request_prone_toggle()
 	await _frames(180)
-	_expect(_player.swimming and not _player.floating_prone, "Standing from float returns to swimming")
+	_expect(_player.swimming and not _player.floating_prone, "Leaving passive float returns to swimming")
 	var entry := _course.get_node("PoolEntry") as Node3D
 	await _place(entry.global_position + Vector3.UP * 0.25)
 	_player.set_move_intent(Vector2.LEFT, false, false)
@@ -232,11 +232,11 @@ func _check_recorded_audio() -> void:
 		for clip: AudioStream in clips:
 			if clip != null and clip.get_length() > 0.01:
 				files += 1
-	_expect(files == 117, "All 117 recorded clips import as nonempty playable audio streams")
+	_expect(files == 125, "All 125 recorded clips import as nonempty playable audio streams")
 	var distinct := {}
 	for id in LabWorldPhysics.COURSE_SURFACES:
 		distinct[RecordedAudio.footstep_bank(id)] = true
-	_expect(distinct.size() >= 9, "Course selects distinct banks for almost every surface")
+	_expect(distinct.size() >= 8, "Course selects distinct banks for almost every surface")
 	_expect(RecordedAudio.footstep_gain_db(&"mud") > RecordedAudio.footstep_gain_db(&"boots"), "Quiet mud recording has explicit source-level compensation")
 	_expect(RecordedAudio.BANKS[&"pistol_shot"].size() >= 3 and RecordedAudio.BANKS[&"smg_shot"].size() >= 3, "Both weapons use recorded shot variants")
 

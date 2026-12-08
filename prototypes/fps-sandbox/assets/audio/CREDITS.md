@@ -8,7 +8,9 @@ games. The previous synthetic hit confirmation has been removed.
 
 ## Footsteps
 
-* `footsteps/concrete/*`: **Footsteps**, GboxMikeFozzy, <https://opengameart.org/content/footsteps-0>, CC0 1.0. Six original OGG excerpts of walking through a subway; used as a hard-floor proxy for the concrete lab deck (exact source floor material not documented). Unchanged.
+* `footsteps/concrete_dry/step_01..08.wav`: **concrete_17a_boots_walk.wav**, sturmankin, <https://freesound.org/people/sturmankin/sounds/272253/>, CC0 1.0. Original source documents boots walking on concrete. Public HQ MP3 preview (<https://cdn.freesound.org/previews/272/272253_4181170-hq.mp3>) decoded to mono PCM16 at 48 kHz; eight isolated events centred on 8.58, 9.26, 9.99, 10.67, 12.09, 12.83, 13.60 and 14.36 s, cropped 65 ms before / 200 ms after the peak, 3/50 ms edge fades, peak-normalized to 18,000/32,768. No synthetic sounds. These are the active concrete bank; actual audition is pending.
+
+* `footsteps/concrete/*`: **Footsteps**, GboxMikeFozzy, <https://opengameart.org/content/footsteps-0>, CC0 1.0. Six original OGG excerpts of walking through a subway; formerly used as a hard-floor proxy (exact source floor material not documented); now retained solely for comparison in the audition panel as `subway`. Unchanged.
 
 * `footsteps/boots`, `wood`, `water`, `metal`, `grass`, `tile`, `gravel`:
   **Footsteps on different surfaces**, compiled by congusbongus,
@@ -60,7 +62,7 @@ games. The previous synthetic hit confirmation has been removed.
 
 `RecordedAudio` declares explicit stream references so exported builds include
 all clips. Banks select non-repeating variants where possible, with modest
-pitch/level variation. The quiet mud and concrete sources receive 14 dB of runtime gain
+pitch/level variation. The quiet mud and legacy subway sources receive 14 dB of runtime gain
 compensation without modifying its original file. Rubber and a few other materials use proxy banks; mud
 currently has one recorded variant. Further listening and mixing are required.
-No claim is made that these clips have been auditioned on the target speakers.
+Dry hard surfaces now use the concrete bank rather than the older tile/boots proxies that can contain squeaks or shuffling. The old banks remain available for individual audition. No claim is made that these clips have been auditioned on the target speakers.

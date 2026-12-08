@@ -209,7 +209,7 @@ func can_act() -> bool:
 func _posture_refusal() -> FireStatus:
 	if not equipped:
 		return FireStatus.STOWED
-	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) == GunplayHandling.Stance.HANDS_BUSY:
+	if player.swimming or player.floating_prone or player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) == GunplayHandling.Stance.HANDS_BUSY:
 		return FireStatus.INCOMPATIBLE
 	return FireStatus.NONE
 
@@ -253,7 +253,7 @@ func request_weapon(slot: Slot) -> bool:
 
 
 func _hands_busy() -> bool:
-	return player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+	return player.swimming or player.floating_prone or player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
 		== GunplayHandling.Stance.HANDS_BUSY
 
 
@@ -317,7 +317,7 @@ func _physics_process(delta: float) -> void:
 	aim_recoil *= exp(-config.aim_recoil_return * delta)
 	ammo.reconcile_capacity(config.capacity())
 	if reload_remaining > 0.0:
-		if player.is_parkouring():
+		if player.is_parkouring() or player.swimming or player.floating_prone:
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)

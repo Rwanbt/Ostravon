@@ -28,6 +28,7 @@ func _ready() -> void:
 	mesh.size = Vector3(size.x, 0.025, size.z)
 	var material := CombatSurface.visual_material(&"water")
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.albedo_color.a = 0.45
 	mesh.material = material
 	view.mesh = mesh

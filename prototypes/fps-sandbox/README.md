@@ -53,7 +53,7 @@ sont des choix de gameplay et non des mesures de laboratoire. Le parcours de sol
 est accessible par le côté opposé au pas de tir longue distance : béton, glace,
 sable, neige, caoutchouc, gravier, herbe, boue, sol humide, eau. Le contrôleur solo
 utilise des coefficients de traction et de vitesse séparés de la friction Jolt.
-Les pas sont déclenchés par le déplacement au sol, avec des enregistrements
+Les pas sont déclenchés par les contacts du cycle d’animation (deux par cycle), avec des enregistrements
 par matériau, sélection de variantes sans répétition lorsque disponibles et
 variation de niveau selon la posture. Les impacts et tirs utilisent également
 des clips enregistrés. Voir `assets/audio/CREDITS.md` pour les sources et licences.
@@ -65,7 +65,7 @@ logiques. F1 permet de réinitialiser les objets. Les effets d'impact utilisent
 un pool borné de huit impacts simultanés et 32 marques temporaires (6 s), sur
 surfaces statiques seulement. Ces objets et zones sont des démonstrations solo,
 pas encore des systèmes de monde persistant. Le personnage allongé flotte localement ; il peut se relever. L'eau n'est
-pas encore un modèle de nage ni une simulation hydrodynamique ; la caisse n'utilise pas de fragments
+un prototype de nage locale, pas une simulation hydrodynamique ; la caisse n'utilise pas de fragments
 physiques et n'influe pas sur les statistiques de PvP.
 
 ### Multijoueur expérimental
@@ -321,14 +321,38 @@ Depuis le parcours des sols, longer le quai jusqu'au panneau **PISCINE**,
 ou utiliser le bouton Piscine de F1 → Balistique & physique.
 La piscine de 20 × 10 m descend par une rampe à 2,6 m : ZQSD/WASD pour
 se déplacer, C maintenu pour plonger, Espace pour remonter, X pour flotter
-allongé puis revenir à la position debout. Sortir par la rampe. F4 indique
-le matériau sous les pieds, la nage (profondeur des pieds) et la flottaison.
-Ce contrôle aquatique reste solo et expérimental, sans animation de nage,
-respiration, oxygène, courant ni réplication réseau.
+allongé puis revenir à la nage active. Sortir par la rampe. F4 indique
+le matériau sous les pieds, la nage (profondeur de la base du corps) et la flottaison.
+Le corps utilise une capsule horizontale inclinée selon la nage et un mouvement
+procédural des bras et jambes ; les armes sont indisponibles dans l’eau profonde.
+Ce contrôle reste solo et expérimental, sans animation de production, respiration,
+oxygène, courant ni réplication réseau.
 
 Les quatre cibles sphériques du pas de tir court disparaissent dès un impact
 avec dégâts, puis réapparaissent après 1,5 s. T (réinitialisation des statistiques)
 les réactive aussi. Les personnages et les sphères utilisent des sons d'impact
 distincts enregistrés, sans bip synthétique de confirmation. Le terrain et le
-quai principal sont classés béton ; leur nouvelle banque de pas provient de
-marches enregistrées dans un métro (proxy de sol dur, matière source non attestée).
+quai principal sont classés béton ; huit pas isolés d’un enregistrement de bottes
+sur béton sont la banque active. Voir `assets/audio/CREDITS.md`.
+
+
+### Calibration audio et sprint
+
+**F1 → Audio** : huit bus séparés (pas, tirs, impacts personnages, cibles,
+décor, rechargement, manipulations, mêlée), avec réglages en dB de -48 à +6,
+lecture de test et audition de chaque clip par banque et index. La valeur de
+l'événement et la correction de banque sont distinctes du trim. Les bus
+alimentent Effects, avec limiteur de sécurité à -1 dB ; Master et Effects
+restent les préférences générales. Enregistrer/charger localement dans
+`user://lab_audio_mix.cfg`, ou copier/coller le profil JSON entre collaborateurs.
+Le réglage de référence réduit les pas de 4 dB au niveau du bus et relève
+les tirs de 5 dB au niveau des événements. Aucune valeur n'est validée comme
+mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
+et les huit routes de mixage avec le pilote Dummy.
+
+**F1 → Balistique & physique → Sprint armé** : multiplier la vitesse de sprint
+sans arme par 0,87 par défaut (réglable 0,60–1,00). Le sprint sans arme conserve
+la valeur de référence du profil de déplacement ; arme en main, la vitesse
+est réduite. Ce réglage est local au lab et n'est pas répliqué en réseau.
+Le test `lab_audio_mobility_test.gd` contrôle contacts, vitesse, orientation
+et transitions de nage, ainsi que l'indépendance et le partage du mixeur.

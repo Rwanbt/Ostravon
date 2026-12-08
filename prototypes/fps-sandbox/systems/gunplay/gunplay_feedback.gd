@@ -43,6 +43,10 @@ var _marks: Array[MarkSlot] = []
 var _tracers: Array[TracerSlot] = []
 var _audio: AudioStreamPlayer
 var _world_audio: AudioStreamPlayer3D
+var _handling_audio: AudioStreamPlayer
+var _melee_audio: AudioStreamPlayer
+var _world_handling_audio: AudioStreamPlayer3D
+var _world_melee_audio: AudioStreamPlayer3D
 var _shot_banks: Array[AudioStreamRandomizer] = []
 var _reload_banks: Array[AudioStreamRandomizer] = []
 var _handling: AudioStreamRandomizer
@@ -56,12 +60,18 @@ var _flash_age: float = FLASH_DURATION
 
 func _ready() -> void:
 	_audio = AudioStreamPlayer.new()
-	_audio.bus = EFFECTS_BUS
+	_audio.bus = &"Gunshots"
 	_audio.max_polyphony = SHOT_POLYPHONY
 	add_child(_audio)
 	_reload_audio = AudioStreamPlayer.new()
-	_reload_audio.bus = EFFECTS_BUS
+	_reload_audio.bus = &"Reloads"
 	add_child(_reload_audio)
+	_handling_audio = AudioStreamPlayer.new()
+	_handling_audio.bus = &"Handling"
+	add_child(_handling_audio)
+	_melee_audio = AudioStreamPlayer.new()
+	_melee_audio.bus = &"Melee"
+	add_child(_melee_audio)
 	_shot_banks.assign([RecordedAudio.randomizer(&"pistol_shot", 1.025, 0.6), RecordedAudio.randomizer(&"smg_shot", 1.025, 0.6)])
 	_reload_banks.assign([RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0), RecordedAudio.randomizer(&"smg_reload", 1.0, 0.0)])
 	_handling = RecordedAudio.randomizer(&"handling", 1.035, 0.5)
@@ -106,22 +116,33 @@ func retire_muzzles() -> void:
 ## the hit confirmation, which belongs to the shooter, stays silent here.
 func attach_observed_source(source: Node3D) -> void:
 	_world_audio = AudioStreamPlayer3D.new()
-	_world_audio.bus = EFFECTS_BUS
+	_world_audio.bus = &"Gunshots"
 	_world_audio.max_polyphony = SHOT_POLYPHONY
 	_world_audio.max_distance = OBSERVED_SHOT_DISTANCE
 	_world_audio.position = Vector3.UP * 1.4
 	source.add_child(_world_audio)
 	_world_reload_audio = AudioStreamPlayer3D.new()
-	_world_reload_audio.bus = EFFECTS_BUS
+	_world_reload_audio.bus = &"Reloads"
 	_world_reload_audio.max_distance = 25.0
 	_world_reload_audio.position = Vector3.UP * 1.4
 	source.add_child(_world_reload_audio)
+	_world_handling_audio = _new_spatial_voice(source, &"Handling")
+	_world_melee_audio = _new_spatial_voice(source, &"Melee")
+
+
+func _new_spatial_voice(source: Node3D, bus: StringName) -> AudioStreamPlayer3D:
+	var voice := AudioStreamPlayer3D.new()
+	voice.bus = bus
+	voice.max_distance = 25.0
+	voice.position = Vector3.UP * 1.4
+	source.add_child(voice)
+	return voice
 
 
 func shot(result: Dictionary, visual_gain: float, audio_gain: float, _ordinal: int) -> void:
 	_flash_age = 0.0
 	var slot := clampi(int(result.get("weapon_slot", 0)), 0, _shot_banks.size() - 1)
-	_play(_audio, _shot_banks[slot], audio_gain, -9.0)
+	_play(_audio, _shot_banks[slot], audio_gain, LabAudioMix.BASE_DB[&"Gunshots"])
 	if visual_gain > 0.0 and result.has("tracer_origin") and not result.has("projectile_id"):
 		_start_tracer(result["tracer_origin"], result["position"], visual_gain)
 	if result.has("normal"):
@@ -153,10 +174,16 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 	slot.audio.stop()
 	if has_audio:
 		match impact_bank:
-			&"body": slot.audio.stream = _body_impact
-			&"plate": slot.audio.stream = _target_impact
-			_: slot.audio.stream = _surface_cues[data["cue"]]
-		slot.audio.volume_db = (-16.0 if impact_bank == &"plate" else -19.0) + linear_to_db(audio_gain)
+			&"body":
+				slot.audio.bus = &"BodyHits"
+				slot.audio.stream = _body_impact
+			&"plate":
+				slot.audio.bus = &"TargetHits"
+				slot.audio.stream = _target_impact
+			_:
+				slot.audio.bus = &"WorldImpacts"
+				slot.audio.stream = _surface_cues[data["cue"]]
+		slot.audio.volume_db = LabAudioMix.event_gain_db(slot.audio.bus, &"", audio_gain)
 		slot.audio.pitch_scale = 1.0
 		slot.audio.play()
 	# Marks are presentation-only. Never leave world-space marks on moving
@@ -183,7 +210,7 @@ func reload_cue(gain: float, duration: float, slot: int) -> void:
 	voice.stop()
 	voice.stream = bank
 	voice.pitch_scale = clampf(bank.get_stream(0).get_length() / maxf(duration, 0.1), 0.75, 1.5)
-	voice.volume_db = -17.0 + linear_to_db(gain)
+	voice.volume_db = LabAudioMix.event_gain_db(&"Reloads", &"", gain)
 	voice.play()
 
 
@@ -194,13 +221,13 @@ func cancel_reload() -> void:
 
 
 func handling_cue(gain: float) -> void:
-	_play(_audio, _handling, gain, -21.0)
+	_play(_handling_audio, _handling, gain, LabAudioMix.BASE_DB[&"Handling"])
 
 
 ## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
 func melee(landed: bool, gain: float = 1.0) -> void:
 	if landed:
-		_play(_audio, _body_impact, gain, -18.0)
+		_play(_melee_audio, _body_impact, gain, LabAudioMix.BASE_DB[&"Melee"])
 
 
 func advance(delta: float, gain: float) -> void:
@@ -413,7 +440,14 @@ func _play(local_player: AudioStreamPlayer, clip: AudioStream, gain: float,
 		volume: float, pitch: float = 1.0) -> void:
 	if gain <= 0.0 or DisplayServer.get_name() == "headless":
 		return
-	var player: Node = _world_audio if _world_audio != null and local_player == _audio else local_player
+	var player: Node = local_player
+	if _world_audio != null:
+		if local_player == _audio:
+			player = _world_audio
+		elif local_player == _handling_audio:
+			player = _world_handling_audio
+		elif local_player == _melee_audio:
+			player = _world_melee_audio
 	player.stream = clip
 	player.volume_db = volume + linear_to_db(gain)
 	player.pitch_scale = pitch

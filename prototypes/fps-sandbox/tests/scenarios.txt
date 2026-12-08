@@ -18,6 +18,7 @@ suite|gunplay_reload_test|60
 suite|gunplay_rules_test|60
 suite|projectile_lab_test|60
 suite|world_physics_lab_test|60
+suite|lab_audio_mobility_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
 suite|jump_slide_landing_test|60

@@ -2,7 +2,9 @@ class_name CharacterVisual
 extends Node3D
 ## Presentation only. Move this node with the owning actor and supply its observed motion.
 
-enum Motion { GROUND, CROUCH, AIR, SLIDE, PRONE, VAULT, MANTLE, PRONE_TRANSITION }
+enum Motion { GROUND, CROUCH, AIR, SLIDE, PRONE, VAULT, MANTLE, PRONE_TRANSITION, SWIM }
+
+signal foot_contact(foot: int, clip: StringName)
 enum View { FULL, HIDDEN, LOWER_BODY }
 enum JumpStyle { STANDARD, NINJA }
 
@@ -34,6 +36,12 @@ const NINJA_LAND: StringName = &"NinjaJump_Land"
 
 const PHASE_DRIVEN: Array[StringName] = [PRONE_ENTER, PRONE_EXIT, VAULT, MANTLE, MANTLE_HIGH,
 	SLIDE_EXIT, TAKEOFF, NINJA_START, FALL, NINJA_FALL, LAND, LAND_SOFT, NINJA_LAND]
+# Two authored heel-strike markers per cycle, measured on the imported rig.
+# Foot 0 = left, foot 1 = right. Phases use the same playhead as the skeleton.
+const FOOT_CONTACTS := {
+	WALK: Vector2(0.0, 0.50), JOG: Vector2(0.02, 0.52),
+	SPRINT: Vector2(0.02, 0.53), CROUCH_MOVE: Vector2(0.0, 0.50),
+}
 const HIGH_MANTLE_THRESHOLD: float = 1.55
 
 const CLIPS: Array[StringName] = [IDLE, WALK, JOG, SPRINT, CROUCH_IDLE, CROUCH_MOVE,
@@ -114,6 +122,8 @@ var _last_phase_sample: float = 0.0
 var _righting_slide := false
 var _residual_offset: float = 0.0
 var _weapon_facing := false
+var _swim_pose: LabSwimPose
+var _swim_tilt := 0.0
 
 
 func _ready() -> void:
@@ -138,6 +148,10 @@ func _ready() -> void:
 		hand.hand_index = index
 		_skeleton.add_child(hand)
 		_hands.append(hand)
+	_swim_pose = LabSwimPose.new()
+	_swim_pose.name = "SwimStroke"
+	_skeleton.add_child(_swim_pose)
+	_swim_pose.active = false
 	if _fps_torso:
 		_fps_torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ready_to_animate = _build_tree()
@@ -295,6 +309,7 @@ func _update_visual_offset(pose_phase: float, rising: bool, delta: float) -> voi
 
 func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed: bool) -> void:
 	var duration := _animation_player.get_animation(clip).length
+	var previous_phase := _phase
 	_clip_time = 0.0 if changed else _clip_time + delta
 	var phase := _phase_for_clip(clip, pose_phase, delta, changed)
 	if phase < 0.0:
@@ -303,11 +318,54 @@ func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed
 	else:
 		_phase = clampf(phase, 0.0, 1.0)
 	var drawable := _full_mesh.visible or _lower_mesh.visible
-	if drawable:
+	# The gait tree advances even in head-hidden first person so the same actual
+	# animation playhead drives the contact event and the visible skeleton.
+	var track_contacts := FOOT_CONTACTS.has(clip) and (drawable or foot_contact.has_connections())
+	if drawable or track_contacts:
 		if phase >= 0.0:
 			_tree.set("parameters/Seek_%s/seek_request" % clip, duration * _phase)
 		_tree.advance(delta)
-		_update_fps_torso()
+		if drawable:
+			_update_fps_torso()
+	if track_contacts:
+		_phase = fposmod(float(_tree.get("parameters/%s/current_position" % clip)) / duration, 1.0)
+		if not changed:
+			var contacts: Vector2 = FOOT_CONTACTS[clip]
+			for foot in 2:
+				if crossed_contact(previous_phase, _phase, contacts[foot]):
+					foot_contact.emit(foot, clip)
+
+
+static func crossed_contact(previous: float, current: float, marker: float) -> bool:
+	if is_equal_approx(previous, current):
+		return false
+	if current < previous:
+		return marker > previous or marker <= current
+	return marker > previous and marker <= current
+
+
+func set_swim_pose(enabled: bool, local_velocity: Vector3, delta: float,
+		pitch: float = -PI * 0.5, yaw: float = 0.0, center_height: float = 0.25,
+		reset_tilt: bool = false) -> void:
+	if _swim_pose == null:
+		return
+	var moving := Vector2(local_velocity.x, local_velocity.z).length() > 0.15
+	if enabled:
+		_swim_tilt = pitch
+		_body.rotation.y = yaw
+	else:
+		_swim_tilt = 0.0 if reset_tilt else lerpf(_swim_tilt, 0.0, 1.0 - exp(-14.0 * delta))
+	_body.rotation.x = _swim_tilt
+	var weight := clampf(absf(_swim_tilt) / (PI * 0.5), 0.0, 1.0)
+	if weight > 0.001:
+		# Position the mesh around the actual capsule centre. Tilt follows the
+		# collision envelope exactly; limbs are presentation only.
+		var center := Vector3.UP * lerpf(0.9, center_height, weight)
+		var rotated_center := Basis(Vector3.UP, _body.rotation.y) * Basis(Vector3.RIGHT, _swim_tilt) * Vector3.UP * 0.9
+		_body.position += center - rotated_center
+	_swim_pose.active = enabled
+	_swim_pose.stroke_speed = 1.15 if moving else 0.45
+	_swim_pose.stroke_strength = 1.0 if moving else 0.35
 
 
 func _phase_for_clip(clip: StringName, phase: float, delta: float, changed: bool) -> float:
@@ -372,6 +430,7 @@ func _select_clip(speed: float, vertical: float, sprinting: bool,
 	if _ground_transition != &"" and _age < _recovery_time():
 		return _ground_transition
 	match _motion:
+		Motion.SWIM: return IDLE
 		Motion.CROUCH: return CROUCH_MOVE if speed >= IDLE_THRESHOLD else CROUCH_IDLE
 		Motion.AIR:
 			if jump_style == JumpStyle.NINJA:
