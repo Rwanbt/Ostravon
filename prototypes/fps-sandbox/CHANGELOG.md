@@ -2,7 +2,7 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
-- **Projectiles expérimentaux en solo** : profils de jeu distincts, gravité commune, intégration analytique avec amortissement, trajectoires debug, collisions différées, F1 et statistiques F4. Quinze surfaces de test avec PhysicsMaterial et effets sonores/visuels. Correction des hitboxes des étiquettes et des éliminations répétées du mannequin. Réseau inchangé.
+- **Balistique et physique expérimentales** : profils de vol indépendants, relecture visuelle sans resimulation, pas de tir 100–250 m, diagnostics de charge, 20 surfaces solides et parcours de sols, sons de pas, intégrité de caisse, objets rigides, flottabilité et zone de gravité. Pool d'impacts et marques temporaires. Mode projectiles serveur optionnel avec événements distincts et extrapolation visuelle client. Tests de simulation, physique du monde et réseau normal/dégradé ; hitscan par défaut conservé.
 
 - **Serveur dédié et exploitation** (#23) : preset `Linux Server`, et presets clients renommés `Linux Client` et `Windows Client`. Le fichier `VERSION` devient la source unique de version, et le commit est inscrit dans le build. Le serveur refuse proprement un client d'une autre version (ou un joueur de trop) avant de lui attribuer une place. `--probe hôte:port` sert de vérification de santé sans place de joueur. Le port, le canal et la release se règlent par l'environnement ou la ligne de commande. Les statistiques `TICK_STATS` (P50/P95/P99) sont journalisées toutes les 10 s, et le serveur dédié vide sa sortie à chaque ligne pour le journal systemd.
 - La sonde réseau `basic` attend le déplacement du joueur distant au lieu de l'échantillonner une seule fois ; elle échouait sur les runners GitHub (#24).

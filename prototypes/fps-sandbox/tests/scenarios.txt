@@ -17,6 +17,7 @@ suite|gunplay_lab_test|60
 suite|gunplay_reload_test|60
 suite|gunplay_rules_test|60
 suite|projectile_lab_test|60
+suite|world_physics_lab_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
 suite|jump_slide_landing_test|60
@@ -40,3 +41,5 @@ network|feel-degraded|--feel --rtt 100 --jitter 8 --loss 5
 network|duel-degraded|--duel --rtt 100 --jitter 8 --loss 5
 network|parity|--parity
 network|parity-degraded|--parity --rtt 100 --jitter 8 --loss 5
+network|projectiles|--projectiles
+network|projectiles-degraded|--projectiles --rtt 100 --jitter 8 --loss 5

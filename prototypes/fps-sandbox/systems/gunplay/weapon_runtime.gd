@@ -3,6 +3,7 @@ extends Node
 
 signal fired(result: Dictionary)
 signal projectile_impact(result: Dictionary)
+signal projectile_resolved(result: Dictionary)
 signal reloading(duration: float)
 signal equipment_changed(equipped: bool)
 signal weapon_changed(slot: Slot)
@@ -62,6 +63,9 @@ var _trigger_down := false
 
 func _ready() -> void:
 	_configs.assign([config, DEFAULT_SMG.duplicate() as GunplayConfig])
+	# Each carried weapon owns its mutable tuning; the authored resources remain defaults.
+	for definition in _configs:
+		definition.projectile_profile = definition.projectile_profile.snapshot()
 	_magazines.assign([ammo, GunplayAmmunition.new()])
 	restock()
 	player.respawned.connect(_reset_actions)
@@ -78,6 +82,15 @@ func _on_projectile_resolved(result: Dictionary) -> void:
 		_register_hit(result)
 	if result.has("normal"):
 		projectile_impact.emit(result)
+	projectile_resolved.emit(result)
+
+
+func present_confirmed_projectile(result: Dictionary, local: bool) -> void:
+	if local and float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	if result.has("normal"):
+		projectile_impact.emit(result)
+	projectile_resolved.emit(result)
 
 
 func config_for(slot: Slot) -> GunplayConfig:
@@ -214,7 +227,7 @@ func _fire_refusal() -> FireStatus:
 
 
 func _uses_lab_projectiles() -> bool:
-	return is_instance_valid(projectile_manager) and projectile_manager.enabled and not server_ballistics
+	return is_instance_valid(projectile_manager) and projectile_manager.enabled
 
 
 ## Cycles to the other carried weapon. The wheel is the natural control, so the

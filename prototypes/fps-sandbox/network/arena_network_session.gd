@@ -75,6 +75,8 @@ var latency_ms := -1
 var snapshot_interval_ms := 0.0
 var simulation_hz := 0.0
 var legacy_network := false
+## Experimental server-owned mode; clients cannot choose or change it.
+var network_projectiles := false
 var conditions := ArenaNetworkConditions.new()
 var version_gate := ArenaVersionGate.new()
 var _clock_start := 0
@@ -248,6 +250,16 @@ func _spawn_peer(id: int, nickname: String, slot: int) -> void:
 	players[id] = actor
 	if _authority:
 		actor.weapon.fired.connect(_on_confirmed_shot.bind(id))
+		if network_projectiles:
+			var manager := LabProjectileManager.new()
+			manager.name = "AuthoritativeProjectiles"
+			manager.enabled = true
+			manager.debug_trajectories = false
+			manager.render_enabled = not _dedicated
+			manager.process_physics_priority = 12
+			actor.add_child(manager)
+			actor.weapon.attach_lab_projectiles(manager)
+			actor.weapon.projectile_resolved.connect(_on_confirmed_projectile.bind(id))
 	if local:
 		local_id = id
 		actor.controls.move_sampled.connect(_submit_local)
@@ -679,4 +691,30 @@ func _present_shot(id: int, life: int, ordinal: int, result: Dictionary) -> void
 	if actor == null or life < actor.duel.life or ordinal <= actor.confirmed_shot:
 		return
 	actor.confirmed_shot = ordinal
+	if result.get("kind") == &"launched" and actor.projectile_ghosts != null:
+		actor.projectile_ghosts.begin(life, result)
 	actor.weapon.present_confirmed_shot(result, ordinal, id == local_id)
+
+
+func _on_confirmed_projectile(result: Dictionary, id: int) -> void:
+	var actor := players.get(id) as ArenaNetworkAvatar
+	if actor == null:
+		return
+	if result.get("killed", false):
+		actor.duel.eliminations += 1
+	for recipient in multiplayer.get_peers():
+		if players.has(recipient):
+			_confirm_projectile.rpc_id(recipient, id, actor.duel.life, result)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _confirm_projectile(id: int, life: int, result: Dictionary) -> void:
+	conditions.offer(_present_projectile.bind(id, life, result), true, true)
+
+
+func _present_projectile(id: int, life: int, result: Dictionary) -> void:
+	var actor := players.get(id) as ArenaNetworkAvatar
+	if actor == null or life < actor.duel.life or actor.projectile_ghosts == null:
+		return
+	if actor.projectile_ghosts.finish(life, result):
+		actor.weapon.present_confirmed_projectile(result, id == local_id)

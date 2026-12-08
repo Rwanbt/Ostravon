@@ -16,29 +16,30 @@ func _expect(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
+	create_timer(50.0).timeout.connect(func(): quit(1))
 	var cfg := GunplayConfig.new()
-	cfg.lab_projectile_speed = 20.0
-	cfg.lab_projectile_gravity = 8.0
-	cfg.lab_projectile_drag = 0.0
-	cfg.lab_projectile_range = 40.0
+	cfg.projectile_profile.initial_speed = 20.0
+	cfg.projectile_profile.gravity = 8.0
+	cfg.projectile_profile.damping = 0.0
+	cfg.projectile_profile.maximum_distance = 40.0
 	var state := LabProjectileState.new()
 	var exclusions: Array[RID] = []
 	state.setup(1, Vector3.ZERO, Vector3.FORWARD, cfg, exclusions)
 	_expect(LabProjectileSimulator.step(state, 0.5, null).is_empty(), "Flight does not resolve immediately")
 	_expect(state.position.is_equal_approx(Vector3(0, -1, -10)), "Free motion curves down")
-	cfg.lab_projectile_gravity = 0.0
-	_expect(state.config.lab_projectile_gravity == 8.0, "In-flight definition is isolated from tuning")
+	cfg.projectile_profile.gravity = 0.0
+	_expect(state.config.projectile_profile.gravity == 8.0, "In-flight definition is isolated from tuning")
 	var limited := LabProjectileState.new()
-	cfg.lab_projectile_range = 5.0
+	cfg.projectile_profile.maximum_distance = 5.0
 	limited.setup(2, Vector3.ZERO, Vector3.FORWARD, cfg, exclusions)
 	var ended := LabProjectileSimulator.step(limited, 1.0, null)
 	_expect(ended.get("kind") == &"expired" and is_equal_approx(limited.distance, 5.0), "Range clamps swept motion")
 	_expect(LabProjectileSimulator.step(limited, 0.1, null).is_empty(), "Terminal event is emitted once")
 	var damped := LabProjectileState.new()
 	var segmented := LabProjectileState.new()
-	cfg.lab_projectile_range = 200.0
-	cfg.lab_projectile_gravity = 9.81
-	cfg.lab_projectile_drag = 0.2
+	cfg.projectile_profile.maximum_distance = 200.0
+	cfg.projectile_profile.gravity = 9.81
+	cfg.projectile_profile.damping = 0.2
 	damped.setup(3, Vector3.ZERO, Vector3.FORWARD, cfg, exclusions)
 	segmented.setup(4, Vector3.ZERO, Vector3.FORWARD, cfg, exclusions)
 	_expect(LabProjectileSimulator.step(damped, 0.0, null).is_empty() and damped.age == 0.0, "Zero time does not expire a projectile")
@@ -48,9 +49,9 @@ func _run() -> void:
 	_expect(damped.position.distance_to(segmented.position) < 0.001 and damped.velocity.distance_to(segmented.velocity) < 0.001, "Damped integration is independent of free-motion step subdivision")
 	var pistol := preload("res://systems/gunplay/pistol_config.tres") as GunplayConfig
 	var smg := preload("res://systems/gunplay/p90_config.tres") as GunplayConfig
-	_expect(is_equal_approx(pistol.lab_projectile_gravity, smg.lab_projectile_gravity) and is_equal_approx(pistol.lab_projectile_gravity, 9.81), "Ordinary weapon profiles use the same gravity")
-	_expect(pistol.lab_projectile_speed != smg.lab_projectile_speed and pistol.lab_projectile_range != smg.lab_projectile_range, "Weapon profiles differ in flight speed and range")
-	_expect(pistol.lab_projectile_speed >= 350.0 and smg.lab_projectile_speed >= 350.0, "Default gameplay profiles are not slow-motion debug profiles")
+	_expect(is_equal_approx(pistol.projectile_profile.gravity, smg.projectile_profile.gravity) and is_equal_approx(pistol.projectile_profile.gravity, 9.81), "Ordinary weapon profiles use the same gravity")
+	_expect(pistol.projectile_profile.initial_speed != smg.projectile_profile.initial_speed and pistol.projectile_profile.maximum_distance != smg.projectile_profile.maximum_distance, "Weapon profiles differ in flight speed and range")
+	_expect(pistol.projectile_profile.initial_speed >= 350.0 and smg.projectile_profile.initial_speed >= 350.0, "Default gameplay profiles are not slow-motion debug profiles")
 	_expect(CombatSurface.profile(&"unknown") == CombatSurface.profile(CombatSurface.DEFAULT), "Unknown surfaces fall back consistently")
 
 	if change_scene_to_file("res://labs/movement_lab/movement_lab.tscn") != OK:
@@ -63,7 +64,7 @@ func _run() -> void:
 	var manager := weapon.projectile_manager
 	_expect(is_instance_valid(manager) and not manager.enabled, "Combined lab owns opt-in manager")
 	var lab := current_scene.get_node("Zones/GunplayLab") as Node3D
-	_expect(lab.get_node("Targets/Mark5").get_child_count() == 0, "Distance labels have no invisible hitboxes")
+	_expect(lab.get_node("Mark5").get_child_count() == 0, "Distance labels have no invisible hitboxes")
 	for id in CombatSurface.SAMPLES:
 		var sample := lab.get_node("Surface_%s" % id) as StaticBody3D
 		var data := CombatSurface.profile(id)
@@ -93,9 +94,9 @@ func _run() -> void:
 	body.add_child(shape)
 	await physics_frame
 	await physics_frame
-	cfg.lab_projectile_range = 20.0
-	cfg.lab_projectile_drag = 0.0
-	cfg.lab_projectile_gravity = 0.0
+	cfg.projectile_profile.maximum_distance = 20.0
+	cfg.projectile_profile.damping = 0.0
+	cfg.projectile_profile.gravity = 0.0
 	var origin := Vector3(0, 25, 0)
 	var events: Array[Dictionary] = []
 	manager.resolved.connect(func(event: Dictionary): events.append(event))
@@ -116,9 +117,9 @@ func _run() -> void:
 	var firing_line := current_scene.get_node("Zones/GunplayLab/FiringLine") as Marker3D
 	player.set_spawn_transform(firing_line.global_transform)
 	weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
-	weapon.config.lab_projectile_speed = 20.0
-	weapon.config.lab_projectile_gravity = 0.0
-	weapon.config.lab_projectile_drag = 0.0
+	weapon.config.projectile_profile.initial_speed = 20.0
+	weapon.config.projectile_profile.gravity = 0.0
+	weapon.config.projectile_profile.damping = 0.0
 	weapon.config.spread_base = 0.0
 	weapon.config.spread_per_shot = 0.0
 	weapon.config.spread_limit = 0.0

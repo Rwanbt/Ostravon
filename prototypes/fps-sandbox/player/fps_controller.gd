@@ -90,6 +90,10 @@ const POSTURE_PROBE_SAMPLES: int = 12
 const MAX_YAW_PROBE_STEP: float = PI / 36.0
 
 var horizontal_speed: float = 0.0
+# Opt-in local lab until the surface state is part of network replay.
+var surface_motion_enabled := false
+var ground_surface: StringName = CombatSurface.DEFAULT
+
 var _capsule: CapsuleShape3D
 var _headroom_shape := CapsuleShape3D.new()
 var _step_hit := KinematicCollision3D.new()
@@ -176,6 +180,7 @@ func respawn() -> void:
 	_set_height(standing_height)
 	velocity = Vector3.ZERO
 	horizontal_speed = 0.0
+	ground_surface = CombatSurface.DEFAULT
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
@@ -329,6 +334,8 @@ func _advance_motion(delta: float) -> void:
 		return
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
+	if surface_motion_enabled:
+		_update_ground_surface()
 
 
 func _move_upright(delta: float) -> void:
@@ -347,13 +354,14 @@ func _move_upright(delta: float) -> void:
 			sprint_transition_rate * delta)
 	else:
 		_smoothed_target_speed = wanted_speed
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and grounded else Vector2.ONE
 	var planar_intent := Vector2(direction.x, direction.z)
-	var target := planar_intent * _smoothed_target_speed
+	var target := planar_intent * _smoothed_target_speed * surface.y
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := _movement_rate(target, horizontal, grounded)
 	if grounded and not jumping and not target.is_zero_approx():
 		rate += ground_active_brake * _opposition(horizontal.normalized(), planar_intent)
-	horizontal = horizontal.move_toward(target, rate * delta)
+	horizontal = horizontal.move_toward(target, rate * surface.x * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	if jumping:
@@ -410,19 +418,20 @@ func _update_slide(delta: float) -> void:
 	var jumping := _jump_requested and slide_jump_enabled
 	_jump_requested = false
 	_update_stance(delta)
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled else Vector2.ONE
 	var heading := _slide_velocity.normalized()
 	var intent := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
 	var steering_axis := Vector2(intent.x, intent.z)
 	var opposition := _opposition(heading, steering_axis)
 	# Opposing input spends its authority on braking instead of turning the slide.
 	if opposition == 0.0 and not steering_axis.is_zero_approx():
-		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length()
+		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length() * surface.x
 		heading = heading.rotated(clampf(heading.angle_to(steering_axis), -turn_limit, turn_limit))
 	var downhill := get_gravity().slide(_motion_floor_normal())
 	var slope_acceleration := Vector2(downhill.x, downhill.z).dot(heading)
-	var active_brake := slide_active_brake * opposition
+	var active_brake := slide_active_brake * opposition * surface.x
 	var speed := maxf(0.0, _slide_velocity.length() +
-		(slope_acceleration * slide_slope_influence - slide_friction - active_brake) * delta)
+		(slope_acceleration * slide_slope_influence - slide_friction * surface.x - active_brake) * delta)
 	if active_brake > 0.0 and speed <= STOP_SPEED:
 		speed = 0.0
 	# The launch keeps the slide momentum, capped like the reference does, so the
@@ -541,9 +550,10 @@ func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> vo
 	var crawling := _posture == Posture.PRONE
 	_advance_prone_transition(delta)
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var target := Vector2(direction.x, direction.z) * prone_speed if crawling else Vector2.ZERO
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and is_on_floor() else Vector2.ONE
+	var target := Vector2(direction.x, direction.z) * prone_speed * surface.y if crawling else Vector2.ZERO
 	var horizontal := Vector2(velocity.x, velocity.z) if crawling else Vector2.ZERO
-	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor()) * delta)
+	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor()) * surface.x * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	if not is_on_floor():
@@ -613,6 +623,19 @@ func _apply_prone_yaw() -> void:
 
 func _opposition(heading: Vector2, intent: Vector2) -> float:
 	return maxf(0.0, -heading.dot(intent))
+
+
+func _update_ground_surface() -> void:
+	if not is_on_floor():
+		ground_surface = CombatSurface.DEFAULT
+		return
+	var best := cos(floor_max_angle)
+	for index in get_slide_collision_count():
+		var contact := get_slide_collision(index)
+		var alignment := contact.get_normal().dot(up_direction)
+		if alignment >= best:
+			best = alignment
+			ground_surface = CombatSurface.identify(contact.get_collider())
 
 
 func _movement_rate(target: Vector2, horizontal: Vector2, grounded: bool) -> float:

@@ -14,45 +14,96 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
-## Projectiles expérimentaux — Movement / Gunplay Lab
+## Balistique et physique expérimentales — Movement / Gunplay Lab
 
-Ouvrir le laboratoire combiné comme avant (menu solo). Dans **F1**, activer
-**Projectiles simulés (solo)**, fermer le panneau et tirer. Le mode historique
-hitscan reste le défaut afin de comparer les comportements et de préserver les
-tests de référence. Autre possibilité : ajouter `-- --projectiles` au lancement
-du laboratoire combiné. Le mode est temporaire, propre à cette scène.
+Le laboratoire combiné reste l'unique environnement solo de développement.
+Depuis le menu solo, ouvrir F1, activer **Projectiles simulés (solo)**, puis
+utiliser la catégorie **Balistique & physique**. Le hitscan reste le défaut
+historique et permet de comparer sans régression de l'ancien mode. Le lancement
+avec `-- --projectiles` active la simulation directement.
 
-Les deux armes utilisent des profils de vol distincts et fictifs, avec la
-même gravité terrestre de référence (9,81 m/s²). Le pistolet et le P90 du jeu
-ont leurs propres vitesse, amortissement et limite de simulation, définis
-dans leurs ressources .tres. Les valeurs sont des choix de gameplay comparés
-aux ordres de grandeur des jeux FPS, et non une calibration d'armes réelles. Le calcul du vol libre utilise une intégration
-analytique de la gravité et de l'amortissement linéaire ; les collisions
-sont balayées à chaque tick. Les profils ne sont pas des données d'armes réelles.
-La limite du vol n'est ni la portée effective ni la courbe de dégâts hitscan.
+### Vol et outils de diagnostic
 
-F1 permet de conserver ou masquer l'historique des trajectoires, modifier
-les quatre réglages de vol de l'arme sélectionnée et rétablir son profil.
-Pour observer une trajectoire plus lente, diminuer temporairement la vitesse
-dans F1. Les réglages ne sont pas persistés et les projectiles déjà émis
-conservent leurs paramètres. F4 affiche le mode, les projectiles actifs et le
-dernier temps de vol. T réinitialise les projectiles et les statistiques.
+- Les ressources indépendantes `systems/ballistics/pistol_gameplay.tres` et
+  `smg_gameplay.tres` sont des profils fictifs de gameplay, pas des données
+  d'armes réelles. La gravité terrestre de référence est commune (9,81 m/s²).
+  La définition du vol est isolée de la portée hitscan et de la courbe de dégâts.
+- F1 modifie le profil de l'arme sélectionnée pour les prochains tirs uniquement ;
+  les ressources d'origine et projectiles déjà émis ne changent pas. Le bouton
+  de réinitialisation restaure le profil d'origine. Ces réglages ne persistent pas.
+- Le départ consomme la munition et déclenche les effets immédiatement ; le
+  moteur calcule le déplacement et les collisions à chaque tick, puis applique
+  les dégâts une seule fois lors de l'impact. Aucun `RigidBody3D` par projectile.
+- L'historique est borné. **Rejouer le dernier vol (3 s)** visualise la trajectoire
+  enregistrée en violet, sans ralentir la simulation, créer de projectile ou
+  recalculer une collision. F4 affiche les projectiles actifs, le pic, le temps de
+  vol, les requêtes/tick, le P95/P99 CPU du simulateur et le sol. T efface les
+  statistiques et les vols en cours.
+- F1 : boutons **Pas de tir long** / **Pas de tir court** pour rejoindre les
+  deux zones. Le pas de tir long ajoute des repères longitudinaux à 100, 150,
+  200 et 250 m ; la limite de vol du profil sélectionné peut être plus courte.
 
-Les cibles et mannequins existants sont conservés. Quinze panneaux sont
-disposés sur le bord du pas de tir : béton, métal, bois, verre, roche, brique,
-asphalte, terre, sable, glace, neige, caoutchouc, polymère, céramique, tissu.
-Les étiquettes affichent F (friction) et R (restitution/rebond). Ces coefficients
-de gameplay sont réellement appliqués au PhysicsMaterial des panneaux ; les
-couleurs, rugosité, caractère métallique et familles sonores d'impact sont
-distincts. Tous restent solides. Pas de pénétration, ricochet, destruction,
-friction de déplacement spécifique ni simulation d'eau à ce stade.
+### Physique du monde
 
-Les flashs, recul et sons du départ restent immédiats ; les dégâts et marqueurs
-de touche attendent l'impact. Le réticule conserve une référence de visée droite
-(pas de prévision de chute). L'arène et le serveur réseau conservent le hitscan.
+Vingt panneaux solides sont disposés sur les bords du pas de tir. Ils portent
+un identifiant, un `PhysicsMaterial` (friction/restitution), un matériau de rendu
+(roughness/metallic), une famille sonore et une échelle d'effet. Les coefficients
+sont des choix de gameplay et non des mesures de laboratoire. Le parcours de sols
+est accessible par le côté opposé au pas de tir longue distance : béton, glace,
+sable, neige, caoutchouc, gravier, herbe, boue, sol humide, eau. Le contrôleur solo
+utilise des coefficients de traction et de vitesse séparés de la friction Jolt.
+Les pas sont déclenchés par le déplacement au sol, avec sons synthétiques par
+famille de surface et variation selon la posture.
 
-Tests : `godot --headless --path . --fixed-fps 60 --script res://tests/projectile_lab_test.gd`.
-Voir l'ADR de fondation pour les limites et le contrat de dégâts.
+Le parcours contient aussi trois objets rigides, une caisse à intégrité de jeu
+séparée des points de vie des personnages, une zone d'eau peu profonde avec un
+objet flottant et une zone de gravité réduite commune à Godot et aux projectiles
+logiques. F1 permet de réinitialiser les objets. Les effets d'impact utilisent
+un pool borné de huit impacts simultanés et 32 marques temporaires (6 s), sur
+surfaces statiques seulement. Ces objets et zones sont des démonstrations solo,
+pas encore des systèmes de monde persistant. L'eau n'est pas un modèle de
+nage ni une simulation hydrodynamique ; la caisse n'utilise pas de fragments
+physiques et n'influe pas sur les statistiques de PvP.
+
+### Multijoueur expérimental
+
+Dans l'Arena Lab, cocher **Hôte : projectiles serveur expérimentaux** avant de
+cliquer sur Héberger. Pour un serveur dédié local :
+
+```bash
+godot --headless --path . -- --server --network-projectiles --port=7000
+```
+
+Les clients se connectent normalement ; le serveur choisit le mode. Le départ
+et le résultat terminal sont des événements fiables distincts. Le client
+extrapole uniquement une représentation visuelle à partir du départ confirmé,
+puis la retire à la réception de l'impact ou de l'expiration. Il n'applique
+aucun dégât. Les identifiants de projectile et de vie écartent les doublons et
+les événements d'une ancienne vie. Le mode historique reste le défaut.
+
+**Limites actuelles :** pas de prédiction avant l'accusé de réception du départ,
+pas de compensation de latence par historique de positions, pas de physique de
+sols/eau/objets persistants en réseau, pas de prévision de chute dans le réticule,
+pas de destruction structurelle. Les zones de gravité sont échantillonnées par
+tick et non intégrées à la frontière exacte. Les collisions sont balayées sur
+les positions des corps disponibles au tick, pas sur leur mouvement continu.
+Les tests de charge sont locaux (headless), pas des benchmarks du serveur OVH.
+
+### Validation
+
+Depuis la racine du prototype :
+
+```bash
+godot --headless --path . --fixed-fps 60 --script res://tests/projectile_lab_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/world_physics_lab_test.gd
+./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles
+./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles --rtt 100 --jitter 8 --loss 5
+./tests/run_all.sh "$(command -v godot)"
+```
+
+Les mêmes scénarios sont déclarés dans `tests/scenarios.txt` pour le lanceur
+PowerShell. Voir `docs/adr/0006-lab-projectile-foundations.md` et le rapport de
+validation pour les décisions, mesures et limites.
 
 ## Arsenal P0.6.4.1
 

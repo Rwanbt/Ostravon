@@ -1,0 +1,208 @@
+extends SceneTree
+
+var _checks := 0
+var _failed := 0
+var _player: FpsController
+var _course: LabWorldPhysics
+var _manager: LabProjectileManager
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _expect(condition: bool, message: String) -> void:
+	_checks += 1
+	_failed += int(not condition)
+	print("%s: %s" % ["PASS" if condition else "FAIL", message])
+
+
+func _frames(count: int) -> void:
+	for index in count:
+		await physics_frame
+
+
+func _run() -> void:
+	create_timer(50.0).timeout.connect(func(): quit(1))
+	if change_scene_to_file("res://labs/movement_lab/movement_lab.tscn") != OK:
+		quit(1)
+		return
+	await scene_changed
+	_player = current_scene.get_node("Player") as FpsController
+	(_player.get_node("LocalInput") as LocalFpsInput).set_suspended(true)
+	_course = current_scene.get_node("Zones/GunplayLab/WorldPhysics") as LabWorldPhysics
+	var weapon := _player.get_node("GunplayWeapon") as GunplayWeapon
+	_manager = weapon.projectile_manager
+	_manager.enabled = true
+	await _frames(8)
+	_check_range_and_profiles(weapon)
+	await _check_locomotion()
+	await _check_environment()
+	_check_feedback(weapon)
+	await _check_moving_objects()
+	await _check_capacity_replay()
+	print("World Physics Lab: %d passed, %d failed." % [_checks - _failed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _check_range_and_profiles(weapon: GunplayWeapon) -> void:
+	var line := _course.get_node("LongFiringLine") as Marker3D
+	for distance in LabWorldPhysics.LONG_DISTANCES:
+		var target := _course.get_node("LongTarget%d" % distance) as Node3D
+		_expect(is_equal_approx(line.global_position.x - target.global_position.x, float(distance)), "Extended course marker %d m exists at its authored distance" % distance)
+	var authored := weapon.defaults_for(GunplayWeapon.Slot.PISTOL).projectile_profile
+	var runtime := weapon.config_for(GunplayWeapon.Slot.PISTOL).projectile_profile
+	var original := authored.initial_speed
+	runtime.initial_speed = 45.0
+	_expect(authored != runtime and authored.initial_speed == original, "Runtime tuning cannot mutate the shared authored resource")
+	runtime.initial_speed = original
+
+
+func _place(at: Vector3) -> void:
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, at))
+	await _frames(12)
+
+
+func _sample_surface(id: StringName) -> Vector2:
+	var tile := _course.get_node("Floor_%s" % id) as StaticBody3D
+	await _place(tile.global_position + Vector3(0, 0.2, 2.2))
+	_expect(_player.ground_surface == id, "Controller detects floor surface %s" % id)
+	_player.set_move_intent(Vector2.UP, false, false)
+	await _frames(12)
+	var entry := _player.horizontal_speed
+	await _frames(30)
+	var cruise := _player.horizontal_speed
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	await _frames(12)
+	return Vector2(entry, cruise)
+
+
+func _check_locomotion() -> void:
+	var footsteps := _player.get_node("SurfaceFootsteps") as LabFootsteps
+	var surfaces: Array[StringName] = []
+	footsteps.stepped.connect(func(surface: StringName, _posture: int): surfaces.append(surface))
+	var normal := await _sample_surface(&"concrete")
+	var ice := await _sample_surface(&"ice")
+	var mud := await _sample_surface(&"mud")
+	_expect(ice.x < normal.x * 0.6, "Low traction limits acceleration on ice")
+	_expect(mud.y < normal.y * 0.85, "Mud reduces movement speed")
+	_expect(surfaces.has(&"concrete") and surfaces.has(&"mud"), "Footsteps follow contact surface and actual travel")
+	print("SURFACE_ACCEL concrete=%.3f ice=%.3f mud=%.3f" % [normal.x, ice.x, mud.x])
+
+
+func _check_environment() -> void:
+	var zone := _course.get_node("LowGravity") as Area3D
+	await _place(Vector3(zone.global_position.x, 0.05, zone.global_position.z))
+	_expect(is_equal_approx(_player.get_gravity().y, -3.0), "Godot Area3D overrides gravity for the character")
+	var cfg := GunplayConfig.new()
+	cfg.projectile_profile.initial_speed = 5.0
+	var origin := zone.global_position + Vector3.UP * 0.5
+	var ignored: Array[RID] = [_player.get_rid()]
+	_manager.launch(origin, origin, Vector3.RIGHT, cfg, ignored)
+	_expect(is_equal_approx(_manager.active[0].acceleration.y, -3.0), "Logical lab projectile uses the same authored gravity zone")
+	await _frames(55)
+	if not _manager.active.is_empty():
+		_expect(is_equal_approx(_manager.active[0].acceleration.y, -cfg.projectile_profile.gravity), "Leaving gravity region restores the projectile profile")
+	else:
+		_expect(false, "Gravity test projectile remains active until leaving the region")
+	_manager.clear()
+	var tile := _course.get_node("Floor_concrete") as StaticBody3D
+	await _place(tile.global_position + Vector3.UP * 0.2)
+	_expect(_player.get_gravity().y < -8.0, "Leaving volume restores world gravity")
+	var floating := _course.get_node("FloatingProp") as RigidBody3D
+	await _frames(120)
+	_expect(floating.global_position.y > 0.35 and floating.global_position.y < 1.1, "Buoyant test prop floats within shallow water")
+	var crate := _course.get_node("BreakableCrate") as LabBreakableProp
+	var config := GunplayConfig.new()
+	var hit := {"collider": crate, "position": crate.global_position, "normal": Vector3.UP}
+	CombatDamageResolver.resolve(hit, config, 1.0, false)
+	_expect(crate.integrity == LabBreakableProp.MAX_INTEGRITY, "Preview cannot change world integrity")
+	var result: Dictionary
+	for index in 3:
+		result = CombatDamageResolver.resolve(hit, config, 1.0)
+	_expect(result.get("surface_destroyed", false) and not result.has("damage") and crate.integrity == 0.0, "World destruction stays separate from character damage and kill statistics")
+	var repeated := crate.receive_surface_hit(100.0)
+	_expect(not repeated["surface_destroyed"], "World integrity crosses zero only once")
+	_course.reset_props()
+	await _frames(3)
+	_expect(crate.integrity == LabBreakableProp.MAX_INTEGRITY and crate.collision_layer == 1, "Lab reset restores the breakable prop")
+
+
+func _check_feedback(weapon: GunplayWeapon) -> void:
+	var feedback := weapon.get_node("Visual/Feedback") as GunplayFeedback
+	feedback.reset()
+	for index in 12:
+		feedback.impact({"position": Vector3(index, 20, 0), "normal": Vector3.UP, "surface": &"metal", "blocked": true, "static_surface": true}, 1.0, 0.0)
+	_expect(feedback.active_impact_count() == GunplayFeedback.IMPACT_SLOTS, "Multiple impacts coexist in a bounded pool")
+	_expect(feedback.active_mark_count() == 12, "Static impacts retain distinct bounded marks")
+	feedback.advance(0.25, 1.0)
+	_expect(feedback.active_impact_count() == 0 and feedback.active_mark_count() == 12, "Marks outlive temporary particles")
+	feedback.advance(GunplayFeedback.MARK_DURATION, 1.0)
+	_expect(feedback.active_mark_count() == 0, "Persistent marks expire cleanly")
+
+
+func _check_moving_objects() -> void:
+	var cfg := GunplayConfig.new()
+	cfg.projectile_profile.initial_speed = 20.0
+	cfg.projectile_profile.gravity = 0.0
+	cfg.projectile_profile.damping = 0.0
+	cfg.projectile_profile.maximum_distance = 15.0
+	var origin := Vector3(0, 30, 0)
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = false
+	body.set_meta(CombatSurface.META, &"metal")
+	current_scene.add_child(body)
+	body.global_position = origin + Vector3(4, 0, -5)
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 1, 0.1)
+	collision.shape = box
+	body.add_child(collision)
+	await _frames(3)
+	var ignored: Array[RID] = []
+	_manager.launch(origin, origin, Vector3.FORWARD, cfg, ignored)
+	await _frames(4)
+	body.global_position = origin + Vector3(0, 0, -5)
+	await _frames(35)
+	_expect(_manager.last_event.get("surface") == &"metal" and _manager.last_event.get("kind") == &"impact", "An obstacle entering the path after departure is detected by Godot")
+	body.queue_free()
+	await _frames(2)
+	var plate := GunplayHitbox.new()
+	current_scene.add_child(plate)
+	plate.global_position = origin + Vector3(4, 0, -5)
+	var area_collision := CollisionShape3D.new()
+	area_collision.shape = box.duplicate() as BoxShape3D
+	plate.add_child(area_collision)
+	await _frames(3)
+	_manager.launch(origin, origin, Vector3.FORWARD, cfg, ignored)
+	await _frames(4)
+	plate.global_position = origin + Vector3(0, 0, -5)
+	await _frames(35)
+	_expect(_manager.last_event.get("zone") == &"plate" and float(_manager.last_event.get("damage", 0.0)) > 0.0, "Moving target entered after launch is resolved once")
+	plate.queue_free()
+
+
+func _check_capacity_replay() -> void:
+	_manager.clear()
+	var cfg := GunplayConfig.new()
+	cfg.projectile_profile.initial_speed = 20.0
+	cfg.projectile_profile.gravity = 0.0
+	cfg.projectile_profile.damping = 0.0
+	cfg.projectile_profile.maximum_age = 0.5
+	var origin := Vector3(0, 40, 0)
+	var ignored: Array[RID] = []
+	for index in LabProjectileManager.MAX_ACTIVE:
+		_manager.launch(origin, origin, Vector3.FORWARD, cfg, ignored)
+	_expect(not _manager.has_capacity() and _manager.active.size() == LabProjectileManager.MAX_ACTIVE, "Active state cap is enforced")
+	var refused := _manager.launch(origin, origin, Vector3.FORWARD, cfg, ignored)
+	_expect(refused.get("kind") == &"capacity" and _manager.active.size() == LabProjectileManager.MAX_ACTIVE, "Overflow is refused without allocating state")
+	await _frames(40)
+	_expect(_manager.active.is_empty() and _manager.terminal_count == LabProjectileManager.MAX_ACTIVE, "Every stress-test projectile retires exactly once")
+	_expect(_manager.total_queries >= LabProjectileManager.MAX_ACTIVE and _manager.peak_active == LabProjectileManager.MAX_ACTIVE, "Diagnostics report measured collision workload")
+	print("PROJECTILE_BENCH active=%d queries=%d simulation_p95_usec=%d simulation_p99_usec=%d render_usec=%d" % [_manager.peak_active, _manager.total_queries, _manager.simulation_p95_usec, _manager.simulation_p99_usec, _manager.render_usec])
+	var terminal := _manager.terminal_count
+	var queries := _manager.total_queries
+	_expect(_manager.replay_last() and _manager.is_replaying(), "Last recorded flight can be replayed independently")
+	await _frames(190)
+	_expect(not _manager.is_replaying() and _manager.terminal_count == terminal and _manager.total_queries == queries, "Replay creates no collision or damage events")

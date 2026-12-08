@@ -39,3 +39,33 @@ ammunition when the cap is reached. The manager also guards direct calls. Impact
 the existing single burst slot. Network authority, latency compensation, inventory
 contracts, multi-impact audio/visual pooling and broader benchmarks need separate review before
 moving the mode into multiplayer. No changes to Scott's branches.
+
+## Follow-up — local implementation and experimental arena transport
+
+The authored flight data is now a separate `ProjectileProfile` resource. Each
+runtime weapon and each launch own an independent snapshot. The existing lab
+has a 100–250 m extension and a scrollable F1 category. A recorded flight can
+be replayed visually for three seconds without stepping the simulator or
+applying damage. Metrics expose query counts, maximum active states and CPU
+percentiles (simulation only; not total frame time).
+
+The surface catalogue includes 20 solid samples plus water. Locomotion uses
+explicit game traction/speed coefficients, not raw rigid-body friction. A
+bounded footstep presentation uses distance and posture. The lab world has
+rigid samples, shallow-water buoyancy, a generic breakable crate and a gravity
+region shared by Godot and logical projectiles. World integrity is a separate
+result contract and does not increase character hit/kill statistics. Impact
+presentation pools eight burst/audio slots and 32 temporary static marks.
+
+Optional arena transport: the server alone launches, advances and resolves
+projectiles. Reliable departure and terminal events are separate; clients only
+extrapolate visual state after confirmed departure. The life-scoped pending map
+makes terminal application idempotent and removes outdated states. Server
+projectiles are currently per-avatar bounded managers, not an MMO-wide shared
+service; authoritative headless rendering is disabled. Hitscan remains default.
+Movement surface state, water, integrity and gravity-region replication are not
+part of the arena protocol. No pre-acknowledgement projectile prediction or
+historical lag compensation is claimed; those require a separate protocol and
+latency study before production. A new probe exercises two clients in normal and
+degraded network conditions. Test and review details live in the validation
+report.

@@ -105,7 +105,9 @@ var _aim_advanced: CheckButton
 var _infinite_ammo_toggle: CheckButton
 var _projectile_toggle: CheckButton
 var _trajectory_toggle: CheckButton
-var _projectile_parameters: HFlowContainer
+var _projectile_scroll: ScrollContainer
+var _projectile_parameters: VBoxContainer
+var _projectile_category: Button
 var _projectile_inputs: Dictionary[StringName, SpinBox] = {}
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
@@ -270,6 +272,7 @@ func set_category_filter(category: StringName) -> void:
 	_animation_reset.visible = category == GROUP_ANIMATIONS
 	_aim_advanced.visible = category == &"aim"
 	_gunplay_reset.visible = category in [&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"]
+	_sync_projectile_parameters()
 
 
 func set_aim_advanced(enabled: bool) -> void:
@@ -297,6 +300,7 @@ func _sync_lab_toggle() -> void:
 		var available := is_instance_valid(manager)
 		_projectile_toggle.visible = available
 		_trajectory_toggle.visible = available
+		_projectile_category.visible = available
 		if available:
 			_projectile_toggle.set_pressed_no_signal(manager.enabled)
 			_trajectory_toggle.set_pressed_no_signal(manager.debug_trajectories)
@@ -539,7 +543,10 @@ func _build_projectile_toggles() -> void:
 	_projectile_toggle.toggled.connect(func(value: bool):
 		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
 			_weapon.projectile_manager.enabled = value
-			_sync_projectile_parameters())
+			if value:
+				set_category_filter(&"projectiles")
+			else:
+				set_category_filter(CATEGORY_ALL))
 	_trajectory_toggle = CheckButton.new()
 	_trajectory_toggle.name = "LabTrajectoryToggle"
 	_trajectory_toggle.text = "Historique des trajectoires"
@@ -554,26 +561,67 @@ func _build_projectile_toggles() -> void:
 	row.add_child(_trajectory_toggle)
 	_projectile_toggle.hide()
 	_trajectory_toggle.hide()
-	_projectile_parameters = HFlowContainer.new()
+	_projectile_category = Button.new()
+	_projectile_category.text = "Balistique & physique"
+	_projectile_category.pressed.connect(set_category_filter.bind(&"projectiles"))
+	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(_projectile_category)
+	_projectile_category.hide()
+	_projectile_scroll = ScrollContainer.new()
+	_projectile_scroll.name = "LabProjectileScroll"
+	_projectile_scroll.custom_minimum_size = parameters.custom_minimum_size
+	_projectile_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_layout.add_child(_projectile_scroll)
+	_layout.move_child(_projectile_scroll, parameters.get_index())
+	_projectile_parameters = VBoxContainer.new()
 	_projectile_parameters.name = "LabProjectileParameters"
-	_layout.add_child(_projectile_parameters)
-	_layout.move_child(_projectile_parameters, parameters.get_index())
-	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse (m/s)", 5.0, 1000.0, 5.0)
-	_add_projectile_parameter(&"lab_projectile_gravity", "Gravité (m/s²)", 0.0, 25.0, 0.01)
-	_add_projectile_parameter(&"lab_projectile_drag", "Amortissement (1/s)", 0.0, 2.0, 0.01)
-	_add_projectile_parameter(&"lab_projectile_range", "Limite de vol (m)", 1.0, 250.0, 1.0)
+	_projectile_parameters.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_projectile_scroll.add_child(_projectile_parameters)
+	_add_projectile_parameter(&"initial_speed", "Vitesse (m/s)", 5.0, 1000.0, 5.0)
+	_add_projectile_parameter(&"gravity", "Gravité (m/s²)", 0.0, 25.0, 0.01)
+	_add_projectile_parameter(&"damping", "Amortissement (1/s)", 0.0, 2.0, 0.01)
+	_add_projectile_parameter(&"maximum_distance", "Limite de vol (m)", 1.0, 250.0, 1.0)
 	var reset := Button.new()
 	reset.text = "Rétablir le profil de vol"
 	reset.pressed.connect(_reset_projectile_profile)
 	_projectile_parameters.add_child(reset)
-	_projectile_parameters.hide()
+	var replay := Button.new()
+	replay.name = "LabReplayButton"
+	replay.text = "Rejouer le dernier vol (3 s)"
+	replay.pressed.connect(func():
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			if _weapon.projectile_manager.replay_last():
+				toggle())
+	_projectile_parameters.add_child(replay)
+	for entry: Array in [["Pas de tir long", "WorldPhysics/LongFiringLine"], ["Pas de tir court", "FiringLine"]]:
+		var go := Button.new()
+		go.text = entry[0]
+		go.pressed.connect(_teleport_lab.bind(String(entry[1])))
+		_projectile_parameters.add_child(go)
+	var reset_world := Button.new()
+	reset_world.text = "Réinitialiser les objets"
+	reset_world.pressed.connect(func():
+		var course := get_tree().current_scene.get_node_or_null("Zones/GunplayLab/WorldPhysics") as LabWorldPhysics
+		if course != null:
+			course.reset_props())
+	_projectile_parameters.add_child(reset_world)
+	_projectile_scroll.hide()
+
+
+func _teleport_lab(path: String) -> void:
+	var marker := get_tree().current_scene.get_node_or_null("Zones/GunplayLab/" + path) as Marker3D
+	if marker != null and is_instance_valid(player):
+		player.set_spawn_transform(marker.global_transform)
+		toggle()
 
 
 func _add_projectile_parameter(key: StringName, caption: String, minimum: float,
 		maximum: float, increment: float) -> void:
+	var row := HBoxContainer.new()
+	_projectile_parameters.add_child(row)
 	var label := Label.new()
 	label.text = caption
-	_projectile_parameters.add_child(label)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
 	var input := SpinBox.new()
 	input.name = String(key)
 	input.min_value = minimum
@@ -581,8 +629,8 @@ func _add_projectile_parameter(key: StringName, caption: String, minimum: float,
 	input.step = increment
 	input.value_changed.connect(func(value: float):
 		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
-			_weapon.config.set(key, value))
-	_projectile_parameters.add_child(input)
+			_weapon.config.projectile_profile.set(key, value))
+	row.add_child(input)
 	_projectile_inputs[key] = input
 
 
@@ -591,7 +639,7 @@ func _reset_projectile_profile() -> void:
 		return
 	var defaults := _weapon.defaults_for(_weapon.current_slot)
 	for key in _projectile_inputs:
-		_weapon.config.set(key, defaults.get(key))
+		_weapon.config.projectile_profile.set(key, defaults.projectile_profile.get(key))
 	_sync_projectile_parameters()
 
 
@@ -599,10 +647,12 @@ func _sync_projectile_parameters() -> void:
 	if _projectile_parameters == null or not is_instance_valid(_weapon):
 		return
 	var manager := _weapon.projectile_manager
-	_projectile_parameters.visible = is_instance_valid(manager) and manager.enabled
-	if _projectile_parameters.visible:
+	var showing := is_instance_valid(manager) and _active_category == &"projectiles"
+	_projectile_scroll.visible = showing
+	(_layout.get_node("Parameters") as Control).visible = not showing
+	if showing:
 		for key in _projectile_inputs:
-			_projectile_inputs[key].set_value_no_signal(float(_weapon.config.get(key)))
+			_projectile_inputs[key].set_value_no_signal(float(_weapon.config.projectile_profile.get(key)))
 
 
 func _build_slide_actions() -> void:

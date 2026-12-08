@@ -49,7 +49,10 @@ static func step(state: LabProjectileState, delta: float,
 	var length := movement.length()
 	var fraction := minf(1.0, remaining / length) if length > 0.000001 else 1.0
 	var endpoint := state.position + movement * fraction
-	var hit := cast(space, state.position, endpoint, state.exclusions) if space != null else {}
+	var hit := {}
+	if space != null and not state.position.is_equal_approx(endpoint):
+		state.collision_queries += 1
+		hit = cast(space, state.position, endpoint, state.exclusions)
 	if not hit.is_empty():
 		var point: Vector3 = hit["position"]
 		var travelled := state.position.distance_to(point)
@@ -71,9 +74,11 @@ static func step(state: LabProjectileState, delta: float,
 
 
 static func _remember(state: LabProjectileState) -> void:
-	if state.history.size() >= 128:
+	if state.history.size() >= 512:
 		state.history.remove_at(0)
+		state.history_times.remove_at(0)
 	state.history.append(state.position)
+	state.history_times.append(state.age)
 
 
 static func _terminal(state: LabProjectileState, kind: StringName) -> Dictionary:

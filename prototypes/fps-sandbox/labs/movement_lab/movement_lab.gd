@@ -8,6 +8,10 @@ extends Node3D
 func _ready() -> void:
 	_player.set_spawn_transform(_spawn.global_transform)
 	_local_input.activate()
+	_player.surface_motion_enabled = true
+	var footsteps := LabFootsteps.new()
+	footsteps.name = "SurfaceFootsteps"
+	_player.add_child(footsteps)
 	# The combined lab is a sandbox: the reserve starts unlimited so weapon tests
 	# never stop on a supply run, while the magazine still empties and reloads.
 	# The F1 switch can turn it off for the session.

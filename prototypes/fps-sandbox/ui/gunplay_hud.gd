@@ -73,7 +73,11 @@ Dégâts %.1f  ·  DPS %.1f  ·  Élimination %s" % [
 		weapon.shots, weapon.hits, accuracy, weapon.total_damage, dps, kill]
 	if is_instance_valid(weapon.projectile_manager):
 		var manager := weapon.projectile_manager
+		_details.text += "\nSol : %s" % CombatSurface.profile(weapon.player.ground_surface)["label"]
 		_details.text += "\nMode : %s · En vol : %d" % ["Projectiles" if manager.enabled else "Hitscan", manager.active.size()]
+		_details.text += "\nRequêtes/tick : %d · Pic : %d · P95/P99 : %.2f/%.2f ms" % [manager.last_tick_queries, manager.peak_active, manager.simulation_p95_usec / 1000.0, manager.simulation_p99_usec / 1000.0]
+		if manager.is_replaying():
+			_details.text += "\nRelecture visuelle (sans dégâts ni munition)"
 		var event := manager.last_event
 		if event.has("flight_time"):
 			_details.text += "\nDernier vol : %.3f s · %.1f m · %s" % [event["flight_time"], event["distance"], event.get("surface", event.get("kind", &""))]

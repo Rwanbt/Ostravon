@@ -16,6 +16,14 @@ static func resolve(hit: Dictionary, config: GunplayConfig, distance: float,
 	var box := collider as GunplayHitbox
 	if not is_instance_valid(box):
 		result["blocked"] = true
+		result["static_surface"] = collider is StaticBody3D or collider is CSGShape3D
+		# Optional world-integrity receiver; never counted as a character hit/kill.
+		if apply_damage and is_instance_valid(collider) and collider.has_method("receive_surface_hit"):
+			result["static_surface"] = false
+			var response: Dictionary = collider.call("receive_surface_hit", maxf(0.0, config.base_damage))
+			result["surface_damage"] = response.get("surface_damage", 0.0)
+			result["surface_integrity"] = response.get("surface_integrity", 0.0)
+			result["surface_destroyed"] = response.get("surface_destroyed", false)
 		return result
 	result["zone"] = box.zone
 	if apply_damage:

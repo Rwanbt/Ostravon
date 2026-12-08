@@ -10,10 +10,26 @@ const EFFECTS_BUS: StringName = &"Effects"
 const SHOT_POLYPHONY: int = 4
 const OBSERVED_SHOT_DISTANCE: float = 60.0
 var _flashes: Array[Node3D] = []
-var _impact: Node3D
-var _impact_pieces: Array[MeshInstance3D] = []
-var _impact_directions: Array[Vector3] = []
-var _effect_material: StandardMaterial3D
+const IMPACT_SLOTS := 8
+const MARK_SLOTS := 32
+const MARK_DURATION := 6.0
+
+class ImpactSlot:
+	var node: Node3D
+	var pieces: Array[MeshInstance3D] = []
+	var directions: Array[Vector3] = []
+	var material: StandardMaterial3D
+	var audio: AudioStreamPlayer3D
+	var age := IMPACT_DURATION
+	var gain := 1.0
+	var scale := 1.0
+
+class MarkSlot:
+	var node: MeshInstance3D
+	var age := MARK_DURATION
+
+var _impacts: Array[ImpactSlot] = []
+var _marks: Array[MarkSlot] = []
 var _audio: AudioStreamPlayer
 var _world_audio: AudioStreamPlayer3D
 var _confirmation: AudioStreamPlayer
@@ -21,12 +37,8 @@ var _shot: AudioStreamWAV
 var _reload: AudioStreamWAV
 var _hit: AudioStreamWAV
 var _head: AudioStreamWAV
-var _surface_audio: AudioStreamPlayer3D
 var _surface_cues: Dictionary[StringName, AudioStreamWAV] = {}
-var _burst_scale := 1.0
 var _flash_age: float = FLASH_DURATION
-var _impact_age: float = IMPACT_DURATION
-var _gain: float = 1.0
 
 
 func _ready() -> void:
@@ -41,13 +53,7 @@ func _ready() -> void:
 	_reload = _cue(0.069, 810.0, 0.31, 57.0)
 	_hit = _cue(0.07, 710.0, 0.04, 49.0)
 	_head = _cue(0.095, 1050.0, 0.04, 38.0)
-	_build_impact()
-	_surface_audio = AudioStreamPlayer3D.new()
-	_surface_audio.bus = EFFECTS_BUS
-	_surface_audio.max_distance = OBSERVED_SHOT_DISTANCE
-	_surface_audio.max_polyphony = SHOT_POLYPHONY
-	add_child(_surface_audio)
-	_surface_audio.top_level = true
+	_impacts.append(_build_impact())
 	# The cues are synthesized, not third-party assets. Five families cover the
 	# material catalogue; pitch and burst scale add per-surface variation.
 	_surface_cues[&"hard"] = _cue(0.075, 420.0, 0.55, 48.0)
@@ -95,36 +101,45 @@ func attach_observed_source(source: Node3D) -> void:
 
 
 func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: int) -> void:
-	_gain = visual_gain
 	_flash_age = 0.0
 	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
 	if result.has("normal"):
 		impact(result, visual_gain, audio_gain)
-	elif not result.has("projectile_id"):
-		_impact_age = IMPACT_DURATION
 
 
 func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
-	_gain = visual_gain
 	if float(result.get("damage", 0.0)) > 0.0 and _world_audio == null:
 		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
-	if result.get("blocked", false):
-		_play_surface(result, audio_gain)
-	if visual_gain > 0.0 and result.has("normal"):
-		_start_impact(result)
-	else:
-		_impact_age = IMPACT_DURATION
-
-
-func _play_surface(result: Dictionary, gain: float) -> void:
-	if gain <= 0.0 or DisplayServer.get_name() == "headless":
+	if not result.has("normal"):
 		return
-	var data := CombatSurface.profile(result.get("surface", CombatSurface.DEFAULT))
-	_surface_audio.global_position = result["position"]
-	_surface_audio.stream = _surface_cues[data["cue"]]
-	_surface_audio.volume_db = -20.0 + linear_to_db(gain)
-	_surface_audio.pitch_scale = float(data["pitch"])
-	_surface_audio.play()
+	var normal: Vector3 = result["normal"]
+	if normal.is_zero_approx():
+		return
+	var has_audio := bool(result.get("blocked", false)) and audio_gain > 0.0 and DisplayServer.get_name() != "headless"
+	if visual_gain <= 0.0 and not has_audio:
+		return
+	var slot := _acquire_impact()
+	var data := CombatSurface.profile(result.get("surface", &"target" if result.has("damage") else &"generic"))
+	var position: Vector3 = result["position"]
+	var up := Vector3.FORWARD if absf(normal.dot(Vector3.UP)) > 0.94 else Vector3.UP
+	slot.node.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.014)
+	slot.node.reset_physics_interpolation()
+	slot.gain = visual_gain
+	slot.scale = float(data["burst_scale"])
+	slot.material.albedo_color = data["color"]
+	slot.material.emission = data["color"]
+	slot.age = 0.0
+	slot.node.visible = visual_gain > 0.0
+	slot.audio.stop()
+	if has_audio:
+		slot.audio.stream = _surface_cues[data["cue"]]
+		slot.audio.volume_db = -20.0 + linear_to_db(audio_gain)
+		slot.audio.pitch_scale = float(data["pitch"])
+		slot.audio.play()
+	# Marks are presentation-only. Never leave world-space marks on moving
+	# actors, nor on an object that just broke and disappeared.
+	if visual_gain > 0.0 and result.get("static_surface", false) and not result.get("surface_destroyed", false):
+		_add_mark(position, normal, up)
 
 
 func reload_cue(gain: float, pitch: float = 1.0) -> void:
@@ -139,68 +154,127 @@ func melee(landed: bool, gain: float = 1.0) -> void:
 
 func advance(delta: float, gain: float) -> void:
 	_flash_age = minf(FLASH_DURATION, _flash_age + delta)
-	_impact_age = minf(IMPACT_DURATION, _impact_age + delta)
 	for burst in _flashes:
 		burst.visible = _flash_age < FLASH_DURATION and gain > 0.0
 		if burst.visible:
 			var progress := _flash_age / FLASH_DURATION
 			burst.scale = Vector3.ONE * (0.65 + gain * 0.55) * (1.0 - 0.5 * progress)
-	_impact.visible = _impact_age < IMPACT_DURATION and gain > 0.0
-	if _impact.visible:
-		var step := _impact_age / IMPACT_DURATION
-		_effect_material.albedo_color.a = (1.0 - smoothstep(0.25, 1.0, step)) * minf(_gain, gain)
-		for index in _impact_pieces.size():
-			var particle := _impact_pieces[index]
-			particle.position = _impact_directions[index] * (0.026 + step * 0.22) * _burst_scale
-			particle.scale = Vector3.ONE * (1.0 - 0.55 * step) * _burst_scale
+	for slot in _impacts:
+		slot.age = minf(IMPACT_DURATION, slot.age + delta)
+		slot.node.visible = slot.age < IMPACT_DURATION and slot.gain > 0.0 and gain > 0.0
+		if slot.node.visible:
+			var step := slot.age / IMPACT_DURATION
+			slot.material.albedo_color.a = (1.0 - smoothstep(0.25, 1.0, step)) * minf(slot.gain, gain)
+			for index in slot.pieces.size():
+				var particle := slot.pieces[index]
+				particle.position = slot.directions[index] * (0.026 + step * 0.22) * slot.scale
+				particle.scale = Vector3.ONE * (1.0 - 0.55 * step) * slot.scale
+	for mark in _marks:
+		mark.age = minf(MARK_DURATION, mark.age + delta)
+		mark.node.visible = mark.age < MARK_DURATION and gain > 0.0
 
 
 func reset() -> void:
 	_flash_age = FLASH_DURATION
-	_impact_age = IMPACT_DURATION
 	for burst in _flashes:
 		burst.hide()
-	_impact.hide()
+	for slot in _impacts:
+		slot.age = IMPACT_DURATION
+		slot.node.hide()
+		slot.audio.stop()
+	for mark in _marks:
+		mark.age = MARK_DURATION
+		mark.node.hide()
 
 
-func _build_impact() -> void:
-	_impact = Node3D.new()
-	_impact.name = "ImpactBurst"
-	_impact.top_level = true
-	add_child(_impact)
-	_impact.hide()
-	_effect_material = _material(Color(0.65, 0.86, 0.94), 1.1)
-	_effect_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+func active_impact_count() -> int:
+	var count := 0
+	for slot in _impacts:
+		count += int(slot.age < IMPACT_DURATION)
+	return count
+
+
+func active_mark_count() -> int:
+	var count := 0
+	for mark in _marks:
+		count += int(mark.age < MARK_DURATION)
+	return count
+
+
+func _acquire_impact() -> ImpactSlot:
+	for slot in _impacts:
+		if slot.age >= IMPACT_DURATION and not slot.audio.playing:
+			return slot
+	if _impacts.size() < IMPACT_SLOTS:
+		var slot := _build_impact()
+		_impacts.append(slot)
+		return slot
+	var oldest := _impacts[0]
+	for slot in _impacts:
+		if slot.age > oldest.age:
+			oldest = slot
+	return oldest
+
+
+func _build_impact() -> ImpactSlot:
+	var slot := ImpactSlot.new()
+	slot.node = Node3D.new()
+	slot.node.name = "ImpactBurst" if _impacts.is_empty() else "ImpactBurst%d" % _impacts.size()
+	slot.node.top_level = true
+	add_child(slot.node)
+	slot.node.hide()
+	slot.material = _material(Color(0.65, 0.86, 0.94), 1.1)
+	slot.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.009, 0.011, 0.034)
-	mesh.material = _effect_material
+	mesh.material = slot.material
 	for index in range(6):
 		var particle := MeshInstance3D.new()
 		particle.mesh = mesh
 		particle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_impact.add_child(particle)
+		slot.node.add_child(particle)
 		var heading := TAU * index / 6.0
 		var direction := Vector3(cos(heading) * 0.64, sin(heading) * 0.64, -0.75).normalized()
 		particle.basis = Basis.looking_at(direction)
-		_impact_pieces.append(particle)
-		_impact_directions.append(direction)
+		slot.pieces.append(particle)
+		slot.directions.append(direction)
+	slot.audio = AudioStreamPlayer3D.new()
+	slot.audio.bus = EFFECTS_BUS
+	slot.audio.max_distance = OBSERVED_SHOT_DISTANCE
+	slot.node.add_child(slot.audio)
+	return slot
 
 
-func _start_impact(result: Dictionary) -> void:
-	var normal: Vector3 = result["normal"]
-	if normal.is_zero_approx():
-		_impact_age = IMPACT_DURATION
-		return
-	var position: Vector3 = result["position"]
-	var up := Vector3.FORWARD if absf(normal.dot(Vector3.UP)) > 0.94 else Vector3.UP
-	_impact.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.014)
-	_impact.reset_physics_interpolation()
-	var data := CombatSurface.profile(result.get("surface", &"target" if result.has("damage") else &"generic"))
-	var color: Color = data["color"]
-	_burst_scale = float(data["burst_scale"])
-	_effect_material.albedo_color = color
-	_effect_material.emission = color
-	_impact_age = 0.0
+func _add_mark(position: Vector3, normal: Vector3, up: Vector3) -> void:
+	var slot: MarkSlot
+	for mark in _marks:
+		if mark.age >= MARK_DURATION:
+			slot = mark
+			break
+	if slot == null and _marks.size() < MARK_SLOTS:
+		slot = MarkSlot.new()
+		slot.node = MeshInstance3D.new()
+		slot.node.top_level = true
+		slot.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.055, 0.055)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.12, 0.12, 0.12)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		quad.material = material
+		slot.node.mesh = quad
+		add_child(slot.node)
+		_marks.append(slot)
+	if slot == null:
+		slot = _marks[0]
+		for mark in _marks:
+			if mark.age > slot.age:
+				slot = mark
+	slot.age = 0.0
+	slot.node.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.004)
+	slot.node.reset_physics_interpolation()
+	slot.node.show()
 
 
 func _material(color: Color, energy: float) -> StandardMaterial3D:

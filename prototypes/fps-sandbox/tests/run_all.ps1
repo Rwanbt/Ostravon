@@ -64,7 +64,7 @@ function Test-Suite([string]$log, [int]$limit, [string[]]$arguments) {
 
 function Convert-ProbeArguments([string]$flags, [int]$port) {
     $switches = @{ '--host-mode' = 'HostMode'; '--duel' = 'Duel'; '--arsenal' = 'Arsenal';
-        '--aim-hotfix' = 'AimHotfix'; '--feel' = 'Feel'; '--parity' = 'Parity' }
+        '--aim-hotfix' = 'AimHotfix'; '--feel' = 'Feel'; '--parity' = 'Parity'; '--projectiles' = 'Projectiles' }
     $values = @{ '--rtt' = 'LabRtt'; '--jitter' = 'Jitter'; '--loss' = 'Loss' }
     $result = @{ Godot = $Godot; Port = $port }
     $tokens = @($flags -split '\s+' | Where-Object { $_ })

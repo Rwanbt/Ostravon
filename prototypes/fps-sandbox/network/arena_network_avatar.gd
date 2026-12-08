@@ -15,6 +15,7 @@ var nickname: String
 var slot: int
 var acknowledged: int = 0
 var confirmed_shot: int = 0
+var projectile_ghosts: ArenaProjectileGhosts
 var prediction: ArenaMovementPrediction
 
 var _presentation: FpsPresentation
@@ -52,6 +53,10 @@ func setup(spawn: Transform3D, simulate: bool, local: bool, render_actor: bool, 
 	duel.peer_id = int(str(name))
 	body.add_child(duel)
 	duel.setup(body, weapon, spawn, simulate, rules)
+	if not simulate:
+		projectile_ghosts = ArenaProjectileGhosts.new()
+		projectile_ghosts.name = "ProjectileGhosts"
+		add_child(projectile_ghosts)
 	if local:
 		controls.activate()
 
@@ -131,6 +136,8 @@ func receive_snapshot(tick: int, sample: Array) -> void:
 	var previous_life := duel.life
 	var was_alive := duel.health > 0.0
 	duel.apply_snapshot(sample[8])
+	if projectile_ghosts != null and previous_life != duel.life:
+		projectile_ghosts.discard_before(duel.life)
 	var reset := previous_life != duel.life or was_alive != (duel.health > 0.0)
 	_snap_position = _snap_position or reset
 	if prediction != null:

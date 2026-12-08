@@ -24,11 +24,13 @@ func _ready() -> void:
 	for cover in [$LowCover, $HighCover, $StrafeCover, $Divider]:
 		cover.set_meta(CombatSurface.META, &"metal")
 	_build_surface_samples()
+	var physics_course := LabWorldPhysics.new()
+	physics_course.name = "WorldPhysics"
+	add_child(physics_course)
 
 
 func _build_surface_samples() -> void:
-	# Keep the existing firing lanes and all four targets clear. Fifteen
-	# solid, labelled sample panels fit along the far edge of the deck.
+	# Preserve the four firing lanes: the extra samples use the opposite edge.
 	for index in CombatSurface.SAMPLES.size():
 		var id := CombatSurface.SAMPLES[index]
 		var data := CombatSurface.profile(id)
@@ -37,7 +39,7 @@ func _build_surface_samples() -> void:
 		body.set_meta(CombatSurface.META, id)
 		body.physics_material_override = CombatSurface.physics_material(id)
 		add_child(body)
-		body.position = Vector3(-4.0 - index * 3.2, 1.25, -10.6)
+		body.position = Vector3(-4.0 - (index % 15) * 3.2, 1.25, -10.6 if index < 15 else 10.6)
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(1.5, 2.5, 0.18)
