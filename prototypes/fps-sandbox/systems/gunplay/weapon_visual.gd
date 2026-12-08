@@ -118,6 +118,7 @@ func _setup() -> void:
 	_rebuild_mounts(_weapon.current_slot)
 	_weapon.weapon_changed.connect(_on_weapon_changed)
 	_weapon.fired.connect(_on_fire)
+	_weapon.projectile_impact.connect(_on_projectile_impact)
 	_weapon.reloading.connect(_on_reload)
 	_weapon.equipment_changed.connect(_on_equip)
 	player.respawned.connect(_reset_feedback)
@@ -520,6 +521,11 @@ func _on_fire(result: Dictionary) -> void:
 		feedback_event = result.duplicate()
 		feedback_event.erase("damage")
 	_feedback.shot(feedback_event, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
+
+
+func _on_projectile_impact(result: Dictionary) -> void:
+	_feedback.impact(result, float(result.get("visual_gain", 1.0)),
+		float(result.get("audio_gain", 1.0)))
 
 
 func _punch_weight() -> float:

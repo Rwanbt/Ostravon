@@ -103,6 +103,8 @@ var _animation_reset: Button
 var _gunplay_reset: Button
 var _aim_advanced: CheckButton
 var _infinite_ammo_toggle: CheckButton
+var _projectile_toggle: CheckButton
+var _trajectory_toggle: CheckButton
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
@@ -157,6 +159,7 @@ func _ready() -> void:
 	_aim_advanced.hide()
 	_build_category_bar()
 	_build_lab_toggle()
+	_build_projectile_toggles()
 	_build_slide_actions()
 	_connect_buttons()
 	_restore_settings()
@@ -287,6 +290,14 @@ func _sync_lab_toggle() -> void:
 	if _infinite_ammo_toggle == null or not is_instance_valid(_weapon):
 		return
 	_infinite_ammo_toggle.set_pressed_no_signal(_weapon.infinite_ammo >= 0.5)
+	if _projectile_toggle != null:
+		var manager := _weapon.projectile_manager
+		var available := is_instance_valid(manager)
+		_projectile_toggle.visible = available
+		_trajectory_toggle.visible = available
+		if available:
+			_projectile_toggle.set_pressed_no_signal(manager.enabled)
+			_trajectory_toggle.set_pressed_no_signal(manager.debug_trajectories)
 
 
 func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
@@ -515,6 +526,29 @@ func _build_lab_toggle() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	row.add_child(_infinite_ammo_toggle)
+
+
+func _build_projectile_toggles() -> void:
+	_projectile_toggle = CheckButton.new()
+	_projectile_toggle.name = "LabProjectileToggle"
+	_projectile_toggle.text = "Projectiles simulés (solo)"
+	_projectile_toggle.toggled.connect(func(value: bool):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.projectile_manager.enabled = value)
+	_trajectory_toggle = CheckButton.new()
+	_trajectory_toggle.name = "LabTrajectoryToggle"
+	_trajectory_toggle.text = "Historique des trajectoires"
+	_trajectory_toggle.toggled.connect(func(value: bool):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.projectile_manager.debug_trajectories = value)
+	var row := HFlowContainer.new()
+	_layout.add_child(row)
+	var parameters := _layout.get_node("Parameters") as Control
+	_layout.move_child(row, parameters.get_index())
+	row.add_child(_projectile_toggle)
+	row.add_child(_trajectory_toggle)
+	_projectile_toggle.hide()
+	_trajectory_toggle.hide()
 
 
 func _build_slide_actions() -> void:

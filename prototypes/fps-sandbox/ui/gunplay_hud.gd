@@ -70,6 +70,12 @@ func _update_details(last: Dictionary) -> void:
 	_details.text = "Tirs %d  ·  Impacts %d  ·  %.0f %%
 Dégâts %.1f  ·  DPS %.1f  ·  Élimination %s" % [
 		weapon.shots, weapon.hits, accuracy, weapon.total_damage, dps, kill]
+	if is_instance_valid(weapon.projectile_manager):
+		var manager := weapon.projectile_manager
+		_details.text += "\nMode : %s · En vol : %d" % ["Projectiles" if manager.enabled else "Hitscan", manager.active.size()]
+		var event := manager.last_event
+		if event.has("flight_time"):
+			_details.text += "\nDernier vol : %.3f s · %.1f m · %s" % [event["flight_time"], event["distance"], event.get("surface", event.get("kind", &""))]
 	if not last.is_empty():
 		var hp := "  ·  %.0f PV" % last.health if last.health >= 0.0 else ""
 		var zone: String = {"head": "tête", "torso": "torse", "abdomen": "abdomen",

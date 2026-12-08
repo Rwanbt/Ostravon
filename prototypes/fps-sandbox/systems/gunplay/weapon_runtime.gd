@@ -2,6 +2,7 @@ class_name GunplayWeapon
 extends Node
 
 signal fired(result: Dictionary)
+signal projectile_impact(result: Dictionary)
 signal reloading(duration: float)
 signal equipment_changed(equipped: bool)
 signal weapon_changed(slot: Slot)
@@ -30,6 +31,8 @@ var _configs: Array[GunplayConfig] = []
 var _magazines: Array[GunplayAmmunition] = []
 var _automatic_stream := false
 var server_ballistics := false
+# Assigned only by the combined local Movement/Gunplay Lab.
+var projectile_manager: LabProjectileManager
 var third_person_aim := false
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
@@ -62,6 +65,19 @@ func _ready() -> void:
 	_magazines.assign([ammo, GunplayAmmunition.new()])
 	restock()
 	player.respawned.connect(_reset_actions)
+
+
+func attach_lab_projectiles(manager: LabProjectileManager) -> void:
+	projectile_manager = manager
+	manager.resolved.connect(_on_projectile_resolved)
+	player.respawned.connect(manager.clear)
+
+
+func _on_projectile_resolved(result: Dictionary) -> void:
+	if float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	if result.has("normal"):
+		projectile_impact.emit(result)
 
 
 func config_for(slot: Slot) -> GunplayConfig:
@@ -330,8 +346,14 @@ func _fire() -> void:
 	var muzzle := _muzzle(aim)
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
-	var result := resolver.resolve(player.get_world_3d().direct_space_state,
-		eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+	var result: Dictionary
+	if is_instance_valid(projectile_manager) and projectile_manager.enabled and not server_ballistics:
+		var exclusions := hit_exclusions.duplicate()
+		exclusions.append(player.get_rid())
+		result = projectile_manager.launch(eye, muzzle, sampled, config, exclusions)
+	else:
+		result = resolver.resolve(player.get_world_3d().direct_space_state,
+			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
 	if server_ballistics:
 		result["command"] = _shot_command
 		result["tick"] = Engine.get_physics_frames()
@@ -409,6 +431,8 @@ func _register_hit(result: Dictionary) -> void:
 
 
 func reset_statistics() -> void:
+	if is_instance_valid(projectile_manager):
+		projectile_manager.clear()
 	shots = 0
 	hits = 0
 	total_damage = 0.0

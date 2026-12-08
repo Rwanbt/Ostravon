@@ -14,6 +14,11 @@ func _ready() -> void:
 	var weapon := _player.get_node_or_null("GunplayWeapon") as GunplayWeapon
 	if weapon != null:
 		weapon.infinite_ammo = 1.0
+		var projectiles := LabProjectileManager.new()
+		projectiles.name = "LabProjectiles"
+		add_child(projectiles)
+		weapon.attach_lab_projectiles(projectiles)
+		projectiles.enabled = "--projectiles" in OS.get_cmdline_user_args()
 	var pause := PauseMenu.new()
 	pause.setup(_local_input, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel)
 	add_child(pause)

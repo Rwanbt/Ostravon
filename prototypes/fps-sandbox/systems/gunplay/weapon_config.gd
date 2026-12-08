@@ -61,6 +61,12 @@ extends Resource
 @export var dummy_respawn: float = 2.0
 @export var show_hitboxes: float = 0.0
 
+@export_group("Experimental lab projectiles")
+# Deliberately fictional, slow defaults to make flight observable in the existing lab.
+@export var lab_projectile_speed: float = 65.0
+@export var lab_projectile_gravity: float = 9.0
+@export var lab_projectile_drag: float = 0.0
+
 @export_group("Movement combat")
 @export var spread_base: float = 0.24
 @export var spread_ads_retained: float = 0.26

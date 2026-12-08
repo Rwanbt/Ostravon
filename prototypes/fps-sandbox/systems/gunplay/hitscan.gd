@@ -71,10 +71,4 @@ func _cast(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude
 
 func _impact(hit: Dictionary, muzzle: Vector3, config: GunplayConfig, apply_damage: bool) -> Dictionary:
 	var point: Vector3 = hit["position"]
-	var distance := muzzle.distance_to(point)
-	var box := hit["collider"] as GunplayHitbox
-	if box == null:
-		return {"position": point, "normal": hit["normal"], "blocked": true, "distance": distance}
-	var result := box.deliver(config.damage_at(distance, box.zone)) if apply_damage else {}
-	result.merge({"position": point, "normal": hit["normal"], "distance": distance, "zone": box.zone})
-	return result
+	return CombatDamageResolver.resolve(hit, config, muzzle.distance_to(point), apply_damage)

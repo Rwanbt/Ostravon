@@ -14,6 +14,31 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Projectiles expérimentaux — Movement / Gunplay Lab
+
+Ouvrir le laboratoire combiné comme avant (menu solo). Dans **F1**, activer
+**Projectiles simulés (solo)**, fermer le panneau et tirer. Le mode historique
+hitscan reste le défaut afin de comparer les comportements et de préserver les
+tests de référence. Autre possibilité : ajouter `-- --projectiles` au lancement
+du laboratoire combiné. Le mode est temporaire, propre à cette scène.
+
+Les deux armes utilisent alors des projectiles fictifs à vol visible, dont la
+collision est résolue sur chaque étape physique. Les flashs, recul et sons du
+départ restent immédiats ; les dégâts et marqueurs de touche attendent l'impact.
+F1 permet de conserver ou masquer l'historique des trajectoires (les traceurs en
+vol restent visibles). F4 affiche le mode, le nombre de projectiles actifs et
+le dernier temps de vol. T réinitialise également les projectiles du laboratoire.
+
+Utiliser les cibles et mannequins déjà présents, puis les quatre panneaux
+étiquetés béton/métal/bois/verre sur le bord du pas de tir. Ils sont solides et
+produisent des couleurs d'impact différentes. Les profils de vol sont des
+paramètres de jeu expérimentaux dans GunplayConfig, pas des données d'armes réelles.
+Le réticule conserve pour l'instant sa référence de visée hitscan (pas une
+prédiction de trajectoire). L'arène et le serveur réseau conservent le hitscan.
+
+Tests : `godot --headless --path . --fixed-fps 60 --script res://tests/projectile_lab_test.gd`.
+Voir l'ADR de fondation pour les limites et le contrat de dégâts.
+
 ## Arsenal P0.6.4.1
 
 **F5** lance le Movement Lab et le Gunplay Lab en solo. Pour un duel, ouvrir `res://network/multiplayer_lab.tscn` avec **F6** et saisir les informations de connexion. Les commandes PowerShell de la section P0.6.1 restent valables. Utiliser la même version du prototype sur les deux postes.

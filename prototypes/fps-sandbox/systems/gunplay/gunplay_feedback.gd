@@ -82,12 +82,18 @@ func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: in
 	_gain = visual_gain
 	_flash_age = 0.0
 	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
+	if result.has("normal"):
+		impact(result, visual_gain, audio_gain)
+	elif not result.has("projectile_id"):
+		_impact_age = IMPACT_DURATION
+
+
+func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
+	_gain = visual_gain
 	if float(result.get("damage", 0.0)) > 0.0 and _world_audio == null:
 		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
-	if result.has("normal") and visual_gain > 0.0:
+	if visual_gain > 0.0 and result.has("normal"):
 		_start_impact(result)
-	else:
-		_impact_age = IMPACT_DURATION
 
 
 func reload_cue(gain: float, pitch: float = 1.0) -> void:
@@ -158,7 +164,7 @@ func _start_impact(result: Dictionary) -> void:
 	var up := Vector3.FORWARD if absf(normal.dot(Vector3.UP)) > 0.94 else Vector3.UP
 	_impact.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.014)
 	_impact.reset_physics_interpolation()
-	var color := Color(0.96, 0.80, 0.37) if result.has("damage") else Color(0.69, 0.85, 0.93)
+	var color := CombatSurface.tint(result.get("surface", &"target" if result.has("damage") else &"generic"))
 	_effect_material.albedo_color = color
 	_effect_material.emission = color
 	_impact_age = 0.0
