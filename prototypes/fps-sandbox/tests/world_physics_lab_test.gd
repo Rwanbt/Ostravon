@@ -37,7 +37,9 @@ func _run() -> void:
 	await _frames(8)
 	_check_range_and_profiles(weapon)
 	await _check_locomotion()
+	await _check_surface_transition()
 	await _check_environment()
+	await _check_pool()
 	_check_feedback(weapon)
 	_check_recorded_audio()
 	await _check_live_hitscan_tracer(weapon)
@@ -97,6 +99,68 @@ func _check_locomotion() -> void:
 	_expect(mud.y < normal.y * 0.85, "Mud reduces movement speed")
 	_expect(surfaces.has(&"concrete") and surfaces.has(&"mud"), "Footsteps follow contact surface and actual travel")
 	print("SURFACE_ACCEL concrete=%.3f ice=%.3f mud=%.3f" % [normal.x, ice.x, mud.x])
+
+
+func _check_surface_transition() -> void:
+	var tile := _course.get_node("Floor_concrete") as StaticBody3D
+	await _place(tile.global_position + Vector3(0, 0.2, 0))
+	var footsteps := _player.get_node("SurfaceFootsteps") as LabFootsteps
+	var surfaces: Array[StringName] = []
+	var listener := func(surface: StringName, _posture: int): surfaces.append(surface)
+	footsteps.stepped.connect(listener)
+	_player.set_move_intent(Vector2.LEFT, false, false)
+	var crossed := false
+	var remained_grounded := true
+	for index in 100:
+		await physics_frame
+		remained_grounded = remained_grounded and _player.is_on_floor()
+		if _player.global_position.x < tile.global_position.x - 2.6:
+			crossed = _player.ground_surface == &"ice"
+			break
+	await _frames(18)
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_expect(crossed and remained_grounded, "Walking over the seam updates the floor material without a jump")
+	_expect(surfaces.has(&"concrete") and surfaces.has(&"ice"), "Footsteps emit both surface identities during one continuous walk")
+	footsteps.stepped.disconnect(listener)
+	var deck := current_scene.get_node("Zones/GunplayLab/RangeDeck") as Node3D
+	await _place(deck.to_global(Vector3(0, 0.3, -2)))
+	_expect(_player.ground_surface == &"concrete" and RecordedAudio.footstep_bank(_player.ground_surface) == &"concrete", "Main range deck uses the explicit concrete recording bank")
+
+
+func _check_pool() -> void:
+	var pool := _course.get_node("DeepPool") as LabFluidVolume
+	await _place(Vector3(pool.global_position.x - 3.0, pool.surface_height() - 2.3, pool.global_position.z))
+	await _frames(110)
+	_expect(_player.swimming and not _player.is_on_floor(), "Deep pool supports the upright character without standing on the bottom")
+	var before := _player.global_position
+	_player.set_move_intent(Vector2.UP, false, false)
+	await _frames(50)
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_expect(_player.global_position.distance_to(before) > 0.8, "Swimming supports horizontal movement")
+	var surface_y := _player.global_position.y
+	_player.set_move_intent(Vector2.ZERO, false, true)
+	await _frames(50)
+	_expect(_player.global_position.y < surface_y - 0.35, "Crouch dives below the surface")
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_player.swim_ascend = true
+	await _frames(100)
+	_player.swim_ascend = false
+	_expect(_player.global_position.y > surface_y - 0.2 and _player.swimming, "Ascend returns to the surface")
+	_player.request_prone_toggle()
+	await _frames(170)
+	_expect(_player.floating_prone and _player.global_position.y > pool.surface_height() - 0.55, "Deep pool also supports horizontal flotation")
+	_player.request_prone_toggle()
+	await _frames(180)
+	_expect(_player.swimming and not _player.floating_prone, "Standing from float returns to swimming")
+	var entry := _course.get_node("PoolEntry") as Node3D
+	await _place(entry.global_position + Vector3.UP * 0.25)
+	_player.set_move_intent(Vector2.LEFT, false, false)
+	await _frames(240)
+	_expect(_player.swimming, "Walking down the pool ramp naturally enters swim mode")
+	_player.set_move_intent(Vector2.RIGHT, false, false)
+	await _frames(330)
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_expect(not _player.swimming and _player.is_on_floor(), "Walking up the ramp restores land movement")
 
 
 func _check_environment() -> void:
@@ -168,7 +232,7 @@ func _check_recorded_audio() -> void:
 		for clip: AudioStream in clips:
 			if clip != null and clip.get_length() > 0.01:
 				files += 1
-	_expect(files == 103, "All 103 recorded clips import as nonempty playable audio streams")
+	_expect(files == 117, "All 117 recorded clips import as nonempty playable audio streams")
 	var distinct := {}
 	for id in LabWorldPhysics.COURSE_SURFACES:
 		distinct[RecordedAudio.footstep_bank(id)] = true
@@ -192,9 +256,16 @@ func _check_live_hitscan_tracer(weapon: GunplayWeapon) -> void:
 	weapon.set_trigger(false)
 	await _frames(2)
 	_expect(shots.size() == 1 and shots[0].has("tracer_origin") and not shots[0].has("projectile_id"), "Actual hitscan shot publishes the verified visual segment")
+	var sphere := current_scene.get_node("Zones/GunplayLab/Targets/Plate5") as MeshInstance3D
+	var target := sphere.get_child(0) as LabReactiveTarget
+	_expect(not sphere.visible and target.collision_layer == 0, "An actual hit hides the sphere and removes its collision")
+	_expect(float(target.deliver(10.0)["damage"]) == 0.0, "An inactive target cannot count another hit")
+	_expect(GunplayFeedback.impact_audio_kind(shots[0]) == &"plate" and GunplayFeedback.impact_audio_kind({"zone": &"torso", "damage": 10.0}) == &"body", "Character and sphere use distinct physical impact sounds")
 	_expect(feedback.active_tracer_count() == 1 and _manager.active.is_empty(), "Hitscan tracer is presentation only, no simulated projectile")
 	await _frames(12)
 	_expect(feedback.active_tracer_count() == 0, "Short tracer expires within a fraction of a second")
+	await _frames(100)
+	_expect(sphere.visible and target.collision_layer == GunplayHitbox.HIT_LAYER, "Sphere automatically reappears after the reset delay")
 	_manager.enabled = true
 
 

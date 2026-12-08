@@ -12,13 +12,15 @@ func _ready() -> void:
 		# Distance labels are not target geometry.
 		if not marker is MeshInstance3D:
 			continue
-		var plate := GunplayHitbox.new()
+		var plate := LabReactiveTarget.new()
 		marker.add_child(plate)
 		var shape := CollisionShape3D.new()
 		var sphere := SphereShape3D.new()
 		sphere.radius = 0.29
 		shape.shape = sphere
 		plate.add_child(shape)
+	if player_weapon:
+		player_weapon.statistics_reset.connect(reset_targets)
 	$RangeDeck.set_meta(CombatSurface.META, &"concrete")
 	$Backstop.set_meta(CombatSurface.META, &"concrete")
 	for cover in [$LowCover, $HighCover, $StrafeCover, $Divider]:
@@ -58,3 +60,10 @@ func _build_surface_samples() -> void:
 		label.font_size = 48
 		label.pixel_size = 0.008
 		body.add_child(label)
+
+
+func reset_targets() -> void:
+	for marker in $Targets.get_children():
+		for child in marker.get_children():
+			if child is LabReactiveTarget:
+				child.reset_target()

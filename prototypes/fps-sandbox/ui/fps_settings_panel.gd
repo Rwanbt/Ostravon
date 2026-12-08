@@ -592,7 +592,7 @@ func _build_projectile_toggles() -> void:
 			if _weapon.projectile_manager.replay_last():
 				toggle())
 	_projectile_parameters.add_child(replay)
-	for entry: Array in [["Pas de tir long", "WorldPhysics/LongFiringLine"], ["Pas de tir court", "FiringLine"]]:
+	for entry: Array in [["Pas de tir long", "WorldPhysics/LongFiringLine"], ["Pas de tir court", "FiringLine"], ["Piscine", "WorldPhysics/PoolEntrySpawn"]]:
 		var go := Button.new()
 		go.text = entry[0]
 		go.pressed.connect(_teleport_lab.bind(String(entry[1])))

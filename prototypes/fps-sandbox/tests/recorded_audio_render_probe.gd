@@ -20,7 +20,7 @@ func _run() -> void:
 	voice.bus = &"Effects"
 	root.add_child(voice)
 	var failed := 0
-	for bank: StringName in [&"boots", &"grass", &"water", &"ice", &"mud", &"pistol_shot", &"smg_shot", &"pistol_reload", &"metal_impact"]:
+	for bank: StringName in [&"concrete", &"boots", &"grass", &"water", &"ice", &"mud", &"pistol_shot", &"smg_shot", &"pistol_reload", &"metal_impact", &"body_impact", &"target_impact"]:
 		capture.clear_buffer()
 		voice.stream = RecordedAudio.randomizer(bank)
 		voice.volume_db = RecordedAudio.footstep_gain_db(bank)
@@ -34,5 +34,5 @@ func _run() -> void:
 			peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
 		print("AUDIO %s frames=%d peak=%.5f" % [bank, available, peak])
 		failed += int(available == 0 or peak < 0.001)
-	print("Audio render checks: %d passed, %d failed." % [9 - failed, failed])
+	print("Audio render checks: %d passed, %d failed." % [12 - failed, failed])
 	quit(int(failed > 0))

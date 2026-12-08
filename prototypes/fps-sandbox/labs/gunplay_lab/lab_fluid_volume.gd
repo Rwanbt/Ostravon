@@ -6,6 +6,7 @@ extends Area3D
 const GROUP := &"lab_fluid_volumes"
 
 @export var size := Vector3(5, 0.7, 7)
+@export var swimming_enabled := false
 var _buoyant: Array[RigidBody3D] = []
 
 

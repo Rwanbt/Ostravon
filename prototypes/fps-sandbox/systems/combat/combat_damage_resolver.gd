@@ -28,4 +28,6 @@ static func resolve(hit: Dictionary, config: GunplayConfig, distance: float,
 	result["zone"] = box.zone
 	if apply_damage:
 		result.merge(box.deliver(maxf(0.0, config.damage_at(distance, box.zone))))
+		if float(result.get("damage", 0.0)) > 0.0:
+			result["impact_kind"] = &"plate" if box.zone == &"plate" else &"body"
 	return result

@@ -7,6 +7,7 @@ var steps := 0
 var _player: FpsController
 var _previous := Vector3.ZERO
 var _distance := 0.0
+var _last_surface: StringName = &""
 var _audio: AudioStreamPlayer3D
 var _cues: Dictionary[StringName, AudioStreamRandomizer] = {}
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 func _reset() -> void:
 	_previous = _player.global_position
 	_distance = 0.0
+	_last_surface = &""
 
 
 func _physics_process(_delta: float) -> void:
@@ -35,6 +37,9 @@ func _physics_process(_delta: float) -> void:
 	var travel := Vector2(here.x - _previous.x, here.z - _previous.z).length()
 	_previous = here
 	var state := _player.get_movement_state()
+	if _last_surface != _player.ground_surface:
+		_last_surface = _player.ground_surface
+		_audio.stop()
 	if not _player.is_on_floor() or travel > 2.0 or state not in [FpsController.State.WALKING, FpsController.State.SPRINTING, FpsController.State.CROUCHED, FpsController.State.PRONE]:
 		_distance = 0.0
 		return

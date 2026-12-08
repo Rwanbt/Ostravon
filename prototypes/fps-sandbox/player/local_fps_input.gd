@@ -81,6 +81,7 @@ func set_suspended(suspended: bool) -> void:
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
+		_player.swim_ascend = false
 		_player.set_move_intent(Vector2.ZERO, false, false)
 
 
@@ -159,6 +160,7 @@ func _physics_process(delta: float) -> void:
 	_crouch_release_pending = false
 	_jump_tap_pending = false
 	if not _captured or _suspended:
+		_player.swim_ascend = false
 		if network_input:
 			move_sampled.emit(Vector2.ZERO, false, false, 0)
 		return
@@ -172,6 +174,7 @@ func _physics_process(delta: float) -> void:
 			| (Press.PRONE if prone else 0)
 		move_sampled.emit(direction, sprint, crouch, presses)
 		return
+	_player.swim_ascend = Input.is_action_pressed(&"jump")
 	_player.set_move_intent(direction, sprint, crouch, crouch_tap, crouch_release)
 	if jump:
 		_player.request_jump()
@@ -189,4 +192,5 @@ func _set_capture(captured: bool) -> void:
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
+		_player.swim_ascend = false
 		_player.set_move_intent(Vector2.ZERO, false, false)

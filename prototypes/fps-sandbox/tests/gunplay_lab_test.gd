@@ -233,6 +233,8 @@ func _check_range_and_cover() -> void:
 	_expect(_weapon.hits == 1 and _weapon.last_impact.get("zone") == &"plate"
 		and absf(float(_weapon.last_impact.get("distance", 0.0)) - 4.3) < 0.5,
 		"Real player shot hits the near plate once with measured distance")
+	_lab.reset_targets()
+	await _frames(2)
 	var origin := _player.first_person_camera.global_position
 	var bearing := origin.direction_to(plate.global_position)
 	var blocker := StaticBody3D.new()
@@ -377,6 +379,10 @@ func _check_immersion(store: MovementSettingsStore) -> void:
 	_expect(camera.weapon_kick.length() < 0.04 and not muzzle.visible and not impact.visible,
 		"The visual recoil settles and both temporary effects expire")
 
+	# Reactive targets now vanish for 1.5 s; reset the fixture before the
+	# independent muted-effects assertion, without resetting hit statistics.
+	_lab.reset_targets()
+	await _frames(2)
 	panel.set_parameter(&"effects_intensity", 0.0)
 	panel.set_parameter(&"sound_intensity", 0.0)
 	await _tap()

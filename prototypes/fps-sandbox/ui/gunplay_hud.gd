@@ -73,7 +73,7 @@ Dégâts %.1f  ·  DPS %.1f  ·  Élimination %s" % [
 		weapon.shots, weapon.hits, accuracy, weapon.total_damage, dps, kill]
 	if is_instance_valid(weapon.projectile_manager):
 		var manager := weapon.projectile_manager
-		_details.text += "\nSol : %s · Gravité : %.2f m/s²%s" % [CombatSurface.profile(weapon.player.ground_surface)["label"], absf(weapon.player.get_gravity().y), " · Flottaison" if weapon.player.floating_prone else ""]
+		_details.text += "\nSol : %s · Gravité : %.2f m/s²%s" % [CombatSurface.profile(weapon.player.ground_surface)["label"], absf(weapon.player.get_gravity().y), " · Flottaison" if weapon.player.floating_prone else (" · Nage (%.2f m)" % weapon.player.swim_depth if weapon.player.swimming else "")]
 		_details.text += "\nMode : %s · En vol : %d" % ["Projectiles" if manager.enabled else "Hitscan", manager.active.size()]
 		_details.text += "\nRequêtes/tick : %d · Pic : %d · P95/P99 : %.2f/%.2f ms" % [manager.last_tick_queries, manager.peak_active, manager.simulation_p95_usec / 1000.0, manager.simulation_p99_usec / 1000.0]
 		if manager.is_replaying():

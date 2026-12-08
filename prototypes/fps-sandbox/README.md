@@ -314,3 +314,21 @@ Serveur dédié exporté : `ostravon-server.x86_64 --headless -- --server`. Le p
 | `docs/` | Documentation et feuille de route |
 
 Voir [la feuille de route](docs/ROADMAP.md) et [l’historique des versions](CHANGELOG.md).
+
+### Recette du parcours aquatique et des cibles réactives
+
+Depuis le parcours des sols, longer le quai jusqu'au panneau **PISCINE**,
+ou utiliser le bouton Piscine de F1 → Balistique & physique.
+La piscine de 20 × 10 m descend par une rampe à 2,6 m : ZQSD/WASD pour
+se déplacer, C maintenu pour plonger, Espace pour remonter, X pour flotter
+allongé puis revenir à la position debout. Sortir par la rampe. F4 indique
+le matériau sous les pieds, la nage (profondeur des pieds) et la flottaison.
+Ce contrôle aquatique reste solo et expérimental, sans animation de nage,
+respiration, oxygène, courant ni réplication réseau.
+
+Les quatre cibles sphériques du pas de tir court disparaissent dès un impact
+avec dégâts, puis réapparaissent après 1,5 s. T (réinitialisation des statistiques)
+les réactive aussi. Les personnages et les sphères utilisent des sons d'impact
+distincts enregistrés, sans bip synthétique de confirmation. Le terrain et le
+quai principal sont classés béton ; leur nouvelle banque de pas provient de
+marches enregistrées dans un métro (proxy de sol dur, matière source non attestée).

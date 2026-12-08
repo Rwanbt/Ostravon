@@ -94,6 +94,9 @@ var horizontal_speed: float = 0.0
 var surface_motion_enabled := false
 var ground_surface: StringName = CombatSurface.DEFAULT
 var floating_prone := false
+var swimming := false
+var swim_depth := 0.0
+var swim_ascend := false
 
 var _capsule: CapsuleShape3D
 var _headroom_shape := CapsuleShape3D.new()
@@ -183,6 +186,9 @@ func respawn() -> void:
 	horizontal_speed = 0.0
 	ground_surface = CombatSurface.DEFAULT
 	floating_prone = false
+	swimming = false
+	swim_depth = 0.0
+	swim_ascend = false
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
@@ -342,6 +348,12 @@ func _advance_motion(delta: float) -> void:
 
 func _move_upright(delta: float) -> void:
 	floating_prone = false
+	var fluid := _prone_fluid()
+	if fluid != null and fluid.swimming_enabled and fluid.surface_height() - global_position.y >= 0.95:
+		_move_swim(delta, fluid)
+		return
+	swimming = false
+	swim_depth = 0.0
 	_update_stance(delta)
 	var grounded := _motion_has_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
@@ -512,7 +524,7 @@ func _finish_parkour(exit_velocity: Vector3, completed: bool) -> void:
 
 
 func _try_toggle_prone() -> void:
-	if not is_on_floor() and not floating_prone:
+	if not is_on_floor() and not floating_prone and not swimming:
 		return
 	match _posture:
 		Posture.UPRIGHT:
@@ -543,6 +555,7 @@ func _try_rise(height: float) -> bool:
 
 
 func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> void:
+	swimming = false
 	var jumping := _jump_requested
 	_jump_requested = false
 	# Jumping, running and crouching are all natural ways out of the prone
@@ -567,6 +580,31 @@ func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> vo
 	elif not is_on_floor():
 		velocity.y += get_gravity().y * delta
 	move_and_slide()
+
+
+# Lab-only swim control: horizontal movement, surface hold, crouch to dive,
+# jump to ascend. It does not enter the network movement snapshot contract.
+func _move_swim(delta: float, fluid: LabFluidVolume) -> void:
+	swimming = true
+	_jump_requested = false
+	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
+	var target := direction * 2.1
+	velocity.x = move_toward(velocity.x, target.x, delta * 6.0)
+	velocity.z = move_toward(velocity.z, target.z, delta * 6.0)
+	var surface_y := fluid.surface_height()
+	var rest_y := surface_y - standing_height + 0.25
+	var vertical := clampf((rest_y - global_position.y) * 4.0, -1.4, 1.4)
+	if _crouch_requested:
+		vertical = -1.5
+	elif swim_ascend:
+		vertical = 1.6 if global_position.y < rest_y else 0.0
+	velocity.y = move_toward(velocity.y, vertical, delta * 8.0)
+	move_and_slide()
+	swim_depth = maxf(0.0, surface_y - global_position.y)
+	# Leaving the volume or reaching a shallow ramp restores ordinary motion.
+	if not fluid.contains_body_feet(global_position) or swim_depth < 0.95:
+		swimming = false
+		swim_depth = 0.0
 
 
 func _prone_fluid() -> LabFluidVolume:
@@ -643,13 +681,22 @@ func _opposition(heading: Vector2, intent: Vector2) -> float:
 
 
 func _update_ground_surface() -> void:
-	if floating_prone:
+	if floating_prone or swimming:
 		ground_surface = &"water"
 		return
 	if not is_on_floor():
 		ground_surface = CombatSurface.DEFAULT
 		return
+	# Slide contacts are not guaranteed to contain the floor every tick, and
+	# can contain the previous tile at a seam. Probe beneath the current feet.
+	var query := PhysicsRayQueryParameters3D.create(global_position + up_direction * 0.30,
+		global_position - up_direction * 0.35, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and (hit["normal"] as Vector3).dot(up_direction) >= cos(floor_max_angle):
+		ground_surface = CombatSurface.identify(hit["collider"])
+		return
 	var best := cos(floor_max_angle)
+	ground_surface = CombatSurface.DEFAULT
 	for index in get_slide_collision_count():
 		var contact := get_slide_collision(index)
 		var alignment := contact.get_normal().dot(up_direction)

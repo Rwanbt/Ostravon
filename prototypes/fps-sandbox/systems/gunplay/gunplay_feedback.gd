@@ -4,7 +4,6 @@ extends Node3D
 
 const FLASH_DURATION: float = 0.045
 const IMPACT_DURATION: float = 0.19
-const RATE: int = 22050
 const EFFECTS_BUS: StringName = &"Effects"
 # Overlapping voices let an automatic burst keep each shot's tail.
 const SHOT_POLYPHONY: int = 12
@@ -44,39 +43,35 @@ var _marks: Array[MarkSlot] = []
 var _tracers: Array[TracerSlot] = []
 var _audio: AudioStreamPlayer
 var _world_audio: AudioStreamPlayer3D
-var _confirmation: AudioStreamPlayer
 var _shot_banks: Array[AudioStreamRandomizer] = []
 var _reload_banks: Array[AudioStreamRandomizer] = []
 var _handling: AudioStreamRandomizer
 var _reload_audio: AudioStreamPlayer
 var _world_reload_audio: AudioStreamPlayer3D
-var _hit: AudioStreamWAV
-var _head: AudioStreamWAV
+var _body_impact: AudioStreamRandomizer
+var _target_impact: AudioStreamRandomizer
 var _surface_cues: Dictionary[StringName, AudioStream] = {}
 var _flash_age: float = FLASH_DURATION
 
 
 func _ready() -> void:
 	_audio = AudioStreamPlayer.new()
-	_confirmation = AudioStreamPlayer.new()
 	_audio.bus = EFFECTS_BUS
 	_audio.max_polyphony = SHOT_POLYPHONY
-	_confirmation.bus = EFFECTS_BUS
 	add_child(_audio)
-	add_child(_confirmation)
 	_reload_audio = AudioStreamPlayer.new()
 	_reload_audio.bus = EFFECTS_BUS
 	add_child(_reload_audio)
 	_shot_banks.assign([RecordedAudio.randomizer(&"pistol_shot", 1.025, 0.6), RecordedAudio.randomizer(&"smg_shot", 1.025, 0.6)])
 	_reload_banks.assign([RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0), RecordedAudio.randomizer(&"smg_reload", 1.0, 0.0)])
 	_handling = RecordedAudio.randomizer(&"handling", 1.035, 0.5)
-	_hit = _cue(0.07, 710.0, 0.04, 49.0)
-	_head = _cue(0.095, 1050.0, 0.04, 38.0)
+	_body_impact = RecordedAudio.randomizer(&"body_impact", 1.025, 0.6)
+	_target_impact = RecordedAudio.randomizer(&"target_impact", 1.03, 0.6)
 	_impacts.append(_build_impact())
-	# Recorded impact Foley is separate from the deliberately synthetic UI cue.
+	# Recorded impact Foley uses distinct banks for world, body and plates.
 	_surface_cues[&"hard"] = RecordedAudio.randomizer(&"wood_impact")
 	_surface_cues[&"ring"] = RecordedAudio.randomizer(&"metal_impact")
-	_surface_cues[&"dust"] = RecordedAudio.randomizer(&"stone")
+	_surface_cues[&"dust"] = RecordedAudio.randomizer(&"stone_impact")
 	_surface_cues[&"soft"] = RecordedAudio.randomizer(&"wood_impact")
 	_surface_cues[&"brittle"] = RecordedAudio.randomizer(&"metal_impact")
 
@@ -134,14 +129,13 @@ func shot(result: Dictionary, visual_gain: float, audio_gain: float, _ordinal: i
 
 
 func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
-	if float(result.get("damage", 0.0)) > 0.0 and _world_audio == null:
-		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
 	if not result.has("normal"):
 		return
 	var normal: Vector3 = result["normal"]
 	if normal.is_zero_approx():
 		return
-	var has_audio := bool(result.get("blocked", false)) and audio_gain > 0.0 and DisplayServer.get_name() != "headless"
+	var impact_bank := impact_audio_kind(result)
+	var has_audio := not impact_bank.is_empty() and audio_gain > 0.0 and DisplayServer.get_name() != "headless"
 	if visual_gain <= 0.0 and not has_audio:
 		return
 	var slot := _acquire_impact()
@@ -158,14 +152,27 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 	slot.node.visible = visual_gain > 0.0
 	slot.audio.stop()
 	if has_audio:
-		slot.audio.stream = _surface_cues[data["cue"]]
-		slot.audio.volume_db = -20.0 + linear_to_db(audio_gain)
+		match impact_bank:
+			&"body": slot.audio.stream = _body_impact
+			&"plate": slot.audio.stream = _target_impact
+			_: slot.audio.stream = _surface_cues[data["cue"]]
+		slot.audio.volume_db = (-16.0 if impact_bank == &"plate" else -19.0) + linear_to_db(audio_gain)
 		slot.audio.pitch_scale = 1.0
 		slot.audio.play()
 	# Marks are presentation-only. Never leave world-space marks on moving
 	# actors, nor on an object that just broke and disappeared.
 	if visual_gain > 0.0 and result.get("static_surface", false) and not result.get("surface_destroyed", false):
 		_add_mark(position, normal, up)
+
+
+static func impact_audio_kind(result: Dictionary) -> StringName:
+	if result.get("blocked", false):
+		return &"surface"
+	if result.get("impact_kind", &"") in [&"plate", &"body"]:
+		return result["impact_kind"]
+	if float(result.get("damage", 0.0)) > 0.0:
+		return &"plate" if result.get("zone", &"") == &"plate" else &"body"
+	return &""
 
 
 func reload_cue(gain: float, duration: float, slot: int) -> void:
@@ -193,7 +200,7 @@ func handling_cue(gain: float) -> void:
 ## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
 func melee(landed: bool, gain: float = 1.0) -> void:
 	if landed:
-		_play(_audio, _hit, gain, -16.0, 0.72)
+		_play(_audio, _body_impact, gain, -18.0)
 
 
 func advance(delta: float, gain: float) -> void:
@@ -411,24 +418,4 @@ func _play(local_player: AudioStreamPlayer, clip: AudioStream, gain: float,
 	player.volume_db = volume + linear_to_db(gain)
 	player.pitch_scale = pitch
 	player.play()
-
-
-func _cue(duration: float, tone: float, noise: float, decay: float) -> AudioStreamWAV:
-	var count := int(duration * RATE)
-	var samples := PackedByteArray()
-	samples.resize(count * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(tone) + 47
-	for index in count:
-		var time := float(index) / RATE
-		var body := sin(TAU * time * tone * (1.0 - time * 0.6)) * exp(-time * decay)
-		var snap := rng.randf_range(-1.0, 1.0) * exp(-time * decay * 1.6)
-		var window := minf(1.0, index / 13.0) * minf(1.0, (count - index - 1) / 80.0)
-		var value := clampf((body * (1.0 - noise) + snap * noise) * window, -1.0, 1.0)
-		samples.encode_s16(index * 2, int(value * 26500.0))
-	var clip := AudioStreamWAV.new()
-	clip.format = AudioStreamWAV.FORMAT_16_BITS
-	clip.mix_rate = RATE
-	clip.data = samples
-	return clip
 

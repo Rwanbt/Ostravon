@@ -9,6 +9,7 @@ func _ready() -> void:
 	_player.set_spawn_transform(_spawn.global_transform)
 	_local_input.activate()
 	_player.surface_motion_enabled = true
+	$Terrain.set_meta(CombatSurface.META, &"concrete")
 	var footsteps := LabFootsteps.new()
 	footsteps.name = "SurfaceFootsteps"
 	_player.add_child(footsteps)

@@ -84,6 +84,7 @@ func _build_surface_course() -> void:
 	_build_gravity_zone()
 	_build_water_zone()
 	_build_props()
+	_build_pool()
 
 
 func _build_gravity_zone() -> void:
@@ -153,3 +154,37 @@ func reset_props() -> void:
 		PhysicsServer3D.body_set_state(body.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 		body.sleeping = false
 	($BreakableCrate as LabBreakableProp).reset_integrity()
+
+
+func _build_pool() -> void:
+	# Outside the original terrain and course: no hidden floor through the pool.
+	# Water surface at deck level; a continuous ramp leads down to 2.6 m depth.
+	var x := -63.0
+	var z := 24.0
+	var bottom := DECK_TOP - 2.6
+	_solid("PoolBottom", Vector3(x, bottom - 0.15, z), Vector3(20, 0.3, 10), &"concrete")
+	for side: float in [-1.0, 1.0]:
+		_solid("PoolSide%s" % side, Vector3(x, bottom + 1.3, z + side * 5.15), Vector3(20.3, 2.6, 0.3), &"concrete")
+	_solid("PoolBack", Vector3(-73.15, bottom + 1.3, z), Vector3(0.3, 2.6, 10), &"concrete")
+	_solid("PoolEntry", Vector3(-52.5, DECK_TOP - 0.15, z), Vector3(1, 0.3, 6), &"concrete")
+	# Ramp with continuous top surface, shallow at entry and deep at the far end.
+	var length := sqrt(8.0 * 8.0 + 2.6 * 2.6)
+	var slope := atan2(2.6, 8.0)
+	var ramp := _solid("PoolRamp", Vector3(-57.0, DECK_TOP - 1.3, z), Vector3(length, 0.22, 6), &"concrete")
+	ramp.rotation.z = slope
+	ramp.position -= Vector3(-sin(slope), cos(slope), 0.0) * 0.11
+	for side: float in [-1.0, 1.0]:
+		_solid("PoolEntryWall%s" % side, Vector3(-53.15, bottom + 1.3, z + side * 4.15), Vector3(0.3, 2.6, 2.3), &"concrete")
+	var water := LabFluidVolume.new()
+	water.name = "DeepPool"
+	water.size = Vector3(20.0, 2.6, 10.0)
+	water.position = Vector3(x, DECK_TOP - 1.3, z)
+	water.swimming_enabled = true
+	add_child(water)
+	var entry := Marker3D.new()
+	entry.name = "PoolEntrySpawn"
+	entry.position = Vector3(-50.5, DECK_TOP + 0.05, z)
+	entry.rotation.y = PI / 2.0
+	add_child(entry)
+	_label("PISCINE • ZQSD / ESPACE / C / X", Vector3(-52, 2.7, z))
+	_label("2,6 m • PLONGÉE ET FLOTTAISON", Vector3(-68, 2.2, z))

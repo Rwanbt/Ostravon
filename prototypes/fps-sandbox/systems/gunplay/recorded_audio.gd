@@ -4,6 +4,26 @@ extends RefCounted
 ## documented in assets/audio/CREDITS.md and keep their original license.
 
 const BANKS := {
+	&"concrete": [
+		preload("res://assets/audio/footsteps/concrete/01-footstep_0.ogg"),
+		preload("res://assets/audio/footsteps/concrete/02-footstep.ogg"),
+		preload("res://assets/audio/footsteps/concrete/03-footstep.ogg"),
+		preload("res://assets/audio/footsteps/concrete/04-footstep.ogg"),
+		preload("res://assets/audio/footsteps/concrete/05-footstep.ogg"),
+		preload("res://assets/audio/footsteps/concrete/06-footstep.ogg"),
+	],
+	&"body_impact": [
+		preload("res://assets/audio/impacts/qubodupImpactMeat01.ogg"),
+		preload("res://assets/audio/impacts/qubodupImpactMeat02.ogg"),
+	],
+	&"target_impact": [
+		preload("res://assets/audio/impacts/clink1_0.wav"),
+		preload("res://assets/audio/impacts/clink2.wav"),
+		preload("res://assets/audio/impacts/clink3.wav"),
+	],
+	&"stone_impact": [
+		preload("res://assets/audio/impacts/qubodupImpactStone.ogg"),
+	],
 	&"boots": [
 		preload("res://assets/audio/footsteps/boots/0.ogg"),
 		preload("res://assets/audio/footsteps/boots/1.ogg"),
@@ -133,11 +153,13 @@ const BANKS := {
 		preload("res://assets/audio/weapons/smg/reload.wav"),
 	],
 	&"metal_impact": [
+		preload("res://assets/audio/impacts/qubodupImpactMetal.ogg"),
 		preload("res://assets/audio/impacts/metal_hit_01.ogg"),
 		preload("res://assets/audio/impacts/metal_hit_02.ogg"),
 		preload("res://assets/audio/impacts/metal_hit_03.ogg"),
 	],
 	&"wood_impact": [
+		preload("res://assets/audio/impacts/qubodupImpactWood.ogg"),
 		preload("res://assets/audio/impacts/wood_hit_01.ogg"),
 		preload("res://assets/audio/impacts/wood_hit_02.ogg"),
 		preload("res://assets/audio/impacts/wood_hit_03.ogg"),
@@ -151,7 +173,7 @@ const BANKS := {
 	],
 }
 const FOOTSTEPS := {
-	&"generic": &"boots", &"concrete": &"boots", &"asphalt": &"boots",
+	&"generic": &"concrete", &"concrete": &"concrete", &"asphalt": &"concrete",
 	&"metal": &"metal", &"wood": &"wood", &"glass": &"tile", &"stone": &"stone",
 	&"brick": &"stone", &"soil": &"mud", &"sand": &"sand", &"ice": &"ice",
 	&"snow": &"snow", &"rubber": &"boots", &"plastic": &"tile", &"ceramic": &"tile",
@@ -172,10 +194,10 @@ static func randomizer(bank: StringName, pitch := 1.035, volume := 0.8) -> Audio
 
 
 static func footstep_bank(surface: StringName) -> StringName:
-	return FOOTSTEPS.get(surface, &"boots")
+	return FOOTSTEPS.get(surface, &"concrete")
 
 
 static func footstep_gain_db(bank: StringName) -> float:
-	# The original mud recording peaks far below the other banks. Preserve a
-	# softer material but avoid nearly inaudible steps at the same gait.
-	return 14.0 if bank == &"mud" else 0.0
+	# These two quiet source banks need compensation to remain audible at
+	# the same gait; preserve their original audio files.
+	return 14.0 if bank in [&"mud", &"concrete"] else 0.0

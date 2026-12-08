@@ -2,6 +2,7 @@ class_name GunplayWeapon
 extends Node
 
 signal fired(result: Dictionary)
+signal statistics_reset
 signal projectile_impact(result: Dictionary)
 signal projectile_resolved(result: Dictionary)
 signal reloading(duration: float)
@@ -453,6 +454,7 @@ func _register_hit(result: Dictionary) -> void:
 
 
 func reset_statistics() -> void:
+	statistics_reset.emit()
 	if is_instance_valid(projectile_manager):
 		projectile_manager.clear()
 	shots = 0

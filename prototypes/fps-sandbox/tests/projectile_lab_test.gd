@@ -137,5 +137,12 @@ func _run() -> void:
 		await physics_frame
 	_expect(weapon.hits == 1 and weapon.last_impact.get("zone") == &"plate", "Existing target receives delayed damage once")
 	_expect(manager.active.is_empty(), "Real weapon projectile retires after collision")
+	var sphere := lab.get_node("Targets/Plate5") as MeshInstance3D
+	var reactive := sphere.get_child(0) as LabReactiveTarget
+	_expect(not sphere.visible and reactive.collision_layer == 0, "Simulated projectile also deactivates the reactive sphere")
+	weapon.reset_statistics()
+	await physics_frame
+	await physics_frame
+	_expect(sphere.visible and reactive.collision_layer == GunplayHitbox.HIT_LAYER, "Statistics reset restores reactive targets immediately")
 	print("Projectile Lab: %d passed, %d failed." % [_checks - _failed, _failed])
 	quit(0 if _failed == 0 else 1)
