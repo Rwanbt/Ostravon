@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/metal_2k/Metal032_2K-JPG_Color.jpg" id="1_8diq1"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/metal_2k/Metal032_2K-JPG_Metalness.jpg" id="2_y74tg"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/metal_2k/Metal032_2K-JPG_NormalGL.jpg" id="3_pacjv"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/metal_2k/Metal032_2K-JPG_Roughness.jpg" id="4_rak1c"]
+
+[resource]
+resource_name = "Metal"
+albedo_texture = ExtResource("1_8diq1")
+metallic = 1.0
+metallic_texture = ExtResource("2_y74tg")
+roughness_texture = ExtResource("4_rak1c")
+normal_enabled = true
+normal_texture = ExtResource("3_pacjv")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

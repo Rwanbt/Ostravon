@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/environment/shaders/ground_blend.gdshader" id="1_hfgfm"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/asphalt_2k/Asphalt033_2K-JPG_Color.jpg" id="2_llq5q"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Color.jpg" id="3_b10et"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt/Ground037_1K-JPG_Color.jpg" id="4_jox4o"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/asphalt_2k/Asphalt033_2K-JPG_NormalGL.jpg" id="5_uufsq"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_NormalGL.jpg" id="6_w4kau"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/asphalt_2k/Asphalt033_2K-JPG_Roughness.jpg" id="7_cqdvh"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Roughness.jpg" id="8_td542"]
+
+[resource]
+resource_name = "Industrial Ground Blend"
+render_priority = 0
+shader = ExtResource("1_hfgfm")
+shader_parameter/albedo_concrete = ExtResource("3_b10et")
+shader_parameter/normal_concrete = ExtResource("6_w4kau")
+shader_parameter/roughness_concrete = ExtResource("8_td542")
+shader_parameter/albedo_asphalt = ExtResource("2_llq5q")
+shader_parameter/normal_asphalt = ExtResource("5_uufsq")
+shader_parameter/roughness_asphalt = ExtResource("7_cqdvh")
+shader_parameter/albedo_dirt = ExtResource("4_jox4o")
+shader_parameter/texture_scale = null
+shader_parameter/concrete_ratio = null
+shader_parameter/macro_scale = null
+shader_parameter/detail_scale = null
+shader_parameter/dirt_amount = null
+shader_parameter/puddle_amount = null
+shader_parameter/normal_strength = null

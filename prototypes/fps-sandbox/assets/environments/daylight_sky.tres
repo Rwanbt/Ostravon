@@ -1,0 +1,16 @@
+[gd_resource type="Sky" format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_877nf"]
+sky_top_color = Color(0.16, 0.32, 0.56, 1)
+sky_horizon_color = Color(0.62, 0.72, 0.82, 1)
+sky_curve = 0.18
+sky_energy_multiplier = 1.1
+ground_bottom_color = Color(0.13, 0.14, 0.16, 1)
+ground_horizon_color = Color(0.62, 0.72, 0.82, 1)
+ground_curve = 0.05
+sun_angle_max = 18.0
+sun_curve = 0.08
+
+[resource]
+resource_name = "Daylight Sky"
+sky_material = SubResource("ProceduralSkyMaterial_877nf")

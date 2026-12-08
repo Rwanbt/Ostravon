@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://labs/movement_lab/movement_lab.tscn" id="1_map"]
+[ext_resource type="Script" path="res://labs/movement_lab/environment_e02_overlay.gd" id="2_overlay"]
+[ext_resource type="Environment" path="res://assets/environment/environments/industrial_daylight.tres" id="3_environment"]
+[ext_resource type="PackedScene" path="res://labs/environment_showcase/industrial_showcase_e02.tscn" id="4_showcase"]
+
+[node name="MovementLabEnvironmentE02" type="Node3D"]
+
+[node name="MovementLab" parent="." instance=ExtResource("1_map")]
+
+[node name="E02Overlay" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("2_overlay")
+target = NodePath("../MovementLab")
+environment = ExtResource("3_environment")
+
+[node name="IndustrialShowcase" parent="." instance=ExtResource("4_showcase")]
+position = Vector3(-31, 0.01, 27)

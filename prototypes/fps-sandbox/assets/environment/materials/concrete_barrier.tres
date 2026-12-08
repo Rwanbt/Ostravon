@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Color.jpg" id="1_lu7ob"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_NormalGL.jpg" id="2_x3koc"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Roughness.jpg" id="3_eowfh"]
+
+[resource]
+resource_name = "Concrete Barrier"
+albedo_color = Color(0.78, 0.77, 0.74, 1)
+albedo_texture = ExtResource("1_lu7ob")
+roughness_texture = ExtResource("3_eowfh")
+normal_enabled = true
+normal_scale = 1.25
+normal_texture = ExtResource("2_x3koc")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

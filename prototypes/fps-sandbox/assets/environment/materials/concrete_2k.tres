@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Color.jpg" id="1_n8jaj"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_NormalGL.jpg" id="2_fouiu"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/concrete_2k/Concrete034_2K-JPG_Roughness.jpg" id="3_2qete"]
+
+[resource]
+resource_name = "Concrete 2k"
+albedo_texture = ExtResource("1_n8jaj")
+roughness_texture = ExtResource("3_2qete")
+normal_enabled = true
+normal_scale = 1.15
+normal_texture = ExtResource("2_fouiu")
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

@@ -11,6 +11,11 @@
 - Le faire apparaître sur le marqueur du Movement Lab. Valider les escaliers, les pentes, les distances de saut et les hauteurs de passage sur la carte.
 - P0.2.2 : fiabiliser la montée et la descente d’escaliers à faible accélération, ajouter le profil expérimental Ostravon Hybrid et persister les réglages F1 entre les sessions.
 
+## Environnement
+
+- E0.1 : variante visuelle du Movement Lab avec bibliothèque de matériaux PBR, textures CC0, ciel et éclairage naturel. Voir [ENVIRONMENT_ASSETS.md](ENVIRONMENT_ASSETS.md).
+- Valider le rendu et les FPS sous Forward+ dans l'éditeur ; comparer 1K et 2K selon le budget GPU et le budget mobile.
+
 ## Première boucle de jeu
 
 - Construire une petite zone d’exploration et valider une boucle locale de collecte et de construction.

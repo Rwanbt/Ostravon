@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/gravel/Gravel043_1K-JPG_Color.jpg" id="1_frlq0"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/gravel/Gravel043_1K-JPG_AmbientOcclusion.jpg" id="2_vtp4k"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/gravel/Gravel043_1K-JPG_NormalGL.jpg" id="3_h1m5b"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/gravel/Gravel043_1K-JPG_Roughness.jpg" id="4_c5rq7"]
+
+[resource]
+resource_name = "Gravel"
+albedo_texture = ExtResource("1_frlq0")
+roughness_texture = ExtResource("4_c5rq7")
+normal_enabled = true
+normal_scale = 1.1
+normal_texture = ExtResource("3_h1m5b")
+ao_enabled = true
+ao_texture = ExtResource("2_vtp4k")
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

@@ -1,0 +1,31 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Sky" path="res://assets/environments/daylight_sky.tres" id="1_yyp36"]
+
+[resource]
+resource_name = "Daylight Environment"
+background_mode = 2
+sky = ExtResource("1_yyp36")
+ambient_light_source = 3
+ambient_light_energy = 0.9
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
+ssao_power = 1.4
+ssao_detail = 0.6
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.05
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.68, 0.75, 0.83, 1)
+fog_light_energy = 0.6
+fog_density = 0.0035
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.05

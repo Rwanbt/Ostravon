@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/corrugated_steel/CorrugatedSteel005_1K-JPG_Color.jpg" id="1_ldkgs"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/corrugated_steel/CorrugatedSteel005_1K-JPG_AmbientOcclusion.jpg" id="2_k8fyk"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/corrugated_steel/CorrugatedSteel005_1K-JPG_Metalness.jpg" id="3_c7v2j"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/corrugated_steel/CorrugatedSteel005_1K-JPG_NormalGL.jpg" id="4_pe4y7"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/corrugated_steel/CorrugatedSteel005_1K-JPG_Roughness.jpg" id="5_cnhjo"]
+
+[resource]
+resource_name = "Corrugated Metal"
+albedo_texture = ExtResource("1_ldkgs")
+metallic = 1.0
+metallic_texture = ExtResource("3_c7v2j")
+roughness_texture = ExtResource("5_cnhjo")
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("4_pe4y7")
+ao_enabled = true
+ao_texture = ExtResource("2_k8fyk")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

@@ -1,0 +1,10 @@
+[gd_resource type="Sky" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/hdr/industrial_sunset_02_puresky_2k.hdr" id="1_a2x2b"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_rq5ux"]
+panorama = ExtResource("1_a2x2b")
+
+[resource]
+resource_name = "Industrial Sunset Sky"
+sky_material = SubResource("PanoramaSkyMaterial_rq5ux")

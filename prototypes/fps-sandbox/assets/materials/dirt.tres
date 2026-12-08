@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/dirt/Ground037_1K-JPG_Color.jpg" id="1_3u3lo"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt/Ground037_1K-JPG_AmbientOcclusion.jpg" id="2_spayf"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt/Ground037_1K-JPG_NormalGL.jpg" id="3_1do3c"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt/Ground037_1K-JPG_Roughness.jpg" id="4_f11bq"]
+
+[resource]
+resource_name = "Dirt"
+albedo_texture = ExtResource("1_3u3lo")
+roughness_texture = ExtResource("4_f11bq")
+normal_enabled = true
+normal_texture = ExtResource("3_1do3c")
+ao_enabled = true
+ao_texture = ExtResource("2_spayf")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+texture_filter = 5

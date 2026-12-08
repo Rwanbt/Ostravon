@@ -167,6 +167,10 @@ La variante expérimentale P0.3.1 de la glissade se déclenche dès 4,8 m/s, dur
 
 Les réglages et le dernier profil utilisé sont enregistrés localement dans `user://movement_settings.json`. Les fichiers de version 1 restent lisibles. Un nouvel enregistrement utilise la version 2.
 
+## Environnement E0.1
+
+Une variante visuelle du Movement Lab est disponible dans `labs/movement_lab/movement_lab_environment.tscn`. Elle instancie la carte d'origine et applique une bibliothèque de matériaux PBR réutilisables — béton, métal, métal rouillé, asphalte, terre, herbe — avec projection triplanaire, ainsi qu'un ciel procédural, un soleil retravaillé et des ombres. Les textures CC0, leur provenance, les mesures et les limites sont documentées dans [les ressources d'environnement](docs/ENVIRONMENT_ASSETS.md). La scène principale reste la carte d'origine.
+
 Après avoir placé l’exécutable console Godot 4.7.2 dans le `PATH` sous le nom `godot`, lancer ces commandes depuis la racine du projet. Sous Windows, `godot` peut aussi être remplacé par le chemin vers l’exécutable console.
 
 ```powershell
@@ -182,6 +186,8 @@ godot --headless --path . --fixed-fps 60 --script res://tests/slide_rearm_test.g
 godot --headless --path . --fixed-fps 60 --script res://tests/animation_tuning_test.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/ground_control_test.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/gunplay_lab_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/environment_lab_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/environment_benchmark.gd
 ```
 
 Le test termine avec le code 1 si une vérification échoue. La prise en main au clavier et à la souris ainsi que les sensations de déplacement se valident en jeu.

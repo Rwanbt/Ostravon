@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/grass/Grass004_1K-JPG_Color.jpg" id="1_k3l77"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass/Grass004_1K-JPG_AmbientOcclusion.jpg" id="2_4wjf2"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass/Grass004_1K-JPG_NormalGL.jpg" id="3_5mwje"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass/Grass004_1K-JPG_Roughness.jpg" id="4_yeoyr"]
+
+[resource]
+resource_name = "Grass"
+albedo_texture = ExtResource("1_k3l77")
+roughness_texture = ExtResource("4_yeoyr")
+normal_enabled = true
+normal_texture = ExtResource("3_5mwje")
+ao_enabled = true
+ao_texture = ExtResource("2_4wjf2")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5

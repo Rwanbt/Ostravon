@@ -184,6 +184,13 @@
 - Un appui sur Espace en marche ou en sprint tente le franchissement avant le saut classique. Le contrôleur vérifie les dimensions, le passage de la capsule et les appuis à l’atterrissage. Une collision en cours de franchissement interrompt le mouvement.
 - Parcours dédié au nord du Movement Lab avec obstacles successifs, plafonds bas et atterrissages obstrués ou sans appui.
 - HUD, cadrage caméra et réglages F1 étendus. Les anciens profils et le format de sauvegarde version 2 restent compatibles.
+## E0.1 — Prototype d'environnement (expérimental)
+
+- Variante visuelle du Movement Lab (`movement_lab_environment.tscn`) qui instancie la carte d'origine sans modifier sa géométrie, ses collisions ni ses fonctionnalités.
+- Bibliothèque de matériaux PBR réutilisables dans `assets/materials/` : béton, métal, métal rouillé, asphalte, terre, herbe, plus un accent émissif pour le point d'apparition.
+- Textures CC0 1K d'ambientCG et projection triplanaire sur les CSG. Provenance et licences dans `docs/ENVIRONMENT_ASSETS.md`.
+- Ciel procédural, soleil chaud, ombres à quatre splits, tonemapping AgX, SSAO, glow discret et brouillard.
+- Tests : `environment_lab_test.gd` (121 vérifications) préserve les nœuds, tailles et collisions d'origine ; `environment_benchmark.gd` compare les deux scènes.
 
 ## P0.3.1 — Réglages de glissade et immersion (expérimental)
 

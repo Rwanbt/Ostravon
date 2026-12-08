@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/textures/painted_metal/PaintedMetal004_1K-JPG_Color.jpg" id="1_h3fj8"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/painted_metal/PaintedMetal004_1K-JPG_Metalness.jpg" id="2_6vy00"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/painted_metal/PaintedMetal004_1K-JPG_NormalGL.jpg" id="3_s7d8y"]
+[ext_resource type="Texture2D" path="res://assets/environment/textures/painted_metal/PaintedMetal004_1K-JPG_Roughness.jpg" id="4_w7c0w"]
+
+[resource]
+resource_name = "Metal Painted"
+albedo_texture = ExtResource("1_h3fj8")
+metallic = 1.0
+metallic_texture = ExtResource("2_6vy00")
+roughness_texture = ExtResource("4_w7c0w")
+normal_enabled = true
+normal_texture = ExtResource("3_s7d8y")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+texture_filter = 5
