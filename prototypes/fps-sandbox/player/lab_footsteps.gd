@@ -3,13 +3,12 @@ extends Node3D
 ## Distance-based footsteps from actual ground travel, not key presses.
 
 signal stepped(surface: StringName, posture: int)
-const RATE := 22050
 var steps := 0
 var _player: FpsController
 var _previous := Vector3.ZERO
 var _distance := 0.0
 var _audio: AudioStreamPlayer3D
-var _cues: Dictionary[StringName, AudioStreamWAV] = {}
+var _cues: Dictionary[StringName, AudioStreamRandomizer] = {}
 
 
 func _ready() -> void:
@@ -21,12 +20,9 @@ func _ready() -> void:
 	_audio.max_distance = 25.0
 	_audio.max_polyphony = 2
 	add_child(_audio)
-	if DisplayServer.get_name() != "headless":
-		_cues[&"hard"] = _cue(290.0, 0.5)
-		_cues[&"ring"] = _cue(620.0, 0.35)
-		_cues[&"dust"] = _cue(140.0, 0.9)
-		_cues[&"soft"] = _cue(100.0, 0.65)
-		_cues[&"brittle"] = _cue(920.0, 0.7)
+	for bank in RecordedAudio.FOOTSTEPS.values():
+		if not _cues.has(bank):
+			_cues[bank] = RecordedAudio.randomizer(bank)
 
 
 func _reset() -> void:
@@ -54,28 +50,11 @@ func _physics_process(_delta: float) -> void:
 	_distance = fmod(_distance, stride)
 	steps += 1
 	stepped.emit(_player.ground_surface, state)
-	if _cues.is_empty():
+	if DisplayServer.get_name() == "headless":
 		return
-	var data := CombatSurface.profile(_player.ground_surface)
-	_audio.stream = _cues[data["cue"]]
-	_audio.pitch_scale = float(data["pitch"]) * (0.95 if steps % 2 == 0 else 1.05)
-	_audio.volume_db = -20.0 + linear_to_db(gain)
+	var bank := RecordedAudio.footstep_bank(_player.ground_surface)
+	_audio.stream = _cues[bank]
+	# Use subtle variation only; extreme pitch shifts change the material's timbre.
+	_audio.pitch_scale = 1.0
+	_audio.volume_db = -13.0 + linear_to_db(gain)
 	_audio.play()
-
-
-func _cue(tone: float, noise: float) -> AudioStreamWAV:
-	var count := int(RATE * 0.12)
-	var bytes := PackedByteArray()
-	bytes.resize(count * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(tone)
-	for index in count:
-		var time := float(index) / RATE
-		var wave := sin(TAU * time * tone) * (1.0 - noise) + rng.randf_range(-1.0, 1.0) * noise
-		var envelope := exp(-time * 38.0) * minf(time * 400.0, 1.0)
-		bytes.encode_s16(index * 2, int(wave * envelope * 15000.0))
-	var clip := AudioStreamWAV.new()
-	clip.format = AudioStreamWAV.FORMAT_16_BITS
-	clip.mix_rate = RATE
-	clip.data = bytes
-	return clip

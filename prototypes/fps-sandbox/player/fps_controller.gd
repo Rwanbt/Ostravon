@@ -93,6 +93,7 @@ var horizontal_speed: float = 0.0
 # Opt-in local lab until the surface state is part of network replay.
 var surface_motion_enabled := false
 var ground_surface: StringName = CombatSurface.DEFAULT
+var floating_prone := false
 
 var _capsule: CapsuleShape3D
 var _headroom_shape := CapsuleShape3D.new()
@@ -181,6 +182,7 @@ func respawn() -> void:
 	velocity = Vector3.ZERO
 	horizontal_speed = 0.0
 	ground_surface = CombatSurface.DEFAULT
+	floating_prone = false
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
@@ -339,6 +341,7 @@ func _advance_motion(delta: float) -> void:
 
 
 func _move_upright(delta: float) -> void:
+	floating_prone = false
 	_update_stance(delta)
 	var grounded := _motion_has_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
@@ -509,7 +512,7 @@ func _finish_parkour(exit_velocity: Vector3, completed: bool) -> void:
 
 
 func _try_toggle_prone() -> void:
-	if not is_on_floor():
+	if not is_on_floor() and not floating_prone:
 		return
 	match _posture:
 		Posture.UPRIGHT:
@@ -550,15 +553,29 @@ func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> vo
 	var crawling := _posture == Posture.PRONE
 	_advance_prone_transition(delta)
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and is_on_floor() else Vector2.ONE
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and (is_on_floor() or floating_prone) else Vector2.ONE
 	var target := Vector2(direction.x, direction.z) * prone_speed * surface.y if crawling else Vector2.ZERO
 	var horizontal := Vector2(velocity.x, velocity.z) if crawling else Vector2.ZERO
-	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor()) * surface.x * delta)
+	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor() or floating_prone) * surface.x * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
-	if not is_on_floor():
+	var fluid := _prone_fluid() if _posture == Posture.PRONE else null
+	floating_prone = fluid != null
+	if floating_prone:
+		var target_y := fluid.surface_height() - _active_prone_height * 0.62
+		velocity.y = move_toward(velocity.y, clampf((target_y - global_position.y) * 5.0, -1.5, 1.5), delta * 12.0)
+	elif not is_on_floor():
 		velocity.y += get_gravity().y * delta
 	move_and_slide()
+
+
+func _prone_fluid() -> LabFluidVolume:
+	if not surface_motion_enabled:
+		return null
+	for zone: LabFluidVolume in get_tree().get_nodes_in_group(LabFluidVolume.GROUP):
+		if zone.contains_body_feet(global_position):
+			return zone
+	return null
 
 
 func _advance_prone_transition(delta: float) -> void:
@@ -626,6 +643,9 @@ func _opposition(heading: Vector2, intent: Vector2) -> float:
 
 
 func _update_ground_surface() -> void:
+	if floating_prone:
+		ground_surface = &"water"
+		return
 	if not is_on_floor():
 		ground_surface = CombatSurface.DEFAULT
 		return

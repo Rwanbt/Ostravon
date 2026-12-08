@@ -19,7 +19,8 @@ Une unité Godot représente un mètre. La grille trace des lignes tous les mèt
 Le laboratoire combiné reste l'unique environnement solo de développement.
 Depuis le menu solo, ouvrir F1, activer **Projectiles simulés (solo)**, puis
 utiliser la catégorie **Balistique & physique**. Le hitscan reste le défaut
-historique et permet de comparer sans régression de l'ancien mode. Le lancement
+historique et permet de comparer sans régression de l'ancien mode. Un traceur
+court et temporaire suit le segment validé, sans créer un projectile logique. Le lancement
 avec `-- --projectiles` active la simulation directement.
 
 ### Vol et outils de diagnostic
@@ -52,8 +53,10 @@ sont des choix de gameplay et non des mesures de laboratoire. Le parcours de sol
 est accessible par le côté opposé au pas de tir longue distance : béton, glace,
 sable, neige, caoutchouc, gravier, herbe, boue, sol humide, eau. Le contrôleur solo
 utilise des coefficients de traction et de vitesse séparés de la friction Jolt.
-Les pas sont déclenchés par le déplacement au sol, avec sons synthétiques par
-famille de surface et variation selon la posture.
+Les pas sont déclenchés par le déplacement au sol, avec des enregistrements
+par matériau, sélection de variantes sans répétition lorsque disponibles et
+variation de niveau selon la posture. Les impacts et tirs utilisent également
+des clips enregistrés. Voir `assets/audio/CREDITS.md` pour les sources et licences.
 
 Le parcours contient aussi trois objets rigides, une caisse à intégrité de jeu
 séparée des points de vie des personnages, une zone d'eau peu profonde avec un
@@ -61,8 +64,8 @@ objet flottant et une zone de gravité réduite commune à Godot et aux projecti
 logiques. F1 permet de réinitialiser les objets. Les effets d'impact utilisent
 un pool borné de huit impacts simultanés et 32 marques temporaires (6 s), sur
 surfaces statiques seulement. Ces objets et zones sont des démonstrations solo,
-pas encore des systèmes de monde persistant. L'eau n'est pas un modèle de
-nage ni une simulation hydrodynamique ; la caisse n'utilise pas de fragments
+pas encore des systèmes de monde persistant. Le personnage allongé flotte localement ; il peut se relever. L'eau n'est
+pas encore un modèle de nage ni une simulation hydrodynamique ; la caisse n'utilise pas de fragments
 physiques et n'influe pas sur les statistiques de PvP.
 
 ### Multijoueur expérimental
@@ -84,7 +87,8 @@ les événements d'une ancienne vie. Le mode historique reste le défaut.
 **Limites actuelles :** pas de prédiction avant l'accusé de réception du départ,
 pas de compensation de latence par historique de positions, pas de physique de
 sols/eau/objets persistants en réseau, pas de prévision de chute dans le réticule,
-pas de destruction structurelle. Les zones de gravité sont échantillonnées par
+pas de destruction structurelle. La zone de gravité réduite est délimitée au sol et F4 affiche la gravité
+actuelle et la flottaison. Les zones de gravité sont échantillonnées par
 tick et non intégrées à la frontière exacte. Les collisions sont balayées sur
 les positions des corps disponibles au tick, pas sur leur mouvement continu.
 Les tests de charge sont locaux (headless), pas des benchmarks du serveur OVH.

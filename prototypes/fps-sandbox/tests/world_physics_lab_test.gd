@@ -39,6 +39,8 @@ func _run() -> void:
 	await _check_locomotion()
 	await _check_environment()
 	_check_feedback(weapon)
+	_check_recorded_audio()
+	await _check_live_hitscan_tracer(weapon)
 	await _check_moving_objects()
 	await _check_capacity_replay()
 	print("World Physics Lab: %d passed, %d failed." % [_checks - _failed, _failed])
@@ -50,6 +52,12 @@ func _check_range_and_profiles(weapon: GunplayWeapon) -> void:
 	for distance in LabWorldPhysics.LONG_DISTANCES:
 		var target := _course.get_node("LongTarget%d" % distance) as Node3D
 		_expect(is_equal_approx(line.global_position.x - target.global_position.x, float(distance)), "Extended course marker %d m exists at its authored distance" % distance)
+	var deck := _course.get_node("LongDeck") as StaticBody3D
+	var deck_shape := deck.get_child(0) as CollisionShape3D
+	_expect(deck.global_position.y + (deck_shape.shape as BoxShape3D).size.y * 0.5 > 0.018, "Lab deck is above terrain and the metric grid, not coplanar")
+	var tile := _course.get_node("Floor_ice") as StaticBody3D
+	var tile_shape := tile.get_child(0) as CollisionShape3D
+	_expect(is_equal_approx(tile.global_position.y + (tile_shape.shape as BoxShape3D).size.y * 0.5, LabWorldPhysics.DECK_TOP), "Surface panels share the raised walking height")
 	var authored := weapon.defaults_for(GunplayWeapon.Slot.PISTOL).projectile_profile
 	var runtime := weapon.config_for(GunplayWeapon.Slot.PISTOL).projectile_profile
 	var original := authored.initial_speed
@@ -95,6 +103,7 @@ func _check_environment() -> void:
 	var zone := _course.get_node("LowGravity") as Area3D
 	await _place(Vector3(zone.global_position.x, 0.05, zone.global_position.z))
 	_expect(is_equal_approx(_player.get_gravity().y, -3.0), "Godot Area3D overrides gravity for the character")
+	var low_apex := await _jump_apex()
 	var cfg := GunplayConfig.new()
 	cfg.projectile_profile.initial_speed = 5.0
 	var origin := zone.global_position + Vector3.UP * 0.5
@@ -110,9 +119,21 @@ func _check_environment() -> void:
 	var tile := _course.get_node("Floor_concrete") as StaticBody3D
 	await _place(tile.global_position + Vector3.UP * 0.2)
 	_expect(_player.get_gravity().y < -8.0, "Leaving volume restores world gravity")
+	var normal_apex := await _jump_apex()
+	_expect(low_apex > normal_apex * 2.0, "Reduced gravity noticeably increases actual jump height")
+	print("JUMP_APEX normal=%.3f m low_gravity=%.3f m" % [normal_apex, low_apex])
 	var floating := _course.get_node("FloatingProp") as RigidBody3D
 	await _frames(120)
 	_expect(floating.global_position.y > 0.35 and floating.global_position.y < 1.1, "Buoyant test prop floats within shallow water")
+	var water := _course.get_node("ShallowWater") as LabFluidVolume
+	await _place(Vector3(water.global_position.x, LabWorldPhysics.DECK_TOP + 0.05, water.global_position.z + 2.0))
+	_player.request_prone_toggle()
+	await _frames(180)
+	_expect(_player.get_posture() == FpsController.Posture.PRONE and _player.floating_prone, "Player lying in water enters local flotation mode")
+	_expect(_player.global_position.y > LabWorldPhysics.DECK_TOP + 0.15 and not _player.is_on_floor(), "Prone character floats above the bottom rather than crawling on it")
+	_player.request_prone_toggle()
+	await _frames(120)
+	_expect(not _player.floating_prone and _player.get_posture() == FpsController.Posture.UPRIGHT, "Player can stand up and exit flotation mode")
 	var crate := _course.get_node("BreakableCrate") as LabBreakableProp
 	var config := GunplayConfig.new()
 	var hit := {"collider": crate, "position": crate.global_position, "normal": Vector3.UP}
@@ -127,6 +148,53 @@ func _check_environment() -> void:
 	_course.reset_props()
 	await _frames(3)
 	_expect(crate.integrity == LabBreakableProp.MAX_INTEGRITY and crate.collision_layer == 1, "Lab reset restores the breakable prop")
+
+
+func _jump_apex() -> float:
+	var base := _player.global_position.y
+	var apex := base
+	_player.request_jump()
+	for index in 260:
+		await physics_frame
+		apex = maxf(apex, _player.global_position.y)
+		if index > 5 and _player.is_on_floor():
+			break
+	return apex - base
+
+
+func _check_recorded_audio() -> void:
+	var files := 0
+	for clips: Array in RecordedAudio.BANKS.values():
+		for clip: AudioStream in clips:
+			if clip != null and clip.get_length() > 0.01:
+				files += 1
+	_expect(files == 103, "All 103 recorded clips import as nonempty playable audio streams")
+	var distinct := {}
+	for id in LabWorldPhysics.COURSE_SURFACES:
+		distinct[RecordedAudio.footstep_bank(id)] = true
+	_expect(distinct.size() >= 9, "Course selects distinct banks for almost every surface")
+	_expect(RecordedAudio.BANKS[&"pistol_shot"].size() >= 3 and RecordedAudio.BANKS[&"smg_shot"].size() >= 3, "Both weapons use recorded shot variants")
+
+
+func _check_live_hitscan_tracer(weapon: GunplayWeapon) -> void:
+	var line := current_scene.get_node("Zones/GunplayLab/FiringLine") as Marker3D
+	await _place(line.global_position)
+	_player.global_rotation.y = line.global_rotation.y
+	await _frames(12)
+	_manager.enabled = false
+	weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	weapon.restock()
+	var feedback := weapon.get_node("Visual/Feedback") as GunplayFeedback
+	var shots: Array[Dictionary] = []
+	weapon.fired.connect(func(event: Dictionary): shots.append(event))
+	weapon.set_trigger(true)
+	weapon.set_trigger(false)
+	await _frames(2)
+	_expect(shots.size() == 1 and shots[0].has("tracer_origin") and not shots[0].has("projectile_id"), "Actual hitscan shot publishes the verified visual segment")
+	_expect(feedback.active_tracer_count() == 1 and _manager.active.is_empty(), "Hitscan tracer is presentation only, no simulated projectile")
+	await _frames(12)
+	_expect(feedback.active_tracer_count() == 0, "Short tracer expires within a fraction of a second")
+	_manager.enabled = true
 
 
 func _check_feedback(weapon: GunplayWeapon) -> void:

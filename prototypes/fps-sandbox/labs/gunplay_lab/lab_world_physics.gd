@@ -4,6 +4,7 @@ extends Node3D
 
 const COURSE_SURFACES: Array[StringName] = [&"concrete", &"ice", &"sand", &"snow", &"rubber", &"gravel", &"grass", &"mud", &"wet_tile", &"water"]
 const LONG_DISTANCES: Array[int] = [100, 150, 200, 250]
+const DECK_TOP := 0.04
 var _prop_spawns: Dictionary[NodePath, Transform3D] = {}
 
 
@@ -48,8 +49,8 @@ func _label(text: String, at: Vector3, parent: Node3D = null) -> void:
 
 
 func _build_long_lane() -> void:
-	_solid("LongDeck", Vector3(-127, -0.15, -26), Vector3(260, 0.3, 22), &"concrete")
-	_solid("LongAccess", Vector3(-1, -0.15, -13.75), Vector3(6, 0.3, 3.0), &"concrete")
+	_solid("LongDeck", Vector3(-127, DECK_TOP - 0.15, -26), Vector3(260, 0.3, 22), &"concrete")
+	_solid("LongAccess", Vector3(-1, DECK_TOP - 0.15, -13.75), Vector3(6, 0.3, 2.5), &"concrete")
 	_solid("LongBackstop", Vector3(-255, 2.5, -26), Vector3(1, 5, 22), &"concrete")
 	var line := Marker3D.new()
 	line.name = "LongFiringLine"
@@ -70,12 +71,12 @@ func _build_long_lane() -> void:
 
 
 func _build_surface_course() -> void:
-	_solid("SurfaceAccess", Vector3(-1, -0.15, 13.75), Vector3(6, 0.3, 3.0), &"concrete")
-	_solid("EnvironmentDeck", Vector3(-25, -0.2, 22.5), Vector3(54, 0.4, 6), &"concrete")
+	_solid("SurfaceAccess", Vector3(-1.5, DECK_TOP - 0.15, 13.0), Vector3(5, 0.3, 1.0), &"concrete")
+	_solid("EnvironmentDeck", Vector3(-25, DECK_TOP - 0.2, 24), Vector3(54, 0.4, 6), &"concrete")
 	_label("SURFACES • adhérence, déplacement et sons", Vector3(-1, 3.0, 17))
 	for index in COURSE_SURFACES.size():
 		var id := COURSE_SURFACES[index]
-		var tile := _solid("Floor_%s" % id, Vector3(-2.5 - index * 5.0, -0.15, 17.25), Vector3(5, 0.3, 7.5), id)
+		var tile := _solid("Floor_%s" % id, Vector3(-2.5 - index * 5.0, DECK_TOP - 0.15, 17.25), Vector3(5, 0.3, 7.5), id)
 		_label(CombatSurface.profile(id)["label"], Vector3(0, 2.2, 0), tile)
 	# Non-overlapping demonstration volumes, with solid floors for safe entry.
 	_build_gravity_zone()
@@ -86,17 +87,29 @@ func _build_surface_course() -> void:
 func _build_gravity_zone() -> void:
 	var zone := LabGravityVolume.new()
 	zone.name = "LowGravity"
-	zone.position = Vector3(-8, 2.0, 23)
+	zone.position = Vector3(-8, 6.0, 24)
+	zone.size = Vector3(6, 12, 5)
 	zone.gravity = 3.0
 	zone.priority = 10.0
 	add_child(zone)
-	_label("ZONE GRAVITÉ RÉDUITE", Vector3(0, 2.0, 0), zone)
+	_label("GRAVITÉ RÉDUITE • sautez dans le cadre", Vector3(0, -3.2, 0), zone)
+	var outline := StandardMaterial3D.new()
+	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outline.albedo_color = Color(0.3, 0.85, 0.95)
+	for edge: Vector3 in [Vector3(-3, 0, 0), Vector3(3, 0, 0), Vector3(0, 0, -2.5), Vector3(0, 0, 2.5)]:
+		var view := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.06, 0.01, 5.0) if edge.x != 0.0 else Vector3(6.0, 0.01, 0.06)
+		mesh.material = outline
+		view.mesh = mesh
+		view.position = Vector3(-8, DECK_TOP + 0.012, 24) + edge
+		add_child(view)
 
 
 func _build_water_zone() -> void:
 	var zone := LabFluidVolume.new()
 	zone.name = "ShallowWater"
-	zone.position = Vector3(-47.5, 0.35, 17.25)
+	zone.position = Vector3(-47.5, DECK_TOP + 0.35, 17.25)
 	zone.size = Vector3(4.8, 0.7, 7.0)
 	add_child(zone)
 	_label("EAU • amortissement et flottabilité", Vector3(0, 2.0, 0), zone)

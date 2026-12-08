@@ -388,18 +388,13 @@ func _update_poses(delta: float, usable: bool) -> void:
 func _update_reload() -> void:
 	if _weapon.reload_remaining <= 0.0:
 		if _reload_phase > 0.0:
+			_feedback.cancel_reload()
 			for animation in _clips:
 				if animation.current_animation == _weapon.config.reload_clip:
 					animation.stop()
 		_reload_phase = 0.0
 		return
-	var next := _weapon.reload_progress()
-	var gain := _weapon.config.sound_intensity
-	if _reload_phase < 0.26 and next >= 0.26:
-		_feedback.reload_cue(gain, 0.82)
-	if _reload_phase < 0.76 and next >= 0.76:
-		_feedback.reload_cue(gain, 1.14)
-	_reload_phase = next
+	_reload_phase = _weapon.reload_progress()
 
 
 func _setup_first_person_arms() -> void:
@@ -543,7 +538,7 @@ func _on_reload(duration: float) -> void:
 	_finish_swap()
 	_reload_phase = 0.0
 	_play(_weapon.config.reload_clip, duration)
-	_feedback.reload_cue(_weapon.config.sound_intensity)
+	_feedback.reload_cue(_weapon.config.sound_intensity, duration, _weapon.current_slot)
 
 
 func _on_equip(value: bool) -> void:
@@ -551,7 +546,7 @@ func _on_equip(value: bool) -> void:
 	if value:
 		if not _weapon.config.equip_clip.is_empty():
 			_play(_weapon.config.equip_clip, 0.25)
-		_feedback.reload_cue(_weapon.config.sound_intensity, 0.90)
+		_feedback.handling_cue(_weapon.config.sound_intensity)
 	else:
 		_reset_feedback()
 

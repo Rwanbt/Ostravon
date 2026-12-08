@@ -1,13 +1,16 @@
 class_name LabFluidVolume
 extends Area3D
 ## Shallow-water game prototype. Buoyancy is a deliberately simplified force
-## applied only to opted-in rigid props; no swimming or projectile water model.
+## applied to opted-in rigid props. Local prone flotation is a separate controller mode.
+
+const GROUP := &"lab_fluid_volumes"
 
 @export var size := Vector3(5, 0.7, 7)
 var _buoyant: Array[RigidBody3D] = []
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	collision_layer = 0
 	collision_mask = 1
 	linear_damp_space_override = Area3D.SPACE_OVERRIDE_COMBINE
@@ -52,3 +55,13 @@ func _physics_process(_delta: float) -> void:
 		var depth := global_position.y + size.y * 0.5 - body.global_position.y
 		var fraction := clampf((depth + 0.3) / 0.6, 0.0, 1.0)
 		body.apply_central_force(Vector3.UP * body.mass * 9.81 * 1.6 * fraction)
+
+
+func contains_body_feet(point: Vector3) -> bool:
+	var local := to_local(point)
+	var half := size * 0.5
+	return absf(local.x) < half.x and absf(local.z) < half.z and local.y >= -half.y - 0.15 and local.y <= half.y
+
+
+func surface_height() -> float:
+	return global_position.y + size.y * 0.5

@@ -42,3 +42,33 @@ Engine: Godot 4.7.2 stable official, Linux, headless. These are real engine/phys
 On code commit `04aad739b16436e93c21cf68a4bdfa0c5642cd61`, `tests/run_all.sh` exited 0: **1,234 checks passed** (984 across 30 local suites, 250 across 12 ENet scenarios). All three deliberate failure runner self-tests were correctly rejected. The original F1 suites passed with 70 and 52 checks respectively. Local logs: `build/test-logs/04aad73-20261208T164721Z`.
 
 Graphical/audio manual acceptance and server-wide OVH profiling remain outstanding. Do not merge until the user playtest and branch review.
+
+## Follow-up — manual acceptance feedback (2026-12-08)
+
+User observed flickering ground, missing hitscan trails, weak surface contrast,
+no prone flotation and hard-to-notice gravity region; synthetic audio was
+unacceptable. The lab floor top now sits 0.04 m above the original terrain and
+metric grid; the access/deck seams meet without coplanar overlap. The hitscan
+presentation renders a bounded, short-lived moving tracer along the confirmed
+segment only. The gravity region extends vertically and has visible borders;
+F4 displays actual gravity and flotation. Prone flotation uses a local
+controller mode in the authored water volume, not full swimming. The original
+locomotion coefficients are preserved for direct comparison, with surface
+contact corrected by the geometry change.
+
+Recorded audio replaces the synthesized shot, reload and footstep cues. 103
+clips (1,439,611 bytes of audio, excluding import descriptors and credits) were
+sourced from CC0 or CC BY sources, with per-folder credits and checksums.
+Footstep banks are keyed by surface, with aliases where no appropriate clip
+exists; the user should audition the samples and mixing. Shot clips are
+sound-design stand-ins, not exact matches for the fictional weapon models.
+Synthetic interface feedback remains intentional. Some impact categories
+still use substitute recorded Foley; no acoustic occlusion/reverb system or
+network footstep replication is claimed.
+
+Targeted Godot 4.7.2 test: 44 assertions passed, 0 failed. Normal jump apex
+1.071 m, reduced gravity 3.413 m; actual prone flotation and standing exit
+verified. All 103 imported audio clips report a positive length; this does not
+establish subjective listening quality. Live hitscan trace creation and expiry
+verified without a logical projectile. The user-local `project.godot` edits
+are excluded from the commit. A clean-checkout full regression is required.

@@ -7,12 +7,23 @@ const IMPACT_DURATION: float = 0.19
 const RATE: int = 22050
 const EFFECTS_BUS: StringName = &"Effects"
 # Overlapping voices let an automatic burst keep each shot's tail.
-const SHOT_POLYPHONY: int = 4
+const SHOT_POLYPHONY: int = 12
 const OBSERVED_SHOT_DISTANCE: float = 60.0
 var _flashes: Array[Node3D] = []
 const IMPACT_SLOTS := 8
 const MARK_SLOTS := 32
 const MARK_DURATION := 6.0
+const TRACER_SLOTS := 16
+const TRACER_LENGTH := 2.2
+
+class TracerSlot:
+	var node: MeshInstance3D
+	var material: StandardMaterial3D
+	var start := Vector3.ZERO
+	var finish := Vector3.ZERO
+	var age := 1.0
+	var duration := 0.0
+	var gain := 1.0
 
 class ImpactSlot:
 	var node: Node3D
@@ -30,14 +41,18 @@ class MarkSlot:
 
 var _impacts: Array[ImpactSlot] = []
 var _marks: Array[MarkSlot] = []
+var _tracers: Array[TracerSlot] = []
 var _audio: AudioStreamPlayer
 var _world_audio: AudioStreamPlayer3D
 var _confirmation: AudioStreamPlayer
-var _shot: AudioStreamWAV
-var _reload: AudioStreamWAV
+var _shot_banks: Array[AudioStreamRandomizer] = []
+var _reload_banks: Array[AudioStreamRandomizer] = []
+var _handling: AudioStreamRandomizer
+var _reload_audio: AudioStreamPlayer
+var _world_reload_audio: AudioStreamPlayer3D
 var _hit: AudioStreamWAV
 var _head: AudioStreamWAV
-var _surface_cues: Dictionary[StringName, AudioStreamWAV] = {}
+var _surface_cues: Dictionary[StringName, AudioStream] = {}
 var _flash_age: float = FLASH_DURATION
 
 
@@ -49,18 +64,21 @@ func _ready() -> void:
 	_confirmation.bus = EFFECTS_BUS
 	add_child(_audio)
 	add_child(_confirmation)
-	_shot = _cue(0.135, 125.0, 0.52, 33.0)
-	_reload = _cue(0.069, 810.0, 0.31, 57.0)
+	_reload_audio = AudioStreamPlayer.new()
+	_reload_audio.bus = EFFECTS_BUS
+	add_child(_reload_audio)
+	_shot_banks.assign([RecordedAudio.randomizer(&"pistol_shot", 1.025, 0.6), RecordedAudio.randomizer(&"smg_shot", 1.025, 0.6)])
+	_reload_banks.assign([RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0), RecordedAudio.randomizer(&"smg_reload", 1.0, 0.0)])
+	_handling = RecordedAudio.randomizer(&"handling", 1.035, 0.5)
 	_hit = _cue(0.07, 710.0, 0.04, 49.0)
 	_head = _cue(0.095, 1050.0, 0.04, 38.0)
 	_impacts.append(_build_impact())
-	# The cues are synthesized, not third-party assets. Five families cover the
-	# material catalogue; pitch and burst scale add per-surface variation.
-	_surface_cues[&"hard"] = _cue(0.075, 420.0, 0.55, 48.0)
-	_surface_cues[&"ring"] = _cue(0.14, 890.0, 0.22, 32.0)
-	_surface_cues[&"dust"] = _cue(0.11, 150.0, 0.82, 31.0)
-	_surface_cues[&"soft"] = _cue(0.08, 190.0, 0.40, 45.0)
-	_surface_cues[&"brittle"] = _cue(0.095, 1400.0, 0.67, 45.0)
+	# Recorded impact Foley is separate from the deliberately synthetic UI cue.
+	_surface_cues[&"hard"] = RecordedAudio.randomizer(&"wood_impact")
+	_surface_cues[&"ring"] = RecordedAudio.randomizer(&"metal_impact")
+	_surface_cues[&"dust"] = RecordedAudio.randomizer(&"stone")
+	_surface_cues[&"soft"] = RecordedAudio.randomizer(&"wood_impact")
+	_surface_cues[&"brittle"] = RecordedAudio.randomizer(&"metal_impact")
 
 
 func add_muzzle(parent: Node3D, at: Vector3) -> void:
@@ -98,11 +116,19 @@ func attach_observed_source(source: Node3D) -> void:
 	_world_audio.max_distance = OBSERVED_SHOT_DISTANCE
 	_world_audio.position = Vector3.UP * 1.4
 	source.add_child(_world_audio)
+	_world_reload_audio = AudioStreamPlayer3D.new()
+	_world_reload_audio.bus = EFFECTS_BUS
+	_world_reload_audio.max_distance = 25.0
+	_world_reload_audio.position = Vector3.UP * 1.4
+	source.add_child(_world_reload_audio)
 
 
-func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: int) -> void:
+func shot(result: Dictionary, visual_gain: float, audio_gain: float, _ordinal: int) -> void:
 	_flash_age = 0.0
-	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
+	var slot := clampi(int(result.get("weapon_slot", 0)), 0, _shot_banks.size() - 1)
+	_play(_audio, _shot_banks[slot], audio_gain, -9.0)
+	if visual_gain > 0.0 and result.has("tracer_origin") and not result.has("projectile_id"):
+		_start_tracer(result["tracer_origin"], result["position"], visual_gain)
 	if result.has("normal"):
 		impact(result, visual_gain, audio_gain)
 
@@ -134,7 +160,7 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 	if has_audio:
 		slot.audio.stream = _surface_cues[data["cue"]]
 		slot.audio.volume_db = -20.0 + linear_to_db(audio_gain)
-		slot.audio.pitch_scale = float(data["pitch"])
+		slot.audio.pitch_scale = 1.0
 		slot.audio.play()
 	# Marks are presentation-only. Never leave world-space marks on moving
 	# actors, nor on an object that just broke and disappeared.
@@ -142,8 +168,26 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 		_add_mark(position, normal, up)
 
 
-func reload_cue(gain: float, pitch: float = 1.0) -> void:
-	_play(_audio, _reload, gain, -18.0, pitch)
+func reload_cue(gain: float, duration: float, slot: int) -> void:
+	if gain <= 0.0 or DisplayServer.get_name() == "headless":
+		return
+	var voice: Node = _world_reload_audio if _world_reload_audio != null else _reload_audio
+	var bank := _reload_banks[clampi(slot, 0, _reload_banks.size() - 1)]
+	voice.stop()
+	voice.stream = bank
+	voice.pitch_scale = clampf(bank.get_stream(0).get_length() / maxf(duration, 0.1), 0.75, 1.5)
+	voice.volume_db = -17.0 + linear_to_db(gain)
+	voice.play()
+
+
+func cancel_reload() -> void:
+	_reload_audio.stop()
+	if _world_reload_audio != null:
+		_world_reload_audio.stop()
+
+
+func handling_cue(gain: float) -> void:
+	_play(_audio, _handling, gain, -21.0)
 
 
 ## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
@@ -169,6 +213,9 @@ func advance(delta: float, gain: float) -> void:
 				var particle := slot.pieces[index]
 				particle.position = slot.directions[index] * (0.026 + step * 0.22) * slot.scale
 				particle.scale = Vector3.ONE * (1.0 - 0.55 * step) * slot.scale
+	for tracer in _tracers:
+		tracer.age = minf(tracer.duration, tracer.age + delta)
+		_update_tracer(tracer, gain)
 	for mark in _marks:
 		mark.age = minf(MARK_DURATION, mark.age + delta)
 		mark.node.visible = mark.age < MARK_DURATION and gain > 0.0
@@ -176,6 +223,7 @@ func advance(delta: float, gain: float) -> void:
 
 func reset() -> void:
 	_flash_age = FLASH_DURATION
+	cancel_reload()
 	for burst in _flashes:
 		burst.hide()
 	for slot in _impacts:
@@ -185,6 +233,73 @@ func reset() -> void:
 	for mark in _marks:
 		mark.age = MARK_DURATION
 		mark.node.hide()
+	for tracer in _tracers:
+		tracer.age = tracer.duration
+		tracer.node.hide()
+
+
+func active_tracer_count() -> int:
+	var count := 0
+	for tracer in _tracers:
+		count += int(tracer.age < tracer.duration)
+	return count
+
+
+func _start_tracer(start: Vector3, finish: Vector3, gain: float) -> void:
+	var distance := start.distance_to(finish)
+	if distance < 0.08:
+		return
+	var slot: TracerSlot
+	for tracer in _tracers:
+		if tracer.age >= tracer.duration:
+			slot = tracer
+			break
+	if slot == null and _tracers.size() < TRACER_SLOTS:
+		slot = TracerSlot.new()
+		slot.node = MeshInstance3D.new()
+		slot.node.top_level = true
+		slot.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.005
+		mesh.bottom_radius = 0.010
+		mesh.height = 1.0
+		mesh.radial_segments = 6
+		slot.material = _material(Color(1.0, 0.83, 0.53, 0.85), 1.1)
+		slot.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mesh.material = slot.material
+		slot.node.mesh = mesh
+		add_child(slot.node)
+		slot.node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_tracers.append(slot)
+	if slot == null:
+		slot = _tracers[0]
+		for tracer in _tracers:
+			if tracer.age / maxf(tracer.duration, 0.001) > slot.age / maxf(slot.duration, 0.001):
+				slot = tracer
+	slot.start = start
+	slot.finish = finish
+	slot.duration = clampf(distance / 350.0, 0.045, 0.11)
+	slot.gain = gain
+	slot.age = 0.0
+	_update_tracer(slot, gain)
+
+
+func _update_tracer(slot: TracerSlot, gain: float) -> void:
+	if slot.age >= slot.duration or gain <= 0.0:
+		slot.node.hide()
+		return
+	var direction := slot.start.direction_to(slot.finish)
+	var distance := slot.start.distance_to(slot.finish)
+	var progress := slot.age / slot.duration
+	var head := minf(distance, lerpf(minf(0.35, distance), distance, progress))
+	var tail := maxf(0.0, head - minf(TRACER_LENGTH, distance * 0.7))
+	var length := maxf(head - tail, 0.001)
+	var axis := Vector3.UP if absf(direction.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+	var right := axis.cross(direction).normalized()
+	var basis := Basis(right, direction, right.cross(direction).normalized()).scaled_local(Vector3(1.0, length, 1.0))
+	slot.node.global_transform = Transform3D(basis, slot.start + direction * (head + tail) * 0.5)
+	slot.material.albedo_color.a = minf(gain, slot.gain) * 0.85 * (1.0 - smoothstep(0.65, 1.0, progress))
+	slot.node.show()
 
 
 func active_impact_count() -> int:
@@ -287,7 +402,7 @@ func _material(color: Color, energy: float) -> StandardMaterial3D:
 	return material
 
 
-func _play(local_player: AudioStreamPlayer, clip: AudioStreamWAV, gain: float,
+func _play(local_player: AudioStreamPlayer, clip: AudioStream, gain: float,
 		volume: float, pitch: float = 1.0) -> void:
 	if gain <= 0.0 or DisplayServer.get_name() == "headless":
 		return

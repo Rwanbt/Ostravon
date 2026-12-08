@@ -373,6 +373,9 @@ func _fire() -> void:
 	else:
 		result = resolver.resolve(player.get_world_3d().direct_space_state,
 			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+		# Render only along the verified segment; do not draw through close cover.
+		if (result["position"] as Vector3 - muzzle).dot(sampled) > 0.0:
+			result["tracer_origin"] = muzzle
 	if server_ballistics:
 		result["command"] = _shot_command
 		result["tick"] = Engine.get_physics_frames()
