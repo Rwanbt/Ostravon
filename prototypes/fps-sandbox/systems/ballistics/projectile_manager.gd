@@ -6,7 +6,7 @@ signal resolved(result: Dictionary)
 
 const MAX_ACTIVE := 128
 const MAX_HISTORY := 24
-const HISTORY_SECONDS := 1.4
+const HISTORY_SECONDS := 2.5
 var enabled := false
 var debug_trajectories := true
 var last_event: Dictionary = {}
@@ -42,7 +42,7 @@ func launch(eye: Vector3, muzzle: Vector3, direction: Vector3, config: GunplayCo
 		last_event = {"projectile_id": id, "kind": &"capacity", "position": muzzle}
 		return last_event.duplicate()
 	var space := get_world_3d().direct_space_state
-	var end := eye + direction * config.weapon_range
+	var end := eye + direction * clampf(config.lab_projectile_range, 1.0, 250.0)
 	var aim := LabProjectileSimulator.cast(space, eye, end, exclusions)
 	var target: Vector3 = aim.get("position", end)
 	var bearing := muzzle.direction_to(target)
@@ -87,17 +87,22 @@ func clear() -> void:
 
 
 func _redraw() -> void:
-	_mesh.clear_surfaces()
+	# Avoid rebuilding an empty mesh on every idle tick.
 	var has_lines := false
 	for state in active:
-		if state.history.size() > 1:
+		if debug_trajectories or state.config.effects_intensity > 0.0:
 			has_lines = true
+			break
 	if debug_trajectories and not _history.is_empty():
 		has_lines = true
+	if _mesh.get_surface_count() > 0:
+		_mesh.clear_surfaces()
 	if not has_lines:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_LINES, _material)
 	for state in active:
+		if not debug_trajectories and state.config.effects_intensity <= 0.0:
+			continue
 		var color := Color(1.0, 0.76, 0.23)
 		_draw(state.history, color, 0 if debug_trajectories else maxi(0, state.history.size() - 3))
 		# A small world-space cross remains visible when looking down the trail.

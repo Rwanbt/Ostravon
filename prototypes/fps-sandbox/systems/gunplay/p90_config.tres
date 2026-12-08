@@ -27,3 +27,7 @@ spread_base = 0.40
 spread_per_shot = 0.31
 spread_limit = 3.2
 spread_recovery = 1.25
+lab_projectile_speed = 320.0
+lab_projectile_gravity = 9.81
+lab_projectile_drag = 0.08
+lab_projectile_range = 160.0

@@ -558,9 +558,14 @@ func _build_projectile_toggles() -> void:
 	_projectile_parameters.name = "LabProjectileParameters"
 	_layout.add_child(_projectile_parameters)
 	_layout.move_child(_projectile_parameters, parameters.get_index())
-	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse jeu", 5.0, 200.0, 5.0)
-	_add_projectile_parameter(&"lab_projectile_gravity", "Courbure jeu", 0.0, 25.0, 0.5)
-	_add_projectile_parameter(&"lab_projectile_drag", "Ralentissement jeu", 0.0, 2.0, 0.05)
+	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse (m/s)", 5.0, 500.0, 5.0)
+	_add_projectile_parameter(&"lab_projectile_gravity", "Gravité (m/s²)", 0.0, 25.0, 0.01)
+	_add_projectile_parameter(&"lab_projectile_drag", "Amortissement (1/s)", 0.0, 2.0, 0.01)
+	_add_projectile_parameter(&"lab_projectile_range", "Limite de vol (m)", 1.0, 250.0, 1.0)
+	var reset := Button.new()
+	reset.text = "Rétablir le profil de vol"
+	reset.pressed.connect(_reset_projectile_profile)
+	_projectile_parameters.add_child(reset)
 	_projectile_parameters.hide()
 
 
@@ -579,6 +584,15 @@ func _add_projectile_parameter(key: StringName, caption: String, minimum: float,
 			_weapon.config.set(key, value))
 	_projectile_parameters.add_child(input)
 	_projectile_inputs[key] = input
+
+
+func _reset_projectile_profile() -> void:
+	if not is_instance_valid(_weapon):
+		return
+	var defaults := _weapon.defaults_for(_weapon.current_slot)
+	for key in _projectile_inputs:
+		_weapon.config.set(key, defaults.get(key))
+	_sync_projectile_parameters()
 
 
 func _sync_projectile_parameters() -> void:

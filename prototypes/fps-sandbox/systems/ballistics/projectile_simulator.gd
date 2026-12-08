@@ -1,6 +1,8 @@
 class_name LabProjectileSimulator
 extends RefCounted
-## A bounded swept segment per fixed physics step. No rendering, input or RPCs.
+## Logical game projectiles with gravity and linear damping. Collision uses the
+## swept chord of each physics tick; positions and velocities use the analytic
+## constant-acceleration / linear-damping solution rather than frame-based drag.
 
 static func cast(space: PhysicsDirectSpaceState3D, origin: Vector3, endpoint: Vector3,
 		exclusions: Array[RID]) -> Dictionary:
@@ -13,22 +15,37 @@ static func cast(space: PhysicsDirectSpaceState3D, origin: Vector3, endpoint: Ve
 	return space.intersect_ray(query)
 
 
-## Returns an empty dictionary while alive, otherwise a terminal event.
-## A null space permits isolated motion tests.
+static func velocity_after(state: LabProjectileState, time: float) -> Vector3:
+	if state.drag < 0.0001:
+		return state.velocity + state.acceleration * time
+	var decay := exp(-state.drag * time)
+	return state.velocity * decay + state.acceleration * ((1.0 - decay) / state.drag)
+
+
+static func displacement(state: LabProjectileState, time: float) -> Vector3:
+	if state.drag < 0.0001:
+		return state.velocity * time + state.acceleration * (0.5 * time * time)
+	var weight := (1.0 - exp(-state.drag * time)) / state.drag
+	return state.velocity * weight + state.acceleration * ((time - weight) / state.drag)
+
+
+## Returns empty while alive or already retired; otherwise exactly one terminal
+## event. A null space permits isolated motion tests.
 static func step(state: LabProjectileState, delta: float,
 		space: PhysicsDirectSpaceState3D) -> Dictionary:
+	if state.finished or delta <= 0.0:
+		return {}
 	if not state.pending_obstruction.is_empty():
 		var obstruction := state.pending_obstruction
 		state.pending_obstruction = {}
 		state.position = obstruction["position"]
-		state.history.append(state.position)
+		_remember(state)
 		return _impact(state, obstruction)
 	var remaining := state.maximum_distance - state.distance
-	var dt := minf(maxf(delta, 0.0), state.maximum_age - state.age)
+	var dt := minf(delta, state.maximum_age - state.age)
 	if dt <= 0.0 or remaining <= 0.0:
 		return _terminal(state, &"expired")
-	var next_velocity := (state.velocity + state.acceleration * dt) * exp(-state.drag * dt)
-	var movement := (state.velocity + next_velocity) * (dt * 0.5)
+	var movement := displacement(state, dt)
 	var length := movement.length()
 	var fraction := minf(1.0, remaining / length) if length > 0.000001 else 1.0
 	var endpoint := state.position + movement * fraction
@@ -36,15 +53,17 @@ static func step(state: LabProjectileState, delta: float,
 	if not hit.is_empty():
 		var point: Vector3 = hit["position"]
 		var travelled := state.position.distance_to(point)
-		state.age += dt * fraction * clampf(travelled / maxf(movement.length() * fraction, 0.000001), 0.0, 1.0)
+		var hit_time := dt * fraction * clampf(travelled / maxf(length * fraction, 0.000001), 0.0, 1.0)
+		state.velocity = velocity_after(state, hit_time)
+		state.age += hit_time
 		state.distance += travelled
 		state.position = point
 		_remember(state)
 		return _impact(state, hit)
+	state.velocity = velocity_after(state, dt * fraction)
 	state.age += dt * fraction
 	state.distance += length * fraction
 	state.position = endpoint
-	state.velocity = next_velocity
 	_remember(state)
 	if fraction < 1.0 or state.distance >= state.maximum_distance - 0.00001 or state.age >= state.maximum_age - 0.00001:
 		return _terminal(state, &"expired")
@@ -52,16 +71,17 @@ static func step(state: LabProjectileState, delta: float,
 
 
 static func _remember(state: LabProjectileState) -> void:
-	# Bounded diagnostic history, independent of collision accuracy.
 	if state.history.size() >= 128:
 		state.history.remove_at(0)
 	state.history.append(state.position)
 
 
 static func _terminal(state: LabProjectileState, kind: StringName) -> Dictionary:
+	state.finished = true
 	return {
 		"projectile_id": state.id, "kind": kind, "position": state.position,
 		"distance": state.distance, "flight_time": state.age,
+		"arrival_speed": state.velocity.length(),
 		"visual_gain": state.config.effects_intensity,
 		"audio_gain": state.config.sound_intensity,
 	}

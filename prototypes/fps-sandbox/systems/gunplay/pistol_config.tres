@@ -5,3 +5,7 @@
 [resource]
 resource_local_to_scene = true
 script = ExtResource("1")
+lab_projectile_speed = 220.0
+lab_projectile_gravity = 9.81
+lab_projectile_drag = 0.12
+lab_projectile_range = 100.0

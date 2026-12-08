@@ -62,10 +62,14 @@ extends Resource
 @export var show_hitboxes: float = 0.0
 
 @export_group("Experimental lab projectiles")
-# Deliberately fictional, slow defaults to make flight observable in the existing lab.
-@export var lab_projectile_speed: float = 65.0
-@export var lab_projectile_gravity: float = 9.0
-@export var lab_projectile_drag: float = 0.0
+# Fictional gameplay profiles, in the world's metre/second units.
+# Gravity is common to ordinary projectiles; per-weapon flight differs by speed
+# and damping. The lab limit is independent of the legacy hitscan and damage curve.
+@export var lab_projectile_speed: float = 220.0
+@export var lab_projectile_gravity: float = 9.81
+@export var lab_projectile_drag: float = 0.12
+@export var lab_projectile_range: float = 100.0
+@export var lab_projectile_lifetime: float = 8.0
 
 @export_group("Movement combat")
 @export var spread_base: float = 0.24

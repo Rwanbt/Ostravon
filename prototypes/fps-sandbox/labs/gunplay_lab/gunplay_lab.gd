@@ -2,12 +2,16 @@ extends Node3D
 
 @export var player_weapon: GunplayWeapon
 
+
 func _ready() -> void:
 	if player_weapon:
 		for node in get_children():
 			if node is GunplayDummy:
 				node.config = player_weapon.config
 	for marker in $Targets.get_children():
+		# Distance labels are not target geometry.
+		if not marker is MeshInstance3D:
+			continue
 		var plate := GunplayHitbox.new()
 		marker.add_child(plate)
 		var shape := CollisionShape3D.new()
@@ -15,19 +19,25 @@ func _ready() -> void:
 		sphere.radius = 0.29
 		shape.shape = sphere
 		plate.add_child(shape)
+	$RangeDeck.set_meta(CombatSurface.META, &"concrete")
+	$Backstop.set_meta(CombatSurface.META, &"concrete")
+	for cover in [$LowCover, $HighCover, $StrafeCover, $Divider]:
+		cover.set_meta(CombatSurface.META, &"metal")
 	_build_surface_samples()
 
 
 func _build_surface_samples() -> void:
-	# Four solid, labelled targets on the unused far side of the existing deck.
-	var ids: Array[StringName] = [&"concrete", &"metal", &"wood", &"glass"]
-	for index in ids.size():
-		var id := ids[index]
+	# Keep the existing firing lanes and all four targets clear. Fifteen
+	# solid, labelled sample panels fit along the far edge of the deck.
+	for index in CombatSurface.SAMPLES.size():
+		var id := CombatSurface.SAMPLES[index]
+		var data := CombatSurface.profile(id)
 		var body := StaticBody3D.new()
 		body.name = "Surface_%s" % id
 		body.set_meta(CombatSurface.META, id)
+		body.physics_material_override = CombatSurface.physics_material(id)
 		add_child(body)
-		body.position = Vector3(-20.0 - index * 6.0, 1.25, -10.6)
+		body.position = Vector3(-4.0 - index * 3.2, 1.25, -10.6)
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(1.5, 2.5, 0.18)
@@ -36,13 +46,11 @@ func _build_surface_samples() -> void:
 		var view := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = box.size
-		var material := StandardMaterial3D.new()
-		material.albedo_color = CombatSurface.tint(id)
-		mesh.material = material
+		mesh.material = CombatSurface.visual_material(id)
 		view.mesh = mesh
 		body.add_child(view)
 		var label := Label3D.new()
-		label.text = ["Béton", "Métal", "Bois", "Verre"][index]
+		label.text = "%s\nF %.2f · R %.2f" % [data["label"], data["friction"], data["bounce"]]
 		label.position = Vector3(0, 1.55, 0)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.font_size = 48

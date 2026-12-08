@@ -22,21 +22,33 @@ hitscan reste le défaut afin de comparer les comportements et de préserver les
 tests de référence. Autre possibilité : ajouter `-- --projectiles` au lancement
 du laboratoire combiné. Le mode est temporaire, propre à cette scène.
 
-Les deux armes utilisent alors des projectiles fictifs à vol visible, dont la
-collision est résolue sur chaque étape physique. Les flashs, recul et sons du
-départ restent immédiats ; les dégâts et marqueurs de touche attendent l'impact.
-F1 permet de conserver ou masquer l'historique des trajectoires (les traceurs en
-vol restent visibles). Les trois réglages de jeu visibles dans ce mode modifient
-le profil de la prochaine émission pour l'arme sélectionnée, sans modifier les
-projectiles déjà en vol. Ils ne sont pas persistés. F4 affiche le mode, le nombre de projectiles actifs et
-le dernier temps de vol. T réinitialise également les projectiles du laboratoire.
+Les deux armes utilisent des profils de vol distincts et fictifs, avec la
+même gravité terrestre de référence (9,81 m/s²). Le pistolet et le P90 du jeu
+ont leurs propres vitesse, amortissement et limite de simulation, définis
+dans leurs ressources .tres. Le calcul du vol libre utilise une intégration
+analytique de la gravité et de l'amortissement linéaire ; les collisions
+sont balayées à chaque tick. Les profils ne sont pas des données d'armes réelles.
+La limite du vol n'est ni la portée effective ni la courbe de dégâts hitscan.
 
-Utiliser les cibles et mannequins déjà présents, puis les quatre panneaux
-étiquetés béton/métal/bois/verre sur le bord du pas de tir. Ils sont solides et
-produisent des couleurs d'impact différentes. Les profils de vol sont des
-paramètres de jeu expérimentaux dans GunplayConfig, pas des données d'armes réelles.
-Le réticule conserve pour l'instant sa référence de visée hitscan (pas une
-prédiction de trajectoire). L'arène et le serveur réseau conservent le hitscan.
+F1 permet de conserver ou masquer l'historique des trajectoires, modifier
+les quatre réglages de vol de l'arme sélectionnée et rétablir son profil.
+Pour observer une trajectoire plus lente, diminuer temporairement la vitesse
+dans F1. Les réglages ne sont pas persistés et les projectiles déjà émis
+conservent leurs paramètres. F4 affiche le mode, les projectiles actifs et le
+dernier temps de vol. T réinitialise les projectiles et les statistiques.
+
+Les cibles et mannequins existants sont conservés. Quinze panneaux sont
+disposés sur le bord du pas de tir : béton, métal, bois, verre, roche, brique,
+asphalte, terre, sable, glace, neige, caoutchouc, polymère, céramique, tissu.
+Les étiquettes affichent F (friction) et R (restitution/rebond). Ces coefficients
+de gameplay sont réellement appliqués au PhysicsMaterial des panneaux ; les
+couleurs, rugosité, caractère métallique et familles sonores d'impact sont
+distincts. Tous restent solides. Pas de pénétration, ricochet, destruction,
+friction de déplacement spécifique ni simulation d'eau à ce stade.
+
+Les flashs, recul et sons du départ restent immédiats ; les dégâts et marqueurs
+de touche attendent l'impact. Le réticule conserve une référence de visée droite
+(pas de prévision de chute). L'arène et le serveur réseau conservent le hitscan.
 
 Tests : `godot --headless --path . --fixed-fps 60 --script res://tests/projectile_lab_test.gd`.
 Voir l'ADR de fondation pour les limites et le contrat de dégâts.
