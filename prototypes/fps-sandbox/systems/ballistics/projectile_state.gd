@@ -21,7 +21,9 @@ func setup(ordinal: int, origin: Vector3, direction: Vector3, definition: Gunpla
 		ignored: Array[RID]) -> void:
 	id = ordinal
 	position = origin
-	config = definition.duplicate(true) as GunplayConfig
+	config = definition.duplicate() as GunplayConfig
+	if definition.falloff_curve != null:
+		config.falloff_curve = definition.falloff_curve.duplicate() as Curve
 	velocity = direction.normalized() * clampf(config.lab_projectile_speed, 5.0, 200.0)
 	acceleration = Vector3.DOWN * clampf(config.lab_projectile_gravity, 0.0, 25.0)
 	drag = clampf(config.lab_projectile_drag, 0.0, 2.0)

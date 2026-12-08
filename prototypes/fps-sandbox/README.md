@@ -26,7 +26,9 @@ Les deux armes utilisent alors des projectiles fictifs à vol visible, dont la
 collision est résolue sur chaque étape physique. Les flashs, recul et sons du
 départ restent immédiats ; les dégâts et marqueurs de touche attendent l'impact.
 F1 permet de conserver ou masquer l'historique des trajectoires (les traceurs en
-vol restent visibles). F4 affiche le mode, le nombre de projectiles actifs et
+vol restent visibles). Les trois réglages de jeu visibles dans ce mode modifient
+le profil de la prochaine émission pour l'arme sélectionnée, sans modifier les
+projectiles déjà en vol. Ils ne sont pas persistés. F4 affiche le mode, le nombre de projectiles actifs et
 le dernier temps de vol. T réinitialise également les projectiles du laboratoire.
 
 Utiliser les cibles et mannequins déjà présents, puis les quatre panneaux

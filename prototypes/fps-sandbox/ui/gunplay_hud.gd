@@ -59,6 +59,7 @@ func _trigger_status() -> String:
 		GunplayWeapon.FireStatus.RELOADING: return "Tir refusé · rechargement"
 		GunplayWeapon.FireStatus.INCOMPATIBLE: return "Tir refusé · posture ou action"
 		GunplayWeapon.FireStatus.CAPTURE_LOST: return "Appui annulé · contrôle interrompu"
+		GunplayWeapon.FireStatus.PROJECTILE_LIMIT: return "Tir refusé · limite du laboratoire"
 	return ""
 
 

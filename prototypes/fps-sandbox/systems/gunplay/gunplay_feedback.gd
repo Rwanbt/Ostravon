@@ -94,6 +94,8 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
 	if visual_gain > 0.0 and result.has("normal"):
 		_start_impact(result)
+	else:
+		_impact_age = IMPACT_DURATION
 
 
 func reload_cue(gain: float, pitch: float = 1.0) -> void:

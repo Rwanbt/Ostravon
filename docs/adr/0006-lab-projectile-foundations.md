@@ -21,8 +21,8 @@ friction tuning, or new armor/health rules. No real-world ballistic calibration.
 ## Scope and follow-ups
 Reticle uses existing hitscan reference, not a ballistic forecast. Debug trails
 are local and bounded. Existing projectiles finish after mode change and are
-cleared at lab respawn/stat reset. Live capacity is capped at 128; overflow is
-reported as a capacity event (a shot is still consumed). Impact feedback retains
+cleared at lab respawn/stat reset. Live capacity is capped at 128; the weapon refuses a new shot before spending
+ammunition when the cap is reached. The manager also guards direct calls. Impact feedback retains
 the existing single burst slot. Network authority, latency compensation, inventory
 contracts, per-surface audio and broader benchmarks need separate review before
 moving the mode into multiplayer. No changes to Scott's branches.

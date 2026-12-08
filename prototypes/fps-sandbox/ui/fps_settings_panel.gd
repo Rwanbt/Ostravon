@@ -105,6 +105,8 @@ var _aim_advanced: CheckButton
 var _infinite_ammo_toggle: CheckButton
 var _projectile_toggle: CheckButton
 var _trajectory_toggle: CheckButton
+var _projectile_parameters: HFlowContainer
+var _projectile_inputs: Dictionary[StringName, SpinBox] = {}
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
@@ -298,12 +300,14 @@ func _sync_lab_toggle() -> void:
 		if available:
 			_projectile_toggle.set_pressed_no_signal(manager.enabled)
 			_trajectory_toggle.set_pressed_no_signal(manager.debug_trajectories)
+		_sync_projectile_parameters()
 
 
 func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
 	_gunplay = _weapon.config
 	_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
 	_update_all_rows()
+	_sync_projectile_parameters()
 
 
 func reset_gunplay_defaults() -> void:
@@ -534,7 +538,8 @@ func _build_projectile_toggles() -> void:
 	_projectile_toggle.text = "Projectiles simulés (solo)"
 	_projectile_toggle.toggled.connect(func(value: bool):
 		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
-			_weapon.projectile_manager.enabled = value)
+			_weapon.projectile_manager.enabled = value
+			_sync_projectile_parameters())
 	_trajectory_toggle = CheckButton.new()
 	_trajectory_toggle.name = "LabTrajectoryToggle"
 	_trajectory_toggle.text = "Historique des trajectoires"
@@ -549,6 +554,41 @@ func _build_projectile_toggles() -> void:
 	row.add_child(_trajectory_toggle)
 	_projectile_toggle.hide()
 	_trajectory_toggle.hide()
+	_projectile_parameters = HFlowContainer.new()
+	_projectile_parameters.name = "LabProjectileParameters"
+	_layout.add_child(_projectile_parameters)
+	_layout.move_child(_projectile_parameters, parameters.get_index())
+	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse jeu", 5.0, 200.0, 5.0)
+	_add_projectile_parameter(&"lab_projectile_gravity", "Courbure jeu", 0.0, 25.0, 0.5)
+	_add_projectile_parameter(&"lab_projectile_drag", "Ralentissement jeu", 0.0, 2.0, 0.05)
+	_projectile_parameters.hide()
+
+
+func _add_projectile_parameter(key: StringName, caption: String, minimum: float,
+		maximum: float, increment: float) -> void:
+	var label := Label.new()
+	label.text = caption
+	_projectile_parameters.add_child(label)
+	var input := SpinBox.new()
+	input.name = String(key)
+	input.min_value = minimum
+	input.max_value = maximum
+	input.step = increment
+	input.value_changed.connect(func(value: float):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.config.set(key, value))
+	_projectile_parameters.add_child(input)
+	_projectile_inputs[key] = input
+
+
+func _sync_projectile_parameters() -> void:
+	if _projectile_parameters == null or not is_instance_valid(_weapon):
+		return
+	var manager := _weapon.projectile_manager
+	_projectile_parameters.visible = is_instance_valid(manager) and manager.enabled
+	if _projectile_parameters.visible:
+		for key in _projectile_inputs:
+			_projectile_inputs[key].set_value_no_signal(float(_weapon.config.get(key)))
 
 
 func _build_slide_actions() -> void:

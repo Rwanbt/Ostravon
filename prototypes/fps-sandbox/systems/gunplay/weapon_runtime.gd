@@ -12,7 +12,7 @@ enum Slot { PISTOL, SMG }
 const DEFAULT_PISTOL := preload("res://systems/gunplay/pistol_config.tres")
 const DEFAULT_SMG := preload("res://systems/gunplay/p90_config.tres")
 
-enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST }
+enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST, PROJECTILE_LIMIT }
 
 const TRIGGER_BUFFER_SECONDS: float = 0.10
 
@@ -208,7 +208,13 @@ func _fire_refusal() -> FireStatus:
 		return FireStatus.RELOADING
 	if ammo.loaded <= 0:
 		return FireStatus.EMPTY
+	if _uses_lab_projectiles() and not projectile_manager.has_capacity():
+		return FireStatus.PROJECTILE_LIMIT
 	return FireStatus.NONE
+
+
+func _uses_lab_projectiles() -> bool:
+	return is_instance_valid(projectile_manager) and projectile_manager.enabled and not server_ballistics
 
 
 ## Cycles to the other carried weapon. The wheel is the natural control, so the
@@ -347,7 +353,7 @@ func _fire() -> void:
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
 	var result: Dictionary
-	if is_instance_valid(projectile_manager) and projectile_manager.enabled and not server_ballistics:
+	if _uses_lab_projectiles():
 		var exclusions := hit_exclusions.duplicate()
 		exclusions.append(player.get_rid())
 		result = projectile_manager.launch(eye, muzzle, sampled, config, exclusions)

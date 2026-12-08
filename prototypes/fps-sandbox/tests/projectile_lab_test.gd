@@ -78,5 +78,31 @@ func _run() -> void:
 	_expect(manager.active.is_empty(), "Terminal projectile is retired")
 	manager.clear()
 	_expect(manager.last_event.is_empty(), "Reset clears diagnostics")
+
+	# Exercise the real weapon, input buffer, ammo, target and hit statistics.
+	var player := current_scene.get_node("Player") as FpsController
+	var firing_line := current_scene.get_node("Zones/GunplayLab/FiringLine") as Marker3D
+	player.set_spawn_transform(firing_line.global_transform)
+	weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	weapon.config.lab_projectile_speed = 20.0
+	weapon.config.lab_projectile_gravity = 0.0
+	weapon.config.lab_projectile_drag = 0.0
+	weapon.config.spread_base = 0.0
+	weapon.config.spread_per_shot = 0.0
+	weapon.config.spread_limit = 0.0
+	for index in 18:
+		await physics_frame
+	weapon.reset_statistics()
+	var loaded := weapon.ammo.loaded
+	weapon.set_trigger(true)
+	weapon.set_trigger(false)
+	for index in 2:
+		await physics_frame
+	_expect(weapon.shots == 1 and weapon.ammo.loaded == loaded - 1, "A real lab shot spends ammo at departure")
+	_expect(weapon.hits == 0 and manager.active.size() == 1, "No hit marker before arrival")
+	for index in 30:
+		await physics_frame
+	_expect(weapon.hits == 1 and weapon.last_impact.get("zone") == &"plate", "Existing target receives delayed damage once")
+	_expect(manager.active.is_empty(), "Real weapon projectile retires after collision")
 	print("Projectile Lab: %d passed, %d failed." % [_checks - _failed, _failed])
 	quit(0 if _failed == 0 else 1)

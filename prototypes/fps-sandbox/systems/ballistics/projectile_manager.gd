@@ -30,6 +30,10 @@ func _ready() -> void:
 	_view.global_transform = Transform3D.IDENTITY
 
 
+func has_capacity() -> bool:
+	return active.size() < MAX_ACTIVE
+
+
 func launch(eye: Vector3, muzzle: Vector3, direction: Vector3, config: GunplayConfig,
 		exclusions: Array[RID]) -> Dictionary:
 	_next_id += 1
@@ -53,10 +57,13 @@ func launch(eye: Vector3, muzzle: Vector3, direction: Vector3, config: GunplayCo
 
 func _physics_process(delta: float) -> void:
 	# Existing in-flight projectiles finish even if the mode is turned off.
-	for index in range(active.size() - 1, -1, -1):
+	# Resolve oldest first for a stable order within each simulation tick.
+	var index := 0
+	while index < active.size():
 		var state := active[index]
 		var result := LabProjectileSimulator.step(state, delta, get_world_3d().direct_space_state)
 		if result.is_empty():
+			index += 1
 			continue
 		active.remove_at(index)
 		last_event = result
@@ -65,10 +72,10 @@ func _physics_process(delta: float) -> void:
 		_history.append({"points": state.history, "remaining": HISTORY_SECONDS,
 			"color": Color(0.4, 1.0, 0.6) if result.has("normal") else Color(0.6, 0.65, 0.8)})
 		resolved.emit(result)
-	for index in range(_history.size() - 1, -1, -1):
-		_history[index]["remaining"] = float(_history[index]["remaining"]) - delta
-		if float(_history[index]["remaining"]) <= 0.0:
-			_history.remove_at(index)
+	for history_index in range(_history.size() - 1, -1, -1):
+		_history[history_index]["remaining"] = float(_history[history_index]["remaining"]) - delta
+		if float(_history[history_index]["remaining"]) <= 0.0:
+			_history.remove_at(history_index)
 	_redraw()
 
 
@@ -91,7 +98,14 @@ func _redraw() -> void:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_LINES, _material)
 	for state in active:
-		_draw(state.history, Color(1.0, 0.76, 0.23), 0 if debug_trajectories else maxi(0, state.history.size() - 3))
+		var color := Color(1.0, 0.76, 0.23)
+		_draw(state.history, color, 0 if debug_trajectories else maxi(0, state.history.size() - 3))
+		# A small world-space cross remains visible when looking down the trail.
+		for axis: Vector3 in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
+			_mesh.surface_set_color(color)
+			_mesh.surface_add_vertex(state.position - axis * 0.035)
+			_mesh.surface_set_color(color)
+			_mesh.surface_add_vertex(state.position + axis * 0.035)
 	if debug_trajectories:
 		for trace in _history:
 			_draw(trace["points"], trace["color"], 0)
