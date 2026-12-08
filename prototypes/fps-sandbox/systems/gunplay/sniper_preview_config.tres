@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GunplayConfig" format=3]
+
+[ext_resource type="Script" path="res://systems/gunplay/weapon_config.gd" id="1"]
+[ext_resource type="PackedScene" path="res://systems/gunplay/sniper_preview_viewmodel.tscn" id="2"]
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("1")
+display_name = "Sniper (prototype)"
+viewmodel = ExtResource("2")
+fire_clip = &"SniperRifle |FireWBullet"
+reload_clip = &"SniperRifle |Reload"
+equip_clip = &""

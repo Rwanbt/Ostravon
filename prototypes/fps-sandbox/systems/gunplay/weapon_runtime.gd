@@ -19,6 +19,7 @@ enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INC
 const TRIGGER_BUFFER_SECONDS: float = 0.10
 
 @export var config: GunplayConfig
+@export var experimental_secondary: GunplayConfig
 @onready var player := get_parent() as FpsController
 @onready var camera := player.get_node("ViewPivot/FirstPersonCamera") as Camera3D
 
@@ -63,7 +64,7 @@ var _trigger_down := false
 
 
 func _ready() -> void:
-	_configs.assign([config, DEFAULT_SMG.duplicate() as GunplayConfig])
+	_configs.assign([config, defaults_for(Slot.SMG).duplicate() as GunplayConfig])
 	# Each carried weapon owns its mutable tuning; the authored resources remain defaults.
 	for definition in _configs:
 		definition.projectile_profile = definition.projectile_profile.snapshot()
@@ -99,7 +100,9 @@ func config_for(slot: Slot) -> GunplayConfig:
 
 
 func defaults_for(slot: Slot) -> GunplayConfig:
-	return DEFAULT_SMG if slot == Slot.SMG else DEFAULT_PISTOL
+	if slot == Slot.SMG:
+		return experimental_secondary if experimental_secondary != null else DEFAULT_SMG
+	return DEFAULT_PISTOL
 
 
 func ammo_for(slot: Slot) -> GunplayAmmunition:
