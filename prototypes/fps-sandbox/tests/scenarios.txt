@@ -18,6 +18,11 @@ suite|gunplay_reload_test|60
 suite|gunplay_rules_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
+suite|inventory_v2_test|60
+suite|inventory_world_drops_test|60
+suite|inventory_world_ergonomics_test|60
+suite|inventory_world_group_test|60
+suite|inventory_world_loop_test|60
 suite|jump_slide_landing_test|60
 suite|network_command_test|60
 suite|network_snapshot_buffer_test|60
