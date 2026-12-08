@@ -203,3 +203,10 @@ Targeted Godot 4.7.2 suites: lab audio/mobility 28/28, FPS feel 70/70,
 P0.3.1 movement 52/52, character animation 55/55, world physics 60/60.
 Do not start advanced audio until the user's listening acceptance.
 No merge/deployment; preserve pre-existing local project.godot changes.
+
+Full regression: clean checkout of code commit `d5793a34e54dd6393291aedef1213616d729dceb`,
+Godot 4.7.2, runner exit 0. 31 local suites / 1,042 checks and 12 ENet
+scenarios / 250 checks passed in one run (1,292 total), plus 23/23 separate
+audio probe checks. The parity and degraded parity probes both passed 22/22;
+this successful run does not establish that the previously observed
+intermittence is eliminated. All recorded asset checksums match.
