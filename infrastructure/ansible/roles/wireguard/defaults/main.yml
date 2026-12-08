@@ -1,0 +1,18 @@
+---
+wireguard_interface: wg0
+# OVH private network is 10.42.0.0/24 (ens4, DHCP); the VPN is a separate /24.
+wireguard_address: 10.77.0.1/24
+wireguard_listen_port: 51820
+# [{name, public_key, address}] — the enrolled devices. Preshared keys are
+# optional per peer and come from vault_wireguard_preshared_keys[name].
+wireguard_peers: []
+# "managed": the role owns /etc/wireguard/<interface>.conf and renders it from
+# the vault (needs the server private key).
+# "existing": the keys predate Ansible; the role verifies them and applies the
+# declared peers additively through ostravon-peer.sh, never rewriting the
+# [Interface] section. See docs/adr/0005.
+wireguard_config_mode: managed
+# Removing an undeclared peer is destructive (it cuts a device off); it stays
+# an explicit operation, not a side effect of a convergence.
+wireguard_prune_peers: false
+wireguard_peer_script_dir: /usr/local/lib/ostravon

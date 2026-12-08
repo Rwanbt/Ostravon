@@ -5,6 +5,23 @@ const ARMS_MODEL := preload("res://assets/characters/quaternius/mannequin-previe
 const VIEWMODEL := preload("res://systems/gunplay/pistol_viewmodel.tscn")
 const HIP := Vector3(0.164, -0.175, -0.32)
 const SHOT_POSE_TIME: float = 0.21
+## Close-range swing, in seconds. Long enough to read on screen, short enough to
+## stay usable at the melee cooldown.
+const MELEE_POSE_TIME: float = 0.32
+const SWAP_LOWER_TIME := 0.11
+const SWAP_RAISE_TIME := 0.20
+var _displayed_slot: GunplayWeapon.Slot
+var _swap_time := 0.0
+# Camera-space direction and reach at each silhouette, independent of firearm sway.
+const STRIKE_KEYS: Array[Vector4] = [
+	Vector4(-0.55, -0.75, -1.0, 0.32),
+	Vector4(-0.64, 0.20, -1.0, 0.38),
+	Vector4(0.30, 0.22, -1.0, 0.90),
+	Vector4(0.27, 0.21, -1.0, 0.82),
+	Vector4(-0.34, 0.03, -1.0, 0.43),
+	Vector4(-0.55, -0.75, -1.0, 0.32),
+]
+const STRIKE_BEATS: Array[float] = [0.0, 0.23, 0.39, 0.47, 0.72, 1.0]
 
 var observer := false
 
@@ -33,6 +50,11 @@ var _camera_kick := Vector2.ZERO
 var _sway := Vector2.ZERO
 var _previous_view_axis := Vector3.ZERO
 var _fire_time: float = 0.0
+var _melee_time: float = 0.0
+var _world_punch: GunplaySupportHandPose
+const StrikeBodyPose := preload("res://systems/gunplay/strike_body_pose.gd")
+var _strike_body: StrikeBodyPose
+var _world_weapon_hand: GunplaySupportHandPose
 var _reload_phase: float = 0.0
 var _feedback: GunplayFeedback
 var _step: float = 0.0
@@ -80,19 +102,48 @@ func _setup() -> void:
 		_look_pose.influence = 0.0
 		skeleton.add_child(_look_pose)
 		_low_pose.setup(skeleton)
+		_world_weapon_hand = GunplaySupportHandPose.new()
+		_world_weapon_hand.side = &"r"
+		skeleton.add_child(_world_weapon_hand)
+		_strike_body = StrikeBodyPose.new()
+		skeleton.add_child(_strike_body)
+		_world_punch = GunplaySupportHandPose.new()
+		skeleton.add_child(_world_punch)
 		skeleton.skeleton_updated.connect(_align_third_grip)
 	_feedback = GunplayFeedback.new()
 	_feedback.name = "Feedback"
 	add_child(_feedback)
+	if observer:
+		_feedback.attach_observed_source(player)
 	_rebuild_mounts(_weapon.current_slot)
-	_weapon.weapon_changed.connect(_rebuild_mounts)
+	_weapon.weapon_changed.connect(_on_weapon_changed)
 	_weapon.fired.connect(_on_fire)
 	_weapon.reloading.connect(_on_reload)
 	_weapon.equipment_changed.connect(_on_equip)
 	player.respawned.connect(_reset_feedback)
 
 
-func _rebuild_mounts(_slot: GunplayWeapon.Slot) -> void:
+func _on_weapon_changed(slot: GunplayWeapon.Slot) -> void:
+	if not _weapon.equipped:
+		_rebuild_mounts(slot)
+	elif _swap_time <= 0.0 or _swap_time <= SWAP_RAISE_TIME:
+		_swap_time = SWAP_LOWER_TIME + SWAP_RAISE_TIME
+
+
+func _advance_swap(delta: float) -> void:
+	_swap_time = maxf(0.0, _swap_time - delta)
+	if _swap_time <= SWAP_RAISE_TIME and _displayed_slot != _weapon.current_slot:
+		_rebuild_mounts(_weapon.current_slot)
+
+
+func _swap_dip() -> float:
+	if _swap_time > SWAP_RAISE_TIME:
+		return 1.0 - smoothstep(SWAP_RAISE_TIME, SWAP_RAISE_TIME + SWAP_LOWER_TIME, _swap_time)
+	return smoothstep(0.0, SWAP_RAISE_TIME, _swap_time)
+
+
+func _rebuild_mounts(slot: GunplayWeapon.Slot) -> void:
+	_displayed_slot = slot
 	var old_first := _first
 	var old_third := _third
 	_feedback.retire_muzzles()
@@ -155,7 +206,8 @@ func _make_mount(parent: Node3D) -> Node3D:
 func _process(delta: float) -> void:
 	if not is_instance_valid(_first):
 		return
-	var cfg := _weapon.config
+	_advance_swap(delta)
+	var cfg := _weapon.config_for(_displayed_slot)
 	var usable := _weapon.can_act()
 	var third := _presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON
 	_aim = _weapon.handling.aim_fraction
@@ -166,10 +218,14 @@ func _process(delta: float) -> void:
 	_stow = lerpf(_stow, motion.y, 1.0 - exp(-26.0 * delta))
 	_raise = lerpf(_raise, float(_weapon.equipped), 1.0 - exp(-19.0 * delta))
 	_fire_time = maxf(0.0, _fire_time - delta)
+	_melee_time = maxf(0.0, _melee_time - delta)
 	_update_recoil(delta, cfg)
 	_update_reload()
 	_presentation.set_armed_body(_weapon.equipped)
-	_first.visible = _weapon.equipped and not third and _stow < 0.92
+	_first.visible = not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92))
+	for child in _first.get_children():
+		if child is Node3D and child != _arms and not child is Marker3D:
+			child.visible = _weapon.equipped
 	_update_viewmodel(delta, cfg)
 	_update_cameras(delta, cfg, third)
 	_update_third(delta, third)
@@ -226,6 +282,12 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 		deg_to_rad(_recoil.y), movement.x * 0.75)
 	pose.basis = Basis.from_euler(kick) * pose.basis
 	pose.origin += Vector3(movement.x, movement.y + tuck + reload_lift, _recoil_travel - reload_lift * 0.22)
+	var strike_weight := _punch_weight()
+	pose.basis *= Basis.from_euler(Vector3(-0.22, -0.10, 0.12) * strike_weight)
+	pose.origin += Vector3(0.055, -0.09, 0.025) * strike_weight
+	var swap := _swap_dip()
+	pose.basis *= Basis(Vector3.RIGHT, -0.85 * swap)
+	pose.origin += Vector3(0.10, -0.34, 0.06) * swap
 	_first.transform = pose
 
 
@@ -263,6 +325,11 @@ func _update_third(delta: float, third: bool) -> void:
 		_weapon.player.global_position.y, _world_grip.transform, _world_support.position)
 	_look_pose.influence = _aim * _upper_weight * (1.0 - _low_pose.weight) if _third.visible else 0.0
 	_look_pose.pitch = asin(clampf(_weapon.aim_direction().y, -1.0, 1.0))
+	var dip := maxf(_swap_dip(), _punch_weight() * 0.55)
+	var basis := _weapon.player.global_basis
+	_world_weapon_hand.punch(basis * Vector3(0.35, -1.0, -0.25),
+		_weapon.player.global_position + basis * Vector3(0.70, 1.0, 0.15),
+		0.76, dip if _third.visible else 0.0)
 
 
 func _align_third_grip() -> void:
@@ -300,7 +367,20 @@ func _update_poses(delta: float, usable: bool) -> void:
 			GunplayHandling.Stance.PRONE, GunplayHandling.Stance.SLIDE]:
 		weight = 0.0
 	_pose.update(weight, clip, rate, action_time, _low_pose.weight)
-	if _weapon.equipped and not observer:
+	if _world_punch != null:
+		var key := _sample_strike_pose(1.0 - _melee_time / MELEE_POSE_TIME)
+		var basis := _camera.global_basis
+		_strike_body.pose_basis = _weapon.player.global_basis
+		var strike_weight := _punch_weight()
+		_strike_body.accent = Vector3(0.13 * key.x, -0.43 * key.x, -0.15 * key.x) * strike_weight
+		var planted := _weapon.player.is_on_floor() and _weapon.player.horizontal_speed < 0.25
+		_strike_body.support_shift = Vector3(0.08 * key.x, -0.06, -0.06 * key.x) * strike_weight if planted else Vector3.ZERO
+		var shoulder := _world_skeleton.to_global(_world_skeleton.get_bone_global_pose(
+			_world_punch.get_root_bone(0)).origin)
+		_world_punch.punch(basis * Vector3(key.x, key.y, key.z),
+			shoulder + basis * Vector3(-0.65, -0.40 - 0.23 * key.x, 0.05),
+			key.w, _punch_weight())
+	if _first.visible:
 		_update_first_person_arms(clip, rate, action_time, delta)
 
 
@@ -363,15 +443,70 @@ func _update_first_person_arms(clip: StringName, rate: float, time: float, delta
 		cfg.support_vertical_offset, cfg.support_depth_offset))
 	var usable := _weapon.reload_remaining <= 0.0 and _stow < 0.08
 	var support_weight := (1.0 - _lower * 0.55) * 0.96 if usable else 0.0
-	_support.track(support, _first.to_global(Vector3(-0.26, -0.22, 0.13)), support_weight)
+	var grip_pole := _first.to_global(Vector3(-0.26, -0.22, 0.13))
+	if _melee_time > 0.0:
+		_update_first_person_strike(support, grip_pole, support_weight if _weapon.equipped else 0.0)
+	else:
+		_support.track(support, grip_pole, support_weight)
 	_arms_skeleton.advance(delta)
 
 
+func _update_first_person_strike(grip: Vector3, grip_pole: Vector3, grip_weight: float) -> void:
+	var phase := 1.0 - _melee_time / MELEE_POSE_TIME
+	var key := _sample_strike_pose(phase)
+	var direction := Vector3(key.x, key.y, key.z)
+	var pole := _camera.to_global(Vector3(-0.65, -0.40 - 0.23 * key.x, 0.05))
+	var weight := _punch_weight()
+	_shape_strike_arm(weight)
+	var target := _support.punch_target(_camera.global_basis * direction, key.w)
+	_support.track(grip.lerp(target, weight) if grip_weight > 0.0 else target,
+		grip_pole.lerp(pole, weight), lerpf(grip_weight, 1.0, weight))
+
+
+func _shape_strike_arm(weight: float) -> void:
+	var shoulder := _arms_skeleton.find_bone(&"upperarm_l")
+	var parent := _arms_skeleton.get_bone_parent(shoulder)
+	var parent_basis := _arms_skeleton.global_basis * _arms_skeleton.get_bone_global_pose(parent).basis
+	var lift := parent_basis.inverse() * (_camera.global_basis * Vector3(-0.07, 0.15, -0.07))
+	_arms_skeleton.set_bone_pose_position(shoulder,
+		_arms_skeleton.get_bone_rest(shoulder).origin + lift * weight)
+	for finger: String in ["index", "middle", "ring", "pinky", "thumb"]:
+		for joint in range(1, 4):
+			var bone := _arms_skeleton.find_bone(StringName("%s_0%d_l" % [finger, joint]))
+			if bone < 0:
+				continue
+			var rest := _arms_skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+			var curl := rest * Quaternion(Vector3.BACK, -1.25)
+			_arms_skeleton.set_bone_pose_rotation(bone,
+				_arms_skeleton.get_bone_pose_rotation(bone).slerp(curl, weight))
+
+
+func _sample_strike_pose(phase: float) -> Vector4:
+	for index in range(1, STRIKE_BEATS.size()):
+		if phase <= STRIKE_BEATS[index]:
+			return STRIKE_KEYS[index - 1].lerp(STRIKE_KEYS[index],
+				smoothstep(STRIKE_BEATS[index - 1], STRIKE_BEATS[index], phase))
+	return STRIKE_KEYS.back()
+
+
 func _pose_clip_length(clip: StringName) -> float:
-	return _humanoid_animation.get_animation(clip).length
+	var animation := _humanoid_animation.get_animation(clip)
+	return animation.length if animation != null else SHOT_POSE_TIME
+
+
+func _finish_swap() -> void:
+	_swap_time = 0.0
+	if _displayed_slot != _weapon.current_slot:
+		_rebuild_mounts(_weapon.current_slot)
 
 
 func _on_fire(result: Dictionary) -> void:
+	_finish_swap()
+	# A strike is not a shot: no ammunition pose, no recoil, no gunshot cue.
+	if bool(result.get("melee", false)):
+		_melee_time = MELEE_POSE_TIME
+		_feedback.melee(bool(result.has("damage")), _weapon.config.sound_intensity)
+		return
 	var cfg := _weapon.config
 	var side := 1.0 if _weapon.shots % 2 == 0 else -1.0
 	var impulse := Vector2(cfg.recoil_vertical, cfg.recoil_horizontal * side) * _weapon.handling.modifiers.y
@@ -387,7 +522,19 @@ func _on_fire(result: Dictionary) -> void:
 	_feedback.shot(feedback_event, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
 
 
+func _punch_weight() -> float:
+	var phase := 1.0 - _melee_time / MELEE_POSE_TIME
+	return smoothstep(0.0, 0.15, phase) * (1.0 - smoothstep(0.62, 1.0, phase))
+
+
+func _punch_extension() -> float:
+	var phase := 1.0 - _melee_time / MELEE_POSE_TIME
+	var drive := smoothstep(0.16, 0.40, phase) * (1.0 - smoothstep(0.48, 0.86, phase))
+	return lerpf(0.32, 0.91, drive)
+
+
 func _on_reload(duration: float) -> void:
+	_finish_swap()
 	_reload_phase = 0.0
 	_play(_weapon.config.reload_clip, duration)
 	_feedback.reload_cue(_weapon.config.sound_intensity)
@@ -413,6 +560,7 @@ func _reset_feedback() -> void:
 	_prone_view = 0.0
 	_raise = 0.0
 	_fire_time = 0.0
+	_melee_time = 0.0
 	_reload_phase = 0.0
 	_feedback.reset()
 	for animation in _clips:

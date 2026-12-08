@@ -8,7 +8,8 @@ enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWER
 enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
-	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS
+	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
+	PRONE, PARKOUR
 }
 
 @export_group("Movement")
@@ -40,6 +41,11 @@ enum MotionField {
 ## a crouch pressed a few frames before the sprint threshold still slides.
 ## Zero reproduces the original one-frame trigger of P0.3 and is the default.
 @export_range(0.0, 0.4) var slide_input_buffer: float = 0.0
+## Slide jumps are a first-class move in the reference movement model: Titanfall
+## 2 keeps jumping out of a slide and only caps the horizontal speed on the way
+## out (slideMaxJumpSpeed 350 against a 320 max walk speed, so 7.5 m/s here).
+@export var slide_jump_enabled: bool = true
+@export_range(0.0, 20.0) var slide_jump_speed_cap: float = 7.5
 
 @export_group("Prone")
 @export_range(0.30, 0.65) var prone_height: float = 0.45
@@ -93,6 +99,10 @@ var _crouch_requested := false
 var _crouch_held := false
 var _ignore_crouch_until_release := false
 var _jump_requested := false
+# One-tick intents, consumed by the next motion step: a jump, a fresh sprint
+# press and a fresh crouch press all leave the prone stance.
+var _crouch_press_pending := false
+var _sprint_press_pending := false
 var _spawn_position := Vector3.ZERO
 var _spawn_yaw: float = 0.0
 var _smoothed_target_speed: float = 0.0
@@ -150,6 +160,8 @@ func respawn() -> void:
 	_slide_requested = false
 	_slide_cancel_requested = false
 	_ignore_crouch_until_release = false
+	_crouch_press_pending = false
+	_sprint_press_pending = false
 	_slide_buffer_remaining = 0.0
 	_slide_pending = false
 	_slide_armed = true
@@ -174,8 +186,11 @@ func respawn() -> void:
 func set_move_intent(direction: Vector2, sprint: bool, crouch: bool,
 		crouch_pressed: bool = false, crouch_released: bool = false) -> void:
 	_input_direction = direction.limit_length()
+	# A held sprint is not a new order: only the press edge stands the player up.
+	_sprint_press_pending = _sprint_press_pending or (sprint and not _sprint_requested)
 	_sprint_requested = sprint
 	var pressed := crouch_pressed or (crouch and not _crouch_held)
+	_crouch_press_pending = _crouch_press_pending or pressed
 	_crouch_held = crouch
 	if not crouch or crouch_released:
 		_ignore_crouch_until_release = false
@@ -273,6 +288,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_motion(delta: float) -> void:
+	# Both intents live for exactly one motion step, whatever the posture that
+	# consumes them, so a press made while upright never leaks into a later prone.
+	var crouch_pressed := _crouch_press_pending
+	var sprint_pressed := _sprint_press_pending
+	_crouch_press_pending = false
+	_sprint_press_pending = false
 	if global_position.y < fall_limit:
 		respawn()
 		return
@@ -303,7 +324,7 @@ func _advance_motion(delta: float) -> void:
 		Posture.UPRIGHT:
 			_move_upright(delta)
 		_:
-			_move_prone(delta)
+			_move_prone(delta, crouch_pressed, sprint_pressed)
 	if is_parkouring():
 		return
 	var actual_velocity := get_real_velocity()
@@ -384,6 +405,9 @@ func _update_slide(delta: float) -> void:
 		_update_stance(delta)
 		move_and_slide()
 		return
+	# A slide is the fastest way to carry momentum into a jump, so the request is
+	# kept instead of being swallowed, as the reference jump-grace model does.
+	var jumping := _jump_requested and slide_jump_enabled
 	_jump_requested = false
 	_update_stance(delta)
 	var heading := _slide_velocity.normalized()
@@ -401,7 +425,18 @@ func _update_slide(delta: float) -> void:
 		(slope_acceleration * slide_slope_influence - slide_friction - active_brake) * delta)
 	if active_brake > 0.0 and speed <= STOP_SPEED:
 		speed = 0.0
-	velocity = Vector3(heading.x * speed, 0.0, heading.y * speed)
+	# The launch keeps the slide momentum, capped like the reference does, so the
+	# jump neither stalls the player nor turns the slide into a free speed boost.
+	var launch_speed := minf(speed, slide_jump_speed_cap) if slide_jump_speed_cap > 0.0 else speed
+	velocity = Vector3(heading.x * launch_speed, 0.0, heading.y * launch_speed)
+	if jumping:
+		# Leave the slide upright on the same frame as the jump, so the capsule
+		# stands and the airborne path starts from the slide momentum.
+		_posture = Posture.UPRIGHT
+		_slide_remaining = 0.0
+		velocity.y = jump_impulse
+		move_and_slide()
+		return
 	move_and_slide()
 	_slide_remaining -= delta
 	_slide_velocity = Vector2(velocity.x, velocity.z) if is_on_wall() else heading * speed
@@ -476,9 +511,15 @@ func _try_toggle_prone() -> void:
 				_posture = Posture.LOWERING
 				_step_down_grace = 0.0
 		Posture.PRONE:
-			if not _crouch_requested and _try_rise(standing_height):
-				return
-			_try_rise(minf(crouching_height, standing_height))
+			_leave_prone()
+
+
+## Leaves the prone stance at the tallest height the ceiling allows: a held
+## crouch keeps the player down, otherwise the player stands.
+func _leave_prone() -> void:
+	if not _crouch_requested and _try_rise(standing_height):
+		return
+	_try_rise(minf(crouching_height, standing_height))
 
 
 func _try_rise(height: float) -> bool:
@@ -489,8 +530,13 @@ func _try_rise(height: float) -> bool:
 	return true
 
 
-func _move_prone(delta: float) -> void:
+func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> void:
+	var jumping := _jump_requested
 	_jump_requested = false
+	# Jumping, running and crouching are all natural ways out of the prone
+	# stance, so each one starts the rise instead of being swallowed here.
+	if _posture != Posture.RISING and (jumping or crouch_pressed or sprint_pressed):
+		_leave_prone()
 	_apply_prone_yaw()
 	var crawling := _posture == Posture.PRONE
 	_advance_prone_transition(delta)
@@ -672,10 +718,15 @@ func _try_step_down() -> void:
 	if not _replaying_motion:
 		stepped_down.emit(before.y - global_position.y)
 
-func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool, tapped: bool) -> void:
+func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool,
+		tapped: bool, jump: bool = false, prone: bool = false) -> void:
 	global_rotation.y = yaw
 	_view_pivot.rotation.x = pitch
 	set_move_intent(direction, sprint, crouch, tapped, tapped and not crouch)
+	if jump:
+		request_jump()
+	if prone:
+		request_prone_toggle()
 
 
 func _motion_has_floor() -> bool:
@@ -696,10 +747,15 @@ func advance_network_motion(delta: float, replayed: bool) -> void:
 func capture_network_motion() -> Array:
 	var flags := int(_sprint_requested) | (int(_crouch_requested) << 1) | (int(_crouch_held) << 2) \
 		| (int(_ignore_crouch_until_release) << 3) | (int(_slide_requested) << 4) \
-		| (int(_slide_pending) << 5) | (int(_slide_armed) << 6) | (int(_slide_cancel_requested) << 7)
+		| (int(_slide_pending) << 5) | (int(_slide_armed) << 6) | (int(_slide_cancel_requested) << 7) \
+		| (int(_jump_requested) << 8) | (int(_prone_requested) << 9)
+	var prone := [_prone_progress, _prone_yaw, _upright_target_height, _active_prone_height,
+		_active_prone_length, _capsule.radius]
+	var parkour := [_parkour_elapsed, _parkour.to_state()] if is_parkouring() else []
 	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
 		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
-		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags]
+		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags,
+		prone, parkour]
 
 
 func restore_network_motion(state: Array) -> void:
@@ -711,8 +767,9 @@ func restore_network_motion(state: Array) -> void:
 	_network_floor = state[MotionField.GROUNDED]
 	_network_normal = state[MotionField.NORMAL]
 	_network_floor_pending = true
-	_set_height(state[MotionField.HEIGHT])
 	_posture = state[MotionField.POSTURE] as Posture
+	_restore_network_posture(state[MotionField.HEIGHT], state[MotionField.PRONE])
+	_restore_network_parkour(state[MotionField.PARKOUR])
 	horizontal_speed = state[MotionField.SPEED]
 	_input_direction = state[MotionField.DIRECTION]
 	_smoothed_target_speed = state[MotionField.TARGET_SPEED]
@@ -729,3 +786,32 @@ func restore_network_motion(state: Array) -> void:
 	_slide_pending = bool(flags & 32)
 	_slide_armed = bool(flags & 64)
 	_slide_cancel_requested = bool(flags & 128)
+	_jump_requested = bool(flags & 256)
+	_prone_requested = bool(flags & 512)
+
+
+func _restore_network_posture(height: float, prone: Array) -> void:
+	_prone_progress = prone[0]
+	_prone_yaw = prone[1]
+	_upright_target_height = prone[2]
+	_active_prone_height = prone[3]
+	_active_prone_length = prone[4]
+	if _posture in [Posture.LOWERING, Posture.PRONE, Posture.RISING]:
+		_collision.transform = _pose_capsule(_capsule, _prone_progress)
+		_view_pivot.position.y = lerpf(_upright_target_height, _active_prone_height, _prone_progress) - EYE_INSET
+	else:
+		_capsule.radius = prone[5]
+		_collision.rotation = Vector3.ZERO
+		_set_height(height)
+
+
+func _restore_network_parkour(parkour: Array) -> void:
+	if parkour.is_empty():
+		_parkour = null
+		_parkour_elapsed = 0.0
+		_parkour_duration = 0.0
+		return
+	_parkour = ParkourTrajectory.new()
+	_parkour.restore_state(parkour[1])
+	_parkour_elapsed = parkour[0]
+	_parkour_duration = _parkour.duration

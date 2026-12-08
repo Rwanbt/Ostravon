@@ -30,6 +30,7 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(magazine.loaded == 30 and magazine.reserve == 90, "Client starts with the authoritative P90 stock")
 	var f2 := InputEventKey.new()
 	f2.keycode = KEY_F2
+	f2.physical_keycode = KEY_F2
 	f2.pressed = true
 	Input.parse_input_event(f2)
 	await _wait(func(): return local.weapon.third_person_aim)
@@ -37,21 +38,21 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	await create_timer(0.42).timeout
 	var reticle := _session.get_parent().get("_reticle") as GunplaySpreadReticle
 	_expect(reticle.visibility_alpha > 0.7, "F2 keeps the crosshair visible in a network duel")
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 1)
 	await process_frame
 	_expect(reticle.hit_alpha > 0.0 and local.weapon.hits == 1, "Network pistol confirms a visible shoulder hitmarker")
-	_click(&"equip_smg")
+	_click(&"weapon_slot_2")
 	await _wait(func(): return local.weapon.current_slot == GunplayWeapon.Slot.SMG)
 	await create_timer(0.32).timeout
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 2)
 	await process_frame
 	_expect(reticle.hit_alpha > 0.0 and local.weapon.hits == 2, "Network P90 confirms a visible shoulder hitmarker")
 	_wall()
 	await create_timer(0.43).timeout
 	var health := rival.duel.health
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 3)
 	await process_frame
 	_expect(reticle.hit_alpha == 0.0 and local.weapon.hits == 2 and rival.duel.health == health,

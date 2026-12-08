@@ -3,6 +3,8 @@ extends SceneTree
 const SETTINGS_PATH: String = "user://__advanced_movement_test.json"
 const PANEL_SCENE: PackedScene = preload("res://ui/fps_settings_panel.tscn")
 const PHYSICS_HZ: float = 60.0
+## Open ground of the movement lab, clear of every ceiling and wall.
+const PRONE_SPOT := Vector3(2.0, 0.05, 46.0)
 const PROFILE_IDS: Array[StringName] = [
 	MovementProfiles.ORIGINAL, MovementProfiles.DYNAMIC,
 	MovementProfiles.REALISTIC, MovementProfiles.HYBRID,
@@ -23,7 +25,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -182,10 +184,10 @@ func _slope_deceleration(downhill: bool, influence: float) -> float:
 func _check_prone_transition() -> void:
 	var using_x := false
 	for event in InputMap.action_get_events(&"toggle_prone"):
-		if event is InputEventKey and event.keycode == KEY_X:
+		if event is InputEventKey and event.physical_keycode == KEY_X:
 			using_x = true
 	_expect(using_x, "Prone action defaults to X")
-	await _place(Vector3(2.0, 0.05, 46.0))
+	await _place(PRONE_SPOT)
 	var camera_y := _player.first_person_camera.global_position.y
 	await _toggle_prone()
 	_expect(_player.get_posture() == FpsController.Posture.LOWERING,
@@ -201,20 +203,69 @@ func _check_prone_transition() -> void:
 		and absf(_collision().basis.y.dot(Vector3.BACK)) > 0.99,
 		"Prone capsule is horizontal, 0.45 m high and 1.65 m long")
 
-	Input.action_press(&"sprint")
+	# Crawling stays grounded and slow, without turning into a sprint.
 	Input.action_press(&"move_right")
-	Input.action_press(&"jump")
 	var start := _player.global_position
 	await _frames(35)
 	_expect(_player.is_on_floor() and absf(_player.global_position.y - start.y) < 0.03,
-		"Prone cannot jump")
+		"Prone stays on the floor")
 	_expect(_player.global_position.x > start.x + 0.4
 		and absf(_player.horizontal_speed - 1.2) < 0.07, "Sideways crawl cannot sprint")
-	_release_inputs()
+	Input.action_release(&"move_right")
+	await _frames(8)
 	await _press(&"move_backward", 18)
 	Input.action_release(&"move_backward")
 	_expect(_player.global_position.z > start.z + 0.2, "Prone can crawl backwards")
+	await _frames(8)
 
+	# Any of the three standing inputs leaves the stance, not just the prone key.
+	await _enter_prone()
+	var floor_y := _player.global_position.y
+	Input.action_press(&"jump")
+	await _frames(3)
+	_expect(_player.get_posture() == FpsController.Posture.RISING,
+		"Jump starts the rise out of the prone stance")
+	_expect(_player.is_on_floor() and absf(_player.global_position.y - floor_y) < 0.03,
+		"Leaving prone with jump keeps the player grounded")
+	Input.action_release(&"jump")
+	await _until_posture(FpsController.Posture.UPRIGHT, 2)
+
+	await _enter_prone()
+	Input.action_press(&"sprint")
+	await _frames(3)
+	_expect(_player.get_posture() == FpsController.Posture.RISING,
+		"A fresh sprint press starts the rise out of the prone stance")
+	Input.action_release(&"sprint")
+	await _until_posture(FpsController.Posture.UPRIGHT, 2)
+
+	# A sprint already held when lying down is not a new order to stand up, so a
+	# sprint dive stays prone until the key is pressed again.
+	await _place(PRONE_SPOT)
+	Input.action_press(&"sprint")
+	await _frames(4)
+	await _toggle_prone()
+	await _until_posture(FpsController.Posture.PRONE, 2)
+	await _frames(24)
+	_expect(_player.get_posture() == FpsController.Posture.PRONE,
+		"A sprint held before lying down does not stand the player up")
+	Input.action_release(&"sprint")
+	await _frames(4)
+
+	await _enter_prone()
+	Input.action_press(&"crouch")
+	await _frames(3)
+	_expect(_player.get_posture() == FpsController.Posture.RISING,
+		"A crouch press starts the rise out of the prone stance")
+	await _until_posture(FpsController.Posture.UPRIGHT, 2)
+	await _frames(3)
+	_expect(_player.get_movement_state() == FpsController.State.CROUCHED,
+		"A held crouch leaves the player crouched instead of standing")
+	Input.action_release(&"crouch")
+	await _frames(24)
+	_expect(_player.get_movement_state() != FpsController.State.CROUCHED,
+		"Releasing crouch returns the player to the upright stance")
+
+	await _enter_prone()
 	await _toggle_prone()
 	_expect(_player.get_posture() == FpsController.Posture.RISING, "Exit uses a distinct rising state")
 	time = await _until_posture(FpsController.Posture.UPRIGHT, 2)
@@ -321,6 +372,13 @@ func _toggle_prone() -> void:
 	Input.action_press(&"toggle_prone")
 	await _frames(2)
 	Input.action_release(&"toggle_prone")
+
+
+## Resets to a known upright stance on open ground, then lies down.
+func _enter_prone() -> void:
+	await _place(PRONE_SPOT)
+	await _toggle_prone()
+	await _until_posture(FpsController.Posture.PRONE, 2)
 
 
 func _until_posture(wanted: FpsController.Posture, elapsed_frames: int) -> float:

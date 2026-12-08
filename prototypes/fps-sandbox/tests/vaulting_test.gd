@@ -17,7 +17,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -104,17 +104,26 @@ func _check_posture_exclusions() -> void:
 	Input.action_release(&"toggle_prone")
 	await _frames(32)
 	await _approach(-40.85, false)
+	var ground_y := _player.global_position.y
 	await _tap_jump()
-	_expect(_player.get_posture() == FpsController.Posture.PRONE and _player.is_on_floor(),
-		"Prone cannot jump or vault")
+	# Jumping out of prone now starts the rise, but it must never become a vault
+	# nor launch the horizontal capsule off the floor.
+	_expect(not _vaulting() and _player.is_on_floor()
+		and absf(_player.global_position.y - ground_y) < 0.05,
+		"A prone jump neither vaults nor leaves the ground")
 
 	await _place(Vector3(-6.0, 0.05, -36.0))
 	await _approach(-40.84, true)
 	Input.action_press(&"crouch")
 	await _frames(2)
+	# This suite checks vault eligibility, so the slide jump is disabled here;
+	# jump_slide_landing_test.gd owns the slide-jump behaviour itself.
+	_player.slide_jump_enabled = false
 	await _tap_jump()
 	_expect(_player.get_posture() == FpsController.Posture.SLIDING,
-		"Jump tap does not override an active slide")
+		"A jump tap does not convert a slide into a vault")
+	_player.slide_jump_enabled = true
+	Input.action_release(&"crouch")
 
 
 func _check_interruption() -> void:
@@ -190,6 +199,7 @@ func _approach(target_z: float, sprinting: bool) -> void:
 func _tap_jump() -> void:
 	var event := InputEventKey.new()
 	event.keycode = KEY_SPACE
+	event.physical_keycode = KEY_SPACE
 	event.pressed = true
 	Input.parse_input_event(event)
 	var release := event.duplicate() as InputEventKey

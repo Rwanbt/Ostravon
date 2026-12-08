@@ -9,7 +9,7 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 ## Ouvrir le projet
 
 1. Importer `project.godot` dans **Godot 4.7.2** avec le moteur de rendu **Forward+**.
-2. Appuyer sur **F5** pour lancer la scène principale.
+2. Appuyer sur **F5** pour ouvrir le menu principal, ou ouvrir un laboratoire et appuyer sur **F6**.
 3. Ouvrir `labs/movement_lab/movement_lab.tscn` pour modifier la carte. Chaque zone a son propre groupe dans l'arbre de scène. Les primitives CSG portent aussi leurs collisions.
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
@@ -77,7 +77,7 @@ La même arène sert aux vues solo et réseau. Le serveur attribue les spawns, u
 
 La session réseau utilise les valeurs de déplacement du serveur. Marche, sprint, accroupissement et glissade avec **C** sont pris en charge. Le saut volontaire, le rampement, le parkour, F1 et le combat restent accessibles dans les laboratoires solo. La prédiction locale, la réconciliation et l’historique de rejeu sont reportés.
 
-En solo, le rechargement se poursuit pendant le sprint, le saut, la réception, la glissade et les changements de posture ou de caméra. Maintenir la visée pendant ce temps réactive l’ADS à la fin. Un tir volontaire peut interrompre le rechargement s’il reste des munitions dans le chargeur. Le rangement et les actions de parkour l’interrompent aussi. Les munitions ne sont transférées qu’à la fin du minuteur.
+En solo, le rechargement peut démarrer en marche, en sprint ou accroupi, depuis une posture au sol stable. Il se poursuit pendant le saut, la réception, la glissade et les changements de posture ou de caméra. Maintenir la visée pendant ce temps réactive l’ADS à la fin. Un tir volontaire peut interrompre le rechargement s’il reste des munitions dans le chargeur. Le rangement et les actions de parkour l’interrompent aussi. Les munitions ne sont transférées qu’à la fin du minuteur.
 
 Reproduire les tests réseau locaux avec `./tests/run_arena_network_probe.ps1 -Godot $Godot`. Ajouter `-HostMode` pour tester un hôte jouable et un client.
 
@@ -99,7 +99,7 @@ En glissade, allongé et en rampant, la présentation en troisième personne con
 
 ## Gunplay dynamique P0.4.7.2
 
-Le tir semi-automatique et la visée restent disponibles en marche/course, en sprint, accroupi, en glissade, allongé et en l’air. Se coucher, se relever, franchir, se hisser et recharger mobilisent les mains et interrompent le tir et la visée. Le rechargement démarre toujours depuis une posture au sol stable. Les bras et l’arme restent visibles en FPS pendant le rampement.
+Le tir semi-automatique et la visée restent disponibles en marche/course, en sprint, accroupi, en glissade, allongé et en l’air. Se coucher, se relever, franchir, se hisser et recharger mobilisent les mains et interrompent le tir et la visée. Le rechargement démarre en marche, en sprint ou accroupi, depuis une posture au sol stable. Les bras et l’arme restent visibles en FPS pendant le rampement.
 
 **F1 → Combat en mouvement** règle la dispersion, le recul, le balancement et la stabilité de la visée pour chaque posture. La vitesse horizontale réelle influence aussi ces quatre valeurs. La transition est progressive. Le cône de dispersion agit sur les impacts et peut s’élargir aux tirs successifs. Le diagnostic optionnel affiche le demi-angle du cône et les valeurs effectives. **D** désigne la dispersion, **R** le recul, **B** le balancement et **S** la stabilité. Le réticule dynamique affiche l’ouverture du cône à l’écran et peut être désactivé.
 
@@ -133,7 +133,7 @@ Le stand prolonge le bord ouest du Movement Lab, à hauteur des panneaux **Gunpl
 | **F4** | Afficher ou masquer le bilan et la courbe de dégâts |
 | **T** | Remettre à zéro le bilan quand il est affiché |
 
-**F1** ajoute les catégories **Arme**, **Visée et sensations**, **Dégâts** et **Mannequins**. Les réglages s’appliquent en direct, sont sauvegardés avec le profil local et se réinitialisent via **Rétablir les réglages du tir**. Le mode **Par cible** garde le parcours propre à chaque mannequin. Le mode de visualisation des hitboxes se trouve dans **Mannequins**.
+**F1** ajoute les catégories **Arme**, **Visée et sensations**, **Dégâts** et **Mannequins**. Les réglages s’appliquent en direct, sont sauvegardés avec le profil local et se réinitialisent via **Rétablir les réglages du tir**. Le mode **Par cible** garde le parcours propre à chaque mannequin. Le mode de visualisation des hitboxes se trouve dans **Mannequins**. La bascule **Munitions infinies** de la barre du panneau est **activée par défaut** dans le Movement Lab et le Gunplay Lab. Elle rend la réserve inépuisable sans toucher au chargeur : il se vide et se recharge normalement, avec le même minuteur et le même transfert. Elle vaut pour toutes les armes du laboratoire ; la décocher revient aux munitions limitées pour la session, et elle se réarme au prochain chargement du lab.
 
 Les dégâts de référence sont de 25 au torse et 50 à la tête à courte distance, pour une cible à 100 PV. La décroissance part de 15 m et atteint 50 % à 50 m. Le temps d’élimination mesure l’intervalle entre le premier impact et le dernier impact sur la cible. Le DPS de session est calculé à partir du premier tir. Les valeurs sont expérimentales. Les crédits et les clips sont détaillés dans la documentation. [Sources du personnage et du pistolet](docs/CHARACTER_ASSETS.md)
 
@@ -151,9 +151,9 @@ Le mannequin masculin provisoire utilise les animations in-place Quaternius. Le 
 
 ## Déplacements
 
-F5 place le personnage au point d’apparition du Movement Lab et active sa caméra. Utiliser ZQSD ou WASD pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap libère le curseur et un clic gauche le capture de nouveau.
+Depuis le menu principal, Movement Lab place le personnage à son point d’apparition et active sa caméra. Utiliser ZQSD en AZERTY ou WASD en QWERTY (mêmes touches physiques) pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap ouvre la pause ; « Reprendre » ou Échap recapture la souris sans tirer. Un Alt+Tab ouvre aussi la pause, pour que le retour en jeu ne déclenche ni tir ni déplacement.
 
-Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Sauter, sprinter ou s’accroupir en sort aussi : **Espace**, **Maj** ou **C** déclenchent le redressement, et **C** maintenu laisse le personnage accroupi. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
 
 En avançant vers un obstacle, appuyer une fois sur **Espace**. Le jeu tente de franchir un obstacle étroit ou de se hisser sur une plateforme assez profonde. Si aucun passage sûr n’est possible, Espace déclenche le saut habituel lorsque la posture le permet. Le parcours **Vault Course** se trouve au nord du Movement Lab. Le nouveau parcours **Parkour Course**, à l’est, enchaîne saut, franchissement et hissage et comporte des cas de refus.
 
@@ -186,6 +186,21 @@ godot --headless --path . --fixed-fps 60 --script res://tests/gunplay_lab_test.g
 
 Le test termine avec le code 1 si une vérification échoue. La prise en main au clavier et à la souris ainsi que les sensations de déplacement se valident en jeu.
 
+Sous Linux (et sous Windows avec Git Bash), `tests/run_all.sh` importe le projet, lance toutes les suites, la cadence d’image à 144 Hz et les sondes réseau, puis affiche le total. `--skip-network` limite l’exécution aux suites headless.
+
+```bash
+tests/run_all.sh /chemin/vers/godot
+tests/run_arena_network_probe.sh --godot /chemin/vers/godot --parity --rtt 100 --jitter 8 --loss 5
+```
+
+## Démo autonome
+
+Le jeu démarre sur le menu principal : Movement Lab et Gunplay Lab, Arena Lab en solo, Multijoueur, Paramètres et Quitter. Échap ouvre la pause dans les laboratoires, F11 bascule le plein écran, F4 affiche le diagnostic.
+
+`tools/build_exports.sh /chemin/vers/godot [server|linux|windows|clients|all] [--release]` produit, à partir du commit courant, dans `build/fps-sandbox/` : l'archive du serveur dédié (`Linux Server`, `.tar.gz`) et celles des clients `Linux Client` et `Windows Client` (`.zip`). Chaque archive contient `BUILD_INFO.txt` et `SHA256SUMS`. Les modèles d'export Godot 4.7.2 doivent être installés. La version vient du fichier `VERSION`, que `tools/check_version.sh` compare à `project.godot` ; le commit est inscrit dans le paquet au moment du build.
+
+Serveur dédié exporté : `ostravon-server.x86_64 --headless -- --server`. Le port, le canal et l'identifiant de release se lisent dans `OSTRAVON_PORT`, `OSTRAVON_CHANNEL` et `OSTRAVON_RELEASE`, ou dans `--port=`, `--channel=` et `--release=` (prioritaires). Le serveur refuse un client d'une autre version et journalise toutes les 10 s le temps de calcul par tick (`TICK_STATS` P50/P95/P99, budgets 12 ms et 16,67 ms). `--probe hôte:port` vérifie un serveur sans prendre de place de joueur et sort avec 0 (sain, même version) ou 1. Déploiement : `infrastructure/README.md`.
+
 ## Organisation
 
 | Dossier | Rôle |
@@ -196,8 +211,9 @@ Le test termine avec le code 1 si une vérification échoue. La prise en main au
 | `systems/` | Systèmes de jeu partagés |
 | `network/` | Code de communication et de réplication |
 | `assets/` | Ressources réutilisables |
-| `ui/` | Interfaces en jeu |
+| `ui/` | Interfaces en jeu : ATH, menus et diagnostic |
 | `tests/` | Tests du projet |
+| `tools/` | Scripts de build et d’export |
 | `docs/` | Documentation et feuille de route |
 
 Voir [la feuille de route](docs/ROADMAP.md) et [l’historique des versions](CHANGELOG.md).

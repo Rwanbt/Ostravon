@@ -31,9 +31,7 @@ const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"deceleration", "label": "Décélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
-	{"key": &"mouse_sensitivity", "label": "Sensibilité souris (deg/px)", "target": &"input", "min": 0.01, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
 	{"key": &"air_control", "label": "Contrôle aérien", "target": &"player", "min": 0.0, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
-	{"key": &"base_fov", "label": "Champ de vision (°)", "target": &"camera", "min": 50.0, "max": 120.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
 	{"key": &"head_bob_intensity", "label": "Intensité head bob (m)", "target": &"camera", "min": 0.0, "max": 0.06, "step": 0.001, "decimals": 3, "group": GROUP_CAMERA},
 	{"key": &"sprint_fov", "label": "FOV de sprint (°)", "target": &"camera", "min": 50.0, "max": 130.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
 	{"key": &"stair_camera_smoothing", "label": "Lissage caméra escaliers", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_CAMERA},
@@ -104,6 +102,7 @@ var _animation_defaults: Dictionary[StringName, float] = {}
 var _animation_reset: Button
 var _gunplay_reset: Button
 var _aim_advanced: CheckButton
+var _infinite_ammo_toggle: CheckButton
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
@@ -157,6 +156,7 @@ func _ready() -> void:
 	_aim_advanced.toggled.connect(set_aim_advanced)
 	_aim_advanced.hide()
 	_build_category_bar()
+	_build_lab_toggle()
 	_build_slide_actions()
 	_connect_buttons()
 	_restore_settings()
@@ -273,6 +273,22 @@ func set_aim_advanced(enabled: bool) -> void:
 		set_category_filter(_active_category)
 
 
+## One lab switch shared by every carried weapon: the magazine still empties and
+## must be reloaded, only the reserve stops running out.
+func _set_infinite_ammo(enabled: bool) -> void:
+	if is_instance_valid(_weapon):
+		_weapon.infinite_ammo = 1.0 if enabled else 0.0
+
+
+## The scene decides the starting value (the combined lab arms it by default), so
+## the switch reads the weapon each time the panel opens instead of trusting the
+## state it built in _ready, which runs before the lab's own setup.
+func _sync_lab_toggle() -> void:
+	if _infinite_ammo_toggle == null or not is_instance_valid(_weapon):
+		return
+	_infinite_ammo_toggle.set_pressed_no_signal(_weapon.infinite_ammo >= 0.5)
+
+
 func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
 	_gunplay = _weapon.config
 	_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
@@ -332,6 +348,8 @@ func has_custom_profile() -> bool:
 func toggle() -> void:
 	_open = not _open
 	visible = _open
+	if _open:
+		_sync_lab_toggle()
 	_apply_input_state()
 	if not _open:
 		_save_settings()
@@ -473,6 +491,32 @@ func _build_category_bar() -> void:
 	_layout.move_child(bar, parameters.get_index())
 
 
+## Lab convenience next to the title: the reserve never runs out, but the
+## magazine still empties and must be reloaded. Session-only by design, so it is
+## not one of the persisted tuning rows.
+func _build_lab_toggle() -> void:
+	_infinite_ammo_toggle = CheckButton.new()
+	_infinite_ammo_toggle.name = "InfiniteAmmoToggle"
+	_infinite_ammo_toggle.text = "Munitions infinies"
+	_infinite_ammo_toggle.tooltip_text = (
+		"Le chargeur se vide et se recharge normalement ; la réserve ne s'épuise jamais.")
+	_infinite_ammo_toggle.visible = is_instance_valid(_weapon)
+	_infinite_ammo_toggle.toggled.connect(_set_infinite_ammo)
+	_sync_lab_toggle()
+	var title := _layout.get_node_or_null("Title") as Label
+	if title == null:
+		_layout.add_child(_infinite_ammo_toggle)
+		return
+	var row := HBoxContainer.new()
+	row.name = "TitleRow"
+	_layout.add_child(row)
+	_layout.move_child(row, title.get_index())
+	_layout.remove_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	row.add_child(_infinite_ammo_toggle)
+
+
 func _build_slide_actions() -> void:
 	var bar := HFlowContainer.new()
 	bar.name = "SlideActions"
@@ -538,7 +582,7 @@ func _update_value_label(key: StringName, value: float) -> void:
 	match key:
 		&"dummy_mode":
 			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
-		&"infinite_ammo", &"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
+		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
 			label.text = "Oui" if value >= 0.5 else "Non"
 		&"aim_speed":
 			label.text = "%.2f" % (GunplayHandling.ADS_TIME_SCALE / maxf(value, 0.1))

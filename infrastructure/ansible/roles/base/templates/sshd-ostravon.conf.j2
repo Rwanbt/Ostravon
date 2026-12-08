@@ -1,0 +1,16 @@
+# Managed by Ansible (role base). Loaded before the distribution defaults,
+# so the first value wins.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PermitEmptyPasswords no
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+# "local", not "no": VS Code Remote-SSH opens a local forward to reach its
+# server component. Remote forwarding stays forbidden.
+AllowTcpForwarding local
+AllowAgentForwarding no
+AllowUsers {{ (base_admins | map(attribute='name') | list + base_ssh_users | map(attribute='name') | list + ([base_bootstrap_user] if base_keep_bootstrap_user else [])) | join(' ') }}

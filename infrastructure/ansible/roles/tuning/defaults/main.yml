@@ -1,0 +1,10 @@
+---
+# Values are the ones the audit justifies (docs/adr/0005):
+# - 8 GiB RAM with no swap: an OOM kill of the game server is worse than a
+#   slow page, so a 2 GiB swap file is an emergency cushion, not a working set.
+# - swappiness 10 keeps anonymous pages resident; the kernel only swaps under
+#   real pressure, which preserves the 60 Hz tick regularity.
+# - journald is capped because /var/log growth is the only unbounded writer.
+tuning_swap_size_mb: 2048
+tuning_swappiness: 10
+tuning_journal_max_use: 200M

@@ -99,6 +99,7 @@ func _check_slide(marker: Marker3D) -> void:
 	await _frames(26)
 	var crouch := InputEventKey.new()
 	crouch.keycode = KEY_C
+	crouch.physical_keycode = KEY_C
 	crouch.pressed = true
 	Input.parse_input_event(crouch)
 	await _frames(3)

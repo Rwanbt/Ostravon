@@ -22,7 +22,8 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(weapon):
 		return
 	_curve.config = weapon.config
-	_status.visible = weapon.equipped
+	# Weapon and ammunition belong to the player HUD; this layer is diagnostic.
+	_status.visible = false
 	_details.visible = _expanded
 	_curve.visible = _expanded
 	var last := weapon.last_impact

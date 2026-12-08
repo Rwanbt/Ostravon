@@ -1,0 +1,10 @@
+# Line endings are part of the contract here: a shell script checked out with
+# CRLF fails on Linux with "bad interpreter", and the deployment scripts run on
+# the server. Keep them LF whatever the workstation's core.autocrlf says.
+*.sh text eol=lf
+*.bash text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+*.j2 text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

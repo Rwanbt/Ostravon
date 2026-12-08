@@ -27,7 +27,7 @@ func _run() -> void:
 	create_timer(180.0).timeout.connect(_timeout)
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	MovementSettingsStore.new().clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -113,10 +113,12 @@ func _check_panel_rows() -> void:
 	var rows := _rows()
 	_expect(rows.get_child_count() == _panel.parameter_keys().size(),
 		"Category filtering keeps the flat historical row list")
-	_expect(_panel.parameter_keys().slice(0, 10) == [
-		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration", &"mouse_sensitivity",
-		&"air_control", &"base_fov", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
-	], "The first ten parameters keep their order")
+	_expect(_panel.parameter_keys().slice(0, 8) == [
+		&"walk_speed", &"sprint_speed", &"acceleration", &"deceleration",
+		&"air_control", &"head_bob_intensity", &"sprint_fov", &"stair_camera_smoothing",
+	] and not _panel.parameter_keys().has(&"mouse_sensitivity")
+		and not _panel.parameter_keys().has(&"base_fov"),
+		"F1 keeps its P0.2.2 calibration order; sensitivity and FOV are player preferences")
 	for key: StringName in [&"slide_input_buffer", &"movement_tilt_degrees", &"landing_dip",
 			&"slide_camera_drop", &"slide_fov_boost"]:
 		_expect(_panel.parameter_keys().has(key), "F1 exposes %s" % key)
@@ -305,10 +307,12 @@ func _check_brief_crouch_tap() -> void:
 func _tap_crouch() -> void:
 	var press := InputEventKey.new()
 	press.keycode = KEY_C
+	press.physical_keycode = KEY_C
 	press.pressed = true
 	Input.parse_input_event(press)
 	var release := InputEventKey.new()
 	release.keycode = KEY_C
+	release.physical_keycode = KEY_C
 	release.pressed = false
 	Input.parse_input_event(release)
 
@@ -366,7 +370,7 @@ func _measure_landing() -> float:
 	var lowest := 0.0
 	for frame in range(120):
 		await physics_frame
-		lowest = minf(lowest, _camera.position.y)
+		lowest = minf(lowest, _camera.effects_offset.y)
 	_release_inputs()
 	await _frames(40)
 	return lowest
@@ -384,9 +388,9 @@ func _check_slide_framing() -> void:
 	Input.action_press(&"crouch")
 	for frame in range(30):
 		await physics_frame
-		if frames_to_eighty == 0 and absf(_camera.position.y) >= 0.08:
+		if frames_to_eighty == 0 and absf(_camera.effects_offset.y) >= 0.08:
 			frames_to_eighty = frame + 1
-	var drop := absf(_camera.position.y)
+	var drop := absf(_camera.effects_offset.y)
 	var boosted_fov := _camera.fov
 	Input.action_release(&"crouch")
 	Input.action_release(&"move_right")
@@ -397,7 +401,7 @@ func _check_slide_framing() -> void:
 	while _player.get_posture() == FpsController.Posture.SLIDING:
 		await physics_frame
 	await _frames(60)
-	_expect(absf(_camera.position.y) < 0.005 and absf(_camera.fov - 75.0) < 0.6,
+	_expect(absf(_camera.effects_offset.y) < 0.005 and absf(_camera.fov - 75.0) < 0.6,
 		"The slide framing returns to rest")
 	_camera.slide_camera_drop = 0.0
 	_camera.slide_fov_boost = 0.0
@@ -406,7 +410,7 @@ func _check_slide_framing() -> void:
 	await _press(&"move_right", 36)
 	Input.action_press(&"crouch")
 	await _frames(30)
-	_expect(absf(_camera.position.y) < 0.005 and absf(_camera.fov - 75.0) < 0.6,
+	_expect(absf(_camera.effects_offset.y) < 0.005 and absf(_camera.fov - 75.0) < 0.6,
 		"Zero slide framing leaves the camera unchanged")
 	_release_inputs()
 	await _frames(40)

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MENU := preload("res://network/multiplayer_lab.tscn")
+const REMOTE_MOVEMENT_TIMEOUT_MS := 4000
 
 var _session: ArenaNetworkSession
 var _failures := 0
@@ -93,11 +94,11 @@ func _check_listen_host() -> void:
 		"Listen host input runs through the authoritative command path")
 	var rounds := local.weapon.ammo.loaded
 	var trigger := InputEventAction.new()
-	trigger.action = &"fire_pistol"
+	trigger.action = &"fire"
 	trigger.pressed = true
 	Input.parse_input_event(trigger)
 	trigger = InputEventAction.new()
-	trigger.action = &"fire_pistol"
+	trigger.action = &"fire"
 	Input.parse_input_event(trigger)
 	await create_timer(0.25).timeout
 	_expect(local.confirmed_shot == 1 and local.weapon.ammo.loaded == rounds - 1,
@@ -147,8 +148,12 @@ func _client() -> void:
 	_expect(local.acknowledged > 0 and _session.latency_ms >= 0
 		and local.body.global_position.distance_to(local_start) > 1.2,
 		"Local movement is driven by acknowledged snapshots")
-	var current_remote := _session.players.get(remote_id) as ArenaNetworkAvatar
-	_expect(current_remote != null and current_remote.global_position.distance_to(remote_start) > 1.2,
+	# The other client may start moving later (bravo joins second and waits
+	# 0.6 s), so wait for its displacement instead of sampling it once.
+	var remote_deadline := Time.get_ticks_msec() + REMOTE_MOVEMENT_TIMEOUT_MS
+	while not _remote_moved(remote_id, remote_start) and Time.get_ticks_msec() < remote_deadline:
+		await process_frame
+	_expect(_remote_moved(remote_id, remote_start),
 		"Remote mannequin interpolates the other player's movement")
 	if _role == "bravo":
 		_mark(_sync_file)
@@ -161,6 +166,11 @@ func _client() -> void:
 			await process_frame
 	_session.disconnect_session()
 	_expect(_session.players.is_empty() and _session.local_id == 0, "Client clears the session on disconnect")
+
+
+func _remote_moved(remote_id: int, remote_start: Vector3) -> bool:
+	var current_remote := _session.players.get(remote_id) as ArenaNetworkAvatar
+	return current_remote != null and current_remote.global_position.distance_to(remote_start) > 1.2
 
 
 func _mark(path: String) -> void:
@@ -178,6 +188,7 @@ func _sprint_is_current(actor: ArenaNetworkAvatar, minimum_sequence: int) -> boo
 func _key_c(pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = KEY_C
+	event.physical_keycode = KEY_C
 	event.pressed = pressed
 	Input.parse_input_event(event)
 

@@ -1,5 +1,69 @@
 # Historique des versions
 
+## En cours — Stabilisation P0.7-alpha
+
+- **Serveur dédié et exploitation** (#23) : preset `Linux Server`, et presets clients renommés `Linux Client` et `Windows Client`. Le fichier `VERSION` devient la source unique de version, et le commit est inscrit dans le build. Le serveur refuse proprement un client d'une autre version (ou un joueur de trop) avant de lui attribuer une place. `--probe hôte:port` sert de vérification de santé sans place de joueur. Le port, le canal et la release se règlent par l'environnement ou la ligne de commande. Les statistiques `TICK_STATS` (P50/P95/P99) sont journalisées toutes les 10 s, et le serveur dédié vide sa sortie à chaque ligne pour le journal systemd.
+- La sonde réseau `basic` attend le déplacement du joueur distant au lieu de l'échantillonner une seule fois ; elle échouait sur les runners GitHub (#24).
+- **Lanceurs de tests** : `run_all.sh` et le nouveau `run_all.ps1` lisent une seule liste `tests/scenarios.txt`, échouent sur une erreur d’import, une suite sans résumé ou un dépassement de délai, isolent `user://` par suite et conservent les journaux dans `build/test-logs/<commit>-<heure>`. Un auto-test injecte un échec, une suite muette et un blocage avant de lancer les vraies suites. `run_all.ps1` n’a pas encore été exécuté sous Windows.
+- `tools/build_exports.sh … --release` refuse un arbre de travail modifié.
+- La sonde réseau `--arsenal` échouait 10 fois sur 10 : elle vérifiait l’arme distante une image après le changement, avant la fin de la descente visuelle.
+- **Préférences** : sensibilité, sensibilité en visée, champ de vision et caméra au lancement quittent la calibration F1 (format 3, reprise automatique des anciennes valeurs). Elles s’appliquent aussi aux avatars réseau, hôte comme client, et survivent au respawn. Les modes d’affichage ne sont enregistrés qu’après confirmation ; F11 bascule pour la session. Les valeurs non finies ou mal typées reviennent au défaut. Les curseurs n’écrivent plus le fichier à chaque pas.
+- **Réseau** : le serveur simule au plus une commande par tick de son horloge (réserve de rattrapage de 15 ticks) ; un client qui inondait obtenait 3× la vitesse. Un client en pause ne déplace plus son avatar, et un appui d’âge inconnu après une coupure n’est plus rejoué.
+- **Entrées** : les aides et invites affichent les touches actives. « Aide au ciblage » est retirée : elle ralentissait le stick de 14 % sans tenir compte des cibles. Vibration, volumes Interface et Musique et vitesse « lunette » sont retirés tant qu’ils n’ont pas d’effet.
+- **Gunplay** : les touches 1/2 et l’action réseau d’équipement ne changent plus d’arme pendant un franchissement ou un hissage. Une matrice teste tir, rechargement, mêlée et changement d’arme dans huit états, avec le bilan des munitions.
+- **Postures** : la position allongée ne se quitte plus uniquement avec **X**. **Espace**, un nouvel appui sur **Maj** ou sur **C** lancent le redressement, et **C** maintenu laisse le personnage accroupi. Sauter depuis la position allongée redresse sans décoller. Un sprint déjà maintenu avant de se coucher ne relève pas le personnage : il faut relâcher puis rappuyer.
+- **Rechargement** : il peut démarrer en sprint, en plus de la marche et de l’accroupissement ; il conserve ensuite son minuteur comme avant.
+- **Munitions infinies** : une bascule dans la barre du panneau F1 rend la réserve inépuisable sans supprimer le rechargement — le chargeur se vide, refuse le tir à vide, se recharge avec le même minuteur et ne prélève rien. Elle est active par défaut au chargement du Movement Lab et du Gunplay Lab, s’applique à toutes les armes du laboratoire pour la session et peut être décochée. L’ancien réglage de la catégorie Arme, qui dispensait aussi de recharger, est retiré.
+
+## En cours — Ergonomie et transitions
+
+- Affectations manette et clavier/souris séparées. La réinitialisation de la manette conserve les touches clavier/souris et ne crée plus d’onglet parasite. Le menu Paramètres est opaque et organisé par catégories.
+- Le corps à corps anime le bras gauche, même arme rangée et même si le coup manque. En réseau, la confirmation du coup ne réutilise plus le compteur des tirs.
+- En première personne, le poing suit un arc de préparation, frappe et retour. L’arme s’efface légèrement pendant le geste et la main gauche se refond dans sa prise. Aucun changement de portée, de dégâts ni de cadence.
+- La reprise du sprint se fond dans la fin de l’atterrissage et de la sortie de glissade debout, sans modifier la physique ni la sortie accroupie.
+
+## P0.6.4.6 — Manette remappable, mêlée visible, fondus obéissants
+
+- **Manette remappable** : boutons et axes se capturent depuis l’onglet Commandes, avec un libellé lisible (« A / Croix », « Gâchette droite », « Stick droit X + »). Un conflit échange les liaisons comme au clavier. Start ouvre la pause via l’action `pause`, elle aussi remappable.
+- **Correction d’une perte de liaisons** : l’enregistrement ne conservait que le premier événement d’une action, si bien que recharger les préférences supprimait la gâchette de `fire` ou la touche de `sprint`. Toutes les liaisons sont désormais stockées et restaurées.
+- **Corps à corps visible** : le coup joue une pose de viewmodel dédiée de 0,32 s, avec une confirmation sonore à l’impact et rien dans le vide. Aucune armature ne fournit de clip de mêlée, la pose est donc portée par le haut du corps existant.
+- **Fondus réellement réglables** : tous les types de transition passent par le plafond F1 (`animation_fade`) ; le décollage et la sortie de glissade contournaient le réglage.
+- Le sous-agent d’animation a invalidé sa propre mesure de gain (3,2×) : le code correspondant réappliquait un seek chaque tick et aggravait l’écart des pieds (1,22 m contre 0,08 m). Il a été retiré.
+
+## P0.6.4.5 — Manette, molette et corps à corps
+
+- Changement d’arme à la molette (haut : arme suivante, bas : précédente, avec bouclage) et au bouton manette RB, en solo comme en multijoueur : les actions `NEXT_WEAPON`/`PREVIOUS_WEAPON` passent par le même canal que les touches 1/2, avec la même politique de refus (parkour, mains occupées).
+- Corps à corps sur clic molette, V et clic stick droit : trace en cône de 1,9 m devant la vue, ignore dispersion et munitions, 42 dégâts, 0,65 s de récupération. Il émet un résultat même dans le vide, pour que l’animation puisse jouer un coup manqué.
+- Commandes manette : stick gauche en déplacement, stick droit en visée analogique (taux), RT tirer, LB sprint, A sauter, B accroupir/glisser, X recharger, Start pause, RB arme suivante.
+- Nouvel onglet **Manette** dans les paramètres : aide au ciblage (désactivée/standard/renforcée), zone morte interne et externe, courbe de réponse, vitesse de visée par étage (hanche/visée/lunette), inversion X/Y, vibration, et restauration par défaut. Tout est persisté dans `preferences.json`.
+- Les fondus d’animation sont gradués par type de transition (décollage, atterrissage, posture, cycle), le plafond restant réglable depuis F1. Un test verrouille que la pose dessinée reste à moins de 0,48 m de la phase commandée pendant un balayage de vitesse.
+- Limite connue et documentée : la phase du cycle redémarre à zéro lors d’un passage marche→trot (environ un demi-cycle). `AnimationNodeTransition` force le nouveau clip à la position 0 et ignore les seeks de ses entrées pendant le fondu ; le corriger demande un banc de cycles synchronisés (`AnimationNodeSync`), traité séparément.
+
+## P0.6.4.4 — Saut en glissade et atterrissage en course
+
+- Sauter pendant une glissade ne la subit plus : l’appui déclenche le saut au tick suivant, le personnage se relève et conserve son élan. La vitesse de sortie est plafonnée (`slide_jump_speed_cap`, 7,5 m/s), comme `slideMaxJumpSpeed` du modèle de mouvement de référence, pour que la glissade ne devienne pas un boost de vitesse. Réglable et désactivable par `slide_jump_enabled`.
+- L’atterrissage joue enfin son clip. La vitesse de descente était écrasée par le mouvement résiduel du premier tick au sol, sous le seuil de 1,5 m/s : aucun clip `Jump_Land`/`Land_Soft` ne se déclenchait. Le pic de descente est maintenant mémorisé pendant tout le vol.
+- Une réception en course reprend la course avec le clip d’atterrissage. Une sortie de glissade encore active ne prend plus le pas sur l’atterrissage, ce qui supprimait le rebond « debout en glissant ».
+- Le bloc du menu principal est centré quelle que soit la taille de la fenêtre, au lieu d’être ancré à 96 px du bord gauche.
+
+## P0.6.4.3 — Menus centrés
+
+- Le panneau des paramètres et celui de la pause restent centrés à toute taille de fenêtre. Ils grandissaient depuis leur coin supérieur gauche : le preset de centrage était appliqué sans direction de croissance, ce qui les pinçait en haut à gauche et laissait des colonnes hors écran.
+- Chaque onglet des paramètres défile dans sa propre zone au lieu de se replier sur une hauteur nulle : la page de l’onglet s’étirait sur la hauteur de ses lignes et laissait le contenu collé sous le titre. Le contenu défile verticalement et ne déborde plus horizontalement.
+- Le panneau des paramètres demande 720 × 520 px, avec une colonne de libellés et une valeur de curseur réglées pour tenir côte à côte dès 1280 px de large.
+
+## P0.6.4.2 — Stabilisation de la démo jouable
+
+- Menu principal, pause (Échap), paramètres joueur et retour au menu, en solo comme en multijoueur. Le jeu exporté démarre sur le menu et atteint tous les laboratoires sans l’éditeur.
+- Paramètres persistants dans `user://preferences.json` : mode d’affichage avec retour automatique sans confirmation, résolution, VSync, limite d’images, échelle de rendu, MSAA, volumes par bus (général, effets, interface, musique), inversion de l’axe vertical. La sensibilité et le champ de vision restent enregistrés avec les réglages F1, sans double source.
+- Remappage des commandes avec échange en cas de conflit et retour aux valeurs par défaut. Les touches sont liées par position physique : ZQSD en AZERTY et WASD en QWERTY sans doublons, et la touche 1/& sélectionne bien le pistolet en AZERTY. Actions génériques `fire`, `aim`, `reload`, `weapon_slot_1`, `weapon_slot_2`, `holster_weapon` ; F11 bascule le plein écran.
+- Caméra interpolée entre les ticks physiques : avance régulière à 144 Hz, aucune latence de visée, pas de rebond dans les escaliers.
+- Parité solo/réseau : saut, franchissement, hissage et position allongée en multijoueur, prédits par le client, confirmés par le serveur et visibles chez l’adversaire.
+- Le serveur simule chaque commande une seule fois et dans l’ordre. Chaque paquet répète les huit dernières commandes et un trou plus long est rempli par la dernière commande connue. Les instantanés n’envoient l’état de prédiction qu’à son propriétaire et restent sous le MTU.
+- ATH joueur ancré aux bords (arme, munitions, rechargement, santé et réapparition en duel). Les informations techniques passent sous F4.
+- Sons des armes des autres joueurs spatialisés, polyphonie des rafales, origine logique du tir configurable par arme.
+- Lanceurs bash des tests (`tests/run_all.sh`, `tests/run_arena_network_probe.sh`), exports Windows et Linux versionnés (`tools/build_exports.sh`) avec sommes SHA-256. Deux nouvelles suites : cadence d’image et parité réseau. Correction d’une course entre clients dans la sonde Feel.
+
 ## P0.6.4.1 — Correctifs de l’arsenal
 
 - Alignement des tirs et du réticule en vue épaule pour les deux armes, avec obstruction vérifiée depuis l’arme côté serveur.

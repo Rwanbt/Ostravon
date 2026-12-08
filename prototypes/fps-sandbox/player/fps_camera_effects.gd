@@ -61,6 +61,9 @@ var weapon_aim_fov: float = 56.0
 var weapon_kick := Vector2.ZERO
 var weapon_aim_recoil := Vector2.ZERO
 var network_view_offset := Vector3.ZERO
+## Local offset produced by the immersion effects alone, without the network
+## correction or the render interpolation added to the final camera position.
+var effects_offset := Vector3.ZERO
 
 var _motion_fov: float = 75.0
 var _player: FpsController
@@ -77,9 +80,17 @@ var _previous_on_floor: bool = true
 var _previous_vertical_speed: float = 0.0
 var _vault_blend: float = 0.0
 var _parkour_view_y: float = 0.0
+# Eye position at the last two physics ticks. The camera blends them itself so
+# that a stair snap absorbed by _step_offset is not also spread over a tick.
+var _tick_eye_previous := Vector3.ZERO
+var _tick_eye_current := Vector3.ZERO
+var _tick_step_snap: float = 0.0
 
 
 func _ready() -> void:
+	# The camera follows the interpolated eye position but keeps the current
+	# look rotation, so mouse input never waits for the next physics tick.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_player = _find_player()
 	fov = base_fov
 	_motion_fov = base_fov
@@ -89,13 +100,16 @@ func _ready() -> void:
 		_parkour_view_y = _previous_body_y
 		_player.stepped_down.connect(_on_player_stepped_down)
 		_player.respawned.connect(_on_player_respawned)
+		_reset_tick_eye()
 
 
 func _on_player_stepped_down(drop: float) -> void:
 	if stair_camera_smoothing <= 0.0 or drop <= 0.0:
 		return
 	var limit := _player.max_step_height * 1.5
-	_step_offset = clampf(_step_offset + drop, -limit, limit)
+	var absorbed := clampf(_step_offset + drop, -limit, limit) - _step_offset
+	_step_offset += absorbed
+	_tick_step_snap -= absorbed
 
 
 func _on_player_respawned() -> void:
@@ -107,6 +121,7 @@ func _on_player_respawned() -> void:
 	_previous_vertical_speed = 0.0
 	_vault_blend = 0.0
 	_parkour_view_y = _player.global_position.y
+	_reset_tick_eye()
 
 
 func _physics_process(_delta: float) -> void:
@@ -116,9 +131,22 @@ func _physics_process(_delta: float) -> void:
 		_previous_body_y = _player.global_position.y
 		_previous_vertical_speed = 0.0
 		_previous_on_floor = false
-		return
-	_track_landing()
-	_track_stair_steps()
+	else:
+		_track_landing()
+		_track_stair_steps()
+	_record_tick_eye()
+
+
+func _record_tick_eye() -> void:
+	_tick_eye_previous = _tick_eye_current + Vector3.UP * _tick_step_snap
+	_tick_eye_current = (get_parent() as Node3D).global_position
+	_tick_step_snap = 0.0
+
+
+func _reset_tick_eye() -> void:
+	_tick_eye_current = (get_parent() as Node3D).global_position
+	_tick_eye_previous = _tick_eye_current
+	_tick_step_snap = 0.0
 
 
 func _track_landing() -> void:
@@ -150,7 +178,9 @@ func _track_stair_steps() -> void:
 	var threshold := _player.max_step_height * 0.45
 	var limit := _player.max_step_height * 1.5
 	if delta_y > threshold and delta_y <= limit:
-		_step_offset = clampf(_step_offset - delta_y, -limit, limit)
+		var absorbed := clampf(_step_offset - delta_y, -limit, limit) - _step_offset
+		_step_offset += absorbed
+		_tick_step_snap -= absorbed
 
 
 func _process(delta: float) -> void:
@@ -164,12 +194,23 @@ func _process(delta: float) -> void:
 	_update_head_bob(delta)
 	var parkour_offset := _update_parkour_framing(delta)
 	network_view_offset *= exp(-16.0 * delta)
-	position = Vector3(_bob_x,
+	var pivot := get_parent() as Node3D
+	effects_offset = Vector3(_bob_x,
 		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend
-		+ parkour_offset, 0.0) + (get_parent() as Node3D).global_basis.inverse() * network_view_offset
+		+ parkour_offset, 0.0)
+	position = effects_offset + pivot.global_basis.inverse() * (network_view_offset + _interpolation_offset(pivot))
 	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x + weapon_aim_recoil.x)
 	rotation.y = deg_to_rad(weapon_kick.y + weapon_aim_recoil.y)
 	rotation.z = _tilt
+
+
+func _interpolation_offset(pivot: Node3D) -> Vector3:
+	if not get_tree().physics_interpolation or not pivot.global_position.is_equal_approx(_tick_eye_current):
+		# Moved since the last tick (teleport, network replay outside physics):
+		# show the current position rather than a stale blend.
+		return Vector3.ZERO
+	var fraction := Engine.get_physics_interpolation_fraction()
+	return _tick_eye_previous.lerp(_tick_eye_current, fraction) - _tick_eye_current
 
 
 func _update_parkour_framing(delta: float) -> float:

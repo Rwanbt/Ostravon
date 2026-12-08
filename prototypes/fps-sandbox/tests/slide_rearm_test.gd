@@ -16,7 +16,7 @@ func _run() -> void:
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, SETTINGS_PATH)
 	var store := MovementSettingsStore.new()
 	store.clear()
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene: String = "res://labs/movement_lab/movement_lab.tscn"
 	if change_scene_to_file(scene) != OK:
 		quit(1)
 		return
@@ -119,6 +119,7 @@ func _check_ceiling_cancel() -> void:
 func _tap_crouch() -> void:
 	var press := InputEventKey.new()
 	press.keycode = KEY_C
+	press.physical_keycode = KEY_C
 	press.pressed = true
 	Input.parse_input_event(press)
 	var release := press.duplicate() as InputEventKey

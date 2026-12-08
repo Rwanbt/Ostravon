@@ -1,0 +1,105 @@
+---
+- name: Check the configuration mode
+  ansible.builtin.assert:
+    that:
+      - wireguard_config_mode in ['managed', 'existing']
+    fail_msg: wireguard_config_mode must be managed or existing.
+
+- name: Refuse placeholder WireGuard keys
+  ansible.builtin.assert:
+    that:
+      - vault_wireguard_private_key is defined
+      - "'REPLACE_WITH' not in vault_wireguard_private_key"
+      - wireguard_peers | map(attribute='public_key') | select('search', 'REPLACE_WITH') | list | length == 0
+    fail_msg: Fill wireguard_peers with real public keys and the vault with the server key.
+  no_log: true
+  when: wireguard_config_mode == 'managed'
+
+- name: Install WireGuard
+  ansible.builtin.apt:
+    name: wireguard-tools
+    state: present
+
+- name: Write the WireGuard configuration
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: "/etc/wireguard/{{ wireguard_interface }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Reload wireguard
+  when: wireguard_config_mode == 'managed'
+
+# Migration path: the keys predate Ansible and must not be regenerated.
+# Fails loudly instead of silently writing a configuration that would drop
+# every enrolled device (WireGuard peers are keyed by public key).
+- name: Verify the existing WireGuard configuration
+  when: wireguard_config_mode == 'existing'
+  block:
+    - name: Stat the existing configuration and keys
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "/etc/wireguard/{{ wireguard_interface }}.conf"
+        - /etc/wireguard/server.key
+        - /etc/wireguard/server.pub
+      register: wireguard_existing
+
+    - name: Refuse to continue without the existing keys
+      ansible.builtin.assert:
+        that:
+          - wireguard_existing.results | map(attribute='stat.exists') | select('equalto', false) | list | length == 0
+        fail_msg: >-
+          wireguard_config_mode is "existing" but a key file is missing.
+          Restore it from backup (docs/runbooks/full-restore.md) or switch to
+          "managed" with a complete vault.
+
+    - name: Refuse a world-readable private key
+      ansible.builtin.assert:
+        that:
+          - item.stat.mode == '0600'
+        fail_msg: "{{ item.item }} must be mode 0600, found {{ item.stat.mode }}."
+      loop: "{{ wireguard_existing.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+- name: Install the peer administration script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../scripts/ostravon-peer.sh"
+    dest: "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Expose the peer script on PATH
+  ansible.builtin.file:
+    src: "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+    dest: /usr/local/sbin/ostravon-peer
+    state: link
+    force: true
+
+# Additive enrolment: an already-enrolled peer is reported unchanged, a new one
+# is appended and applied with wg syncconf, which keeps existing tunnels up.
+- name: Enrol the declared peers without rewriting the interface
+  ansible.builtin.command:
+    argv:
+      - "{{ wireguard_peer_script_dir }}/ostravon-peer.sh"
+      - add
+      - "{{ item.name }}"
+      - "{{ item.public_key }}"
+      - "{{ item.address }}"
+  environment:
+    WG_CONF: "/etc/wireguard/{{ wireguard_interface }}.conf"
+  loop: "{{ wireguard_peers }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: wireguard_enrolment
+  changed_when: "' added ' in ' ' ~ (wireguard_enrolment.stdout | default('')) ~ ' '"
+  when: wireguard_config_mode == 'existing'
+
+- name: Enable and start WireGuard
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    enabled: true
+    state: started

@@ -1,0 +1,42 @@
+---
+- name: Create the sample directory
+  ansible.builtin.file:
+    path: /var/lib/ostravon/monitor
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the health collector
+  ansible.builtin.copy:
+    src: ostravon-health.sh
+    dest: /usr/local/lib/ostravon/ostravon-health.sh
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart health timer
+
+- name: Install the health unit and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - ostravon-health.service
+    - ostravon-health.timer
+  notify: Restart health timer
+
+- name: Enable the health timer
+  ansible.builtin.systemd_service:
+    name: ostravon-health.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Take a first sample
+  ansible.builtin.command:
+    cmd: /usr/local/lib/ostravon/ostravon-health.sh
+  changed_when: false
+  failed_when: false

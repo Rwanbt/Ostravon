@@ -35,14 +35,14 @@ func _server(alpha: ArenaNetworkAvatar, bravo: ArenaNetworkAvatar) -> void:
 
 func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	await _wait(func(): return local.weapon.equipped)
-	_click(&"equip_smg")
+	_click(&"weapon_slot_2")
 	await _wait(func(): return local.weapon.current_slot == GunplayWeapon.Slot.SMG)
 	var corrections := local.prediction.corrections
-	_action(&"fire_pistol", true)
+	_action(&"fire", true)
 	await _wait(func(): return local.confirmed_shot >= 2)
 	local.body.global_position += Vector3.UP * 0.45
 	await _wait(func(): return local.confirmed_shot >= 6)
-	_action(&"fire_pistol", false)
+	_action(&"fire", false)
 	await create_timer(0.35).timeout
 	var count := local.confirmed_shot
 	await create_timer(0.20).timeout
@@ -51,18 +51,18 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(local.prediction.corrections > corrections,
 		"Client reconciles the imposed error during firearm use (%d → %d)" % [corrections, local.prediction.corrections])
 	var saved := local.weapon.ammo.loaded
-	_click(&"equip_pistol")
+	_click(&"weapon_slot_1")
 	await _wait(func(): return local.weapon.current_slot == GunplayWeapon.Slot.PISTOL)
 	_expect(local.weapon.ammo.loaded == 12, "Key 1 switches to the independent pistol magazine")
-	_click(&"equip_smg")
+	_click(&"weapon_slot_2")
 	await _wait(func(): return local.weapon.current_slot == GunplayWeapon.Slot.SMG)
 	_expect(local.weapon.ammo.loaded == saved, "Selecting the P90 restores its previous ammunition")
-	_click(&"reload_pistol")
+	_click(&"reload")
 	await _wait(func(): return local.weapon.reload_remaining > 0.0)
 	_expect(local.weapon.reload_duration == 2.0 and local.weapon.ammo.loaded == saved,
 		"P90 reload timing and ammunition are replicated")
 	await _wait(func(): return local.body.global_position.distance_to(WEST_LANE) < 0.25)
-	_action(&"aim_pistol", true)
+	_action(&"aim", true)
 	await _wait(func(): return local.weapon.handling.aim_fraction > 0.90)
 	await _single_compensated_shot(local)
 	await _wait(func(): return rival.duel.health < 100.0)
@@ -74,13 +74,14 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 		await create_timer(0.13).timeout
 	_expect(rival.duel.health <= 0.0 and local.duel.eliminations == 1,
 		"P90 completes the network duel")
-	_action(&"aim_pistol", false)
+	_action(&"aim", false)
 	await _wait(func(): return _session.players.size() == 1)
 
 
 func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	await _wait(func(): return rival.weapon.current_slot == GunplayWeapon.Slot.SMG and rival.weapon.equipped)
-	await process_frame
+	# WHY: the visual swap keeps the previous model while the weapon lowers.
+	await create_timer(GunplayWeaponVisual.SWAP_LOWER_TIME + 0.05).timeout
 	var visual := rival.weapon.get_node("Visual") as GunplayWeaponVisual
 	_expect(visual._third.name == &"P90Mount" and visual._third.is_visible_in_tree()
 		and is_instance_valid(visual._third.find_child("AnimationPlayer", true, false)),
@@ -99,5 +100,5 @@ func _single_compensated_shot(local: ArenaNetworkAvatar) -> void:
 	_aim_at(local, EAST_LANE)
 	var recoil := local.weapon.aim_recoil
 	local.body.apply_look(-deg_to_rad(recoil.y), -deg_to_rad(recoil.x))
-	_click(&"fire_pistol")
+	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot > after)

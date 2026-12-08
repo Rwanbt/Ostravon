@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://labs/gunplay_lab/gunplay_lab.gd" id="1"]
+[ext_resource type="Script" uid="uid://d10fh8krcgx7x" path="res://ui/binding_prompt.gd" id="binding_prompt"]
 [ext_resource type="PackedScene" path="res://labs/gunplay_lab/training_dummy.tscn" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="Floor"]
@@ -71,6 +72,10 @@ text = "1 Équiper   0 Ranger   Clic G Tirer   Clic D Viser   R Recharger\nF1 R�
 billboard = 1
 pixel_size = 0.0045
 font_size = 56
+
+[node name="Prompt" type="Node" parent="Commands"]
+script = ExtResource("binding_prompt")
+template = "{weapon_slot_1} Équiper   {holster_weapon} Ranger   {fire} Tirer   {aim} Viser   {reload} Recharger\n{toggle_settings} Réglages   {gunplay_statistics} Statistiques   {gunplay_reset_statistics} Réinitialiser les statistiques"
 
 [node name="FiringLine" type="Marker3D" parent="."]
 position = Vector3(0, 0.05, -3.4)

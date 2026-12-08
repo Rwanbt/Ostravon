@@ -5,12 +5,17 @@ extends Node3D
 const FLASH_DURATION: float = 0.045
 const IMPACT_DURATION: float = 0.19
 const RATE: int = 22050
+const EFFECTS_BUS: StringName = &"Effects"
+# Overlapping voices let an automatic burst keep each shot's tail.
+const SHOT_POLYPHONY: int = 4
+const OBSERVED_SHOT_DISTANCE: float = 60.0
 var _flashes: Array[Node3D] = []
 var _impact: Node3D
 var _impact_pieces: Array[MeshInstance3D] = []
 var _impact_directions: Array[Vector3] = []
 var _effect_material: StandardMaterial3D
 var _audio: AudioStreamPlayer
+var _world_audio: AudioStreamPlayer3D
 var _confirmation: AudioStreamPlayer
 var _shot: AudioStreamWAV
 var _reload: AudioStreamWAV
@@ -24,6 +29,9 @@ var _gain: float = 1.0
 func _ready() -> void:
 	_audio = AudioStreamPlayer.new()
 	_confirmation = AudioStreamPlayer.new()
+	_audio.bus = EFFECTS_BUS
+	_audio.max_polyphony = SHOT_POLYPHONY
+	_confirmation.bus = EFFECTS_BUS
 	add_child(_audio)
 	add_child(_confirmation)
 	_shot = _cue(0.135, 125.0, 0.52, 33.0)
@@ -59,11 +67,22 @@ func retire_muzzles() -> void:
 	_flashes.clear()
 
 
+## Another player's weapon: its sounds come from that player's position and
+## the hit confirmation, which belongs to the shooter, stays silent here.
+func attach_observed_source(source: Node3D) -> void:
+	_world_audio = AudioStreamPlayer3D.new()
+	_world_audio.bus = EFFECTS_BUS
+	_world_audio.max_polyphony = SHOT_POLYPHONY
+	_world_audio.max_distance = OBSERVED_SHOT_DISTANCE
+	_world_audio.position = Vector3.UP * 1.4
+	source.add_child(_world_audio)
+
+
 func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: int) -> void:
 	_gain = visual_gain
 	_flash_age = 0.0
 	_play(_audio, _shot, audio_gain, -11.0, 1.0 + 0.022 * float(ordinal % 5 - 2))
-	if float(result.get("damage", 0.0)) > 0.0:
+	if float(result.get("damage", 0.0)) > 0.0 and _world_audio == null:
 		_play(_confirmation, _head if result.get("zone") == &"head" else _hit, audio_gain, -22.0)
 	if result.has("normal") and visual_gain > 0.0:
 		_start_impact(result)
@@ -73,6 +92,12 @@ func shot(result: Dictionary, visual_gain: float, audio_gain: float, ordinal: in
 
 func reload_cue(gain: float, pitch: float = 1.0) -> void:
 	_play(_audio, _reload, gain, -18.0, pitch)
+
+
+## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
+func melee(landed: bool, gain: float = 1.0) -> void:
+	if landed:
+		_play(_audio, _hit, gain, -16.0, 0.72)
 
 
 func advance(delta: float, gain: float) -> void:
@@ -132,6 +157,7 @@ func _start_impact(result: Dictionary) -> void:
 	var position: Vector3 = result["position"]
 	var up := Vector3.FORWARD if absf(normal.dot(Vector3.UP)) > 0.94 else Vector3.UP
 	_impact.global_transform = Transform3D(Basis.looking_at(normal, up), position + normal * 0.014)
+	_impact.reset_physics_interpolation()
 	var color := Color(0.96, 0.80, 0.37) if result.has("damage") else Color(0.69, 0.85, 0.93)
 	_effect_material.albedo_color = color
 	_effect_material.emission = color
@@ -148,10 +174,11 @@ func _material(color: Color, energy: float) -> StandardMaterial3D:
 	return material
 
 
-func _play(player: AudioStreamPlayer, clip: AudioStreamWAV, gain: float,
+func _play(local_player: AudioStreamPlayer, clip: AudioStreamWAV, gain: float,
 		volume: float, pitch: float = 1.0) -> void:
 	if gain <= 0.0 or DisplayServer.get_name() == "headless":
 		return
+	var player: Node = _world_audio if _world_audio != null and local_player == _audio else local_player
 	player.stream = clip
 	player.volume_db = volume + linear_to_db(gain)
 	player.pitch_scale = pitch

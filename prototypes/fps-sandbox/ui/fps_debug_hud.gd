@@ -23,6 +23,7 @@ const STATE_NAMES: Dictionary[FpsController.State, String] = {
 
 
 var _weapon: GunplayWeapon
+var _diagnostics := false
 
 
 func _ready() -> void:
@@ -37,9 +38,16 @@ func _ready() -> void:
 		add_child(spread)
 
 
+func _input(event: InputEvent) -> void:
+	# Shares F4 with the gunplay statistics without consuming the event.
+	if event.is_action_pressed(&"gunplay_statistics"):
+		_diagnostics = not _diagnostics
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	_readout.get_parent().visible = _diagnostics
 	var first_person := player.get_viewport().get_camera_3d() == player.first_person_camera
 	var aim := _weapon_visual.aim_blend() if first_person and _weapon_visual != null else 0.0
 	_reticle.modulate.a = 1.0 - aim

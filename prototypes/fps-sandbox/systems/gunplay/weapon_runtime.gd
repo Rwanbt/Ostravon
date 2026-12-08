@@ -34,10 +34,15 @@ var third_person_aim := false
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
 var equipped: bool = false
+## Lab convenience, one switch for every carried weapon: the reserve never runs
+## out, but a magazine still empties and must be reloaded, so the reload loop
+## stays exactly the same. Kept out of _reset_actions so a respawn keeps it.
+var infinite_ammo: float = 0.0
 var aim_requested: bool = false
 var cooldown: float = 0.0
 var reload_remaining: float = 0.0
 var reload_duration: float = 0.0
+var melee_cooldown: float = 0.0
 var shots: int = 0
 var hits: int = 0
 var total_damage: float = 0.0
@@ -152,6 +157,12 @@ func present_confirmed_shot(result: Dictionary, ordinal: int, local: bool) -> vo
 	fired.emit(result)
 
 
+func present_confirmed_melee(result: Dictionary, local: bool) -> void:
+	if local and float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	fired.emit(result)
+
+
 func cancel_input() -> void:
 	if _trigger_expires >= 0.0:
 		fire_status = FireStatus.CAPTURE_LOST
@@ -179,19 +190,78 @@ func _fire_refusal() -> FireStatus:
 		return blocked
 	if reload_remaining > 0.0:
 		return FireStatus.RELOADING
-	if ammo.loaded <= 0 and config.infinite_ammo < 0.5:
+	if ammo.loaded <= 0:
 		return FireStatus.EMPTY
 	return FireStatus.NONE
 
 
+## Cycles to the other carried weapon. The wheel is the natural control, so the
+## refusal rules are the ones the slot keys already obey.
+func cycle_weapon(step: int = 1) -> bool:
+	if _hands_busy():
+		return false
+	var slots: Array[Slot] = [Slot.PISTOL, Slot.SMG]
+	var next := slots[(slots.find(current_slot) + step + slots.size()) % slots.size()]
+	select_weapon(next)
+	return true
+
+
+## Player-requested selection (slot keys, network EQUIP): refused, like the
+## wheel, while both hands are busy. select_weapon stays unconditional for
+## respawn and replication.
+func request_weapon(slot: Slot) -> bool:
+	if _hands_busy():
+		return false
+	select_weapon(slot)
+	return true
+
+
+func _hands_busy() -> bool:
+	return player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+		== GunplayHandling.Stance.HANDS_BUSY
+
+
+func melee_refusal() -> FireStatus:
+	if _hands_busy():
+		return FireStatus.INCOMPATIBLE
+	return FireStatus.COOLDOWN if melee_cooldown > 0.0 else FireStatus.NONE
+
+
+## Strikes in front of the player without spending ammunition. Returns true when
+## the strike landed, so the caller can confirm it to the local client.
+func request_melee() -> bool:
+	if melee_refusal() != FireStatus.NONE:
+		return false
+	melee_cooldown = GunplayMelee.COOLDOWN_SECONDS
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	var result := GunplayMelee.resolve(player.get_world_3d().direct_space_state, aim.origin,
+		_intended_direction(aim), exclusions)
+	# The strike always reports, so the viewmodel can swing on a miss as well;
+	# only the returned value says whether something was actually in reach.
+	var landed := not result.is_empty()
+	result["weapon_slot"] = current_slot
+	result["weapon_revision"] = weapon_revision
+	result["melee"] = true
+	if float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	fired.emit(result)
+	return landed
+
+
 func can_reload_here() -> bool:
+	# Sprinting is a stable grounded posture like walking: the player may start a
+	# reload while running instead of being forced to stop.
 	return can_act() and player.get_movement_state() in [
-		FpsController.State.IDLE, FpsController.State.WALKING, FpsController.State.CROUCHED]
+		FpsController.State.IDLE, FpsController.State.WALKING,
+		FpsController.State.SPRINTING, FpsController.State.CROUCHED]
 
 
 func request_reload() -> void:
 	if can_reload_here() and reload_remaining <= 0.0 and cooldown <= 0.0 \
-			and ammo.loaded < config.capacity() and ammo.reserve > 0 and config.infinite_ammo < 0.5:
+			and ammo.loaded < config.capacity() \
+			and (infinite_ammo >= 0.5 or ammo.reserve > 0):
 		reload_duration = config.reload_time
 		reload_remaining = reload_duration
 		_trigger_expires = -1.0
@@ -204,6 +274,7 @@ func reload_progress() -> float:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	melee_cooldown = maxf(0.0, melee_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	var minimum := -delta if _automatic_stream and _trigger_down else 0.0
 	cooldown = maxf(minimum, cooldown - delta)
@@ -214,8 +285,12 @@ func _physics_process(delta: float) -> void:
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)
-			if reload_remaining <= 0.0 and config.infinite_ammo < 0.5:
-				ammo.refill(config.capacity())
+			if reload_remaining <= 0.0:
+				if infinite_ammo >= 0.5:
+					# The reserve is endless, so the magazine fills without drawing from it.
+					ammo.loaded = config.capacity()
+				else:
+					ammo.refill(config.capacity())
 	var stance := GunplayHandling.stance_for(player.get_movement_state())
 	var speed_ratio := player.horizontal_speed / maxf(player.sprint_speed, 0.01)
 	handling.advance(delta, stance, speed_ratio, can_act() and aim_requested and reload_remaining <= 0.0, config)
@@ -239,7 +314,7 @@ func _consume_trigger() -> void:
 
 
 func _fire() -> void:
-	if not ammo.consume(config.infinite_ammo >= 0.5):
+	if not ammo.consume():
 		return
 	fire_status = FireStatus.FIRED
 	# Retain a fractional tick within a burst so 12.5 shots/s does not round down to 12.
@@ -285,14 +360,14 @@ func preview_impact() -> Vector3:
 
 
 func ammo_status() -> String:
-	if config.infinite_ammo >= 0.5:
-		return "∞"
+	if infinite_ammo >= 0.5:
+		return "%d / ∞" % ammo.loaded
 	var stock := "%d / %d" % [ammo.loaded, ammo.reserve]
 	return stock + " · Épuisé" if ammo.loaded == 0 and ammo.reserve == 0 else stock
 
 
 func _muzzle(aim: Transform3D) -> Vector3:
-	return aim * Vector3(0.16, -0.12, -0.51).lerp(Vector3(0.0, -0.075, -0.51), handling.aim_fraction)
+	return aim * config.hip_muzzle_offset.lerp(config.aim_muzzle_offset, handling.aim_fraction)
 
 
 func _intended_direction(aim: Transform3D) -> Vector3:

@@ -8,27 +8,33 @@ param(
     [switch]$Arsenal,
     [switch]$AimHotfix,
     [switch]$Feel,
+    [switch]$Parity,
     [int]$LabRtt = 0,
     [int]$Jitter = 0,
     [double]$Loss = 0
 )
 
 $ErrorActionPreference = 'Stop'
-if (($Duel -or $Feel -or $Arsenal -or $AimHotfix) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
+if (($Duel -or $Feel -or $Arsenal -or $AimHotfix -or $Parity) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
 $project = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path ([IO.Path]::GetTempPath()) ('ostravon-arena-probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $logDir | Out-Null
 $processes = [ordered]@{}
 
+function Get-ProbeScript {
+    if ($Duel) { return 'res://tests/arena_duel_probe.gd' }
+    if ($Arsenal) { return 'res://tests/arena_arsenal_probe.gd' }
+    if ($AimHotfix) { return 'res://tests/arena_aim_hotfix_probe.gd' }
+    if ($Feel) { return 'res://tests/arena_network_feel_probe.gd' }
+    if ($Parity) { return 'res://tests/arena_parity_probe.gd' }
+    return 'res://tests/arena_network_probe.gd'
+}
+
 function Start-Probe([string]$role) {
     $arguments = @('--headless', '--max-fps', '120', '--path', '.', '--script',
-        'res://tests/arena_network_probe.gd', '--', "--probe=$role", "--test-port=$Port")
+        (Get-ProbeScript), '--', "--probe=$role", "--test-port=$Port")
     $arguments += ('"--probe-sync=' + (Join-Path $logDir 'bravo-checked') + '"')
     $arguments += @("--probe-rtt=$LabRtt", "--probe-jitter=$Jitter", "--probe-loss=$Loss")
-    if ($Duel) { $arguments[6] = 'res://tests/arena_duel_probe.gd' }
-    if ($Arsenal) { $arguments[6] = 'res://tests/arena_arsenal_probe.gd' }
-    if ($AimHotfix) { $arguments[6] = 'res://tests/arena_aim_hotfix_probe.gd' }
-    if ($Feel) { $arguments[6] = 'res://tests/arena_network_feel_probe.gd' }
     if ($HostMode) { $arguments += '--host-mode' }
     $processes[$role] = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $project `
         -RedirectStandardOutput (Join-Path $logDir "$role.out") `

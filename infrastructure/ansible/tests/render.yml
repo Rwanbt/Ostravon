@@ -1,0 +1,83 @@
+---
+# Renders the role templates with test values and checks the lock-out guard,
+# locally and without root: ansible-playbook tests/render.yml
+- name: Render Ostravon templates locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    output: "{{ lookup('env', 'RENDER_DIR') | default('/tmp/ostravon-render', true) }}"
+    base_admins:
+      - name: erwan
+        ssh_public_keys: ["ssh-ed25519 AAAATESTKEY erwan@test"]
+    base_keep_bootstrap_user: false
+    base_ssh_users: []
+    base_bootstrap_user: ubuntu
+    wireguard_address: 10.77.0.1/24
+    wireguard_listen_port: 51820
+    wireguard_peers:
+      - {name: erwan, public_key: "TESTPUBLICKEY=", address: 10.77.0.2/32}
+    vault_wireguard_private_key: "TESTPRIVATEKEY="
+    vault_wireguard_preshared_keys: {erwan: "TESTPSK="}
+    ostravon_repository: Rwanbt/Ostravon
+    ostravon_max_defer_minutes: 30
+    ostravon_github_token: ""
+    channel: {name: stable, port: 7001}
+  tasks:
+    - name: Create the output directory
+      ansible.builtin.file:
+        path: "{{ output }}"
+        state: directory
+        mode: "0700"
+
+    - name: Render templates
+      ansible.builtin.template:
+        src: "../roles/{{ item.role }}/templates/{{ item.src }}"
+        dest: "{{ output }}/{{ item.dest }}"
+        mode: "0600"
+      loop:
+        - {role: base, src: sshd-ostravon.conf.j2, dest: sshd.conf}
+        - {role: wireguard, src: wg.conf.j2, dest: wg0.conf}
+        - {role: ostravon, src: channel.env.j2, dest: stable.env}
+
+    - name: Read the rendered files
+      ansible.builtin.slurp:
+        src: "{{ output }}/{{ item }}"
+      loop: [sshd.conf, wg0.conf, stable.env]
+      register: rendered
+
+    - name: Check the rendered content
+      ansible.builtin.assert:
+        that:
+          - "'PermitRootLogin no' in sshd"
+          - "'PasswordAuthentication no' in sshd"
+          - "'AllowUsers erwan\n' in sshd"
+          - "'AllowedIPs = 10.77.0.2/32' in wireguard"
+          - "'OSTRAVON_CHANNEL=stable\nOSTRAVON_PORT=7001' in channel_env"
+      vars:
+        sshd: "{{ rendered.results[0].content | b64decode }}"
+        wireguard: "{{ rendered.results[1].content | b64decode }}"
+        channel_env: "{{ rendered.results[2].content | b64decode }}"
+
+    - name: Closing public SSH from a public address is refused
+      block:
+        - name: Run the firewall guard from a public address
+          ansible.builtin.include_tasks: ../roles/firewall/tasks/guard.yml
+          vars:
+            firewall_ssh_mode: vpn
+            firewall_vpn_verified: true
+            ansible_host: 203.0.113.10
+        - name: The guard should have stopped the run
+          ansible.builtin.fail:
+            msg: Lock-out guard accepted a public address.
+      rescue:
+        - name: Confirm the guard refused
+          ansible.builtin.assert:
+            that: "'Connect through WireGuard' in ansible_failed_result.msg"
+
+    - name: Closing public SSH through the VPN with explicit confirmation is accepted
+      ansible.builtin.include_tasks: ../roles/firewall/tasks/guard.yml
+      vars:
+        firewall_ssh_mode: vpn
+        firewall_vpn_verified: true
+        ansible_host: 10.77.0.1

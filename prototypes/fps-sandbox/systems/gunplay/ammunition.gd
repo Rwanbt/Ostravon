@@ -16,9 +16,7 @@ func reconcile_capacity(capacity: int) -> void:
 		loaded = capacity
 
 
-func consume(infinite: bool) -> bool:
-	if infinite:
-		return true
+func consume() -> bool:
 	if loaded <= 0:
 		return false
 	loaded -= 1

@@ -1,0 +1,69 @@
+---
+# One channel: /opt/ostravon/<c> (root, releases), /var/lib/ostravon/<c>/{deploy,game,probe},
+# /etc/ostravon/<c>.env. See docs/adr/0001-pull-deployment.md.
+- name: "Create release directories for {{ channel.name }}"
+  ansible.builtin.file:
+    path: "/opt/ostravon/{{ channel.name }}/releases"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: "Create deploy state directory for {{ channel.name }}"
+  ansible.builtin.file:
+    path: "/var/lib/ostravon/{{ channel.name }}/deploy"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: "Create server data directories for {{ channel.name }}"
+  ansible.builtin.file:
+    path: "/var/lib/ostravon/{{ channel.name }}/{{ item }}"
+    state: directory
+    owner: "ostravon-{{ channel.name }}"
+    group: "ostravon-{{ channel.name }}"
+    mode: "0700"
+  loop: [game, probe]
+
+- name: "Create the deploy history directory"
+  ansible.builtin.file:
+    path: /var/log/ostravon
+    state: directory
+    owner: root
+    group: adm
+    mode: "0750"
+
+- name: "Create the configuration directory"
+  ansible.builtin.file:
+    path: /etc/ostravon
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: "Write the channel environment file for {{ channel.name }}"
+  ansible.builtin.template:
+    src: channel.env.j2
+    dest: "/etc/ostravon/{{ channel.name }}.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: "Create the drop-in directory for {{ channel.name }}"
+  ansible.builtin.file:
+    path: "/etc/systemd/system/ostravon@{{ channel.name }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: "Prioritise the channel relative to the other one"
+  ansible.builtin.template:
+    src: channel-priority.conf.j2
+    dest: "/etc/systemd/system/ostravon@{{ channel.name }}.service.d/50-priority.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd

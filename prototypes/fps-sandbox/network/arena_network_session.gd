@@ -5,11 +5,27 @@ signal status_changed
 
 const DEFAULT_PORT := 7000
 const SERVER_ID := 1
+const MAX_PLAYERS := 2
+## ENet connections kept beyond the player slots so a health probe always gets in.
+const PROBE_PEER_SLOTS := 2
 const SNAPSHOT_TICKS := 3
 # Covers the command delivery gaps observed on local multiclient runs.
 const COMMAND_TIMEOUT_MS := 425
 const PING_HISTORY := 128
 const ACTION_LIMIT := 8
+# The server simulates each command once, in order, as the client predicted.
+# After a delivery gap it catches up a few commands per tick; a backlog past
+# half a second is trimmed (press counters keep their edges).
+const COMMANDS_PER_TICK := 3
+# Each command packet repeats the latest commands, so the server fills the
+# holes left by lost unreliable packets instead of skipping inputs.
+const COMMAND_REDUNDANCY := 8
+const WIRE_TYPES: Array[int] = [TYPE_INT, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_BOOL, TYPE_BOOL,
+	TYPE_VECTOR3I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL]
+const COMMAND_BACKLOG := 30
+# Server ticks of credit a player may bank while waiting, to catch up after a
+# delivery gap. Bounds the extra speed a client gains by sending faster.
+const CATCH_UP_TICKS := 15
 
 @export_range(1.0, 1000.0) var maximum_health := 100.0
 @export_range(0.1, 60.0) var respawn_delay := 3.0
@@ -29,8 +45,9 @@ class Command:
 	var yaw: float
 	var sprint: bool
 	var crouch: bool
-	var press_count: int
-	var last_consumed_press: int
+	## Cumulative crouch, jump and prone presses; a rise means a new edge.
+	var presses := Vector3i.ZERO
+	var last_consumed := Vector3i.ZERO
 	var arrival_ms: int
 	var pitch: float
 	var aiming: bool
@@ -41,6 +58,14 @@ class Command:
 	var action_life: int
 	var captured: bool
 	var actions: Array[Array] = []
+	var pending: Array[Array] = []
+	var received_sequence: int
+	var received_presses := Vector3i.ZERO
+	## Server ticks this player may still simulate; earned from the server clock.
+	var credit := 0.0
+	var discard_edges := false
+	## Commands simulated so far, for diagnostics and tests.
+	var simulated := 0
 
 var players: Dictionary[int, ArenaNetworkAvatar] = {}
 var message := "Hors ligne"
@@ -51,6 +76,7 @@ var snapshot_interval_ms := 0.0
 var simulation_hz := 0.0
 var legacy_network := false
 var conditions := ArenaNetworkConditions.new()
+var version_gate := ArenaVersionGate.new()
 var _clock_start := 0
 var _clock_tick := 0
 var _received_at := 0
@@ -66,7 +92,8 @@ var _commands: Dictionary[int, Command] = {}
 var _tick := 0
 var _last_snapshot := 0
 var _send_sequence := 0
-var _send_press_count := 0
+var _send_presses := Vector3i.ZERO
+var _recent_commands: Array[Array] = []
 var _sent_times: Dictionary[int, int] = {}
 
 
@@ -76,6 +103,12 @@ func _ready() -> void:
 	clock.session = self
 	clock.process_physics_priority = 30
 	add_child(clock)
+	version_gate.name = "VersionGate"
+	version_gate.admitted.connect(_register)
+	version_gate.refused.connect(disconnect_session)
+	version_gate.has_free_slot = func() -> bool: return players.size() < MAX_PLAYERS
+	version_gate.player_count = func() -> int: return players.size()
+	add_child(version_gate)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): disconnect_session("Serveur inaccessible."))
 	multiplayer.server_disconnected.connect(func(): disconnect_session("Connexion au serveur fermée."))
@@ -86,11 +119,13 @@ func host(nickname: String, port: int, dedicated: bool = false) -> Error:
 	if is_running():
 		return ERR_ALREADY_IN_USE
 	var peer := ENetMultiplayerPeer.new()
-	var result := peer.create_server(port, 2 if dedicated else 1, 3)
+	var result := peer.create_server(port,
+		(MAX_PLAYERS if dedicated else MAX_PLAYERS - 1) + PROBE_PEER_SLOTS, 3)
 	if result != OK:
 		_set_status("Impossible d’ouvrir le port UDP %d (%s)." % [port, error_string(result)])
 		return result
 	_dedicated = dedicated
+	version_gate.is_server = true
 	_start(peer, nickname, true)
 	role = "Serveur dédié" if dedicated else "Hôte"
 	_set_status("Écoute sur le port UDP %d." % port)
@@ -151,10 +186,12 @@ func disconnect_session(reason: String = "Déconnecté.") -> void:
 	conditions.clear()
 	_authority = false
 	_dedicated = false
+	version_gate.is_server = false
 	_tick = 0
 	_last_snapshot = 0
 	_send_sequence = 0
-	_send_press_count = 0
+	_send_presses = Vector3i.ZERO
+	_recent_commands.clear()
 	local_id = 0
 	latency_ms = -1
 	role = ""
@@ -166,18 +203,14 @@ func is_running() -> bool:
 
 
 func _on_connected() -> void:
-	_register_peer.rpc_id(SERVER_ID, _nickname)
+	if not is_running():
+		return
+	version_gate.request_slot(_nickname)
 	_set_status("Connexion établie. Attribution du spawn…")
 
 
-@rpc("any_peer", "call_remote", "reliable")
-func _register_peer(nickname: String) -> void:
-	if _authority:
-		_register(multiplayer.get_remote_sender_id(), nickname)
-
-
 func _register(id: int, nickname: String) -> void:
-	if players.has(id) or players.size() >= 2:
+	if players.has(id) or players.size() >= MAX_PLAYERS:
 		return
 	var slot := 0
 	for avatar in players.values():
@@ -237,7 +270,8 @@ func _broadcast_departure(id: int, peer: ENetMultiplayerPeer) -> void:
 	if _peer != peer:
 		return
 	for recipient in multiplayer.get_peers():
-		if players.has(recipient):
+		# Both clients may leave in the same poll; skip one already closing.
+		if players.has(recipient) and _is_connected(recipient):
 			_despawn_peer.rpc_id(recipient, id)
 
 
@@ -252,11 +286,14 @@ func _despawn_peer(id: int) -> void:
 	status_changed.emit()
 
 
-func _submit_local(direction: Vector2, sprint: bool, crouch: bool, tapped: bool) -> void:
+func _submit_local(direction: Vector2, sprint: bool, crouch: bool, presses: int) -> void:
 	if not players.has(local_id):
 		return
 	_send_sequence += 1
-	_send_press_count += int(tapped)
+	var tapped := bool(presses & LocalFpsInput.Press.CROUCH)
+	var jump := bool(presses & LocalFpsInput.Press.JUMP)
+	var prone := bool(presses & LocalFpsInput.Press.PRONE)
+	_send_presses += Vector3i(int(tapped), int(jump), int(prone))
 	var actor := players[local_id]
 	var look := Vector2(actor.body.global_rotation.y, actor.look_pitch())
 	var captured := actor.controls.is_captured()
@@ -265,77 +302,129 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, tapped: bool)
 	var third_person := actor.weapon.third_person_aim
 	if _authority:
 		_accept_command(local_id, _send_sequence, direction, look, sprint, crouch,
-			_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person)
+			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person)
 	else:
 		_sent_times[_send_sequence] = Time.get_ticks_msec()
 		_sent_times.erase(_send_sequence - PING_HISTORY)
 		if actor.prediction != null and actor.duel.health > 0.0:
-			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped],
+			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped, jump, prone],
 				1.0 / float(Engine.physics_ticks_per_second))
+		_recent_commands.append([_send_sequence, direction, look, sprint, crouch,
+			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person])
+		while _recent_commands.size() > COMMAND_REDUNDANCY:
+			_recent_commands.pop_front()
+		var batch := _recent_commands.duplicate(true)
 		if conditions.is_active():
-			conditions.offer(_send_movement.bind(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person), false)
+			conditions.offer(_send_commands.bind(batch), false)
 		else:
-			_send_movement(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person)
-		if tapped or _required_view_sequence == _send_sequence:
-			conditions.offer(_send_movement_edge.bind(_send_sequence, direction, look, sprint, crouch,
-				_send_press_count, actor.duel.life, aiming, captured, trigger_held, third_person), false, true)
+			_send_commands(batch)
+		if presses != 0 or _required_view_sequence == _send_sequence:
+			conditions.offer(_send_command_edge.bind(batch), false, true)
 
 
-func _send_movement(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+func _send_commands(batch: Array) -> void:
 	if _peer != null:
-		_receive_command.rpc_id(SERVER_ID, sequence, direction, look, sprint, crouch,
-			press_count, life, aiming, captured, trigger_held, third_person)
+		_receive_commands.rpc_id(SERVER_ID, batch)
 
 
-func _send_movement_edge(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+func _send_command_edge(batch: Array) -> void:
 	if _peer != null:
-		_receive_movement_edge.rpc_id(SERVER_ID, sequence, direction, look, sprint, crouch,
-			press_count, life, aiming, captured, trigger_held, third_person)
+		_receive_command_edge.rpc_id(SERVER_ID, batch)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _receive_movement_edge(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
-	_receive_command(sequence, direction, look, sprint, crouch, press_count, life, aiming, captured, trigger_held, third_person)
+func _receive_command_edge(batch: Array) -> void:
+	_receive_commands(batch)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _receive_command(sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
-	if _authority:
-		var id := multiplayer.get_remote_sender_id()
-		_accept_command(id, sequence, direction, look, sprint, crouch, press_count, life, aiming, captured, trigger_held, third_person)
+func _receive_commands(batch: Array) -> void:
+	if not _authority or batch.size() > COMMAND_REDUNDANCY:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	for entry: Variant in batch:
+		if _is_wire_command(entry):
+			_accept_command(id, entry[0], entry[1], entry[2], entry[3], entry[4], entry[5],
+				entry[6], entry[7], entry[8], entry[9], entry[10])
+
+
+static func _is_wire_command(entry: Variant) -> bool:
+	if not entry is Array or entry.size() != WIRE_TYPES.size():
+		return false
+	for index in WIRE_TYPES.size():
+		if typeof(entry[index]) != WIRE_TYPES[index]:
+			return false
+	return true
 
 
 func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, press_count: int, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+		crouch: bool, presses: Vector3i, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	var command := _commands.get(id) as Command
-	if command == null or sequence <= command.sequence or not direction.is_finite() or not look.is_finite():
+	if command == null or sequence <= command.received_sequence or not direction.is_finite() or not look.is_finite():
 		return
 	if life != players[id].duel.life:
 		return
-	if press_count < command.press_count or press_count > sequence:
+	var lowest := presses - command.received_presses
+	if mini(lowest.x, mini(lowest.y, lowest.z)) < 0 or maxi(presses.x, maxi(presses.y, presses.z)) > sequence:
 		return
-	command.sequence = sequence
-	command.direction = direction.limit_length()
-	command.yaw = wrapf(look.x, -PI, PI)
-	command.pitch = clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0))
-	command.life = life
-	command.aiming = aiming
-	command.trigger_held = trigger_held
-	command.third_person = third_person
-	command.captured = captured
-	command.sprint = sprint
-	command.crouch = crouch
-	command.press_count = press_count
+	# WHY: after a gap longer than the timeout, the press counter may carry a
+	# press of unknown age; consuming it silently avoids replaying a stale jump.
+	var stale_gap := command.received_sequence > 0 \
+		and sequence - command.received_sequence > _timeout_commands()
+	_fill_lost_commands(command, sequence)
+	command.received_sequence = sequence
+	command.received_presses = presses
 	command.arrival_ms = Time.get_ticks_msec()
+	command.pending.append([sequence, direction.limit_length(), wrapf(look.x, -PI, PI),
+		clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0)), sprint, crouch, presses, life,
+		aiming, trigger_held, third_person, captured, stale_gap])
+	while command.pending.size() > COMMAND_BACKLOG:
+		command.pending.pop_front()
 
 
-func _physics_process(_delta: float) -> void:
+## Commands lost beyond the redundancy window still took a tick on the client.
+## Repeating the last known input keeps the server on the same timeline; its
+## press counters are unchanged, so a repeat never invents a jump or a crouch.
+func _fill_lost_commands(command: Command, sequence: int) -> void:
+	if command.received_sequence == 0 or sequence <= command.received_sequence + 1:
+		return
+	var last: Array = command.pending.back() if not command.pending.is_empty() else _last_applied(command)
+	var first := maxi(command.received_sequence + 1, sequence - COMMAND_BACKLOG)
+	for missing in range(first, sequence):
+		var filler := last.duplicate()
+		filler[0] = missing
+		filler[12] = false
+		command.pending.append(filler)
+
+
+func _last_applied(command: Command) -> Array:
+	return [command.sequence, command.direction, command.yaw, command.pitch, command.sprint, command.crouch,
+		command.presses, command.life, command.aiming, command.trigger_held, command.third_person, command.captured,
+		false]
+
+
+func _take_pending(command: Command) -> void:
+	var entry: Array = command.pending.pop_front()
+	command.sequence = entry[0]
+	command.direction = entry[1]
+	command.yaw = entry[2]
+	command.pitch = entry[3]
+	command.sprint = entry[4]
+	command.crouch = entry[5]
+	command.presses = entry[6]
+	command.life = entry[7]
+	command.aiming = entry[8]
+	command.trigger_held = entry[9]
+	command.third_person = entry[10]
+	command.captured = entry[11]
+	command.discard_edges = entry[12]
+
+
+func _timeout_commands() -> int:
+	return ceili(COMMAND_TIMEOUT_MS * Engine.physics_ticks_per_second / 1000.0)
+
+
+func _physics_process(delta: float) -> void:
 	if _peer == null:
 		return
 	multiplayer.poll()
@@ -344,23 +433,46 @@ func _physics_process(_delta: float) -> void:
 		return
 	var now := Time.get_ticks_msec()
 	for id in _commands:
-		var command := _commands[id]
-		var actor := players[id]
-		if actor.duel.health <= 0.0 or command.action_life != actor.duel.life:
-			command.actions.clear()
-		if actor.duel.health <= 0.0 or actor.duel.life != command.life:
-			command.last_consumed_press = command.press_count
-			continue
+		_simulate_player(players[id], _commands[id], now, delta)
+
+
+func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, delta: float) -> void:
+	if actor.duel.health <= 0.0 or command.action_life != actor.duel.life:
+		command.actions.clear()
+	if actor.duel.health <= 0.0:
+		command.pending.clear()
+		command.last_consumed = command.received_presses
+		command.credit = 0.0
+		return
+	command.credit = minf(command.credit + 1.0, CATCH_UP_TICKS)
+	if command.pending.is_empty():
 		if command.sequence == 0 or now - command.arrival_ms > COMMAND_TIMEOUT_MS:
 			actor.body.set_move_intent(Vector2.ZERO, false, false)
 			actor.weapon.cancel_input()
 			_drop_expired_actions(command)
+			actor.body.advance_network_motion(delta, false)
+		# Otherwise hold the body: the next command continues from this tick.
+		return
+	for step in mini(command.pending.size(), COMMANDS_PER_TICK):
+		if command.credit < 1.0:
+			break
+		command.credit -= 1.0
+		command.simulated += 1
+		_take_pending(command)
+		if actor.duel.life != command.life or command.discard_edges:
+			command.last_consumed = command.presses
+		if actor.duel.life != command.life:
 			continue
-		var tapped := command.press_count > command.last_consumed_press
-		actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, tapped)
+		var pressed := (command.presses - command.last_consumed).clamp(Vector3i.ZERO, Vector3i.ONE)
+		command.last_consumed = command.presses
+		if command.captured:
+			actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, pressed)
+		else:
+			# A suspended or unfocused client only keeps its view.
+			actor.apply_command(Vector2.ZERO, command.yaw, command.pitch, false, false, Vector3i.ZERO)
+		actor.body.advance_network_motion(delta, false)
 		actor.weapon.aim_requested = command.aiming
 		actor.weapon.third_person_aim = command.third_person
-		command.last_consumed_press = command.press_count
 		actor.acknowledged = command.sequence
 		if command.captured:
 			if actor.weapon.config.automatic and not command.trigger_held:
@@ -398,12 +510,30 @@ func _send_snapshots() -> void:
 	if tick - _tick < SNAPSHOT_TICKS:
 		return
 	_tick = tick
-	var samples: Array = []
+	var samples: Dictionary[int, Array] = {}
 	for id in players:
-		samples.append(players[id].snapshot(id))
+		samples[id] = players[id].snapshot(id)
 	for recipient in multiplayer.get_peers():
-		if players.has(recipient):
-			_receive_snapshot.rpc_id(recipient, tick, simulation_hz, samples)
+		if players.has(recipient) and _is_connected(recipient):
+			_receive_snapshot.rpc_id(recipient, tick, simulation_hz, _snapshot_for(recipient, samples))
+
+
+## Only the owner replays its movement, so the prediction state of the other
+## players is left out: it kept two-player snapshots under the MTU.
+func _snapshot_for(recipient: int, samples: Dictionary[int, Array]) -> Array:
+	var view: Array = []
+	for id in samples:
+		var sample := samples[id]
+		if id != recipient:
+			sample = sample.duplicate()
+			sample[ArenaNetworkAvatar.SAMPLE_MOTION] = []
+		view.append(sample)
+	return view
+
+
+func _is_connected(id: int) -> bool:
+	var link := _peer.get_peer(id) if _peer != null else null
+	return link != null and link.get_state() == ENetPacketPeer.STATE_CONNECTED
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
@@ -500,8 +630,11 @@ func _apply_weapon_action(actor: ArenaNetworkAvatar, command: Command) -> void:
 		return
 	command.actions.pop_front()
 	match int(queued[1]):
-		GunplayWeaponInput.Action.EQUIP: actor.weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
-		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.select_weapon(GunplayWeapon.Slot.SMG)
+		GunplayWeaponInput.Action.EQUIP: actor.weapon.request_weapon(GunplayWeapon.Slot.PISTOL)
+		GunplayWeaponInput.Action.EQUIP_SMG: actor.weapon.request_weapon(GunplayWeapon.Slot.SMG)
+		GunplayWeaponInput.Action.NEXT_WEAPON: actor.weapon.cycle_weapon(1)
+		GunplayWeaponInput.Action.PREVIOUS_WEAPON: actor.weapon.cycle_weapon(-1)
+		GunplayWeaponInput.Action.MELEE: actor.weapon.request_melee()
 		GunplayWeaponInput.Action.HOLSTER: actor.weapon.set_equipped(false)
 		GunplayWeaponInput.Action.FIRE: actor.weapon.request_network_shot(queued[0])
 		GunplayWeaponInput.Action.RELEASE_FIRE: actor.weapon.set_trigger(false)
@@ -513,11 +646,27 @@ func _on_confirmed_shot(result: Dictionary, id: int) -> void:
 	actor.duel.protection_remaining = 0.0
 	if result.get("killed", false):
 		actor.duel.eliminations += 1
+	if result.get("melee", false):
+		for recipient in multiplayer.get_peers():
+			if players.has(recipient):
+				_confirm_melee.rpc_id(recipient, id, actor.duel.life, result)
+		return
 	var ordinal := actor.weapon.shots
 	actor.confirmed_shot = ordinal
 	for recipient in multiplayer.get_peers():
 		if players.has(recipient):
 			_confirm_shot.rpc_id(recipient, id, actor.duel.life, ordinal, result)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _confirm_melee(id: int, life: int, result: Dictionary) -> void:
+	conditions.offer(_present_melee.bind(id, life, result), true, true)
+
+
+func _present_melee(id: int, life: int, result: Dictionary) -> void:
+	var actor := players.get(id) as ArenaNetworkAvatar
+	if actor != null and actor.duel.life == life:
+		actor.weapon.present_confirmed_melee(result, id == local_id)
 
 
 @rpc("authority", "call_remote", "reliable")

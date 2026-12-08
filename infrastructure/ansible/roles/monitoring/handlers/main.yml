@@ -1,0 +1,8 @@
+---
+# Only the timer is restarted: the sample itself exits non-zero when a
+# threshold is crossed, which is its job, and must not abort the play.
+- name: Restart health timer
+  ansible.builtin.systemd_service:
+    name: ostravon-health.timer
+    state: restarted
+    daemon_reload: true

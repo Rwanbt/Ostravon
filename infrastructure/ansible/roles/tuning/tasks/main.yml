@@ -1,0 +1,107 @@
+---
+# Stateless swap handling: the active-swap list is the only source of truth, so
+# a second run is a no-op without leaving marker files behind.
+- name: Read the active swap devices
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: tuning_active_swap
+  changed_when: false
+  check_mode: false
+
+- name: Check whether the swap file already exists
+  ansible.builtin.stat:
+    path: /swapfile
+  register: tuning_swap_file
+
+- name: Allocate the swap file
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ tuning_swap_size_mb }}M /swapfile"
+    creates: /swapfile
+  when: not tuning_swap_file.stat.exists
+
+- name: Restrict the swap file
+  ansible.builtin.file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: "0600"
+  # In check mode the allocation above is skipped, so the file may not exist yet.
+  when: tuning_swap_file.stat.exists or not ansible_check_mode
+
+- name: Format the swap file when it carries no signature
+  ansible.builtin.command:
+    cmd: mkswap /swapfile
+  when: "'/swapfile' not in tuning_active_swap.stdout"
+  changed_when: true
+
+- name: Enable the swap file now
+  ansible.builtin.command:
+    cmd: swapon /swapfile
+  when: "'/swapfile' not in tuning_active_swap.stdout"
+  changed_when: true
+
+- name: Enable the swap file at boot
+  ansible.posix.mount:
+    path: none
+    src: /swapfile
+    fstype: swap
+    opts: sw
+    state: present
+
+- name: Apply the memory and network policy
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/60-ostravon.conf
+    content: |
+      # Managed by Ansible (role tuning). See docs/adr/0005.
+      vm.swappiness = {{ tuning_swappiness }}
+      # UDP is the game protocol: a congested receive buffer drops packets the
+      # server would rather absorb. 4 MiB matches rmem_max already in effect.
+      net.core.rmem_max = 4194304
+      net.core.wmem_max = 4194304
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload sysctl
+
+- name: Create the journald drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Cap the journal size
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/60-ostravon.conf
+    content: |
+      # Managed by Ansible (role tuning): /var/log is the only unbounded writer.
+      [Journal]
+      SystemMaxUse={{ tuning_journal_max_use }}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart journald
+
+# A handler notified by an aborted run is lost, and a later run that finds the
+# file unchanged never re-notifies it. Applying the drop-in explicitly keeps
+# the kernel state equal to the declared state on every run.
+- name: Apply the memory and network policy now
+  ansible.builtin.command:
+    cmd: sysctl -p /etc/sysctl.d/60-ostravon.conf
+  changed_when: false
+
+- name: Read the journald start time and the configuration timestamp
+  ansible.builtin.command:
+    cmd: >-
+      test "$(stat -c %Y /etc/systemd/journald.conf.d/60-ostravon.conf)"
+      -gt "$(date -d "$(systemctl show -p ActiveEnterTimestamp --value systemd-journald)" +%s)"
+  register: tuning_journald_stale
+  changed_when: false
+  failed_when: false
+
+- name: Restart journald when its configuration is newer than the running service
+  ansible.builtin.systemd_service:
+    name: systemd-journald
+    state: restarted
+  when: tuning_journald_stale.rc == 0
