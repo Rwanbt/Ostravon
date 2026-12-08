@@ -16,9 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_read_args()
-	create_timer(23.0).timeout.connect(func():
-		push_error("Network feel scenario timed out: %s (%s)" % [_role, _session.message])
-		quit(1))
+	create_timer(23.0).timeout.connect(_on_timeout)
 	var scene := preload("res://network/multiplayer_lab.tscn").instantiate()
 	root.add_child(scene)
 	_session = scene.get_node("Session") as ArenaNetworkSession
@@ -31,6 +29,15 @@ func _run() -> void:
 	print("%s network feel: %d failure(s)" % [_role, _failures])
 	quit(0 if _failures == 0 else 1)
 
+
+func _on_timeout() -> void:
+	for actor: ArenaNetworkAvatar in _session.players.values():
+		var contact := actor.body.get_last_slide_collision()
+		var surface := contact.get_collider() if contact != null else null
+		print("FEEL timeout actor %s position=%s target=%s velocity=%s collision=%s" % [
+			actor.slot, actor.body.global_position, actor._target_position, actor.body.velocity, surface])
+	push_error("Network feel scenario timed out: %s (%s)" % [_role, _session.message])
+	quit(1)
 
 func _read_args() -> void:
 	for argument in OS.get_cmdline_user_args():
@@ -85,79 +92,94 @@ func _client() -> void:
 	var original_id := int(str(rival.name))
 	var tracked: WeakRef = weakref(rival)
 	var side := -1.0 if local.slot == 0 else 1.0
-	while local.body.global_position.distance_to(Vector3(side * 15.0, 0.05, 0.0)) > 0.19:
-		await process_frame
+	var spawn := Vector3(side * 15.0, 0.05, 0.0)
+	if not await _wait_actor(local, func(): return local.body.global_position.distance_to(spawn) <= 0.19, "ramp spawn"):
+		return
+	if not is_instance_valid(rival):
+		_expect(false, "Remote actor departed before the ramp start")
+		return
 	var point := rival.global_position
-	await _climb(local)
-	await _change_direction_and_stop(local)
-	while not FileAccess.file_exists(_barrier + "-roof"):
-		await process_frame
+	if not await _climb(local) or not await _change_direction_and_stop(local):
+		return
+	if not await _wait_actor(local, func(): return FileAccess.file_exists(_barrier + "-roof"), "roof marker"):
+		return
+	if not is_instance_valid(rival):
+		_expect(false, "Remote actor departed before the roof interpolation check")
+		return
 	_expect(rival.global_position.distance_to(point) > 3.0
 		and rival._pose_buffer != null and rival._pose_buffer._samples.size() <= ArenaSnapshotBuffer.LIMIT,
 		"Remote poses move through a bounded interpolation buffer")
-	await _compare_authority(local)
+	if not await _compare_authority(local):
+		return
 	if _role == "bravo":
 		# Alpha still reads this actor; leaving earlier freed it under alpha.
-		while not FileAccess.file_exists(_barrier + "-alpha-observed"):
-			await process_frame
-		await _rejoin(local)
+		if await _wait_actor(local, func(): return FileAccess.file_exists(_barrier + "-alpha-observed"), "observation marker"):
+			await _rejoin(local)
 	else:
 		_write_marker("-alpha-observed")
 		await _observe_reconnect(original_id, tracked)
 
 
-func _climb(local: ArenaNetworkAvatar) -> void:
+func _climb(local: ArenaNetworkAvatar) -> bool:
 	var start := local.body.global_position
 	var first_sequence := _session._send_sequence + 1
 	var input_ms := Time.get_ticks_msec()
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
-	while local.body.global_position.distance_to(start) < 0.016:
-		await process_frame
+	if not await _wait_actor(local, func(): return local.body.global_position.distance_to(start) >= 0.016, "initial movement"):
+		return false
 	var visible := Time.get_ticks_msec() - input_ms
 	_expect(local.prediction != null and visible < 115,
 		"Client begins predicted movement after %d ms" % visible)
 	if _rtt >= 60:
 		_expect(local.acknowledged < first_sequence, "Predicted movement precedes the authoritative acknowledgment")
-	while local._target_position.y < 3.08 or absf(local._target_position.x) > 4.45:
-		await process_frame
+	var reached_roof := func() -> bool:
+		return local._target_position.y >= 3.08 and absf(local._target_position.x) <= 4.45
+	if not await _wait_actor(local, reached_roof, "ramp exit"):
+		return false
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
-	await create_timer(0.30).timeout
+	if not await _settle_actor(local, 0.30, "ramp exit"):
+		return false
 	_expect(local.body.global_position.y > 3.08, "Client follows the ramp onto the walkable roof")
+	return true
 
 
-func _change_direction_and_stop(local: ArenaNetworkAvatar) -> void:
+func _change_direction_and_stop(local: ArenaNetworkAvatar) -> bool:
 	var original_side := -1.0 if local.slot == 0 else 1.0
 	Input.action_press(&"move_left")
-	while local._velocity.z * original_side < 1.5:
-		await process_frame
+	if not await _wait_actor(local, func(): return local._velocity.z * original_side >= 1.5, "strafe"):
+		return false
 	var initial_velocity := local._velocity.z
 	Input.action_release(&"move_left")
 	Input.action_press(&"move_right")
-	while local._velocity.z * original_side > -1.5:
-		await process_frame
+	if not await _wait_actor(local, func(): return local._velocity.z * original_side <= -1.5, "strafe reversal"):
+		return false
 	_expect(initial_velocity * local._velocity.z < 0.0, "Server acknowledges the new velocity after a rapid direction reversal")
-	while absf(local._target_position.z) < 3.1:
-		await process_frame
-	await create_timer(0.36).timeout
+	if not await _wait_actor(local, func(): return absf(local._target_position.z) >= 3.1, "roof rail"):
+		return false
+	if not await _settle_actor(local, 0.36, "rail contact"):
+		return false
 	var collision := local.body.global_position
-	await create_timer(0.16).timeout
+	if not await _settle_actor(local, 0.16, "rail stop"):
+		return false
 	_expect(absf(collision.z) < 3.55 and local.body.global_position.distance_to(collision) < 0.12,
 		"Continuing to move against the rail does not cross it")
 	Input.action_release(&"move_right")
+	return true
 
 
-func _compare_authority(local: ArenaNetworkAvatar) -> void:
+func _compare_authority(local: ArenaNetworkAvatar) -> bool:
 	_expect(_session.get_node("ArenaLab").get_node_or_null("FpsSettingsPanel") == null,
 		"Client has no F1 control of server rules")
 	var prediction := local.prediction
 	var count := prediction.corrections
 	var reference := local.body.global_position
 	local.body.global_position += Vector3.UP * 0.65
-	while prediction.corrections <= count:
-		await process_frame
-	await create_timer(0.22).timeout
+	if not await _wait_actor(local, func(): return prediction.corrections > count, "position reconciliation"):
+		return false
+	if not await _settle_actor(local, 0.22, "reconciliation settle"):
+		return false
 	_expect(local.body.global_position.distance_to(reference) < 0.20
 		and prediction._history.size() <= ArenaMovementPrediction.HISTORY_SIZE
 		and prediction.last_replay <= ArenaMovementPrediction.REPLAY_LIMIT,
@@ -167,6 +189,30 @@ func _compare_authority(local: ArenaNetworkAvatar) -> void:
 	print("FEEL rtt=%d jitter=%d loss=%.0f echo=%d interval=%.1f corrections=%d max=%.3f replay=%d" % [
 		_rtt, _jitter, _loss, _session.latency_ms, _session.snapshot_interval_ms,
 		prediction.corrections, prediction.max_correction, prediction.last_replay])
+	return true
+
+
+func _wait_actor(actor: ArenaNetworkAvatar, condition: Callable, milestone: String) -> bool:
+	while is_instance_valid(actor) and actor.is_inside_tree():
+		if condition.call():
+			return true
+		await process_frame
+	_abort_actor_check(milestone)
+	return false
+
+
+func _settle_actor(actor: ArenaNetworkAvatar, duration: float, milestone: String) -> bool:
+	await create_timer(duration).timeout
+	if is_instance_valid(actor) and actor.is_inside_tree():
+		return true
+	_abort_actor_check(milestone)
+	return false
+
+
+func _abort_actor_check(milestone: String) -> void:
+	for action: StringName in [&"move_forward", &"move_left", &"move_right", &"sprint"]:
+		Input.action_release(action)
+	_expect(false, "Actor departed before " + milestone)
 
 
 func _rejoin(original: ArenaNetworkAvatar) -> void:

@@ -365,13 +365,13 @@ use_collision = true
 material = SubResource("Steel")
 
 [node name="WestRoofScreen" type="CSGBox3D" parent="PvpRoutes"]
-position = Vector3(-2.6, 3.65, 2.4)
+position = Vector3(-2.6, 3.65, 3.88)
 size = Vector3(1.8, 0.9, 0.35)
 use_collision = true
 material = SubResource("West")
 
 [node name="EastRoofScreen" type="CSGBox3D" parent="PvpRoutes"]
-position = Vector3(2.6, 3.65, -2.4)
+position = Vector3(2.6, 3.65, -3.88)
 size = Vector3(1.8, 0.9, 0.35)
 use_collision = true
 material = SubResource("East")

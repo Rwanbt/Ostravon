@@ -29,6 +29,7 @@ func _run() -> void:
 	await _check_slide(west)
 	await _check_jump_and_vault()
 	await _check_lifts()
+	await _check_roof_cover_routes()
 	print("Arena Lab: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -50,6 +51,25 @@ func _check_lifts() -> void:
 	_player.restore_network_motion(snapshot)
 	_expect(_player.capture_network_motion()[FpsController.MotionField.JUMP_PAD] == snapshot[FpsController.MotionField.JUMP_PAD],
 		"Movement snapshots preserve pad contact and cooldown")
+
+
+func _check_roof_cover_routes() -> void:
+	_player.get_node("LocalInput").set_physics_process(false)
+	for origin: float in [0.25, 3.45]:
+		for side: float in [-1.0, 1.0]:
+			var yaw := side * PI * 0.5
+			_player.set_spawn_transform(Transform3D(Basis(Vector3.UP, yaw), Vector3(side * origin, 3.22, 0)))
+			for frame in range(64):
+				_player.set_network_intent(Vector2.RIGHT, yaw, 0.0, false, false, false)
+				await physics_frame
+			var point := _player.global_position
+			var collision := _player.get_last_slide_collision()
+			var rail := &"SouthRoofRail" if side < 0.0 else &"NorthRoofRail"
+			_expect(point.y > 3.08 and absf(point.z) >= 3.10 and absf(point.z) <= 3.55
+				and collision != null and collision.get_collider().name == rail,
+				"The runway at x=%.2f reaches %s at z=%.2f" % [side * origin, rail, point.z])
+	_player.set_network_intent(Vector2.ZERO, 0.0, 0.0, false, false, false)
+	_player.get_node("LocalInput").set_physics_process(true)
 
 
 func _check_geometry(west: Marker3D, east: Marker3D) -> void:
