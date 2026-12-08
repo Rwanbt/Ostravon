@@ -173,6 +173,7 @@ func _check_recorded_audio() -> void:
 	for id in LabWorldPhysics.COURSE_SURFACES:
 		distinct[RecordedAudio.footstep_bank(id)] = true
 	_expect(distinct.size() >= 9, "Course selects distinct banks for almost every surface")
+	_expect(RecordedAudio.footstep_gain_db(&"mud") > RecordedAudio.footstep_gain_db(&"boots"), "Quiet mud recording has explicit source-level compensation")
 	_expect(RecordedAudio.BANKS[&"pistol_shot"].size() >= 3 and RecordedAudio.BANKS[&"smg_shot"].size() >= 3, "Both weapons use recorded shot variants")
 
 

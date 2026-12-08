@@ -38,13 +38,14 @@ func _add_box(body: Node3D, size: Vector3, surface: StringName) -> void:
 	body.add_child(view)
 
 
-func _label(text: String, at: Vector3, parent: Node3D = null) -> void:
+func _label(text: String, at: Vector3, parent: Node3D = null, scale: float = 0.0055) -> void:
 	var label := Label3D.new()
 	label.text = text
 	label.position = at
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.012
-	label.font_size = 48
+	label.pixel_size = scale
+	label.font_size = 44
+	label.outline_size = 6
 	(self if parent == null else parent).add_child(label)
 
 
@@ -67,17 +68,18 @@ func _build_long_lane() -> void:
 		var plate := GunplayHitbox.new()
 		marker.add_child(plate)
 		_add_box(plate, Vector3(0.15, 3.0, 3.0), &"target")
-		_label("%d m" % distance, Vector3(0, 2.0, 0), marker)
+		_label("%d m" % distance, Vector3(0, 2.0, 0), marker, 0.012)
 
 
 func _build_surface_course() -> void:
 	_solid("SurfaceAccess", Vector3(-1.5, DECK_TOP - 0.15, 13.0), Vector3(5, 0.3, 1.0), &"concrete")
 	_solid("EnvironmentDeck", Vector3(-25, DECK_TOP - 0.2, 24), Vector3(54, 0.4, 6), &"concrete")
-	_label("SURFACES • adhérence, déplacement et sons", Vector3(-1, 3.0, 17))
+	_label("PARCOURS DES SOLS", Vector3(-1.5, 2.8, 13.0))
 	for index in COURSE_SURFACES.size():
 		var id := COURSE_SURFACES[index]
 		var tile := _solid("Floor_%s" % id, Vector3(-2.5 - index * 5.0, DECK_TOP - 0.15, 17.25), Vector3(5, 0.3, 7.5), id)
-		_label(CombatSurface.profile(id)["label"], Vector3(0, 2.2, 0), tile)
+		if id != &"water":
+			_label(CombatSurface.profile(id)["label"], Vector3(0, 2.2, 0), tile)
 	# Non-overlapping demonstration volumes, with solid floors for safe entry.
 	_build_gravity_zone()
 	_build_water_zone()
@@ -92,7 +94,7 @@ func _build_gravity_zone() -> void:
 	zone.gravity = 3.0
 	zone.priority = 10.0
 	add_child(zone)
-	_label("GRAVITÉ RÉDUITE • sautez dans le cadre", Vector3(0, -3.2, 0), zone)
+	_label("GRAVITÉ RÉDUITE • SAUTEZ", Vector3(0, -3.2, 0), zone)
 	var outline := StandardMaterial3D.new()
 	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	outline.albedo_color = Color(0.3, 0.85, 0.95)
@@ -112,7 +114,7 @@ func _build_water_zone() -> void:
 	zone.position = Vector3(-47.5, DECK_TOP + 0.35, 17.25)
 	zone.size = Vector3(4.8, 0.7, 7.0)
 	add_child(zone)
-	_label("EAU • amortissement et flottabilité", Vector3(0, 2.0, 0), zone)
+	_label("EAU • ALLONGEZ-VOUS", Vector3(0, 2.0, 0), zone)
 	var float_prop := RigidBody3D.new()
 	float_prop.name = "FloatingProp"
 	float_prop.position = Vector3(-47.5, 0.6, 17.25)

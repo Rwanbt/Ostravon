@@ -173,3 +173,9 @@ static func randomizer(bank: StringName, pitch := 1.035, volume := 0.8) -> Audio
 
 static func footstep_bank(surface: StringName) -> StringName:
 	return FOOTSTEPS.get(surface, &"boots")
+
+
+static func footstep_gain_db(bank: StringName) -> float:
+	# The original mud recording peaks far below the other banks. Preserve a
+	# softer material but avoid nearly inaudible steps at the same gait.
+	return 14.0 if bank == &"mud" else 0.0

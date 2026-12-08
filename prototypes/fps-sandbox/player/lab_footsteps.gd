@@ -56,5 +56,5 @@ func _physics_process(_delta: float) -> void:
 	_audio.stream = _cues[bank]
 	# Use subtle variation only; extreme pitch shifts change the material's timbre.
 	_audio.pitch_scale = 1.0
-	_audio.volume_db = -13.0 + linear_to_db(gain)
+	_audio.volume_db = -13.0 + linear_to_db(gain) + RecordedAudio.footstep_gain_db(bank)
 	_audio.play()

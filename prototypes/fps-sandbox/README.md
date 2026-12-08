@@ -103,6 +103,8 @@ godot --headless --path . --fixed-fps 60 --script res://tests/world_physics_lab_
 ./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles
 ./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles --rtt 100 --jitter 8 --loss 5
 ./tests/run_all.sh "$(command -v godot)"
+# Contrôle du signal audio sans sortie haut-parleur :
+godot --headless --path . --audio-driver Dummy --script res://tests/recorded_audio_render_probe.gd
 ```
 
 Les mêmes scénarios sont déclarés dans `tests/scenarios.txt` pour le lanceur

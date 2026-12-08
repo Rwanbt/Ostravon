@@ -71,4 +71,16 @@ Targeted Godot 4.7.2 test: 44 assertions passed, 0 failed. Normal jump apex
 verified. All 103 imported audio clips report a positive length; this does not
 establish subjective listening quality. Live hitscan trace creation and expiry
 verified without a logical projectile. The user-local `project.godot` edits
-are excluded from the commit. A clean-checkout full regression is required.
+are excluded from the commit. Clean-checkout regression on `856fda0`: 1,246 assertions, all 30 local suites and
+12 ENet scenarios passed. Forward+ Vulkan rendering on the NVIDIA RTX 3060
+completed with three actual scene captures; visual review identified oversized
+labels, subsequently reduced. A separate muted-output Godot Effects-bus
+capture verified nonzero rendered samples for nine representative banks.
+The mud source was much quieter than the others and received explicit 14 dB
+runtime gain compensation. These are engineering checks, not a listening
+acceptance or an exhaustive multi-frame flicker test.
+
+Final follow-up targeted test: 45 assertions passed, 0 failed. Muted audio
+render probe: 9/9 banks yielded nonzero samples; compensated mud peak was
+approximately 0.314 in that run. Full regression was on the preceding code
+commit, prior to the final visual-label and audio-gain-only follow-up.

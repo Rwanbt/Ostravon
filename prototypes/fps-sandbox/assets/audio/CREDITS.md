@@ -55,6 +55,7 @@ games. The synthetic UI hit confirmation remains original project code.
 
 `RecordedAudio` declares explicit stream references so exported builds include
 all clips. Banks select non-repeating variants where possible, with modest
-pitch/level variation. Rubber and a few other materials use proxy banks; mud
+pitch/level variation. The quiet mud source receives 14 dB of runtime gain
+compensation without modifying its original file. Rubber and a few other materials use proxy banks; mud
 currently has one recorded variant. Further listening and mixing are required.
 No claim is made that these clips have been auditioned on the target speakers.
