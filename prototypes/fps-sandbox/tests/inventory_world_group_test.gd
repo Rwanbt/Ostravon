@@ -6,6 +6,7 @@ const Drops = preload("res://systems/inventory/inventory_world_drops.gd")
 const Quickbar = preload("res://systems/inventory/inventory_quickbar.gd")
 
 var _failures: int = 0
+var _checks: int = 0
 
 
 func _initialize() -> void:
@@ -50,6 +51,7 @@ func _initialize() -> void:
 	var single := drops.drop_stack(bag, 1, Vector3.ZERO)
 	_expect(single > id and not drops.pickup_group(bag, single), "Group pickup cannot consume single record")
 	_expect(drops.pickup_stack(bag, single) and bag.weight_grams() == initial_weight, "Single-drop compatibility")
+	print("Inventory: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
@@ -60,6 +62,7 @@ func _bag(catalog: Catalog, capacity: int, limit: int) -> Bag:
 
 
 func _expect(condition: bool, label: String) -> void:
+	_checks += 1
 	if condition:
 		print("PASS: ", label)
 	else:
