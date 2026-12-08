@@ -280,6 +280,15 @@ func _set_infinite_ammo(enabled: bool) -> void:
 		_weapon.infinite_ammo = 1.0 if enabled else 0.0
 
 
+## The scene decides the starting value (the combined lab arms it by default), so
+## the switch reads the weapon each time the panel opens instead of trusting the
+## state it built in _ready, which runs before the lab's own setup.
+func _sync_lab_toggle() -> void:
+	if _infinite_ammo_toggle == null or not is_instance_valid(_weapon):
+		return
+	_infinite_ammo_toggle.set_pressed_no_signal(_weapon.infinite_ammo >= 0.5)
+
+
 func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
 	_gunplay = _weapon.config
 	_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
@@ -339,6 +348,8 @@ func has_custom_profile() -> bool:
 func toggle() -> void:
 	_open = not _open
 	visible = _open
+	if _open:
+		_sync_lab_toggle()
 	_apply_input_state()
 	if not _open:
 		_save_settings()
@@ -490,9 +501,8 @@ func _build_lab_toggle() -> void:
 	_infinite_ammo_toggle.tooltip_text = (
 		"Le chargeur se vide et se recharge normalement ; la réserve ne s'épuise jamais.")
 	_infinite_ammo_toggle.visible = is_instance_valid(_weapon)
-	if is_instance_valid(_weapon):
-		_infinite_ammo_toggle.set_pressed_no_signal(_weapon.infinite_ammo >= 0.5)
 	_infinite_ammo_toggle.toggled.connect(_set_infinite_ammo)
+	_sync_lab_toggle()
 	var title := _layout.get_node_or_null("Title") as Label
 	if title == null:
 		_layout.add_child(_infinite_ammo_toggle)

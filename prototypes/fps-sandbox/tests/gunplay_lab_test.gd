@@ -29,6 +29,9 @@ func _run() -> void:
 	_player.set_spawn_transform(firing_line.global_transform)
 	await _frames(18)
 
+	_expect(_weapon.infinite_ammo >= 0.5, "The combined lab starts with an endless reserve")
+	await _check_lab_default_switch()
+
 	_check_import()
 	_check_curve()
 	await _check_live_input()
@@ -49,6 +52,20 @@ func _run() -> void:
 	store.clear()
 	print("Gunplay Lab: %d passed, %d failed." % [_checks - _failed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## The scene arms the endless reserve before the F1 switch is built, so the
+## switch has to read the weapon when it opens. The mechanics checks below run
+## with a finite reserve, which is the case the tuning was written for.
+func _check_lab_default_switch() -> void:
+	var panel := current_scene.get_node("FpsSettingsPanel") as FpsSettingsPanel
+	panel.toggle()
+	await _frames(2)
+	var toggle := panel.find_child("InfiniteAmmoToggle", true, false) as CheckButton
+	_expect(toggle != null and toggle.button_pressed,
+		"F1 shows the lab's endless reserve as enabled")
+	panel.toggle()
+	_weapon.infinite_ammo = 0.0
 
 
 func _check_import() -> void:
@@ -191,16 +208,22 @@ func _check_infinite_ammo_toggle() -> void:
 	var panel := current_scene.get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel
 	var toggle: CheckButton = null
 	if panel != null:
+		# Opening the panel re-reads the weapon, which the mechanics checks left
+		# on a finite reserve.
+		panel.toggle()
+		await _frames(2)
 		toggle = panel.find_child("InfiniteAmmoToggle", true, false) as CheckButton
 	_expect(toggle != null, "F1 exposes the infinite ammunition toggle")
 	if toggle == null:
 		return
+	_expect(not toggle.button_pressed, "The switch follows the weapon's current state")
 	toggle.button_pressed = true
 	_expect(_weapon.infinite_ammo >= 0.5 and _weapon.ammo_status().ends_with("∞"),
 		"The toggle arms infinite ammunition and the HUD shows the endless reserve")
 	toggle.button_pressed = false
 	_expect(_weapon.infinite_ammo < 0.5 and _weapon.ammo_status().contains("/"),
 		"The toggle disarms infinite ammunition")
+	panel.toggle()
 
 
 func _check_range_and_cover() -> void:

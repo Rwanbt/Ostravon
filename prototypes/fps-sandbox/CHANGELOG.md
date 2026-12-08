@@ -13,7 +13,7 @@
 - **Gunplay** : les touches 1/2 et l’action réseau d’équipement ne changent plus d’arme pendant un franchissement ou un hissage. Une matrice teste tir, rechargement, mêlée et changement d’arme dans huit états, avec le bilan des munitions.
 - **Postures** : la position allongée ne se quitte plus uniquement avec **X**. **Espace**, un nouvel appui sur **Maj** ou sur **C** lancent le redressement, et **C** maintenu laisse le personnage accroupi. Sauter depuis la position allongée redresse sans décoller. Un sprint déjà maintenu avant de se coucher ne relève pas le personnage : il faut relâcher puis rappuyer.
 - **Rechargement** : il peut démarrer en sprint, en plus de la marche et de l’accroupissement ; il conserve ensuite son minuteur comme avant.
-- **Munitions infinies** : une bascule dans la barre du panneau F1 rend la réserve inépuisable sans supprimer le rechargement — le chargeur se vide, refuse le tir à vide, se recharge avec le même minuteur et ne prélève rien. Elle s’applique à toutes les armes du laboratoire pour la session. L’ancien réglage de la catégorie Arme, qui dispensait aussi de recharger, est retiré.
+- **Munitions infinies** : une bascule dans la barre du panneau F1 rend la réserve inépuisable sans supprimer le rechargement — le chargeur se vide, refuse le tir à vide, se recharge avec le même minuteur et ne prélève rien. Elle est active par défaut au chargement du Movement Lab et du Gunplay Lab, s’applique à toutes les armes du laboratoire pour la session et peut être décochée. L’ancien réglage de la catégorie Arme, qui dispensait aussi de recharger, est retiré.
 
 ## En cours — Ergonomie et transitions
 

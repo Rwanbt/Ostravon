@@ -19,6 +19,9 @@ func _run() -> void:
 	await scene_changed
 	_player = current_scene.get_node("Player") as FpsController
 	_weapon = _player.get_node("GunplayWeapon") as GunplayWeapon
+	# This suite checks the finite-reserve arithmetic; the lab's endless reserve
+	# is covered by gunplay_lab_test.
+	_weapon.infinite_ammo = 0.0
 	var controls := _player.get_node("LocalInput") as LocalFpsInput
 	controls.set_suspended(true)
 	await _check_sprint_and_slide()

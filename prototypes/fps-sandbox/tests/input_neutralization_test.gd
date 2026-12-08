@@ -41,6 +41,8 @@ func _check_focus_loss() -> void:
 	var player := await _load_lab()
 	var input := player.get_node("LocalInput") as LocalFpsInput
 	var weapon := player.get_node("GunplayWeapon") as GunplayWeapon
+	# Compare real magazine counts: the lab's endless reserve would mask a shot.
+	weapon.infinite_ammo = 0.0
 	weapon.set_equipped(true)
 	input.set_capture(true)
 	_press(&"aim", true)

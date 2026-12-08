@@ -36,6 +36,9 @@ func _run() -> void:
 	await scene_changed
 	_player = current_scene.get_node("Player") as FpsController
 	_weapon = _player.get_node("GunplayWeapon") as GunplayWeapon
+	# The permission matrix and the ammunition balance describe the finite
+	# reserve; the lab's endless reserve is covered by gunplay_lab_test.
+	_weapon.infinite_ammo = 0.0
 	_input = _player.get_node("LocalInput") as LocalFpsInput
 	await _frames(10)
 	for action in ACTIONS:
