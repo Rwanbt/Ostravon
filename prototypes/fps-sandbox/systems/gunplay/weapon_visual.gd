@@ -514,10 +514,14 @@ func _on_fire(result: Dictionary) -> void:
 	_camera_kick = (_camera_kick + impulse * cfg.recoil_camera * lerpf(0.85, 0.75, _aim)).limit_length(6.0)
 	_fire_time = SHOT_POSE_TIME
 	_play(_weapon.config.fire_clip, minf(SHOT_POSE_TIME, 1.0 / cfg.fire_rate))
-	var feedback_event := result
-	if observer and result.has("damage"):
-		feedback_event = result.duplicate()
+	var feedback_event := result.duplicate()
+	if observer:
 		feedback_event.erase("damage")
+	# Presentation-only origin, without adding data to the network protocol.
+	var origin := _weapon.player.global_position + Vector3.UP * 1.4
+	if not observer:
+		origin = _camera.global_position - _camera.global_basis.z * 0.35
+	feedback_event["acoustic_origin"] = result.get("tracer_origin", origin)
 	_feedback.shot(feedback_event, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
 
 

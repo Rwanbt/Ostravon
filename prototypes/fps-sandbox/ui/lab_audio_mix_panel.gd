@@ -29,6 +29,34 @@ func _ready() -> void:
 	help.text = "Mixage de développement (dB) · Master / Effets dans les préférences générales · limiteur de sécurité à -1 dB. Tirs : référence +6 dB, marge jusqu’à +12 dB (7 dB de réserve commune)."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(help)
+	var occlusion := CheckButton.new()
+	occlusion.name = "Occlusion"
+	occlusion.text = "Occlusion acoustique (A/B)"
+	occlusion.button_pressed = true
+	occlusion.tooltip_text = "Compare les sons 3D de combat avec et sans obstacles. Réglage de session, indépendant du mix JSON."
+	occlusion.toggled.connect(_set_occlusion)
+	_content.add_child(occlusion)
+	var reflections := CheckButton.new()
+	reflections.name = "EarlyReflections"
+	reflections.text = "Réflexions précoces (A/B)"
+	reflections.button_pressed = LabEarlyReflections.enabled(self)
+	reflections.tooltip_text = "Compare les premiers rebonds géométriques des tirs ; indépendant de l'occlusion et du mix."
+	reflections.toggled.connect(func(value: bool): LabEarlyReflections.set_enabled(self, value))
+	_content.add_child(reflections)
+	var detours := CheckButton.new()
+	detours.name = "IndirectPaths"
+	detours.text = "Contournements acoustiques (A/B)"
+	detours.button_pressed = LabEarlyReflections.detours_enabled(self)
+	detours.tooltip_text = "Compare les chemins indirects par angles et ouvertures ; approximation de diffraction, indépendante des réflexions."
+	detours.toggled.connect(func(value: bool): LabEarlyReflections.set_detours_enabled(self, value))
+	_content.add_child(detours)
+	var materials := CheckButton.new()
+	materials.name = "AcousticMaterials"
+	materials.text = "Matériaux et diffusion (A/B)"
+	materials.button_pressed = LabEarlyReflections.materials_enabled(self)
+	materials.tooltip_text = "Compare les réflexions simples aux réflexions avec absorption spectrale et redistribution directionnelle."
+	materials.toggled.connect(func(value: bool): LabEarlyReflections.set_materials_enabled(self, value))
+	_content.add_child(materials)
 	for bus: StringName in LabAudioMix.DEFAULTS:
 		_add_bus(bus)
 	var actions := HFlowContainer.new()
@@ -130,3 +158,9 @@ func _audition(bank: StringName, index: int, bus: StringName) -> void:
 func stop_preview() -> void:
 	if _preview != null:
 		_preview.stop()
+
+
+func _set_occlusion(enabled: bool) -> void:
+	for node in get_tree().get_nodes_in_group(GunplayFeedback.ACOUSTIC_GROUP):
+		if node is GunplayFeedback and node.get_viewport() == get_viewport():
+			node.set_occlusion_enabled(enabled)

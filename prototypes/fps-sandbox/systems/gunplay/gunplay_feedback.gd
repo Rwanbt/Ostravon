@@ -4,11 +4,13 @@ extends Node3D
 
 const FLASH_DURATION: float = 0.045
 const IMPACT_DURATION: float = 0.19
-const EFFECTS_BUS: StringName = &"Effects"
 # Overlapping voices let an automatic burst keep each shot's tail.
 const SHOT_POLYPHONY: int = 12
-const OBSERVED_SHOT_DISTANCE: float = 60.0
+# Godot's centered 3D panner uses equal-power stereo (-3.0103 dB/channel).
+# Compensate for it to match the previous mono 2D dry shot exactly.
+const CENTERED_SHOT_COMPENSATION_DB := 3.01029995664
 var _flashes: Array[Node3D] = []
+const ACOUSTIC_GROUP := &"lab_acoustic_feedback"
 const IMPACT_SLOTS := 8
 const MARK_SLOTS := 32
 const MARK_DURATION := 6.0
@@ -29,7 +31,7 @@ class ImpactSlot:
 	var pieces: Array[MeshInstance3D] = []
 	var directions: Array[Vector3] = []
 	var material: StandardMaterial3D
-	var audio: AudioStreamPlayer3D
+	var audio: LabOcclusionVoice
 	var age := IMPACT_DURATION
 	var gain := 1.0
 	var scale := 1.0
@@ -42,23 +44,28 @@ var _impacts: Array[ImpactSlot] = []
 var _marks: Array[MarkSlot] = []
 var _tracers: Array[TracerSlot] = []
 var _audio: AudioStreamPlayer
-var _world_audio: AudioStreamPlayer3D
+var _world_audio: LabOcclusionVoice
 var _handling_audio: AudioStreamPlayer
 var _melee_audio: AudioStreamPlayer
-var _world_handling_audio: AudioStreamPlayer3D
-var _world_melee_audio: AudioStreamPlayer3D
+var _world_handling_audio: LabOcclusionVoice
+var _world_melee_audio: LabOcclusionVoice
 var _shot_banks: Array[AudioStreamRandomizer] = []
 var _reload_banks: Array[AudioStreamRandomizer] = []
 var _handling: AudioStreamRandomizer
 var _reload_audio: AudioStreamPlayer
-var _world_reload_audio: AudioStreamPlayer3D
+var _world_reload_audio: LabOcclusionVoice
 var _body_impact: AudioStreamRandomizer
 var _target_impact: AudioStreamRandomizer
 var _surface_cues: Dictionary[StringName, AudioStream] = {}
 var _flash_age: float = FLASH_DURATION
+var _occlusion_enabled := true
+var _direct_shot_voices: Array[Node] = []
+var _next_shot_voice := 0
+var _last_shot_index: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group(ACOUSTIC_GROUP)
 	_audio = AudioStreamPlayer.new()
 	_audio.bus = &"Gunshots"
 	_audio.max_polyphony = SHOT_POLYPHONY
@@ -117,25 +124,17 @@ func retire_muzzles() -> void:
 ## Another player's weapon: its sounds come from that player's position and
 ## the hit confirmation, which belongs to the shooter, stays silent here.
 func attach_observed_source(source: Node3D) -> void:
-	_world_audio = AudioStreamPlayer3D.new()
-	_world_audio.bus = &"Gunshots"
+	_world_audio = _new_spatial_voice(source, &"Gunshots")
 	_world_audio.max_polyphony = SHOT_POLYPHONY
-	_world_audio.max_distance = OBSERVED_SHOT_DISTANCE
-	_world_audio.position = Vector3.UP * 1.4
-	source.add_child(_world_audio)
-	_world_reload_audio = AudioStreamPlayer3D.new()
-	_world_reload_audio.bus = &"Reloads"
-	_world_reload_audio.max_distance = 25.0
-	_world_reload_audio.position = Vector3.UP * 1.4
-	source.add_child(_world_reload_audio)
+	_world_reload_audio = _new_spatial_voice(source, &"Reloads")
 	_world_handling_audio = _new_spatial_voice(source, &"Handling")
 	_world_melee_audio = _new_spatial_voice(source, &"Melee")
 
 
-func _new_spatial_voice(source: Node3D, bus: StringName) -> AudioStreamPlayer3D:
-	var voice := AudioStreamPlayer3D.new()
-	voice.bus = bus
-	voice.max_distance = 25.0
+func _new_spatial_voice(source: Node3D, bus: StringName) -> LabOcclusionVoice:
+	var voice := LabOcclusionVoice.new()
+	voice.occlusion_enabled = _occlusion_enabled
+	LabSpatialAudio.configure(voice, bus)
 	voice.position = Vector3.UP * 1.4
 	source.add_child(voice)
 	return voice
@@ -145,7 +144,11 @@ func shot(result: Dictionary, visual_gain: float, audio_gain: float, _ordinal: i
 	_flash_age = 0.0
 	var slot := clampi(int(result.get("weapon_slot", 0)), 0, _shot_banks.size() - 1)
 	var pitch := 0.82 if slot == GunplayWeapon.Slot.SNIPER else 1.0
-	_play(_audio, _shot_banks[slot], audio_gain, LabAudioMix.BASE_DB[&"Gunshots"], pitch)
+	if DisplayServer.get_name() == "headless":
+		_play(_audio, _shot_banks[slot], audio_gain, pitch)
+	elif audio_gain > 0.0:
+		_play_reflective_shot(_shot_banks[slot], audio_gain, pitch,
+			result.get("acoustic_origin", result.get("tracer_origin", _shot_origin())))
 	if visual_gain > 0.0 and result.has("tracer_origin") and not result.has("projectile_id"):
 		_start_tracer(result["tracer_origin"], result["position"], visual_gain)
 	if result.has("normal"):
@@ -159,8 +162,9 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 	if normal.is_zero_approx():
 		return
 	var impact_bank := impact_audio_kind(result)
-	var has_audio := not impact_bank.is_empty() and audio_gain > 0.0 and DisplayServer.get_name() != "headless"
-	if visual_gain <= 0.0 and not has_audio:
+	var has_audio := not impact_bank.is_empty() and audio_gain > 0.0
+	var audible := has_audio and DisplayServer.get_name() != "headless"
+	if visual_gain <= 0.0 and not audible:
 		return
 	var slot := _acquire_impact()
 	var data := CombatSurface.profile(result.get("surface", &"target" if result.has("damage") else &"generic"))
@@ -174,21 +178,22 @@ func impact(result: Dictionary, visual_gain: float, audio_gain: float) -> void:
 	slot.material.emission = data["color"]
 	slot.age = 0.0
 	slot.node.visible = visual_gain > 0.0
-	slot.audio.stop()
+	slot.audio.cancel_cue()
 	if has_audio:
 		match impact_bank:
 			&"body":
-				slot.audio.bus = &"BodyHits"
+				LabSpatialAudio.configure(slot.audio, &"BodyHits")
 				slot.audio.stream = _body_impact
 			&"plate":
-				slot.audio.bus = &"TargetHits"
+				LabSpatialAudio.configure(slot.audio, &"TargetHits")
 				slot.audio.stream = _target_impact
 			_:
-				slot.audio.bus = &"WorldImpacts"
+				LabSpatialAudio.configure(slot.audio, &"WorldImpacts")
 				slot.audio.stream = _surface_cues[data["cue"]]
-		slot.audio.volume_db = LabAudioMix.event_gain_db(slot.audio.bus, &"", audio_gain)
+		slot.audio.set_nominal_gain(LabAudioMix.event_gain_db(slot.audio.bus, &"", audio_gain))
 		slot.audio.pitch_scale = 1.0
-		slot.audio.play()
+		if audible:
+			slot.audio.queue_cue()
 	# Marks are presentation-only. Never leave world-space marks on moving
 	# actors, nor on an object that just broke and disappeared.
 	if visual_gain > 0.0 and result.get("static_surface", false) and not result.get("surface_destroyed", false):
@@ -210,27 +215,30 @@ func reload_cue(gain: float, duration: float, slot: int) -> void:
 		return
 	var voice: Node = _world_reload_audio if _world_reload_audio != null else _reload_audio
 	var bank := _reload_banks[clampi(slot, 0, _reload_banks.size() - 1)]
-	voice.stop()
+	if voice is LabOcclusionVoice:
+		voice.cancel_cue()
+	else:
+		voice.stop()
 	voice.stream = bank
 	voice.pitch_scale = clampf(bank.get_stream(0).get_length() / maxf(duration, 0.1), 0.75, 1.5)
-	voice.volume_db = LabAudioMix.event_gain_db(&"Reloads", &"", gain)
-	voice.play()
+	_set_event_gain(voice, LabAudioMix.event_gain_db(&"Reloads", &"", gain))
+	_start_voice(voice)
 
 
 func cancel_reload() -> void:
 	_reload_audio.stop()
 	if _world_reload_audio != null:
-		_world_reload_audio.stop()
+		_world_reload_audio.cancel_cue()
 
 
 func handling_cue(gain: float) -> void:
-	_play(_handling_audio, _handling, gain, LabAudioMix.BASE_DB[&"Handling"])
+	_play(_handling_audio, _handling, gain)
 
 
 ## A strike has no gunshot: only a landing one reports, quieter than a bullet hit.
 func melee(landed: bool, gain: float = 1.0) -> void:
 	if landed:
-		_play(_melee_audio, _body_impact, gain, LabAudioMix.BASE_DB[&"Melee"])
+		_play(_melee_audio, _body_impact, gain)
 
 
 func advance(delta: float, gain: float) -> void:
@@ -259,6 +267,7 @@ func advance(delta: float, gain: float) -> void:
 
 
 func reset() -> void:
+	_cancel_shot_voices()
 	_flash_age = FLASH_DURATION
 	cancel_reload()
 	for burst in _flashes:
@@ -266,7 +275,7 @@ func reset() -> void:
 	for slot in _impacts:
 		slot.age = IMPACT_DURATION
 		slot.node.hide()
-		slot.audio.stop()
+		slot.audio.cancel_cue()
 	for mark in _marks:
 		mark.age = MARK_DURATION
 		mark.node.hide()
@@ -355,7 +364,7 @@ func active_mark_count() -> int:
 
 func _acquire_impact() -> ImpactSlot:
 	for slot in _impacts:
-		if slot.age >= IMPACT_DURATION and not slot.audio.playing:
+		if slot.age >= IMPACT_DURATION and not slot.audio.is_busy():
 			return slot
 	if _impacts.size() < IMPACT_SLOTS:
 		var slot := _build_impact()
@@ -390,9 +399,9 @@ func _build_impact() -> ImpactSlot:
 		particle.basis = Basis.looking_at(direction)
 		slot.pieces.append(particle)
 		slot.directions.append(direction)
-	slot.audio = AudioStreamPlayer3D.new()
-	slot.audio.bus = EFFECTS_BUS
-	slot.audio.max_distance = OBSERVED_SHOT_DISTANCE
+	slot.audio = LabOcclusionVoice.new()
+	slot.audio.occlusion_enabled = _occlusion_enabled
+	LabSpatialAudio.configure(slot.audio, &"WorldImpacts")
 	slot.node.add_child(slot.audio)
 	return slot
 
@@ -440,8 +449,8 @@ func _material(color: Color, energy: float) -> StandardMaterial3D:
 
 
 func _play(local_player: AudioStreamPlayer, clip: AudioStream, gain: float,
-		volume: float, pitch: float = 1.0) -> void:
-	if gain <= 0.0 or DisplayServer.get_name() == "headless":
+		pitch: float = 1.0) -> void:
+	if gain <= 0.0:
 		return
 	var player: Node = local_player
 	if _world_audio != null:
@@ -452,7 +461,133 @@ func _play(local_player: AudioStreamPlayer, clip: AudioStream, gain: float,
 		elif local_player == _melee_audio:
 			player = _world_melee_audio
 	player.stream = clip
-	player.volume_db = volume + linear_to_db(gain)
+	_set_event_gain(player, LabAudioMix.event_gain_db(local_player.bus, &"", gain))
 	player.pitch_scale = pitch
-	player.play()
+	# Keep cue configuration verifiable on dedicated/headless instances.
+	if DisplayServer.get_name() != "headless":
+		_start_voice(player)
 
+
+
+func _set_event_gain(voice: Node, gain_db: float) -> void:
+	if voice is LabOcclusionVoice:
+		voice.set_nominal_gain(gain_db)
+	else:
+		voice.volume_db = gain_db
+
+
+func _start_voice(voice: Node) -> void:
+	if voice is LabOcclusionVoice:
+		voice.queue_cue()
+	else:
+		voice.play()
+
+
+func set_occlusion_enabled(enabled: bool) -> void:
+	_occlusion_enabled = enabled
+	for voice: LabOcclusionVoice in [_world_audio, _world_reload_audio, _world_handling_audio, _world_melee_audio]:
+		if is_instance_valid(voice):
+			voice.occlusion_enabled = enabled
+	for slot in _impacts:
+		slot.audio.occlusion_enabled = enabled
+	for voice in _direct_shot_voices:
+		if voice is LabOcclusionVoice:
+			voice.occlusion_enabled = enabled
+
+
+func _shot_origin() -> Vector3:
+	if is_instance_valid(_world_audio):
+		return _world_audio.global_position
+	var camera := get_viewport().get_camera_3d()
+	return camera.global_position - camera.global_basis.z * 0.35 if camera != null else global_position
+
+
+func _pick_shot(bank: AudioStreamRandomizer, pitch: float) -> Dictionary:
+	# The same actual sample and variation must reach direct and reflected paths.
+	var count := bank.streams_count
+	if count <= 0:
+		return {}
+	var previous := int(_last_shot_index.get(bank.get_instance_id(), -1))
+	var choice := randi_range(0, count - 1)
+	if count > 1 and choice == previous:
+		choice = (choice + randi_range(1, count - 1)) % count
+	_last_shot_index[bank.get_instance_id()] = choice
+	var spread := maxf(bank.random_pitch, 1.0)
+	return {"clip": bank.get_stream(choice),
+		"pitch": pitch * randf_range(1.0 / spread, spread),
+		"offset_db": randf_range(-bank.random_volume_offset_db, bank.random_volume_offset_db)}
+
+
+func _play_reflective_shot(bank: AudioStreamRandomizer, gain: float, pitch: float,
+		origin: Vector3) -> void:
+	var sample := _pick_shot(bank, pitch)
+	if sample.is_empty() or gain <= 0.0:
+		return
+	var voice := _acquire_direct_shot_voice()
+	var gain_db := LabAudioMix.event_gain_db(&"Gunshots", &"", gain) + float(sample.offset_db)
+	voice.stream = sample.clip
+	voice.pitch_scale = sample.pitch
+	if voice is LabOcclusionVoice:
+		voice.set_nominal_gain(gain_db)
+	else:
+		voice.global_position = origin
+		voice.volume_db = gain_db + CENTERED_SHOT_COMPENSATION_DB
+		voice.max_db = voice.volume_db
+	if LabEarlyReflections.any_enabled(self):
+		if LabEarlyReflections.acquire(self).submit(self, origin, sample.clip, gain_db, sample.pitch, voice):
+			return
+	_start_voice(voice)
+
+
+func _acquire_direct_shot_voice() -> Node:
+	if _direct_shot_voices.is_empty():
+		_direct_shot_voices.append(_world_audio if _world_audio != null else _new_centered_shot_voice())
+	for voice in _direct_shot_voices:
+		var busy: bool = voice.is_busy() if voice is LabOcclusionVoice else voice.playing
+		if not busy and not LabEarlyReflections.reserved(voice):
+			return voice
+	if _direct_shot_voices.size() < SHOT_POLYPHONY:
+		var voice: Node
+		if _world_audio != null:
+			voice = _new_spatial_voice(_world_audio.get_parent(), &"Gunshots")
+		else:
+			voice = _new_centered_shot_voice()
+		_direct_shot_voices.append(voice)
+		return voice
+	var voice := _direct_shot_voices[_next_shot_voice]
+	_next_shot_voice = (_next_shot_voice + 1) % SHOT_POLYPHONY
+	LabEarlyReflections.release(voice)
+	if voice is LabOcclusionVoice:
+		voice.cancel_cue()
+	else:
+		voice.stop()
+	return voice
+
+
+func _new_centered_shot_voice() -> AudioStreamPlayer3D:
+	# Acoustically non-positional dry sound, but shares the same native
+	# 3D playback scheduling as reflected voices.
+	var voice := AudioStreamPlayer3D.new()
+	voice.bus = &"Gunshots"
+	voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	voice.attenuation_filter_db = 0.0
+	voice.panning_strength = 0.0
+	voice.max_distance = 0.0
+	voice.area_mask = 0
+	add_child(voice)
+	return voice
+
+
+func _cancel_shot_voices() -> void:
+	for voice in _direct_shot_voices:
+		if not is_instance_valid(voice):
+			continue
+		LabEarlyReflections.release(voice)
+		if voice is LabOcclusionVoice:
+			voice.cancel_cue()
+		else:
+			voice.stop()
+	if is_inside_tree():
+		var renderer := LabEarlyReflections.existing(self)
+		if is_instance_valid(renderer):
+			renderer.cancel_source(self)

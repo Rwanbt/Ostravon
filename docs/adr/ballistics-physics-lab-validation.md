@@ -235,3 +235,195 @@ runs (14/14 each). Delay injection was temporary and not committed.
 A fresh disposable import crashed in Godot; reproduction and repeated
 checks used the previously imported isolated checkout instead.
 Windows launcher supplies the same marker path but was not executed.
+
+## Audio presentation headroom follow-up
+
+Base `dev` à `5582227` ; lot correctif isolé. Le chemin réel de lecture
+`GunplayFeedback._play` prenait directement `LabAudioMix.BASE_DB` pour
+les tirs, les manipulations et la mêlée, omettant les -7 dB de réserve
+commune. Les tests précédents de niveau construisaient leur propre lecteur,
+donc ne détectaient pas l'écart. Le calcul est maintenant centralisé par
+`event_gain_db` pour le lecteur local et le lecteur observé. En headless,
+la configuration de voix est inspectable, sans déclencher la lecture.
+
+`gunplay_audio_gain_test.gd` : ancienne équation réintroduite temporairement,
+13/21 (8 échecs de gain) ; équation corrigée, 21/21. La sonde Dummy
+`recorded_audio_render_probe.gd` mesure désormais les vraies voix de
+présentation pour tirs, manipulations et mêlée : 23/23, crête locale
+nominale 0.44085, trim +12 dB 0.87961 (ratio 2.00), six voix superposées
+0.89126 pour un plafond 0.89125. Les banques et le format du profil sont inchangés.
+
+Nouvelle sonde optionnelle `spatial_audio_baseline_probe.gd` : 16/16
+vérifications, atténuation monotone de 1 à 59 m, silence à 61 m, canaux
+gauche/droit distincts. La crête à 1 m atteint néanmoins le limiteur au trim
+de référence. Ce constat est une base de calibration, pas une validation
+des portées ni de la qualité perçue. Voir
+[`docs/rfcs/lab-spatial-acoustics.md`](../rfcs/lab-spatial-acoustics.md).
+Les effets acoustiques avancés ne sont pas implémentés.
+
+Régression complète locale Godot 4.7.2, base `5582227` plus le correctif :
+32 suites locales et 13 scénarios ENet, 1 338 assertions réussies, sortie 0.
+Les sondes audio optionnelles ajoutent séparément 23 + 16 assertions.
+Les deux variantes de parité passent sur cette exécution ; cela ne prouve
+pas l'élimination d'une intermittence historique. Tests Windows et recette
+humaine non exécutés.
+
+## Spatial audio A1 — local experimental calibration
+
+Eight category profiles, inverse attenuation, relative near-gain cap.
+Godot clamps attenuation plus event volume; the first fixed cap (-3 dB)
+reached the limiter at boosted trim and failed the headroom test. The
+revised cap follows each event level and does not flatten quiet events.
+One fixed recorded pistol sample at 1 m: 0.323298 (+6 dB), 0.645064
+(+12 dB), ratio 1.995; signal remains measurable at 200 m and zero
+at 251 m. Legacy mode 26/26, calibrated mode 27/27. Spatial profile
+integration 21/21, event gains 21/21, audio/mobility 29/29.
+See the [calibration proposal](../rfcs/lab-spatial-acoustics.md)
+for full A/B measurements and provisional values. No changes to the
+recorded assets, mix trim format, collision, network protocol or
+gameplay. No occlusion, reverb, underwater or advanced acoustic work.
+Windows and human listening remain unverified.
+
+Full A1 regression on Godot 4.7.2: 33 local suites and 13 ENet
+scenarios, 1,360 checks passed, exit 0. No assertion suppressed.
+
+## Acoustic occlusion A2 — direct-path experiment
+
+Local `LabOcclusionVoice` samples world geometry before starting the
+first queued cue, then every 100 ms during active playback, using a
+120 ms exponential transition. One ray per sample ordinarily, at most
+three when skipping intermediate character bodies. The pending cue is
+cancelled on impact reuse/reload cancellation. Headless game playback
+remains suppressed. F1 A/B bypass preserves mix trims and reaches new
+impact pool slots. Own local gunshot and footsteps remain unchanged.
+
+Geometry and lifecycle suite 14/14; real-signal Dummy probe 10/10.
+At 10 m: fixed pistol clear peak 0.242908, concrete 0.018663, bypass
+0.242908. Tone amplitude-energy ratios at 250 Hz and 6000 Hz:
+0.1790 and 0.0090, relative high-frequency ratio 0.0502.
+23 queries, 57 microseconds cumulative query time in one simple
+geometry test, not a production performance benchmark. A fixed-FPS
+test initially emitted leaked playback warnings; a mixer shutdown
+delay before process exit removed the warning. Integration profiles
+23/23, audio/mobility 32/32. See
+[calibration proposal](../rfcs/lab-spatial-acoustics.md) for limitations.
+No physical material coefficients claimed; global load, listening,
+Windows, and complex geometry remain unverified. A3–A5 not implemented.
+
+Full A2 regression: Godot 4.7.2, 34 local suites and 13 ENet
+scenarios, 1,379 assertions passed, exit 0. Optional acoustic render
+probe 10/10 separately. Prior network intermittence is not declared
+eliminated by this run.
+
+## A3 preparation — geometry-based propagation
+
+User requests reflections around obstacles, diffusion and environmental
+propagation, not just room presets. Revised RFC separates direct transmission,
+early reflected paths, approximate diffraction, diffuse late reverberation,
+energy accounting and bounded client-side work.
+
+Experimental `LabReflectionGeometry` validates first-order image-source
+paths on finite collision surfaces. Godot 4.7.2 geometry suite 10/10.
+A direct 10 m route is blocked; a side-wall path of 14.1421 m remains
+valid, with 12.076 ms extra delay at 343 m/s. Blocking a reflected leg or
+shortening the wall rejects it. Empty space gives no reflection.
+Six discovery rays, at most 18 queries per invocation; incomplete candidate
+sampling, not a general solver. The module is not connected to playback.
+No new audio effect or full A3 regression claimed.
+
+## A3.2 — audible first-order gunshot reflection experiment
+
+`LabEarlyReflections` renders up to two validated paths per gunshot.
+Each shares the direct sample, pitch and event gain, pans from the
+bounce point, and attenuates once over full path length. The 7 shot
+imports now use PCM (raw WAVs unchanged). A delayed copy prefixes
+silence in the sample domain, correcting for pitch. Both dry and wet
+start from synchronized native 3D readers; local dry is centered
+and compensated by +3.0103 dB. The existing mix buses and limiter
+are unchanged. Pipeline 13/13. Three real-time Dummy captures
+26/26: 10 m blocked pistol 0.018681 direct vs 0.090898 with reflection;
+remove wall restores dry, move wall reverses stereo. Relative pulse
+delays 11.848/11.020 ms and 144.756/142.766 ms (computed/measured).
+The timer-based attempt and unsynchronized 2D/3D attempt failed
+sub-block delay tests before the synchronized PCM solution.
+
+Fixed scene reflection budget: 16 queued events, 2 sampled per tick,
+36 rays, 24 preallocated wet readers, 2 paths/event and combined
+relative amplitude <= 0.5. Dry pool 12 per feedback; overflow
+falls back to dry, bypass preserves reserved dry events. A/B separate
+from occlusion, reset cancels all related voices. Optional real-time
+probes cover the captured signal and legacy/centered dry equivalence.
+Direct A2 ray counts may grow with the per-shot pool. Human listening,
+native Windows/real hardware, full load and dynamic path updates
+remain open; only one specular bounce, no diffraction or late field.
+See [calibration proposal](../rfcs/lab-spatial-acoustics.md).
+
+Final A3.2 validation: all 36 local suites passed, 12/13 network
+scenarios passed on the first full run (1,377 assertions in passing
+suites). Normal duel timed out after respawn; isolated replay on
+port 17862 passed 28/28, bringing total covered checks to 1,405.
+Cause of the initial timeout has not been established; no clean
+single-run regression or resolution of network intermittence claimed.
+Optional Dummy probes: reflections 26/26 in three successive runs,
+dry equivalence 7/7, recorded render 23/23, occlusion render 10/10,
+calibrated spatial baseline 27/27. Raw assets SHA256 125/125.
+The dry equivalence comparison was performed in bypass on the same
+PCM sources, not a listening test. No production code publication.
+
+## A3.3 — bounded indirect paths through openings
+
+`LabIndirectGeometry` samples a single waypoint around a blocked
+direct route, checks both free-space legs, and reports total path
+length, arrival direction, bend and relative delay. A clear direct
+route produces no artificial detour. The four-axis search is
+incomplete and not a quantitative diffraction solver. Geometry
+12/12, indirect pipeline 11/11, UI/audio-mobility 38/38. Doorway
+capture 13/13: 10 m direct obstructed, 11.661903 m indirect route
+(4.8452 ms calculated extra delay). Peak direct 0.018681,
+open 0.061592, closed 0.018681, reopened 0.061592; dominant right
+channel. 2200 Hz single-pole filter RMS ratios at 250 Hz/6000 Hz:
+0.993655/0.353308. Three cutoff buckets and bend-dependent
+amplitude are authored heuristics.
+
+Independent bypass and shared A3.2 pool: 2 total indirect paths
+per event, 24 readers, sum <=0.5, 36 reflection plus 34 detour
+rays per tick (A2 separate). Cache 12 filtered PCM variants,
+256 KiB each max. Cold filter 9163 µs vs repeated 8 µs in one
+test; cold path CPU cost remains an explicit optimization issue.
+No new audio assets, network or gameplay changes. Single-bend
+paths only; sampling can miss narrow openings; no dynamic update
+within a playing cue or late field. Windows and human listening
+not yet validated.
+
+Final A3.3 regression: 38 local suites and all 13 ENet scenarios
+passed in a single run, 1,431 assertions, exit 0. Optional probes:
+indirect render 13/13, isolated reflection render 26/26 and dry
+equivalence 7/7. The previous intermittent duel timeout did not
+recur in this run; its cause has not been established.
+
+## A3.4 — material-dependent spectral absorption and scattering
+
+`LabAcousticMaterial` defines 23 independent provisional acoustic
+profiles, including a generic fallback. A pressure reflectivity r
+and a scattering energy fraction s split the specular and sampled
+scattered factors into r*sqrt(1-s) and r*sqrt(s*w), where the bounded
+incidence/departure weight w cannot create reflected energy. Each
+path uses its own validated finite-surface point and travel length.
+This is a sparse first-order approximation, not a room energy solver.
+
+Five native low-pass buses feed Gunshots and Effects, replacing the
+A3.3 cold filtered-PCM cache for both reflection and detour paths.
+The recorded clips and category trims are unchanged. The material
+bypass restores historical specular rendering independently of detours.
+The combined query bound is now 82 indirect rays per tick (48 reflection,
+34 detour; A2 separate), with the original 2 paths/event, 24 voices and
+0.5 amplitude-sum limit. The PCM delay allocation remains bounded.
+
+Local Linux Godot 4.7.2 validation: material geometry/pipeline 16/16;
+39 local suites and all 13 network scenarios, 1450 checks, exit 0.
+The additional real-time Dummy spectral/render probe passed 20/20:
+peak dry/metal/stone/fabric 0.018681/0.105785/0.056034/0.018680;
+wet-only 6000 Hz to 250 Hz energy-amplitude ratios metal 0.829430,
+fabric 0.054483. The latter uses equal-amplitude tones through actual
+selected geometric paths. Human listening, Windows, late reverberation,
+multi-bounce propagation and production-scale profiling remain open.

@@ -43,6 +43,10 @@ func _run() -> void:
 	quit(int(_failed > 0))
 
 func _check_gait() -> void:
+	var voice := _footsteps._audio
+	_expect(voice.bus == &"Footsteps" and is_equal_approx(voice.unit_size, 10.0)
+		and is_equal_approx(voice.max_distance, 25.0) and is_equal_approx(voice.max_db - voice.volume_db, 24.0)
+		and voice.max_polyphony == 1, "Real lab footsteps use their own spatial profile and preserve near gain")
 	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, Vector3(-65, 0.09, -26)))
 	await _frames(18)
 	_weapon.set_equipped(false)
@@ -193,6 +197,49 @@ func _check_mix() -> void:
 	panel.set_category_filter(&"audio_lab")
 	var mixer := panel.find_child("LabAudioMix", true, false) as LabAudioMixPanel
 	_expect(mixer != null and mixer.visible, "F1 exposes a dedicated audio mixer")
+	var toggle := mixer.find_child("Occlusion", true, false) as CheckButton
+	var feedback := _weapon.find_child("Feedback", true, false) as GunplayFeedback
+	_expect(toggle != null and feedback != null and toggle.button_pressed, "F1 exposes the session occlusion A/B switch")
+	if toggle != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		toggle.button_pressed = false
+		_expect(not feedback._impacts[0].audio.occlusion_enabled and LabAudioMix.snapshot() == mix_before,
+			"F1 bypass changes spatial processing without changing category trims")
+		toggle.button_pressed = true
+		_expect(feedback._impacts[0].audio.occlusion_enabled, "F1 restores acoustic processing")
+	var reflections := mixer.find_child("EarlyReflections", true, false) as CheckButton
+	_expect(reflections != null and reflections.button_pressed, "F1 exposes independent early-reflection bypass")
+	if reflections != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		reflections.button_pressed = false
+		_expect(not LabEarlyReflections.enabled(feedback) and feedback._impacts[0].audio.occlusion_enabled
+			and LabAudioMix.snapshot() == mix_before, "Reflection bypass preserves occlusion and the category mix")
+		reflections.button_pressed = true
+		_expect(LabEarlyReflections.enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
+			"Enabling reflections does not allocate audio voices until a real shot")
+	var detours := mixer.find_child("IndirectPaths", true, false) as CheckButton
+	_expect(detours != null and detours.button_pressed, "F1 exposes independent indirect path bypass")
+	if detours != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		detours.button_pressed = false
+		_expect(not LabEarlyReflections.detours_enabled(feedback) and LabEarlyReflections.enabled(feedback)
+			and feedback._impacts[0].audio.occlusion_enabled and LabAudioMix.snapshot() == mix_before,
+			"Indirect path bypass preserves other acoustic contributions and mix")
+		detours.button_pressed = true
+		_expect(LabEarlyReflections.detours_enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
+			"Enabling indirect paths does not allocate a pool before the first shot")
+	var materials := mixer.find_child("AcousticMaterials", true, false) as CheckButton
+	_expect(materials != null and materials.button_pressed, "F1 exposes independent material response bypass")
+	if materials != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		materials.button_pressed = false
+		_expect(not LabEarlyReflections.materials_enabled(feedback) and LabEarlyReflections.enabled(feedback)
+			and LabEarlyReflections.detours_enabled(feedback) and LabAudioMix.snapshot() == mix_before,
+			"Material response bypass preserves other paths and mix")
+		materials.button_pressed = true
+		_expect(LabEarlyReflections.materials_enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
+			"Enabling materials does not allocate a pool before the first shot")
+
 	var all_routed := true
 	for bus: StringName in LabAudioMix.DEFAULTS:
 		var index := AudioServer.get_bus_index(bus)

@@ -1,8 +1,33 @@
-[gd_resource type="AudioBusLayout" load_steps=2 format=3]
+[gd_resource type="AudioBusLayout" load_steps=7 format=3]
 
 [sub_resource type="AudioEffectHardLimiter" id="Limiter_effects"]
 ceiling_db = -1.0
 release = 0.1
+
+[sub_resource type="AudioEffectLowPassFilter" id="LP_1200"]
+cutoff_hz = 1200.0
+resonance = 0.5
+db = 0
+
+[sub_resource type="AudioEffectLowPassFilter" id="LP_2200"]
+cutoff_hz = 2200.0
+resonance = 0.5
+db = 0
+
+[sub_resource type="AudioEffectLowPassFilter" id="LP_3500"]
+cutoff_hz = 3500.0
+resonance = 0.5
+db = 0
+
+[sub_resource type="AudioEffectLowPassFilter" id="LP_6000"]
+cutoff_hz = 6000.0
+resonance = 0.5
+db = 0
+
+[sub_resource type="AudioEffectLowPassFilter" id="LP_10000"]
+cutoff_hz = 10000.0
+resonance = 0.5
+db = 0
 
 [resource]
 bus/1/name = &"Effects"
@@ -81,3 +106,48 @@ bus/11/mute = false
 bus/11/bypass_fx = false
 bus/11/volume_db = 0.0
 bus/11/send = &"Effects"
+
+bus/12/name = &"AcousticLP1200"
+bus/12/solo = false
+bus/12/mute = false
+bus/12/bypass_fx = false
+bus/12/volume_db = 0.0
+bus/12/send = &"Gunshots"
+bus/12/effect/0/effect = SubResource("LP_1200")
+bus/12/effect/0/enabled = true
+
+bus/13/name = &"AcousticLP2200"
+bus/13/solo = false
+bus/13/mute = false
+bus/13/bypass_fx = false
+bus/13/volume_db = 0.0
+bus/13/send = &"Gunshots"
+bus/13/effect/0/effect = SubResource("LP_2200")
+bus/13/effect/0/enabled = true
+
+bus/14/name = &"AcousticLP3500"
+bus/14/solo = false
+bus/14/mute = false
+bus/14/bypass_fx = false
+bus/14/volume_db = 0.0
+bus/14/send = &"Gunshots"
+bus/14/effect/0/effect = SubResource("LP_3500")
+bus/14/effect/0/enabled = true
+
+bus/15/name = &"AcousticLP6000"
+bus/15/solo = false
+bus/15/mute = false
+bus/15/bypass_fx = false
+bus/15/volume_db = 0.0
+bus/15/send = &"Gunshots"
+bus/15/effect/0/effect = SubResource("LP_6000")
+bus/15/effect/0/enabled = true
+
+bus/16/name = &"AcousticLP10000"
+bus/16/solo = false
+bus/16/mute = false
+bus/16/bypass_fx = false
+bus/16/volume_db = 0.0
+bus/16/send = &"Gunshots"
+bus/16/effect/0/effect = SubResource("LP_10000")
+bus/16/effect/0/enabled = true
