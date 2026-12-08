@@ -223,7 +223,7 @@ func _process(delta: float) -> void:
 	_update_recoil(delta, cfg)
 	_update_reload()
 	_presentation.set_armed_body(_weapon.equipped)
-	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92))
+	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92 and (cfg.scope_zoom <= 1.0 or _aim < 0.52)))
 	for child in _first.get_children():
 		if child is Node3D and child != _arms and not child is Marker3D:
 			child.visible = _weapon.equipped
@@ -305,7 +305,8 @@ func _ads_transform(distance: float) -> Transform3D:
 
 func _update_cameras(delta: float, cfg: GunplayConfig, third: bool) -> void:
 	_camera.weapon_zoom = _aim if _weapon.equipped else 0.0
-	_camera.weapon_aim_fov = cfg.aim_fov
+	_camera.weapon_aim_fov = cfg.aim_fov if cfg.scope_zoom <= 1.0 else rad_to_deg(
+		2.0 * atan(tan(deg_to_rad(_camera.base_fov) * 0.5) / cfg.scope_zoom))
 	_camera.weapon_kick = _camera_kick
 	_camera.weapon_aim_recoil = _weapon.aim_recoil if _weapon.equipped else Vector2.ZERO
 	_third_camera.fov = lerpf(70.0, cfg.aim_fov, _aim)

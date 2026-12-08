@@ -10,19 +10,21 @@ param(
     [switch]$Feel,
     [switch]$Parity,
     [switch]$Projectiles,
+    [switch]$PvpSprint,
     [int]$LabRtt = 0,
     [int]$Jitter = 0,
     [double]$Loss = 0
 )
 
 $ErrorActionPreference = 'Stop'
-if (($Duel -or $Feel -or $Arsenal -or $AimHotfix -or $Parity -or $Projectiles) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
+if (($Duel -or $Feel -or $Arsenal -or $AimHotfix -or $Parity -or $Projectiles -or $PvpSprint) -and $HostMode) { throw 'The duel probe uses a dedicated server and two clients.' }
 $project = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path ([IO.Path]::GetTempPath()) ('ostravon-arena-probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $logDir | Out-Null
 $processes = [ordered]@{}
 
 function Get-ProbeScript {
+    if ($PvpSprint) { return 'res://tests/arena_pvp_sprint_probe.gd' }
     if ($Projectiles) { return 'res://tests/arena_projectile_probe.gd' }
     if ($Duel) { return 'res://tests/arena_duel_probe.gd' }
     if ($Arsenal) { return 'res://tests/arena_arsenal_probe.gd' }

@@ -72,8 +72,10 @@ func _ready() -> void:
 	_melee_audio = AudioStreamPlayer.new()
 	_melee_audio.bus = &"Melee"
 	add_child(_melee_audio)
-	_shot_banks.assign([RecordedAudio.randomizer(&"pistol_shot", 1.025, 0.6), RecordedAudio.randomizer(&"smg_shot", 1.025, 0.6)])
-	_reload_banks.assign([RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0), RecordedAudio.randomizer(&"smg_reload", 1.0, 0.0)])
+	_shot_banks.assign([RecordedAudio.randomizer(&"pistol_shot", 1.025, 0.6), RecordedAudio.randomizer(&"smg_shot", 1.025, 0.6),
+		RecordedAudio.randomizer(&"pistol_shot", 1.02, 0.45)])
+	_reload_banks.assign([RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0), RecordedAudio.randomizer(&"smg_reload", 1.0, 0.0),
+		RecordedAudio.randomizer(&"pistol_reload", 1.0, 0.0)])
 	_handling = RecordedAudio.randomizer(&"handling", 1.035, 0.5)
 	_body_impact = RecordedAudio.randomizer(&"body_impact", 1.025, 0.6)
 	_target_impact = RecordedAudio.randomizer(&"target_impact", 1.03, 0.6)
@@ -142,7 +144,8 @@ func _new_spatial_voice(source: Node3D, bus: StringName) -> AudioStreamPlayer3D:
 func shot(result: Dictionary, visual_gain: float, audio_gain: float, _ordinal: int) -> void:
 	_flash_age = 0.0
 	var slot := clampi(int(result.get("weapon_slot", 0)), 0, _shot_banks.size() - 1)
-	_play(_audio, _shot_banks[slot], audio_gain, LabAudioMix.BASE_DB[&"Gunshots"])
+	var pitch := 0.82 if slot == GunplayWeapon.Slot.SNIPER else 1.0
+	_play(_audio, _shot_banks[slot], audio_gain, LabAudioMix.BASE_DB[&"Gunshots"], pitch)
 	if visual_gain > 0.0 and result.has("tracer_origin") and not result.has("projectile_id"):
 		_start_tracer(result["tracer_origin"], result["position"], visual_gain)
 	if result.has("normal"):

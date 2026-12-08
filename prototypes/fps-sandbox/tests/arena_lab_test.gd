@@ -28,8 +28,28 @@ func _run() -> void:
 		await _check_routes(marker)
 	await _check_slide(west)
 	await _check_jump_and_vault()
+	await _check_lifts()
 	print("Arena Lab: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_lifts() -> void:
+	var pads := get_nodes_in_group(ArenaJumpPad.GROUP)
+	_expect(pads.size() == 4, "Four reusable lift pads are present")
+	if pads.is_empty():
+		return
+	var pad := pads[0] as ArenaJumpPad
+	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, pad.global_position + Vector3.UP * 0.04))
+	var peak := 0.0
+	for frame in range(120):
+		await physics_frame
+		peak = maxf(peak, _player.global_position.y)
+	_expect(peak >= 4.0, "A lift raises the player %.2f m above the arena" % peak)
+	_expect(_player.global_position.distance_to(pad.global_position) > 1.0, "The pad transfers horizontal momentum")
+	var snapshot := _player.capture_network_motion()
+	_player.restore_network_motion(snapshot)
+	_expect(_player.capture_network_motion()[FpsController.MotionField.JUMP_PAD] == snapshot[FpsController.MotionField.JUMP_PAD],
+		"Movement snapshots preserve pad contact and cooldown")
 
 
 func _check_geometry(west: Marker3D, east: Marker3D) -> void:

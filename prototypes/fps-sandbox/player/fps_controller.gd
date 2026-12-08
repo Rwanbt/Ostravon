@@ -9,7 +9,7 @@ enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
 	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
-	PRONE, PARKOUR
+	PRONE, PARKOUR, JUMP_PAD
 }
 
 @export_group("Movement")
@@ -112,6 +112,8 @@ var _crouch_requested := false
 var _crouch_held := false
 var _ignore_crouch_until_release := false
 var _jump_requested := false
+var _jump_pad_contact := -1
+var _jump_pad_cooldown := 0.0
 # One-tick intents, consumed by the next motion step: a jump, a fresh sprint
 # press and a fresh crouch press all leave the prone stance.
 var _crouch_press_pending := false
@@ -198,6 +200,8 @@ func respawn() -> void:
 	swim_ascend = false
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
+	_jump_pad_contact = -1
+	_jump_pad_cooldown = 0.0
 	reset_physics_interpolation()
 	if not _replaying_motion:
 		respawned.emit()
@@ -347,10 +351,32 @@ func _advance_motion(delta: float) -> void:
 			_move_prone(delta, crouch_pressed, sprint_pressed)
 	if is_parkouring():
 		return
+	_update_jump_pads(delta)
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
 	if surface_motion_enabled:
 		_update_ground_surface()
+
+
+func _update_jump_pads(delta: float) -> void:
+	_jump_pad_cooldown = maxf(0.0, _jump_pad_cooldown - delta)
+	var pads := get_tree().get_nodes_in_group(ArenaJumpPad.GROUP)
+	if _jump_pad_contact >= pads.size() or (_jump_pad_contact >= 0
+			and not (pads[_jump_pad_contact] as ArenaJumpPad).contains_column(global_position)):
+		_jump_pad_contact = -1
+	if _jump_pad_contact >= 0 or _jump_pad_cooldown > 0.0 or not is_on_floor() or _posture != Posture.UPRIGHT:
+		return
+	for index in pads.size():
+		var pad := pads[index] as ArenaJumpPad
+		if pad.get_world_3d() != get_world_3d() or not pad.can_launch(global_position):
+			continue
+		_jump_pad_contact = index
+		_jump_pad_cooldown = pad.cooldown
+		velocity = pad.launch(velocity)
+		_step_down_grace = 0.0
+		if not _replaying_motion:
+			pad.present_launch()
+		break
 
 
 func _move_upright(delta: float) -> void:
@@ -932,7 +958,7 @@ func capture_network_motion() -> Array:
 	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
 		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
 		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags,
-		prone, parkour]
+		prone, parkour, Vector2(_jump_pad_contact, _jump_pad_cooldown)]
 
 
 func restore_network_motion(state: Array) -> void:
@@ -965,6 +991,9 @@ func restore_network_motion(state: Array) -> void:
 	_slide_cancel_requested = bool(flags & 128)
 	_jump_requested = bool(flags & 256)
 	_prone_requested = bool(flags & 512)
+	var jump_pad: Vector2 = state[MotionField.JUMP_PAD]
+	_jump_pad_contact = int(jump_pad.x)
+	_jump_pad_cooldown = jump_pad.y
 
 
 func _restore_network_posture(height: float, prone: Array) -> void:

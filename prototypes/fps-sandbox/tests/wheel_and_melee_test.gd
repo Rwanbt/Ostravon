@@ -75,10 +75,12 @@ func _check_wheel_cycles_weapons() -> void:
 	_expect(_weapon.current_slot == GunplayWeapon.Slot.PISTOL, "The wheel test starts on the pistol")
 	_expect(_weapon.cycle_weapon(1), "Cycling forward is accepted")
 	_expect(_weapon.current_slot == GunplayWeapon.Slot.SMG, "Cycling forward reaches the SMG")
+	_expect(_weapon.cycle_weapon(1), "Cycling forward reaches the new arena slot")
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SNIPER, "The arena sniper is accessible with the wheel")
 	_expect(_weapon.cycle_weapon(1), "Cycling forward wraps around")
 	_expect(_weapon.current_slot == GunplayWeapon.Slot.PISTOL, "Cycling forward wraps to the pistol")
 	_expect(_weapon.cycle_weapon(-1), "Cycling backward is accepted")
-	_expect(_weapon.current_slot == GunplayWeapon.Slot.SMG, "Cycling backward wraps to the SMG")
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SNIPER, "Cycling backward wraps to the sniper")
 	_weapon.cycle_weapon(1)
 	await _frames(2)
 

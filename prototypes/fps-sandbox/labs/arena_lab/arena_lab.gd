@@ -7,6 +7,12 @@ extends Node3D
 @onready var _local_input := get_node_or_null("Player/LocalInput") as LocalFpsInput
 
 
+func _enter_tree() -> void:
+	var weapon := get_node_or_null("Player/GunplayWeapon") as GunplayWeapon
+	if weapon != null:
+		weapon.arena_sniper = true
+
+
 func _ready() -> void:
 	if _player == null:
 		return

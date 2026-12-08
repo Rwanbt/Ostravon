@@ -9,10 +9,11 @@ signal reloading(duration: float)
 signal equipment_changed(equipped: bool)
 signal weapon_changed(slot: Slot)
 
-enum Slot { PISTOL, SMG }
+enum Slot { PISTOL, SMG, SNIPER }
 
 const DEFAULT_PISTOL := preload("res://systems/gunplay/pistol_config.tres")
 const DEFAULT_SMG := preload("res://systems/gunplay/p90_config.tres")
+const DEFAULT_SNIPER := preload("res://systems/gunplay/sniper_preview_config.tres")
 
 enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST, PROJECTILE_LIMIT }
 
@@ -20,6 +21,7 @@ const TRIGGER_BUFFER_SECONDS: float = 0.10
 
 @export var config: GunplayConfig
 @export var experimental_secondary: GunplayConfig
+var arena_sniper := false
 @onready var player := get_parent() as FpsController
 @onready var camera := player.get_node("ViewPivot/FirstPersonCamera") as Camera3D
 
@@ -64,11 +66,12 @@ var _trigger_down := false
 
 
 func _ready() -> void:
-	_configs.assign([config, defaults_for(Slot.SMG).duplicate() as GunplayConfig])
+	_configs.assign([config, defaults_for(Slot.SMG).duplicate() as GunplayConfig,
+		DEFAULT_SNIPER.duplicate() as GunplayConfig])
 	# Each carried weapon owns its mutable tuning; the authored resources remain defaults.
 	for definition in _configs:
 		definition.projectile_profile = definition.projectile_profile.snapshot()
-	_magazines.assign([ammo, GunplayAmmunition.new()])
+	_magazines.assign([ammo, GunplayAmmunition.new(), GunplayAmmunition.new()])
 	restock()
 	player.respawned.connect(_reset_actions)
 
@@ -102,7 +105,7 @@ func config_for(slot: Slot) -> GunplayConfig:
 func defaults_for(slot: Slot) -> GunplayConfig:
 	if slot == Slot.SMG:
 		return experimental_secondary if experimental_secondary != null else DEFAULT_SMG
-	return DEFAULT_PISTOL
+	return DEFAULT_SNIPER if slot == Slot.SNIPER else DEFAULT_PISTOL
 
 
 func ammo_for(slot: Slot) -> GunplayAmmunition:
@@ -122,7 +125,7 @@ func select_weapon(slot: Slot) -> void:
 
 
 func replicate_weapon(slot: int, revision: int) -> bool:
-	if revision < weapon_revision or slot < Slot.PISTOL or slot > Slot.SMG:
+	if revision < weapon_revision or slot < Slot.PISTOL or slot > Slot.SNIPER or (slot == Slot.SNIPER and not arena_sniper):
 		return false
 	if slot != current_slot:
 		_change_weapon(slot as Slot, revision)
@@ -240,6 +243,8 @@ func cycle_weapon(step: int = 1) -> bool:
 	if _hands_busy():
 		return false
 	var slots: Array[Slot] = [Slot.PISTOL, Slot.SMG]
+	if arena_sniper:
+		slots.append(Slot.SNIPER)
 	var next := slots[(slots.find(current_slot) + step + slots.size()) % slots.size()]
 	select_weapon(next)
 	return true
@@ -249,7 +254,7 @@ func cycle_weapon(step: int = 1) -> bool:
 ## wheel, while both hands are busy. select_weapon stays unconditional for
 ## respawn and replication.
 func request_weapon(slot: Slot) -> bool:
-	if _hands_busy():
+	if _hands_busy() or (slot == Slot.SNIPER and not arena_sniper):
 		return false
 	select_weapon(slot)
 	return true
@@ -332,7 +337,8 @@ func _physics_process(delta: float) -> void:
 					ammo.refill(config.capacity())
 	var stance := GunplayHandling.stance_for(player.get_movement_state())
 	var speed_ratio := player.horizontal_speed / maxf(player.sprint_speed, 0.01)
-	handling.advance(delta, stance, speed_ratio, can_act() and aim_requested and reload_remaining <= 0.0, config)
+	var scope_ready := config.scope_zoom <= 1.0 or stance != GunplayHandling.Stance.SPRINT
+	handling.advance(delta, stance, speed_ratio, can_act() and aim_requested and scope_ready and reload_remaining <= 0.0, config)
 	_consume_trigger()
 
 

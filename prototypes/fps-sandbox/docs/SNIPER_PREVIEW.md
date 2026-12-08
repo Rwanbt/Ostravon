@@ -4,4 +4,4 @@ Ouvrir `labs/movement_lab/sniper_preview_lab.tscn` avec F6 dans Godot. La touche
 
 Asset : `SniperRifle.fbx`, dossier local du pack Animated Guns (Quaternius), même collection que les modèles déjà documentés dans CHARACTER_ASSETS.md. Aucun asset publié à distance dans cette expérimentation.
 
-Le laboratoire normal et les scènes multijoueur continuent à utiliser leurs équipements existants. Pas de modification du protocole réseau.
+Le Movement Lab standard conserve son arsenal. Dans Arena Lab, la touche 3 équipe le sniper en solo et en duel à partir de la version 0.6.4.3. Voir [Sprint jouabilité PvP](PVP_SPRINT.md).

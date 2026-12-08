@@ -214,8 +214,8 @@ func _process(_delta: float) -> void:
 
 
 func _show_duel(_local: ArenaNetworkAvatar) -> void:
-	_status.text += "\n%s Pistolet · %s P90 · %s Ranger · %s Caméra · %s Viser · %s Recharger" % [
-		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"holster_weapon"),
+	_status.text += "\n%s Pistolet · %s P90 · %s Sniper · %s Ranger · %s Caméra · %s Viser · %s Recharger" % [
+		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"weapon_slot_3"), _key(&"holster_weapon"),
 		_key(&"toggle_character_view"), _key(&"aim"), _key(&"reload")]
 
 

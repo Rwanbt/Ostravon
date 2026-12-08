@@ -66,6 +66,7 @@ func _create_body(spawn: Transform3D, simulate: bool, local: bool, render_actor:
 	weapon = body.get_node("GunplayWeapon") as GunplayWeapon
 	weapon.config = weapon.config.duplicate() as GunplayConfig
 	weapon.server_ballistics = simulate
+	weapon.arena_sniper = true
 	body.collision_layer = 0
 	if not simulate and prediction == null:
 		body.collision_mask = 0
@@ -118,7 +119,8 @@ func snapshot(peer_id: int) -> Array:
 		weapon.reload_duration, weapon.handling.aim_fraction, weapon.handling.modifiers, weapon.handling.accumulated,
 		weapon.current_slot, weapon.weapon_revision, weapon.aim_recoil, weapon.shots,
 		weapon.ammo_for(GunplayWeapon.Slot.PISTOL).loaded, weapon.ammo_for(GunplayWeapon.Slot.PISTOL).reserve,
-		weapon.ammo_for(GunplayWeapon.Slot.SMG).loaded, weapon.ammo_for(GunplayWeapon.Slot.SMG).reserve]
+		weapon.ammo_for(GunplayWeapon.Slot.SMG).loaded, weapon.ammo_for(GunplayWeapon.Slot.SMG).reserve,
+		weapon.ammo_for(GunplayWeapon.Slot.SNIPER).loaded, weapon.ammo_for(GunplayWeapon.Slot.SNIPER).reserve]
 	var pose := FpsPresentation.capture_pose(body)
 	return [peer_id, body.global_position, body.global_rotation.y, body.get_real_velocity(),
 		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun,
@@ -161,6 +163,9 @@ func _receive_weapon(data: Array) -> void:
 	pistol.reserve = data[13]
 	smg.loaded = data[14]
 	smg.reserve = data[15]
+	var sniper := weapon.ammo_for(GunplayWeapon.Slot.SNIPER)
+	sniper.loaded = data[16]
+	sniper.reserve = data[17]
 	if int(data[11]) >= confirmed_shot:
 		weapon.aim_recoil = data[10]
 	var starts_reload := weapon.reload_remaining <= 0.0 and float(data[3]) > 0.0
