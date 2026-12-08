@@ -25,6 +25,9 @@ func _server(alpha: ArenaNetworkAvatar, bravo: ArenaNetworkAvatar) -> void:
 
 
 func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
+	if _sync_file.is_empty():
+		_expect(false, "Aim probe requires the launcher's synchronization path")
+		return
 	await _wait(func(): return absf(local.body.global_position.x + 6.0) < 0.1 and local.acknowledged > 0)
 	var magazine := local.weapon.ammo_for(GunplayWeapon.Slot.SMG)
 	_expect(magazine.loaded == 30 and magazine.reserve == 90, "Client starts with the authoritative P90 stock")
@@ -51,20 +54,39 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(reticle.hit_alpha > 0.0 and local.weapon.hits == 2, "Network P90 confirms a visible shoulder hitmarker")
 	_wall()
 	await create_timer(0.43).timeout
+	if not is_instance_valid(rival):
+		_expect(false, "Victim stays connected until the cover check")
+		return
 	var health := rival.duel.health
 	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 3)
 	await process_frame
-	_expect(reticle.hit_alpha == 0.0 and local.weapon.hits == 2 and rival.duel.health == health,
+	_expect(is_instance_valid(rival) and reticle.hit_alpha == 0.0
+		and local.weapon.hits == 2 and rival.duel.health == health,
 		"Network HUD suppresses hitmarkers on intervening cover")
+	# The victim must remain alive in the scene until the shooter finishes
+	# inspecting the replica. Both launchers provide a unique shared path.
+	var marker := FileAccess.open(_sync_file + "-aim-alpha-checked", FileAccess.WRITE)
+	_expect(marker != null, "Shooter publishes completion of the cover check")
+	if marker == null:
+		return
+	marker.store_line("checked")
+	marker.close()
 	await _wait(func(): return _session.players.size() == 1)
 
 
 func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
+	if _sync_file.is_empty():
+		_expect(false, "Aim probe requires the launcher's synchronization path")
+		return
 	await _wait(func(): return rival.confirmed_shot >= 3)
 	_expect(local.duel.health < 100.0 and local.duel.health > 0.0,
 		"Victim receives health updates from both shoulder weapons")
-	await create_timer(0.15).timeout
+	# Shot confirmation alone does not mean alpha has rendered and checked
+	# the hitmarker. Wait for its explicit completion, not a guessed delay.
+	await _wait(func(): return FileAccess.file_exists(_sync_file + "-aim-alpha-checked") or not is_instance_valid(rival))
+	_expect(FileAccess.file_exists(_sync_file + "-aim-alpha-checked") and is_instance_valid(rival),
+		"Victim waits for the shooter cover check before disconnecting")
 
 
 func _wall() -> void:

@@ -11,6 +11,7 @@ var _port := 17064
 var _rtt := 0
 var _jitter := 0
 var _loss := 0.0
+var _sync_file := ""
 
 
 func _initialize() -> void:
@@ -23,6 +24,8 @@ func _run() -> void:
 			_role = argument.trim_prefix("--probe=")
 		if argument.begins_with("--test-port="):
 			_port = int(argument.trim_prefix("--test-port="))
+		if argument.begins_with("--probe-sync="):
+			_sync_file = argument.trim_prefix("--probe-sync=")
 		if argument.begins_with("--probe-rtt="):
 			_rtt = int(argument.trim_prefix("--probe-rtt="))
 		if argument.begins_with("--probe-jitter="):

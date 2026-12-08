@@ -210,3 +210,28 @@ scenarios / 250 checks passed in one run (1,292 total), plus 23/23 separate
 audio probe checks. The parity and degraded parity probes both passed 22/22;
 this successful run does not establish that the previously observed
 intermittence is eliminated. All recorded asset checksums match.
+
+## PR #42 — deterministic shoulder-aim probe teardown
+
+GitHub Actions run 48151152007: policy and server smoke passed; all 31
+local suites passed, as did 11 of 12 ENet scenarios (1,280 checks in the
+runner's passing suites). The `aim-hotfix` probe failed when bravo exited
+before alpha inspected the last cover-shot result, freeing the remote
+avatar. The server and victim assertions had passed. This was a test
+lifetime race, not evidence of a failed damage or cover calculation.
+
+Use the unique `--probe-sync` path already supplied by both launchers
+to acknowledge completion of alpha's cover check. Bravo stays connected
+until it sees that marker; a missing path, invalid avatar or marker
+creation failure is not accepted. The existing timeout and all original
+assertions remain active. No gameplay, CI policy or timeouts changed.
+Two additional assertions verify the acknowledgement and departure order.
+
+Godot 4.7.2: unmodified probe reproduced the same freed-avatar exception
+(exit 1) with a 600 ms delay injected after alpha received the third
+shot confirmation; the corrected probe passed all 14 assertions with
+the identical delay. The corrected probe also passed four ordinary
+runs (14/14 each). Delay injection was temporary and not committed.
+A fresh disposable import crashed in Godot; reproduction and repeated
+checks used the previously imported isolated checkout instead.
+Windows launcher supplies the same marker path but was not executed.
