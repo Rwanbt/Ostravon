@@ -26,6 +26,7 @@ Branch `feat/ballistics-foundations`, based on `dev_erwan`. Existing combined Mo
 - Import checks caught type-inference errors in the new feedback and visual extrapolation code; corrected before validation.
 - Profile resources are duplicated at weapon initialization and departure, so calibration cannot mutate shared defaults.
 - World integrity does not enter the character damage/kill counters and a broken prop cannot break again until reset.
+- The first full run caught a regression in the F1 historical parameter row layout (FPS Feel and P0.3.1). Ballistic controls now have a separate scroll container. Both original suites pass unmodified.
 
 ## Measured local validation
 
@@ -36,4 +37,8 @@ Engine: Godot 4.7.2 stable official, Linux, headless. These are real engine/phys
 - Stress test: 128 simultaneous logical projectiles, 3,968 counted collision queries; simulation-only P95 2,026 µs, P99 2,884 µs; final mesh update 185 µs. Observations from one local run, not a budget guarantee. No persistent damage on visual replay.
 - ENet probe: dedicated server + two clients, normal and simulated RTT 100 ms / jitter 8 ms / loss 5%; no probe failures in targeted runs. The test deliberately uses a slow synthetic game profile to observe event phases.
 
-Full regression run and graphical/manual acceptance are reported separately. Do not merge until the final review and user playtest.
+## Final regression
+
+On code commit `04aad739b16436e93c21cf68a4bdfa0c5642cd61`, `tests/run_all.sh` exited 0: **1,234 checks passed** (984 across 30 local suites, 250 across 12 ENet scenarios). All three deliberate failure runner self-tests were correctly rejected. The original F1 suites passed with 70 and 52 checks respectively. Local logs: `build/test-logs/04aad73-20261208T164721Z`.
+
+Graphical/audio manual acceptance and server-wide OVH profiling remain outstanding. Do not merge until the user playtest and branch review.
