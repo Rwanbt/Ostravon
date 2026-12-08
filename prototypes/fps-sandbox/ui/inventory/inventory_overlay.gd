@@ -146,7 +146,7 @@ func _build() -> void:
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_drop_zone = DropZone.new()
 	_drop_zone.color = Palette.BACKDROP
-	_drop_zone.configure(_accept_world_drop, _drop_world)
+	_drop_zone.configure(_accept_world_drop, _drop_world, _probe_world_drop)
 	_overlay.add_child(_drop_zone)
 	_drop_zone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
@@ -335,6 +335,13 @@ func _drop_world(data: Variant) -> void:
 	var drop_id: int = _world.call("drop_aimed", _bag, int(data["id"]))
 	_refresh()
 	_flash("DÉPOSÉ AU SOL" if drop_id > 0 else "REFUSÉ — viser un sol libre")
+
+
+# Preview only: no state changes, uses the same placement rules as the drop.
+func _probe_world_drop(data: Variant) -> bool:
+	if not _accept_world_drop(data):
+		return false
+	return _world.call("can_drop_aimed", _bag, int(data["id"]))
 
 
 func _refresh() -> void:
