@@ -3,7 +3,8 @@
 # Exits 1 when a critical threshold is crossed so `systemctl --failed` and the
 # journal report it; the sample is still written. No daemon, no exporter, no
 # network listener: the data stays on the machine and is read over SSH.
-set -uo pipefail
+set -euo pipefail
+umask 027
 export LC_ALL=C
 
 readonly LOG_DIR="${OSTRAVON_HEALTH_DIR:-/var/log/ostravon}"
@@ -33,20 +34,32 @@ swap_total_mb="$(awk '/^SwapTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)"
 swap_free_mb="$(awk '/^SwapFree:/ { printf "%d", $2 / 1024 }' /proc/meminfo)"
 swap_used_mb=$((swap_total_mb - swap_free_mb))
 disk_pct="$(df --output=pcent / | tail -1 | tr -dc '0-9')"
-failed_units="$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | paste -sd, -)"
-deployed="$(readlink -f /opt/ostravon/dev/current 2>/dev/null | awk -F/ '{print $NF}')"
+failed_units="$(systemctl --failed --no-legend --plain --no-pager | awk '$1 != "ostravon-health.service" {print $1}' | paste -sd, -)"
+deployed=none
+current="${OSTRAVON_HEALTH_CURRENT:-/opt/ostravon/dev/current}"
+if [[ -L "$current" && -d "$current" ]]; then
+	deployed="$(basename "$(readlink -f "$current")")"
+fi
 handshake_age=-1
 if command -v wg >/dev/null 2>&1; then
-	newest="$(wg show wg0 latest-handshakes 2>/dev/null | awk '{print $2}' | sort -n | tail -1)"
+	newest="$(wg show wg0 latest-handshakes 2>/dev/null | awk '{print $2}' | sort -n | tail -1)" || newest=""
 	if [[ -n "${newest:-}" && "$newest" != 0 ]]; then
 		handshake_age=$(( $(date +%s) - newest ))
 	fi
 fi
 
-sample="$(printf '{"ts":"%s","load1":%s,"steal_pct":%s,"mem_available_mb":%s,"swap_used_mb":%s,"disk_pct":%s,"wg_handshake_age_s":%s,"failed_units":"%s","deployed_dev":"%s"}' \
-	"$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$load1" "$steal_pct" "$mem_available_mb" "$swap_used_mb" \
-	"$disk_pct" "$handshake_age" "$failed_units" "${deployed:-none}")"
-printf '%s\n' "$sample" | tee -a "$LOG_DIR/health.log" "$STATE_DIR/latest.json" > /dev/null
+sample="$(jq -cn --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+	--argjson load1 "$load1" --argjson steal_pct "$steal_pct" \
+	--argjson mem_available_mb "$mem_available_mb" --argjson swap_used_mb "$swap_used_mb" \
+	--argjson disk_pct "$disk_pct" --argjson wg_handshake_age_s "$handshake_age" \
+	--arg failed_units "$failed_units" --arg deployed_dev "$deployed" \
+	'{ts:$ts,load1:$load1,steal_pct:$steal_pct,mem_available_mb:$mem_available_mb,swap_used_mb:$swap_used_mb,disk_pct:$disk_pct,wg_handshake_age_s:$wg_handshake_age_s,failed_units:$failed_units,deployed_dev:$deployed_dev}')"
+# Keep the history append-only, but publish exactly one atomic current sample.
+tmp="$(mktemp "$STATE_DIR/latest.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+printf '%s\n' "$sample" > "$tmp"
+printf '%s\n' "$sample" >> "$LOG_DIR/health.log"
+mv -f "$tmp" "$STATE_DIR/latest.json"
 printf '%s\n' "$sample"
 
 status=0

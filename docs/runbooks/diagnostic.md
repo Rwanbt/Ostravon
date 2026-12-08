@@ -52,3 +52,75 @@ sudo wg show
 sudo ss -ulpn | grep -E ':(7000|7001|51820)'
 infrastructure/benchmarks/network-bench.sh <hôte> 7000 <binaire>     # depuis un poste joueur
 ```
+
+## Indisponibilité du dépôt TUF Sigstore
+
+Si Cosign indique `tuf refresh failed` (par exemple HTTP 403 du CDN
+`tuf-repo-cdn.sigstore.dev`), la release doit rester bloquée tant que sa
+signature n'a pas été vérifiée. Un HTTP 403 GitHub API est un problème distinct.
+
+Le déploiement tente toujours d'abord la vérification en ligne. En dépannage,
+un administrateur peut provisionner un fichier de confiance Sigstore validé par
+TUF depuis une machine dont l'accès au CDN fonctionne :
+
+1. Utiliser une installation Cosign approuvée, de même version que le serveur.
+   Dans un répertoire HOME de travail protégé, exécuter `cosign initialize`
+   avec le dépôt TUF officiel et la racine intégrée au binaire. Vérifier la
+   réussite de l'initialisation et la présence du fichier
+   `.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json`.
+2. Relever l'expiration signée du fichier `timestamp.json` dans le même dépôt
+   de métadonnées (et contrôler également les expirations de root, snapshot et
+   targets). Utiliser la plus rapprochée de ces expirations. Ne pas inventer
+   une date de validité ni récupérer un fichier de confiance brut non validé
+   par TUF.
+3. Transférer le fichier validé via SSH authentifié, comparer son SHA-256 des
+   deux côtés puis l'installer sous `/etc/ostravon/sigstore-trusted-root.json`
+   avec propriétaire root et mode 0644. Préserver une sauvegarde précédente.
+4. Ajouter un drop-in explicite, réservé au canal concerné, avec
+   `sudo systemctl edit ostravon-deploy@dev.service` :
+
+   ```ini
+   [Service]
+   Environment=OSTRAVON_TRUSTED_ROOT=/etc/ostravon/sigstore-trusted-root.json
+   Environment=OSTRAVON_TRUSTED_ROOT_EXPIRES=DATE_UTC_ISO_8601_VERIFIEE
+   ```
+
+5. Recharger systemd, tester le déploiement et contrôler le journal. Ce mode
+   ne s'active que sur une erreur de rafraîchissement TUF, et vérifie toujours
+   le bundle, l'issuer, l'identité de workflow, le canal et le SHA-256 de
+   l'archive. Une signature invalide, une racine absente ou expirée ne doivent
+   jamais être contournées. Renouveler la confiance avant son expiration si le
+   CDN reste inaccessible ; supprimer le drop-in temporaire et la racine de
+   secours après retour durable de l'accès normal. Documenter le changement
+   dans l'inventaire opérationnel ; ne jamais désactiver Cosign.
+
+## Monitoring
+
+`sudo cat /var/lib/ostravon/monitor/latest.json` contient exactement le dernier
+échantillon JSON ; `sudo tail /var/log/ostravon/health.log` conserve l'historique.
+Une unité en échec déclenche une alerte, mais le collecteur s'exclut de son
+propre inventaire d'unités en échec pour pouvoir revenir à l'état sain une fois
+l'incident corrigé. Les erreurs de collecte, d'écriture ou de seuil ne sont pas
+ignorées. La valeur `deployed_dev: "none"` signifie qu'aucune release valide
+n'est liée par current. Le retour à zéro erreur ne suffit pas à valider le jeu :
+contrôler le probe ENet et l'état du processus dédié.
+
+## Erreur systemd 200/CHDIR au démarrage du serveur dédié
+
+Le processus de jeu est exécuté sous le compte de son canal, pas sous root.
+Vérifier tous les répertoires parents avec
+`sudo namei -l /var/lib/ostravon/dev/game` et le compte effectif avec
+`sudo runuser -u ostravon-dev -- test -w /var/lib/ostravon/dev/game`.
+
+Le rôle Ansible crée explicitement le parent commun root:root (0711, traversée
+sans listage), puis chaque parent de canal root:ostravon-<canal> (0710, traversée
+limitée au groupe du canal). Les répertoires game et probe restent privés (0700,
+propriété du compte du canal), et deploy reste root:root 0700. Ne pas utiliser
+chmod récursif ni lancer Godot comme root. La convergence teste l'accès en
+écriture au jeu et au probe sous le compte réel. Après réparation, contrôler
+le processus, le probe ENet et l'état du monitoring avant de débloquer une
+release précédemment refusée.
+
+En cas d'échec de démarrage ou de probe de la toute première release, la
+release est bloquée, le processus est arrêté et le lien current est retiré :
+une release défectueuse ne doit pas empêcher le prochain démarrage.

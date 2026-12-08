@@ -38,6 +38,8 @@ jobs:
         run: infrastructure/tests/deploy_test.sh
       - name: Peer enrolment and removal against a temporary configuration
         run: infrastructure/tests/peer_test.sh
+      - name: Monitor snapshot, alerts and recovery
+        run: infrastructure/tests/health_test.sh
       - name: Ansible lint, syntax check and template rendering
         working-directory: infrastructure/ansible
         run: |

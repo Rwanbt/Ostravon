@@ -39,6 +39,16 @@
   loop_control:
     label: "{{ item.name }}"
 
+# Ansible creates missing ancestor directories with the leaf's mode. Without
+# explicit modes, a root-owned 0700 ancestor blocks the unprivileged game user.
+- name: Create traversable state root without directory listing
+  ansible.builtin.file:
+    path: /var/lib/ostravon
+    state: directory
+    owner: root
+    group: root
+    mode: "0711"
+
 - name: Create the channel layout
   ansible.builtin.include_tasks: layout.yml
   loop: "{{ ostravon_channels }}"

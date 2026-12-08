@@ -9,6 +9,14 @@
     group: root
     mode: "0755"
 
+- name: "Create private channel parent for {{ channel.name }}"
+  ansible.builtin.file:
+    path: "/var/lib/ostravon/{{ channel.name }}"
+    state: directory
+    owner: root
+    group: "ostravon-{{ channel.name }}"
+    mode: "0710"
+
 - name: "Create deploy state directory for {{ channel.name }}"
   ansible.builtin.file:
     path: "/var/lib/ostravon/{{ channel.name }}/deploy"
@@ -25,6 +33,13 @@
     group: "ostravon-{{ channel.name }}"
     mode: "0700"
   loop: [game, probe]
+
+- name: "Validate writable runtime paths for {{ channel.name }}"
+  ansible.builtin.command:
+    argv: [runuser, -u, "ostravon-{{ channel.name }}", "--", test, -w, "/var/lib/ostravon/{{ channel.name }}/{{ item }}"]
+  loop: [game, probe]
+  changed_when: false
+  when: not ansible_check_mode
 
 - name: "Create the deploy history directory"
   ansible.builtin.file:
