@@ -215,5 +215,16 @@ extra_env=()
 remove_release dev-0000006f
 remove_release dev-0000005e
 
+echo "== first deployment failure never becomes an installed current release"
+rm -f "$root/opt/dev/current" "$root/opt/dev/previous"
+make_release dev-0000007a dev refs/heads/dev 7 true refs/heads/dev broken
+expect "first boot failure is reported" fails run_deploy "$deploy" dev
+expect "no current link after first boot failure" is "$(current dev)" ""
+expect "failed initial release blocked" grep -qxF dev-0000007a "$root/var/dev/deploy/blocked-releases"
+expect "failed initial service stopped" grep -q "stop ostravon@dev.service" "$root/systemctl.log"
+make_release dev-0000008b dev refs/heads/dev 8
+expect "next healthy release can bootstrap" run_deploy "$deploy" dev
+expect "healthy release now current" is "$(current dev)" dev-0000008b
+
 echo "Deploy tests: $((checks - failures)) passed, $failures failed."
 [[ $failures -eq 0 ]]

@@ -95,7 +95,7 @@ probe_server() {
 	local binary="$releases_dir/$release/$SERVER_BINARY"
 	local runner=()
 	[[ -n "${OSTRAVON_PROBE_USER:-}" ]] && runner=(runuser -u "$OSTRAVON_PROBE_USER" --)
-	output="$(HOME="${OSTRAVON_PROBE_HOME:-/tmp}" timeout 20 "${runner[@]}" "$binary" --headless -- \
+	output="$(timeout 20 "${runner[@]}" env HOME="${OSTRAVON_PROBE_HOME:-/tmp}" XDG_DATA_HOME="${OSTRAVON_PROBE_HOME:-/tmp}" "$binary" --headless -- \
 		--probe "127.0.0.1:$port" 2>/dev/null | grep '^PROBE ' | tail -1)" || true
 	echo "${output:-PROBE FAIL no output}"
 	[[ "$output" == "PROBE OK server=$expected_version channel=$channel "* ]]

@@ -104,3 +104,23 @@ l'incident corrigé. Les erreurs de collecte, d'écriture ou de seuil ne sont pa
 ignorées. La valeur `deployed_dev: "none"` signifie qu'aucune release valide
 n'est liée par current. Le retour à zéro erreur ne suffit pas à valider le jeu :
 contrôler le probe ENet et l'état du processus dédié.
+
+## Erreur systemd 200/CHDIR au démarrage du serveur dédié
+
+Le processus de jeu est exécuté sous le compte de son canal, pas sous root.
+Vérifier tous les répertoires parents avec
+`sudo namei -l /var/lib/ostravon/dev/game` et le compte effectif avec
+`sudo runuser -u ostravon-dev -- test -w /var/lib/ostravon/dev/game`.
+
+Le rôle Ansible crée explicitement le parent commun root:root (0711, traversée
+sans listage), puis chaque parent de canal root:ostravon-<canal> (0710, traversée
+limitée au groupe du canal). Les répertoires game et probe restent privés (0700,
+propriété du compte du canal), et deploy reste root:root 0700. Ne pas utiliser
+chmod récursif ni lancer Godot comme root. La convergence teste l'accès en
+écriture au jeu et au probe sous le compte réel. Après réparation, contrôler
+le processus, le probe ENet et l'état du monitoring avant de débloquer une
+release précédemment refusée.
+
+En cas d'échec de démarrage ou de probe de la toute première release, la
+release est bloquée, le processus est arrêté et le lien current est retiré :
+une release défectueuse ne doit pas empêcher le prochain démarrage.
