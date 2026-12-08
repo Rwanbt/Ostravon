@@ -25,7 +25,8 @@ du laboratoire combiné. Le mode est temporaire, propre à cette scène.
 Les deux armes utilisent des profils de vol distincts et fictifs, avec la
 même gravité terrestre de référence (9,81 m/s²). Le pistolet et le P90 du jeu
 ont leurs propres vitesse, amortissement et limite de simulation, définis
-dans leurs ressources .tres. Le calcul du vol libre utilise une intégration
+dans leurs ressources .tres. Les valeurs sont des choix de gameplay comparés
+aux ordres de grandeur des jeux FPS, et non une calibration d'armes réelles. Le calcul du vol libre utilise une intégration
 analytique de la gravité et de l'amortissement linéaire ; les collisions
 sont balayées à chaque tick. Les profils ne sont pas des données d'armes réelles.
 La limite du vol n'est ni la portée effective ni la courbe de dégâts hitscan.

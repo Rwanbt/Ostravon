@@ -558,7 +558,7 @@ func _build_projectile_toggles() -> void:
 	_projectile_parameters.name = "LabProjectileParameters"
 	_layout.add_child(_projectile_parameters)
 	_layout.move_child(_projectile_parameters, parameters.get_index())
-	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse (m/s)", 5.0, 500.0, 5.0)
+	_add_projectile_parameter(&"lab_projectile_speed", "Vitesse (m/s)", 5.0, 1000.0, 5.0)
 	_add_projectile_parameter(&"lab_projectile_gravity", "Gravité (m/s²)", 0.0, 25.0, 0.01)
 	_add_projectile_parameter(&"lab_projectile_drag", "Amortissement (1/s)", 0.0, 2.0, 0.01)
 	_add_projectile_parameter(&"lab_projectile_range", "Limite de vol (m)", 1.0, 250.0, 1.0)

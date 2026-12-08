@@ -65,7 +65,7 @@ extends Resource
 # Fictional gameplay profiles, in the world's metre/second units.
 # Gravity is common to ordinary projectiles; per-weapon flight differs by speed
 # and damping. The lab limit is independent of the legacy hitscan and damage curve.
-@export var lab_projectile_speed: float = 220.0
+@export var lab_projectile_speed: float = 400.0
 @export var lab_projectile_gravity: float = 9.81
 @export var lab_projectile_drag: float = 0.12
 @export var lab_projectile_range: float = 100.0

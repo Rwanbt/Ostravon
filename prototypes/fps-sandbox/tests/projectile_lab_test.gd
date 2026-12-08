@@ -50,6 +50,7 @@ func _run() -> void:
 	var smg := preload("res://systems/gunplay/p90_config.tres") as GunplayConfig
 	_expect(is_equal_approx(pistol.lab_projectile_gravity, smg.lab_projectile_gravity) and is_equal_approx(pistol.lab_projectile_gravity, 9.81), "Ordinary weapon profiles use the same gravity")
 	_expect(pistol.lab_projectile_speed != smg.lab_projectile_speed and pistol.lab_projectile_range != smg.lab_projectile_range, "Weapon profiles differ in flight speed and range")
+	_expect(pistol.lab_projectile_speed >= 350.0 and smg.lab_projectile_speed >= 350.0, "Default gameplay profiles are not slow-motion debug profiles")
 	_expect(CombatSurface.profile(&"unknown") == CombatSurface.profile(CombatSurface.DEFAULT), "Unknown surfaces fall back consistently")
 
 	if change_scene_to_file("res://labs/movement_lab/movement_lab.tscn") != OK:
