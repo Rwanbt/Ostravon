@@ -32,6 +32,7 @@ const REMAPPABLE: Array[Dictionary] = [
 	{"action": &"holster_weapon", "label": "Ranger l'arme", "group": "Combat"},
 	{"action": &"pause", "label": "Pause", "group": "Interface"},
 	{"action": &"toggle_inventory", "label": "Inventaire", "group": "Interface"},
+	{"action": &"interact", "label": "Ramasser / interagir", "group": "Interface"},
 	{"action": &"toggle_character_view", "label": "Vue première / troisième personne", "group": "Interface"},
 	{"action": &"toggle_fullscreen", "label": "Plein écran", "group": "Interface"},
 	{"action": &"look_up", "label": "Regarder en haut", "group": "Caméra", "gamepad_only": true},

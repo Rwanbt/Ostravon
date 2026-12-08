@@ -7,7 +7,10 @@ const ItemSlot = preload("res://ui/inventory/inventory_item_slot.gd")
 const Art = preload("res://ui/inventory/inventory_icon.gd")
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
 const Hud = preload("res://ui/inventory/inventory_hud.gd")
+const DropZone = preload("res://ui/inventory/inventory_drop_zone.gd")
+const WorldField = preload("res://systems/inventory/world_item_field.gd")
 const ACTION: StringName = &"toggle_inventory"
+const INTERACT: StringName = &"interact"
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const COLUMNS := 4
 
@@ -15,11 +18,14 @@ var _controls: LocalFpsInput
 var _pause: PauseMenu
 var _calibration: FpsSettingsPanel
 var _weapon: GunplayWeapon
+var _world: Node3D
+var _catalog_source: Catalog
 var _catalog := Catalog.new()
 var _bag := Bag.new()
 var _quickbar: Quickbar
 var _hud: Hud
 var _overlay: Control
+var _drop_zone: DropZone
 var _slots: Array[ItemSlot] = []
 var _shortcuts: Array[ItemSlot] = []
 var _selected_id: int = 0
@@ -35,11 +41,13 @@ var _initialized := false
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
-		weapon: GunplayWeapon) -> void:
+		weapon: GunplayWeapon, world: Node3D = null, catalog: Catalog = null) -> void:
 	_controls = controls
 	_pause = pause
 	_calibration = calibration
 	_weapon = weapon
+	_world = world
+	_catalog_source = catalog
 
 
 func _ready() -> void:
@@ -55,7 +63,9 @@ func _ready() -> void:
 
 
 func _seed() -> bool:
-	if _catalog.load_file("res://systems/inventory/lab_items.json") != OK:
+	if _catalog_source != null:
+		_catalog = _catalog_source
+	elif _catalog.load_file("res://systems/inventory/lab_items.json") != OK:
 		return false
 	if _bag.configure(_catalog, 16, 30000) != OK:
 		return false
@@ -83,6 +93,14 @@ func _input(event: InputEvent) -> void:
 				and (_calibration == null or not _calibration.is_open()):
 			_open()
 		return
+	if not _overlay.visible and _world != null and event.is_action_pressed(INTERACT, false, true):
+		if _controls.is_captured() and not _pause.is_open() \
+				and (_calibration == null or not _calibration.is_open()):
+			get_viewport().set_input_as_handled()
+			# The world field owns the request; the panel only mirrors the result.
+			if _world.call("pickup_aimed", _bag) == WorldField.PickupResult.ACCEPTED:
+				_refresh()
+		return
 	if not _overlay.visible:
 		return
 	if event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
@@ -98,6 +116,8 @@ func _notification(what: int) -> void:
 		# PauseMenu owns focus-loss recovery. Never recapture here.
 		_overlay.hide()
 		_hud.set_suspended(false)
+		if _world != null:
+			_world.call("set_active", true)
 
 
 func _open() -> void:
@@ -105,12 +125,16 @@ func _open() -> void:
 	_controls.set_capture(false)
 	_overlay.show()
 	_hud.set_suspended(true)
+	if _world != null:
+		_world.call("set_active", false)
 	_refresh()
 
 
 func _close() -> void:
 	_overlay.hide()
 	_hud.set_suspended(false)
+	if _world != null:
+		_world.call("set_active", true)
 	if not _pause.is_open() and (_calibration == null or not _calibration.is_open()):
 		_controls.set_suspended(false)
 		_controls.set_capture(true)
@@ -120,11 +144,13 @@ func _build() -> void:
 	_overlay = Control.new()
 	add_child(_overlay)
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Palette.BACKDROP
-	_overlay.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_drop_zone = DropZone.new()
+	_drop_zone.color = Palette.BACKDROP
+	_drop_zone.configure(_accept_world_drop, _drop_world)
+	_overlay.add_child(_drop_zone)
+	_drop_zone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scroll := ScrollContainer.new()
@@ -291,6 +317,24 @@ func _drop(quick: bool, index: int, data: Variant) -> void:
 	_refresh()
 	if result != Bag.Result.ACCEPTED:
 		_flash("REFUSÉ")
+
+
+func _accept_world_drop(data: Variant) -> bool:
+	if _world == null or not data is Dictionary or not data.has_all(["quick", "index", "id"]):
+		return false
+	if not data["id"] is int or int(data["id"]) <= 0:
+		return false
+	return _bag.find_instance(int(data["id"])) >= 0
+
+
+# The drop zone is the area outside the panel: every successful request removes
+# the stack from the bag and registers it in the world in one transaction.
+func _drop_world(data: Variant) -> void:
+	if not _accept_world_drop(data):
+		return
+	var drop_id: int = _world.call("drop_aimed", _bag, int(data["id"]))
+	_refresh()
+	_flash("DÉPOSÉ AU SOL" if drop_id > 0 else "REFUSÉ — viser un sol libre")
 
 
 func _refresh() -> void:
