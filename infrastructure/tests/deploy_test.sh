@@ -36,15 +36,20 @@ setup_fakes() {
 	done
 	cat > "$root/bin/cosign" <<'EOF'
 #!/usr/bin/env bash
-bundle="" regexp="" issuer=""
+bundle="" regexp="" issuer="" trusted=""
 while [[ $# -gt 1 ]]; do
 	case "$1" in
 		--bundle) bundle="$2"; shift 2 ;;
+		--trusted-root) trusted="$2"; shift 2 ;;
 		--certificate-identity-regexp) regexp="$2"; shift 2 ;;
 		--certificate-oidc-issuer) issuer="$2"; shift 2 ;;
 		*) shift ;;
 	esac
 done
+if [[ "${FAKE_TUF_UNAVAILABLE:-0}" == 1 ]]; then
+	if [[ -z "$trusted" ]]; then echo "tuf refresh failed: HTTP 403" >&2; exit 1; fi
+	[[ -s "$trusted" ]] || exit 1
+fi
 [[ "$issuer" == "https://token.actions.githubusercontent.com" ]] || exit 1
 [[ "$(cat "$bundle")" =~ $regexp ]]
 EOF
@@ -188,6 +193,27 @@ expect "systemctl targeted the channel unit" grep -q "restart ostravon@dev.servi
 expect "stable unit restarted once" is "$(grep -c 'ostravon@stable' "$root/systemctl.log")" 1
 
 expect "history records deploys and rollbacks" grep -q "manual rollback dev-0000004d -> dev-0000002a" "$root/dev-deploy.log"
+
+echo "== bounded authenticated trust-root fallback"
+make_release dev-0000005e dev refs/heads/dev 5
+echo '{}' > "$root/trusted-root.json"
+extra_env=(FAKE_TUF_UNAVAILABLE=1)
+expect "TUF unavailable without fallback fails closed" fails run_deploy "$deploy" dev --dry-run
+extra_env=(FAKE_TUF_UNAVAILABLE=1 OSTRAVON_TRUSTED_ROOT="$root/trusted-root.json" OSTRAVON_TRUSTED_ROOT_EXPIRES=2000-01-01T00:00:00Z)
+expect "expired fallback fails closed" fails run_deploy "$deploy" dev --dry-run
+expect "expiry error reported" logged "trust root expired"
+extra_env=(FAKE_TUF_UNAVAILABLE=1 OSTRAVON_TRUSTED_ROOT="$root/trusted-root.json" OSTRAVON_TRUSTED_ROOT_EXPIRES=invalid)
+expect "invalid expiry fails closed" fails run_deploy "$deploy" dev --dry-run
+extra_env=(FAKE_TUF_UNAVAILABLE=1 OSTRAVON_TRUSTED_ROOT="$root/trusted-root.json" OSTRAVON_TRUSTED_ROOT_EXPIRES=2099-01-01T00:00:00Z)
+expect "valid fallback verifies signature and archive" run_deploy "$deploy" dev --dry-run
+expect "fallback usage reported" logged "administrator-provisioned trust root"
+expect "dry run leaves current unchanged" is "$(current dev)" dev-0000004d
+make_release dev-0000006f dev refs/heads/dev 6 true refs/heads/dev_erwan
+expect "fallback still rejects wrong signer" fails run_deploy "$deploy" dev --dry-run
+expect "fallback still refuses a different channel" fails run_deploy "$deploy" stable --release dev-0000006f --dry-run
+extra_env=()
+remove_release dev-0000006f
+remove_release dev-0000005e
 
 echo "Deploy tests: $((checks - failures)) passed, $failures failed."
 [[ $failures -eq 0 ]]
