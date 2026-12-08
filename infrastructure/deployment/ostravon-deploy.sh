@@ -94,9 +94,28 @@ verify_signature() {
 	if [[ "$channel" == dev ]]; then ref_pattern='refs/heads/dev'; else ref_pattern='refs/(heads/main|tags/v[0-9.]+)'; fi
 	local repository="${OSTRAVON_REPOSITORY//./\\.}"
 	local identity="^https://github\\.com/$repository/\\.github/workflows/release-publish\\.yml@${ref_pattern}\$"
-	"${OSTRAVON_COSIGN:-cosign}" verify-blob --bundle "$bundle" \
-		--certificate-identity-regexp "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" \
-		"$manifest" > /dev/null 2>&1 || fail "signature of $tag does not come from release-publish.yml on the $channel ref"
+	# Keep the normal online TUF verification as the first choice. If fetching
+	# trusted metadata fails, a separately authenticated, time-bounded trust
+	# root can be provisioned by the administrator. Never skip signature checks.
+	local cosign="${OSTRAVON_COSIGN:-cosign}" output expiry now
+	local -a verification=(verify-blob --bundle "$bundle"
+		--certificate-identity-regexp "$identity" --certificate-oidc-issuer "$OIDC_ISSUER")
+	if ! output="$("$cosign" "${verification[@]}" "$manifest" 2>&1)"; then
+		printf '%s\n' "$output" >&2
+		if [[ "$output" == *"tuf refresh failed"* && -n "${OSTRAVON_TRUSTED_ROOT:-}" && -n "${OSTRAVON_TRUSTED_ROOT_EXPIRES:-}" ]]; then
+			[[ -r "$OSTRAVON_TRUSTED_ROOT" ]] || fail "configured Sigstore trust root is unreadable"
+			expiry="$(date -u -d "$OSTRAVON_TRUSTED_ROOT_EXPIRES" +%s)" || fail "invalid Sigstore trust root expiration"
+			now="$(date -u +%s)"
+			(( now < expiry )) || fail "configured Sigstore trust root expired; refresh authenticated TUF metadata"
+			log "online TUF refresh unavailable; verifying with the administrator-provisioned trust root (expires $OSTRAVON_TRUSTED_ROOT_EXPIRES)"
+			if ! output="$("$cosign" "${verification[@]}" --trusted-root "$OSTRAVON_TRUSTED_ROOT" "$manifest" 2>&1)"; then
+				printf '%s\n' "$output" >&2
+				fail "signature of $tag does not come from release-publish.yml on the $channel ref"
+			fi
+		else
+			fail "signature of $tag does not come from release-publish.yml on the $channel ref"
+		fi
+	fi
 	log "provenance verified: release-publish.yml on $ref_pattern"
 }
 
