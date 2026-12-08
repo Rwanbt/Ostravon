@@ -114,3 +114,36 @@ SHA-256 verification. The shared Obsidian vault catalogue was published on
 main at `ecb4a66`. No merge or deployment performed. The user's local
 `project.godot` edits remain unstaged. Do not start advanced audio until the
 user accepts this iteration.
+
+## Follow-up — contact-driven audio, swim posture and mixer
+
+Code `9609af55810bf37b1bf300966b4e6177d08ce74d`. The distance accumulator was
+replaced by two alternating contact markers for each of the four authored gait
+cycles, calibrated from sampled foot-bone positions. Contacts follow the actual
+AnimationTree playhead; the local hidden-body gait continues to advance when
+footstep listeners are present. No duplicate event during loop wrap and no land
+footsteps while swimming. A steady 3 s jog measured 5 contacts and 5 events.
+Eight isolated CC0 concrete boot steps replace the subway proxy; the latter and
+older banks remain selectable in the audition panel. A particular unwanted
+suction sound has not been identified by listening; dry surface proxies changed.
+
+Eight category buses feed Effects, with -1 dB safety limiter, independent live
+trims (-48 to +6 dB), per-clip audition, local ConfigFile persistence and strict
+JSON exchange. Dummy-driver signal probe 21/21: all eight buses produce signal;
+first pistol/step samples measured peaks 0.48940 / 0.03234 (15.13 ratio), not
+perceptual loudness. 125 clips, checksums verified. The armed sprint multiplier
+0.87 is a proposed local-lab tuning choice; measured 6.525 vs 7.5 m/s.
+Horizontal swim capsule changes tilt and heading with motion, the camera follows
+its head end, and a procedural skeleton modifier animates arms and legs. Weapon
+use is suppressed while swimming/floating. Forward+ Vulkan captures on RTX 3060
+caught and corrected a model/capsule alignment issue; animation quality remains
+human acceptance. No swim or equipment-speed network replication.
+
+Godot 4.7.2 clean-checkout run: 31 local suites / 1,034 checks passed, 11/12
+network scenarios passed (228 checks); full runner reported 1,262 checks and
+exit 1 due to `network parity` (alpha two corrections, maximum 0.75 m). Isolated
+rerun of parity passed all 22 checks, exit 0, both clients zero corrections.
+Thus 1,284 expected checks have passing evidence across runs, not a fully green
+single run. The intermittent parity failure is recorded, not claimed fixed.
+Targeted lab audio/mobility test 20/20 included in local total. Vault catalogue
+updated at `38c707d`. No merge, no deployment, local project.godot preserved.
