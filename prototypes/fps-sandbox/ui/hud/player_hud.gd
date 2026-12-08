@@ -58,7 +58,7 @@ func _present_weapon() -> void:
 		return
 	var stock := weapon.ammo_status()
 	_ammo.text = stock
-	_ammo.modulate = WARNING if weapon.ammo.loaded == 0 and weapon.config.infinite_ammo < 0.5 else Color.WHITE
+	_ammo.modulate = WARNING if weapon.ammo.loaded == 0 else Color.WHITE
 	_reload.value = weapon.reload_progress()
 
 

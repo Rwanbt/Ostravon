@@ -133,7 +133,7 @@ func _check_empty_stock() -> void:
 	for index in remaining:
 		if p90.loaded == 0:
 			p90.refill(_weapon.config.capacity())
-		p90.consume(false)
+		p90.consume()
 	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
 	_weapon.select_weapon(GunplayWeapon.Slot.SMG)
 	_expect(_weapon.ammo.loaded == 0 and _weapon.ammo.reserve == 0

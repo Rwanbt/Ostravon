@@ -15,7 +15,6 @@ const ROWS: Array[Dictionary] = [
 	{"key": &"fire_rate", "label": "Cadence maximale (tirs/s)", "target": &"gunplay", "min": 1, "max": 20, "step": 0.1, "decimals": 1, "group": &"weapon"},
 	{"key": &"reload_time", "label": "Durée de rechargement (s)", "target": &"gunplay", "min": 0.3, "max": 4, "step": 0.05, "decimals": 2, "group": &"weapon"},
 	{"key": &"weapon_range", "label": "Portée (m)", "target": &"gunplay", "min": 5, "max": 110, "step": 1, "decimals": 0, "group": &"weapon"},
-	{"key": &"infinite_ammo", "label": "Munitions infinies", "target": &"gunplay", "min": 0, "max": 1, "step": 1, "decimals": 0, "group": &"weapon"},
 	{"key": &"recoil_vertical", "label": "Recul vertical (°)", "target": &"gunplay", "min": 0, "max": 6, "step": 0.1, "decimals": 1, "group": &"aim"},
 	{"key": &"recoil_horizontal", "label": "Recul horizontal (°)", "target": &"gunplay", "min": 0, "max": 3, "step": 0.05, "decimals": 2, "group": &"aim"},
 	{"key": &"recoil_return", "label": "Retour du recul", "target": &"gunplay", "min": 3, "max": 30, "step": 0.5, "decimals": 1, "group": &"aim"},

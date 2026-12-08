@@ -33,6 +33,7 @@ func _run() -> void:
 	_check_curve()
 	await _check_live_input()
 	await _check_ammunition()
+	await _check_infinite_ammo_toggle()
 	await _check_range_and_cover()
 	await _check_dummies()
 	_check_settings(store)
@@ -151,10 +152,25 @@ func _check_ammunition() -> void:
 	await _frames(65)
 	_expect(_weapon.ammo.loaded == clip and _weapon.ammo.reserve == old_reserve - clip,
 		"Reload transfers ammunition from the reserve")
-	_weapon.config.infinite_ammo = 1.0
+	_weapon.infinite_ammo = 1.0
+	var infinite_reserve := _weapon.ammo.reserve
 	await _tap()
-	_expect(_weapon.shots == 3 and _weapon.ammo.loaded == clip, "Infinite ammunition preserves the round count")
-	_weapon.config.infinite_ammo = 0.0
+	_expect(_weapon.shots == 3 and _weapon.ammo.loaded == clip - 1,
+		"Infinite ammunition still empties the magazine")
+	await _frames(16)
+	_weapon.ammo.loaded = 0
+	await _tap()
+	_expect(_weapon.shots == 3, "Infinite ammunition still refuses an empty magazine")
+	_weapon.request_reload()
+	await _frames(15)
+	_expect(_weapon.ammo.loaded == 0 and _weapon.reload_remaining > 0.0,
+		"Infinite ammunition still runs the reload timer")
+	await _frames(65)
+	_expect(_weapon.ammo.loaded == clip and _weapon.ammo.reserve == infinite_reserve,
+		"Infinite ammunition refills the magazine without touching the reserve")
+	_expect(_weapon.ammo_status() == "%d / ∞" % clip,
+		"Infinite ammunition reports an endless reserve")
+	_weapon.infinite_ammo = 0.0
 	_weapon.ammo.loaded = 2
 	await _frames(14)
 	_weapon.request_reload()
@@ -169,6 +185,22 @@ func _check_ammunition() -> void:
 	_expect(_weapon.shots == shots and not _weapon.can_act(), "Lowering to prone still occupies both hands")
 	_player.respawn()
 	await _frames(16)
+
+
+func _check_infinite_ammo_toggle() -> void:
+	var panel := current_scene.get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel
+	var toggle: CheckButton = null
+	if panel != null:
+		toggle = panel.find_child("InfiniteAmmoToggle", true, false) as CheckButton
+	_expect(toggle != null, "F1 exposes the infinite ammunition toggle")
+	if toggle == null:
+		return
+	toggle.button_pressed = true
+	_expect(_weapon.infinite_ammo >= 0.5 and _weapon.ammo_status().ends_with("∞"),
+		"The toggle arms infinite ammunition and the HUD shows the endless reserve")
+	toggle.button_pressed = false
+	_expect(_weapon.infinite_ammo < 0.5 and _weapon.ammo_status().contains("/"),
+		"The toggle disarms infinite ammunition")
 
 
 func _check_range_and_cover() -> void:

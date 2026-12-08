@@ -133,7 +133,7 @@ Le stand prolonge le bord ouest du Movement Lab, à hauteur des panneaux **Gunpl
 | **F4** | Afficher ou masquer le bilan et la courbe de dégâts |
 | **T** | Remettre à zéro le bilan quand il est affiché |
 
-**F1** ajoute les catégories **Arme**, **Visée et sensations**, **Dégâts** et **Mannequins**. Les réglages s’appliquent en direct, sont sauvegardés avec le profil local et se réinitialisent via **Rétablir les réglages du tir**. Le mode **Par cible** garde le parcours propre à chaque mannequin. Le mode de visualisation des hitboxes se trouve dans **Mannequins**.
+**F1** ajoute les catégories **Arme**, **Visée et sensations**, **Dégâts** et **Mannequins**. Les réglages s’appliquent en direct, sont sauvegardés avec le profil local et se réinitialisent via **Rétablir les réglages du tir**. Le mode **Par cible** garde le parcours propre à chaque mannequin. Le mode de visualisation des hitboxes se trouve dans **Mannequins**. La bascule **Munitions infinies** de la barre du panneau rend la réserve inépuisable sans toucher au chargeur : il se vide et se recharge normalement, avec le même minuteur et le même transfert. Elle vaut pour toutes les armes du laboratoire et se réactive à chaque lancement.
 
 Les dégâts de référence sont de 25 au torse et 50 à la tête à courte distance, pour une cible à 100 PV. La décroissance part de 15 m et atteint 50 % à 50 m. Le temps d’élimination mesure l’intervalle entre le premier impact et le dernier impact sur la cible. Le DPS de session est calculé à partir du premier tir. Les valeurs sont expérimentales. Les crédits et les clips sont détaillés dans la documentation. [Sources du personnage et du pistolet](docs/CHARACTER_ASSETS.md)
 

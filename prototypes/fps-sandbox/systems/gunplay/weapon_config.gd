@@ -21,7 +21,6 @@ extends Resource
 @export var fire_rate: float = 5.0
 @export var reload_time: float = 1.15
 @export var weapon_range: float = 80.0
-@export var infinite_ammo: float = 0.0
 @export var recoil_vertical: float = 2.45
 @export var recoil_horizontal: float = 0.48
 @export var recoil_return: float = 10.0

@@ -34,6 +34,10 @@ var third_person_aim := false
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
 var equipped: bool = false
+## Lab convenience, one switch for every carried weapon: the reserve never runs
+## out, but a magazine still empties and must be reloaded, so the reload loop
+## stays exactly the same. Kept out of _reset_actions so a respawn keeps it.
+var infinite_ammo: float = 0.0
 var aim_requested: bool = false
 var cooldown: float = 0.0
 var reload_remaining: float = 0.0
@@ -186,7 +190,7 @@ func _fire_refusal() -> FireStatus:
 		return blocked
 	if reload_remaining > 0.0:
 		return FireStatus.RELOADING
-	if ammo.loaded <= 0 and config.infinite_ammo < 0.5:
+	if ammo.loaded <= 0:
 		return FireStatus.EMPTY
 	return FireStatus.NONE
 
@@ -256,7 +260,8 @@ func can_reload_here() -> bool:
 
 func request_reload() -> void:
 	if can_reload_here() and reload_remaining <= 0.0 and cooldown <= 0.0 \
-			and ammo.loaded < config.capacity() and ammo.reserve > 0 and config.infinite_ammo < 0.5:
+			and ammo.loaded < config.capacity() \
+			and (infinite_ammo >= 0.5 or ammo.reserve > 0):
 		reload_duration = config.reload_time
 		reload_remaining = reload_duration
 		_trigger_expires = -1.0
@@ -280,8 +285,12 @@ func _physics_process(delta: float) -> void:
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)
-			if reload_remaining <= 0.0 and config.infinite_ammo < 0.5:
-				ammo.refill(config.capacity())
+			if reload_remaining <= 0.0:
+				if infinite_ammo >= 0.5:
+					# The reserve is endless, so the magazine fills without drawing from it.
+					ammo.loaded = config.capacity()
+				else:
+					ammo.refill(config.capacity())
 	var stance := GunplayHandling.stance_for(player.get_movement_state())
 	var speed_ratio := player.horizontal_speed / maxf(player.sprint_speed, 0.01)
 	handling.advance(delta, stance, speed_ratio, can_act() and aim_requested and reload_remaining <= 0.0, config)
@@ -305,7 +314,7 @@ func _consume_trigger() -> void:
 
 
 func _fire() -> void:
-	if not ammo.consume(config.infinite_ammo >= 0.5):
+	if not ammo.consume():
 		return
 	fire_status = FireStatus.FIRED
 	# Retain a fractional tick within a burst so 12.5 shots/s does not round down to 12.
@@ -351,8 +360,8 @@ func preview_impact() -> Vector3:
 
 
 func ammo_status() -> String:
-	if config.infinite_ammo >= 0.5:
-		return "∞"
+	if infinite_ammo >= 0.5:
+		return "%d / ∞" % ammo.loaded
 	var stock := "%d / %d" % [ammo.loaded, ammo.reserve]
 	return stock + " · Épuisé" if ammo.loaded == 0 and ammo.reserve == 0 else stock
 
