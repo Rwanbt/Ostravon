@@ -54,8 +54,10 @@ ansible-playbook -i inventories/ovh/hosts.yml playbooks/site.yml --ask-become-pa
 Une convergence réelle demande le mot de passe sudo : le rôle `base` conserve la
 politique de `sudo` de la distribution (`base_admin_sudo_mode: password`).
 
-Le rechargement WireGuard se fait par `wg syncconf` : les tunnels existants ne
-sont pas coupés.
+L'ajout d'un pair est appliqué par `wg set` sur le seul pair concerné : aucun
+tunnel existant n'est coupé et un pair déclaré mais absent de l'interface active
+est réappliqué. Le retrait utilise `wg syncconf` pour faire disparaître le pair
+de l'interface sans toucher aux autres.
 
 ## 3. Le développeur configure son poste
 
