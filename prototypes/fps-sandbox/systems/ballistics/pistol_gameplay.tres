@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ProjectileProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ballistics/projectile_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+initial_speed = 400.0
+gravity = 9.81
+damping = 0.12
+maximum_distance = 100.0
+maximum_age = 8.0

@@ -61,6 +61,9 @@ extends Resource
 @export var dummy_respawn: float = 2.0
 @export var show_hitboxes: float = 0.0
 
+@export_group("Projectile gameplay")
+@export var projectile_profile: ProjectileProfile = ProjectileProfile.new()
+
 @export_group("Movement combat")
 @export var spread_base: float = 0.24
 @export var spread_ads_retained: float = 0.26

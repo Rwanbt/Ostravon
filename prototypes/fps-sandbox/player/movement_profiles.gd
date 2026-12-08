@@ -18,6 +18,7 @@ const CUSTOM: StringName = &"custom"
 const PROFILE_P02: Dictionary[StringName, float] = {
 	&"walk_speed": 4.5,
 	&"sprint_speed": 7.5,
+	&"armed_sprint_multiplier": 0.75,
 	&"acceleration": 20.0,
 	&"deceleration": 18.0,
 	&"air_control": 0.35,
@@ -29,6 +30,7 @@ const PROFILE_P02: Dictionary[StringName, float] = {
 const PROFILE_DYNAMIC: Dictionary[StringName, float] = {
 	&"walk_speed": 5.2,
 	&"sprint_speed": 9.0,
+	&"armed_sprint_multiplier": 0.75,
 	&"acceleration": 34.0,
 	&"deceleration": 24.0,
 	&"air_control": 0.5,
@@ -40,6 +42,7 @@ const PROFILE_DYNAMIC: Dictionary[StringName, float] = {
 const PROFILE_REALISTIC: Dictionary[StringName, float] = {
 	&"walk_speed": 3.6,
 	&"sprint_speed": 6.2,
+	&"armed_sprint_multiplier": 0.75,
 	&"acceleration": 11.0,
 	&"deceleration": 14.0,
 	&"air_control": 0.18,
@@ -54,6 +57,7 @@ const PROFILE_REALISTIC: Dictionary[StringName, float] = {
 const PROFILE_HYBRID: Dictionary[StringName, float] = {
 	&"walk_speed": 4.4,
 	&"sprint_speed": 7.5,
+	&"armed_sprint_multiplier": 0.75,
 	&"acceleration": 19.0,
 	&"deceleration": 17.0,
 	&"air_control": 0.3,

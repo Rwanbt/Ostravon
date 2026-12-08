@@ -118,6 +118,7 @@ func _setup() -> void:
 	_rebuild_mounts(_weapon.current_slot)
 	_weapon.weapon_changed.connect(_on_weapon_changed)
 	_weapon.fired.connect(_on_fire)
+	_weapon.projectile_impact.connect(_on_projectile_impact)
 	_weapon.reloading.connect(_on_reload)
 	_weapon.equipment_changed.connect(_on_equip)
 	player.respawned.connect(_reset_feedback)
@@ -222,7 +223,7 @@ func _process(delta: float) -> void:
 	_update_recoil(delta, cfg)
 	_update_reload()
 	_presentation.set_armed_body(_weapon.equipped)
-	_first.visible = not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92))
+	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92))
 	for child in _first.get_children():
 		if child is Node3D and child != _arms and not child is Marker3D:
 			child.visible = _weapon.equipped
@@ -236,6 +237,8 @@ func _process(delta: float) -> void:
 
 
 func _posture_weights() -> Vector2:
+	if _weapon.player.swimming or _weapon.player.floating_prone:
+		return Vector2.ONE
 	# X lowers the weapon; Y withdraws the camera rig for tight body poses.
 	match _weapon.handling.stance:
 		GunplayHandling.Stance.SPRINT: return Vector2(0.48, 0.0)
@@ -317,7 +320,7 @@ func _update_cameras(delta: float, cfg: GunplayConfig, third: bool) -> void:
 func _update_third(delta: float, third: bool) -> void:
 	if not is_instance_valid(_third):
 		return
-	_third.visible = _weapon.equipped and third and _stow < 0.92
+	_third.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and _weapon.equipped and third and _stow < 0.92
 	_character_visual.set_weapon_facing(_third.visible and _aim > 0.15)
 	_look_pose.world_right = _weapon.player.global_basis.x
 	var low_ready := _third.visible and _weapon.can_act() and _weapon.reload_remaining <= 0.0
@@ -387,18 +390,13 @@ func _update_poses(delta: float, usable: bool) -> void:
 func _update_reload() -> void:
 	if _weapon.reload_remaining <= 0.0:
 		if _reload_phase > 0.0:
+			_feedback.cancel_reload()
 			for animation in _clips:
 				if animation.current_animation == _weapon.config.reload_clip:
 					animation.stop()
 		_reload_phase = 0.0
 		return
-	var next := _weapon.reload_progress()
-	var gain := _weapon.config.sound_intensity
-	if _reload_phase < 0.26 and next >= 0.26:
-		_feedback.reload_cue(gain, 0.82)
-	if _reload_phase < 0.76 and next >= 0.76:
-		_feedback.reload_cue(gain, 1.14)
-	_reload_phase = next
+	_reload_phase = _weapon.reload_progress()
 
 
 func _setup_first_person_arms() -> void:
@@ -522,6 +520,11 @@ func _on_fire(result: Dictionary) -> void:
 	_feedback.shot(feedback_event, cfg.effects_intensity, cfg.sound_intensity, _weapon.shots)
 
 
+func _on_projectile_impact(result: Dictionary) -> void:
+	_feedback.impact(result, float(result.get("visual_gain", 1.0)),
+		float(result.get("audio_gain", 1.0)))
+
+
 func _punch_weight() -> float:
 	var phase := 1.0 - _melee_time / MELEE_POSE_TIME
 	return smoothstep(0.0, 0.15, phase) * (1.0 - smoothstep(0.62, 1.0, phase))
@@ -537,7 +540,7 @@ func _on_reload(duration: float) -> void:
 	_finish_swap()
 	_reload_phase = 0.0
 	_play(_weapon.config.reload_clip, duration)
-	_feedback.reload_cue(_weapon.config.sound_intensity)
+	_feedback.reload_cue(_weapon.config.sound_intensity, duration, _weapon.current_slot)
 
 
 func _on_equip(value: bool) -> void:
@@ -545,7 +548,7 @@ func _on_equip(value: bool) -> void:
 	if value:
 		if not _weapon.config.equip_clip.is_empty():
 			_play(_weapon.config.equip_clip, 0.25)
-		_feedback.reload_cue(_weapon.config.sound_intensity, 0.90)
+		_feedback.handling_cue(_weapon.config.sound_intensity)
 	else:
 		_reset_feedback()
 

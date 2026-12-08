@@ -28,13 +28,14 @@ const MOVEMENT_CATEGORIES: Array[Dictionary] = [
 
 const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"walk_speed", "label": "Vitesse de marche (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
-	{"key": &"sprint_speed", "label": "Vitesse de sprint (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
+	{"key": &"sprint_speed", "label": "Sprint sans arme (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"deceleration", "label": "Décélération (m/s²)", "target": &"player", "min": 1.0, "max": 60.0, "step": 0.5, "decimals": 1, "group": GROUP_MOVEMENT},
 	{"key": &"air_control", "label": "Contrôle aérien", "target": &"player", "min": 0.0, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
 	{"key": &"head_bob_intensity", "label": "Intensité head bob (m)", "target": &"camera", "min": 0.0, "max": 0.06, "step": 0.001, "decimals": 3, "group": GROUP_CAMERA},
 	{"key": &"sprint_fov", "label": "FOV de sprint (°)", "target": &"camera", "min": 50.0, "max": 130.0, "step": 1.0, "decimals": 0, "group": GROUP_CAMERA},
 	{"key": &"stair_camera_smoothing", "label": "Lissage caméra escaliers", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": GROUP_CAMERA},
+	{"key": &"armed_sprint_multiplier", "label": "Sprint armé (Lab, ×)", "target": &"player", "min": 0.60, "max": 1.0, "step": 0.01, "decimals": 2, "group": GROUP_MOVEMENT},
 	{"key": &"slide_min_speed", "label": "Glissade : vitesse minimale (m/s)", "target": &"player", "min": 1.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
 	{"key": &"slide_duration", "label": "Glissade : durée maximale (s)", "target": &"player", "min": 0.1, "max": 3.0, "step": 0.05, "decimals": 2, "group": GROUP_SLIDE},
 	{"key": &"slide_friction", "label": "Glissade : décélération (m/s²)", "target": &"player", "min": 0.0, "max": 15.0, "step": 0.1, "decimals": 1, "group": GROUP_SLIDE},
@@ -103,6 +104,13 @@ var _animation_reset: Button
 var _gunplay_reset: Button
 var _aim_advanced: CheckButton
 var _infinite_ammo_toggle: CheckButton
+var _projectile_toggle: CheckButton
+var _trajectory_toggle: CheckButton
+var _projectile_scroll: ScrollContainer
+var _projectile_parameters: VBoxContainer
+var _projectile_category: Button
+var _audio_mix_panel: LabAudioMixPanel
+var _projectile_inputs: Dictionary[StringName, SpinBox] = {}
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
@@ -157,6 +165,8 @@ func _ready() -> void:
 	_aim_advanced.hide()
 	_build_category_bar()
 	_build_lab_toggle()
+	_build_projectile_toggles()
+	_build_audio_mix()
 	_build_slide_actions()
 	_connect_buttons()
 	_restore_settings()
@@ -205,6 +215,8 @@ func set_parameter(key: StringName, value: float) -> void:
 	if slider != null:
 		slider.set_value_no_signal(clamped)
 	_update_value_label(key, clamped)
+	if key == &"sprint_speed":
+		_update_value_label(&"armed_sprint_multiplier", player.armed_sprint_multiplier)
 	if not _loading:
 		_current_profile = MovementProfiles.CUSTOM
 		_profile_label.text = LABEL_CUSTOM
@@ -265,6 +277,7 @@ func set_category_filter(category: StringName) -> void:
 	_animation_reset.visible = category == GROUP_ANIMATIONS
 	_aim_advanced.visible = category == &"aim"
 	_gunplay_reset.visible = category in [&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"]
+	_sync_projectile_parameters()
 
 
 func set_aim_advanced(enabled: bool) -> void:
@@ -287,12 +300,23 @@ func _sync_lab_toggle() -> void:
 	if _infinite_ammo_toggle == null or not is_instance_valid(_weapon):
 		return
 	_infinite_ammo_toggle.set_pressed_no_signal(_weapon.infinite_ammo >= 0.5)
+	if _projectile_toggle != null:
+		var manager := _weapon.projectile_manager
+		var available := is_instance_valid(manager)
+		_projectile_toggle.visible = available
+		_trajectory_toggle.visible = available
+		_projectile_category.visible = available
+		if available:
+			_projectile_toggle.set_pressed_no_signal(manager.enabled)
+			_trajectory_toggle.set_pressed_no_signal(manager.debug_trajectories)
+		_sync_projectile_parameters()
 
 
 func _refresh_weapon_rows(_slot: GunplayWeapon.Slot) -> void:
 	_gunplay = _weapon.config
 	_gunplay_reset.text = "Rétablir les réglages : %s" % _gunplay.display_name
 	_update_all_rows()
+	_sync_projectile_parameters()
 
 
 func reset_gunplay_defaults() -> void:
@@ -350,6 +374,10 @@ func toggle() -> void:
 	visible = _open
 	if _open:
 		_sync_lab_toggle()
+		if _audio_mix_panel != null:
+			_audio_mix_panel.refresh()
+	elif _audio_mix_panel != null:
+		_audio_mix_panel.stop_preview()
 	_apply_input_state()
 	if not _open:
 		_save_settings()
@@ -517,6 +545,144 @@ func _build_lab_toggle() -> void:
 	row.add_child(_infinite_ammo_toggle)
 
 
+func _build_projectile_toggles() -> void:
+	_projectile_toggle = CheckButton.new()
+	_projectile_toggle.name = "LabProjectileToggle"
+	_projectile_toggle.text = "Projectiles simulés (solo)"
+	_projectile_toggle.toggled.connect(func(value: bool):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.projectile_manager.enabled = value
+			if value:
+				set_category_filter(&"projectiles")
+			else:
+				set_category_filter(CATEGORY_ALL))
+	_trajectory_toggle = CheckButton.new()
+	_trajectory_toggle.name = "LabTrajectoryToggle"
+	_trajectory_toggle.text = "Historique des trajectoires"
+	_trajectory_toggle.toggled.connect(func(value: bool):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.projectile_manager.debug_trajectories = value)
+	var row := HFlowContainer.new()
+	_layout.add_child(row)
+	var parameters := _layout.get_node("Parameters") as Control
+	_layout.move_child(row, parameters.get_index())
+	row.add_child(_projectile_toggle)
+	row.add_child(_trajectory_toggle)
+	_projectile_toggle.hide()
+	_trajectory_toggle.hide()
+	_projectile_category = Button.new()
+	_projectile_category.text = "Balistique & physique"
+	_projectile_category.pressed.connect(set_category_filter.bind(&"projectiles"))
+	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(_projectile_category)
+	_projectile_category.hide()
+	_projectile_scroll = ScrollContainer.new()
+	_projectile_scroll.name = "LabProjectileScroll"
+	_projectile_scroll.custom_minimum_size = parameters.custom_minimum_size
+	_projectile_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_layout.add_child(_projectile_scroll)
+	_layout.move_child(_projectile_scroll, parameters.get_index())
+	_projectile_parameters = VBoxContainer.new()
+	_projectile_parameters.name = "LabProjectileParameters"
+	_projectile_parameters.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_projectile_scroll.add_child(_projectile_parameters)
+	_add_projectile_parameter(&"initial_speed", "Vitesse (m/s)", 5.0, 1000.0, 5.0)
+	_add_projectile_parameter(&"gravity", "Gravité (m/s²)", 0.0, 25.0, 0.01)
+	_add_projectile_parameter(&"damping", "Amortissement (1/s)", 0.0, 2.0, 0.01)
+	_add_projectile_parameter(&"maximum_distance", "Limite de vol (m)", 1.0, 250.0, 1.0)
+	var reset := Button.new()
+	reset.text = "Rétablir le profil de vol"
+	reset.pressed.connect(_reset_projectile_profile)
+	_projectile_parameters.add_child(reset)
+	var replay := Button.new()
+	replay.name = "LabReplayButton"
+	replay.text = "Rejouer le dernier vol (3 s)"
+	replay.pressed.connect(func():
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			if _weapon.projectile_manager.replay_last():
+				toggle())
+	_projectile_parameters.add_child(replay)
+	for entry: Array in [["Pas de tir long", "WorldPhysics/LongFiringLine"], ["Pas de tir court", "FiringLine"], ["Piscine", "WorldPhysics/PoolEntrySpawn"]]:
+		var go := Button.new()
+		go.text = entry[0]
+		go.pressed.connect(_teleport_lab.bind(String(entry[1])))
+		_projectile_parameters.add_child(go)
+	var reset_world := Button.new()
+	reset_world.text = "Réinitialiser les objets"
+	reset_world.pressed.connect(func():
+		var course := get_tree().current_scene.get_node_or_null("Zones/GunplayLab/WorldPhysics") as LabWorldPhysics
+		if course != null:
+			course.reset_props())
+	_projectile_parameters.add_child(reset_world)
+	_projectile_scroll.hide()
+
+
+func _teleport_lab(path: String) -> void:
+	var marker := get_tree().current_scene.get_node_or_null("Zones/GunplayLab/" + path) as Marker3D
+	if marker != null and is_instance_valid(player):
+		player.set_spawn_transform(marker.global_transform)
+		toggle()
+
+
+func _add_projectile_parameter(key: StringName, caption: String, minimum: float,
+		maximum: float, increment: float) -> void:
+	var row := HBoxContainer.new()
+	_projectile_parameters.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var input := SpinBox.new()
+	input.name = String(key)
+	input.min_value = minimum
+	input.max_value = maximum
+	input.step = increment
+	input.value_changed.connect(func(value: float):
+		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
+			_weapon.config.projectile_profile.set(key, value))
+	row.add_child(input)
+	_projectile_inputs[key] = input
+
+
+func _reset_projectile_profile() -> void:
+	if not is_instance_valid(_weapon):
+		return
+	var defaults := _weapon.defaults_for(_weapon.current_slot)
+	for key in _projectile_inputs:
+		_weapon.config.projectile_profile.set(key, defaults.projectile_profile.get(key))
+	_sync_projectile_parameters()
+
+
+func _build_audio_mix() -> void:
+	var button := Button.new()
+	button.text = "Audio"
+	button.pressed.connect(set_category_filter.bind(&"audio_lab"))
+	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(button)
+	_audio_mix_panel = LabAudioMixPanel.new()
+	_audio_mix_panel.name = "LabAudioMix"
+	var parameters := _layout.get_node("Parameters") as Control
+	_audio_mix_panel.custom_minimum_size = parameters.custom_minimum_size
+	_layout.add_child(_audio_mix_panel)
+	_layout.move_child(_audio_mix_panel, parameters.get_index())
+	_audio_mix_panel.hide()
+
+
+func _sync_projectile_parameters() -> void:
+	if _projectile_parameters == null or not is_instance_valid(_weapon):
+		return
+	var manager := _weapon.projectile_manager
+	var showing := is_instance_valid(manager) and _active_category == &"projectiles"
+	_projectile_scroll.visible = showing
+	var audio_showing := _audio_mix_panel != null and _active_category == &"audio_lab"
+	if _audio_mix_panel != null:
+		_audio_mix_panel.visible = audio_showing
+		if not audio_showing:
+			_audio_mix_panel.stop_preview()
+	(_layout.get_node("Parameters") as Control).visible = not showing and not audio_showing
+	if showing:
+		for key in _projectile_inputs:
+			_projectile_inputs[key].set_value_no_signal(float(_weapon.config.projectile_profile.get(key)))
+
+
 func _build_slide_actions() -> void:
 	var bar := HFlowContainer.new()
 	bar.name = "SlideActions"
@@ -584,6 +750,8 @@ func _update_value_label(key: StringName, value: float) -> void:
 			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
 		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
 			label.text = "Oui" if value >= 0.5 else "Non"
+		&"armed_sprint_multiplier":
+			label.text = "%.2f× / %.2f m/s" % [value, player.sprint_speed * value]
 		&"aim_speed":
 			label.text = "%.2f" % (GunplayHandling.ADS_TIME_SCALE / maxf(value, 0.1))
 		_:

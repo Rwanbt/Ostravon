@@ -99,16 +99,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var state := _body.get_movement_state()
-	var motion := _motion_for(state)
+	var motion := CharacterVisual.Motion.SWIM if _body.swimming else _motion_for(state)
 	var observed := _body.velocity if _body.is_parkouring() else _body.get_real_velocity()
 	var local_velocity := _body.global_basis.inverse() * observed
-	if state == FpsController.State.AIRBORNE:
+	if state == FpsController.State.AIRBORNE or _body.swimming:
 		local_velocity.y = _body.velocity.y
 	_visual.present(motion, local_velocity, state == FpsController.State.SPRINTING,
 		_body.get_parkour_duration(), delta, _visual_phase(state),
 		state == FpsController.State.RISING, _body.get_mantle_height())
 	var hands := _body.get_mantle_contact_weight()
 	_visual.place_mantle_hands(_body.get_mantle_contact(), hands)
+	_visual.set_swim_pose(_body.swimming, local_velocity, delta, _body.swim_pitch, _body.swim_yaw, _body.swim_center_height, _body.get_posture() != FpsController.Posture.UPRIGHT)
 
 
 func _visual_phase(state: FpsController.State) -> float:

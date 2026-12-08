@@ -17,6 +17,7 @@ var _resume_button: Button
 var _reticle: GunplaySpreadReticle
 var _hud: PlayerHud
 var _prediction_toggle: CheckButton
+var _projectile_network_toggle: CheckButton
 var _rtt_field: OptionButton
 var _jitter_field: SpinBox
 var _loss_field: SpinBox
@@ -59,6 +60,9 @@ func _build_network_options() -> void:
 	_prediction_toggle.text = "Prédiction et interpolation réseau"
 	_prediction_toggle.button_pressed = true
 	_rows.add_child(_prediction_toggle)
+	_projectile_network_toggle = CheckButton.new()
+	_projectile_network_toggle.text = "Hôte : projectiles serveur expérimentaux"
+	_rows.add_child(_projectile_network_toggle)
 	_rtt_field = OptionButton.new()
 	for value in RTT_PRESETS:
 		_rtt_field.add_item("%d ms" % value)
@@ -106,6 +110,7 @@ func _button(title: String, action: Callable) -> Button:
 
 
 func _host() -> void:
+	_session.network_projectiles = _projectile_network_toggle.button_pressed
 	_session.legacy_network = not _prediction_toggle.button_pressed
 	_session.conditions.configure(0, 0, 0)
 	_session.host(_name_field.text, int(_port_field.value))
@@ -160,6 +165,7 @@ func _open_solo(scene: String) -> void:
 func _refresh() -> void:
 	var running := _session.is_running()
 	_prediction_toggle.disabled = running
+	_projectile_network_toggle.disabled = running
 	_rtt_field.disabled = running
 	_jitter_field.editable = not running
 	_loss_field.editable = not running
@@ -249,6 +255,8 @@ func _parse_arguments() -> void:
 		_run_probe(launch)
 		return
 	var address := ""
+	_projectile_network_toggle.button_pressed = args.has("--network-projectiles")
+	_session.network_projectiles = _projectile_network_toggle.button_pressed
 	for argument in args:
 		if argument == "--legacy-network":
 			_prediction_toggle.button_pressed = false

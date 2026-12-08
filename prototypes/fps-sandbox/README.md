@@ -14,6 +14,103 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Balistique et physique expérimentales — Movement / Gunplay Lab
+
+Le laboratoire combiné reste l'unique environnement solo de développement.
+Depuis le menu solo, ouvrir F1, activer **Projectiles simulés (solo)**, puis
+utiliser la catégorie **Balistique & physique**. Le hitscan reste le défaut
+historique et permet de comparer sans régression de l'ancien mode. Un traceur
+court et temporaire suit le segment validé, sans créer un projectile logique. Le lancement
+avec `-- --projectiles` active la simulation directement.
+
+### Vol et outils de diagnostic
+
+- Les ressources indépendantes `systems/ballistics/pistol_gameplay.tres` et
+  `smg_gameplay.tres` sont des profils fictifs de gameplay, pas des données
+  d'armes réelles. La gravité terrestre de référence est commune (9,81 m/s²).
+  La définition du vol est isolée de la portée hitscan et de la courbe de dégâts.
+- F1 modifie le profil de l'arme sélectionnée pour les prochains tirs uniquement ;
+  les ressources d'origine et projectiles déjà émis ne changent pas. Le bouton
+  de réinitialisation restaure le profil d'origine. Ces réglages ne persistent pas.
+- Le départ consomme la munition et déclenche les effets immédiatement ; le
+  moteur calcule le déplacement et les collisions à chaque tick, puis applique
+  les dégâts une seule fois lors de l'impact. Aucun `RigidBody3D` par projectile.
+- L'historique est borné. **Rejouer le dernier vol (3 s)** visualise la trajectoire
+  enregistrée en violet, sans ralentir la simulation, créer de projectile ou
+  recalculer une collision. F4 affiche les projectiles actifs, le pic, le temps de
+  vol, les requêtes/tick, le P95/P99 CPU du simulateur et le sol. T efface les
+  statistiques et les vols en cours.
+- F1 : boutons **Pas de tir long** / **Pas de tir court** pour rejoindre les
+  deux zones. Le pas de tir long ajoute des repères longitudinaux à 100, 150,
+  200 et 250 m ; la limite de vol du profil sélectionné peut être plus courte.
+
+### Physique du monde
+
+Vingt panneaux solides sont disposés sur les bords du pas de tir. Ils portent
+un identifiant, un `PhysicsMaterial` (friction/restitution), un matériau de rendu
+(roughness/metallic), une famille sonore et une échelle d'effet. Les coefficients
+sont des choix de gameplay et non des mesures de laboratoire. Le parcours de sols
+est accessible par le côté opposé au pas de tir longue distance : béton, glace,
+sable, neige, caoutchouc, gravier, herbe, boue, sol humide, eau. Le contrôleur solo
+utilise des coefficients de traction et de vitesse séparés de la friction Jolt.
+Les pas sont déclenchés par les contacts du cycle d’animation (deux par cycle), avec des enregistrements
+par matériau, sélection de variantes sans répétition lorsque disponibles et
+variation de niveau selon la posture. Les impacts et tirs utilisent également
+des clips enregistrés. Voir `assets/audio/CREDITS.md` pour les sources et licences.
+
+Le parcours contient aussi trois objets rigides, une caisse à intégrité de jeu
+séparée des points de vie des personnages, une zone d'eau peu profonde avec un
+objet flottant et une zone de gravité réduite commune à Godot et aux projectiles
+logiques. F1 permet de réinitialiser les objets. Les effets d'impact utilisent
+un pool borné de huit impacts simultanés et 32 marques temporaires (6 s), sur
+surfaces statiques seulement. Ces objets et zones sont des démonstrations solo,
+pas encore des systèmes de monde persistant. Le personnage allongé flotte localement ; il peut se relever. L'eau n'est
+un prototype de nage locale, pas une simulation hydrodynamique ; la caisse n'utilise pas de fragments
+physiques et n'influe pas sur les statistiques de PvP.
+
+### Multijoueur expérimental
+
+Dans l'Arena Lab, cocher **Hôte : projectiles serveur expérimentaux** avant de
+cliquer sur Héberger. Pour un serveur dédié local :
+
+```bash
+godot --headless --path . -- --server --network-projectiles --port=7000
+```
+
+Les clients se connectent normalement ; le serveur choisit le mode. Le départ
+et le résultat terminal sont des événements fiables distincts. Le client
+extrapole uniquement une représentation visuelle à partir du départ confirmé,
+puis la retire à la réception de l'impact ou de l'expiration. Il n'applique
+aucun dégât. Les identifiants de projectile et de vie écartent les doublons et
+les événements d'une ancienne vie. Le mode historique reste le défaut.
+
+**Limites actuelles :** pas de prédiction avant l'accusé de réception du départ,
+pas de compensation de latence par historique de positions, pas de physique de
+sols/eau/objets persistants en réseau, pas de prévision de chute dans le réticule,
+pas de destruction structurelle. La zone de gravité réduite est délimitée au sol et F4 affiche la gravité
+actuelle et la flottaison. Les zones de gravité sont échantillonnées par
+tick et non intégrées à la frontière exacte. Les collisions sont balayées sur
+les positions des corps disponibles au tick, pas sur leur mouvement continu.
+Les tests de charge sont locaux (headless), pas des benchmarks du serveur OVH.
+
+### Validation
+
+Depuis la racine du prototype :
+
+```bash
+godot --headless --path . --fixed-fps 60 --script res://tests/projectile_lab_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/world_physics_lab_test.gd
+./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles
+./tests/run_arena_network_probe.sh --godot "$(command -v godot)" --projectiles --rtt 100 --jitter 8 --loss 5
+./tests/run_all.sh "$(command -v godot)"
+# Contrôle du signal audio sans sortie haut-parleur :
+godot --headless --path . --audio-driver Dummy --script res://tests/recorded_audio_render_probe.gd
+```
+
+Les mêmes scénarios sont déclarés dans `tests/scenarios.txt` pour le lanceur
+PowerShell. Voir `docs/adr/0006-lab-projectile-foundations.md` et le rapport de
+validation pour les décisions, mesures et limites.
+
 ## Arsenal P0.6.4.1
 
 **F5** lance le Movement Lab et le Gunplay Lab en solo. Pour un duel, ouvrir `res://network/multiplayer_lab.tscn` avec **F6** et saisir les informations de connexion. Les commandes PowerShell de la section P0.6.1 restent valables. Utiliser la même version du prototype sur les deux postes.
@@ -217,3 +314,52 @@ Serveur dédié exporté : `ostravon-server.x86_64 --headless -- --server`. Le p
 | `docs/` | Documentation et feuille de route |
 
 Voir [la feuille de route](docs/ROADMAP.md) et [l’historique des versions](CHANGELOG.md).
+
+### Recette du parcours aquatique et des cibles réactives
+
+Depuis le parcours des sols, longer le quai jusqu'au panneau **PISCINE**,
+ou utiliser le bouton Piscine de F1 → Balistique & physique.
+La piscine de 20 × 10 m descend par une rampe à 2,6 m : ZQSD/WASD pour
+se déplacer, C maintenu pour plonger, Espace pour remonter, X pour flotter
+allongé puis revenir à la nage active. Sortir par la rampe. F4 indique
+le matériau sous les pieds, la nage (profondeur de la base du corps) et la flottaison.
+Le corps utilise une capsule horizontale inclinée selon la nage et un mouvement
+procédural des bras et jambes : cycle de crawl alterné, trajectoires des mains,
+cinématique inverse des coudes, doigts ouverts et chevilles en extension.
+À l'arrêt, les bras passent à un mouvement de sustentation. Les armes sont
+indisponibles dans l’eau profonde.
+Ce contrôle reste solo et expérimental, sans animation de production, respiration,
+oxygène, courant ni réplication réseau.
+
+Les quatre cibles sphériques du pas de tir court disparaissent dès un impact
+avec dégâts, puis réapparaissent après 1,5 s. T (réinitialisation des statistiques)
+les réactive aussi. Les personnages et les sphères utilisent des sons d'impact
+distincts enregistrés, sans bip synthétique de confirmation. Le terrain et le
+quai principal sont classés béton ; huit pas isolés d’un enregistrement de bottes
+sur béton sont la banque active. Voir `assets/audio/CREDITS.md`.
+
+
+### Calibration audio et sprint
+
+**F1 → Audio** : huit bus séparés (pas, tirs, impacts personnages, cibles,
+décor, rechargement, manipulations, mêlée), avec réglages en dB de -48 à +6
+(+12 pour les tirs),
+lecture de test et audition de chaque clip par banque et index. La valeur de
+l'événement et la correction de banque sont distinctes du trim. Les bus
+alimentent Effects, avec limiteur de sécurité à -1 dB ; Master et Effects
+restent les préférences générales. Enregistrer/charger localement dans
+`user://lab_audio_mix.cfg`, ou copier/coller le profil JSON entre collaborateurs.
+Le réglage de référence réduit les pas de 4 dB au niveau du bus et place
+les tirs à +6 dB, avec une réserve commune de 7 dB sur les événements.
+Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence.
+Aucune valeur n'est validée comme mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
+et les huit routes de mixage avec le pilote Dummy.
+
+**F1 → Déplacements** : régler Sprint sans arme (m/s) et Sprint armé
+(multiplicateur 0,60–1,00, défaut 0,75). Le sprint armé affiche aussi sa vitesse
+calculée. Avec une référence de 7,5 m/s, il donne 5,625 m/s arme en main.
+Les profils sauvegardent ces paramètres ; F4 indique l'état de l'arme et la
+vitesse cible. Ranger avec 0 (configuration par défaut) pendant le sprint.
+Le multiplicateur reste local au lab et n'est pas répliqué en réseau.
+Le test `lab_audio_mobility_test.gd` contrôle contacts, vitesse, orientation
+et transitions de nage, ainsi que l'indépendance et le partage du mixeur.

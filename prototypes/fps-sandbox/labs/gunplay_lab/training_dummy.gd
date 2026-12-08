@@ -60,7 +60,11 @@ func _physics_process(delta: float) -> void:
 
 
 func receive_hit(damage: float) -> Dictionary:
-	var applied := minf(health, damage)
+	# Collision-layer disabling is deferred: a second impact in the same tick
+	# must not kill the mannequin again or restart the respawn timer.
+	if health <= 0.0:
+		return {"damage": 0.0, "health": health, "killed": false, "target": get_instance_id()}
+	var applied := minf(health, maxf(0.0, damage))
 	health -= applied
 	_flash = 0.18
 	_update_caption()

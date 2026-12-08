@@ -2,6 +2,9 @@ class_name GunplayWeapon
 extends Node
 
 signal fired(result: Dictionary)
+signal statistics_reset
+signal projectile_impact(result: Dictionary)
+signal projectile_resolved(result: Dictionary)
 signal reloading(duration: float)
 signal equipment_changed(equipped: bool)
 signal weapon_changed(slot: Slot)
@@ -11,7 +14,7 @@ enum Slot { PISTOL, SMG }
 const DEFAULT_PISTOL := preload("res://systems/gunplay/pistol_config.tres")
 const DEFAULT_SMG := preload("res://systems/gunplay/p90_config.tres")
 
-enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST }
+enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST, PROJECTILE_LIMIT }
 
 const TRIGGER_BUFFER_SECONDS: float = 0.10
 
@@ -30,6 +33,8 @@ var _configs: Array[GunplayConfig] = []
 var _magazines: Array[GunplayAmmunition] = []
 var _automatic_stream := false
 var server_ballistics := false
+# Assigned only by the combined local Movement/Gunplay Lab.
+var projectile_manager: LabProjectileManager
 var third_person_aim := false
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
@@ -59,9 +64,34 @@ var _trigger_down := false
 
 func _ready() -> void:
 	_configs.assign([config, DEFAULT_SMG.duplicate() as GunplayConfig])
+	# Each carried weapon owns its mutable tuning; the authored resources remain defaults.
+	for definition in _configs:
+		definition.projectile_profile = definition.projectile_profile.snapshot()
 	_magazines.assign([ammo, GunplayAmmunition.new()])
 	restock()
 	player.respawned.connect(_reset_actions)
+
+
+func attach_lab_projectiles(manager: LabProjectileManager) -> void:
+	projectile_manager = manager
+	manager.resolved.connect(_on_projectile_resolved)
+	player.respawned.connect(manager.clear)
+
+
+func _on_projectile_resolved(result: Dictionary) -> void:
+	if float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	if result.has("normal"):
+		projectile_impact.emit(result)
+	projectile_resolved.emit(result)
+
+
+func present_confirmed_projectile(result: Dictionary, local: bool) -> void:
+	if local and float(result.get("damage", 0.0)) > 0.0:
+		_register_hit(result)
+	if result.has("normal"):
+		projectile_impact.emit(result)
+	projectile_resolved.emit(result)
 
 
 func config_for(slot: Slot) -> GunplayConfig:
@@ -179,7 +209,7 @@ func can_act() -> bool:
 func _posture_refusal() -> FireStatus:
 	if not equipped:
 		return FireStatus.STOWED
-	if player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) == GunplayHandling.Stance.HANDS_BUSY:
+	if player.swimming or player.floating_prone or player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) == GunplayHandling.Stance.HANDS_BUSY:
 		return FireStatus.INCOMPATIBLE
 	return FireStatus.NONE
 
@@ -192,7 +222,13 @@ func _fire_refusal() -> FireStatus:
 		return FireStatus.RELOADING
 	if ammo.loaded <= 0:
 		return FireStatus.EMPTY
+	if _uses_lab_projectiles() and not projectile_manager.has_capacity():
+		return FireStatus.PROJECTILE_LIMIT
 	return FireStatus.NONE
+
+
+func _uses_lab_projectiles() -> bool:
+	return is_instance_valid(projectile_manager) and projectile_manager.enabled
 
 
 ## Cycles to the other carried weapon. The wheel is the natural control, so the
@@ -217,7 +253,7 @@ func request_weapon(slot: Slot) -> bool:
 
 
 func _hands_busy() -> bool:
-	return player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
+	return player.swimming or player.floating_prone or player.is_parkouring() or GunplayHandling.stance_for(player.get_movement_state()) \
 		== GunplayHandling.Stance.HANDS_BUSY
 
 
@@ -281,7 +317,7 @@ func _physics_process(delta: float) -> void:
 	aim_recoil *= exp(-config.aim_recoil_return * delta)
 	ammo.reconcile_capacity(config.capacity())
 	if reload_remaining > 0.0:
-		if player.is_parkouring():
+		if player.is_parkouring() or player.swimming or player.floating_prone:
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)
@@ -330,8 +366,17 @@ func _fire() -> void:
 	var muzzle := _muzzle(aim)
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
-	var result := resolver.resolve(player.get_world_3d().direct_space_state,
-		eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+	var result: Dictionary
+	if _uses_lab_projectiles():
+		var exclusions := hit_exclusions.duplicate()
+		exclusions.append(player.get_rid())
+		result = projectile_manager.launch(eye, muzzle, sampled, config, exclusions)
+	else:
+		result = resolver.resolve(player.get_world_3d().direct_space_state,
+			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+		# Render only along the verified segment; do not draw through close cover.
+		if (result["position"] as Vector3 - muzzle).dot(sampled) > 0.0:
+			result["tracer_origin"] = muzzle
 	if server_ballistics:
 		result["command"] = _shot_command
 		result["tick"] = Engine.get_physics_frames()
@@ -409,6 +454,9 @@ func _register_hit(result: Dictionary) -> void:
 
 
 func reset_statistics() -> void:
+	statistics_reset.emit()
+	if is_instance_valid(projectile_manager):
+		projectile_manager.clear()
 	shots = 0
 	hits = 0
 	total_damage = 0.0

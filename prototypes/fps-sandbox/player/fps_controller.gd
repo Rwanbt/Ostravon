@@ -90,6 +90,19 @@ const POSTURE_PROBE_SAMPLES: int = 12
 const MAX_YAW_PROBE_STEP: float = PI / 36.0
 
 var horizontal_speed: float = 0.0
+# Opt-in local lab until the surface state is part of network replay.
+var surface_motion_enabled := false
+var armed_sprint_multiplier := 0.75
+@onready var _carried_weapon := get_node_or_null("GunplayWeapon") as GunplayWeapon
+var ground_surface: StringName = CombatSurface.DEFAULT
+var floating_prone := false
+var swimming := false
+var swim_depth := 0.0
+var swim_ascend := false
+var swim_pitch := -PI * 0.5
+var swim_yaw := 0.0
+var swim_center_height := 0.25
+
 var _capsule: CapsuleShape3D
 var _headroom_shape := CapsuleShape3D.new()
 var _step_hit := KinematicCollision3D.new()
@@ -153,6 +166,8 @@ func respawn() -> void:
 	global_position = _spawn_position
 	global_rotation = Vector3(0.0, _spawn_yaw, 0.0)
 	_view_pivot.rotation.x = 0.0
+	_view_pivot.position.x = 0.0
+	_view_pivot.position.z = 0.0
 	_posture = Posture.UPRIGHT
 	_prone_progress = 0.0
 	_prone_requested = false
@@ -176,6 +191,11 @@ func respawn() -> void:
 	_set_height(standing_height)
 	velocity = Vector3.ZERO
 	horizontal_speed = 0.0
+	ground_surface = CombatSurface.DEFAULT
+	floating_prone = false
+	swimming = false
+	swim_depth = 0.0
+	swim_ascend = false
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
 	reset_physics_interpolation()
@@ -308,7 +328,7 @@ func _advance_motion(delta: float) -> void:
 	# While the crouch command is remembered, keep the sprint target alive so
 	# the player can reach the slide threshold instead of slowing into a crouch.
 	_slide_pending = (trigger_slide or buffered_slide) and _posture == Posture.UPRIGHT \
-		and _slide_armed and _sprint_requested and _motion_has_floor() \
+		and not swimming and _slide_armed and _sprint_requested and _motion_has_floor() \
 		and not _is_crouched() and not _input_direction.is_zero_approx()
 	if toggle_prone:
 		_try_toggle_prone()
@@ -329,16 +349,26 @@ func _advance_motion(delta: float) -> void:
 		return
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
+	if surface_motion_enabled:
+		_update_ground_surface()
 
 
 func _move_upright(delta: float) -> void:
+	floating_prone = false
+	var fluid := _prone_fluid()
+	if fluid != null and fluid.swimming_enabled and (swimming or fluid.surface_height() - global_position.y >= 0.95):
+		_move_swim(delta, fluid)
+		return
+	if swimming:
+		_end_swim()
+	swim_depth = 0.0
 	_update_stance(delta)
 	var grounded := _motion_has_floor()
 	_step_down_grace = STEP_DOWN_GRACE if grounded else maxf(0.0, _step_down_grace - delta)
 	var jumping := _jump_requested and grounded
 	_jump_requested = false
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var wanted_speed := sprint_speed if _sprint_requested else walk_speed
+	var wanted_speed := effective_sprint_speed() if _sprint_requested else walk_speed
 	if _is_crouched() or (_crouch_requested and not _slide_pending):
 		wanted_speed = crouch_speed
 	# Blend the walk/sprint/stance target so speed changes never snap.
@@ -347,13 +377,14 @@ func _move_upright(delta: float) -> void:
 			sprint_transition_rate * delta)
 	else:
 		_smoothed_target_speed = wanted_speed
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and grounded else Vector2.ONE
 	var planar_intent := Vector2(direction.x, direction.z)
-	var target := planar_intent * _smoothed_target_speed
+	var target := planar_intent * _smoothed_target_speed * surface.y
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := _movement_rate(target, horizontal, grounded)
 	if grounded and not jumping and not target.is_zero_approx():
 		rate += ground_active_brake * _opposition(horizontal.normalized(), planar_intent)
-	horizontal = horizontal.move_toward(target, rate * delta)
+	horizontal = horizontal.move_toward(target, rate * surface.x * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	if jumping:
@@ -378,8 +409,15 @@ func _move_upright(delta: float) -> void:
 		_try_step_down()
 
 
+func effective_sprint_speed() -> float:
+	# Lab-only: network prediction does not yet include equipment mobility.
+	if surface_motion_enabled and is_instance_valid(_carried_weapon) and _carried_weapon.equipped:
+		return sprint_speed * armed_sprint_multiplier
+	return sprint_speed
+
+
 func _can_slide() -> bool:
-	return _posture == Posture.UPRIGHT and _slide_armed and _motion_has_floor() \
+	return _posture == Posture.UPRIGHT and not swimming and _slide_armed and _motion_has_floor() \
 		and _sprint_requested and not _is_crouched() \
 		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed
 
@@ -410,19 +448,20 @@ func _update_slide(delta: float) -> void:
 	var jumping := _jump_requested and slide_jump_enabled
 	_jump_requested = false
 	_update_stance(delta)
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled else Vector2.ONE
 	var heading := _slide_velocity.normalized()
 	var intent := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
 	var steering_axis := Vector2(intent.x, intent.z)
 	var opposition := _opposition(heading, steering_axis)
 	# Opposing input spends its authority on braking instead of turning the slide.
 	if opposition == 0.0 and not steering_axis.is_zero_approx():
-		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length()
+		var turn_limit := FULL_STEERING_RATE * slide_steering * delta * _input_direction.length() * surface.x
 		heading = heading.rotated(clampf(heading.angle_to(steering_axis), -turn_limit, turn_limit))
 	var downhill := get_gravity().slide(_motion_floor_normal())
 	var slope_acceleration := Vector2(downhill.x, downhill.z).dot(heading)
-	var active_brake := slide_active_brake * opposition
+	var active_brake := slide_active_brake * opposition * surface.x
 	var speed := maxf(0.0, _slide_velocity.length() +
-		(slope_acceleration * slide_slope_influence - slide_friction - active_brake) * delta)
+		(slope_acceleration * slide_slope_influence - slide_friction * surface.x - active_brake) * delta)
 	if active_brake > 0.0 and speed <= STOP_SPEED:
 		speed = 0.0
 	# The launch keeps the slide momentum, capped like the reference does, so the
@@ -500,7 +539,24 @@ func _finish_parkour(exit_velocity: Vector3, completed: bool) -> void:
 
 
 func _try_toggle_prone() -> void:
-	if not is_on_floor():
+	var fluid := _prone_fluid()
+	if swimming:
+		# Both water postures use the same horizontal collision envelope.
+		_posture = Posture.PRONE
+		_prone_progress = 1.0
+		_collision.transform = _pose_capsule(_capsule, 1.0)
+		_view_pivot.position = Vector3.UP * (prone_height - EYE_INSET)
+		swimming = false
+		floating_prone = true
+		return
+	if floating_prone and _posture == Posture.PRONE and fluid != null and fluid.swimming_enabled:
+		_posture = Posture.UPRIGHT
+		_prone_progress = 0.0
+		floating_prone = false
+		_begin_swim()
+		swimming = true
+		return
+	if not is_on_floor() and not floating_prone and not swimming:
 		return
 	match _posture:
 		Posture.UPRIGHT:
@@ -531,6 +587,7 @@ func _try_rise(height: float) -> bool:
 
 
 func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> void:
+	swimming = false
 	var jumping := _jump_requested
 	_jump_requested = false
 	# Jumping, running and crouching are all natural ways out of the prone
@@ -541,14 +598,109 @@ func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> vo
 	var crawling := _posture == Posture.PRONE
 	_advance_prone_transition(delta)
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var target := Vector2(direction.x, direction.z) * prone_speed if crawling else Vector2.ZERO
+	var surface := CombatSurface.locomotion(ground_surface) if surface_motion_enabled and (is_on_floor() or floating_prone) else Vector2.ONE
+	var target := Vector2(direction.x, direction.z) * prone_speed * surface.y if crawling else Vector2.ZERO
 	var horizontal := Vector2(velocity.x, velocity.z) if crawling else Vector2.ZERO
-	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor()) * delta)
+	horizontal = horizontal.move_toward(target, _movement_rate(target, horizontal, is_on_floor() or floating_prone) * surface.x * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
-	if not is_on_floor():
+	var fluid := _prone_fluid() if _posture == Posture.PRONE else null
+	floating_prone = fluid != null
+	if floating_prone:
+		var target_y := fluid.surface_height() - _active_prone_height * 0.62
+		velocity.y = move_toward(velocity.y, clampf((target_y - global_position.y) * 5.0, -1.5, 1.5), delta * 12.0)
+	elif not is_on_floor():
 		velocity.y += get_gravity().y * delta
 	move_and_slide()
+
+
+# Lab-only swim control: horizontal movement, surface hold, crouch to dive,
+# jump to ascend. It does not enter the network movement snapshot contract.
+func _move_swim(delta: float, fluid: LabFluidVolume) -> void:
+	if not swimming:
+		_begin_swim()
+	swimming = true
+	_jump_requested = false
+	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
+	var target := direction * 2.1
+	velocity.x = move_toward(velocity.x, target.x, delta * 6.0)
+	velocity.z = move_toward(velocity.z, target.z, delta * 6.0)
+	var surface_y := fluid.surface_height()
+	var rest_y := surface_y - prone_height * 0.72
+	var vertical := clampf((rest_y - global_position.y) * 4.0, -1.4, 1.4)
+	if _crouch_requested:
+		vertical = -1.5
+	elif swim_ascend:
+		vertical = 1.6 if global_position.y < rest_y else 0.0
+	velocity.y = move_toward(velocity.y, vertical, delta * 8.0)
+	_update_swim_envelope(delta)
+	move_and_slide()
+	swim_depth = maxf(0.0, surface_y - global_position.y)
+	# Leaving the volume or reaching a shallow ramp restores ordinary motion.
+	if not fluid.contains_body_feet(global_position) or (is_on_floor() and swim_depth < 0.55 and not _crouch_requested):
+		_end_swim()
+
+
+func _begin_swim() -> void:
+	_upright_target_height = standing_height
+	_active_prone_height = prone_height
+	_active_prone_length = prone_length
+	swim_pitch = -PI * 0.5
+	swim_yaw = 0.0
+	_capsule.radius = maxf(0.25, prone_height * 0.5)
+	_capsule.height = maxf(standing_height, prone_length)
+	_apply_swim_envelope(swim_pitch, swim_yaw)
+	_step_down_grace = 0.0
+	_slide_requested = false
+	_slide_buffer_remaining = 0.0
+
+
+func _update_swim_envelope(delta: float) -> void:
+	var observed_vertical := get_real_velocity().y
+	var desired_pitch := -PI * 0.5 + clampf(observed_vertical / 2.5, -0.42, 0.42)
+	var desired_yaw := swim_yaw
+	if _input_direction.length() > 0.15:
+		desired_yaw = atan2(-_input_direction.x, -_input_direction.y)
+	var pitch := lerpf(swim_pitch, desired_pitch, 1.0 - exp(-10.0 * delta))
+	var yaw := lerp_angle(swim_yaw, desired_yaw, 1.0 - exp(-10.0 * delta))
+	var height := _capsule.radius + (_capsule.height * 0.5 - _capsule.radius) * absf(cos(pitch))
+	var pose := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), Vector3.UP * height)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _capsule
+	query.transform = (global_transform * pose).translated(Vector3.UP * POSTURE_PROBE_LIFT)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+		_apply_swim_envelope(pitch, yaw)
+
+
+func _apply_swim_envelope(pitch: float, yaw: float) -> void:
+	swim_pitch = pitch
+	swim_yaw = yaw
+	swim_center_height = _capsule.radius + (_capsule.height * 0.5 - _capsule.radius) * absf(cos(pitch))
+	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+	_collision.transform = Transform3D(basis, Vector3.UP * swim_center_height)
+	# Eyes follow the head end of the horizontal capsule, not a standing pivot.
+	_view_pivot.position = _collision.position + basis * Vector3.UP * 0.65 + Vector3.UP * 0.08
+
+
+func _end_swim() -> void:
+	swimming = false
+	swim_depth = 0.0
+	_capsule.radius = _upright_radius
+	_collision.rotation = Vector3.ZERO
+	_view_pivot.position.x = 0.0
+	_view_pivot.position.z = 0.0
+	_set_height(standing_height)
+
+
+func _prone_fluid() -> LabFluidVolume:
+	if not surface_motion_enabled:
+		return null
+	for zone: LabFluidVolume in get_tree().get_nodes_in_group(LabFluidVolume.GROUP):
+		if zone.contains_body_feet(global_position):
+			return zone
+	return null
 
 
 func _advance_prone_transition(delta: float) -> void:
@@ -613,6 +765,31 @@ func _apply_prone_yaw() -> void:
 
 func _opposition(heading: Vector2, intent: Vector2) -> float:
 	return maxf(0.0, -heading.dot(intent))
+
+
+func _update_ground_surface() -> void:
+	if floating_prone or swimming:
+		ground_surface = &"water"
+		return
+	if not is_on_floor():
+		ground_surface = CombatSurface.DEFAULT
+		return
+	# Slide contacts are not guaranteed to contain the floor every tick, and
+	# can contain the previous tile at a seam. Probe beneath the current feet.
+	var query := PhysicsRayQueryParameters3D.create(global_position + up_direction * 0.30,
+		global_position - up_direction * 0.35, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and (hit["normal"] as Vector3).dot(up_direction) >= cos(floor_max_angle):
+		ground_surface = CombatSurface.identify(hit["collider"])
+		return
+	var best := cos(floor_max_angle)
+	ground_surface = CombatSurface.DEFAULT
+	for index in get_slide_collision_count():
+		var contact := get_slide_collision(index)
+		var alignment := contact.get_normal().dot(up_direction)
+		if alignment >= best:
+			best = alignment
+			ground_surface = CombatSurface.identify(contact.get_collider())
 
 
 func _movement_rate(target: Vector2, horizontal: Vector2, grounded: bool) -> float:

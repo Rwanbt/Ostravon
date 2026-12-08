@@ -24,7 +24,7 @@ height = 0.58
 script = ExtResource("1")
 
 [node name="RangeDeck" type="CSGBox3D" parent="."]
-position = Vector3(-26.0, -0.15, 0)
+position = Vector3(-26.0, -0.11, 0)
 size = Vector3(54.0, 0.3, 25.0)
 material = SubResource("Floor")
 use_collision = true
