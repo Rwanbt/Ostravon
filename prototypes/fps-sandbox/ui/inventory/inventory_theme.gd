@@ -15,6 +15,8 @@ const ACCENT := Color(0.498, 0.878, 0.831)
 const TEXT := Color(0.871, 0.914, 0.925)
 const MUTED := Color(0.557, 0.639, 0.663)
 const WARN := Color(0.847, 0.698, 0.416)
+const DROP_OK := Color(0.086, 0.196, 0.192, 0.86)
+const DROP_BLOCKED := Color(0.220, 0.160, 0.106, 0.86)
 
 const SLOT_SIZE := Vector2(84, 84)
 const QUICK_SIZE := Vector2(62, 62)
