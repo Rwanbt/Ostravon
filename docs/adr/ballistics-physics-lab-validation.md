@@ -84,3 +84,33 @@ Final follow-up targeted test: 45 assertions passed, 0 failed. Muted audio
 render probe: 9/9 banks yielded nonzero samples; compensated mud peak was
 approximately 0.314 in that run. Full regression was on the preceding code
 commit, prior to the final visual-label and audio-gain-only follow-up.
+
+## Follow-up — walking surface transitions, reactive targets and pool
+
+Code commit `770e43f5c882f2e6f907afc09386fe4f9ff3417b`. The floor probe now
+resolves the material below the player's current feet rather than depending on
+cached slide contacts. Concrete lab deck and terrain use a new recorded hard
+floor bank (subway recording; exact material unverified). Physical body and
+metal target impacts replace the synthetic confirmation cue. The four short
+range spheres hide and disable collisions on positive damage, return after
+1.5 s, and reset with statistics. Two historical test fixtures explicitly
+reset the now-reactive target before independent assertions; their assertions
+were not weakened. The simulated-projectile test verifies deactivation too.
+
+The pool has an 8 m entry ramp, 20 × 10 m basin and 2.6 m depth, and a direct
+F1 access marker. Local experimental movement supports entering, swimming,
+diving, surfacing, prone flotation and exiting. No swim animations, breath,
+underwater acoustics, or network swimming replication are implemented.
+
+Clean-checkout Godot 4.7.2 regression reported 1,264 passing checks (30 local
+suites, 1,014 checks; 12 ENet scenarios, 250 checks). No scenario failures or
+script errors in the 42 logs and import log. The remote process wrapper
+reported an inconsistent status 1 despite the passing summary; a separate
+log verification exited 0. Audio dummy-driver probe: 12/12 banks returned
+nonzero signals. Pool inspected via a real Forward+ Vulkan render on RTX 3060.
+Perceptual listening, animation and game feel remain user acceptance criteria.
+117 recorded clips; sources and licenses in `assets/audio/CREDITS.md`, with
+SHA-256 verification. The shared Obsidian vault catalogue was published on
+main at `ecb4a66`. No merge or deployment performed. The user's local
+`project.godot` edits remain unstaged. Do not start advanced audio until the
+user accepts this iteration.
