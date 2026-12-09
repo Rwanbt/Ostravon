@@ -1,16 +1,51 @@
 #!/usr/bin/env python3
 """Replay reference fixtures using an isolated OMG Audio Godot project."""
 import argparse
+import csv
 import json
+import math
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[5]
 BASE = ROOT / "build/audio-native-qualification/omg"
 PIN = "4f8ff13e48fb9e96a59b0b1a607b9d33ac01a869"
+
+
+def callback_summary(out, rate, dropped):
+    try:
+        with (out / "native.wav.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        frames = [int(row["frames"]) for row in rows]
+        times = sorted(int(row["take_us"]) for row in rows)
+        late = sum(int(row["late"]) for row in rows)
+        wav = (out / "native.wav").read_bytes()
+        # The pinned native recorder writes a fixed 44-byte IEEE-float header.
+        header = struct.unpack_from("<4sI4s4sIHHIIHH4sI", wav)
+        expected = (b"RIFF", len(wav) - 8, b"WAVE", b"fmt ", 16, 3, 2,
+                    rate, rate * 8, 8, 32, b"data", len(wav) - 44)
+        if header != expected or (len(wav) - 44) % 8:
+            raise ValueError("Invalid native WAV header or payload size")
+        if not times or any(frame <= 0 for frame in frames) or times[0] < 0:
+            raise ValueError("Empty or invalid callback data")
+        wav_frames = (len(wav) - 44) // 8
+        if any(not math.isfinite(value) for (value,) in struct.iter_unpack("<f", wav[44:])):
+            raise ValueError("Non-finite samples in native recording")
+    except (OSError, KeyError, ValueError, struct.error) as error:
+        return {"valid": False, "reason": str(error)}
+    return {"valid": dropped == 0 and wav_frames == sum(frames), "callbacks": len(rows), "frames": sum(frames),
+            "wav_frames": wav_frames,
+            "dropped_recording_frames": dropped, "late_frames": late,
+            "take_usec_mean": sum(times) / len(times),
+            "take_usec_p95": times[math.ceil(0.95 * len(times)) - 1],
+            "take_usec_max": times[-1],
+            "takes_over_nominal_block_time": sum(int(row["take_us"]) >= frame * 1e6 / rate
+                                                  for row, frame in zip(rows, frames)),
+            "scope": "Native OutputReader.read including ring copy, lock wait and fallback render; excludes other Godot mix work"}
 
 
 def main():
@@ -29,6 +64,10 @@ def main():
     parser.add_argument("--rays", type=int, default=0)
     parser.add_argument("--bounces", type=int, default=0)
     parser.add_argument("--late-rays", type=int, default=0)
+    parser.add_argument("--engine-version", choices=("v66", "v65", "v3"), default="v66")
+    parser.add_argument("--no-diffraction", action="store_true")
+    parser.add_argument("--no-portals", action="store_true")
+    parser.add_argument("--native-record", action="store_true")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--compute", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--gpu-ready-seconds", type=int, default=0,
@@ -40,6 +79,8 @@ def main():
         parser.error("GPU readiness wait must be 0..60 seconds and requires GPU compute")
     if not args.sources and (args.quality, args.render_budget, args.rays, args.bounces, args.late_rays, args.compute) != (2, 1, 0, 0, 0, "cpu"):
         parser.error("Budget/compute overrides are supported only by the load probe")
+    if not args.sources and (args.engine_version != "v66" or args.no_diffraction or args.no_portals or args.native_record):
+        parser.error("Engine switches are supported only by the load probe")
     reference, out = args.reference.resolve(), args.out.resolve()
     if not out.is_dir() or any(out.iterdir()):
         parser.error("Output must be an existing empty directory")
@@ -93,7 +134,8 @@ def main():
                 parser.error("Invalid load durations")
             cmd.extend(map(str, (args.sources, args.warmup, args.seconds, args.quality,
                                  args.render_budget, args.rays, args.bounces, args.late_rays, args.compute,
-                                 args.gpu_ready_seconds)))
+                                 args.gpu_ready_seconds, args.engine_version,
+                                 int(args.no_diffraction), int(args.no_portals), int(args.native_record))))
             start_load = os.getloadavg()
             timing = out / "process.time"
             executable_index = cmd.index("/godot", cmd.index("--chdir") + 2)
@@ -108,6 +150,8 @@ def main():
                 report["host_loadavg_end"] = os.getloadavg()
                 report["host_concurrent_workload"] = True
                 report["runner_exit_code"] = result.returncode
+                if args.native_record:
+                    report["native_callback_timing"] = callback_summary(out, rate, report["native_recording_dropped_frames"])
                 if timing.exists():
                     elapsed, user, kernel, rss = timing.read_text().splitlines()[-1].split()
                     report["whole_process"] = {"valid": True, "wall_seconds": float(elapsed),

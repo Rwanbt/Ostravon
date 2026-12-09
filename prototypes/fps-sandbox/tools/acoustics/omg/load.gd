@@ -2,6 +2,7 @@ extends SceneTree
 
 const HZ := 60
 const GAIN_DB := -36.0
+const TICK_PART_NAMES := ["direct", "one_edge", "two_edge", "early", "late", "chains", "fold", "portals"]
 var world: OmgWorld
 var listener: OmgListener
 var sources: Array[OmgSource] = []
@@ -18,6 +19,8 @@ var timings: Array[float] = []
 var ticks: Array[float] = []
 var load_samples: Array[float] = []
 var memory_peak := 0.0
+var tick_observations: Array[Dictionary] = []
+var last_observed_tick := 0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -85,6 +88,33 @@ func phase(length: int, offset: int, record: bool) -> void:
 			ticks.append(float(stats.get("tick_ms", 0.0)))
 			load_samples.append(float(stats.get("load", 0.0)))
 			memory_peak = maxf(memory_peak, Performance.get_monitor(Performance.MEMORY_STATIC))
+			observe_tick(stats)
+
+func observe_tick(stats: Dictionary) -> void:
+	var native_tick := int(stats.get("ticks", 0))
+	if native_tick <= last_observed_tick:
+		return
+	last_observed_tick = native_tick
+	var parts: Dictionary = {}
+	var values: PackedFloat32Array = stats.get("tick_parts", PackedFloat32Array())
+	if values.size() == TICK_PART_NAMES.size():
+		for index in values.size():
+			parts[TICK_PART_NAMES[index]] = values[index]
+	tick_observations.append({"tick": native_tick, "tick_ms": float(stats.get("tick_ms", 0.0)), "parts_ms": parts})
+
+func observed_tick_summary() -> Dictionary:
+	var durations: Array[float] = []
+	var parts: Dictionary = {}
+	for observation in tick_observations:
+		durations.append(observation.tick_ms)
+	for part in TICK_PART_NAMES:
+		var values: Array[float] = []
+		for observation in tick_observations:
+			if observation.parts_ms.has(part):
+				values.append(observation.parts_ms[part])
+		parts[part] = summary(values)
+	return {"tick_ms": summary(durations), "parts_ms": parts, "observations": tick_observations,
+		"scope": "Latest native stats on observed tick counter changes; may miss ticks and fields are not an atomic snapshot"}
 
 func summary(values: Array[float]) -> Dictionary:
 	if values.is_empty():
@@ -110,8 +140,8 @@ func wait_for_gpu(timeout_seconds: int) -> Dictionary:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 12:
-		fail("Expected reference output count warmup seconds quality render_budget rays bounces late_rays compute gpu_ready_seconds")
+	if args.size() != 16:
+		fail("Expected reference output count warmup seconds quality render_budget rays bounces late_rays compute gpu_ready_seconds engine_version no_diffraction no_portals native_record")
 		return
 	out = args[1]
 	count = int(args[2])
@@ -148,6 +178,12 @@ func run() -> void:
 	world.rays = int(args[7])
 	world.bounces = int(args[8])
 	world.late_rays = int(args[9])
+	world.engine_v6 = args[12] != "v3"
+	world.engine_v4 = false
+	world.engine_v5 = false
+	world.engine_v66 = args[12] == "v66"
+	world.diffraction = args[13] == "0"
+	world.engine_portals = args[14] == "0"
 	world.bus = &"Effects"
 	root.add_child(world)
 	var geometry := world.rebuild_geometry()
@@ -176,14 +212,21 @@ func run() -> void:
 		gpu_readiness.wait = await wait_for_gpu(int(args[11]))
 	await phase(warmup * HZ, 0, false)
 	var before := world.stats()
+	last_observed_tick = int(before.get("ticks", 0))
+	var native_record := args[15] == "1"
+	if native_record and not world.start_recording(out.path_join("native.wav")):
+		fail("Native recording could not start")
+		return
 	capture.clear_buffer()
 	var discarded_before := capture.get_discarded_frames()
 	var started := Time.get_ticks_usec()
 	await phase(seconds * HZ, warmup * HZ, true)
 	var elapsed := Time.get_ticks_usec() - started
 	var after := world.stats()
+	observe_tick(after)
 	var response := capture.get_buffer(capture.get_frames_available())
 	var discarded := capture.get_discarded_frames() - discarded_before
+	var native_dropped := world.stop_recording() if native_record else -1
 	var energy := Vector2.ZERO
 	var peak := 0.0
 	for frame in response:
@@ -212,11 +255,17 @@ func run() -> void:
 		"late_fallback_frames": int(after.late) - int(before.late), "driver": AudioServer.get_driver_name()},
 		"engine_timing_usec": {"submission_and_update": summary(timings)},
 		"simulation_tick_ms_sampled": summary(ticks), "native_load_sampled": summary(load_samples),
+		"simulation_tick_observations": observed_tick_summary(),
+		"simulation_ticks_completed": int(after.ticks) - int(before.ticks),
+		"native_recording_dropped_frames": native_dropped,
 		"counters_before": before, "counters_after": after, "godot_static_memory_peak_bytes": memory_peak,
 		"gpu_readiness": gpu_readiness,
 		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
 		"backend_settings": {"quality": world.quality, "render_budget": int(args[6]), "compute": args[10], "effective_compute": after.get("compute", "unknown"), "ear": false, "internal_limiter": true,
-			"rays_override": world.rays, "bounces_override": world.bounces, "late_rays_override": world.late_rays, "effective_budget": world.effective_budget()},
+			"rays_override": world.rays, "bounces_override": world.bounces, "late_rays_override": world.late_rays, "effective_budget": world.effective_budget(),
+			"engine_version": args[12], "diffraction": world.diffraction, "portals_effective": world.engine_v6 and world.engine_portals,
+			"v66_late_ray_factor": 8 if world.engine_v66 and world.engine_v6 else 1,
+			"native_simulation_hz": 20, "native_exact_hz": 120},
 		"os": OS.get_name(), "cpu": OS.get_processor_name(), "godot": Engine.get_version_info().string}
 	var file := FileAccess.open(out.path_join("report.json"), FileAccess.WRITE)
 	if file == null:

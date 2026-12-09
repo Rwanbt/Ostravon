@@ -249,6 +249,225 @@ contrôles sont dans `lifecycle/`. Cela corrige la fermeture de notre
 sonde CPU, pas une preuve d'absence de fuite native en jeu ni de résolution
 du panic EGL observé en GPU avant ce correctif.
 
+## A3.11 — ablation CPU contrôlée à 8 sources
+
+Le commit source, le binaire, l'entrepôt, la géométrie, les positions,
+le PCM, le gain et les fenêtres 1 + 3 s sont identiques aux screenings
+précédents. Sept exécutions séquentielles, une par configuration ;
+hôte non isolé (loadavg 1 min au lancement 2,21–4,22). Aucun changement
+de seuil ni remplacement du signal par un proxy. Les sondes Nexus
+étaient terminées au lancement de la campagne OMG ; la charge des
+applications interactives n'était pas contrôlée.
+
+```sh
+mkdir -p "$base/ablation-replay"
+python3 prototypes/fps-sandbox/tools/acoustics/omg/ablation.py \
+  --godot "$GODOT_BIN" --reference build/audio-a38-v2/captures/06-warehouse \
+  --out "$base/ablation-replay"
+```
+
+Le runner conserve le code de sortie et la commande de chaque cas dans
+`campaign.json`, poursuit même si un cas échoue et renvoie 1 si au
+moins un cas échoue. Chaque cas active `--native-record` : WAV stéréo
+float32 et CSV natifs en plus de la capture Godot. Le CSV mesure la
+durée de `OutputReader.read` (copie du ring, attente du verrou,
+calcul fallback) depuis `OmgOutputPlayback::mix`, non le DSP isolé
+ni l'ensemble du callback Godot. Le WAV et son CSV sont validés par
+taille, format, nombre de trames et finitude ; aucun rééchantillonnage.
+Leur début/fin n'est pas synchronisé au tampon Godot au niveau échantillon
+(un bloc de 512 trames de plus dans `full-r1`, aucun écart de nombre
+dans les six autres cas). `simulation_tick_observations` conserve les
+statistiques natives quand le compteur de ticks avance, sans répéter
+intentionnellement les mêmes ticks ; les champs atomiques ne constituent
+pas une capture synchronisée et des ticks peuvent être manqués.
+
+### Interrupteurs réellement disponibles
+
+- `full-r1` : v6.6, qualité high, rendu rung 1 ; `full-r0` change
+  seulement le budget de rendu. `reduced-r0` utilise low, 128 rayons,
+  2 rebonds et 16 rayons tardifs de base, rendu rung 0.
+- `--engine-version v65` désactive v6.6 (`engine_v66=false`). Dans
+  `omg-audio/src/sim.rs`, `LATE_FACTOR_V66=8` multiplie les rayons
+  tardifs lorsque v6.6 est actif. Le budget de base de 16 devient
+  donc 128 en v6.6, contre 16 en v6.5 ; high 128 devient 1024.
+  `effective_budget()` rapporte la base, avant ce facteur. Ce changement
+  réactive aussi le limiteur de montée du champ aléatoire v6.4 : ce
+  n'est pas une ablation des seuls rayons tardifs.
+- `--no-diffraction` désactive les recherches de diffraction, mais
+  conserve le direct, les réflexions et la réverbération. La combinaison
+  v6.5 + diffraction désactivée reste un moteur de propagation complet.
+- `--engine-version v3` désactive v4/v5/v6 et leurs extensions ; v3
+  conserve réflexions précoces et réverbération paramétrique. Ce n'est
+  pas un mode direct seul. `--no-portals` est aussi exposé, mais non testé
+  isolément ici : la fixture ne contient pas d'aperture dynamique OmgDoor.
+- Aucun mode direct seul, mute des taps/FDN, ni réglage de la cadence
+  native 20/120 Hz n'est exposé par `OmgWorld`. Les surcharges de budget
+  à zéro signifient « défaut du niveau », pas « désactivé ». Le rendu
+  synchrone hors ligne ne représente pas ce workload en temps réel.
+  Une ablation de ces fonctions nécessiterait une instrumentation du
+  code Rust natif ; le source épinglé reste inchangé dans cette campagne.
+
+### Résultats observés
+
+| Cas | Ticks terminés | Tick moyen / P95 ms | Trace tardive moyenne ms | Trames | Dérive s | Fallback trames | Énergie L+R |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| full-r1 | 54 | 54,55 / 65,14 | 37,76 | 101376 | -0,701 | 25088 | 0,000015522 |
+| full-r0 | 56 | 50,88 / 60,39 | 36,40 | 106496 | -0,585 | 25600 | 0,000014472 |
+| reduced-r0 | 60 | 15,83 / 18,27 | 8,13 | 93696 | -0,875 | 22016 | 0,000013765 |
+| reduced-v65-r0 | 60 | 8,75 / 10,92 | 1,18 | 98304 | -0,770 | 24064 | 0,000014216 |
+| reduced-no-diffraction-r0 | 59 | 14,45 / 17,89 | 6,75 | 102400 | -0,678 | 24576 | 0,000011532 |
+| reduced-v65-no-diffraction-r0 | 59 | 8,06 / 10,67 | 1,03 | 98304 | -0,770 | 24064 | 0,000011097 |
+| reduced-v3-r0 | 60 | 15,82 / 20,86 | 1,10 | 96256 | -0,817 | 24064 | 0,000004974 |
+
+| Cas | Callbacks natifs | Take P95 / max ms | Takes ≥ bloc nominal | CPU user/sys s | RSS Mio |
+|---|---:|---:|---:|---:|---:|
+| full-r1 | 199 | 16,704 / 30,346 | 18 | 11,96 / 0,41 | 228,1 |
+| full-r0 | 208 | 10,846 / 26,958 | 10 | 11,76 / 0,42 | 228,0 |
+| reduced-r0 | 183 | 23,304 / 29,517 | 22 | 5,09 / 0,33 | 206,8 |
+| reduced-v65-r0 | 192 | 21,416 / 27,786 | 19 | 3,55 / 0,41 | 225,1 |
+| reduced-no-diffraction-r0 | 200 | 20,143 / 28,668 | 16 | 4,59 / 0,37 | 207,1 |
+| reduced-v65-no-diffraction-r0 | 192 | 21,668 / 29,266 | 21 | 3,14 / 0,34 | 200,8 |
+| reduced-v3-r0 | 188 | 22,948 / 32,207 | 19 | 4,63 / 0,32 | 207,2 |
+
+Les sept cas acceptent 24/24 événements, produisent un signal réel
+et ne rejettent aucune trame dans le tampon de capture ou le recorder.
+Le PCM brut est fini et sa taille correspond au nombre de trames déclaré.
+Les sept WAV/CSV passent la validation structurelle ; le compteur late
+du CSV égale celui du rapport de capture. Aucun warning ObjectDB observé
+sur ces sept arrêts CPU. Les sept captures restent invalides (exit 1 :
+`capture_clock_differs_from_wall_time`). Un bloc de 512 trames à 44,1 kHz
+représente 11,61 ms ; dépasser sa durée nominale est un indice de coût,
+pas une preuve de dropout physique avec le driver Dummy. Les budgets
+réduits et v6.5 réduisent les temps de simulation observés, notamment
+la marche tardive, mais ne résolvent pas le coût de récupération audio
+ni la dérive. La charge et les différences de signal empêchent une
+conclusion causale fine ou un classement de fidélité ; aucune mesure
+de latence matérielle, qualité perceptive ou stabilité production.
+Preuves : `build/audio-native-qualification/omg/ablation-v1/`.
+
+## A3.11 — diagnostic hors ligne du lecteur natif
+
+Analyse des sept CSV natifs d'`ablation-v1`, sans nouveau rendu,
+compilation ni modification du source épinglé. Reproduction :
+
+```sh
+python3 prototypes/fps-sandbox/tools/acoustics/omg/analyze_callbacks.py \
+  build/audio-native-qualification/omg/ablation-v1
+```
+
+### Chemin de lecture et limites des compteurs
+
+Dans `crates/omg-godot/src/backend/host.rs` (commit épinglé),
+`Host::start_output` produit des blocs de 256 trames. Le producteur
+vérifie la place dans le `Mutex<VecDeque>`, prend le mutex `out`,
+exécute `Out::render`, puis pousse le bloc dans le ring **avant de
+relâcher `out`**. Quand le ring est plein, il dort 1,5 ms. Le lecteur
+`OutputReader::read` vide d'abord le ring ; si le bloc demandé n'est
+pas complet, il attend le mutex `out`, vide de nouveau le ring et
+calcule lui-même les seules trames encore manquantes. Le compteur
+`late` n'augmente que pour ce dernier calcul : une lecture peut attendre
+longtemps le producteur puis trouver le ring rempli, avec `late=0`.
+Le mutex du ring est relâché avant de prendre `out` côté lecteur ;
+aucune inversion de ces deux verrous n'est identifiée dans ce chemin.
+
+`stats.ring` rapporte `ring_target`, pas le remplissage instantané.
+`read_max` fait croître cette cible jusqu'à trois fois le plus grand
+callback, arrondi à 256. Dans les sept cas : callback 512 trames,
+cible 1536 (34,83 ms à 44,1 kHz). Le volume de calcul de secours ne
+mesure ni le nombre de lectures ayant attendu un verrou, ni les silences,
+ni les pertes de trames au périphérique.
+
+`nodes.rs:OmgOutputPlayback::mix_rawptr` mesure la durée autour de
+`r.read()` ; le temps exclut le remplissage initial du scratch, la copie
+finale vers Godot, `record::push` et `flight::push`. `record.rs` relève
+`at_ms` au début de `push` (donc après `read`), avant de copier le PCM
+dans le ring du recorder. Ce sont des horodatages proches de la fin de
+lecture et non des débuts de callbacks matériels. Les CSV n'isolent ni
+le temps d'attente de `out`, ni celui du ring, ni le DSP pur. Le compteur
+`load` du governor mesure `Out::render` de part et d'autre du DSP et
+inclut commandes, application de frame, statistiques et mesures de niveau,
+mais pas l'attente de `out` ou l'insertion du producteur dans le ring.
+`omg-audio/src/threaded.rs:AudioOut::render` appelle `Mixer::apply`
+quand une nouvelle frame arrive ; le contrat de `mixer.rs` reconnaît de
+petites allocations sur ce chemin, contrairement à `Mixer::render` seul.
+Le calcul et la publication des résumés de frame se font aussi sous
+`out`. Ce sont des coûts potentiels, pas des durées déjà isolées.
+
+### Observations reproductibles
+
+Sur 1362 lectures, 1031 n'ont aucun fallback, 331 calculent la totalité
+du bloc de 512 trames en secours, aucune n'est partielle. 125 lectures
+dépassent la durée nominale 512/44100 = 11,61 ms ; 122 d'entre elles
+(97,6 %) ont `late=0`. Pour `reduced-v65-r0`, P95 des lectures sans
+fallback 22,734 ms, P95 avec fallback complet 9,259 ms ; les 19 lectures
+au-delà de 11,61 ms n'ont aucune trame tardive comptabilisée.
+
+Un découpage descriptif aux intervalles entre horodatages >50 ms
+(choisi après inspection, sans changement du seuil de validation)
+isole 168 groupes complets de huit lectures. 153/168 (91,1 %) suivent
+le motif `RRRFRRRF` (`R` = aucune trame calculée en secours, `F` =
+fallback complet ; R ne signifie pas absence d'attente). Les trois
+premières lectures ont chacune une médiane de 1 µs, la quatrième
+6,354 ms, la cinquième 14,838 ms, les sixième et septième 1 µs, la
+huitième 6,154 ms. La cinquième lecture dépasse la durée nominale
+dans 102/168 groupes complets. Par cas, médiane entre la dernière fin
+d'un groupe et la première fin du suivant : 92,984–93,016 ms ; médiane
+entre premières fins de groupes successifs : 113,301–131,096 ms.
+Le motif est cohérent avec une demande en rafale de 4096 trames
+(92,88 ms à 44,1 kHz) contre une cible de 1536, suivie d'un délai
+proche de 93 ms. Il suggère un rythme du pilote Dummy dépendant de
+la durée du rendu, mais le code du pilote Godot correspondant au
+binaire n'a pas été vérifié localement : le mécanisme de sommeil exact
+reste une hypothèse. Les dérives observées restent invalides au seuil
+initial ; elles ne suffisent pas à établir des dropouts matériels.
+
+### Hypothèses et expériences futures (non exécutées)
+
+La lecture 5 longue après un fallback en lecture 4, puis les lectures
+6 et 7 rapides, est compatible avec un producteur qui reprend le
+verrou `out` et remplit le ring avant de laisser avancer le lecteur.
+La succession des blocs et l'exclusion mutuelle sont établies par
+le code ; la durée de verrouillage, la réacquisition du mutex et la
+préemption des threads ne sont pas observées séparément. La présence
+de callbacks longs sans fallback exclut l'interprétation de `late`
+comme compteur exhaustif de dépassements de délai.
+
+1. Contrôle du pilote : même Godot et même taux avec une source PCM
+   préallouée à coût minimal, puis OMG inchangé, enregistrer les débuts
+   et fins de callbacks ainsi que le cycle complet du pilote si le
+   source correspondant devient disponible. Ne pas déduire une latence
+   matérielle du driver Dummy.
+2. Variante diagnostique du source épinglé, isolée du source de
+   référence, à activer explicitement : timestamps monotones au début
+   et à la fin de chaque acquisition des verrous ring et `out`, nombre
+   de trames dans le ring avant/après les deux drains, nombre de trames
+   réellement calculées en fallback, durée de ce rendu ; côté producteur,
+   attente de `out`, durée de rendu de 256 trames, durée et remplissage
+   avant/après push, sommeil. Séparer aussi application de frame,
+   rendu mixer et télémétrie dans `Out::render`. Stocker des enregistrements
+   de taille fixe dans des buffers préalloués par thread ; aucun log,
+   verrou additionnel, I/O ou allocation dans le callback. Comptabiliser
+   les pertes du traceur, vérifier les bilans de trames. Comparer variante
+   inactive/active au même binaire pour borner le coût de mesure.
+3. Après libération du CPU, essai A/B/A du même workload avec cible
+   1536 vs 4096 puis éventuellement 8192, sans changer l'ordre des
+   verrous ni la politique de fallback. La capacité supérieure est
+   uniquement une sonde : 4096/8192 trames représentent 92,88/185,76 ms
+   d'avance maximale théorique et peuvent augmenter le retard sonore.
+   Enregistrer l'occupation réelle, le temps de rendu, le débit et les
+   délais ; aucun choix de production sur cette expérience seule.
+4. Si les attentes de `out` dominent après contrôle du pilote, étudier
+   un modèle à producteur unique, ring SPSC préalloué et lecteur borné
+   sans calcul ni attente dans le callback. Ne pas simplement supprimer
+   le fallback ou inverser les mutex : il faut une politique explicite
+   de sous-alimentation et de reprise, et préserver l'horloge du mixeur.
+   Tester l'ordre des trames, les commandes, les transitions, la latence
+   et la stabilité avec le périphérique réel avant toute décision.
+
+Le script d'analyse ne modifie aucun enregistrement. Aucune variante
+native n'a été appliquée ni compilée dans ce lot ; aucun benchmark
+concurrent avec Nexus.
+
 ## Licences
 
 Racine Apache-2.0 ; omg-core, omg-dsp, omg-godot déclarent Apache-2.0 ;
