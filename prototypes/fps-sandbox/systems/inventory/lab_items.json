@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "items": [
+    {"id":"lab_component","category":"resource","display_name":"Composant","description":"Objet de test.","weight_grams":150,"max_stack":20},
+    {"id":"lab_cell","category":"resource","display_name":"Cellule énergétique","description":"Objet de test.","weight_grams":300,"max_stack":10},
+    {"id":"lab_bandage","category":"medical","display_name":"Bandage","description":"Objet de test.","weight_grams":50,"max_stack":5},
+    {"id":"lab_tool","category":"tool","display_name":"Outil","description":"Objet de test.","weight_grams":600,"max_stack":1},
+    {"id":"lab_pistol","category":"weapon","display_name":"Pistolet","description":"Objet de test, sans lien avec les armes existantes.","weight_grams":1100,"max_stack":1},
+    {"id":"lab_ammo","category":"ammo","display_name":"Munitions","description":"Objet de test.","weight_grams":12,"max_stack":60},
+    {"id":"lab_shield_cell","category":"shield","display_name":"Recharge de bouclier","description":"Objet de test.","weight_grams":300,"max_stack":5},
+    {"id":"lab_axe","category":"tool","display_name":"Hache","description":"Outil de récolte du bois, valeurs provisoires.","weight_grams":1200,"max_stack":1},
+    {"id":"lab_pickaxe","category":"tool","display_name":"Pioche","description":"Outil de récolte minérale, valeurs provisoires.","weight_grams":1800,"max_stack":1},
+    {"id":"lab_wood","category":"resource","display_name":"Bois","description":"Ressource de récolte expérimentale.","weight_grams":500,"max_stack":20},
+    {"id":"lab_stone","category":"resource","display_name":"Pierre","description":"Ressource de récolte expérimentale.","weight_grams":1000,"max_stack":20},
+    {"id":"lab_iron_ore","category":"resource","display_name":"Minerai de fer","description":"Ressource de récolte expérimentale.","weight_grams":750,"max_stack":20}
+  ]
+}
