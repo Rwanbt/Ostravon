@@ -99,3 +99,10 @@ branchée au gameplay**. Les délais théoriques ne sont pas encore des délais
 mesurés dans le moteur. Aucun retard artificiel sur le local. A4 air/eau,
 A5 multijoueur, A6 suppression du prototype restent bloqués par les critères
 ci-dessus. Aucun merge ni déploiement demandé.
+
+## Extension de périmètre à qualifier
+
+La [RFC canaux vocaux](../rfcs/voice-channels.md) décrit les deux modes
+confirmés : proximité spatialisée et amis privés non spatialisés. Ajouter
+les charges de voix continue aux mesures de sélection, sans remplacer la
+matrice existante ni anticiper le choix du moteur ou du transport.

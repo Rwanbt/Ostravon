@@ -71,3 +71,11 @@ atténuation, aucun traitement sur le serveur, maintien de la parité ENet,
 absence de latence de commande locale, position/orientation de tête en
 1re/3e personne et transitions de sources en mouvement. Aucun de ces tests
 runtime n'est prétendu réussi par les seules fonctions hors ligne.
+
+## Extension requise — voix continue
+
+Les chats de proximité et entre amis sont des exigences distinctes. Le contrat
+d’événement v1 reste inchangé : la voix continue nécessite un contrat de flux
+et deux bus séparés, sans propagation environnementale pour le canal privé.
+Voir [RFC canaux vocaux](../rfcs/voice-channels.md) pour le routage, la sécurité
+et les essais de coexistence à ajouter avant A5. Aucun runtime vocal intégré.
