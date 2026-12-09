@@ -147,6 +147,6 @@ func run() -> void:
 	if not save("baseline.f32le", baseline.to_byte_array()) or not save("response.f32le", response.to_byte_array()) or not save("stimulus.s16le", pcm) or not save("metadata.json", JSON.stringify(data, "  ").to_utf8_buffer()):
 		fail("Capture write failed")
 		return
-	world.queue_free()
-	await process_frame
+	capture = null
+	await preload("res://shutdown.gd").release(self, world, bus)
 	quit(0)

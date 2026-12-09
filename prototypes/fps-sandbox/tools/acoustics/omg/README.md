@@ -130,6 +130,125 @@ avec logs, report.json, process.time et PCM. Pas de résultat de 30 s
 valide : screening échoué, inutile de prétendre qualifier le temps réel.
 Essayer ensuite GPU et budgets réduits, sur hôte au repos, avant décision.
 
+## A3.11 — budgets réduits et initialisation GPU
+
+Le commit source et le binaire restent identiques. `OmgWorld` expose
+`quality` (-1 auto, 0 low, 1 medium, 2 high, 3 ultra), `rays`, `bounces`,
+`late_rays` (0 = valeur du niveau), `diffraction`, `gpu_budget` et
+`set_render_budget(-1..4)`. `effective_budget()` rapporte les paramètres
+du traceur ; `stats()` expose le budget de rendu, le nombre de sources,
+le dernier tick, la charge et l'état GPU. Références :
+`crates/omg-godot/src/nodes.rs` (OmgWorld, sim_config, stats),
+`crates/omg-audio/src/sim.rs` (LADDER) et `governor.rs` (LADDER).
+Le niveau high CPU est 1024 rayons / 6 rebonds / 128 rayons tardifs ;
+low est 512 / 3 / 48. Les surcharges ci-dessous réduisent ces trois
+leviers à 128 / 2 / 16 tout en gardant diffraction, moteurs v6 et portals.
+Le budget interne des recherches d'arêtes et connexions reste celui
+du niveau low : ce réglage n'est donc pas le rung 0 de la simulation.
+Rendu rung 0 : 48 taps, 4 points HRTF, 12 sources rendues et 2 sources
+convoluées (rung 1 : 96 / 8 / 24 / 4). `stats.rendering` est une
+observation interne, pas le nombre garanti de sources simultanément
+audibles. `backend/host.rs:Host::new` fixe 20 Hz de simulation ;
+`EngineConfig::default` fixe `exact_hz=120` pour les mises à jour exactes
+intermédiaires. Aucun réglage GDScript de ces deux fréquences n'est exposé
+à ce commit ; `update_now()` transmet l'état sans imposer un tick.
+
+### CPU — screening allégé
+
+Reprendre la boucle précédente avec un nouveau répertoire de sortie et
+ajouter `--quality 0 --render-budget 0 --rays 128 --bounces 2 --late-rays 16 --verbose`.
+Même entrepôt, PCM, gain, positions et fenêtres 1 + 3 s ; même seuil de
+0,4 s, sans correction de l'horloge ni normalisation du signal. Les
+rapports incluent les réglages effectifs. Hôte concurrent (loadavg 1 min
+au début 2,48–2,86). Résultats bruts dans `build/audio-native-qualification/omg/load-low-r0/`.
+
+| Sources | Événements | Trames | Écart s | Fallback trames | Énergie L+R | Tick sim moyen ms | Charge native | CPU user/sys s | RSS Mio |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 24 | 94208 | -.864 | 22528 | .000013947 | 13.59 | .632 | 5.04/.33 | 206.4 |
+| 16 | 48 | 83968 | -1.096 | 21504 | .000024931 | 23.91 | .792 | 6.56/.30 | 210.6 |
+| 32 | 96 | 85504 | -1.061 | 21504 | .000029740 | 32.23 | .784 | 8.46/.41 | 243.0 |
+| 64 | 192 | 65536 | -1.514 | 15360 | .000027069 | 45.53 | 1.212 | 10.76/.42 | 265.4 |
+| 128 | 384 | 68608 | -1.444 | 17408 | .000022356 | 45.14 | 1.313 | 11.20/.50 | 326.1 |
+
+5/5 invalides (exit 1 : `capture_clock_differs_from_wall_time`). Tous
+les événements acceptés et aucune trame rejetée par le tampon. Les
+ticks échantillonnés sont moins coûteux, mais cela ne valide ni le rendu
+temps réel, ni la préservation des sources audibles. En particulier, la
+baisse d'énergie à 128 n'établit pas à elle seule une perte de voix
+(durées audio différentes et budget réduit). Aucun essai 30 s justifié.
+
+### GPU — disponibilité observée, screening invalide
+
+Le manifeste `omg-godot/Cargo.toml` active le feature GPU d'omg-audio.
+L'option `--compute gpu` expose uniquement les nœuds NVIDIA / DRM render
+et `/sys` en lecture seule au sandbox, sans HOME réel ni réseau. La
+première sonde de 8 sources, sans attente dédiée, a produit un signal
+nul et aucun tick terminé (`gpu=false`, `gpu_ms=0`, `ticks=0` après la
+mesure). Cela ne prouve pas une absence d'adaptateur : `threaded.rs:sim_loop`
+publie ces stats seulement après un tick terminé ; `sim.rs:set_geometry`
+reconstruit le walker et `omg-gpu/src/v3.rs:new_async` initialise wgpu et
+quatre pipelines de calcul. La seconde sonde ajoute une attente bornée
+de disponibilité, distincte de la chauffe et de la mesure :
+
+```sh
+mkdir -p "$base/gpu-replay/8"
+python3 prototypes/fps-sandbox/tools/acoustics/omg/capture.py \
+  --godot "$GODOT_BIN" --reference build/audio-a38-v2/captures/06-warehouse \
+  --out "$base/gpu-replay/8" --sources 8 --warmup 1 --seconds 3 \
+  --quality 0 --render-budget 0 --rays 128 --bounces 2 --late-rays 16 \
+  --compute gpu --gpu-ready-seconds 20 --verbose
+```
+
+Le moteur a signalé `compute=gpu`, `gpu=true`, `gpu_ms=0,496` après
+5,700 s d'attente et 3 ticks terminés. Fin de mesure : 82 ticks,
+`gpu_ms=2,081`, tick moyen échantillonné 13,27 ms ; 24 événements acceptés,
+96 256 trames, aucune trame rejetée, énergie L+R 0,0000139403,
+27 392 trames de fallback, dérive -0,817 s (exit 1). RSS processus
+556,3 Mio ; CPU user/sys 9,96/1,52 s et wall 10,83 s avec startup.
+La sortie contient aussi un panic khronos-egl 6.0.0, lib.rs:841,
+`Option::unwrap()` sur None, à l'arrêt. Le statut GPU signifie qu'un
+walker wgpu a été créé et a terminé une marche ; il ne donne ni nom,
+type ou backend de l'adaptateur (GPU physique vs logiciel non établi),
+ni VRAM ou occupation GPU. Le code sélectionne `HighPerformance` via
+wgpu, mais ne publie pas `adapter.get_info()` à Godot. Le cap natif
+de 64 sources tracées par tick reste distinct des sources enregistrées.
+Pas de matrice GPU étendue ni de qualification temps réel. Logs, PCM,
+report.json et process.time dans `gpu-readiness/8` et `gpu-readiness-v2/8`.
+
+### Asymétrie HRTF et durée de vie du lecteur
+
+Les captures champ libre ont un fond exactement nul ; dans les 512
+trames à partir du premier échantillon dépassant 1e-6, les ILD sont déjà
+les mêmes qu'en intégrant toute la réponse (+5,272 dB face, +16,104 à
+gauche, -12,787 à droite, -2,973 dos, +4,770 dessus, +3,436 dessous).
+Une nouvelle capture face après correction de l'arrêt reproduit
+5,27154 dB. La dissymétrie est donc reproductible sur l'impulsion directe,
+et non imputable à une queue de réverbération. Dans le fichier épinglé
+`hrir_grid.bin` (1819 directions × 128 taps, parser `omg-dsp/src/hrtf.rs`),
+les filtres aux directions locales médianes (+X face, -X dos, ±Z) ont
+une énergie gauche/droite identique (ILD 0 dB). Les directions ±Y
+ont des ILD miroir ±17,548 dB. `nodes.rs:sync_listener` convertit le
+repère Godot en Z-up, calcule le yaw à partir du vecteur avant ;
+`omg-dsp/src/ambi.rs:HeadRotation` tourne le champ vers le repère tête.
+Les sources utilisent aussi un décodeur SH et le mixeur interne ;
+la cause exacte du biais n'est pas isolée. Ne pas corriger le PCM ni
+attribuer le problème au seul jeu de données HRIR sans sonde DSP isolée.
+
+La sonde `--lifecycle <cas> --verbose` permet de distinguer cinq cas
+dans le même sandbox : `idle`, `bus`, `world-offline`, `world-realtime`,
+`world-stop`. Les cinq quittent avec 0 ; seul `world-realtime` produit
+le warning `1 ObjectDB instance was leaked at exit`, identifiant
+anonyme et `Orphan StringName: Effects`. Le contrôle `world-stop` arrête
+explicitement l'AudioStreamPlayer, met son stream à null, attend 0,1 s,
+libère le monde, retire le bus et attend encore 0,1 s. Le warning disparaît.
+`shutdown.gd` applique cette séquence après l'écriture des mesures,
+sans modifier les fenêtres de capture. Nouvelle validation :
+`shutdown-validation/world-stop.log` et `front.log`, exit 0 sans warning ;
+capture front 131072 trames, peak 0,0101047, zéro rejet. Les logs des
+contrôles sont dans `lifecycle/`. Cela corrige la fermeture de notre
+sonde CPU, pas une preuve d'absence de fuite native en jeu ni de résolution
+du panic EGL observé en GPU avant ce correctif.
+
 ## Licences
 
 Racine Apache-2.0 ; omg-core, omg-dsp, omg-godot déclarent Apache-2.0 ;
@@ -154,7 +273,8 @@ exact par cible et textes des licences à établir avant livraison.
 Pas de ressources audio de la démo importées ni distribuées ici.
 
 **Verdict provisoire :** extension Linux fonctionnelle et indices de
-propagation/HRTF réels. Configuration CPU haute testée non viable en
-temps réel sur l'entrepôt à 8–128 sources dans ces conditions.
-Pas de sélection définitive de moteur, validation Windows, GPU,
+propagation/HRTF réels. Configurations CPU haute et allégée testées non viables en
+temps réel sur l'entrepôt à 8–128 sources dans ces conditions ; le GPU
+initialisé échoue également à 8 sources. Pas de sélection définitive de
+moteur, validation Windows, qualification GPU complète,
 transition continue ou qualification production.

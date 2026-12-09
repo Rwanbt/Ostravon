@@ -96,10 +96,22 @@ func summary(values: Array[float]) -> Dictionary:
 		total += value
 	return {"samples": sorted.size(), "mean": total / sorted.size(), "p50": sorted[ceili(sorted.size() * 0.5) - 1], "p95": sorted[ceili(sorted.size() * 0.95) - 1], "max": sorted[-1]}
 
+func wait_for_gpu(timeout_seconds: int) -> Dictionary:
+	var started := Time.get_ticks_usec()
+	var stats := world.stats()
+	while Time.get_ticks_usec() - started < timeout_seconds * 1000000:
+		if bool(stats.get("gpu", false)) and float(stats.get("gpu_ms", 0.0)) > 0.0:
+			break
+		await physics_frame
+		world.update_now()
+		stats = world.stats()
+	return {"timeout_seconds": timeout_seconds, "elapsed_usec": Time.get_ticks_usec() - started, "stats": stats,
+		"ready": bool(stats.get("gpu", false)) and float(stats.get("gpu_ms", 0.0)) > 0.0}
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 5:
-		fail("Expected reference output count warmup seconds")
+	if args.size() != 12:
+		fail("Expected reference output count warmup seconds quality render_budget rays bounces late_rays compute gpu_ready_seconds")
 		return
 	out = args[1]
 	count = int(args[2])
@@ -131,8 +143,11 @@ func run() -> void:
 	AudioServer.add_bus_effect(bus, capture)
 	world = OmgWorld.new()
 	world.geometry_root = NodePath("../Level")
-	world.use_gpu = false
-	world.quality = 2
+	world.use_gpu = args[10] == "gpu"
+	world.quality = int(args[5])
+	world.rays = int(args[7])
+	world.bounces = int(args[8])
+	world.late_rays = int(args[9])
 	world.bus = &"Effects"
 	root.add_child(world)
 	var geometry := world.rebuild_geometry()
@@ -140,7 +155,7 @@ func run() -> void:
 		fail("Geometry triangle count mismatch")
 		return
 	world.set_ear(false)
-	world.set_render_budget(1)
+	world.set_render_budget(int(args[6]))
 	var pcm := FileAccess.get_file_as_bytes(args[0].path_join("stimulus.s16le"))
 	if pcm.size() != roundi(0.12 * rate) * 2:
 		fail("Unexpected stimulus size")
@@ -156,6 +171,9 @@ func run() -> void:
 	clip = world.add_clip(samples)
 	await physics_frame
 	await physics_frame
+	var gpu_readiness := {"requested": world.use_gpu, "wait": {}}
+	if world.use_gpu:
+		gpu_readiness.wait = await wait_for_gpu(int(args[11]))
 	await phase(warmup * HZ, 0, false)
 	var before := world.stats()
 	capture.clear_buffer()
@@ -181,6 +199,8 @@ func run() -> void:
 		reasons.append("source_or_event_count_mismatch")
 	if absf(clock_error) >= 0.4:
 		reasons.append("capture_clock_differs_from_wall_time")
+	if world.use_gpu and (not bool(after.get("gpu", false)) or float(after.get("gpu_ms", 0.0)) <= 0.0):
+		reasons.append("gpu_not_ready")
 	var report := {"schema_version": 1, "backend": "omg_audio_4f8ff13", "valid": reasons.is_empty(),
 		"invalid_reasons": reasons, "workload": "staggered", "scene": 6, "sources": count,
 		"positions_m": positions, "fixtures": reference.fixtures, "geometry": geometry,
@@ -193,8 +213,10 @@ func run() -> void:
 		"engine_timing_usec": {"submission_and_update": summary(timings)},
 		"simulation_tick_ms_sampled": summary(ticks), "native_load_sampled": summary(load_samples),
 		"counters_before": before, "counters_after": after, "godot_static_memory_peak_bytes": memory_peak,
+		"gpu_readiness": gpu_readiness,
 		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
-		"backend_settings": {"quality": 2, "render_budget": 1, "compute": "cpu", "ear": false, "internal_limiter": true},
+		"backend_settings": {"quality": world.quality, "render_budget": int(args[6]), "compute": args[10], "effective_compute": after.get("compute", "unknown"), "ear": false, "internal_limiter": true,
+			"rays_override": world.rays, "bounces_override": world.bounces, "late_rays_override": world.late_rays, "effective_budget": world.effective_budget()},
 		"os": OS.get_name(), "cpu": OS.get_processor_name(), "godot": Engine.get_version_info().string}
 	var file := FileAccess.open(out.path_join("report.json"), FileAccess.WRITE)
 	if file == null:
@@ -215,6 +237,6 @@ func run() -> void:
 		fail("Cannot flush response")
 		return
 	print("OMG LOAD ", count, " events=", events, " frames=", response.size(), " peak=", peak, " late=", report.audio.late_fallback_frames, " valid=", report.valid)
-	world.queue_free()
-	await process_frame
+	capture = null
+	await preload("res://shutdown.gd").release(self, world, bus)
 	quit(int(not report.valid))

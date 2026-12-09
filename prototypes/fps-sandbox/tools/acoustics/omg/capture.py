@@ -19,10 +19,27 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--godot", type=Path, required=True,
                         help="Absolute path to the Godot executable (not a shell wrapper)")
-    parser.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
+    mode.add_argument("--lifecycle", choices=("idle", "bus", "world-offline", "world-realtime", "world-stop"))
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--seconds", type=int, default=3)
+    parser.add_argument("--quality", type=int, choices=(-1, 0, 1, 2, 3), default=2)
+    parser.add_argument("--render-budget", type=int, choices=(-1, 0, 1, 2, 3, 4), default=1)
+    parser.add_argument("--rays", type=int, default=0)
+    parser.add_argument("--bounces", type=int, default=0)
+    parser.add_argument("--late-rays", type=int, default=0)
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--compute", choices=("cpu", "gpu"), default="cpu")
+    parser.add_argument("--gpu-ready-seconds", type=int, default=0,
+                        help="Separate bounded GPU readiness wait before workload warmup")
     args = parser.parse_args()
+    if min(args.rays, args.bounces, args.late_rays) < 0:
+        parser.error("Tracer overrides must be nonnegative (zero = tier default)")
+    if not 0 <= args.gpu_ready_seconds <= 60 or (args.gpu_ready_seconds and args.compute != "gpu"):
+        parser.error("GPU readiness wait must be 0..60 seconds and requires GPU compute")
+    if not args.sources and (args.quality, args.render_budget, args.rays, args.bounces, args.late_rays, args.compute) != (2, 1, 0, 0, 0, "cpu"):
+        parser.error("Budget/compute overrides are supported only by the load probe")
     reference, out = args.reference.resolve(), args.out.resolve()
     if not out.is_dir() or any(out.iterdir()):
         parser.error("Output must be an existing empty directory")
@@ -39,8 +56,9 @@ def main():
         (project / "bin").mkdir()
         (project / "home").mkdir()
         shutil.copy2(library, project / "bin/libomg_godot.so")
-        script = "load.gd" if args.sources else "capture.gd"
+        script = "load.gd" if args.sources else "lifecycle.gd" if args.lifecycle else "capture.gd"
         shutil.copy2(Path(__file__).with_name(script), project)
+        shutil.copy2(Path(__file__).with_name("shutdown.gd"), project)
         shutil.copy2(source / "demo/godot/omg_audio.gdextension", project)
         (project / "project.godot").write_text(
             'config_version=5\n[application]\nconfig/name="OMG qualification"\n'
@@ -58,16 +76,30 @@ def main():
                "--setenv", "PATH", "/usr/bin", "--chdir", "/project",
                "/godot", "--headless", "--audio-driver", "Dummy", "--max-fps", "60",
                "--path", "/project", "-s", script, "--", "/reference", "/output"]
+        if args.verbose:
+            cmd.insert(cmd.index("--headless"), "--verbose")
+        if args.compute == "gpu":
+            # Expose only GPU nodes, retaining the isolated HOME and network.
+            mounts = ["--ro-bind", "/sys", "/sys"]
+            devices = sorted(Path("/dev").glob("nvidia*")) + sorted(Path("/dev/dri").glob("renderD*"))
+            if not devices:
+                parser.error("No GPU device nodes available")
+            for device in devices:
+                if device.is_char_device():
+                    mounts.extend(("--dev-bind", str(device), str(device)))
+            cmd[cmd.index("--tmpfs"):cmd.index("--tmpfs")] = mounts
         if args.sources:
             if not 1 <= args.warmup <= 30 or not 2 <= args.seconds <= 60:
                 parser.error("Invalid load durations")
-            cmd.extend(map(str, (args.sources, args.warmup, args.seconds)))
+            cmd.extend(map(str, (args.sources, args.warmup, args.seconds, args.quality,
+                                 args.render_budget, args.rays, args.bounces, args.late_rays, args.compute,
+                                 args.gpu_ready_seconds)))
             start_load = os.getloadavg()
             timing = out / "process.time"
             executable_index = cmd.index("/godot", cmd.index("--chdir") + 2)
             command = cmd[:executable_index] + ["/usr/bin/time", "-f", "%e %U %S %M",
                                                "-o", "/output/process.time"] + cmd[executable_index:]
-            result = subprocess.run(command, check=False, timeout=args.warmup + args.seconds + 60,
+            result = subprocess.run(command, check=False, timeout=args.warmup + args.seconds + args.gpu_ready_seconds + 60,
                                     env={"PATH": os.defpath})
             report_path = out / "report.json"
             if report_path.exists():
@@ -84,6 +116,9 @@ def main():
                         "scope": "startup+warmup+measurement+shutdown; all threads"}
                 report_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
             result.check_returncode()
+            return
+        if args.lifecycle:
+            subprocess.run(cmd + [args.lifecycle], check=True, timeout=30, env={"PATH": os.defpath})
             return
         subprocess.run(cmd, check=True, timeout=100, env={"PATH": os.defpath})
         # Godot JSON round-trips integers as floats. Restore integer schema
