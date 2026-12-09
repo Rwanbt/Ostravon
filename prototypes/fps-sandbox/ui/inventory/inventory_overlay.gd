@@ -44,7 +44,6 @@ var _meter: ProgressBar
 var _detail_icon: TextureRect
 var _detail_name: Label
 var _detail_values: Array[Label] = []
-var _ground_drop: DropZone
 var _feedback: Label
 var _icons := Art.new()
 var _initialized := false
@@ -246,7 +245,6 @@ func _build_details() -> Control:
 	_detail_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_detail_name)
 	column.add_child(_build_detail_rows())
-	column.add_child(_build_ground_drop())
 	return column
 
 
@@ -259,26 +257,14 @@ func _build_detail_rows() -> Control:
 		var label := _label(key, 11, Palette.MUTED)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
+		# No overrun behaviour here: trimming collapses a Label's minimum width
+		# inside a container and the value ends up one pixel wide.
 		var value := _label("", 11, Palette.TEXT)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(value)
 		_detail_values.append(value)
 		rows.add_child(row)
 	return rows
-
-
-# The only control that executes a drop, so a release elsewhere cannot move an item.
-func _build_ground_drop() -> Control:
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", Palette.surface(
-		Palette.SURFACE_EMPTY, Palette.BORDER, Palette.RADIUS, 1))
-	_ground_drop = DropZone.new()
-	_ground_drop.configure(_accept_world_drop, _drop_world, _probe_world_drop,
-		DropZone.Role.TARGET)
-	_ground_drop.custom_minimum_size = Vector2(0, 46)
-	frame.add_child(_ground_drop)
-	return frame
 
 
 func _build_strip() -> Control:
@@ -413,21 +399,31 @@ func _refresh() -> void:
 			_show_weapon(index)
 			continue
 		var stack := _quickbar.resolve(index)
+		var selected := index == _active_highlight()
 		if stack.is_empty():
-			# Role stays discoverable on hover without printing it in every cell.
-			_shortcuts[index].present(null, ROLE_NAMES[index], "", str(index + 1), index == _active)
+			_shortcuts[index].present(null, ROLE_NAMES[index], "", str(index + 1), selected)
 		else:
-			_show_stack(_shortcuts[index], stack, str(index + 1), index == _active)
+			_show_stack(_shortcuts[index], stack, str(index + 1), selected)
 	_update_weight()
 	_update_details()
 	_update_hud()
+
+
+# One active cell: the weapon really carried wins, then the last accepted
+# assignment. Tools have no equipment yet, so a tool cell is never presented as
+# carried, and the initial assignment of 0 highlights nothing.
+func _active_highlight() -> int:
+	if is_instance_valid(_weapon) and _weapon.equipped:
+		return int(_weapon.current_slot)
+	return _active if _active >= 2 else -1
 
 
 func _show_weapon(index: int) -> void:
 	var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
 	var name_text: String = _weapon.config_for(slot_id).display_name
 	var texture := _icons.texture("lab_pistol" if index == 0 else "smg")
-	_shortcuts[index].present(texture, name_text, "", str(index + 1), index == _active)
+	_shortcuts[index].present(texture, name_text, "", str(index + 1),
+		index == _active_highlight())
 
 
 func _show_stack(slot: ItemSlot, stack: Dictionary, caption: String, selected: bool) -> void:
@@ -489,7 +485,7 @@ func _update_hud() -> void:
 		else:
 			_hud.show_entry(index, _icons.texture(stack["item_id"]),
 				_quantity_text(int(stack["quantity"])))
-	_hud.set_active(_active)
+	_hud.set_active(_active_highlight())
 
 
 func _flash(message: String) -> void:

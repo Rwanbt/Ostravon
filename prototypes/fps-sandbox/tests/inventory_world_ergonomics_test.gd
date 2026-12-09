@@ -100,14 +100,12 @@ func _run() -> void:
 	_aim_down(camera)
 	_expect(not world.call("can_drop_aimed", bag, axe_id), "Placement on the actor is refused")
 
-	# Requirement 7: the explicit zone distinguishes both outcomes before release,
-	# and the backdrop never accepts a release at all.
-	var zone: Node = overlay.get("_ground_drop")
-	var backdrop: Node = overlay.get("_drop_zone")
+	# Requirement 7: the drop zone distinguishes both outcomes before release.
+	var zone: Node = overlay.get("_drop_zone")
 	var payload := {"quick": false, "index": 0, "id": axe_id}
 	var hint: Label = zone.get("_hint")
 	_aim_floor(camera)
-	_expect(zone.call("_can_drop_data", Vector2.ZERO, payload), "Explicit zone accepts a possible drop")
+	_expect(zone.call("_can_drop_data", Vector2.ZERO, payload), "Drop zone accepts a possible drop")
 	_expect(hint.visible and hint.text.to_upper().contains("DÉPOSER"),
 		"Possible drop shows its hint")
 	_expect(hint.size.x > 0.0 and hint.size.y > 0.0,
@@ -118,11 +116,7 @@ func _run() -> void:
 	_expect(hint.visible and hint.text.to_upper().contains("IMPOSSIBLE"),
 		"Impossible drop shows its hint")
 	zone.call("_reset")
-	_expect(hint.visible, "Target keeps its label after the feedback clears")
-	_aim_floor(camera)
-	_expect(not backdrop.call("_can_drop_data", Vector2.ZERO, payload),
-		"Backdrop refuses a release so no drop is accidental")
-	backdrop.call("_reset")
+	_expect(not hint.visible, "Drop zone feedback clears")
 
 	# Requirement 5: pickup feedback and body release.
 	_aim_at(camera, bandage["position"])

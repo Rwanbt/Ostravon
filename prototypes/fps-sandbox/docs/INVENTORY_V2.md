@@ -27,9 +27,10 @@ et une lecture fondée sur les formes plutôt que sur les libellés.
   souligné par l'accent. Il disparaît quand l'inventaire ou le menu pause est
   ouvert. La munition n'y est **plus dupliquée** : elle reste dans le bloc d'arme
   en bas à droite, rendu plus compact.
-- Une **zone de dépôt au sol explicite** ferme la colonne de détails. C'est le
-  seul endroit où un relâchement dépose ; partout ailleurs le glisser-déposer est
-  refusé, donc aucun dépôt accidentel n'est possible.
+- Le dépôt se fait en **glissant la pile hors de l'inventaire**, comme à la V3 :
+  le fond d'écran donne le retour visuel et n'accepte le relâchement que si la
+  visée pointe un sol libre ; une destination invalide annule le geste, la pile
+  reste dans le sac.
 
 ## Architecture
 
@@ -52,10 +53,10 @@ ne déclenche encore aucun équipement réel.
 ## Dépôt d'objet au sol
 
 Le dépôt est câblé : `world_item_field.gd` porte l'entité monde, le ramassage et
-l'autorité de transaction. Le panneau expose une **zone explicite** (le cadre
-« DÉPOSER AU SOL » sous les détails) ; le fond d'écran ne fait plus que du
-retour visuel et **refuse tout relâchement**, ce qui supprime les dépôts
-accidentels.
+l'autorité de transaction. On dépose en **glissant la pile hors du panneau** :
+le fond d'écran donne le retour visuel et n'accepte le relâchement que si la
+visée pointe un sol libre ; un relâchement sur une destination invalide est
+annulé et la pile reste dans le sac.
 
 Contrat respecté :
 
@@ -118,10 +119,10 @@ variante avec montant viendra après.
    pile. Glisser une pile vers OUTIL/SOIN/BOUCLIER/LIBRE, puis l'inverse ;
    vérifier qu'une catégorie incorrecte répond `REFUSÉ` et que la case active du
    bandeau suit la dernière assignation acceptée.
-6. Glisser une pile **hors du cadre « DÉPOSER AU SOL »** : rien ne doit se
-   passer. La lâcher **dedans** : le retour indique `DÉPOSER AU SOL` quand la
-   visée est libre et `DÉPÔT IMPOSSIBLE` sinon ; la pile ne quitte le sac qu'en
-   cas de succès.
+6. Glisser une pile **hors du panneau** : le fond se teinte et indique
+   `DÉPOSER AU SOL` quand la visée est libre, `DÉPÔT IMPOSSIBLE` sinon. Sur une
+   destination invalide le relâchement est annulé : la pile reste dans le sac,
+   ni perdue ni dupliquée.
 7. `Tab` : fermeture, souris recapturée, HUD de nouveau visible avec le nouvel
    emplacement actif.
 8. Vérifier qu'`Échap` pendant l'inventaire ferme l'inventaire sans laisser le

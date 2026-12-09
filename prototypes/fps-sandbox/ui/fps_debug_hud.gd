@@ -18,6 +18,9 @@ const STATE_NAMES: Dictionary[FpsController.State, String] = {
 
 @onready var _readout: Label = $Hud/Stats/Readout
 @onready var _reticle: Label = $Hud/Reticle
+# Bottom-wide legend: it sat exactly under the quick strip, so it only appears
+# with the rest of the diagnostics (F4).
+@onready var _controls: Label = $Hud/Controls
 @onready var _weapon_visual := player.get_node_or_null("GunplayWeapon/Visual") as GunplayWeaponVisual if player != null else null
 @onready var _visual: CharacterVisual = player.get_node_or_null("CharacterVisual") as CharacterVisual if player != null else null
 
@@ -48,6 +51,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_readout.get_parent().visible = _diagnostics
+	_controls.visible = _diagnostics
 	var first_person := player.get_viewport().get_camera_3d() == player.first_person_camera
 	var aim := _weapon_visual.aim_blend() if first_person and _weapon_visual != null else 0.0
 	_reticle.modulate.a = 1.0 - aim

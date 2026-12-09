@@ -61,6 +61,13 @@ func _check_hud(size: Vector2i, overlay: Node, player_hud: Node) -> void:
 	var weapon_box: Control = player_hud.get("_weapon_name").get_parent()
 	_expect(not strip.intersects(_screen_rect(weapon_box)),
 		"Quick strip clears the weapon block")
+	# The bottom-wide debug legend used to sit exactly under the strip.
+	var debug_hud := _find(current_scene, "fps_debug_hud.gd")
+	_expect(debug_hud != null, "Debug HUD exists")
+	if debug_hud != null:
+		var controls := debug_hud.get("_controls") as Label
+		_expect(controls != null and not controls.visible,
+			"Debug instructions stay hidden by default")
 
 
 func _check_panel(size: Vector2i, overlay: Node) -> void:
@@ -73,14 +80,6 @@ func _check_panel(size: Vector2i, overlay: Node) -> void:
 	_expect(canvas.encloses(panel_rect),
 		"Panel fits the viewport (%.0fx%.0f at %dx%d)" % [
 			panel_rect.size.x, panel_rect.size.y, size.x, size.y])
-	var ground: Node = overlay.get("_ground_drop")
-	_expect(ground != null, "Explicit drop zone exists")
-	if ground == null:
-		return
-	var ground_rect := _screen_rect(ground)
-	_expect(ground_rect.size.x > 0.0 and ground_rect.size.y > 0.0,
-		"Drop zone has a drawable size (%.0fx%.0f)" % [ground_rect.size.x, ground_rect.size.y])
-	_expect(canvas.encloses(ground_rect), "Drop zone stays inside the viewport")
 
 
 func _canvas() -> Rect2:

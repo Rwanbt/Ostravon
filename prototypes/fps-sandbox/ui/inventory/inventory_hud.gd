@@ -12,7 +12,7 @@ var _pause: PauseMenu
 var _quantities: Array[String] = []
 var _icons_by_slot: Array[Texture2D] = []
 var _slots: Array[Panel] = []
-var _active := 0
+var _active := -1
 var _suspended := false
 
 
@@ -54,8 +54,9 @@ func show_entry(index: int, texture: Texture2D, quantity: String) -> void:
 	_paint()
 
 
+# -1 means no cell is active, which is the case while no weapon is carried.
 func set_active(index: int) -> void:
-	_active = clampi(index, 0, QUICK_COUNT - 1)
+	_active = index
 	_paint()
 
 

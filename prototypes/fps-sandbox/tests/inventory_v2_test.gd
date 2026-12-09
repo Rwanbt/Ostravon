@@ -3,7 +3,7 @@ extends SceneTree
 ## Inventory V2 contract: the panel, the quickbar rules and the in-game HUD stay
 ## wired in the real movement lab scene, not only in an isolated harness.
 
-const DropZone = preload("res://ui/inventory/inventory_drop_zone.gd")
+const Weapon = preload("res://systems/gunplay/weapon_runtime.gd")
 
 var _failures: int = 0
 var _checks: int = 0
@@ -59,13 +59,21 @@ func _run() -> void:
 	_expect(hud.get("_quantities")[0] == "", "HUD does not repeat the pistol ammo")
 	_expect(bag.call("weight_grams") > 0, "Bag weight is reported")
 	var backdrop: Node = overlay.get("_drop_zone")
-	var ground: Node = overlay.get("_ground_drop")
-	_expect(ground != null and ground.get("_role") == DropZone.Role.TARGET,
-		"Panel owns the explicit drop zone")
-	_expect(backdrop.get("_role") == DropZone.Role.BACKDROP, "Backdrop is feedback only")
-	var payload := {"quick": false, "index": 0, "id": int(bag.slot(0)["instance_id"])}
-	_expect(not backdrop.call("_can_drop_data", Vector2.ZERO, payload),
-		"Backdrop refuses a release so no drop can be accidental")
+	_expect(backdrop != null
+		and backdrop.get_script().resource_path.ends_with("inventory_drop_zone.gd"),
+		"The outside-the-panel surface stays the drop target")
+	# One active cell: the carried weapon wins over the last assignment.
+	var weapon: Node = overlay.get("_weapon")
+	_expect(overlay.call("_active_highlight") == 2,
+		"The assigned cell is active while no weapon is carried")
+	weapon.equipped = true
+	weapon.current_slot = Weapon.Slot.SMG
+	_expect(overlay.call("_active_highlight") == 1,
+		"The carried weapon takes over the active cell")
+	weapon.equipped = false
+	weapon.current_slot = Weapon.Slot.PISTOL
+	_expect(overlay.call("_active_highlight") == 2,
+		"Holstering returns the assignment highlight")
 	overlay.call("_open")
 	_expect(overlay.get("_overlay").visible, "Opening shows the panel")
 	_expect(hud.get("_suspended") == true, "Opening suspends the HUD")
