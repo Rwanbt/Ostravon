@@ -16,6 +16,10 @@ const DROP_SIZE := Vector3(0.30, 0.30, 0.30)
 const SURFACE_CONTACT_EPSILON: float = 0.002
 const AIM_ASSIST_ANGLE_DEGREES: float = 6.0
 const AIM_ASSIST_DISTANCE_SLACK: float = 0.15
+const FLOOR_MIN_NORMAL: float = 0.95
+# Successive drops have to find room next to each other instead of refusing.
+const DROP_SEARCH_STEP: float = 0.35
+const DROP_SEARCH_RADIUS: float = 1.05
 const HIGHLIGHT_COLOR := Color("8fe3d6")
 const HIGHLIGHT_ENERGY: float = 0.45
 const TOAST_SECONDS: float = 1.2
@@ -313,15 +317,28 @@ func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
 	var hit := _ray(origin, origin + direction.normalized() * REACH_METERS)
 	if hit.is_empty():
 		return {}
-	var normal: Vector3 = hit["normal"]
-	if normal.y < 0.95:
+	if float(hit["normal"].y) < FLOOR_MIN_NORMAL:
 		return {}
-	var center := Vector3(hit["position"].x,
-		hit["position"].y + DROP_SIZE.y * 0.5 + SURFACE_CONTACT_EPSILON, hit["position"].z)
-	if origin.distance_to(center) > REACH_METERS:
+	# Aiming at the actor or a fixture is refused outright: the neighbour search
+	# below only makes room for other dropped items, it never sidesteps a solid.
+	var blocker := _overlap_at(_center_at(hit["position"]))
+	if blocker != null and not _bodies.values().has(blocker):
 		return {}
-	if not _ray(origin, center).is_empty():
-		return {}
+	# The aimed point first, then neighbouring spots: successive drops at the
+	# same place have to find room instead of refusing each other.
+	for candidate in _candidates(hit["position"]):
+		var placement := _free_spot(origin, candidate)
+		if not placement.is_empty():
+			return placement
+	return {}
+
+
+func _center_at(surface: Vector3) -> Vector3:
+	return Vector3(surface.x, surface.y + DROP_SIZE.y * 0.5 + SURFACE_CONTACT_EPSILON,
+		surface.z)
+
+
+func _overlap_at(center: Vector3) -> Object:
 	var shape := BoxShape3D.new()
 	shape.size = DROP_SIZE
 	var query := PhysicsShapeQueryParameters3D.new()
@@ -329,9 +346,55 @@ func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
 	query.transform = Transform3D(Basis.IDENTITY, center)
 	query.collision_mask = 1
 	query.margin = 0.0
-	if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+	var hits: Array = get_world_3d().direct_space_state.intersect_shape(query, 4)
+	if hits.is_empty():
+		return null
+	return hits[0].get("collider")
+
+
+func _candidates(base: Vector3) -> Array[Vector3]:
+	var points: Array[Vector3] = [base]
+	var ring := DROP_SEARCH_STEP
+	while ring <= DROP_SEARCH_RADIUS + 0.001:
+		for index in range(8):
+			var angle := TAU * index / 8.0
+			points.append(base + Vector3(cos(angle) * ring, 0.0, sin(angle) * ring))
+		ring += DROP_SEARCH_STEP
+	return points
+
+
+# A spot is valid when it sits on a walkable surface, stays inside the reach,
+# keeps a clear line from the eye and touches no other body.
+func _free_spot(origin: Vector3, point: Vector3) -> Dictionary:
+	var probe := _ray(point + Vector3.UP * 0.5, point + Vector3.DOWN * 1.5)
+	if probe.is_empty():
+		return {}
+	if float(probe["normal"].y) < FLOOR_MIN_NORMAL:
+		return {}
+	var collider: Object = probe.get("collider")
+	if collider != null and _bodies.values().has(collider):
+		return {}
+	var center := _center_at(probe["position"])
+	if origin.distance_to(center) > REACH_METERS:
+		return {}
+	if not _ray(origin, center).is_empty():
+		return {}
+	if _overlaps_drop(center) or _overlap_at(center) != null:
 		return {}
 	return {"position": center}
+
+
+# Bodies are compared geometrically: the shape query does not report the drop
+# bodies reliably, and the answer must not depend on it. Two equal boxes overlap
+# when every axis separates by less than their full size.
+func _overlaps_drop(center: Vector3) -> bool:
+	for body in _bodies.values():
+		var other := (body as Node3D).global_position
+		if absf(other.x - center.x) < DROP_SIZE.x \
+				and absf(other.y - center.y) < DROP_SIZE.y \
+				and absf(other.z - center.z) < DROP_SIZE.z:
+			return true
+	return false
 
 
 func _ray(origin: Vector3, destination: Vector3) -> Dictionary:
@@ -350,6 +413,11 @@ func _seed_demo_items() -> void:
 				entry["quantity"]) != Bag.Result.ACCEPTED:
 			continue
 		var position: Vector3 = _origin + entry["offset"] + Vector3.UP * (DROP_SIZE.y * 0.5)
+		# The floor is not always at y=0: probe it, or the seed floats.
+		var probe := _ray(Vector3(position.x, _origin.y + 2.0, position.z),
+			Vector3(position.x, _origin.y - 4.0, position.z))
+		if not probe.is_empty():
+			position.y = float(probe["position"].y) + DROP_SIZE.y * 0.5 + SURFACE_CONTACT_EPSILON
 		var drop_id := _drops.drop_stack(seed_bag, entry["instance_id"], position)
 		if drop_id > 0:
 			_spawn_body(drop_id, position)

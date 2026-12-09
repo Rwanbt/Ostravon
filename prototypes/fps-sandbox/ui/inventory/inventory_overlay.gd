@@ -15,6 +15,7 @@ const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const HOLSTER: StringName = &"holster_weapon"
 const FIRE: StringName = &"fire"
+const EQUIP_TOOL: StringName = &"inventory_equip_tool"
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const SWING_INTERVAL := 0.6
 const DEFAULT_COLUMNS := 5
@@ -125,6 +126,7 @@ func _input(event: InputEvent) -> void:
 			if _world.call("pickup_aimed", _bag) == WorldField.PickupResult.ACCEPTED:
 				_refresh()
 		return
+	_cycle_tool_key(event)
 	if not _overlay.visible:
 		_hands_free_key(event)
 		_tool_strike(event)
@@ -218,6 +220,43 @@ func _hands_free() -> void:
 		_equipment.holster()
 	if is_instance_valid(_weapon):
 		_weapon.set_equipped(false)
+	_refresh()
+
+
+# One key for both tools: walk the bound tools, then free the hands. The digits
+# 1-3 stay the firearm commands, so nothing of Erwan's is rebound.
+func _cycle_tool_key(event: InputEvent) -> void:
+	if event.is_action_pressed(EQUIP_TOOL, false, true):
+		_cycle_tool()
+
+
+func _cycle_tool() -> void:
+	if _equipment == null or _quickbar == null or _bag == null:
+		return
+	# Ascending through the bound tools, then free hands: with one tool bound the
+	# key simply toggles it.
+	var start := _quick_index_of(int(_equipment.active_tool().get("instance_id", 0)))
+	for index in range(Quickbar.SLOT_COUNT):
+		if index <= start or index < 2:
+			continue
+		var stack := _quickbar.resolve(index)
+		if stack.is_empty() or _bag.category_of(int(stack["instance_id"])) != "tool":
+			continue
+		_equip_index(index)
+		return
+	_hands_free()
+
+
+# Carrying a tool means no firearm: stow it so the trigger is refused.
+func _equip_index(index: int) -> void:
+	var result := _equipment.equip(index) if _equipment != null else Equipment.Result.UNBOUND
+	if result != Equipment.Result.ACCEPTED:
+		_flash("REFUSÉ")
+		_refresh()
+		return
+	if is_instance_valid(_weapon):
+		_weapon.set_equipped(false)
+	_flash("OUTIL")
 	_refresh()
 
 
@@ -399,16 +438,7 @@ func _use_quick_slot(index: int) -> void:
 		_flash("ARME" if accepted else "REFUSÉ")
 		_refresh()
 		return
-	var result := _equipment.equip(index) if _equipment != null else Equipment.Result.UNBOUND
-	if result != Equipment.Result.ACCEPTED:
-		_flash("REFUSÉ")
-		_refresh()
-		return
-	# Carrying a tool means no firearm: stow it so the trigger is refused.
-	if is_instance_valid(_weapon):
-		_weapon.set_equipped(false)
-	_flash("OUTIL")
-	_refresh()
+	_equip_index(index)
 
 
 func _payload(quick: bool, index: int) -> Dictionary:
