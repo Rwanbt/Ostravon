@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "status": "candidate_calibration_reference_not_runtime",
+  "sources": {
+    "room_database": {
+      "url": "https://github.com/LCAV/pyroomacoustics/blob/0dd39f2614b7fc44b2cc63dbe7d60f4641068890/pyroomacoustics/data/materials.json",
+      "revision": "v0.10.0",
+      "upstream_code_license": "MIT",
+      "data_note": "Published effective surface loss values; assembly and measurement conditions matter. Transmission and scattering not inferred."
+    },
+    "steam_audio_sdk": {
+      "url": "https://github.com/ValveSoftware/steam-audio/blob/v4.8.1/core/src/core/phonon.h",
+      "documentation": "https://valvesoftware.github.io/steam-audio/doc/capi/scene.html",
+      "revision": "v4.8.1",
+      "upstream_code_license": "Apache-2.0",
+      "data_note": "SDK example presets, not measured construction-specific profiles; transmission used by SDK direct occlusion."
+    }
+  },
+  "octave_band_hz": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "room_effective_loss": {
+    "concrete_smooth": {
+      "upstream_key": "unpainted_concrete",
+      "effective_energy_loss": [
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.05,
+        0.05
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "concrete_rough": {
+      "upstream_key": "rough_concrete",
+      "effective_energy_loss": [
+        0.02,
+        0.03,
+        0.03,
+        0.03,
+        0.04,
+        0.07,
+        0.07
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "brick_painted": {
+      "upstream_key": "smooth_brickwork_flush_pointing",
+      "effective_energy_loss": [
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "ceramic_smooth": {
+      "upstream_key": "ceramic_tiles",
+      "effective_energy_loss": [
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "limestone": {
+      "upstream_key": "limestone_wall",
+      "effective_energy_loss": [
+        0.02,
+        0.02,
+        0.03,
+        0.04,
+        0.05,
+        0.05,
+        0.05
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "glass_3mm": {
+      "upstream_key": "glass_3mm",
+      "effective_energy_loss": [
+        0.08,
+        0.04,
+        0.03,
+        0.03,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "wood_16mm_on_studs": {
+      "upstream_key": "wood_16mm",
+      "effective_energy_loss": [
+        0.18,
+        0.12,
+        0.1,
+        0.09,
+        0.08,
+        0.07,
+        0.07
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "solid_wood_door": {
+      "upstream_key": "wooden_door",
+      "effective_energy_loss": [
+        0.14,
+        0.1,
+        0.06,
+        0.08,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "cotton_curtain_on_wall": {
+      "upstream_key": "curtains_cotton_0.5",
+      "effective_energy_loss": [
+        0.3,
+        0.45,
+        0.65,
+        0.56,
+        0.59,
+        0.71,
+        0.71
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    },
+    "fabric_rockwool_panel": {
+      "upstream_key": "panel_fabric_covered_6pcf",
+      "effective_energy_loss": [
+        0.46,
+        0.93,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transmission_energy": null,
+      "scattering_fraction": null
+    }
+  },
+  "steam_audio_band_hz": [
+    400,
+    2500,
+    15000
+  ],
+  "steam_audio_presets": {
+    "concrete": {
+      "absorption_energy": [
+        0.05,
+        0.07,
+        0.08
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.015,
+        0.002,
+        0.001
+      ]
+    },
+    "brick": {
+      "absorption_energy": [
+        0.03,
+        0.04,
+        0.07
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.015,
+        0.015,
+        0.015
+      ]
+    },
+    "ceramic": {
+      "absorption_energy": [
+        0.01,
+        0.02,
+        0.02
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.06,
+        0.044,
+        0.011
+      ]
+    },
+    "glass": {
+      "absorption_energy": [
+        0.06,
+        0.03,
+        0.02
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.06,
+        0.044,
+        0.011
+      ]
+    },
+    "wood": {
+      "absorption_energy": [
+        0.11,
+        0.07,
+        0.06
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.07,
+        0.014,
+        0.005
+      ]
+    },
+    "metal": {
+      "absorption_energy": [
+        0.2,
+        0.07,
+        0.06
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.2,
+        0.025,
+        0.01
+      ]
+    },
+    "rock": {
+      "absorption_energy": [
+        0.13,
+        0.2,
+        0.24
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.015,
+        0.002,
+        0.001
+      ]
+    },
+    "carpet": {
+      "absorption_energy": [
+        0.24,
+        0.69,
+        0.73
+      ],
+      "scattering_fraction": 0.05,
+      "transmission_energy": [
+        0.02,
+        0.005,
+        0.003
+      ]
+    }
+  }
+}
