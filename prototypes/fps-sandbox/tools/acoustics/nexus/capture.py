@@ -34,6 +34,8 @@ def main():
                         help="Load ablation: direct HRTF plus optional direct simulation and/or reflections")
     parser.add_argument("--reflected-sources", type=int, choices=(0, 1, 2, 4, 8),
                         help="Reflection budget for selective (static) or dynamic profiles (16 or 32 total sources)")
+    parser.add_argument("--scenario", choices=("agitated", "realistic"), default="agitated")
+    parser.add_argument("--overlap", action="store_true", help="Dynamic profile only: allow K+1 during handoffs")
     args = parser.parse_args()
     reference, output = args.reference.resolve(), args.out.resolve()
     if not output.is_dir() or any(output.iterdir()):
@@ -55,6 +57,8 @@ def main():
             parser.error("Dynamic profile requires a non-zero budget")
     elif args.reflected_sources is not None:
         parser.error("--reflected-sources requires --profile selective or dynamic")
+    if (args.overlap or args.scenario != "agitated") and args.profile != "dynamic":
+        parser.error("--scenario/--overlap require --profile dynamic")
     try:
         with args.godot.open("rb") as executable:
             if executable.read(4) != b"\x7fELF":
@@ -70,6 +74,7 @@ def main():
         shutil.copy2(Path(__file__).with_name("nexus_probe.gd"), project)
         if args.sources:
             shutil.copy2(Path(__file__).with_name("load.gd"), project)
+            shutil.copy2(Path(__file__).with_name("load_scenarios.gd"), project)
             shutil.copy2(Path(__file__).parent.parent / "reflection_budget.gd", project)
         sandbox_audio, godot_audio = driver_options(args.audio_driver)
         command = ["bwrap", "--unshare-all", "--die-with-parent", "--ro-bind", "/usr", "/usr",
@@ -90,6 +95,8 @@ def main():
                             f"--profile={args.profile}"])
             if args.reflected_sources is not None:
                 command.append(f"--reflected-sources={args.reflected_sources}")
+            if args.profile == "dynamic":
+                command.extend([f"--scenario={args.scenario}", f"--overlap={str(args.overlap).lower()}"])
         result = subprocess.run(command, timeout=max(100, 4 * (args.warmup + args.seconds)), env={"PATH": os.defpath})
         raise SystemExit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
 

@@ -35,6 +35,12 @@ var clock_ticks := 0
 var cpu_ticks_delta := -1
 var rays := 128
 var profile := "full"
+## Layout of the dynamic profile: "agitated" radial drift (default) or "realistic" slow orbit.
+var scenario_name := "agitated"
+## Opt-in transient overlap; off keeps the strict budget (never more than K enabled).
+var overlap := false
+## Dynamic-profile source layouts, extracted to keep this script within its size budget.
+var scenarios: LoadScenarios
 var direct_simulation := true
 var reflections := true
 var reflection_source_peak := 0
@@ -44,6 +50,7 @@ var reflected_indices: Array[int] = []
 # WHY preload: the throwaway sandbox project is never imported, so class_name is not registered.
 const NEXUS_CONFIG_SETTLE_S := 0.3
 const Budget := preload("res://reflection_budget.gd")
+const LoadScenarios := preload("res://load_scenarios.gd")
 var budget_selector: Budget
 var player_configs: Array[ResonancePlayerConfig] = []
 var dynamic_owner_changes := 0
@@ -145,15 +152,22 @@ func _load_arguments() -> bool:
 			"--rays": rays = int(pair[1])
 			"--profile": profile = pair[1]
 			"--reflected-sources": reflected_budget = int(pair[1])
+			"--scenario": scenario_name = pair[1]
+			"--overlap": overlap = pair[1] == "true"
 			_: common.append(argument)
 	direct_simulation = profile in ["occlusion", "full", "selective", "dynamic"]
 	reflections = profile in ["reflections", "full", "dynamic"] or (profile == "selective" and reflected_budget > 0)
 	if profile == "dynamic":
-		if count not in [16, 32] or reflected_budget not in [1, 2, 4, 8]:
+		if count not in [16, 32] or reflected_budget not in [1, 2, 4, 8] or scenario_name not in ["agitated", "realistic"]:
+			return false
+		if overlap and reflected_budget + 1 > count:
 			return false
 		# WHY 0.3 s: Nexus re-reads each player's config every 15 frames (resonance_player.h
 		# kConfigCacheRefreshInterval) on an independent phase; 18 frames covers that lag.
-		budget_selector = Budget.new(reflected_budget, 3.0, 0.5, 0.25, NEXUS_CONFIG_SETTLE_S)
+		budget_selector = Budget.new(reflected_budget, 3.0, 0.5, 0.25, NEXUS_CONFIG_SETTLE_S,
+			reflected_budget + int(overlap))
+	elif overlap or scenario_name != "agitated":
+		return false
 	if profile == "selective":
 		if count not in [16, 32] or reflected_budget not in [0, 1, 2, 4, 8]:
 			return false
@@ -162,7 +176,8 @@ func _load_arguments() -> bool:
 			reflected_indices.append(int(float(slot * count) / reflected_budget))
 	elif reflected_budget != -1 and profile != "dynamic":
 		return false
-	return profile in ["direct", "occlusion", "reflections", "full", "selective", "dynamic"] and count in [8, 16, 32, 64, 128] and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
+	return profile in ["direct", "occlusion", "reflections", "full", "selective", "dynamic"] and count in [8, 16, 32, 64, 128]\
+		and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
 
 
 func _setup_runtime() -> bool:
@@ -236,6 +251,8 @@ func _setup_players(stimulus: AudioStreamWAV) -> void:
 		positions.append([player.position.x, player.position.y, player.position.z])
 		players.append(player)
 		phases[floori(float(index * HZ) / count)].append(index)
+	scenarios = LoadScenarios.new(players, camera, count)
+	scenarios.scenario = scenario_name
 
 
 func _phase(length: int, offset: int, record: bool) -> void:
@@ -262,16 +279,8 @@ func _phase(length: int, offset: int, record: bool) -> void:
 			_sample_runtime(tick)
 
 
-## Sources drift radially (3–25 m, 8 s period, per-source phase) so audibility ranks change.
 func _update_dynamic_budget(absolute: int, record: bool) -> void:
-	var scores := {}
-	for index in count:
-		var angle := TAU * index / count
-		var radius := 14.0 + 11.0 * sin(TAU * (float(absolute) / (8.0 * HZ) + float(index) / count))
-		var player := players[index] as Node3D
-		player.position = Vector3(radius * cos(angle), player.position.y, radius * sin(angle))
-		scores[index] = Budget.audibility_db(player.position.distance_to(camera.position), 0.0, 0.0, false)
-	var weights: Dictionary = budget_selector.update(scores, 1.0 / HZ)
+	var weights: Dictionary = budget_selector.update(scenarios.scores(absolute), 1.0 / HZ)
 	var owners: Array = []
 	for index in count:
 		var weight: float = weights[index]
@@ -436,7 +445,11 @@ func _report(rate: int, elapsed: int, discarded: int, response: PackedVector2Arr
 		"backend_settings": {"tracer": server.call("get_simulation_tracer_profile"), "realtime_rays": rays if reflections else 0,
 			"profile": profile, "reflections_enabled": reflections, "occlusion_enabled": direct_simulation,
 			"reflected_budget": reflected_budget if profile in ["selective", "dynamic"] else null,
-			"dynamic_budget": {"owner_changes": dynamic_owner_changes, "active_peak": dynamic_active_peak, "margin_db": budget_selector.margin_db, "hold_s": budget_selector.hold_s, "fade_s": budget_selector.fade_s, "settle_s": budget_selector.settle_s} if profile == "dynamic" else null,
+			"dynamic_budget": {"scenario": scenarios.scenario, "overlap": overlap, "owner_changes": dynamic_owner_changes,
+				"active_peak": dynamic_active_peak, "enabled_ceiling": budget_selector.enabled_ceiling,
+				"margin_db": budget_selector.margin_db,
+				"hold_s": budget_selector.hold_s, "fade_s": budget_selector.fade_s,
+				"settle_s": budget_selector.settle_s} if profile == "dynamic" else null,
 			"reflected_indices": reflected_indices,
 			"transmission_enabled": direct_simulation, "air_absorption_enabled": direct_simulation,
 			"listener_reverb_enabled": false, "listener_reverb_send": false,

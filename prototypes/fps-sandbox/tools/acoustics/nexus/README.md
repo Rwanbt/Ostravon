@@ -487,3 +487,112 @@ Preuves conservées dans
 Le vérificateur garde le verdict historique, contrôle les indices
 sélectionnés, les pics de sources réfléchies observés et relit le
 PCM wet. Exit 2 attendu pour cette série contenant quatre FAIL.
+
+## A3.11 — budget dynamique : scénario réaliste et recouvrement transitoire
+
+Le profil `dynamic` sélectionne les K sources qui reçoivent des réflexions
+détaillées, avec hystérésis (marge 3 dB, maintien 0,5 s), fondu croisé de
+0,25 s et, pour Nexus, un délai de **0,3 s** avant qu'une source libérée ne
+puisse céder sa place (le backend relit la configuration d'un lecteur toutes
+les 15 frames, sur sa propre phase : 18 frames couvrent ce décalage).
+La référence est `reflection_budget.py` ; `reflection_budget.gd` en est le
+port, vérifié frame par frame par `reflection_budget_test.gd`.
+
+### Deux scénarios, sélectionnables par argument
+
+| Argument | Disposition |
+|---|---|
+| `--scenario=agitated` (défaut) | 32 sources sur un anneau de 10 m, rayon 3–25 m, période 8 s par source, auditeur circulant ; audibilité non pondérée. Mesure historique : à K=1, environ 33 % du temps sans aucune réflexion détaillée. |
+| `--scenario=realistic` | 32 sources, rayons balayés lentement (périodes 2,5–4,5 s, amplitude 2–4 m autour de 10 m), auditeur qui marche (14 s / 19 s), **pondération de gameplay** : les indices `1` et `5` de chaque bloc de 8 reçoivent une importance de 1,0 et 0,5 (soit +12 dB et +6 dB), le reste 0,05. Les sources importantes gardent donc leurs réflexions même quand une source voisine passe près. |
+
+`--overlap=true` active le recouvrement transitoire pour les deux scénarios ;
+`--overlap` n'est accepté qu'avec `--profile=dynamic`. Les valeurs par défaut
+(`agitated`, `--overlap` absent ou faux) reproduisent exactement le budget strict
+précédent.
+
+### Bornes du recouvrement
+
+- **Strict (défaut)** : jamais plus de K sources avec réflexions non nulles.
+  Une source qui n'a pas encore commencé attend que la source libérée ait fini
+  son fondu **et** son délai de 0,3 s ; le prix est un trou de jusqu'à 0,55 s
+  sur une poignée (aucune réflexion détaillée pendant ce temps).
+- **Recouvrement** : la source sélectionnée en remplacement peut démarrer dès
+  que la place est attribuée, pendant que l'ancienne finit son fondu, ce qui
+  **borne la transition à K+1 sources** — jamais K+2.
+- **Pourquoi K+1 et pas davantage** : pendant une transition, la phase de
+  rafraîchissement native (15 frames) et le fondu croisé (0,25 s) empêchent la
+  configuration Nexus d'être ferme immédiatement. Autoriser deux transitions
+  simultanées demanderait K+2 sources réfléchies en pointe ; le port et ses
+  tests imposent donc la borne K+1.
+
+### Le plafond est un entier fixé à la construction
+
+Le plafond n'est plus un drapeau lu à l'exécution : c'est un entier
+`enabled_ceiling` fixé à la construction (`budget` ou `budget + 1`), et une
+source à poids nul ne démarre que si la durée de recouvrement déjà dépensée
+laisse encore une place, c'est-à-dire si `paires + 1 <= enabled_ceiling`. Une
+forme plus lâche (`paires < budget ou ...`) admettait deux sources libérées
+simultanées et pouvait atteindre K+2 ; ce plafond entier rend cet état
+impossible par construction, et `report.json` publie le plafond observé
+(`enabled_ceiling`).
+
+### Vérification sans audio
+
+```sh
+TOOLS=prototypes/fps-sandbox/tools/acoustics
+cd "$TOOLS" && python3 -m unittest test_reflection_budget -v
+# invariants et parité GDScript, dans un projet jetable importé une fois
+bash "$TOOLS/reflection_budget_check.sh" "$GODOT_BIN"
+```
+
+Le lanceur copie les trois fichiers dans un projet temporaire, lance
+`--import` (enregistrement de `class_name`), exécute la suite en headless et
+échoue si le log contient `SCRIPT ERROR`, une ligne `FAIL` ou un résumé JSON
+non nul — une ligne `print()` contenant « PASS » ne suffit donc pas.
+
+Marche à suivre sans le lanceur : copier `reflection_budget.gd`,
+`reflection_budget_test.gd` et `reflection_budget.py` dans un projet jetable,
+lancer `--import` (enregistrement de `class_name`), puis
+`--headless --audio-driver Dummy --path <projet> --script reflection_budget_test.gd`.
+
+Les dispositions de sources du profil `dynamic` vivent dans
+`nexus/load_scenarios.gd`, préchargé par `load.gd` : lancer un replay de charge
+exige donc de copier aussi `load_scenarios.gd` à la racine du projet avec
+`load.gd` et `reflection_budget.gd`.
+
+`reflection_budget_test.gd` passe ses arguments par un fichier
+`_reflection_budget_vector.py` écrit dans le projet : `OS.execute` passe par
+`/bin/sh`, qui réinterpréterait la source Python passée en `-c`. Sans
+`python3` disponible, le contrôle de parité et la disposition réaliste
+échouent explicitement (les invariants internes restent évalués). La parité
+s'appuie sur un générateur portable (`lcg`) partagé par les deux
+implémentations : les intents (sélection, hystérésis, libérations) et les
+poids sont comparés frame par frame, sur deux flux — aléatoire (K=2) et
+disposition réaliste (K=1).
+
+### Vérificateur de charge
+
+`verify_load.py` vérifie pour le profil `dynamic` que
+`dynamic_budget.active_peak ≤ reflected_budget` et qu'aucun échantillon natif
+(`reflection_source_samples`) ne dépasse `reflected_budget`. Avec
+`--overlap=true`, `active_peak` peut légitimement atteindre `reflected_budget + 1`
+pendant une transition : le résultat est alors rejeté (« Dynamic selection
+exceeded ... budget »). Aucune modification de ce seuil n'a été faite ici.
+
+Le rapport `report.json` publie `backend_settings.dynamic_budget` avec
+`scenario`, `overlap` et `enabled_ceiling` (= K, ou K+1 avec recouvrement).
+Modification nécessaire mais **non appliquée** à `verify_load.py` pour accepter
+un run en recouvrement :
+
+```python
+# dans verify_ablation(), branche profile == "dynamic"
+ceiling = budget + (1 if dynamic.get("overlap") else 0)
+if dynamic["active_peak"] > ceiling or dynamic["active_peak"] <= 0:
+    raise ValueError("Dynamic selection exceeded or never used its budget")
+samples = observed["reflection_source_samples"]
+if not samples or max(samples) > ceiling:
+    raise ValueError("Native reflection sources exceeded dynamic budget")
+```
+
+Les échantillons natifs restent soumis au même plafond : le compteur natif est
+lu toutes les 6 frames et peut donc aussi montrer K+1 pendant une transition.

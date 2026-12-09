@@ -48,13 +48,15 @@ def verify_ablation(report: dict) -> None:
     if profile == "dynamic":
         budget = settings["reflected_budget"]
         dynamic = settings["dynamic_budget"]
-        if dynamic["active_peak"] > budget or dynamic["active_peak"] <= 0:
+        # Transient overlap lets one extra source fade in before the outgoing one releases.
+        ceiling = budget + (1 if dynamic.get("overlap", False) else 0)
+        if dynamic["active_peak"] > ceiling or dynamic["active_peak"] <= 0:
             raise ValueError("Dynamic selection exceeded or never used its budget")
         samples = observed["reflection_source_samples"]
         # Native counters are sampled every 6 ticks and may lag the config refresh by
         # a few frames; the selector itself enforces the strict budget (tested).
-        if not samples or max(samples) > budget:
-            raise ValueError("Native reflection sources exceeded dynamic budget")
+        if not samples or max(samples) > ceiling:
+            raise ValueError("Native reflection sources exceeded dynamic ceiling")
 
 
 def verify_selective_wet(directory: Path, report: dict) -> None:
