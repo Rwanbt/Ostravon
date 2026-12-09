@@ -14,6 +14,21 @@ from audio_driver import DRIVERS, driver_options  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[5]
 BASE = ROOT / "build/audio-native-qualification/nexus"
+# WHY a second explicit range and not a wider default: a 300 s window holds a 30 s buffer's
+# worth of PCM in RAM, so extending the ordinary screening range would change every caller's
+# memory profile. Long windows must be asked for by name.
+LONG_SECONDS_RANGE = (120, 600)
+
+
+def validate_duration(warmup: int, seconds: int, long: bool) -> str | None:
+    """Return a rejection message, or None when the request lies within an allowed range."""
+    if not 1 <= warmup <= 60:
+        return "Invalid warmup"
+    upper = LONG_SECONDS_RANGE[1] if long else 120
+    lower = LONG_SECONDS_RANGE[0] if long else 1
+    if not lower <= seconds <= upper:
+        return f"Invalid screening duration (long windows are {lower}-{upper} s)"
+    return None
 
 
 def main():
@@ -36,12 +51,15 @@ def main():
                         help="Reflection budget for selective (static) or dynamic profiles (16 or 32 total sources)")
     parser.add_argument("--scenario", choices=("agitated", "realistic"), default="agitated")
     parser.add_argument("--overlap", action="store_true", help="Dynamic profile only: allow K+1 during handoffs")
+    parser.add_argument("--long", action="store_true",
+                        help=f"Allow the long-window range: --seconds {LONG_SECONDS_RANGE[0]}..{LONG_SECONDS_RANGE[1]}")
     args = parser.parse_args()
     reference, output = args.reference.resolve(), args.out.resolve()
     if not output.is_dir() or any(output.iterdir()):
         parser.error("Output must be an existing empty directory")
-    if not 1 <= args.warmup <= 60 or not 1 <= args.seconds <= 120:
-        parser.error("Invalid screening duration")
+    duration_error = validate_duration(args.warmup, args.seconds, args.long)
+    if duration_error:
+        parser.error(duration_error)
     if args.sources and args.static_snapshot:
         parser.error("Static snapshot control is only available for impulse replay")
     if not args.sources and args.rays != 128:

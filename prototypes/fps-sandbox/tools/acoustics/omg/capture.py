@@ -2,6 +2,7 @@
 """Replay reference fixtures using an isolated OMG Audio Godot project."""
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -18,6 +19,25 @@ from audio_driver import DRIVERS, driver_options  # noqa: E402
 ROOT = Path(__file__).resolve().parents[5]
 BASE = ROOT / "build/audio-native-qualification/omg"
 PIN = "4f8ff13e48fb9e96a59b0b1a607b9d33ac01a869"
+BASELINE_LIBRARY = BASE / "target/release/libomg_godot.so"
+# The pre-measured instrumented build (see INSTRUMENTATION.md); checked for the expected hash
+# so an --instrumented run can never silently load the baseline extension instead.
+INSTRUMENTED_LIBRARY = BASE / "target-instrumented/release/libomg_godot.so"
+# WHY a second explicit range and not a wider default: a 300 s window holds a 30 s buffer's
+# worth of PCM in RAM, so extending the ordinary screening range would change every caller's
+# memory profile. Long windows must be asked for by name.
+LONG_SECONDS_RANGE = (120, 600)
+
+
+def validate_load_duration(warmup: int, seconds: int, long: bool) -> str | None:
+    """Return a rejection message, or None when the load window is allowed."""
+    if not 1 <= warmup <= 30:
+        return "Invalid warmup"
+    upper = LONG_SECONDS_RANGE[1] if long else 60
+    lower = LONG_SECONDS_RANGE[0] if long else 2
+    if not lower <= seconds <= upper:
+        return f"Invalid load durations (long windows are {lower}-{upper} s)"
+    return None
 
 
 def callback_summary(out, rate, dropped):
@@ -52,6 +72,25 @@ def callback_summary(out, rate, dropped):
             "scope": "Native OutputReader.read including ring copy, lock wait and fallback render; excludes other Godot mix work"}
 
 
+def select_library_sha256(library: Path) -> str:
+    """Hash of an extension file: used both to admit the instrumented build and to record it."""
+    return hashlib.sha256(library.read_bytes()).hexdigest()
+
+
+def select_library(instrumented: bool) -> Path:
+    """Return the extension to mount, honouring the expected instrumented build identity."""
+    if not instrumented:
+        return BASELINE_LIBRARY
+    if not INSTRUMENTED_LIBRARY.is_file():
+        raise SystemExit(f"Instrumented library missing: {INSTRUMENTED_LIBRARY}")
+    expected = {line.split()[0] for line in
+                (BASE / "checksums-instrumented.txt").read_text().splitlines() if line.strip()}
+    actual = select_library_sha256(INSTRUMENTED_LIBRARY)
+    if actual not in expected:
+        raise SystemExit(f"Instrumented library does not match its recorded checksum: {actual}")
+    return INSTRUMENTED_LIBRARY
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True)
@@ -75,6 +114,10 @@ def main():
     parser.add_argument("--native-record", action="store_true")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--compute", choices=("cpu", "gpu"), default="cpu")
+    parser.add_argument("--long", action="store_true",
+                        help=f"Allow the long-window range: --seconds {LONG_SECONDS_RANGE[0]}..{LONG_SECONDS_RANGE[1]}")
+    parser.add_argument("--instrumented", action="store_true",
+                        help="Load the instrumented extension and poll its counters once per second")
     parser.add_argument("--gpu-ready-seconds", type=int, default=0,
                         help="Separate bounded GPU readiness wait before workload warmup")
     args = parser.parse_args()
@@ -94,7 +137,7 @@ def main():
     if pin != PIN:
         parser.error("Unexpected OMG commit")
     rate = int(json.loads((reference / "metadata.json").read_text())["sample_rate_hz"])
-    library = BASE / "target/release/libomg_godot.so"
+    library = select_library(args.instrumented)
     if not library.is_file():
         parser.error("Build native Linux library first")
     with tempfile.TemporaryDirectory(prefix="capture-", dir=BASE) as folder:
@@ -136,12 +179,15 @@ def main():
                     mounts.extend(("--dev-bind", str(device), str(device)))
             cmd[cmd.index("--tmpfs"):cmd.index("--tmpfs")] = mounts
         if args.sources:
-            if not 1 <= args.warmup <= 30 or not 2 <= args.seconds <= 60:
-                parser.error("Invalid load durations")
+            duration_error = validate_load_duration(args.warmup, args.seconds, args.long)
+            if duration_error:
+                parser.error(duration_error)
             cmd.extend(map(str, (args.sources, args.warmup, args.seconds, args.quality,
                                  args.render_budget, args.rays, args.bounces, args.late_rays, args.compute,
                                  args.gpu_ready_seconds, args.engine_version,
                                  int(args.no_diffraction), int(args.no_portals), int(args.native_record))))
+            # One extra positional argument: the polling switch is part of the script contract.
+            cmd.append(f"{args.instrumented:d}")
             start_load = os.getloadavg()
             timing = out / "process.time"
             executable_index = cmd.index("/godot", cmd.index("--chdir") + 2)
@@ -155,6 +201,8 @@ def main():
                 report["host_loadavg_start"] = start_load
                 report["host_loadavg_end"] = os.getloadavg()
                 report["host_concurrent_workload"] = True
+                report["native_library"] = {"path": library.name, "sha256": select_library_sha256(library),
+                                            "instrumented_requested": args.instrumented}
                 report["runner_exit_code"] = result.returncode
                 if args.native_record:
                     report["native_callback_timing"] = callback_summary(out, rate, report["native_recording_dropped_frames"])

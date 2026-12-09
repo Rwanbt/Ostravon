@@ -21,6 +21,10 @@ var load_samples: Array[float] = []
 var memory_peak := 0.0
 var tick_observations: Array[Dictionary] = []
 var last_observed_tick := 0
+var instrument_requested := false
+var instrument := false
+var instrument_samples: Array[Dictionary] = []
+var instrument_final: Dictionary = {}
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -84,11 +88,20 @@ func phase(length: int, offset: int, record: bool) -> void:
 		world.update_now()
 		if record:
 			timings.append(float(Time.get_ticks_usec() - started))
+			if instrument and absolute % HZ == HZ - 1:
+				poll_instrument(absolute)
 			var stats := world.stats()
 			ticks.append(float(stats.get("tick_ms", 0.0)))
 			load_samples.append(float(stats.get("load", 0.0)))
 			memory_peak = maxf(memory_peak, Performance.get_monitor(Performance.MEMORY_STATIC))
 			observe_tick(stats)
+
+## Adds one per-second snapshot of the native counters (instrumented extension only).
+func poll_instrument(absolute: int) -> void:
+	var snapshot: Dictionary = world.call("get_instrumentation_stats")
+	if snapshot.is_empty():
+		return
+	instrument_samples.append({"second": float(absolute + 1) / HZ, "stats": snapshot})
 
 func observe_tick(stats: Dictionary) -> void:
 	var native_tick := int(stats.get("ticks", 0))
@@ -126,6 +139,51 @@ func summary(values: Array[float]) -> Dictionary:
 		total += value
 	return {"samples": sorted.size(), "mean": total / sorted.size(), "p50": sorted[ceili(sorted.size() * 0.5) - 1], "p95": sorted[ceili(sorted.size() * 0.95) - 1], "max": sorted[-1]}
 
+## Enables polling only when the loaded extension exposes the instrument, then starts a clean window.
+func begin_instrumentation() -> void:
+	instrument = instrument_requested and world.has_method("get_instrumentation_stats") \
+		and world.has_method("reset_instrumentation")
+	if instrument:
+		# WHY reset after warmup: the means should describe the measured window only.
+		world.call("reset_instrumentation")
+
+## Builds listener, sources, capture bus and the OMG world.
+## @return {"ok": bool, "geometry": Dictionary, "bus": int, "positions": Array}
+func build_scene(args: PackedStringArray, reference: Dictionary, rate: int, enabled: int) -> Dictionary:
+	self.listener = OmgListener.new()
+	root.add_child(self.listener)
+	self.listener.position = vec(reference.listener_m)
+	self.listener.look_at(self.listener.position + vec(reference.listener_forward), vec(reference.listener_up))
+	var positions := setup_sources()
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, "Effects")
+	self.capture = AudioEffectCapture.new()
+	self.capture.buffer_length = float(warmup + seconds + 5)
+	AudioServer.add_bus_effect(bus, self.capture)
+	self.world = OmgWorld.new()
+	self.world.geometry_root = NodePath("../Level")
+	self.world.use_gpu = args[10] == "gpu"
+	self.world.quality = int(args[5])
+	self.world.rays = int(args[7])
+	self.world.bounces = int(args[8])
+	self.world.late_rays = int(args[9])
+	self.world.engine_v6 = args[12] != "v3"
+	self.world.engine_v4 = false
+	self.world.engine_v5 = false
+	self.world.engine_v66 = args[12] == "v66"
+	self.world.diffraction = args[13] == "0"
+	self.world.engine_portals = args[14] == "0"
+	self.world.bus = &"Effects"
+	root.add_child(self.world)
+	var geometry := self.world.rebuild_geometry()
+	if int(geometry.get("triangles", 0)) != enabled * 12:
+		fail("Geometry triangle count mismatch")
+		return {"ok": false}
+	self.world.set_ear(false)
+	self.world.set_render_budget(int(args[6]))
+	return {"ok": true, "geometry": geometry, "bus": bus, "positions": positions}
+
 func wait_for_gpu(timeout_seconds: int) -> Dictionary:
 	var started := Time.get_ticks_usec()
 	var stats := world.stats()
@@ -140,10 +198,11 @@ func wait_for_gpu(timeout_seconds: int) -> Dictionary:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 16:
-		fail("Expected reference output count warmup seconds quality render_budget rays bounces late_rays compute gpu_ready_seconds engine_version no_diffraction no_portals native_record")
+	if args.size() != 17:
+		fail("Expected reference output count warmup seconds quality render_budget rays bounces late_rays compute gpu_ready_seconds engine_version no_diffraction no_portals native_record instrument")
 		return
 	out = args[1]
+	instrument_requested = args[16] == "1"
 	count = int(args[2])
 	warmup = int(args[3])
 	seconds = int(args[4])
@@ -160,38 +219,12 @@ func run() -> void:
 	if enabled < 0:
 		fail("Unsupported material")
 		return
-	listener = OmgListener.new()
-	root.add_child(listener)
-	listener.position = vec(reference.listener_m)
-	listener.look_at(listener.position + vec(reference.listener_forward), vec(reference.listener_up))
-	var positions := setup_sources()
-	AudioServer.add_bus()
-	var bus := AudioServer.bus_count - 1
-	AudioServer.set_bus_name(bus, "Effects")
-	capture = AudioEffectCapture.new()
-	capture.buffer_length = float(warmup + seconds + 5)
-	AudioServer.add_bus_effect(bus, capture)
-	world = OmgWorld.new()
-	world.geometry_root = NodePath("../Level")
-	world.use_gpu = args[10] == "gpu"
-	world.quality = int(args[5])
-	world.rays = int(args[7])
-	world.bounces = int(args[8])
-	world.late_rays = int(args[9])
-	world.engine_v6 = args[12] != "v3"
-	world.engine_v4 = false
-	world.engine_v5 = false
-	world.engine_v66 = args[12] == "v66"
-	world.diffraction = args[13] == "0"
-	world.engine_portals = args[14] == "0"
-	world.bus = &"Effects"
-	root.add_child(world)
-	var geometry := world.rebuild_geometry()
-	if int(geometry.get("triangles", 0)) != enabled * 12:
-		fail("Geometry triangle count mismatch")
+	var scene := build_scene(args, reference, rate, enabled)
+	if not scene.ok:
 		return
-	world.set_ear(false)
-	world.set_render_budget(int(args[6]))
+	var geometry: Dictionary = scene.geometry
+	var bus: int = scene.bus
+	var positions: Array = scene.positions
 	var pcm := FileAccess.get_file_as_bytes(args[0].path_join("stimulus.s16le"))
 	if pcm.size() != roundi(0.12 * rate) * 2:
 		fail("Unexpected stimulus size")
@@ -219,11 +252,14 @@ func run() -> void:
 		return
 	capture.clear_buffer()
 	var discarded_before := capture.get_discarded_frames()
+	begin_instrumentation()
 	var started := Time.get_ticks_usec()
 	await phase(seconds * HZ, warmup * HZ, true)
 	var elapsed := Time.get_ticks_usec() - started
 	var after := world.stats()
 	observe_tick(after)
+	if instrument:
+		instrument_final = world.call("get_instrumentation_stats")
 	var response := capture.get_buffer(capture.get_frames_available())
 	var discarded := capture.get_discarded_frames() - discarded_before
 	var native_dropped := world.stop_recording() if native_record else -1
@@ -258,6 +294,10 @@ func run() -> void:
 		"simulation_tick_observations": observed_tick_summary(),
 		"simulation_ticks_completed": int(after.ticks) - int(before.ticks),
 		"native_recording_dropped_frames": native_dropped,
+		"instrumentation": {"requested": instrument_requested, "available": instrument,
+			"polling": {"interval_seconds": 1.0, "after_warmup": true, "samples": instrument_samples,
+				"final": instrument_final},
+			"scope": "Relaxed-atomic counters read from the main thread; spans cover the measured window after reset; frame age is pickup-relative (see INSTRUMENTATION.md)"},
 		"counters_before": before, "counters_after": after, "godot_static_memory_peak_bytes": memory_peak,
 		"gpu_readiness": gpu_readiness,
 		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
