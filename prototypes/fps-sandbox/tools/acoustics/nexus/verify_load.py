@@ -14,10 +14,10 @@ def verify_ablation(report: dict) -> None:
     profile = settings.get("profile")
     if profile is None:  # Retained reports predating the controlled ablation.
         return
-    if profile not in ("direct", "occlusion", "reflections", "full", "selective"):
+    if profile not in ("direct", "occlusion", "reflections", "full", "selective", "dynamic"):
         raise ValueError("Unknown ablation profile")
-    direct_simulation = profile in ("occlusion", "full", "selective")
-    reflections = profile in ("reflections", "full") or (
+    direct_simulation = profile in ("occlusion", "full", "selective", "dynamic")
+    reflections = profile in ("reflections", "full", "dynamic") or (
         profile == "selective" and settings["reflected_budget"] > 0)
     for key in ("occlusion_enabled", "transmission_enabled", "air_absorption_enabled"):
         if settings[key] is not direct_simulation:
@@ -45,10 +45,20 @@ def verify_ablation(report: dict) -> None:
                 raise ValueError(f"{key}: observed native peak does not equal budget")
             if observed[key + "_peak"] != max(samples):
                 raise ValueError(f"{key}: peak contradicts samples")
+    if profile == "dynamic":
+        budget = settings["reflected_budget"]
+        dynamic = settings["dynamic_budget"]
+        if dynamic["active_peak"] > budget or dynamic["active_peak"] <= 0:
+            raise ValueError("Dynamic selection exceeded or never used its budget")
+        samples = observed["reflection_source_samples"]
+        # Native counters are sampled every 6 ticks and may lag the config refresh by
+        # a few frames; the selector itself enforces the strict budget (tested).
+        if not samples or max(samples) > budget:
+            raise ValueError("Native reflection sources exceeded dynamic budget")
 
 
 def verify_selective_wet(directory: Path, report: dict) -> None:
-    if report["backend_settings"].get("profile") != "selective":
+    if report["backend_settings"].get("profile") not in ("selective", "dynamic"):
         return
     wet = report["selective_wet"]
     frames = wet["frames"]
@@ -65,7 +75,7 @@ def verify_selective_wet(directory: Path, report: dict) -> None:
         raise ValueError("Wet capture flags contradict PCM")
     budget = report["backend_settings"]["reflected_budget"]
     if (budget == 0 and peak != 0) or (budget > 0 and (frames <= 0 or not 0 < peak < 1)):
-        raise ValueError("Unexpected wet signal for static budget")
+        raise ValueError("Unexpected wet signal for reflection budget")
 
 
 def verify(directory: Path) -> bool:

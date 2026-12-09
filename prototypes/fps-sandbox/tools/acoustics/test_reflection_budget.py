@@ -72,6 +72,20 @@ class ReflectionBudgetTest(unittest.TestCase):
     def test_Audibility_DistanceDoubling_Loses6dB(self):
         self.assertAlmostEqual(audibility_db(Source(1, 2, 0.0)) - audibility_db(Source(1, 4, 0.0)), 6.0206, 3)
 
+    def test_Update_Settle_DelaysFadeInAfterRelease(self):
+        budget = ReflectionBudget(1, settle_s=0.25)
+        run(budget, lambda _: [Source(1, 10, 0.0), Source(2, 100, 0.0)], 60)
+        weights = {}
+        incoming_started = None
+        for tick in range(120):
+            weights = budget.update([Source(1, 10, 0.0), Source(2, 2, 0.0)], DT)
+            if incoming_started is None and weights[2] > 0:
+                incoming_started = tick
+                self.assertEqual(weights[1], 0.0)
+        # hold 30 ticks + fade-out 15 + settle 15
+        self.assertGreaterEqual(incoming_started, 59)
+        self.assertEqual(weights[2], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

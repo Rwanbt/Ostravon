@@ -41,6 +41,14 @@ var reflection_source_peak := 0
 var realtime_reflection_source_peak := 0
 var reflected_budget := -1
 var reflected_indices: Array[int] = []
+# WHY preload: the throwaway sandbox project is never imported, so class_name is not registered.
+const NEXUS_CONFIG_SETTLE_S := 0.3
+const Budget := preload("res://reflection_budget.gd")
+var budget_selector: Budget
+var player_configs: Array[ResonancePlayerConfig] = []
+var dynamic_owner_changes := 0
+var dynamic_active_peak := 0
+var dynamic_previous_owners: Array = []
 var reflection_source_samples: Array[int] = []
 var realtime_reflection_source_samples: Array[int] = []
 var convolution_apply_times: Array[float] = []
@@ -138,17 +146,23 @@ func _load_arguments() -> bool:
 			"--profile": profile = pair[1]
 			"--reflected-sources": reflected_budget = int(pair[1])
 			_: common.append(argument)
-	direct_simulation = profile in ["occlusion", "full", "selective"]
-	reflections = profile in ["reflections", "full"] or (profile == "selective" and reflected_budget > 0)
+	direct_simulation = profile in ["occlusion", "full", "selective", "dynamic"]
+	reflections = profile in ["reflections", "full", "dynamic"] or (profile == "selective" and reflected_budget > 0)
+	if profile == "dynamic":
+		if count not in [16, 32] or reflected_budget not in [1, 2, 4, 8]:
+			return false
+		# WHY 0.3 s: Nexus re-reads each player's config every 15 frames (resonance_player.h
+		# kConfigCacheRefreshInterval) on an independent phase; 18 frames covers that lag.
+		budget_selector = Budget.new(reflected_budget, 3.0, 0.5, 0.25, NEXUS_CONFIG_SETTLE_S)
 	if profile == "selective":
 		if count not in [16, 32] or reflected_budget not in [0, 1, 2, 4, 8]:
 			return false
 		# Nested, equally spaced selections on the circle; fixed for entire run.
 		for slot in reflected_budget:
 			reflected_indices.append(int(float(slot * count) / reflected_budget))
-	elif reflected_budget != -1:
+	elif reflected_budget != -1 and profile != "dynamic":
 		return false
-	return profile in ["direct", "occlusion", "reflections", "full", "selective"] and count in [8, 16, 32, 64, 128] and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
+	return profile in ["direct", "occlusion", "reflections", "full", "selective", "dynamic"] and count in [8, 16, 32, 64, 128] and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
 
 
 func _setup_runtime() -> bool:
@@ -185,7 +199,7 @@ func _setup_runtime() -> bool:
 	capture = AudioEffectCapture.new()
 	capture.buffer_length = float(warmup + seconds + 5)
 	AudioServer.add_bus_effect(bus, capture)
-	if profile == "selective":
+	if profile in ["selective", "dynamic"]:
 		for index in AudioServer.get_bus_effect_count(wet):
 			wet_effect_classes.append(AudioServer.get_bus_effect(wet, index).get_class())
 		if wet_effect_classes.is_empty():
@@ -203,7 +217,10 @@ func _setup_players(stimulus: AudioStreamWAV) -> void:
 		var player := ClassDB.instantiate(&"ResonancePlayer") as AudioStreamPlayer3D
 		var config := ResonancePlayerConfig.new()
 		config.direct_binaural_override = 1
-		config.reflections_enabled = index in reflected_indices if profile == "selective" else reflections
+		config.reflections_enabled = index in reflected_indices if profile == "selective" else reflections and profile != "dynamic"
+		if profile == "dynamic":
+			config.reflections_mix_level = 0.0
+		player_configs.append(config)
 		config.reverb_send = false
 		config.simulation_occlusion_enabled = direct_simulation
 		config.simulation_transmission_enabled = direct_simulation
@@ -231,6 +248,8 @@ func _phase(length: int, offset: int, record: bool) -> void:
 			for index: int in phases[absolute % HZ]:
 				_harvest(index)
 				players[index].call("reset_audio_instrumentation")
+		if profile == "dynamic":
+			_update_dynamic_budget(absolute, record)
 		var started := Time.get_ticks_usec()
 		for index: int in phases[absolute % HZ]:
 			# Native play() has no acceptance return value.
@@ -241,6 +260,30 @@ func _phase(length: int, offset: int, record: bool) -> void:
 		if record:
 			timings.append(float(Time.get_ticks_usec() - started))
 			_sample_runtime(tick)
+
+
+## Sources drift radially (3–25 m, 8 s period, per-source phase) so audibility ranks change.
+func _update_dynamic_budget(absolute: int, record: bool) -> void:
+	var scores := {}
+	for index in count:
+		var angle := TAU * index / count
+		var radius := 14.0 + 11.0 * sin(TAU * (float(absolute) / (8.0 * HZ) + float(index) / count))
+		var player := players[index] as Node3D
+		player.position = Vector3(radius * cos(angle), player.position.y, radius * sin(angle))
+		scores[index] = Budget.audibility_db(player.position.distance_to(camera.position), 0.0, 0.0, false)
+	var weights: Dictionary = budget_selector.update(scores, 1.0 / HZ)
+	var owners: Array = []
+	for index in count:
+		var weight: float = weights[index]
+		player_configs[index].reflections_enabled = weight > 0.0
+		player_configs[index].reflections_mix_level = weight
+		if weight > 0.0:
+			owners.append(index)
+	if record:
+		dynamic_active_peak = maxi(dynamic_active_peak, owners.size())
+		for owner in owners:
+			dynamic_owner_changes += int(owner not in dynamic_previous_owners)
+	dynamic_previous_owners = owners
 
 
 func _sample_runtime(tick: int) -> void:
@@ -392,7 +435,8 @@ func _report(rate: int, elapsed: int, discarded: int, response: PackedVector2Arr
 		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
 		"backend_settings": {"tracer": server.call("get_simulation_tracer_profile"), "realtime_rays": rays if reflections else 0,
 			"profile": profile, "reflections_enabled": reflections, "occlusion_enabled": direct_simulation,
-			"reflected_budget": reflected_budget if profile == "selective" else null,
+			"reflected_budget": reflected_budget if profile in ["selective", "dynamic"] else null,
+			"dynamic_budget": {"owner_changes": dynamic_owner_changes, "active_peak": dynamic_active_peak, "margin_db": budget_selector.margin_db, "hold_s": budget_selector.hold_s, "fade_s": budget_selector.fade_s, "settle_s": budget_selector.settle_s} if profile == "dynamic" else null,
 			"reflected_indices": reflected_indices,
 			"transmission_enabled": direct_simulation, "air_absorption_enabled": direct_simulation,
 			"listener_reverb_enabled": false, "listener_reverb_send": false,

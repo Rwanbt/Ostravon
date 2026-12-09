@@ -30,10 +30,10 @@ def main():
     parser.add_argument("--seconds", type=int, default=3)
     parser.add_argument("--rays", type=int, choices=(8, 16, 32, 64, 128), default=128,
                         help="Realtime reflection ray count for load screening")
-    parser.add_argument("--profile", choices=("direct", "occlusion", "reflections", "full", "selective"), default="full",
+    parser.add_argument("--profile", choices=("direct", "occlusion", "reflections", "full", "selective", "dynamic"), default="full",
                         help="Load ablation: direct HRTF plus optional direct simulation and/or reflections")
     parser.add_argument("--reflected-sources", type=int, choices=(0, 1, 2, 4, 8),
-                        help="Static reflection budget for selective profile (16 or 32 total sources)")
+                        help="Reflection budget for selective (static) or dynamic profiles (16 or 32 total sources)")
     args = parser.parse_args()
     reference, output = args.reference.resolve(), args.out.resolve()
     if not output.is_dir() or any(output.iterdir()):
@@ -48,11 +48,13 @@ def main():
         parser.error("--profile is only available for load screening")
     if args.profile in ("direct", "occlusion") and args.rays != 128:
         parser.error("--rays has no effect when reflections are disabled")
-    if args.profile == "selective":
+    if args.profile in ("selective", "dynamic"):
         if args.sources not in (16, 32) or args.reflected_sources is None or args.reflection_type != 0:
-            parser.error("Selective profile requires 16/32 sources, a reflection budget and convolution")
+            parser.error("Budgeted profiles require 16/32 sources, a reflection budget and convolution")
+        if args.profile == "dynamic" and args.reflected_sources == 0:
+            parser.error("Dynamic profile requires a non-zero budget")
     elif args.reflected_sources is not None:
-        parser.error("--reflected-sources requires --profile selective")
+        parser.error("--reflected-sources requires --profile selective or dynamic")
     try:
         with args.godot.open("rb") as executable:
             if executable.read(4) != b"\x7fELF":
@@ -68,6 +70,7 @@ def main():
         shutil.copy2(Path(__file__).with_name("nexus_probe.gd"), project)
         if args.sources:
             shutil.copy2(Path(__file__).with_name("load.gd"), project)
+            shutil.copy2(Path(__file__).parent.parent / "reflection_budget.gd", project)
         sandbox_audio, godot_audio = driver_options(args.audio_driver)
         command = ["bwrap", "--unshare-all", "--die-with-parent", "--ro-bind", "/usr", "/usr",
                    "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",

@@ -29,6 +29,7 @@ class _Slot:
     weight: float = 0.0
     target: float = 0.0
     challenge_s: float = 0.0
+    settle_s: float = 0.0
 
 
 def audibility_db(source: Source) -> float:
@@ -49,11 +50,15 @@ class ReflectionBudget:
     margin_db: float = DEFAULT_MARGIN_DB
     hold_s: float = DEFAULT_HOLD_S
     fade_s: float = DEFAULT_FADE_S
+    # WHY: backends apply per-source config changes asynchronously (Nexus re-reads a
+    # player's config every 15 frames on its own phase); a released slot stays
+    # reserved this long so native work never overlaps beyond the budget.
+    settle_s: float = 0.0
     _slots: dict[int, _Slot] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if self.budget < 0 or self.margin_db < 0 or self.hold_s < 0 or self.fade_s <= 0:
-            raise ValueError("budget, margin and hold must be >= 0 and fade > 0")
+        if self.budget < 0 or self.margin_db < 0 or self.hold_s < 0 or self.fade_s <= 0 or self.settle_s < 0:
+            raise ValueError("budget, margin, hold and settle must be >= 0 and fade > 0")
 
     def update(self, sources: list[Source], dt: float) -> dict[int, float]:
         """Advance one tick; returns reflection weight per source id (0 = direct only).
@@ -102,8 +107,13 @@ class ReflectionBudget:
         step = dt / self.fade_s
         for slot in self._slots.values():
             if slot.target == 0.0:
-                slot.weight = max(0.0, slot.weight - step)
-        active = sum(1 for slot in self._slots.values() if slot.weight > 0.0 and slot.target == 0.0)
+                if slot.weight > 0.0:
+                    slot.weight = max(0.0, slot.weight - step)
+                    slot.settle_s = self.settle_s
+                else:
+                    slot.settle_s = max(0.0, slot.settle_s - dt)
+        active = sum(1 for slot in self._slots.values()
+                     if slot.target == 0.0 and (slot.weight > 0.0 or slot.settle_s > 0.0))
         for slot in self._slots.values():
             if slot.target > 0.0:
                 if slot.weight == 0.0 and active + self._rising() >= self.budget:
