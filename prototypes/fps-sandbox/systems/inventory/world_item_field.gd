@@ -317,13 +317,18 @@ func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
 	var hit := _ray(origin, origin + direction.normalized() * REACH_METERS)
 	if hit.is_empty():
 		return {}
-	if float(hit["normal"].y) < FLOOR_MIN_NORMAL:
+	var collider: Object = hit.get("collider")
+	# A dropped item has vertical sides: its face is not a floor, but the ground
+	# under it is, so the search below must run instead of refusing outright.
+	var on_drop := collider != null and _bodies.values().has(collider)
+	if not on_drop and float(hit["normal"].y) < FLOOR_MIN_NORMAL:
 		return {}
 	# Aiming at the actor or a fixture is refused outright: the neighbour search
 	# below only makes room for other dropped items, it never sidesteps a solid.
-	var blocker := _overlap_at(_center_at(hit["position"]))
-	if blocker != null and not _bodies.values().has(blocker):
-		return {}
+	if not on_drop:
+		var blocker := _overlap_at(_center_at(hit["position"]))
+		if blocker != null and not _bodies.values().has(blocker):
+			return {}
 	# The aimed point first, then neighbouring spots: successive drops at the
 	# same place have to find room instead of refusing each other.
 	for candidate in _candidates(hit["position"]):

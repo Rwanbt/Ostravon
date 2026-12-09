@@ -1,18 +1,24 @@
 extends Node3D
 
-# What the player carries: the original GLB when the catalogue item has one, the
-# provisional boxes otherwise. This node lives on the first person camera, so
-# position, scale and rotation are tuned for that view.
+# What the player carries. In first person this node rides the eye; in third
+# person it rides the right hand, so the tool never floats at head height. The
+# GLB keeps its authored size (axe 72 cm, pickaxe 82 cm): only the pivot moves,
+# so the hand grips a third of the way up the handle.
 
-const MODEL_LENGTH := 0.44
+const ItemModels = preload("res://systems/inventory/item_models.gd")
+const HAND_POSITION := Vector3(0.42, -0.30, -0.55)
 const MODEL_ROTATION := Vector3(0.30, -0.78, 0.55)
-const HAND_POSITION := Vector3(0.42, -0.34, -0.62)
+# Share of the handle height between the grip and the middle of the model.
+const GRIP_RAISE := 0.18
 
 var _handle: MeshInstance3D
 var _head: MeshInstance3D
 var _models: Dictionary[String, Node3D] = {}
 var _swing: Tween
 var _rest_rotation := Vector3(0.1, 0.0, -0.3)
+var _skeleton: Skeleton3D
+var _wrist_bone := -1
+var _first_person := true
 
 
 func _ready() -> void:
@@ -22,6 +28,41 @@ func _ready() -> void:
 	_head = _box(Vector3(0.20, 0.07, 0.045), Vector3(0, 0.17, 0), Color("82939d"))
 	_load_models()
 	hide()
+
+
+# The character skeleton drives the third person placement, the same way the
+# firearm mount does.
+func setup(player: Node3D) -> void:
+	if player == null:
+		return
+	var visual := player.get_node_or_null("CharacterVisual")
+	if visual == null:
+		return
+	_skeleton = visual.find_child("Skeleton3D", true, false) as Skeleton3D
+	if _skeleton != null:
+		_wrist_bone = _skeleton.find_bone(&"hand_r")
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var camera := get_parent() as Camera3D
+	var first_person := camera != null and camera.current
+	if first_person:
+		if not _first_person:
+			position = HAND_POSITION
+			rotation = _rest_rotation
+		_first_person = true
+		return
+	_first_person = false
+	_follow_wrist()
+
+
+func _follow_wrist() -> void:
+	if _skeleton == null or _wrist_bone < 0 or not _skeleton.is_inside_tree():
+		return
+	var wrist := _skeleton.global_transform * _skeleton.get_bone_global_pose(_wrist_bone)
+	global_transform = Transform3D(wrist.basis.orthonormalized(), wrist.origin)
 
 
 func _load_models() -> void:
@@ -39,16 +80,13 @@ func _load_models() -> void:
 		_models[item_id] = model
 
 
-# Sized from its own bounds so every tool reads at the same length in hand, then
-# centred on its origin so the tilt rotates around the middle of the model.
+# Authored size, pivoted on the grip instead of the middle of the model.
 func _fit(model: Node3D) -> void:
 	var bounds := _local_bounds(model)
-	var largest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-	if largest <= 0.0:
+	if bounds.size.length() <= 0.0:
 		return
-	var factor := MODEL_LENGTH / largest
-	model.scale = Vector3.ONE * factor
-	model.position = -bounds.get_center() * factor
+	model.scale = Vector3.ONE
+	model.position = -bounds.get_center() + Vector3(0.0, bounds.size.y * GRIP_RAISE, 0.0)
 	model.rotation = MODEL_ROTATION
 
 

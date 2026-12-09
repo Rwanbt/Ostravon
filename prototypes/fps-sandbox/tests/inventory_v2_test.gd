@@ -59,21 +59,9 @@ func _run() -> void:
 	overlay.call("_select", true, 2)
 	_expect(equipment.call("active_tool").is_empty(), "Second press frees the hands")
 	_expect(overlay.call("_active_highlight") == -1, "Nothing is active with free hands")
-	# The tool key walks the bound tools, then frees the hands, then starts over.
-	overlay.call("_cycle_tool")
-	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
-		"The tool key equips the first bound tool")
-	overlay.call("_cycle_tool")
-	_expect(equipment.call("active_tool").get("item_id", "") == "lab_pickaxe",
-		"The tool key walks to the next bound tool")
-	overlay.call("_cycle_tool")
-	_expect(equipment.call("active_tool").is_empty(),
-		"The tool key frees the hands after the last tool")
-	overlay.call("_cycle_tool")
-	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
-		"The tool key starts over from the first tool")
 	overlay.call("_hands_free")
 	_expect(equipment.call("active_tool").is_empty(), "Freeing the hands clears the tool")
+	_expect(overlay.call("_active_highlight") == -1, "Free hands light no cell")
 	var payload := {"quick": false, "index": 0, "id": int(bag.slot(0)["instance_id"])}
 	overlay.call("_drop", true, 2, payload)
 	_expect(overlay.get("_active") == 2, "Active slot follows a successful assignment")

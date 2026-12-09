@@ -15,7 +15,12 @@ const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const HOLSTER: StringName = &"holster_weapon"
 const FIRE: StringName = &"fire"
-const EQUIP_TOOL: StringName = &"inventory_equip_tool"
+# Digits 1-6 address the strip slots directly, whatever they hold. They are
+# consumed here so the firearm commands bound to the same keys never run twice.
+const QUICKBAR_ACTIONS: Array[StringName] = [
+	&"inventory_quickbar_1", &"inventory_quickbar_2", &"inventory_quickbar_3",
+	&"inventory_quickbar_4", &"inventory_quickbar_5", &"inventory_quickbar_6",
+]
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const SWING_INTERVAL := 0.6
 const DEFAULT_COLUMNS := 5
@@ -126,7 +131,7 @@ func _input(event: InputEvent) -> void:
 			if _world.call("pickup_aimed", _bag) == WorldField.PickupResult.ACCEPTED:
 				_refresh()
 		return
-	_cycle_tool_key(event)
+	_quickbar_slot_key(event)
 	if not _overlay.visible:
 		_hands_free_key(event)
 		_tool_strike(event)
@@ -183,6 +188,7 @@ func _build_tool_view() -> void:
 	_view = ToolView.new()
 	_view.name = "ToolView"
 	_weapon.camera.add_child(_view)
+	_view.setup(_weapon.player)
 
 
 # 0 frees the hands. The firearm half stays owned by GunplayWeaponInput, so the
@@ -221,30 +227,6 @@ func _hands_free() -> void:
 	if is_instance_valid(_weapon):
 		_weapon.set_equipped(false)
 	_refresh()
-
-
-# One key for both tools: walk the bound tools, then free the hands. The digits
-# 1-3 stay the firearm commands, so nothing of Erwan's is rebound.
-func _cycle_tool_key(event: InputEvent) -> void:
-	if event.is_action_pressed(EQUIP_TOOL, false, true):
-		_cycle_tool()
-
-
-func _cycle_tool() -> void:
-	if _equipment == null or _quickbar == null or _bag == null:
-		return
-	# Ascending through the bound tools, then free hands: with one tool bound the
-	# key simply toggles it.
-	var start := _quick_index_of(int(_equipment.active_tool().get("instance_id", 0)))
-	for index in range(Quickbar.SLOT_COUNT):
-		if index <= start or index < 2:
-			continue
-		var stack := _quickbar.resolve(index)
-		if stack.is_empty() or _bag.category_of(int(stack["instance_id"])) != "tool":
-			continue
-		_equip_index(index)
-		return
-	_hands_free()
 
 
 # Carrying a tool means no firearm: stow it so the trigger is refused.
@@ -515,6 +497,13 @@ func _refresh() -> void:
 	if _equipment != null:
 		# Moving or dropping the carried tool must not leave a stale reference.
 		_equipment.reconcile()
+		# Single source of truth: a carried firearm always wins, whatever brought
+		# it back (a weapon key, a respawn), so the two can never show at once.
+		if is_instance_valid(_weapon) and _weapon.equipped:
+			_equipment.holster()
+	if _active >= 2 and _quickbar.resolve(_active).is_empty():
+		# The assigned item left the bag: its cell must not stay lit.
+		_active = 0
 	_update_view()
 	for index in range(_slots.size()):
 		var stack := _bag.slot(index)
@@ -534,16 +523,24 @@ func _refresh() -> void:
 	_update_hud()
 
 
-# One active cell: the carried tool wins, then the weapon really carried, then
-# the last accepted assignment. Tools have no equipment yet beyond this state,
-# and the initial assignment of 0 highlights nothing.
+func _quickbar_slot_key(event: InputEvent) -> void:
+	for index in range(QUICKBAR_ACTIONS.size()):
+		if not event.is_action_pressed(QUICKBAR_ACTIONS[index], false, true):
+			continue
+		get_viewport().set_input_as_handled()
+		_use_quick_slot(index)
+		return
+
+
+# One state at a time: the weapon really carried wins, then the tool, then the
+# last accepted assignment. A tool can never stay equipped behind a firearm.
 func _active_highlight() -> int:
+	if is_instance_valid(_weapon) and _weapon.equipped:
+		return int(_weapon.current_slot)
 	if _equipment != null:
 		var tool := _equipment.active_tool()
 		if not tool.is_empty():
 			return _quick_index_of(int(tool["instance_id"]))
-	if is_instance_valid(_weapon) and _weapon.equipped:
-		return int(_weapon.current_slot)
 	return _active if _active >= 2 else -1
 
 
