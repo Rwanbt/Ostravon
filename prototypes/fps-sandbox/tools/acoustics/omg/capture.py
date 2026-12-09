@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Replay reference fixtures using an isolated OMG Audio Godot project."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[5]
+BASE = ROOT / "build/audio-native-qualification/omg"
+PIN = "4f8ff13e48fb9e96a59b0b1a607b9d33ac01a869"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--godot", type=Path, required=True,
+                        help="Absolute path to the Godot executable (not a shell wrapper)")
+    parser.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
+    parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument("--seconds", type=int, default=3)
+    args = parser.parse_args()
+    reference, out = args.reference.resolve(), args.out.resolve()
+    if not out.is_dir() or any(out.iterdir()):
+        parser.error("Output must be an existing empty directory")
+    source = BASE / "source"
+    pin = subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip()
+    if pin != PIN:
+        parser.error("Unexpected OMG commit")
+    rate = int(json.loads((reference / "metadata.json").read_text())["sample_rate_hz"])
+    library = BASE / "target/release/libomg_godot.so"
+    if not library.is_file():
+        parser.error("Build native Linux library first")
+    with tempfile.TemporaryDirectory(prefix="capture-", dir=BASE) as folder:
+        project = Path(folder)
+        (project / "bin").mkdir()
+        (project / "home").mkdir()
+        shutil.copy2(library, project / "bin/libomg_godot.so")
+        script = "load.gd" if args.sources else "capture.gd"
+        shutil.copy2(Path(__file__).with_name(script), project)
+        shutil.copy2(source / "demo/godot/omg_audio.gdextension", project)
+        (project / "project.godot").write_text(
+            'config_version=5\n[application]\nconfig/name="OMG qualification"\n'
+            f'[audio]\ndriver/mix_rate={rate}\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n'
+        )
+        (project / ".godot").mkdir()
+        (project / ".godot/extension_list.cfg").write_text("res://omg_audio.gdextension\n")
+        cmd = ["bwrap", "--unshare-all", "--die-with-parent",
+               "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+               "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
+               "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+               "--ro-bind", str(args.godot.resolve()), "/godot",
+               "--bind", str(project), "/project", "--ro-bind", str(reference), "/reference",
+               "--bind", str(out), "/output", "--clearenv", "--setenv", "HOME", "/project/home",
+               "--setenv", "PATH", "/usr/bin", "--chdir", "/project",
+               "/godot", "--headless", "--audio-driver", "Dummy", "--max-fps", "60",
+               "--path", "/project", "-s", script, "--", "/reference", "/output"]
+        if args.sources:
+            if not 1 <= args.warmup <= 30 or not 2 <= args.seconds <= 60:
+                parser.error("Invalid load durations")
+            cmd.extend(map(str, (args.sources, args.warmup, args.seconds)))
+            start_load = os.getloadavg()
+            timing = out / "process.time"
+            executable_index = cmd.index("/godot", cmd.index("--chdir") + 2)
+            command = cmd[:executable_index] + ["/usr/bin/time", "-f", "%e %U %S %M",
+                                               "-o", "/output/process.time"] + cmd[executable_index:]
+            result = subprocess.run(command, check=False, timeout=args.warmup + args.seconds + 60,
+                                    env={"PATH": os.defpath})
+            report_path = out / "report.json"
+            if report_path.exists():
+                report = json.loads(report_path.read_text())
+                report["host_loadavg_start"] = start_load
+                report["host_loadavg_end"] = os.getloadavg()
+                report["host_concurrent_workload"] = True
+                report["runner_exit_code"] = result.returncode
+                if timing.exists():
+                    elapsed, user, kernel, rss = timing.read_text().splitlines()[-1].split()
+                    report["whole_process"] = {"valid": True, "wall_seconds": float(elapsed),
+                        "user_cpu_seconds": float(user), "kernel_cpu_seconds": float(kernel),
+                        "peak_rss_bytes": int(rss) * 1024,
+                        "scope": "startup+warmup+measurement+shutdown; all threads"}
+                report_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+            result.check_returncode()
+            return
+        subprocess.run(cmd, check=True, timeout=100, env={"PATH": os.defpath})
+        # Godot JSON round-trips integers as floats. Restore integer schema
+        # fields only after validating their exact integral representation.
+        metadata_path = out / "metadata.json"
+        metadata = json.loads(metadata_path.read_text())
+        for field in ("schema_version", "sample_rate_hz", "baseline_frames",
+                      "response_frames", "discarded_frames", "stimulus_frames",
+                      "stimulus_offset_frames", "stimulus_amplitude_s16"):
+            value = metadata[field]
+            if not isinstance(value, (int, float)) or int(value) != value:
+                raise ValueError(f"Non-integral capture field: {field}")
+            metadata[field] = int(value)
+        metadata_path.write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

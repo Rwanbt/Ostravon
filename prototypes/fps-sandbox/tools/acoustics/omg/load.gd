@@ -1,0 +1,220 @@
+extends SceneTree
+
+const HZ := 60
+const GAIN_DB := -36.0
+var world: OmgWorld
+var listener: OmgListener
+var sources: Array[OmgSource] = []
+var phases: Array[Array] = []
+var capture: AudioEffectCapture
+var clip: int
+var count: int
+var warmup: int
+var seconds: int
+var out: String
+var events := 0
+var refused := 0
+var timings: Array[float] = []
+var ticks: Array[float] = []
+var load_samples: Array[float] = []
+var memory_peak := 0.0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func fail(reason: String) -> void:
+	printerr(reason)
+	quit(1)
+
+func vec(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+func build_level(fixtures: Array) -> int:
+	var level := Node3D.new()
+	level.name = "Level"
+	root.add_child(level)
+	var enabled := 0
+	for fixture: Dictionary in fixtures:
+		if not fixture.enabled:
+			continue
+		if not OmgWorld.material_presets().has(str(fixture.surface)):
+			return -1
+		var mesh := BoxMesh.new()
+		mesh.size = vec(fixture.size_m)
+		var instance := MeshInstance3D.new()
+		instance.mesh = mesh
+		instance.set_meta("omg_material", fixture.surface)
+		level.add_child(instance)
+		var cols: Array = fixture.basis_columns
+		instance.global_transform = Transform3D(Basis(vec(cols[0]), vec(cols[1]), vec(cols[2])), vec(fixture.center_m))
+		enabled += 1
+	return enabled
+
+func setup_sources() -> Array:
+	var positions := []
+	for phase in HZ:
+		phases.append([])
+	for index in count:
+		var source := OmgSource.new()
+		source.playing = false
+		source.level_db = 90.0
+		root.add_child(source)
+		var angle := TAU * index / count
+		source.position = Vector3(10.0 * cos(angle), 1.4 if index % 2 == 0 else 3.0, 10.0 * sin(angle))
+		positions.append([source.position.x, source.position.y, source.position.z])
+		sources.append(source)
+		phases[floori(float(index * HZ) / count)].append(index)
+	return positions
+
+func phase(length: int, offset: int, record: bool) -> void:
+	for tick in length:
+		await physics_frame
+		var absolute := tick + offset
+		var angle := TAU * float(absolute % 240) / 240.0
+		listener.position = Vector3(0.7 * cos(angle), 1.4, 0.7 * sin(angle))
+		var started := Time.get_ticks_usec()
+		for index: int in phases[absolute % HZ]:
+			var accepted := sources[index].play_clip(clip, db_to_linear(GAIN_DB), 1.0)
+			if record:
+				events += 1
+				refused += int(not accepted)
+		world.update_now()
+		if record:
+			timings.append(float(Time.get_ticks_usec() - started))
+			var stats := world.stats()
+			ticks.append(float(stats.get("tick_ms", 0.0)))
+			load_samples.append(float(stats.get("load", 0.0)))
+			memory_peak = maxf(memory_peak, Performance.get_monitor(Performance.MEMORY_STATIC))
+
+func summary(values: Array[float]) -> Dictionary:
+	if values.is_empty():
+		return {"valid": false}
+	var sorted := values.duplicate()
+	sorted.sort()
+	var total := 0.0
+	for value in sorted:
+		total += value
+	return {"samples": sorted.size(), "mean": total / sorted.size(), "p50": sorted[ceili(sorted.size() * 0.5) - 1], "p95": sorted[ceili(sorted.size() * 0.95) - 1], "max": sorted[-1]}
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 5:
+		fail("Expected reference output count warmup seconds")
+		return
+	out = args[1]
+	count = int(args[2])
+	warmup = int(args[3])
+	seconds = int(args[4])
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("metadata.json")))
+	if not parsed is Dictionary:
+		fail("Invalid fixture metadata")
+		return
+	var reference: Dictionary = parsed
+	var rate := int(AudioServer.get_mix_rate())
+	if rate != int(reference.sample_rate_hz) or int(reference.scenario_index) != 6 or Engine.physics_ticks_per_second != HZ:
+		fail("Wrong warehouse fixture, sample rate or physics rate")
+		return
+	var enabled := build_level(reference.fixtures)
+	if enabled < 0:
+		fail("Unsupported material")
+		return
+	listener = OmgListener.new()
+	root.add_child(listener)
+	listener.position = vec(reference.listener_m)
+	listener.look_at(listener.position + vec(reference.listener_forward), vec(reference.listener_up))
+	var positions := setup_sources()
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, "Effects")
+	capture = AudioEffectCapture.new()
+	capture.buffer_length = float(warmup + seconds + 5)
+	AudioServer.add_bus_effect(bus, capture)
+	world = OmgWorld.new()
+	world.geometry_root = NodePath("../Level")
+	world.use_gpu = false
+	world.quality = 2
+	world.bus = &"Effects"
+	root.add_child(world)
+	var geometry := world.rebuild_geometry()
+	if int(geometry.get("triangles", 0)) != enabled * 12:
+		fail("Geometry triangle count mismatch")
+		return
+	world.set_ear(false)
+	world.set_render_budget(1)
+	var pcm := FileAccess.get_file_as_bytes(args[0].path_join("stimulus.s16le"))
+	if pcm.size() != roundi(0.12 * rate) * 2:
+		fail("Unexpected stimulus size")
+		return
+	var samples := PackedFloat32Array()
+	samples.resize(pcm.size() / 2)
+	for index in samples.size():
+		var value := pcm.decode_s16(index * 2)
+		if value != (4096 if index == roundi(0.05 * rate) else 0):
+			fail("Unexpected impulse")
+			return
+		samples[index] = float(value) / 32768.0
+	clip = world.add_clip(samples)
+	await physics_frame
+	await physics_frame
+	await phase(warmup * HZ, 0, false)
+	var before := world.stats()
+	capture.clear_buffer()
+	var discarded_before := capture.get_discarded_frames()
+	var started := Time.get_ticks_usec()
+	await phase(seconds * HZ, warmup * HZ, true)
+	var elapsed := Time.get_ticks_usec() - started
+	var after := world.stats()
+	var response := capture.get_buffer(capture.get_frames_available())
+	var discarded := capture.get_discarded_frames() - discarded_before
+	var energy := Vector2.ZERO
+	var peak := 0.0
+	for frame in response:
+		energy += frame * frame
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	var clock_error := float(response.size()) / rate - elapsed / 1000000.0
+	var reasons: Array[String] = []
+	if peak <= 0.0 or peak >= 1.0:
+		reasons.append("silent_or_clipped")
+	if discarded != 0:
+		reasons.append("capture_discarded")
+	if refused != 0 or events != count * seconds or int(after.sources) != count:
+		reasons.append("source_or_event_count_mismatch")
+	if absf(clock_error) >= 0.4:
+		reasons.append("capture_clock_differs_from_wall_time")
+	var report := {"schema_version": 1, "backend": "omg_audio_4f8ff13", "valid": reasons.is_empty(),
+		"invalid_reasons": reasons, "workload": "staggered", "scene": 6, "sources": count,
+		"positions_m": positions, "fixtures": reference.fixtures, "geometry": geometry,
+		"event_gain_db": GAIN_DB, "level_db_at_1m": 90.0, "gain_mapping": "raw PCM / 32768; event gain linear; OMG 90 dB SPL reference, not calibrated to reference amplitude",
+		"warmup_seconds": warmup, "requested_measure_seconds": seconds, "elapsed_usec": elapsed,
+		"events_submitted": events, "expected_events": count * seconds, "refused": refused,
+		"audio": {"capture_bus": "Effects/pre_limiter (post-OMG limiter)", "frames": response.size(), "discarded_frames": discarded,
+		"rate_hz": rate, "capture_clock_minus_wall_s": clock_error, "peak": peak, "left_energy": energy.x, "right_energy": energy.y,
+		"late_fallback_frames": int(after.late) - int(before.late), "driver": AudioServer.get_driver_name()},
+		"engine_timing_usec": {"submission_and_update": summary(timings)},
+		"simulation_tick_ms_sampled": summary(ticks), "native_load_sampled": summary(load_samples),
+		"counters_before": before, "counters_after": after, "godot_static_memory_peak_bytes": memory_peak,
+		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
+		"backend_settings": {"quality": 2, "render_budget": 1, "compute": "cpu", "ear": false, "internal_limiter": true},
+		"os": OS.get_name(), "cpu": OS.get_processor_name(), "godot": Engine.get_version_info().string}
+	var file := FileAccess.open(out.path_join("report.json"), FileAccess.WRITE)
+	if file == null:
+		fail("Cannot write report")
+		return
+	file.store_string(JSON.stringify(report, "  "))
+	file.flush()
+	if file.get_error() != OK:
+		fail("Cannot flush report")
+		return
+	var audio_file := FileAccess.open(out.path_join("response.f32le"), FileAccess.WRITE)
+	if audio_file == null:
+		fail("Cannot write response")
+		return
+	audio_file.store_buffer(response.to_byte_array())
+	audio_file.flush()
+	if audio_file.get_error() != OK:
+		fail("Cannot flush response")
+		return
+	print("OMG LOAD ", count, " events=", events, " frames=", response.size(), " peak=", peak, " late=", report.audio.late_fallback_frames, " valid=", report.valid)
+	world.queue_free()
+	await process_frame
+	quit(int(not report.valid))
