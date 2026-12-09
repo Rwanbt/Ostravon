@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -99,10 +100,33 @@ def verify_replay(reference, target):
 
 
 def selected_cases(names):
+    if len(names) != len(set(names)):
+        raise ValueError("Duplicate case name")
     chosen = [case for case in CASES if not names or case[0] in names]
     if names and len(chosen) != len(set(names)):
         raise ValueError("Unknown case name")
     return chosen
+
+
+def capture_case(case, output, reference, adapter, godot, existing=None):
+    name = case[0]
+    try:
+        if existing is not None:
+            captured = existing / name
+        elif reference is not None:
+            captured = replay_capture(adapter, output, reference / name)
+        else:
+            captured = reference_capture(godot, output, case)
+        metrics = analyze(captured)
+        metrics["case_id"] = name
+        metrics["capture_metadata_sha256"] = hashlib.sha256(
+            (captured / "metadata.json").read_bytes()).hexdigest()
+        return metrics
+    except (OSError, ValueError, KeyError, TypeError, struct.error, subprocess.SubprocessError) as error:
+        # A failed run keeps any raw files and its log, but cannot count as a
+        # successful capture even if the native driver wrote partial output.
+        return {"case_id": name, "analysis_valid": False, "signal_valid": False,
+                "reason": "capture_or_replay_failed", "runner_error": f"{type(error).__name__}: {error}"}
 
 
 def main():
@@ -111,25 +135,31 @@ def main():
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--case", action="append", default=[])
     parser.add_argument("--reference", type=Path, help="Existing reference campaign directory")
+    parser.add_argument("--reanalyze-existing", type=Path,
+                        help="Recalculate metrics from existing PCM without replacing the original evidence")
     parser.add_argument("--adapter", nargs=argparse.REMAINDER, help="Native driver executable and fixed arguments (last option)")
     args = parser.parse_args()
     try:
         if bool(args.reference) != bool(args.adapter):
             raise ValueError("Replay requires both --reference and --adapter")
+        if args.reanalyze_existing and (args.reference or args.adapter):
+            raise ValueError("Reanalysis cannot launch a native capture adapter")
+        cases = selected_cases(args.case)
+        reference = args.reference.resolve() if args.reference else None
+        existing = args.reanalyze_existing.resolve() if args.reanalyze_existing else None
         output = args.out.resolve()
         output.mkdir(parents=True, exist_ok=False)
         reports = []
-        for case in selected_cases(args.case):
-            name = case[0]
-            captured = (replay_capture(args.adapter, output, args.reference.resolve() / name)
-                        if args.reference else reference_capture(args.godot, output, case))
-            metrics = analyze(captured)
-            metrics["case_id"] = name
-            metrics["capture_metadata_sha256"] = hashlib.sha256((captured / "metadata.json").read_bytes()).hexdigest()
-            write_json(output / f"{name}.metrics.json", metrics)
-            reports.append(metrics)
-            print(f"CAPTURE {name}: valid={metrics['analysis_valid']}, signal={metrics['signal_valid']}, peak={metrics['peak']:.7g}", flush=True)
+        for case in cases:
+            report = capture_case(case, output, reference, args.adapter, args.godot, existing)
+            write_json(output / f"{case[0]}.metrics.json", report)
+            reports.append(report)
+            print(f"CAPTURE {case[0]}: valid={report['analysis_valid']} "
+                  f"signal={report['signal_valid']} peak={report.get('peak')} "
+                  f"reason={report.get('reason', '')}", flush=True)
         write_json(output / "campaign.json", {"schema_version": 1, "cases": reports})
+        if not all(report["analysis_valid"] for report in reports):
+            parser.exit(2, "Completed with invalid measurements; see campaign.json\n")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Campaign stopped: {error}\n")
 

@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import sys
@@ -14,6 +15,25 @@ from acoustic_campaign import PROJECT, run_command, write_json
 
 COUNTS = (8, 16, 32, 64, 128)
 WORKLOADS = ("staggered", "burst", "continuous_direct")
+
+
+def read_process_time(path):
+    """Return only a complete, finite GNU time record; never invent CPU data."""
+    try:
+        rows = path.read_text(encoding="utf-8").splitlines()
+        fields = rows[-1].replace(",", ".").split()
+        if len(fields) != 4:
+            raise ValueError("Expected four GNU time fields")
+        elapsed, user, kernel = (float(field) for field in fields[:3])
+        if not all(math.isfinite(value) and value >= 0 for value in (elapsed, user, kernel)):
+            raise ValueError("Invalid GNU time duration")
+        if not fields[3].isdigit():
+            raise ValueError("Invalid GNU time resident set size")
+        return {"valid": True, "wall_seconds": elapsed, "user_cpu_seconds": user,
+                "kernel_cpu_seconds": kernel, "peak_rss_bytes": int(fields[3]) * 1024,
+                "scope": "startup+warmup+measurement+shutdown; all threads"}
+    except (OSError, UnicodeError, ValueError, IndexError) as error:
+        return {"valid": False, "reason": f"Invalid GNU time record: {error}"}
 
 
 def run_load(godot, output, count, workload, scene, warmup, seconds):
@@ -34,22 +54,29 @@ def run_load(godot, output, count, workload, scene, warmup, seconds):
         failure = None
         try:
             run_command(command, output / f"{target.name}.log", warmup + seconds + 60, Path(temporary))
-        except (ValueError, subprocess.SubprocessError) as error:
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             failure = str(error)
     report_path = target / "report.json"
-    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {
-        "schema_version": 1, "backend": "gdscript_a3_reference", "workload": workload, "sources": count,
-        "scene": scene, "valid": False, "invalid_reasons": ["engine_did_not_write_report"]}
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        if not isinstance(report, dict) or type(report.get("valid")) is not bool:
+            raise ValueError("Invalid engine report schema")
+    except (OSError, UnicodeError, ValueError) as error:
+        if report_path.exists():
+            # Keep the original payload for inspection instead of replacing
+            # malformed native evidence with the runner's failure summary.
+            report_path.rename(target / "report.invalid-original.json")
+        report = {"schema_version": 1, "backend": "gdscript_a3_reference", "workload": workload,
+                  "sources": count, "scene": scene, "valid": False,
+                  "invalid_reasons": ["missing_or_malformed_engine_report"],
+                  "report_error": str(error)}
     if failure:
         report["valid"] = False
         report["runner_failure"] = failure
     report["host_loadavg_start"] = load_start
     report["host_loadavg_end"] = list(os.getloadavg()) if hasattr(os, "getloadavg") else None
-    if gnu_time and process_time.exists():
-        elapsed, user, kernel, rss = process_time.read_text().splitlines()[-1].replace(",", ".").split()
-        report["whole_process"] = {"valid": True, "wall_seconds": float(elapsed), "user_cpu_seconds": float(user),
-                                   "kernel_cpu_seconds": float(kernel), "peak_rss_bytes": int(rss) * 1024,
-                                   "scope": "startup+warmup+measurement+shutdown; all threads"}
+    if gnu_time:
+        report["whole_process"] = read_process_time(process_time)
     else:
         report["whole_process"] = {"valid": False, "reason": "GNU time not available on host"}
     write_json(target / "report.json", report)
