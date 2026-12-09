@@ -29,6 +29,20 @@ def load_stereo(path: Path, expected_frames: int) -> tuple[float, float, float, 
     return left_energy, right_energy, left_peak, right_peak
 
 
+def verify_wet(directory: Path, rate: int) -> tuple[float, float, float, float]:
+    meta = json.loads((directory / "wet-metadata.json").read_text(encoding="utf-8"))
+    if meta["sample_rate_hz"] != rate or meta["discarded_frames"] != 0:
+        raise ValueError("Wet capture rate or discarded-frame mismatch")
+    if not 0 < meta["destination_index"] < meta["bus_index"]:
+        raise ValueError("Wet bus must be processed before its destination")
+    if min(meta["baseline_frames"], meta["response_frames"]) <= 0:
+        raise ValueError("Missing wet capture frames")
+    baseline = load_stereo(directory / "wet-baseline.f32le", int(meta["baseline_frames"]))
+    if max(baseline[2:]) > 1e-4:
+        raise ValueError("Wet baseline contaminated by audio")
+    return load_stereo(directory / "wet-response.f32le", int(meta["response_frames"]))
+
+
 def verify(directory: Path) -> bool:
     meta = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
     required = {
@@ -68,6 +82,9 @@ def verify(directory: Path) -> bool:
         raise ValueError(f"Baseline contaminated by audio: {baseline[2:4]}")
     if bool(meta.get("valid")) != active:
         raise ValueError("Metadata validity contradicts captured audio and native diagnostics")
+    if meta.get("backend_settings", {}).get("wet_bus"):
+        wet = verify_wet(directory, int(meta["sample_rate_hz"]))
+        print(f"{directory.name}: wet energy={sum(wet[:2]):.12g}")
     sample_count = int(meta["response_frames"])
     rms_l = math.sqrt(response[0] / sample_count)
     rms_r = math.sqrt(response[1] / sample_count)

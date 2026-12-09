@@ -25,6 +25,11 @@ var _reference: Dictionary = {}
 var _response_seconds := RESPONSE_SECONDS
 var _active_fixture_count := 0
 var _material_mapping: Dictionary = {}
+var _tracer := "default"
+var _static_snapshot := false
+var _reflection_type := 0
+var _wet_bus := &"ResonanceWet"
+var _wet_capture: AudioEffectCapture
 
 
 func _initialize() -> void:
@@ -42,9 +47,16 @@ func _run() -> void:
 			return
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, &"Effects")
+		# Godot processes buses from right to left. Pre-create the wet bus after
+		# Effects so Nexus cannot move it ahead of its send destination.
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, _wet_bus)
 		runtime = ClassDB.instantiate(&"ResonanceRuntime") as Node
 		var config := ResonanceRuntimeConfig.new()
 		config.bus = &"Effects"
+		config.reverb_bus_name = _wet_bus
+		config.scene_type = 1 if _tracer == "embree" else 0
+		config.reflection_type = _reflection_type
 		config.direct_binaural = true
 		config.pathing_enabled = false
 		if not _reference.is_empty() and int(_reference.get("mode_index", 0)) != 0:
@@ -84,6 +96,14 @@ func _run() -> void:
 	var capture := AudioEffectCapture.new()
 	capture.buffer_length = BASELINE_SECONDS + _response_seconds + 4.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Effects"), capture, 0)
+	if runtime != null:
+		var wet_index := AudioServer.get_bus_index(_wet_bus)
+		if wet_index <= AudioServer.get_bus_index(&"Effects") or AudioServer.get_bus_send(wet_index) != &"Effects":
+			_fail("Invalid wet bus routing")
+			return
+		_wet_capture = AudioEffectCapture.new()
+		_wet_capture.buffer_length = capture.buffer_length
+		AudioServer.add_bus_effect(wet_index, _wet_capture)
 	var player: AudioStreamPlayer3D
 	if _mode == "godot":
 		player = AudioStreamPlayer3D.new()
@@ -118,9 +138,16 @@ func _run() -> void:
 	root.add_child(player)
 	await create_timer(0.5).timeout
 	capture.clear_buffer()
+	if _wet_capture != null:
+		_wet_capture.clear_buffer()
 	var discarded_before := capture.get_discarded_frames()
+	var wet_discarded_before := _wet_capture.get_discarded_frames() if _wet_capture != null else 0
 	await create_timer(BASELINE_SECONDS).timeout
 	var baseline := capture.get_buffer(capture.get_frames_available())
+	var wet_baseline := PackedVector2Array()
+	if _wet_capture != null:
+		wet_baseline = _wet_capture.get_buffer(_wet_capture.get_frames_available())
+		_wet_capture.clear_buffer()
 	capture.clear_buffer()
 	var started := Time.get_ticks_usec()
 	player.play()
@@ -143,32 +170,50 @@ func _run() -> void:
 		for key in ["mix_calls", "blocks_processed", "audio_thread_id", "zero_input_count", "output_underrun", "param_sync_count", "polyphony_voice_count"]:
 			diagnostics[key] = raw.get(key)
 		diagnostics["spatial_output_ready"] = player.call("is_spatial_output_ready")
+		diagnostics["source_outputs_at_60ms"] = player.call("get_outputs")
 		var server: Object = Engine.get_singleton("ResonanceServer")
 		if server != null:
 			diagnostics["simulating"] = server.call("is_simulating")
 			diagnostics["triangles"] = server.call("get_global_triangle_count")
 	await create_timer(_response_seconds).timeout
 	var response := capture.get_buffer(capture.get_frames_available())
+	var wet_response := PackedVector2Array()
+	if _wet_capture != null:
+		wet_response = _wet_capture.get_buffer(_wet_capture.get_frames_available())
 	var elapsed := Time.get_ticks_usec() - started
 	if _mode != "godot":
 		diagnostics["initial_mix_calls"] = diagnostics.get("mix_calls")
 		var final_raw: Dictionary = player.call("get_audio_instrumentation")
+		diagnostics["native_audio_final"] = final_raw
+		diagnostics["source_outputs_final"] = player.call("get_outputs")
+		diagnostics["wet_activator"] = runtime.call("get_activator_instrumentation")
+		diagnostics["wet_send_active"] = player.call("is_reverb_send_active")
 		for key in ["mix_calls", "blocks_processed", "audio_thread_id", "zero_input_count", "output_underrun", "param_sync_count", "polyphony_voice_count", "block_time_total_us", "max_block_time_us", "late_mix_count", "mix_frames_min", "mix_frames_max", "last_output_rms"]:
 			diagnostics[key] = final_raw.get(key)
 		var final_server: Object = Engine.get_singleton("ResonanceServer")
 		if final_server != null:
 			diagnostics["simulating_final"] = final_server.call("is_simulating")
 			diagnostics["triangles_final"] = final_server.call("get_global_triangle_count")
+			diagnostics["simulation_worker"] = final_server.call("get_simulation_worker_timing")
+			diagnostics["convolution_audio"] = final_server.call("get_convolution_audio_timing")
+			diagnostics["tracer_profile"] = final_server.call("get_simulation_tracer_profile")
 	var discarded := capture.get_discarded_frames() - discarded_before
-	var energy := Vector2.ZERO
+	var wet_discarded := _wet_capture.get_discarded_frames() - wet_discarded_before if _wet_capture != null else 0
+	# GDScript scalars accumulate as float64; Vector2 is float32 in the
+	# standard Godot build and can drift after summing thousands of frames.
+	var energy_left := 0.0
+	var energy_right := 0.0
 	var peak := Vector2.ZERO
 	for frame in response:
-		energy += frame * frame
+		energy_left += float(frame.x) * float(frame.x)
+		energy_right += float(frame.y) * float(frame.y)
 		peak.x = maxf(peak.x, absf(frame.x))
 		peak.y = maxf(peak.y, absf(frame.y))
-	var audible := energy.x > 0.0 or energy.y > 0.0
+	var audible := energy_left > 0.0 or energy_right > 0.0
 	var valid := audible and discarded == 0 and not baseline.is_empty() and not response.is_empty()
 	if _mode == "nexus" and int(diagnostics.get("mix_calls", 0)) <= 0:
+		valid = false
+	if _wet_capture != null and (wet_discarded != 0 or wet_baseline.is_empty() or wet_response.is_empty()):
 		valid = false
 	var metadata := {
 		"schema_version": 1,
@@ -196,24 +241,33 @@ func _run() -> void:
 		"mode_index": _reference.get("mode_index", -1),
 		"mode_label": _reference.get("mode_label", "isolated smoke"),
 		"geometry": _reference.get("geometry", {}),
-		"backend_settings": {"scene_type": "Phonon Default", "direct_binaural": true,
+		"backend_settings": {"scene_type_requested": _tracer, "direct_binaural": true,
 			"pathing_enabled": false, "material_presets": _material_mapping,
+			"static_snapshot_control": _static_snapshot, "reflection_type": _reflection_type,
+			"wet_bus": str(_wet_bus) if runtime != null else "", "wet_bus_send": "Effects" if runtime != null else "",
 			"active_mesh_fixtures": _active_fixture_count,
 			"realtime_rays": 128 if not _reference.is_empty() and int(_reference.get("mode_index", 0)) != 0 else 0,
-			"capture_stage": "Effects/pre_limiter", "gain_mapping": "ResonancePlayer 0 dB; native attenuation and HRTF; no additional Godot spatial panning",
+			"capture_stage": "Effects/pre_limiter (combined direct and routed wet)" if runtime != null else "Effects/pre_limiter", "gain_mapping": "ResonancePlayer 0 dB; native attenuation and HRTF; no additional Godot spatial panning",
 			"native_library_sha256": FileAccess.get_sha256("res://addons/nexus_resonance/bin/linux/libnexus_resonance.so") if _mode != "godot" else "",
 			"native_plugin_patch": "unattested; match library digest to rebuilt binary"},
 		"godot": Engine.get_version_info().string,
-		"energy": [energy.x, energy.y],
+		"energy": [energy_left, energy_right],
 		"peak": [peak.x, peak.y],
 		"valid": valid,
-		"invalid_reason": "" if valid else "zero_or_missing_audio_or_native_mix_or_discarded_frames",
+		"invalid_reason": "" if valid else "zero_or_missing_audio_or_native_mix_or_discarded_frames_including_wet",
 		"diagnostics": diagnostics,
 	}
 	var saved := _save("baseline.f32le", baseline.to_byte_array()) \
 		and _save("response.f32le", response.to_byte_array()) \
 		and _save("stimulus.s16le", stimulus.data) \
 		and _save("metadata.json", JSON.stringify(metadata, "  ").to_utf8_buffer())
+	if _wet_capture != null:
+		saved = saved and _save("wet-baseline.f32le", wet_baseline.to_byte_array()) \
+			and _save("wet-response.f32le", wet_response.to_byte_array()) \
+			and _save("wet-metadata.json", JSON.stringify({"sample_rate_hz": rate,
+				"baseline_frames": wet_baseline.size(), "response_frames": wet_response.size(),
+				"discarded_frames": wet_discarded, "bus_index": AudioServer.get_bus_index(_wet_bus),
+				"destination_index": AudioServer.get_bus_index(&"Effects")}, "  ").to_utf8_buffer())
 	if runtime != null:
 		runtime.call("prepare_for_shutdown")
 	await create_timer(0.2).timeout
@@ -223,7 +277,7 @@ func _run() -> void:
 		runtime.queue_free()
 	await process_frame
 	print("NEXUS_PROBE mode=", _mode, " direction=", _direction, " valid=", valid,
-		" energy=", energy, " mix_calls=", diagnostics.get("mix_calls"))
+		" energy=", Vector2(energy_left, energy_right), " mix_calls=", diagnostics.get("mix_calls"))
 	if not saved:
 		_fail("Cannot write complete audio capture")
 		return
@@ -231,7 +285,11 @@ func _run() -> void:
 
 
 func _read_arguments() -> bool:
-	for argument in OS.get_cmdline_user_args():
+	return _parse_arguments(OS.get_cmdline_user_args())
+
+
+func _parse_arguments(arguments: PackedStringArray) -> bool:
+	for argument in arguments:
 		var pair := argument.split("=", true, 1)
 		if pair.size() != 2:
 			return false
@@ -242,8 +300,12 @@ func _read_arguments() -> bool:
 			"--geometry": _geometry = pair[1]
 			"--check-virtual": _check_virtual = pair[1] == "true"
 			"--reference": _reference_dir = pair[1]
+			"--tracer": _tracer = pair[1]
+			"--static-snapshot": _static_snapshot = pair[1] == "true"
+			"--reflection-type": _reflection_type = int(pair[1])
 			_: return false
 	if not (_mode in ["nexus", "godot", "passthrough"] and _geometry in ["floor", "none"] and DIRECTIONS.has(_direction) \
+			and _tracer in ["default", "embree"] and _reflection_type in [0, 1, 2] \
 			and DirAccess.dir_exists_absolute(_output_dir) and DirAccess.get_files_at(_output_dir).is_empty() \
 			and DirAccess.get_directories_at(_output_dir).is_empty()):
 		return false
@@ -288,7 +350,7 @@ func _replay_fixtures() -> bool:
 		var basis_cols: Array = fixture["basis_columns"]
 		mesh_node.basis = Basis(_vec(basis_cols[0]), _vec(basis_cols[1]), _vec(basis_cols[2]))
 		root.add_child(mesh_node)
-		var geometry_class: StringName = &"ResonanceDynamicGeometry" if bool(fixture.get("dynamic", false)) else &"ResonanceStaticGeometry"
+		var geometry_class: StringName = &"ResonanceDynamicGeometry" if bool(fixture.get("dynamic", false)) and not _static_snapshot else &"ResonanceStaticGeometry"
 		var geo: Node3D = ClassDB.instantiate(geometry_class) as Node3D
 		if geo == null:
 			return false

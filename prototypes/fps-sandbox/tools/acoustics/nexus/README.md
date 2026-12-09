@@ -142,3 +142,149 @@ copie le projet dans un répertoire temporaire, monte l'entrée en lecture seule
 isole HOME et réseau, et n'écrit que la sortie et son projet jetable. La licence
 MIT upstream est conservée à côté du patch. Les licences/NOTICE de Phonon,
 HRTF et bibliothèques liées restent à inventorier avant redistribution.
+
+## Complément A3.9 : sortie de réverbération réellement capturée
+
+Le pilote précédent ne mesurait pas la sortie de convolution : le helper
+upstream `resonance_runtime_bus.gd` crée le bus humide puis le déplace à
+l'index 1, devant le bus Effects. Or Godot mixe les bus de droite à gauche
+et leur destination doit être située à gauche. Le probe crée désormais
+`Effects` (index 1) puis `ResonanceWet` (index 2) avant le runtime Nexus,
+qui réutilise le bus existant et installe son `ResonanceAudioEffect`.
+Le bus humide envoie vers Effects ; le probe vérifie l'ordre et capture
+séparément la sortie humide après l'effet. Aucun changement de la
+bibliothèque native par rapport au SHA-256 indiqué ci-dessus.
+
+Captures nouvelles sous `build/audio-native-qualification/nexus/wet-routing-v2/`,
+avec mêmes fixtures, poses, fréquence et stimulus que la référence A3.8.
+Les cinq cas passent `verify_capture.py` et
+`acoustic_campaign.verify_replay` ; aucun frame rejeté sur les deux bus.
+Le niveau est numérique, non calibré en SPL.
+
+| Cas | Traceur effectif | Énergie combinée | Énergie humide seule |
+|---|---|---:|---:|
+| Porte fermée | Default | 2,36524e-8 | 3,20408e-15 |
+| Porte ouverte | Default | 1,53551e-7 | 1,29898e-7 |
+| Porte fermée | Embree | 2,36524e-8 | 3,20408e-15 |
+| Porte ouverte | Embree | 1,53551e-7 | 1,29898e-7 |
+| Pièce fermée | Default | 0,00513194 | 0,00113711 |
+
+Ouverture : énergie combinée ×6,49 (+8,12 dB). Les deux snapshots de porte
+ont une occlusion directe de 0 et une transmission [0,05, 0,02, 0,01] :
+la ligne source-auditeur x=0 traverse le mur même lorsque la porte à x=3
+est ouverte. La différence mesurée provient donc des réflexions ; elle ne
+démontre pas une transition de porte en temps réel ni le pathing. La scène
+Embree est réellement initialisée (pas de fallback).
+
+Pièce fermée : 524 288 frames à 44 100 Hz ; fond humide nul, signal humide
+au-dessus de 1e-5 jusqu'à environ 2,26 s après le début de capture. 95,546 %
+de l'énergie combinée dans les premières 50 ms après onset. L'analyse
+broadband commune `acoustic_metrics.measure_decay` rejette EDT combiné
+(fenêtre insuffisante) et T20/T30/T60 (intervalles non résolus). Sur la
+sortie humide isolée, EDT extrapolé 0,473 s (R² 0,992, 9 points) ; T20,
+T30, T60 restent invalides. Tous les EDT/T20/T30/T60 combinés des portes
+sont invalides. Les résultats broadband sont conservés dans
+`broadband-decay.json` de chaque capture. Une queue perceptible ne
+constitue pas une mesure RT60.
+
+Le pathing de Nexus exige un batch de probes précalculées contenant les
+données de chemins (`resonance_player_config.gd`, `resonance_server_sources.cpp`,
+`inputs.pathingProbes`). Aucun batch n'est chargé ici ; pathing désactivé.
+Les API de bake existent, mais il n'y a pas de validation de contournement
+par probes ni de mise à jour dynamique continue dans ce lot.
+
+Pour reproduire les captures (binaire Godot natif ELF, pas le wrapper shell) :
+
+```sh
+TOOLS=prototypes/fps-sandbox/tools/acoustics
+BASE=build/audio-native-qualification/nexus/wet-replay-new
+for case in 04-door-open 04-door-closed 05-room-closed; do
+  for tracer in default embree; do
+    mkdir -p "$BASE/$case-$tracer"
+    python3 "$TOOLS/nexus/capture.py" --godot "$GODOT_BIN" \
+      --reference "build/audio-a38-v2/captures/$case" \
+      --out "$BASE/$case-$tracer" --tracer "$tracer"
+  done
+done
+python3 "$TOOLS/nexus/verify_capture.py" "$BASE"/*/
+```
+
+Le pilote dispose aussi de contrôles diagnostiques explicites
+`--static-snapshot` et `--reflection-type` (0 convolution, 1 paramétrique,
+2 hybride), non qualifiés ici ; le contrôle statique ne prouve pas une
+géométrie dynamique et ne doit pas être présenté comme un replay comparable.
+
+## A3.11 — screening de charge natif, Linux
+
+Le nouveau `load.gd` rejoue le snapshot warehouse (72 triangles), les
+positions et le trajet d'auditeur communs : rayon 10 m, hauteurs alternées
+1,4/3 m, phases floor(i×60/N), auditeur rayon 0,7 m et période 240 ticks.
+PCM16 original, gain -36 dB par lecteur, HRTF, occlusion, transmission,
+absorption air, réflexions convolution 128 rayons, pathing désactivé,
+max_simulation_sources=N, polyphonie 1 par lecteur. Échauffement 1 s,
+mesure 3 s, un passage par niveau, Godot Dummy. Ce sont des screenings
+avec activité concurrente du poste (navigateur/éditeur), pas des mesures
+de qualification finale ni une campagne 10/30 s répétée sur deux OS.
+
+| Sources | Événements soumis | Sources avec mix | Frames capturées | Dérive audio / réel (s) | Énergie combinée | P95 soumission (µs) | P95 dernière réflexion (ms) | Appels mix tardifs échantillonnés |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 24 | 8 | 106 496 | -0,585 | 8,30e-7 | 342 | 58,185 | 186 |
+| 16 | 48 | 16 | 90 112 | -0,956 | 2,04e-6 | 412 | 85,729 | 318 |
+| 32 | 96 | 32 | 77 312 | -1,246 | 8,16e-6 | 396 | 167,685 | 542 |
+| 64 | 192 | 64 | 52 224 | -1,815 | 3,20e-5 | 732 | 291,619 | 3230 |
+| 128 | 384 | 127 | 30 208 | -2,315 | 1,21e-4 | 1080 | 729,570 | 6859 |
+| 8 / 16 rayons | 24 | 8 | 102 400 | -0,678 | 5,20e-7 | voir report | 60,013 | 181 |
+
+**Les six essais sont invalides** : déficit d'horloge audio supérieur
+à 0,4 s malgré zéro discarded frames (ce compteur ne mesure que le
+buffer AudioEffectCapture). À 128 sources, erreur native explicite
+`max_simulation_sources exceeded (create_source_handle)` : 127 sources
+avec mix natif malgré 384 événements soumis. La réduction à 16 rayons
+ne résout pas la dérive. La soumission GDScript est mesurée séparément ;
+les valeurs de réflexion sont les dernières durées de passe asynchrone
+échantillonnées tous les six ticks, pas des coûts agrégés par tick.
+
+Blocs DSP natifs observés par lecteur : P95 (borne haute du bin de
+l'histogramme) 640/640/512/640/640 µs ; maxima
+1044/1236/1209/993/1384 µs. Ces valeurs ne mesurent pas la somme des
+coûts du thread audio ni les deadlines du mix global. Les compteurs
+sont récoltés avant redéclenchement et en fin de fenêtre, avec remise
+à zéro entre les segments ; ils peuvent manquer des voix détruites
+entre les lectures. `late_mix_count` compte les écarts entre appels
+de mix, pas des frames de fallback ; le champ fallback est donc null.
+Latence matérielle, VRAM et mémoire des probes indisponibles.
+CPU/RSS du vrai processus non récupérés lors de la matrice v2 (lecture
+Godot des pseudo-fichiers /proc de longueur nulle). La lecture directe
+par ligne a corrigé ce point pour l'essai réduit : CPU 2,14 s sur
+3,00 s (~71,34 % d'un cœur), RSS maximum 312 512 512 octets (~298 Mio).
+Ces valeurs ne sont pas extrapolées aux cinq autres essais.
+
+Preuves non versionnées :
+`build/audio-native-qualification/nexus/load-screening-v2/{8,16,32,64,128}/`
+et `load-screening-reduced-16rays/8/`, avec reports, PCM et logs.
+L'essai de diagnostic v1 (8 sources, -0,748 s) est également préservé.
+Chaque fichier PCM peut être vérifié indépendamment ; les rapports v2
+ont une accumulation float32 (écart relatif observé inférieur à 3,3e-5),
+les futures mesures accumulent en float64. Aucun critère de screening
+n'a été modifié.
+
+```sh
+TOOLS=prototypes/fps-sandbox/tools/acoustics
+BASE=build/audio-native-qualification/nexus/load-replay-new
+mkdir -p "$BASE"
+for count in 8 16 32 64 128; do
+  mkdir "$BASE/$count"
+  python3 "$TOOLS/nexus/capture.py" --godot "$GODOT_BIN" \
+    --reference build/audio-a38-v2/captures/06-warehouse \
+    --out "$BASE/$count" --sources "$count" --warmup 1 --seconds 3 \
+    > "$BASE/$count.log" 2>&1
+  echo "$count exit=$?"
+done
+python3 "$TOOLS/nexus/verify_load.py" "$BASE"/*/
+# Code 2 attendu si l'intégrité est vérifiée mais le screening échoue.
+```
+
+Le contrôle réduit se reproduit dans un nouveau dossier avec
+`--sources 8 --rays 16 --warmup 1 --seconds 3`. La qualification
+temps réel, Windows, pathing précalculé, transition continue,
+écoute casque et audit complet des licences restent ouverts.

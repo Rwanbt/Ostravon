@@ -17,10 +17,30 @@ def main():
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--godot", required=True, type=Path, help="Absolute native Godot executable")
+    parser.add_argument("--tracer", choices=("default", "embree"), default="default")
+    parser.add_argument("--static-snapshot", action="store_true", help="Diagnostic control; freeze dynamic fixtures as static")
+    parser.add_argument("--reflection-type", type=int, choices=(0, 1, 2), default=0)
+    parser.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
+    parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument("--seconds", type=int, default=3)
+    parser.add_argument("--rays", type=int, choices=(8, 16, 32, 64, 128), default=128,
+                        help="Realtime reflection ray count for load screening")
     args = parser.parse_args()
     reference, output = args.reference.resolve(), args.out.resolve()
     if not output.is_dir() or any(output.iterdir()):
         parser.error("Output must be an existing empty directory")
+    if not 1 <= args.warmup <= 60 or not 1 <= args.seconds <= 120:
+        parser.error("Invalid screening duration")
+    if args.sources and args.static_snapshot:
+        parser.error("Static snapshot control is only available for impulse replay")
+    if not args.sources and args.rays != 128:
+        parser.error("--rays is only available for load screening")
+    try:
+        with args.godot.open("rb") as executable:
+            if executable.read(4) != b"\x7fELF":
+                parser.error("--godot must point to the native Linux ELF binary, not a shell launcher")
+    except OSError as error:
+        parser.error(f"Cannot open Godot binary: {error}")
     prepared = BASE / "project-src-api44"
     if not (prepared / "project.godot").is_file():
         parser.error("Prepare the patched isolated Nexus project as described in README.md")
@@ -28,6 +48,8 @@ def main():
         project = Path(folder)
         shutil.copytree(prepared, project, dirs_exist_ok=True)
         shutil.copy2(Path(__file__).with_name("nexus_probe.gd"), project)
+        if args.sources:
+            shutil.copy2(Path(__file__).with_name("load.gd"), project)
         command = ["bwrap", "--unshare-all", "--die-with-parent", "--ro-bind", "/usr", "/usr",
                    "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
                    "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
@@ -35,9 +57,16 @@ def main():
                    "--ro-bind", str(reference), "/reference", "--bind", str(output), "/output",
                    "--clearenv", "--setenv", "HOME", "/tmp", "--setenv", "PATH", "/usr/bin",
                    "--chdir", "/project", "/godot", "--headless", "--audio-driver", "Dummy", "--max-fps", "60",
-                   "--path", "/project", "-s", "res://nexus_probe.gd", "--", "--out=/output", "--reference=/reference",
-                   "--mode=nexus", "--direction=left", "--geometry=none", "--check-virtual=true"]
-        subprocess.run(command, check=True, timeout=100, env={"PATH": os.defpath})
+                   "--path", "/project", "-s", "res://load.gd" if args.sources else "res://nexus_probe.gd",
+                   "--", "--out=/output", "--reference=/reference",
+                   "--mode=nexus", "--direction=left", "--geometry=none", "--check-virtual=true",
+                   f"--tracer={args.tracer}", f"--reflection-type={args.reflection_type}",
+                   f"--static-snapshot={str(args.static_snapshot).lower()}"]
+        if args.sources:
+            command.extend([f"--sources={args.sources}", f"--warmup={args.warmup}", f"--seconds={args.seconds}",
+                            f"--clock-ticks={os.sysconf('SC_CLK_TCK')}", f"--rays={args.rays}"])
+        result = subprocess.run(command, timeout=max(100, 4 * (args.warmup + args.seconds)), env={"PATH": os.defpath})
+        raise SystemExit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
 
 
 if __name__ == "__main__":
