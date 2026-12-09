@@ -10,11 +10,12 @@ from reflection_budget import (AgitatedScenario, REALISTIC, ReflectionBudget, So
                                audibility_db, realistic_sources)
 
 DT = 1 / 60
-# One fade step; the selector stores weights rounded to RESOLUTION decimals.
-WEIGHT_STEP = DT / 0.25
 # The parity test runs the reference module as a program, exactly as the GDScript
 # test does, so both sides consume the same generator code.
 PARITY_SOURCE = Path(__file__).with_name("reflection_budget.py").read_text(encoding="utf-8")
+# Audibility of source 0 at frame 30 of the realistic and agitated layouts, pinned from the
+# reference; frame 30 cancels every per-source offset, so only a drift of the generator shows.
+SOURCE_MARKS = (-20.559305, -24.969988)
 
 
 def run(budget, frames, ticks):
@@ -69,8 +70,8 @@ class ReflectionBudgetTest(unittest.TestCase):
         budget = ReflectionBudget(1)
         run(budget, lambda _: [Source(1, 1, 0.0)], 30)
         self.assertEqual(budget.update([], DT), {})
-        self.assertAlmostEqual(budget.update([Source(1, 1, 0.0)], DT)[1], DT / 0.25, delta=WEIGHT_STEP / 10,
-                               msg="re-entry fades in from 0")
+        self.assertAlmostEqual(budget.update([Source(1, 1, 0.0)], DT)[1], DT / 0.25,
+                               msg="re-entry restarts from one fade step, not from the old weight")
 
     def test_Update_InvalidInput_Raises(self):
         with self.assertRaises(ValueError):
@@ -206,12 +207,16 @@ class ReflectionBudgetTest(unittest.TestCase):
 
     def test_Realistic_Sources_AreSlowAndWeighted(self):
         samples = [realistic_sources(tick) for tick in (0, 900, 1800)]
-        self.assertTrue(all(len(sample) == REALISTIC.sources for sample in samples))
+        self.assertEqual({len(sample) for sample in samples}, {REALISTIC.sources})
         for sample in samples:
             importance = {source.id: source.importance for source in sample}
             self.assertEqual(sum(value == 1.0 for value in importance.values()), 4)
             self.assertTrue(all(source.distance_m >= 1.0 for source in sample))
             self.assertEqual(importance[0], REALISTIC.importance[0])
+        # Pinned: the layout must come from the shared generator (seed and interleaved draws),
+        # a broadcast or per-source seed would keep every aggregate check above passing.
+        self.assertAlmostEqual(samples[1][0].distance_m, 10.63097494736492, places=9,
+                               msg="source 0 must follow the drawn sweep of the reference layout")
         drift = max(abs(a.distance_m - b.distance_m) for a, b in zip(samples[0], samples[1]))
         self.assertLess(drift, 12.0, "slow movement: less than a ring crossing per 15 s")
 
@@ -222,6 +227,15 @@ class ReflectionBudgetTest(unittest.TestCase):
         idle = sum(not any(budget.update(agitated_sources(tick, 60, scenario), DT).values())
                    for tick in range(20 * 60))
         self.assertGreater(idle / (20 * 60), 0.15)
+
+    def test_Update_OverlapAgitated_RealLayout_NeverExceedsKPlusOne(self):
+        # Pinned production vector: K=2 overlap on the 32-source agitated layout that
+        # dynamic-v3 records; the ceiling guard is what keeps the peak at K+1 from tick 62.
+        scenario = AgitatedScenario(sources=32)
+        budget = ReflectionBudget(2, 3.0, 0.5, 0.25, 0.3, 3)
+        peaks = [sum(w > 0 for w in budget.update(agitated_sources(tick, 60, scenario), DT).values())
+                 for tick in range(1200)]
+        self.assertEqual(max(peaks), 3, "overlap keeps the real agitated layout at K+1")
 
     def test_Agitated_Overlap_KeepsReflectionPresent(self):
         budget = ReflectionBudget(1, 3.0, 0.5, 0.25, 0.3, 2)
@@ -244,6 +258,17 @@ class ReflectionBudgetTest(unittest.TestCase):
             self.assertEqual(set(map(int, row["final"])) - set(range(12)), set(), "weights keyed by source id")
             self.assertLessEqual(row["counters"]["peak"], 3, "randomised vector stays within budget+1")
 
+    def test_Parity_Helper_ExportsBothLayouts(self):
+        helper = subprocess.run([sys.executable, "-c", PARITY_SOURCE, "layouts", "--ticks=31"],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(helper.returncode, 0, helper.stderr)
+        frames = json.loads(helper.stdout)["frames"]
+        self.assertEqual(set(frames), {"agitated", "realistic"})
+        self.assertEqual({len(rows) for rows in frames.values()}, {31}, "one frame per tick")
+        # Pinned source 0: a seed, draw order or count drift moves these and nothing else here.
+        self.assertEqual(round(frames["realistic"][30][0][1], 6), SOURCE_MARKS[0], "realistic layout drifted")
+        self.assertEqual(round(frames["agitated"][30][0][1], 6), SOURCE_MARKS[1], "agitated layout drifted")
+
     def test_Parity_Helper_ExportsRealisticFrames(self):
         helper = subprocess.run([sys.executable, "-c", PARITY_SOURCE, "realistic", "--ticks=3"],
                                 capture_output=True, text=True, check=False)
@@ -254,13 +279,9 @@ class ReflectionBudgetTest(unittest.TestCase):
         self.assertTrue(all(len(frame) == len(realistic_sources(0)) for frame in frames))
         self.assertTrue(all(isinstance(row[0], int) and math.isfinite(row[1]) for frame in frames for row in frame))
         for run in payload["runs"]:
-            self.assertTrue(run["final"], "weights keyed by source id")
+            self.assertEqual(set(map(int, run["final"])), set(range(REALISTIC.sources)),
+                             "weights keyed by every source of the realistic layout")
             self.assertLessEqual(run["counters"]["peak"], 2)
-
-
-def spread_scores(tick):
-    """Phases chosen so incumbents change hands before their sources vanish."""
-    return {index: 12.0 - 10.0 * ((tick // 61 + index) % 5) for index in range(4)}
 
 
 def handoff_frames(overlap):

@@ -169,27 +169,15 @@ class ReflectionBudget:
 
         WHY strict: fading and settling slots already spend the budget, so a zero-cost
         slot waits for one to clear; the price is up to fade+settle of extra latency.
-        A raised ceiling lets a newcomer start over one released incumbent, but only while
-        the paying count plus itself still fits the ceiling: that is what bounds the
-        transient at budget+1 and makes budget+2 unreachable.
+        A raised ceiling lets a newcomer start while the paying count plus itself still
+        fits the ceiling: that bounds the transient at budget+1.
         """
         others = sum(1 for i, s in self._slots.items() if i != source_id and paying(s))
-        if others + 1 > self._ceiling:
-            return False
-        # WHY measure against the ceiling rather than the budget: the released slots that
-        # hold a reservation are already counted, so subtracting them again would let a
-        # second newcomer open a transient on the same tick.
-        room = others - (self._ceiling - self.budget) * (others - _selected(self._slots, source_id))
-        return room < self.budget
+        return others < self._ceiling
 
 
 def paying(slot: _Slot) -> bool:
     return slot.state in (RISING, OUTGOING)
-
-
-def _selected(slots: dict[int, _Slot], source_id: int) -> int:
-    """Slots selected other than `source_id`: with overlap they hold the reserve."""
-    return sum(1 for i, s in slots.items() if i != source_id and s.target > 0.0)
 
 
 @dataclass(frozen=True)
@@ -349,17 +337,31 @@ def realistic_rows(overlap: bool, ticks: int) -> dict:
     return _vector("realistic", overlap, ticks, frames)
 
 
+def _realistic_frames(ticks: int) -> list:
+    return [[[source.id, audibility_db(source)] for source in realistic_sources(tick)] for tick in range(ticks)]
+
+
+def _agitated_frames(ticks: int, sources: int = 32) -> list:
+    scenario = AgitatedScenario(sources=sources)
+    return [[[source.id, audibility_db(source)] for source in agitated_sources(tick, 60, scenario)]
+            for tick in range(ticks)]
+
+
 def main(argv: list[str]) -> int:
-    """Export the vectors the GDScript test replays; that test never imports this module."""
-    if not argv or argv[0] not in ("parity", "realistic"):
+    """Export the vectors the GDScript tests replay; those tests never import this module."""
+    if not argv or argv[0] not in ("parity", "realistic", "layouts"):
         return 2
     ticks = TICKS
     for argument in argv[1:]:
         if not argument.startswith("--ticks=") or not argument[8:].isdigit() or int(argument[8:]) <= 0:
             return 2
         ticks = int(argument[8:])
+    if argv[0] == "layouts":
+        frames = {"agitated": _agitated_frames(ticks), "realistic": _realistic_frames(ticks)}
+        print(json.dumps({"schema_version": 2, "ticks": ticks, "frames": frames}))
+        return 0
     if argv[0] == "realistic":
-        frames = [[[source.id, audibility_db(source)] for source in realistic_sources(tick)] for tick in range(ticks)]
+        frames = _realistic_frames(ticks)
         runs = [realistic_rows(flag, ticks) for flag in (False, True)]
         print(json.dumps({"schema_version": 2, "ticks": ticks, "runs": runs, "frames": frames}))
         return 0

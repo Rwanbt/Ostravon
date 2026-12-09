@@ -8,6 +8,15 @@ from pathlib import Path
 
 from verify_capture import load_stereo
 
+# WHY a floor and not the exact value: Nexus refreshes a player config every 15 frames on its
+# own phase, so the released slot must keep its cost for at least 18 frames (0.3 s).
+NEXUS_CONFIG_SETTLE_S = 0.3
+# Fields load.gd has published since the scenario/overlap schema; older reports lack them.
+DYNAMIC_SCHEMA = {"scenario", "overlap", "enabled_ceiling"}
+DYNAMIC_SCENARIOS = ("agitated", "realistic")
+# Defaults of nexus/load.gd: Budget.new(K, 3.0, 0.5, 0.25, NEXUS_CONFIG_SETTLE_S, K + overlap).
+DYNAMIC_DEFAULTS = {"margin_db": 3.0, "hold_s": 0.5, "fade_s": 0.25}
+
 
 def verify_ablation(report: dict) -> None:
     settings = report["backend_settings"]
@@ -46,17 +55,54 @@ def verify_ablation(report: dict) -> None:
             if observed[key + "_peak"] != max(samples):
                 raise ValueError(f"{key}: peak contradicts samples")
     if profile == "dynamic":
-        budget = settings["reflected_budget"]
         dynamic = settings["dynamic_budget"]
-        # Transient overlap lets one extra source fade in before the outgoing one releases.
-        ceiling = budget + (1 if dynamic.get("overlap", False) else 0)
-        if dynamic["active_peak"] > ceiling or dynamic["active_peak"] <= 0:
-            raise ValueError("Dynamic selection exceeded or never used its budget")
-        samples = observed["reflection_source_samples"]
-        # Native counters are sampled every 6 ticks and may lag the config refresh by
-        # a few frames; the selector itself enforces the strict budget (tested).
+        if not DYNAMIC_SCHEMA.issubset(dynamic):
+            verify_legacy_dynamic(report, dynamic)
+        else:
+            verify_dynamic(report, settings, dynamic)
+
+
+def verify_legacy_dynamic(report: dict, dynamic: dict) -> None:
+    """Strict-budget reports recorded before the scenario/overlap schema.
+
+    WHY keep this path strict: those runs either published no overlap flag or ran strict, so
+    reading K+1 as legal there would accept evidence no one recorded.
+    """
+    budget = report["backend_settings"]["reflected_budget"]
+    if dynamic["active_peak"] > budget or dynamic["active_peak"] <= 0:
+        raise ValueError("Dynamic selection exceeded or never used its budget")
+    samples = report["ablation_observed"]["reflection_source_samples"]
+    # Native counters are sampled every 6 ticks, so a sample may trail the selector by frames.
+    if not samples or max(samples) > budget:
+        raise ValueError("Native reflection sources exceeded the strict budget")
+
+
+def verify_dynamic(report: dict, settings: dict, dynamic: dict) -> None:
+    budget = settings["reflected_budget"]
+    overlap = dynamic["overlap"]
+    if not isinstance(overlap, bool) or dynamic["scenario"] not in DYNAMIC_SCENARIOS:
+        raise ValueError("Dynamic scenario or overlap flag is not a recorded value")
+    if not budget <= dynamic["enabled_ceiling"] <= budget + int(overlap):
+        raise ValueError("enabled_ceiling contradicts the budget and the overlap flag")
+    for key, value in DYNAMIC_DEFAULTS.items():
+        if dynamic[key] != value:
+            raise ValueError(f"dynamic {key} differs from the selector default")
+    # A shorter settle accepts a recorded run whose native count lags the released source.
+    if dynamic["settle_s"] < NEXUS_CONFIG_SETTLE_S:
+        raise ValueError("dynamic settle_s is below the Nexus config refresh bound")
+    verify_dynamic_peaks(report, dynamic, dynamic["enabled_ceiling"])
+
+
+def verify_dynamic_peaks(report: dict, dynamic: dict, ceiling: int) -> None:
+    observed = report["ablation_observed"]
+    if dynamic["active_peak"] > ceiling or dynamic["active_peak"] <= 0:
+        raise ValueError("Dynamic selection exceeded or never used its budget")
+    for key in ("reflection_source", "realtime_reflection_source"):
+        samples = observed[key + "_samples"]
         if not samples or max(samples) > ceiling:
-            raise ValueError("Native reflection sources exceeded dynamic ceiling")
+            raise ValueError(f"Native {key} samples exceeded the dynamic ceiling")
+        if observed[key + "_peak"] != max(samples):
+            raise ValueError(f"Native {key} peak contradicts its samples")
 
 
 def verify_selective_wet(directory: Path, report: dict) -> None:

@@ -130,28 +130,16 @@ func _advance(dt: float) -> void:
 
 
 ## WHY strict: fading and settling slots already spend the budget, so a zero-cost slot
-## waits for one to clear. A raised ceiling lets a newcomer start over one released
-## incumbent, but only while the paying count plus itself still fits the ceiling: that is
-## what bounds the transient at budget + 1 and makes budget + 2 unreachable.
-## WHY this exact shape: the reference keeps the same expressions; see _may_start there.
+## waits for one to clear. A raised ceiling lets a newcomer start while the paying count
+## plus itself still fits the ceiling: that bounds the transient at budget + 1.
+## WHY this exact shape: the reference keeps the same expression; see _may_start there.
 func _may_start(id) -> bool:
 	var others := 0
 	for other in _slots:
 		if other == id:
 			continue
 		others += int(paying(_slots[other]))
-	if others + 1 > enabled_ceiling:
-		return false
-	var room := others - (enabled_ceiling - budget) * (others - _selected(id))
-	return room < budget
-
-
-## Slots selected other than `excluded`: with overlap they hold the guaranteed reserve.
-func _selected(excluded) -> int:
-	var count := 0
-	for id in _slots:
-		count += int(id != excluded and _slots[id][1] > 0.0)
-	return count
+	return others < enabled_ceiling
 
 
 static func paying(slot: Array) -> bool:

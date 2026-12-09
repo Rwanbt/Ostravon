@@ -1,5 +1,6 @@
 """Failure-path tests for the reusable acoustic capture and load runners."""
 
+import copy
 import json
 import subprocess
 import sys
@@ -10,6 +11,10 @@ from unittest.mock import patch
 
 import acoustic_campaign
 import benchmark_run
+
+NEXUS_DIR = Path(__file__).resolve().parent / "nexus"
+sys.path.insert(0, str(NEXUS_DIR))
+import verify_load  # noqa: E402
 
 
 class AcousticCampaignRunnerTest(unittest.TestCase):
@@ -127,6 +132,98 @@ class LoadRunnerTest(unittest.TestCase):
                 result = benchmark_run.run_load("godot", Path(temporary), 8, "burst", 6, 1, 3)
             self.assertFalse(result["valid"])
             self.assertIn("runner_failure", result)
+
+
+def dynamic_settings(budget: int, overlap: bool) -> dict:
+    """The `dynamic` branch of backend_settings as load.gd writes it (defaults included)."""
+    return {"profile": "dynamic", "reflected_budget": budget, "realtime_rays": 128,
+            "occlusion_enabled": True, "transmission_enabled": True, "air_absorption_enabled": True,
+            "reflections_enabled": True, "listener_reverb_enabled": False, "listener_reverb_send": False,
+            "pathing_enabled": False, "direct_binaural": True, "reflected_indices": [],
+            "dynamic_budget": {"scenario": "agitated", "overlap": overlap, "enabled_ceiling": budget + int(overlap),
+                               "owner_changes": 9, "active_peak": budget, "margin_db": 3.0,
+                               "hold_s": 0.5, "fade_s": 0.25, "settle_s": 0.3}}
+
+
+def dynamic_report(budget: int, overlap: bool, peak: int | None = None) -> dict:
+    """A report whose selector peak and native samples agree; overlap runs peak at K+1."""
+    samples = [budget + int(overlap) if peak is None else peak] * 4
+    settings = dynamic_settings(budget, overlap)
+    settings["dynamic_budget"]["active_peak"] = max(samples)
+    return {"backend_settings": settings,
+            "ablation_observed": {"reflection_source_samples": samples,
+                                  "realtime_reflection_source_samples": samples,
+                                  "reflection_source_peak": max(samples),
+                                  "realtime_reflection_source_peak": max(samples),
+                                  "reflection_pass_delta": 10}}
+
+
+class DynamicBudgetVerifierTest(unittest.TestCase):
+    def verify(self, report: dict) -> None:
+        verify_load.verify_ablation(copy.deepcopy(report))
+
+    def assert_rejected(self, report: dict, pattern: str) -> None:
+        with self.assertRaisesRegex(ValueError, pattern):
+            self.verify(report)
+
+    def test_VerifyDynamic_BothScenarios_AcceptCeilingKPlusOne(self):
+        for scenario in ("agitated", "realistic"):
+            report = dynamic_report(2, True)
+            report["backend_settings"]["dynamic_budget"]["scenario"] = scenario
+            self.verify(report)
+
+    def test_VerifyDynamic_SpoofedOverlap_RejectsRecordedPeakOfKPlusOne(self):
+        self.verify(dynamic_report(1, True))
+        # A run recorded with overlap shows K+1 owners; claiming no overlap must then fail.
+        spoofed = dynamic_report(1, False, peak=2)
+        self.assert_rejected(spoofed, "never used its budget")
+        spoofed["ablation_observed"].update(reflection_source_samples=[1], realtime_reflection_source_samples=[1],
+                                           reflection_source_peak=1, realtime_reflection_source_peak=1)
+        self.assert_rejected(spoofed, "never used its budget")
+        spoofed["backend_settings"]["dynamic_budget"]["enabled_ceiling"] = 2
+        self.assert_rejected(spoofed, "enabled_ceiling")
+
+    def test_VerifyDynamic_OverlapFlagAndCeilingMustAgree(self):
+        cases = ((1, True, 3), (2, True, 1), (2, False, 3))
+        for budget, overlap, ceiling in cases:
+            report = dynamic_report(budget, overlap)
+            report["backend_settings"]["dynamic_budget"]["enabled_ceiling"] = ceiling
+            self.assert_rejected(report, "enabled_ceiling")
+
+    def test_VerifyDynamic_RecordedScenarioMustBeKnown(self):
+        for value in ("dynamic", "realistic,", "Agitated"):
+            report = dynamic_report(1, True)
+            report["backend_settings"]["dynamic_budget"]["scenario"] = value
+            self.assert_rejected(report, "not a recorded value")
+
+    def test_VerifyDynamic_SettleBelowNexusBoundIsRejected(self):
+        for settle in (0.0, 0.29):
+            report = dynamic_report(1, True)
+            report["backend_settings"]["dynamic_budget"]["settle_s"] = settle
+            self.assert_rejected(report, "settle_s")
+
+    def test_VerifyDynamic_SelectorDefaultsMustMatchLoadGd(self):
+        for key, value in (("margin_db", 2.0), ("hold_s", 0.3), ("fade_s", 0.1)):
+            report = dynamic_report(1, True)
+            report["backend_settings"]["dynamic_budget"][key] = value
+            self.assert_rejected(report, key)
+
+    def test_VerifyDynamic_NativeSamplesAboveCeilingAreRejected(self):
+        report = dynamic_report(1, True)
+        report["ablation_observed"]["realtime_reflection_source_samples"] = [1, 2, 3]
+        self.assert_rejected(report, "realtime_reflection_source samples")
+
+    def test_VerifyDynamic_LegacyReportWithoutSchema_StaysStrict(self):
+        # Historic dynamic-v2 evidence publishes neither overlap nor enabled_ceiling: it must
+        # keep verifying at its recorded K, and a K+1 sample there must still fail.
+        legacy = dynamic_report(1, False)
+        legacy["ablation_observed"].update(reflection_source_samples=[1], realtime_reflection_source_samples=[1],
+                                           reflection_source_peak=1, realtime_reflection_source_peak=1)
+        for key in ("scenario", "overlap", "enabled_ceiling"):
+            legacy["backend_settings"]["dynamic_budget"].pop(key)
+        self.verify(legacy)
+        legacy["ablation_observed"]["reflection_source_samples"] = [1, 2]
+        self.assert_rejected(legacy, "strict budget")
 
 
 if __name__ == "__main__":

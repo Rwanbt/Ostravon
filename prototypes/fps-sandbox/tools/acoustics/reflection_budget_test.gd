@@ -54,62 +54,70 @@ func check_random_frames() -> void:
 			check(active <= (3 if enabled else 2), "budget ceiling")
 
 
-## One handoff: the overlap window runs while the replacement fades in over the
-## released source, which must stay silent in strict mode until fade+settle is over.
+## One handoff: the overlap window runs while the replacement fades in over the released
+## source. WHY the 1-based tick at which each owner first appears: it is the one signal that
+## separates a selector which starts nothing, too early, or too late from a correct one.
 func handoff(enabled: bool) -> Dictionary:
 	var budget := ReflectionBudget.new(1, 3.0, 0.5, 0.25, 0.3, 1 + int(enabled))
 	for tick in 60:
 		budget.update({1: 0.0, 2: -40.0}, DT)
-	var silence := 0
+	var appeared := {}
 	var both := 0
-	var done := false
-	for tick in 100:
+	for tick in 120:
 		var weights := budget.update({1: 0.0, 2: 6.0}, DT)
-		silence += int(weights[1] == 0.0 and weights[2] == 0.0)
 		both += int(weights[1] > 0.0 and weights[2] > 0.0)
-		done = done or (weights[1] == 0.0 and weights[2] == 1.0)
-	return {"silence": silence, "both": both, "done": done}
+		for id in [1, 2]:
+			if weights[id] > 0.0 and not appeared.has(id):
+				appeared[id] = tick + 1
+	return {"appeared": appeared, "both": both}
 
 
+## WHY exact ticks: hold 0.5 s = 30 ticks; strict adds fade 0.25 s and settle 0.3 s (+34),
+## overlap adds settle alone (+1 tick of fade-in), and both owners share exactly one fade (15).
 func check_handoff() -> void:
 	var strict := handoff(false)
-	check(strict["done"], "strict handoff completes")
+	check(strict["appeared"].get(2) == 65, "strict handoff starts the incoming source after hold+fade+settle (got %s)" % strict["appeared"].get(2))
 	check(strict["both"] == 0, "strict mode never doubles the budget")
-	check(strict["silence"] > 15, "strict handoff waits out fade plus settle")
 	var relaxed := handoff(true)
-	check(relaxed["done"], "overlap handoff completes")
-	check(relaxed["silence"] == 0, "overlap removes the handoff silence")
-	check(relaxed["both"] > 0 and relaxed["both"] <= 15, "overlap window bounded by one fade")
+	check(relaxed["appeared"].get(2) == 31, "overlap handoff starts the incoming source after hold+settle (got %s)" % relaxed["appeared"].get(2))
+	check(relaxed["both"] == 15, "overlap keeps both owners for exactly one fade (got %d)" % relaxed["both"])
 
 
 ## Sources 1 and 2 overtake the incumbent on one tick: exactly one opens the transient,
-## and a never-selected source can never take it either.
+## and a never-selected source can never take it either. WHY the appeared map: a selector
+## that starts 1 but never 2 keeps every per-tick count legal, so the handoff needs both ends.
 func check_simultaneous_release() -> void:
 	var budget := ReflectionBudget.new(1, 3.0, 0.5, 0.25, 0.3, 2)
 	for tick in 60:
 		budget.update({0: 12.0, 1: -20.0, 2: -20.0, 3: -40.0}, DT)
-	var opened := {}
-	for tick in 90:
+	var appeared := {}
+	for tick in 150:
 		var weights := budget.update({0: -20.0, 1: 12.0, 2: 12.0, 3: -40.0}, DT)
 		var owners: Array = weights.keys().filter(func(id): return weights[id] > 0.0)
 		check(owners.size() <= 2, "transient ceiling")
-		if owners.size() > 1:
-			for id in owners:
-				opened[id] = true
-	check(opened.size() == 2 and opened.has(1), "only one opener takes the transient")
+		for id in owners:
+			if not appeared.has(id):
+				appeared[id] = tick + 1
+	check(appeared.get(1) == 31 and not appeared.has(2), "only the first newcomer starts the transient")
+	check(appeared.keys().size() == 2, "both owners of the handoff appear (got %s)" % appeared)
 
 
-## Owners alternate on a 3 dB lead: each handoff must complete inside one cycle.
-func check_no_starvation(enabled: bool) -> void:
+## Owners alternate on a 3 dB lead with asymmetric phases: strict mode needs a silent gap
+## (fade + settle) before the newcomer starts, overlap must show both owners instead.
+func check_alternation(enabled: bool) -> void:
 	var budget := ReflectionBudget.new(1, 3.0, 0.5, 0.25, 0.3, 1 + int(enabled))
-	var starved := 0
-	var longest := 0
+	var silent := 0
+	var appeared := {}
 	for tick in 900:
-		var owner := 1 if (tick / 40) % 2 == 0 else 2
+		var owner := 1 if (tick / 80) % 2 == 0 else 2
 		var weights := budget.update({1: 3.0 if owner == 1 else -3.0, 2: 3.0 if owner == 2 else -3.0}, DT)
-		starved = starved + 1 if weights[1] == 0.0 and weights[2] == 0.0 else 0
-		longest = maxi(longest, starved)
-	check(longest <= 90, "no starvation under alternating ownership")
+		silent += int(weights[1] == 0.0 and weights[2] == 0.0)
+		for id in [1, 2]:
+			if weights[id] > 0.0 and not appeared.has(id):
+				appeared[id] = tick + 1
+	check(silent == (190 if not enabled else 0), "alternation gap matches fade+settle (got %d)" % silent)
+	check(appeared.get(1) == 1, "the first owner keeps its reflections")
+	check(appeared.get(2) == (145 if not enabled else 111), "the second owner appears (got %s)" % appeared.get(2))
 
 
 func check_select() -> void:
@@ -302,8 +310,8 @@ func _initialize() -> void:
 	check_random_frames()
 	check_handoff()
 	check_simultaneous_release()
-	check_no_starvation(false)
-	check_no_starvation(true)
+	check_alternation(false)
+	check_alternation(true)
 	check_select()
 	check_ceiling_mutations()
 	check_ceiling_never_doubles()
