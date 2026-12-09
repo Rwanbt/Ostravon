@@ -746,3 +746,16 @@ dépendance. Garder les préférences audio et l'UI indépendantes du milieu.
   jour 4.7 incomplète ; vérifier les propriétés avec le moteur épinglé.
 
 Les sources de recherche privées et leurs limites restent dans le vault.
+
+
+## Suite après la revue A3.7
+
+Erwan privilégie le réalisme physique. A3 reste une référence expérimentale ;
+les lots A3.8–A3.11 préparent et comparent Nexus Resonance (Steam Audio) et
+OMG Audio avant le choix de moteur. Voir [recette comparative](../runbooks/acoustic-benchmark.md).
+Le choix définitif reste ouvert ; A4 et A5 ne sont pas avancés dans ce lot.
+
+Le checkpoint du 9 décembre 2026 confirme les deux builds Linux et un rendu
+natif réel, mais pas une architecture finale. Voir [ADR-0007 proposée](../adr/0007-acoustic-native-qualification.md)
+et le runbook actualisé. A3.12 dispose d'une base physique offline sourcée ;
+A3.13/A3.14 et la migration ne sont pas déclarés livrés.
