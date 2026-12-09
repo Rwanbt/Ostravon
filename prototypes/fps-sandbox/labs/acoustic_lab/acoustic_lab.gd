@@ -49,10 +49,12 @@ func _ready() -> void:
 
 func select_scenario(index: int) -> void:
 	geometry.configure(index)
+	_scenario.select(index)
 	_sync_positions()
 	_distance.select(1)
 	_side.select(1)
-	_door.set_pressed_no_signal(true)
+	var door_open: Variant = geometry.snapshot().door_open
+	_door.set_pressed_no_signal(true if door_open == null else bool(door_open))
 	_outside.set_pressed_no_signal(false)
 	_reflector.set_pressed_no_signal(true)
 	_material.select(1 if index == AcousticLabGeometry.Scenario.REFLECTION else 0)
@@ -79,7 +81,7 @@ func _sync_positions() -> void:
 
 func _build_ui() -> void:
 	var title := Label.new()
-	title.text = "Laboratoire acoustique · A3.7"
+	title.text = "Laboratoire acoustique · A3.8 (comparaison)"
 	title.add_theme_font_size_override("font_size", 22)
 	_panel.add_child(title)
 	_label("Écoute volontaire uniquement. Commencer à faible volume ; conserver le même niveau pour A/B.")
@@ -154,7 +156,7 @@ func _button(title: String, action: Callable) -> Button:
 
 func _update_controls() -> void:
 	var field := geometry.scenario == AcousticLabGeometry.Scenario.FIELD
-	var door := geometry.scenario == AcousticLabGeometry.Scenario.DOOR or geometry.scenario == AcousticLabGeometry.Scenario.ROOM
+	var door := geometry.scenario in [AcousticLabGeometry.Scenario.DOOR, AcousticLabGeometry.Scenario.ROOM, AcousticLabGeometry.Scenario.NARROW_DOOR, AcousticLabGeometry.Scenario.OBLIQUE_ROOM]
 	var reflector := geometry.scenario == AcousticLabGeometry.Scenario.FACADE or geometry.scenario == AcousticLabGeometry.Scenario.REFLECTION
 	_distance.get_parent().visible = field
 	_side.get_parent().visible = field
