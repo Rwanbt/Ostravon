@@ -41,7 +41,7 @@ func _ready() -> void:
 		return
 	world.name = "WorldItemField"
 	world.setup(_local_input, _player.first_person_camera, _player.get_rid(),
-		Vector3(_player.global_position.x, 0.0, _player.global_position.z), catalog)
+		Vector3(_player.global_position.x, 0.0, _player.global_position.z), catalog, _player)
 	add_child(world)
 	var inventory := InventoryOverlay.new()
 	inventory.setup(_local_input, pause, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel,

@@ -9,9 +9,14 @@ const Palette = preload("res://ui/inventory/inventory_theme.gd")
 const Hud = preload("res://ui/inventory/inventory_hud.gd")
 const DropZone = preload("res://ui/inventory/inventory_drop_zone.gd")
 const WorldField = preload("res://systems/inventory/world_item_field.gd")
+const Equipment = preload("res://systems/inventory/inventory_tool_equipment.gd")
+const ToolView = preload("res://labs/harvesting_lab/tool_view.gd")
 const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
+const HOLSTER: StringName = &"holster_weapon"
+const FIRE: StringName = &"fire"
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
+const SWING_INTERVAL := 0.6
 const DEFAULT_COLUMNS := 5
 const DEFAULT_ROWS := 4
 const CATEGORY_NAMES: Dictionary = {
@@ -29,6 +34,9 @@ var _catalog_source: Catalog
 var _catalog := Catalog.new()
 var _bag := Bag.new()
 var _quickbar: Quickbar
+var _equipment: Equipment
+var _view: ToolView
+var _swing_cooldown := 0.0
 var _hud: Hud
 var _overlay: Control
 var _drop_zone: DropZone
@@ -69,6 +77,8 @@ func _ready() -> void:
 		return
 	_build()
 	_build_hud()
+	_connect_weapon()
+	_build_tool_view()
 	_overlay.hide()
 	_initialized = true
 	_refresh()
@@ -89,6 +99,7 @@ func _seed() -> bool:
 		if _bag.insert(index, index + 1, ids[index], amounts[index]) != Bag.Result.ACCEPTED:
 			return false
 	_quickbar = Quickbar.new(_bag)
+	_equipment = Equipment.new(_bag, _quickbar)
 	return _quickbar.bind_slot(2, 1) == Quickbar.Result.ACCEPTED \
 		and _quickbar.bind_slot(3, 3) == Quickbar.Result.ACCEPTED \
 		and _quickbar.bind_slot(4, 4) == Quickbar.Result.ACCEPTED \
@@ -115,6 +126,8 @@ func _input(event: InputEvent) -> void:
 				_refresh()
 		return
 	if not _overlay.visible:
+		_hands_free_key(event)
+		_tool_strike(event)
 		return
 	if event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
@@ -151,6 +164,61 @@ func _close() -> void:
 	if not _pause.is_open() and (_calibration == null or not _calibration.is_open()):
 		_controls.set_suspended(false)
 		_controls.set_capture(true)
+
+
+# The quick strip used to be repainted only when the bag changed, so switching
+# weapons in game left the wrong cell lit.
+func _connect_weapon() -> void:
+	if not is_instance_valid(_weapon):
+		return
+	_weapon.weapon_changed.connect(func(_slot: GunplayWeapon.Slot) -> void: _refresh())
+	_weapon.equipment_changed.connect(func(_equipped: bool) -> void: _refresh())
+
+
+func _build_tool_view() -> void:
+	if not is_instance_valid(_weapon) or _weapon.camera == null:
+		return
+	_view = ToolView.new()
+	_view.name = "ToolView"
+	_weapon.camera.add_child(_view)
+
+
+# 0 frees the hands. The firearm half stays owned by GunplayWeaponInput, so the
+# event is never marked handled here.
+func _hands_free_key(event: InputEvent) -> void:
+	if not event.is_action_pressed(HOLSTER, false, true) or not _tool_equipped():
+		return
+	_equipment.holster()
+	_refresh()
+
+
+# Provisional strike: a swing on the left button while a tool is carried. The
+# weapon is stowed at that moment, so the trigger is refused by the weapon
+# itself and no shot can leave the barrel.
+func _tool_strike(event: InputEvent) -> void:
+	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped():
+		return
+	if _swing_cooldown > 0.0 or _view == null:
+		return
+	_swing_cooldown = SWING_INTERVAL
+	_view.swing()
+
+
+func _process(delta: float) -> void:
+	if _swing_cooldown > 0.0:
+		_swing_cooldown = maxf(0.0, _swing_cooldown - delta)
+
+
+func _tool_equipped() -> bool:
+	return _equipment != null and not _equipment.active_tool().is_empty()
+
+
+func _hands_free() -> void:
+	if _equipment != null:
+		_equipment.holster()
+	if is_instance_valid(_weapon):
+		_weapon.set_equipped(false)
+	_refresh()
 
 
 func _build() -> void:
@@ -308,16 +376,39 @@ func _unhover(_quick: bool, _index: int) -> void:
 
 func _select(quick: bool, index: int) -> void:
 	if quick:
-		if index < 2 or _selected_id == 0:
-			return
-		var result := _quickbar.bind_slot(index, _selected_id)
-		if result == Quickbar.Result.ACCEPTED:
-			_active = index
-		_flash("ASSIGNÉ" if result == Quickbar.Result.ACCEPTED else "REFUSÉ")
-		_refresh()
+		_use_quick_slot(index)
 	else:
 		_selected_id = int(_bag.slot(index).get("instance_id", 0))
 		_refresh()
+
+
+# A click on a shortcut equips what it holds: the firearm for 1-2, a tool for
+# 3-6. Clicking the cell that is already active puts the hands free. Giving an
+# item to a cell stays a drag and drop.
+func _use_quick_slot(index: int) -> void:
+	if index < 0 or index >= Quickbar.SLOT_COUNT:
+		return
+	if index == _active_highlight():
+		_hands_free()
+		return
+	if index < 2:
+		if _equipment != null:
+			_equipment.holster()
+		var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
+		var accepted := is_instance_valid(_weapon) and _weapon.request_weapon(slot_id)
+		_flash("ARME" if accepted else "REFUSÉ")
+		_refresh()
+		return
+	var result := _equipment.equip(index) if _equipment != null else Equipment.Result.UNBOUND
+	if result != Equipment.Result.ACCEPTED:
+		_flash("REFUSÉ")
+		_refresh()
+		return
+	# Carrying a tool means no firearm: stow it so the trigger is refused.
+	if is_instance_valid(_weapon):
+		_weapon.set_equipped(false)
+	_flash("OUTIL")
+	_refresh()
 
 
 func _payload(quick: bool, index: int) -> Dictionary:
@@ -391,6 +482,10 @@ func _probe_world_drop(data: Variant) -> bool:
 
 func _refresh() -> void:
 	_quickbar.reconcile()
+	if _equipment != null:
+		# Moving or dropping the carried tool must not leave a stale reference.
+		_equipment.reconcile()
+	_update_view()
 	for index in range(_slots.size()):
 		var stack := _bag.slot(index)
 		_show_stack(_slots[index], stack, "", _selected_id != 0 and stack.get("instance_id") == _selected_id)
@@ -409,13 +504,25 @@ func _refresh() -> void:
 	_update_hud()
 
 
-# One active cell: the weapon really carried wins, then the last accepted
-# assignment. Tools have no equipment yet, so a tool cell is never presented as
-# carried, and the initial assignment of 0 highlights nothing.
+# One active cell: the carried tool wins, then the weapon really carried, then
+# the last accepted assignment. Tools have no equipment yet beyond this state,
+# and the initial assignment of 0 highlights nothing.
 func _active_highlight() -> int:
+	if _equipment != null:
+		var tool := _equipment.active_tool()
+		if not tool.is_empty():
+			return _quick_index_of(int(tool["instance_id"]))
 	if is_instance_valid(_weapon) and _weapon.equipped:
 		return int(_weapon.current_slot)
 	return _active if _active >= 2 else -1
+
+
+func _quick_index_of(instance_id: int) -> int:
+	for index in range(Quickbar.SLOT_COUNT):
+		var stack := _quickbar.resolve(index)
+		if not stack.is_empty() and int(stack["instance_id"]) == instance_id:
+			return index
+	return -1
 
 
 func _show_weapon(index: int) -> void:
@@ -471,6 +578,12 @@ func _update_details() -> void:
 	]
 	for index in range(_detail_values.size()):
 		_detail_values[index].text = shown[index]
+
+
+func _update_view() -> void:
+	if _view == null or _equipment == null:
+		return
+	_view.present(str(_equipment.active_tool().get("item_id", "")))
 
 
 func _update_hud() -> void:

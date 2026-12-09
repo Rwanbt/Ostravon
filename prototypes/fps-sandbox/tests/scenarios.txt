@@ -22,6 +22,7 @@ suite|lab_audio_mobility_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
 suite|inventory_layout_test|60
+suite|inventory_pickup_views_test|60
 suite|inventory_v2_test|60
 suite|inventory_world_drops_test|60
 suite|inventory_world_ergonomics_test|60

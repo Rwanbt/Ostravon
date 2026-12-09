@@ -50,6 +50,32 @@ L'emplacement actif du HUD est un état d'affichage : c'est le dernier
 emplacement de raccourci sélectionné ou recevant une assignation acceptée. Il
 ne déclenche encore aucun équipement réel.
 
+## Équipement (P2)
+
+- **Un clic sur un raccourci équipe ce qu'il porte** : la case 1 ou 2 appelle
+  les commandes d'armes existantes (`weapon_slot_1`, `weapon_slot_2`), les cases
+  3 à 6 équipednt l'outil via `InventoryToolEquipment`. **Un second clic sur la
+  case active met les mains libres**, tout comme `holster_weapon` (0).
+- **L'état est unique** : outil porté → l'arme est rangée ; arme portée →
+  l'outil est rangé. Une case ne montre donc jamais deux équipements à la fois.
+- **Pas de tir avec un outil** : l'arme étant rangée, `GunplayWeapon` refuse la
+  détente (`FireStatus.STOWED`). Un **clic gauche provisoire** fait alors
+  balayer l'outil (`ToolView.swing()`), sans récolte à cette étape.
+- **La surbrillance suit l'état réel** : l'outil porté, sinon l'arme portée,
+  sinon la dernière assignation acceptée. Le rafraîchissement est piloté par les
+  signaux `weapon_changed` et `equipment_changed` — plus seulement par les
+  mutations du sac, ce qui laissait la mauvaise case allumée pendant un
+  changement d'arme.
+- **La munition n'apparaît que portée** : rangé ou outil en main, le bloc d'arme
+  perd son compteur et la bandeau ne le répète jamais.
+- **Les six objets d'origine ont leur GLB** : au sol dans le volume de ramassage
+  (boîte de collision simple, inchangée) et en main pour les outils. Les autres
+  objets gardent leur cube provisoire.
+
+Le raccourci `weapon_slot_3` reste la commande de l'arme de précision
+d'Erwan et n'a **pas** été rebindé : équiper un outil se fait au clic sur la
+case, pas au clavier.
+
 ## Dépôt d'objet au sol
 
 Le dépôt est câblé : `world_item_field.gd` porte l'entité monde, le ramassage et
@@ -127,3 +153,11 @@ variante avec montant viendra après.
    emplacement actif.
 8. Vérifier qu'`Échap` pendant l'inventaire ferme l'inventaire sans laisser le
    jeu figé, puis ouvre le menu pause au second appui.
+9. **Équiper** : cliquer la case 3 porte la hache — l'arme se range, le compteur
+   de munitions disparaît, la case s'allume. **Recliquer la même case remet les
+   mains libres**, comme la touche `0`. Cliquer la case 2 porte la P90 et allume
+   la case 2.
+10. Clic gauche avec un outil en main : l'outil balaye et **aucune balle ne
+    part** ; le bloc d'arme reste sur « rangé ».
+11. **Ramassage en 1ʳᵉ puis en 3ᵉ personne** (F2) : la visée suit la caméra
+    utilisée, la portée et les obstacles restent mesurés depuis le personnage.

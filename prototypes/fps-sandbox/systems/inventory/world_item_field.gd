@@ -39,6 +39,7 @@ var _materials: Dictionary[int, StandardMaterial3D] = {}
 var _highlighted: int = 0
 var _controls: LocalFpsInput
 var _camera: Camera3D
+var _player: Node3D
 var _exclude := RID()
 var _origin := Vector3.ZERO
 var _prompt: Label
@@ -48,15 +49,51 @@ var _toast_remaining := 0.0
 
 
 func setup(controls: LocalFpsInput, camera: Camera3D, exclude: RID, origin: Vector3,
-		catalog: Catalog = null) -> void:
+		catalog: Catalog = null, player: Node3D = null) -> void:
 	_controls = controls
 	_camera = camera
 	_exclude = exclude
 	_origin = origin
+	_player = player
 	if catalog != null:
 		# Shared with the inventory so container transfers see one catalog owner.
 		_catalog = catalog
 		_catalog_injected = true
+
+
+# The aim follows the camera the player actually looks through: the first person
+# camera stops being current while the character view is active, which used to
+# freeze the prompt and aim the pickup at the wrong place. A camera outside the
+# player, such as the lab overview, is never used, so a scene that has not
+# switched yet keeps aiming through the first person camera.
+func _aim_camera() -> Camera3D:
+	if not is_inside_tree():
+		return _camera
+	var active := get_viewport().get_camera_3d()
+	if active != null and (active == _camera or _under_player(active)):
+		return active
+	return _camera
+
+
+func _under_player(camera: Camera3D) -> bool:
+	var node: Node = camera
+	while node != null:
+		if node == _player:
+			return true
+		node = node.get_parent()
+	return false
+
+
+# Reach and obstruction are evaluated from the character, but the ray must leave
+# the crosshair: it starts at the point of the aim line closest to the body, so
+# a camera parked behind the character cannot reach past it and the aim is never
+# skewed sideways. In first person that point is the eye itself.
+func _aim_origin(camera: Camera3D) -> Vector3:
+	if _camera == null or camera == _camera or not is_instance_valid(_player):
+		return camera.global_position
+	var forward := -camera.global_basis.z
+	var to_character := _player.global_position - camera.global_position
+	return camera.global_position + forward * maxf(0.0, to_character.dot(forward))
 
 
 func _ready() -> void:
@@ -87,10 +124,11 @@ func drop_snapshot(drop_id: int) -> Dictionary:
 
 
 func aimed_drop_id() -> int:
-	if _camera == null:
+	var camera := _aim_camera()
+	if camera == null:
 		return 0
-	var origin := _camera.global_position
-	var forward := -_camera.global_basis.z
+	var origin := _aim_origin(camera)
+	var forward := -camera.global_basis.z
 	var hit := _ray(origin, origin + forward * REACH_METERS)
 	if not hit.is_empty():
 		var body := hit.get("collider") as StaticBody3D
@@ -181,10 +219,11 @@ func can_drop_aimed(bag: Bag, instance_id: int) -> bool:
 # Returns the world position a drop would use, or {} when no placement is valid.
 # A level look falls back to the floor slightly ahead instead of the horizon.
 func aimed_placement() -> Dictionary:
-	if _camera == null:
+	var camera := _aim_camera()
+	if camera == null:
 		return {}
-	var origin := _camera.global_position
-	var direction := -_camera.global_basis.z
+	var origin := _aim_origin(camera)
+	var direction := -camera.global_basis.z
 	var placement := _placement(origin, direction)
 	if placement.is_empty():
 		placement = _placement(origin, (direction - Vector3.UP).normalized())
@@ -211,7 +250,7 @@ func _process(delta: float) -> void:
 	if _toast_remaining > 0.0:
 		_toast_remaining -= delta
 	if not _active or _controls == null or not _controls.is_captured() \
-			or _camera == null or not _camera.current:
+			or _aim_camera() == null:
 		_set_highlight(0)
 		_prompt.visible = false
 		return
@@ -321,11 +360,54 @@ func _spawn_body(drop_id: int, center: Vector3) -> void:
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.set_meta("world_drop_id", drop_id)
+	# A single box stays the collision: simple, the same volume the placement
+	# probe checks, and unchanged for every item.
 	var shape := BoxShape3D.new()
 	shape.size = DROP_SIZE
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)
+	var visual := _build_visual(_item_id_of(drop_id))
+	visual.name = "Visual"
+	body.add_child(visual)
+	add_child(body)
+	body.global_position = center
+	_settle(visual, center)
+	_bodies[drop_id] = body
+	_materials[drop_id] = visual.get_meta("glow") as StandardMaterial3D
+
+
+func _item_id_of(drop_id: int) -> String:
+	var snapshot := _drops.snapshot(drop_id)
+	if snapshot.is_empty():
+		return ""
+	var stack: Dictionary = snapshot.get("stack", {})
+	return str(stack.get("item_id", ""))
+
+
+# Original model when the catalogue item has one, provisional box otherwise.
+func _build_visual(item_id: String) -> Node3D:
+	var scene := _model_scene(item_id)
+	if scene == null:
+		return _box_visual()
+	var model := scene.instantiate() as Node3D
+	if model == null:
+		return _box_visual()
+	var glow := _glow_material()
+	var stack: Array[Node] = [model]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		if current is MeshInstance3D:
+			(current as MeshInstance3D).material_overlay = glow
+		for child in current.get_children():
+			stack.append(child)
+	var holder := Node3D.new()
+	holder.set_meta("glow", glow)
+	holder.add_child(model)
+	return holder
+
+
+func _box_visual() -> Node3D:
 	var mesh := BoxMesh.new()
 	mesh.size = DROP_SIZE
 	var material := StandardMaterial3D.new()
@@ -337,13 +419,65 @@ func _spawn_body(drop_id: int, center: Vector3) -> void:
 	material.emission_energy_multiplier = 0.0
 	mesh.material = material
 	var visual := MeshInstance3D.new()
-	visual.name = "Visual"
 	visual.mesh = mesh
-	body.add_child(visual)
-	add_child(body)
-	body.global_position = center
-	_bodies[drop_id] = body
-	_materials[drop_id] = material
+	visual.set_meta("glow", material)
+	return visual
+
+
+# Additive and unshaded: at zero energy the overlay adds nothing, so the
+# highlight stays a uniform update instead of a shader swap.
+func _glow_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	material.emission_enabled = true
+	material.emission = HIGHLIGHT_COLOR
+	material.emission_energy_multiplier = 0.0
+	return material
+
+
+# Fits the model inside the pickup volume and rests it on the floor, whatever
+# its authored scale and pivot.
+func _settle(visual: Node3D, center: Vector3) -> void:
+	if visual.get_child_count() == 0:
+		return
+	var model := visual.get_child(0) as Node3D
+	if model == null:
+		return
+	var bounds := _global_bounds(model)
+	var largest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+	if largest <= 0.0:
+		return
+	model.scale = Vector3.ONE * minf(1.0, DROP_SIZE.x / largest)
+	bounds = _global_bounds(model)
+	model.global_position += Vector3(
+		center.x - bounds.get_center().x,
+		(center.y - DROP_SIZE.y * 0.5) - bounds.position.y,
+		center.z - bounds.get_center().z)
+
+
+func _global_bounds(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		if current is MeshInstance3D:
+			var local := (current as MeshInstance3D).get_aabb()
+			var global := (current as MeshInstance3D).get_global_transform() * local
+			if first:
+				box = global
+				first = false
+			else:
+				box = box.merge(global)
+		for child in current.get_children():
+			stack.append(child)
+	return box
+
+
+func _model_scene(item_id: String) -> PackedScene:
+	return ItemModels.scene_for(item_id)
 
 
 func _despawn(drop_id: int, animate: bool = false) -> void:
@@ -355,7 +489,7 @@ func _despawn(drop_id: int, animate: bool = false) -> void:
 	if _highlighted == drop_id:
 		_highlighted = 0
 	body.collision_layer = 0
-	var visual := body.get_node_or_null("Visual") as MeshInstance3D
+	var visual := body.get_node_or_null("Visual") as Node3D
 	if not animate or visual == null:
 		body.queue_free()
 		return

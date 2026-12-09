@@ -48,13 +48,21 @@ func _run() -> void:
 	_expect(overlay.get("_detail_values")[2].text == "5", "Hover shows the hovered quantity")
 	overlay.call("_unhover", false, 2)
 	_expect(overlay.get("_detail_values")[0].text == "Outil", "Leaving restores the selection")
+	# A click equips what a cell holds; giving an item to a cell stays a drag.
+	var weapon: Node = overlay.get("_weapon")
+	var equipment: RefCounted = overlay.get("_equipment")
 	overlay.call("_select", true, 2)
-	_expect(not quickbar.call("resolve", 2).is_empty(), "Tool slot accepts the axe")
+	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
+		"Clicking a tool cell carries the tool")
+	_expect(overlay.call("_active_highlight") == 2, "The carried tool lights its cell")
+	_expect(not weapon.equipped, "Carrying a tool stows the firearm")
+	overlay.call("_select", true, 2)
+	_expect(equipment.call("active_tool").is_empty(), "Second press frees the hands")
+	_expect(overlay.call("_active_highlight") == -1, "Nothing is active with free hands")
+	var payload := {"quick": false, "index": 0, "id": int(bag.slot(0)["instance_id"])}
+	overlay.call("_drop", true, 2, payload)
 	_expect(overlay.get("_active") == 2, "Active slot follows a successful assignment")
-	overlay.call("_select", false, 2)
-	overlay.call("_select", true, 2)
-	_expect(quickbar.call("resolve", 2)["item_id"] == "lab_axe", "Tool slot refuses a bandage")
-	_expect(overlay.get("_active") == 2, "Refused assignment keeps the active slot")
+	_expect(quickbar.call("resolve", 2)["item_id"] == "lab_axe", "Tool slot accepts the axe")
 	# The weapon block owns the ammo readout; the strip must not repeat it.
 	_expect(hud.get("_quantities")[0] == "", "HUD does not repeat the pistol ammo")
 	_expect(bag.call("weight_grams") > 0, "Bag weight is reported")
@@ -63,7 +71,6 @@ func _run() -> void:
 		and backdrop.get_script().resource_path.ends_with("inventory_drop_zone.gd"),
 		"The outside-the-panel surface stays the drop target")
 	# One active cell: the carried weapon wins over the last assignment.
-	var weapon: Node = overlay.get("_weapon")
 	_expect(overlay.call("_active_highlight") == 2,
 		"The assigned cell is active while no weapon is carried")
 	weapon.equipped = true

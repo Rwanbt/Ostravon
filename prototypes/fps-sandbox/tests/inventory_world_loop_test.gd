@@ -37,6 +37,9 @@ func _run() -> void:
 	_expect(not catalog.definition("lab_bandage").is_empty(), "Shared catalog is loaded")
 	var bag: Bag = overlay.get("_bag")
 	var camera: Camera3D = _find(current_scene, "fps_controller.gd").get("first_person_camera")
+	# The lab opens on the character view; the reticle follows whichever camera
+	# is current, so the test has to aim that one.
+	camera.make_current()
 	_expect(world.call("drop_count") == 3, "Movement lab seeds three ground items")
 	var ids: Array = world.call("drop_ids")
 	_expect(ids.size() == 3 and ids == [1, 2, 3], "Drop ids are stable and sorted")
