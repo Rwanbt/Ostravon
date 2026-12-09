@@ -25,6 +25,10 @@ def main():
     parser.add_argument("--seconds", type=int, default=3)
     parser.add_argument("--rays", type=int, choices=(8, 16, 32, 64, 128), default=128,
                         help="Realtime reflection ray count for load screening")
+    parser.add_argument("--profile", choices=("direct", "occlusion", "reflections", "full", "selective"), default="full",
+                        help="Load ablation: direct HRTF plus optional direct simulation and/or reflections")
+    parser.add_argument("--reflected-sources", type=int, choices=(0, 1, 2, 4, 8),
+                        help="Static reflection budget for selective profile (16 or 32 total sources)")
     args = parser.parse_args()
     reference, output = args.reference.resolve(), args.out.resolve()
     if not output.is_dir() or any(output.iterdir()):
@@ -35,6 +39,15 @@ def main():
         parser.error("Static snapshot control is only available for impulse replay")
     if not args.sources and args.rays != 128:
         parser.error("--rays is only available for load screening")
+    if not args.sources and args.profile != "full":
+        parser.error("--profile is only available for load screening")
+    if args.profile in ("direct", "occlusion") and args.rays != 128:
+        parser.error("--rays has no effect when reflections are disabled")
+    if args.profile == "selective":
+        if args.sources not in (16, 32) or args.reflected_sources is None or args.reflection_type != 0:
+            parser.error("Selective profile requires 16/32 sources, a reflection budget and convolution")
+    elif args.reflected_sources is not None:
+        parser.error("--reflected-sources requires --profile selective")
     try:
         with args.godot.open("rb") as executable:
             if executable.read(4) != b"\x7fELF":
@@ -64,7 +77,10 @@ def main():
                    f"--static-snapshot={str(args.static_snapshot).lower()}"]
         if args.sources:
             command.extend([f"--sources={args.sources}", f"--warmup={args.warmup}", f"--seconds={args.seconds}",
-                            f"--clock-ticks={os.sysconf('SC_CLK_TCK')}", f"--rays={args.rays}"])
+                            f"--clock-ticks={os.sysconf('SC_CLK_TCK')}", f"--rays={args.rays}",
+                            f"--profile={args.profile}"])
+            if args.reflected_sources is not None:
+                command.append(f"--reflected-sources={args.reflected_sources}")
         result = subprocess.run(command, timeout=max(100, 4 * (args.warmup + args.seconds)), env={"PATH": os.defpath})
         raise SystemExit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
 

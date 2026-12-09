@@ -9,6 +9,65 @@ from pathlib import Path
 from verify_capture import load_stereo
 
 
+def verify_ablation(report: dict) -> None:
+    settings = report["backend_settings"]
+    profile = settings.get("profile")
+    if profile is None:  # Retained reports predating the controlled ablation.
+        return
+    if profile not in ("direct", "occlusion", "reflections", "full", "selective"):
+        raise ValueError("Unknown ablation profile")
+    direct_simulation = profile in ("occlusion", "full", "selective")
+    reflections = profile in ("reflections", "full") or (
+        profile == "selective" and settings["reflected_budget"] > 0)
+    for key in ("occlusion_enabled", "transmission_enabled", "air_absorption_enabled"):
+        if settings[key] is not direct_simulation:
+            raise ValueError(f"{profile}: incorrect setting {key}")
+    if (settings["reflections_enabled"] is not reflections or
+            settings["listener_reverb_enabled"] or settings["listener_reverb_send"] or
+            settings["pathing_enabled"] or not settings["direct_binaural"]):
+        raise ValueError(f"{profile}: unexpected native processing configuration")
+    observed = report["ablation_observed"]
+    fields = ("reflection_source_peak", "realtime_reflection_source_peak", "reflection_pass_delta")
+    if reflections:
+        if settings["realtime_rays"] <= 0 or any(observed[key] <= 0 for key in fields):
+            raise ValueError(f"{profile}: native reflection activity not observed")
+    elif settings["realtime_rays"] != 0 or any(observed[key] != 0 for key in fields):
+        raise ValueError(f"{profile}: reflections unexpectedly ran")
+    if profile == "selective":
+        count, budget = report["sources"], settings["reflected_budget"]
+        if count not in (16, 32) or budget not in (0, 1, 2, 4, 8):
+            raise ValueError("Invalid selective budget")
+        if settings["reflected_indices"] != [slot * count // budget for slot in range(budget)]:
+            raise ValueError("Unexpected static selection")
+        for key in ("reflection_source", "realtime_reflection_source"):
+            samples = observed[key + "_samples"]
+            if not samples or min(samples) < 0 or max(samples) != budget:
+                raise ValueError(f"{key}: observed native peak does not equal budget")
+            if observed[key + "_peak"] != max(samples):
+                raise ValueError(f"{key}: peak contradicts samples")
+
+
+def verify_selective_wet(directory: Path, report: dict) -> None:
+    if report["backend_settings"].get("profile") != "selective":
+        return
+    wet = report["selective_wet"]
+    frames = wet["frames"]
+    if wet["rate_hz"] != report["audio"]["rate_hz"] or wet["discarded_frames"] != 0:
+        raise ValueError("Wet rate or discarded-frame mismatch")
+    if not 0 < wet["destination_index"] < wet["bus_index"] or not wet["preceding_effect_classes"]:
+        raise ValueError("Invalid wet bus routing or missing native effect")
+    left, right, peak_left, peak_right = load_stereo(directory / "wet-response.f32le", frames)
+    peak = max(peak_left, peak_right)
+    for actual, recorded in ((left, wet["left_energy"]), (right, wet["right_energy"]), (peak, wet["peak"])):
+        if not math.isclose(actual, recorded, rel_tol=1e-9, abs_tol=1e-15):
+            raise ValueError("Wet audio metrics disagree with PCM")
+    if wet["signal_observed"] != (peak > 0) or wet["capture_present"] != (frames > 0):
+        raise ValueError("Wet capture flags contradict PCM")
+    budget = report["backend_settings"]["reflected_budget"]
+    if (budget == 0 and peak != 0) or (budget > 0 and (frames <= 0 or not 0 < peak < 1)):
+        raise ValueError("Unexpected wet signal for static budget")
+
+
 def verify(directory: Path) -> bool:
     report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
     audio = report["audio"]
@@ -44,6 +103,8 @@ def verify(directory: Path) -> bool:
         reasons.append("capture_clock_differs_from_wall_time")
     if report["invalid_reasons"] != reasons or report["valid"] != (not reasons):
         raise ValueError("Declared screening validity contradicts measurements")
+    verify_ablation(report)
+    verify_selective_wet(directory, report)
     print(f"{directory}: PCM verified; screening {'PASS' if not reasons else 'FAIL'} ({', '.join(reasons)})")
     return not reasons
 

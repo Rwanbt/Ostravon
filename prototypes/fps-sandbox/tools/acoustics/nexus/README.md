@@ -288,3 +288,202 @@ Le contrôle réduit se reproduit dans un nouveau dossier avec
 `--sources 8 --rays 16 --warmup 1 --seconds 3`. La qualification
 temps réel, Windows, pathing précalculé, transition continue,
 écoute casque et audit complet des licences restent ouverts.
+
+## A3.11 — ablation contrôlée des réflexions (8, 16, 32 sources)
+
+Les quatre profils ci-dessous isolent deux groupes de traitement :
+simulation directe (occlusion, transmission, absorption de l'air) et
+réflexions par source. Tous conservent le HRTF direct, la distance
+inverse native, les mêmes 72 triangles du warehouse, positions, gain
+-36 dB, stimulus PCM16, trajectoire et calendrier d'événements. Le
+pathing et la réverbération propre à l'auditeur (`apply_reverb`,
+`reverb_send`) sont explicitement désactivés dans les quatre profils ;
+le bus de convolution des réflexions par source reste configuré.
+
+| Profil | Occlusion / transmission / air | Réflexions | Rayons temps réel |
+|---|---|---|---:|
+| direct | non | non | 0 |
+| occlusion | oui | non | 0 |
+| reflections | non | oui | 128 |
+| full | oui | oui | 128 |
+
+La source upstream confirme que `reflections_enabled` pilote le flag
+de simulation et le traitement DSP, et que `realtime_rays=0` coupe
+le traçage temps réel. Les flags de simulation directe sont poussés
+séparément dans `SourceUpdateParams` (`resonance_player_spatial.cpp`,
+`resonance_server_sources.cpp`), et les coefficients de lecture
+d'occlusion/transmission sont unitaires lorsque les options sont
+désactivées. On ne simule donc pas la coupure en mettant seulement
+le gain de réverbération à zéro. Les compteurs natifs confirment
+zéro source de réflexion active et zéro passe dans les profils secs,
+contre N sources de réflexion actives et des passes non nulles dans
+les deux profils humides.
+
+Un passage par combinaison, chauffe 1 s, mesure 3 s, Godot 4.7.2
+Dummy, Ryzen 7 2700, traceur Default. Le navigateur et l'éditeur
+étaient actifs sur le poste ; aucun autre benchmark natif n'a été
+observé au démarrage. Même bibliothèque Nexus patchée que ci-dessus.
+
+| N | Profil | Frames | Dérive (s) | Mix tardifs | Passes réflexions | P95 direct (ms) | P95 réflexions (ms) | CPU (s) | RSS (Mio) | Screening |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 8 | direct | 126 976 | -0,120 | 0 | 0 | 0,002 | 0 | 0,20 | 269,2 | PASS |
+| 8 | occlusion | 126 976 | -0,120 | 0 | 0 | 0,427 | 0 | 0,28 | 269,3 | PASS |
+| 8 | reflections | 106 496 | -0,585 | 184 | 27 | 0,002 | 63,790 | 1,94 | 298,1 | FAIL |
+| 8 | full | 102 400 | -0,677 | 173 | 28 | 0,400 | 63,062 | 2,29 | 298,4 | FAIL |
+| 16 | direct | 122 880 | -0,213 | 91 | 0 | 0,004 | 0 | 0,34 | 361,7 | PASS |
+| 16 | occlusion | 126 976 | -0,137 | 44 | 0 | 0,776 | 0 | 0,42 | 361,7 | PASS |
+| 16 | reflections | 93 184 | -0,887 | 330 | 30 | 0,004 | 83,079 | 3,27 | 419,5 | FAIL |
+| 16 | full | 90 112 | -0,956 | 315 | 30 | 0,685 | 79,205 | 3,44 | 419,3 | FAIL |
+| 32 | direct | 118 784 | -0,306 | 810 | 0 | 0,004 | 0 | 0,57 | 547,4 | PASS |
+| 32 | occlusion | 122 880 | -0,213 | 707 | 0 | 1,676 | 0 | 0,71 | 547,1 | PASS |
+| 32 | reflections | 75 776 | -1,281 | 513 | 20 | 0,004 | 153,996 | 4,44 | 663,2 | FAIL |
+| 32 | full | 77 824 | -1,235 | 543 | 20 | 1,532 | 160,243 | 4,70 | 663,5 | FAIL |
+
+Le CPU est le temps cumulé utilisateur + système du processus Godot,
+sur environ trois secondes de temps réel ; il peut dépasser trois
+secondes sur plusieurs threads. Le RSS est le maximum du processus
+depuis son démarrage. Les P95 sont calculés à partir des 30 échantillons
+de la dernière passe, pas de l'ensemble des durées individuelles.
+Les mix tardifs sont les compteurs natifs récoltés comme indiqué
+précédemment, pas des frames de fallback.
+
+Les 12 cas soumettent tous les événements (24/48/96 selon N) et
+observent N sources avec mix natif. Aucun discarded frame, input_dropped,
+output_underrun, conv_mix_failed_blocks ou reverb_miss_blocks
+échantillonné. Tous les PCM sont non nuls, non saturés et leurs
+énergies sont relues indépendamment ; elles restent néanmoins très
+faibles en direct (par exemple 2,569e-11 à 8 sources) par rapport au
+profil reflections (8,460e-7). Aucun étalonnage de niveau ni
+équivalence perceptive n'est établi par ce banc de charge.
+
+Conclusion expérimentale : les réflexions temps réel sont le facteur
+dominant du déficit d'horloge sur cette configuration. Le retrait des
+réflexions suffit à respecter le seuil screening historique de 0,4 s
+dans les six essais secs, même avec la simulation directe. Cependant,
+les profils secs à 16/32 sources présentent encore des mix tardifs
+(notamment 810/707 à 32), et le budget RSS augmente. Un PASS de ce
+screening ne qualifie ni la continuité audio ni le temps réel en jeu.
+L'ablation ne sépare pas les coûts du traçage de ceux de la convolution
+des réflexions ; elle ne tranche pas non plus le coût d'un autre
+algorithme de réverbération. Pas de modification des seuils ni du
+runtime du jeu.
+
+Reproduction (un nouveau répertoire vide par cas) :
+
+```sh
+TOOLS=prototypes/fps-sandbox/tools/acoustics
+BASE=build/audio-native-qualification/nexus/ablation-new
+mkdir -p "$BASE"
+for count in 8 16 32; do
+  for profile in direct occlusion reflections full; do
+    target="$BASE/$count-$profile"
+    mkdir "$target"
+    python3 "$TOOLS/nexus/capture.py" --godot "$GODOT_BIN" \
+      --reference build/audio-a38-v2/captures/06-warehouse \
+      --out "$target" --sources "$count" --profile "$profile" \
+      --warmup 1 --seconds 3 > "$target.log" 2>&1
+    echo "$count-$profile exit=$?"
+  done
+done
+python3 "$TOOLS/nexus/verify_load.py" "$BASE"/*/
+```
+
+Le vérificateur contrôle aussi les paramètres d'ablation et la
+présence/absence effective des passes et sources de réflexion
+natives. Code 2 attendu pour une série contenant des FAIL de
+screening. Les preuves de cette campagne sont conservées sous
+`build/audio-native-qualification/nexus/ablation-v1/`, 12 reports,
+12 PCM, 12 logs et `status.log`.
+
+## A3.11 — budget statique sélectif des réflexions
+
+Campagne `selective-v1` : 16 et 32 sources, K = 0/1/2/4/8 sources
+avec réflexions temps réel, toutes les autres en binaural direct +
+occlusion, transmission et absorption de l'air. Ces traitements
+directs restent également actifs sur les K sources réfléchies.
+Même warehouse (72 triangles), cercle, trajectoire de l'auditeur,
+PCM16, gain -36 dB et cadence d'événements que l'ablation précédente.
+Le sous-ensemble fixe, imbriqué, est réparti uniformément :
+indices `floor(slot * N / K)` pour slot de 0 à K-1.
+K=0 désactive les rayons temps réel, K>0 utilise 128 rayons, traceur
+Default et convolution. Pathing et réverbération propre à l'auditeur
+restent désactivés. Ce n'est pas un LOD dynamique.
+
+Exécution séquentielle, un essai par paire N/K, chauffe 1 s et mesure
+3 s à 60 Hz, Godot 4.7.2 Dummy sur Ryzen 7 2700. Deux captures
+indépendantes : Effects/pre-limiter (mix total) et ResonanceWet
+après ResonanceAudioEffect (signal humide). Même seuil historique
+de dérive absolue < 0,4 s, inchangé.
+
+| N | K demandé/observé | Frames mix | Frames wet | Dérive (s) | Mix tardifs | Passes réflexions | P95 réflexions (ms) | P95 bus wet (ms) | CPU (s) | RSS (Mio) | Énergie wet | Screening |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 16 | 0/0 | 122880 | 122880 | -0.213369 | 88 | 0 | 0 | 0 | 0.48 | 365.7 | 0 | PASS |
+| 16 | 1/1 | 118784 | 118784 | -0.306069 | 389 | 30 | 12.856 | 0.213 | 0.93 | 369.4 | 7.76156206e-8 | PASS |
+| 16 | 2/2 | 118784 | 118784 | -0.306082 | 377 | 30 | 25.006 | 0.242 | 1.20 | 373.0 | 1.74820082e-7 | PASS |
+| 16 | 4/4 | 110592 | 110592 | -0.491985 | 388 | 28 | 47.069 | 0.250 | 1.76 | 380.4 | 2.98095162e-7 | FAIL |
+| 16 | 8/8 | 98304 | 98304 | -0.770511 | 350 | 27 | 66.390 | 0.201 | 2.31 | 394.8 | 7.30276496e-7 | FAIL |
+| 32 | 0/0 | 120832 | 122880 | -0.259502 | 843 | 0 | 0 | 0 | 0.81 | 551.1 | 0 | PASS |
+| 32 | 1/1 | 122880 | 122880 | -0.213319 | 695 | 30 | 12.297 | 0.130 | 1.06 | 554.5 | 7.12508946e-8 | PASS |
+| 32 | 2/2 | 114688 | 114688 | -0.398905 | 814 | 30 | 23.115 | 0.150 | 1.24 | 558.1 | 1.74401270e-7 | PASS |
+| 32 | 4/4 | 103424 | 103424 | -0.654352 | 745 | 30 | 41.171 | 0.177 | 2.03 | 565.6 | 3.30463132e-7 | FAIL |
+| 32 | 8/8 | 98304 | 98304 | -0.770460 | 688 | 30 | 61.004 | 0.219 | 2.71 | 580.1 | 7.02650350e-7 | FAIL |
+
+Les 30 échantillons de chaque compteur natif de sources actives de
+réflexion (total et temps réel) valent exactement K dans les dix cas.
+Tous les événements ont été soumis (48 ou 96) et N sources ont été
+observées avec mix natif. Aucun discarded frame sur les deux bus,
+ni input_dropped, output_underrun, output_blocked, reverb_miss_blocks,
+conv_mix_failed_blocks ou conv_mixer_null_blocks échantillonné.
+Signal wet exactement nul pour K=0, non nul/non saturé pour K>0.
+Les 20 PCM ont été relus et leurs métriques vérifiées indépendamment.
+Le compteur `us_reflection_apply_last` reste à zéro dans tous les cas ;
+la recherche dans le source upstream ne trouve pas d'appel à son
+setter hors de sa définition. Le coût DSP individuel ne peut donc pas
+être déduit de ce compteur ; le temps du bus wet est observé
+séparément, mais ne couvre pas toute la chaîne de convolution.
+
+Limites : six PASS du screening ne signifient pas six qualifications
+temps réel. À N=32, K=2 ne dispose que de 1,095 ms de marge ; même K=0
+présente 843 mix tardifs. K=1 est la piste de budget initial à valider
+par répétitions, pas une recommandation de production. Les valeurs
+de dérive ne sont pas strictement monotones, la variabilité de
+l'hôte et du scheduler n'est pas estimée (un essai par cas).
+La sélection régulière ne couvre que les indices pairs (hauteur
+1,4 m) dans cette matrice ; aucune variation de placement testée.
+À N=32/K=0, les deux captures diffèrent de 2048 frames ; les
+lectures de buffers ne sont pas atomiques, cause exacte non isolée.
+Pas de soustraction
+échantillon par échantillon ni d'estimation d'une réponse sèche
+alignée. La seconde capture ajoute elle-même une instrumentation
+au coût de l'essai. Aucun test de changements de budget en lecture,
+de priorisation, d'hystérésis, de crossfade, de qualité perceptive,
+de Windows ou de latence matérielle. Les P95 sont ceux des
+échantillons de la dernière passe, non des passes individuelles.
+Le compteur late_mix ne mesure pas un nombre de frames perdues.
+
+Reproduction :
+
+```sh
+TOOLS=prototypes/fps-sandbox/tools/acoustics
+BASE=build/audio-native-qualification/nexus/selective-new
+mkdir -p "$BASE"
+for n in 16 32; do
+  for k in 0 1 2 4 8; do
+    target="$BASE/$n-$k"
+    mkdir "$target"
+    python3 "$TOOLS/nexus/capture.py" --godot "$GODOT_BIN" \
+      --reference build/audio-a38-v2/captures/06-warehouse \
+      --out "$target" --sources "$n" --profile selective \
+      --reflected-sources "$k" --warmup 1 --seconds 3 > "$target.log" 2>&1
+    echo "$n-$k exit=$?"
+  done
+done
+python3 "$TOOLS/nexus/verify_load.py" "$BASE"/*/
+```
+
+Preuves conservées dans
+`build/audio-native-qualification/nexus/selective-v1/` :
+10 rapports JSON, 10 PCM mix, 10 PCM wet, 10 logs et status.log.
+Le vérificateur garde le verdict historique, contrôle les indices
+sélectionnés, les pics de sources réfléchies observés et relit le
+PCM wet. Exit 2 attendu pour cette série contenant quatre FAIL.

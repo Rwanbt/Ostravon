@@ -34,6 +34,18 @@ var rss_peak_bytes := 0
 var clock_ticks := 0
 var cpu_ticks_delta := -1
 var rays := 128
+var profile := "full"
+var direct_simulation := true
+var reflections := true
+var reflection_source_peak := 0
+var realtime_reflection_source_peak := 0
+var reflected_budget := -1
+var reflected_indices: Array[int] = []
+var reflection_source_samples: Array[int] = []
+var realtime_reflection_source_samples: Array[int] = []
+var convolution_apply_times: Array[float] = []
+var wet_effect_classes: Array[String] = []
+var wet_before: Dictionary = {}
 
 
 func _run() -> void:
@@ -67,6 +79,11 @@ func _run() -> void:
 	var before: Dictionary = server.call("get_simulation_worker_timing")
 	capture.clear_buffer()
 	var discarded_before := capture.get_discarded_frames()
+	var wet_discarded_before := 0
+	if _wet_capture != null:
+		_wet_capture.clear_buffer()
+		wet_discarded_before = _wet_capture.get_discarded_frames()
+		wet_before = server.call("get_convolution_audio_timing")
 	var cpu_before := _cpu_ticks()
 	var started := Time.get_ticks_usec()
 	await _phase(seconds * HZ, warmup * HZ, true)
@@ -77,11 +94,23 @@ func _run() -> void:
 	_sample_rss()
 	var response := capture.get_buffer(capture.get_frames_available())
 	var discarded := capture.get_discarded_frames() - discarded_before
+	var wet_response := PackedVector2Array()
+	var wet_discarded := 0
+	if _wet_capture != null:
+		wet_response = _wet_capture.get_buffer(_wet_capture.get_frames_available())
+		wet_discarded = _wet_capture.get_discarded_frames() - wet_discarded_before
 	for index in count:
 		_harvest(index)
 	var after: Dictionary = server.call("get_simulation_worker_timing")
 	var report := _report(rate, elapsed, discarded, response, before, after)
+	if _wet_capture != null:
+		report["selective_wet"] = _wet_report(rate, wet_response, wet_discarded)
+		report["selective_wet"]["convolution_before"] = wet_before
+		report["selective_wet"]["convolution_after"] = server.call("get_convolution_audio_timing")
+		report["selective_wet"]["reflection_apply_last_usec"] = _summary(convolution_apply_times)
 	var saved := _save("response.f32le", response.to_byte_array()) and _save("report.json", JSON.stringify(report, "  ").to_utf8_buffer())
+	if _wet_capture != null:
+		saved = _save("wet-response.f32le", wet_response.to_byte_array()) and saved
 	runtime.call("prepare_for_shutdown")
 	await create_timer(0.2).timeout
 	for player in players:
@@ -106,8 +135,20 @@ func _load_arguments() -> bool:
 			"--seconds": seconds = int(pair[1])
 			"--clock-ticks": clock_ticks = int(pair[1])
 			"--rays": rays = int(pair[1])
+			"--profile": profile = pair[1]
+			"--reflected-sources": reflected_budget = int(pair[1])
 			_: common.append(argument)
-	return count in [8, 16, 32, 64, 128] and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
+	direct_simulation = profile in ["occlusion", "full", "selective"]
+	reflections = profile in ["reflections", "full"] or (profile == "selective" and reflected_budget > 0)
+	if profile == "selective":
+		if count not in [16, 32] or reflected_budget not in [0, 1, 2, 4, 8]:
+			return false
+		# Nested, equally spaced selections on the circle; fixed for entire run.
+		for slot in reflected_budget:
+			reflected_indices.append(int(float(slot * count) / reflected_budget))
+	elif reflected_budget != -1:
+		return false
+	return profile in ["direct", "occlusion", "reflections", "full", "selective"] and count in [8, 16, 32, 64, 128] and rays in [8, 16, 32, 64, 128] and warmup > 0 and seconds > 0 and clock_ticks > 0 and _parse_arguments(common)
 
 
 func _setup_runtime() -> bool:
@@ -123,7 +164,7 @@ func _setup_runtime() -> bool:
 	config.pathing_enabled = false
 	config.scene_type = 1 if _tracer == "embree" else 0
 	config.reflection_type = _reflection_type
-	config.realtime_rays = rays
+	config.realtime_rays = rays if reflections else 0
 	config.max_simulation_sources = count
 	runtime.set("runtime", config)
 	root.add_child(runtime)
@@ -134,7 +175,9 @@ func _setup_runtime() -> bool:
 	camera.look_at(camera.position + _vec(_reference.listener_forward), _vec(_reference.listener_up))
 	camera.current = true
 	root.audio_listener_enable_3d = true
-	camera.add_child(ClassDB.instantiate(&"ResonanceListener"))
+	var listener := ClassDB.instantiate(&"ResonanceListener") as Node
+	listener.set("apply_reverb", false)
+	camera.add_child(listener)
 	var bus := AudioServer.get_bus_index(&"Effects")
 	var wet := AudioServer.get_bus_index(_wet_bus)
 	if server == null or wet <= bus or AudioServer.get_bus_send(wet) != &"Effects":
@@ -142,6 +185,14 @@ func _setup_runtime() -> bool:
 	capture = AudioEffectCapture.new()
 	capture.buffer_length = float(warmup + seconds + 5)
 	AudioServer.add_bus_effect(bus, capture)
+	if profile == "selective":
+		for index in AudioServer.get_bus_effect_count(wet):
+			wet_effect_classes.append(AudioServer.get_bus_effect(wet, index).get_class())
+		if wet_effect_classes.is_empty():
+			return false
+		_wet_capture = AudioEffectCapture.new()
+		_wet_capture.buffer_length = capture.buffer_length
+		AudioServer.add_bus_effect(wet, _wet_capture)
 	return true
 
 
@@ -152,10 +203,11 @@ func _setup_players(stimulus: AudioStreamWAV) -> void:
 		var player := ClassDB.instantiate(&"ResonancePlayer") as AudioStreamPlayer3D
 		var config := ResonancePlayerConfig.new()
 		config.direct_binaural_override = 1
-		config.reflections_enabled = true
-		config.simulation_occlusion_enabled = true
-		config.simulation_transmission_enabled = true
-		config.air_absorption_enabled = true
+		config.reflections_enabled = index in reflected_indices if profile == "selective" else reflections
+		config.reverb_send = false
+		config.simulation_occlusion_enabled = direct_simulation
+		config.simulation_transmission_enabled = direct_simulation
+		config.air_absorption_enabled = direct_simulation
 		player.set("player_config", config)
 		player.bus = &"Effects"
 		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
@@ -201,6 +253,11 @@ func _sample_runtime(tick: int) -> void:
 	if tick % 6 == 0:
 		var stats: Dictionary = server.call("get_simulation_worker_timing")
 		var wet: Dictionary = server.call("get_convolution_audio_timing")
+		reflection_source_peak = maxi(reflection_source_peak, int(stats.get("active_reflection_sources", 0)))
+		realtime_reflection_source_peak = maxi(realtime_reflection_source_peak, int(stats.get("active_realtime_reflection_sources", 0)))
+		reflection_source_samples.append(int(stats.get("active_reflection_sources", 0)))
+		realtime_reflection_source_samples.append(int(stats.get("active_realtime_reflection_sources", 0)))
+		convolution_apply_times.append(float(wet.get("us_reflection_apply_last", 0)))
 		direct_times.append(float(stats.get("us_run_direct", 0)))
 		reflection_times.append(float(stats.get("us_run_reflections", 0)))
 		wet_times.append(float(wet.get("us_reverb_bus_last", 0)))
@@ -268,6 +325,23 @@ func _summary(values: Array[float]) -> Dictionary:
 		"p99": sorted[ceili(sorted.size() * 0.99) - 1], "max": sorted[-1]}
 
 
+func _wet_report(rate: int, response: PackedVector2Array, discarded: int) -> Dictionary:
+	var left := 0.0
+	var right := 0.0
+	var peak := 0.0
+	for frame in response:
+		left += float(frame.x) * float(frame.x)
+		right += float(frame.y) * float(frame.y)
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	return {"frames": response.size(), "rate_hz": rate, "discarded_frames": discarded,
+		"left_energy": left, "right_energy": right, "peak": peak,
+		"capture_bus": str(_wet_bus), "capture_position": "after native wet effects",
+		"bus_index": AudioServer.get_bus_index(_wet_bus),
+		"destination_index": AudioServer.get_bus_index(&"Effects"),
+		"preceding_effect_classes": wet_effect_classes,
+		"signal_observed": peak > 0.0, "capture_present": not response.is_empty()}
+
+
 func _report(rate: int, elapsed: int, discarded: int, response: PackedVector2Array,
 		before: Dictionary, after: Dictionary) -> Dictionary:
 	var left_energy := 0.0
@@ -295,6 +369,11 @@ func _report(rate: int, elapsed: int, discarded: int, response: PackedVector2Arr
 		"events_submitted": events, "expected_events": count * seconds,
 		"not_playing_after_submit": not_playing_after_submit, "observed_mix_sources": observed_mix_sources.size(),
 		"active_source_peak": active_source_peak, "playing_peak": playing_peak,
+		"ablation_observed": {"reflection_source_peak": reflection_source_peak,
+			"realtime_reflection_source_peak": realtime_reflection_source_peak,
+			"reflection_source_samples": reflection_source_samples,
+			"realtime_reflection_source_samples": realtime_reflection_source_samples,
+			"reflection_pass_delta": int(after.get("reflection_passes", 0)) - int(before.get("reflection_passes", 0))},
 		"audio": {"capture_bus": "Effects/pre_limiter (includes routed wet bus)",
 			"frames": response.size(), "discarded_frames": discarded, "rate_hz": rate,
 			"capture_clock_minus_wall_s": clock_error, "peak": peak, "left_energy": left_energy,
@@ -311,7 +390,12 @@ func _report(rate: int, elapsed: int, discarded: int, response: PackedVector2Arr
 		"godot_process_cpu_seconds": float(cpu_ticks_delta) / clock_ticks if cpu_ticks_delta >= 0 else null,
 		"godot_process_cpu_percent_of_one_core": float(cpu_ticks_delta) * 100000000.0 / (clock_ticks * elapsed) if cpu_ticks_delta >= 0 else null,
 		"hardware_latency": {"valid": false, "reason": "Dummy driver"},
-		"backend_settings": {"tracer": server.call("get_simulation_tracer_profile"), "realtime_rays": rays,
+		"backend_settings": {"tracer": server.call("get_simulation_tracer_profile"), "realtime_rays": rays if reflections else 0,
+			"profile": profile, "reflections_enabled": reflections, "occlusion_enabled": direct_simulation,
+			"reflected_budget": reflected_budget if profile == "selective" else null,
+			"reflected_indices": reflected_indices,
+			"transmission_enabled": direct_simulation, "air_absorption_enabled": direct_simulation,
+			"listener_reverb_enabled": false, "listener_reverb_send": false,
 			"max_simulation_sources": count, "reflection_type": _reflection_type, "pathing_enabled": false,
 			"direct_binaural": true, "max_polyphony_per_player": 1,
 			"native_library_sha256": FileAccess.get_sha256("res://addons/nexus_resonance/bin/linux/libnexus_resonance.so")},
