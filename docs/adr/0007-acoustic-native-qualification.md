@@ -23,14 +23,52 @@ serveur, aucun changement des événements réseau, aucun délai artificiel loca
 
 | Solution | Preuve | Limite actuelle |
 |---|---|---|
-| GDScript A3 | 22 captures, tests géométriques, porte mobile directe, 14/15 screening charge | Dégradation du champ indirect, pas de HRTF physique, T60 non démontré |
-| Nexus / Steam Audio | Source Linux reconstruite, correctif scène vide et API lecture validé ; signal natif binaural, 4 replays communs | Porte ouverte/fermée identique, pathing désactivé, décroissance tardive non prouvée, charge, licences et Windows non qualifiés |
-| OMG Audio | Source Linux reconstruite, captures HRTF/occlusion statique réelles ; 9 cas comparables | 5/5 screenings CPU invalides, gain/limiteur différents, limite 24 voix, objet non libéré, Windows/GPU non validés |
+| GDScript A3 | 22/22 captures historiques réanalysées et intégrité validée ; 18 diagnostics binauraux exploitables ; porte mobile directe ; 14/15 screening charge | Dégradation du champ indirect, absence de HRTF physique, aucun EDT/T20/T30/T60 large bande valide |
+| Nexus / Steam Audio | Correctif scène vide, sortie binaurale ; réparation du routage wet ; queue humide réelle dans pièce fermée et porte ouverte ~6,49× l'énergie de la porte fermée, également sous Embree | RT60 non prouvé, pathing désactivé, 5/5 charges à 8–128 invalides avec 128 rayons, licences et Windows non qualifiés |
+| OMG Audio | Captures HRTF/occlusion réelles ; 9 cas comparables ; mode GPU disponible et sortie réelle après initialisation ; nettoyage de fin de sonde testé | 5/5 CPU haute qualité, 5/5 CPU allégés et GPU 8 sources invalides en temps réel ; biais HRTF frontal, panic EGL GPU et Windows non qualifiés |
 
-Les mesures OMG ne permettent pas de conclure à l'impossibilité d'une
-configuration GPU ou CPU moins coûteuse. Nexus n'est pas déclaré vainqueur
-sur la seule base du correctif ou de la sortie binaurale. Voir
+Les mesures OMG ne permettent pas de conclure à l'impossibilité de toutes les
+configurations GPU/CPU sur d'autres machines ou après optimisation. Nexus ne
+peut être retenu à ce stade : ses premières charges réelles échouent aussi,
+malgré des progrès mesurables sur les réflexions. Voir
 [runbook et résultats](../runbooks/acoustic-benchmark.md).
+
+## Preuves supplémentaires du 9 décembre — décision toujours ouverte
+
+- Nouveau calcul non destructif des **22 PCM A3** avec la version finale de
+  l'analyseur : 22 signaux/captures valides, 18 diagnostics binauraux valides,
+  zéro estimation large bande EDT, T20, T30 ou T60 valide. Conservation des
+  données brutes et des résultats invalides, sans assouplissement de seuil.
+- **Nexus :** le bus de réverbération était placé avant le bus `Effects` dans
+  l'ordre de mixage Godot, donc sans envoi effectif vers `Effects`. Le banc
+  crée désormais `ResonanceWet` **après** `Effects` et capture séparément wet
+  et mix final. Dans la pièce fermée : énergie totale ~0,005132, dont
+  ~0,001137 wet, activité wet jusqu'à ~2,26 s ; seul l'EDT de la sortie
+  wet isolée a été estimé à 0,473 s (R² 0,992, 9 points). Aucun T20/T30/T60
+  fiable. Portes : sortie ouverte/fermée ~6,49× d'énergie, via réflexions ;
+  le direct reste obstrué dans les deux positions, ce qui ne constitue **pas**
+  une preuve de pathing ou de diffraction physique.
+- **Nexus sous charge :** entrepôt, 1 s de chauffe/3 s mesure, 8/16/32/64/128
+  sources, rayons 128 : dérives respectives -0,585/-0,956/-1,246/-1,815/
+  -2,315 s, tous invalides au seuil commun ±0,4 s ; le cas 128 présente
+  également une anomalie de comptage. Le benchmark fournit des compteurs
+  natifs, non une mesure CPU/DSP indépendante par thread.
+- **OMG CPU allégé :** qualité 0, budget de rendu 0, 128 rayons, 2 rebonds,
+  16 rayons tardifs ; cinq charges invalides avec dérives -0,864/-1,096/
+  -1,061/-1,514/-1,444 s. Ne pas comparer leur qualité comme identique à
+  la configuration CPU haute.
+- **OMG GPU :** mode GPU signalé actif par le backend après attente, PCM stéréo
+  réellement capturé à 8 sources, mais -0,817 s de dérive (invalide).
+  L'identité de l'adaptateur GPU, la VRAM et le panic EGL à l'arrêt restent à
+  qualifier. Biais frontal HRTF +5,27 dB reproduit, cause non établie.
+- Les sorties natives ont été mesurées sous Linux avec `Dummy` pour la
+  capture numérique : cela **n'établit pas** la latence matérielle, la qualité
+  perceptive au casque, la compatibilité Windows ou la stabilité de production.
+
+Le contrat A3.13–A3.14 présenté dans
+[la référence des événements](../runbooks/acoustic-event-reference.md) est
+entièrement hors ligne : entrées/repère tête/temps de vol et cas local sans
+retard supplémentaire, **sans branchement à un backend en jeu**.
 
 ## Conditions de sélection finale
 
@@ -54,9 +92,10 @@ sur la seule base du correctif ou de la sortie binaurale. Voir
 ## Suite et non-objectifs
 
 A3.12 : références physiques et calculs de diagnostic préparés, calibration
-runtime non engagée. A3.13 : mapping tirs/pas/autres et cohérence de propagation
-à implémenter après qualification ; A3.14 : délai sur trajet distant, directivité,
-HRTF et listener tête, sans retard artificiel de la commande locale. Les délais
-théoriques ne sont pas encore des délais mesurés dans le moteur. A4 air/eau,
+runtime non engagée. A3.13 : inventaire des familles d'événements et contrat
+hors ligne de propagation ; A3.14 : temps de vol, directivité de référence et
+angles de tête vérifiés mathématiquement, mais **aucune HRTF ou horloge distante
+branchée au gameplay**. Les délais théoriques ne sont pas encore des délais
+mesurés dans le moteur. Aucun retard artificiel sur le local. A4 air/eau,
 A5 multijoueur, A6 suppression du prototype restent bloqués par les critères
 ci-dessus. Aucun merge ni déploiement demandé.

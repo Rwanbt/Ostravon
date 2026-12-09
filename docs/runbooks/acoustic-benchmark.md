@@ -286,3 +286,132 @@ Import via runner réussi ; pas de nouvelle causalité du segfault OGG initial.
 20 tests Python réussis. Preuves locales sous `build/audio-a38-v2/` et
 `build/audio-native-qualification/`. Pas de validation Windows ni écoute
 humaine de ces extensions sur périphérique réel.
+
+## Reprise expérimentale — intégrité du runner et événements
+
+Pour recalculer les **mêmes PCM bruts** avec l'analyseur courant, sans écraser
+les captures ni les anciens rapports :
+
+```sh
+python3 prototypes/fps-sandbox/tools/acoustics/acoustic_campaign.py \
+  --reanalyze-existing build/audio-a38-v2/captures \
+  --out build/audio-a38-reanalysis-new
+```
+
+Le nouveau dossier de sortie doit ne pas exister. Chaque configuration reçoit
+un rapport, même si la lecture, le processus natif, la vérification des
+fixtures ou l'analyse échoue. La campagne **continue** ; `campaign.json`
+conserve les erreurs, le code de sortie `2` signale une campagne terminée
+avec au moins une capture invalide. Les fichiers PCM d'origine ne changent pas.
+Le runner de charge préserve aussi le rapport original malformé sous
+`report.invalid-original.json` et marque explicitement invalide le profil
+GNU time absent, tronqué ou non fini ; aucune valeur CPU/RSS n'est inventée.
+
+La préparation réversible A3.13–A3.14 est détaillée dans
+[la référence des événements et de la tête](acoustic-event-reference.md).
+Le contrat et ses calculs de vol/directivité restent **hors ligne** ; ni les
+événements réseau ni les sons de gameplay ne sont migrés. Le délai ajouté au
+feedback local reste zéro dans cette référence. Une horloge commune et une
+écoute sur casque restent indispensables avant toute mise en jeu.
+
+## Checkpoint de qualification native — deuxième passage Linux
+
+Les mesures suivantes proviennent de PCM effectivement émis sous Godot
+4.7.2 sur le Ryzen 7 2700 et la capture numérique `Dummy`. La machine
+exécutait aussi des processus interactifs ; cela interdit d'extrapoler les
+résultats à une cible de production isolée. Les critères de durée, de signal
+et d'intégrité ne sont pas modifiés pour faire passer les candidats.
+
+### Réanalyse des captures GDScript
+
+Sans nouvelle restitution ni écrasement des originaux :
+`build/audio-a38-v3/reference-reanalysis/campaign.json` contient 22/22
+captures avec signal et intégrité valides, 18/22 diagnostics binauraux
+valides et aucune estimation large bande EDT, T20, T30, T60 valide. Ce résultat
+est indépendant de la réussite des traitements acoustiques avancés ; un
+signal réel ne garantit pas une décroissance résolue.
+
+### Nexus — les réflexions parviennent enfin à la sortie
+
+Dans la configuration précédente, Nexus créait ou déplaçait son bus humide
+en amont de `Effects` ; or Godot traite les envois de bus de droite vers la
+gauche. Le nouveau probe pré-crée le bus humide **après** `Effects`, vérifie
+son envoi vers `Effects` et enregistre à la fois le mix final et le wet isolé.
+Le changement est limité au banc natif ; ni le bus de production ni le
+correctif source historique de Nexus ne sont modifiés.
+
+Pour une pièce fermée, on mesure maintenant une énergie L+R totale
+~0,005132, dont ~0,001137 sur le wet isolé. Le wet se prolonge jusqu'à
+~2,26 s après le début du signal. Analyse du wet seul : EDT estimé
+~0,473 s (R² ~0,992 sur 9 points) ; T20/T30/T60 **invalides**. Sur le mix
+final, même l'EDT reste invalide selon les critères stricts. La durée
+d'activité wet ne constitue pas un RT60.
+
+Avec les mêmes snapshots et stimulus, l'énergie finale de porte fermée
+est ~`2.3652445e-8`, contre ~`1.5355067e-7` ouverte, soit ~6,49× ou
++8,12 dB. Le même phénomène apparaît pour les traceurs Default et Embree.
+La ligne directe reste bloquée dans les deux positions : la différence vient
+du retour indirect, pas d'une preuve de pathing. La géométrie mobile est
+échantillonnée en snapshots ; pas de validation d'une porte qui se déplace
+continûment pendant la restitution. Les probes précalculées de pathing
+restent à construire/valider avant de parler de diffraction physique.
+
+Pour la charge commune d'entrepôt (1 s chauffe, 3 s mesure, 60 Hz,
+réflexions 128 rayons), la matrice native Nexus présente :
+
+| Émetteurs | Dérive audio / mur s | État |
+|---:|---:|---|
+| 8 | -0,585 | Invalide : horloge |
+| 16 | -0,956 | Invalide : horloge |
+| 32 | -1,246 | Invalide : horloge |
+| 64 | -1,815 | Invalide : horloge |
+| 128 | -2,315 | Invalide : horloge et comptage |
+
+Tous ces cas ont une sortie numérique non nulle, mais aucun ne passe le seuil
+absolu de 0,4 s. Les compteurs de convolution et de simulation donnent des
+indices de coût mais ne sont pas des profils indépendants des threads ou des
+échéances matérielles. Un essai diagnostique supplémentaire à 8 sources et
+16 rayons reste invalide (dérive -0,678 s) ; baisse des rayons et baisse
+de fidélité ne suffisent donc pas à valider ce contexte d'exécution.
+
+### OMG — réglage CPU allégé et disponibilité GPU
+
+La campagne OMG CPU initiale qualité 2/budget 1 (voir plus haut) échouait.
+Un second screening explicitement **moins fidèle** utilise qualité 0,
+budget de rendu 0, 128 rayons, deux rebonds, 16 rayons tardifs et maintient
+la diffraction/les fixtures. Toujours 8–128 sources dans le même entrepôt :
+
+| Émetteurs | Dérive s | Tick natif moyen échantillonné ms | État |
+|---:|---:|---:|---|
+| 8 | -0,864 | 13,59 | Invalide |
+| 16 | -1,096 | 23,91 | Invalide |
+| 32 | -1,061 | 32,23 | Invalide |
+| 64 | -1,514 | 45,53 | Invalide |
+| 128 | -1,444 | 45,14 | Invalide |
+
+Les cinq cas produisent du signal, sans rejet du tampon Godot, mais pas
+une restitution temps réel selon la condition de durée. Le compteur natif de
+fallback signale du calcul dans le callback, pas des trames prouvées perdues.
+
+La première tentative GPU a été muette faute de disponibilité vérifiée.
+Après attente dédiée de ~5,7 s et exposition des seuls nœuds de périphériques
+nécessaires dans le sandbox, le backend a déclaré `compute=gpu` avec des ticks
+GPU terminés ; **un vrai signal stéréo** a été capturé à 8 sources. La dérive
+reste -0,817 s/3 s (invalide). Le backend ne révèle pas l'identité de
+l'adaptateur (GPU physique versus fallback logiciel), ni sa VRAM ; un panic
+EGL à la fermeture figure dans les logs. Aucune matrice GPU complète
+réalisée. Le biais HRTF en champ frontal d'environ +5,27 dB est reproductible
+et inexpliqué. Le nettoyage explicite des ressources du probe OMG supprime
+le warning de fuite dans les essais CPU contrôlés ; ce constat ne garantit
+pas une absence de fuite en production ou après usage GPU.
+
+### Conclusion provisoire
+
+Le chemin Nexus de retour humide fonctionne **réellement** et les portes
+affectent ses sorties. OMG fonctionne aussi en mode CPU et peut initialiser
+son mode GPU, mais aucune des configurations comparées ne tient actuellement
+la synchronisation audio sous les charges mesurées. **Aucun candidat n'est
+retenu.** Il manque pathing, transitions continues, mesures longues sur hôte
+calme, charges simultanées/continues comparables, profilage séparé du DSP,
+latence avec loopback, Windows, écoute casque et licences de redistribution.
+La PR #46 et le runtime acoustique en production restent inchangés.
