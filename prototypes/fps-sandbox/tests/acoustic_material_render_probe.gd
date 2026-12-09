@@ -60,6 +60,19 @@ func _run() -> void:
 	var restored := await _measure(&"stone")
 	_expect(restored.paths == stone.paths and absf(restored.energy - stone.energy) < 0.015,
 		"Material A/B is reversible")
+	LabEarlyReflections.set_cache_enabled(_feedback, false)
+	var uncached := await _measure(&"stone")
+	LabEarlyReflections.set_cache_enabled(_feedback, true)
+	await _measure(&"stone")
+	var hits := renderer._delay_cache.hits
+	var cached := await _measure(&"stone")
+	_expect(renderer._delay_cache.hits > hits and cached.paths == uncached.paths
+		and absf(cached.peak - uncached.peak) < 0.001
+		and absf(cached.left - uncached.left) < 0.015
+		and absf(cached.right - uncached.right) < 0.015,
+		"Warm PCM reuse preserves captured peak, directional energy and path count")
+	print("CACHE_CAPTURE uncached_peak=%.6f cached_peak=%.6f uncached_energy=%.6f cached_energy=%.6f" %
+		[uncached.peak, cached.peak, uncached.energy, cached.energy])
 	print("MATERIAL_CAPTURE dry=%.6f metal=%.6f stone=%.6f fabric=%.6f" %
 		[dry.peak, metal.peak, stone.peak, fabric.peak])
 	print("MATERIAL_ENERGY dry=%.6f metal=%.6f stone=%.6f fabric=%.6f" %

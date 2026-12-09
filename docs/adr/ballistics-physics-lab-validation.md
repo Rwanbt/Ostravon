@@ -427,3 +427,100 @@ wet-only 6000 Hz to 250 Hz energy-amplitude ratios metal 0.829430,
 fabric 0.054483. The latter uses equal-amplitude tones through actual
 selected geometric paths. Human listening, Windows, late reverberation,
 multi-bounce propagation and production-scale profiling remain open.
+
+## A3.5 — geometric late-field prototype
+
+The A1–A3.4 checkpoint is published on the audio branch at `8903f99`.
+The experimental late field uses six reverse rays from the listener,
+at most two reflecting surfaces per sampled ray and one verified
+source connection. It estimates retained energy and sampled escape,
+then selects one of three wet-only native reverb buses from a decay
+proxy. Higher reflection orders are approximated by DSP, not traced.
+No zone assignment, new asset, networking or simulation change.
+
+The F1 Audio switch is session-only and off by default until human
+calibration. One additional late input per event shares the existing
+24-voice pool and 0.5 amplitude-sum budget; early paths are scaled
+proportionally when required. At most 118 indirect rays per tick
+(48 early reflection, 34 detour, 36 late; A2 separate). Late PCM
+predelay is 50–250 ms, gain <= 0.15; contributions below 0.005
+are discarded. Existing native tails decay after input stops.
+The three reverb buses are global DSP resources; tail overlap,
+scene transitions and their CPU cost remain profiling topics.
+
+Linux Godot 4.7.2 geometry/pipeline 16/16 on the final targeted
+run (including blocked source connection and the long route in
+a larger metallic room); audio/mobility 44/44.
+The real-time wet-only Dummy probe passed 8/8. A 20 ms pulse gave
+the following captured energy norms and durations above -40 dB
+relative to peak: closed concrete 0.155618 / 742 ms, wood
+0.054185 / 516 ms, open concrete 0.023500 / 516 ms. Fabric
+falls below the contribution threshold; empty space returns
+no wet input. Category trim -6 dB and independent bypass verified.
+These are not measured RT60 values or perceptual validation.
+40 local suites, 1,202 checks, exit 0 in a separate local run.
+Full regression: 40 local suites and all 13 ENet scenarios, 1,467
+checks, exit 0 (14 geometry checks at the time). The two additional
+geometry assertions passed in the targeted final run; no runtime
+code changed between those runs.
+
+## A3.6 — acoustic cache and budgets
+
+Exact per-physics-batch ray memoization across early reflection,
+detour and late-field solvers. Capacity 118, key includes both exact
+endpoints and the exclusion RID list, hits and misses discarded after
+the batch; no cross-tick geometry reuse. Twelve-entry LRU of exact
+integer PCM predelays, checking original data/rate/channel layout.
+Conservative payload limits 6 MiB cached + 6 MiB pooled delayed
+streams, not total process memory. Rank two admitted wet events by
+estimated audibility, preserve dry submission order. A2 has a
+separate 96-ray/viewport/tick reserve, retry next tick on overload;
+initial direct cues can briefly play unoccluded if no sample fits.
+
+Linux Ryzen 7 2700, 120 active ticks each, 16 identical submitted
+events/tick, two resolved, late field on: 10320 vs 4440 native rays,
+1824 vs 1088 µs elapsed callback P95, 717 PCM hits, 367176 retained
+bytes. Workload is deliberately repetitive; no GPU or audio mixer
+CPU included. Geometry/cache 30/30, 104 direct voices all start,
+10 deferred, max 94 actual rays/tick. A/B render: same peak
+0.056034 and energy norm 0.786504; 24/24 material probe including
+cache A/B, late 8/8, detour 13/13, reflection 26/26, dry 7/7,
+occlusion 10/10. Audio/mobility 48/48 targeted final. F1 cache
+toggle and manual diagnostics. Real-world performance and audible
+overload behavior, total DSP memory, Windows and human calibration
+remain open.
+
+Separate heterogeneous probe 2/2 (16 distinct emitters, moving
+listener, varied sample and pitch): 10116 vs 8676 rays, 2472 vs
+1835 µs P95; 720 rendered paths in both modes. Max 13947 vs
+13210 µs; no PCM hits in this workload, 1474374 bytes retained.
+Full regression: 41 local suites and all 13 ENet scenarios,
+1502 checks, exit 0. The additional UI diagnostics assertion
+passed in the separate 48/48 final targeted run.
+
+## A3.7 — controlled listening recipe
+
+Standalone acoustic lab via the main menu, nine geometries and eight
+processing modes, seven existing fixed recorded shots, real observed
+feedback renderer. No server, auto-play, or persisted mix change.
+Capture appended after Effects limiter and removed at scene exit;
+1.6 s window, 0.5 s settling and residual warning, JSON measurements.
+Manual procedure in `docs/runbooks/acoustic-calibration.md`.
+
+Godot 4.7.2 Linux: scene 28/28, real-time capture 33/33 with Dummy;
+same 33/33 with Vulkan Forward+ RTX 3060, 960 × 540, 60 FPS cap,
+Dummy audio (not human listening). Distance peaks 0.324815 at 1 m,
+0.243953 at 10 m, 0.050122 at 40 m, 0.014167 at 100 m, 0.002355
+at 200 m, zero at 251 m. Side energy reverses; blocked direct
+0.018681 vs side reflection 0.105785 vs removed 0.018681;
+door open/closed/reopened 0.053412/0.018681/0.053412.
+Full regression 42 local suites and all 13 ENet scenarios,
+1532 checks, exit 0.
+
+Forward+ process maximum RSS 907180 KiB, user/system CPU
+11.87/2.26 s over 52.97 s elapsed; includes the whole lab,
+GPU driver, assets, captures, and mixer, not isolated DSP cost.
+Initial Linux listening feedback from Erwan: acceptable to continue;
+no per-scenario sign-off, Windows validation or production approval.
+No new calibration values. Continuous player movement, competitive
+overload behavior and real multiplayer audio load remain open.

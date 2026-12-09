@@ -1,6 +1,6 @@
 # Proposition — calibration acoustique du laboratoire existant
 
-Statut : **A1 et A2 implémentés localement, calibration humaine ouverte ; A3.1–A3.4 implémentés localement (réflexions, contournements et matériaux des tirs), A3.5–A3.7 puis A4–A5 proposés**. Base étudiée : `dev` à `5582227`,
+Statut : **A1 à A3.4 publiés sur la branche audio au commit `8903f99` ; A3.5–A3.7 implémentés et soumis à publication ; recette automatique réussie, premier retour d’écoute d’Erwan positif, recette complète et Windows ouverts ; A4–A5 proposés**. Base étudiée : `dev` à `5582227`,
 Godot 4.7.2. La validation humaine du sprint, de la nage et de la référence
 de mix reste ouverte. A2 a été poursuivi sur demande explicite ; les réglages restent expérimentaux et la recette humaine est toujours ouverte. Ce document ne constitue pas un arbitrage définitif.
 
@@ -466,14 +466,237 @@ Le classement peut éliminer un trajet diffus pourtant valide.
 - Restent à valider : écoute humaine Windows/Linux, valeurs de matériau,
   mesures de coût en charge et généralisation au-delà des tirs.
 
-### Suite de A3
+### A3.5 — Réverbération et rebonds multiples
 
-- **A3.5 — Réverbération et rebonds multiples** : champ tardif distinct,
-  alimenté par l'énergie restante et l'ouverture du volume.
-- **A3.6 — Cache acoustique et optimisation** : profilage, invalidation
-  géométrique et budgets en charge.
-- **A3.7 — Calibration et recette auditive** : scènes comparatives,
-  mesures spectrales et écoute sur les deux postes.
+`LabLateFieldGeometry` explore six rayons inverses autour de l'auditeur.
+Chaque rayon atteint une première surface réelle, repart selon la loi
+spéculaire et recherche une deuxième surface. Le dernier segment entre
+la source et cette deuxième surface doit être visible, toucher la même
+surface finie avec la bonne normale et rester dans l'hémisphère sortant.
+La deuxième réflexion est diffuse au sens de l'approximation A3.4.
+Deux rebonds sont donc validés ; les ordres supérieurs sont représentés
+par le DSP, et non tracés individuellement. Les ouvertures manquées
+par les six directions cardinales ne sont pas détectées.
+
+Les amplitudes des trajets sont le produit de leurs facteurs de matériau
+et de l'atténuation sur la longueur totale. La moyenne des énergies
+échantillonnées est convertie en amplitude ; elle est encore réduite
+par l'indice de fermeture, défini par les surfaces rencontrées (sur
+douze segments possibles). La réflectivité énergétique et la longueur
+des segments, en comptant zéro pour les fuites/non-continuations,
+déterminent un indice de décroissance. Un même volume n'est donc pas
+traité de la même façon selon les matériaux ou les ouvertures.
+Ce n'est pas une mesure de RT60 ni un estimateur complet du volume.
+
+Un seul retour tardif centré par tir, à délai relatif >= 50 ms et
+<= 250 ms, est envoyé vers l'un de trois bus natifs wet-only
+(`AcousticLateShort`, `AcousticLateMedium`, `AcousticLateLong`).
+Le choix dépend de l'indice de décroissance (seuils 0,10 et 0,25 s),
+pas d'une zone ou d'un preset assigné à la scène. Les ressources DSP
+sont fixes pour éviter de modifier brutalement les queues déjà actives :
+room size 0,2/0,5/0,8, damping 0,85/0,65/0,35 ; ces paramètres restent
+à calibrer. Les queues se terminent naturellement quand les entrées
+s'arrêtent, y compris au bypass ; aucun dry additionnel dans le DSP.
+
+**F1 Audio → Réverbération et rebonds multiples (A/B)** : désactivé
+par défaut durant la recette pour préserver la référence A3.4. Bascule
+de session indépendante des réflexions précoces, des matériaux A3.4
+et des contournements. Le retour tardif utilise toujours les profils
+de matériau afin d'estimer la perte de rebond. Aucun nouveau trim.
+Bus tardifs → Gunshots → Effects → Master, comme les retours précoces.
+Pas de zone obligatoire, ni d'asset ni de dépendance supplémentaire.
+
+18 rayons tardifs au maximum par événement, soit 118 rayons indirects
+par tick avec les lots précédents (48 réflexion + 34 contournement
++ 36 tardif ; A2 séparé). Au plus deux chemins précoces et un retour
+tardif par événement ; même pool de 24 voix, 16 événements en attente,
+amplitude tardive <= 0,15, somme relative commune <= 0,5, suppression
+des contributions sous le seuil 0,005. Les premières réflexions
+sont réduites proportionnellement si la réserve du retour tardif
+est nécessaire ; elles restent inchangées en bypass. Le direct
+reste prioritaire. Les trajectoires et le choix DSP sont figés au
+départ de chaque événement ; pas de recalcul sur une queue en cours.
+
+#### Validation A3.5
+
+- Géométrie/pipeline : 16/16 au dernier passage ciblé. Le test
+  couvre aussi la connexion source obstruée et le choix du bus
+  long dans un volume métallique de 26 × 10 × 26 m.
+  Pièce 10 × 4 × 10 m,
+  béton : 6 trajets connectés, fermeture 1, amplitude 0,047712,
+  indice de décroissance 0,151326 s. Même pièce tissu :
+  amplitude 0,002470, indice 0,052478 s (sous le seuil audible
+  expérimental). Trois parois retirées : fuite échantillonnée
+  0,583333, 2 trajets, amplitude 0,008050, indice 0,042763 s.
+- Capture Dummy 8/8 : impulsion de bruit de 20 ms, retour
+  tardif seul, durée observée au-dessus de -40 dB du pic :
+  béton 742 ms, bois 516 ms, béton ouvert 516 ms. Normes
+  d'amplitude énergétique 0,155618 / 0,054185 / 0,023500.
+  Ces durées ne sont pas des RT60. Le trim -6 dB réduit le
+  retour du facteur attendu ; bypass sans nouvelle entrée et
+  résidu négligeable, PCM d'origine intact. Les mesures
+  dépendent du pilote et des paramètres DSP.
+- Régression complète : 40 suites locales et 13 scénarios ENet,
+  1467 vérifications, sortie 0. Cette campagne incluait les 14
+  assertions initiales de géométrie ; les deux assertions
+  supplémentaires ont été validées ensuite dans le test ciblé 16/16,
+  sans changement du code de présentation.
+- Restent à valider : écoute des tirs en situation, Windows,
+  charge CPU et mémoire réelle (y compris les trois bus),
+  situations complexes et directions non échantillonnées,
+  propagation d'ordre supérieur et calibration. Pas de preuve
+  de qualité finale du champ réverbéré.
+
+### A3.6 — Cache acoustique et optimisation
+
+Deux caches indépendants, locaux au service de présentation :
+
+- `LabAcousticRayCache` mémorise les résultats (y compris les rayons
+  sans impact) par origine et extrémité exactes et liste exacte des RID
+  exclus. Les trois solveurs indirects partagent les mêmes paramètres
+  de collision ; les six rayons de découverte sont communs aux
+  réflexions et au champ tardif. Pas de quantification spatiale.
+  Maximum 118 entrées, vidées à la fin de chaque batch synchrone et
+  automatiquement lors d'un changement de tick ou d'espace physique.
+  Aucun hit, miss, collider ou trajet n'est réutilisé entre deux ticks.
+  Les matériaux sont relus pendant chaque résolution ; déplacement,
+  apparition, retrait ou changement de collision d'un obstacle sont
+  donc pris en compte au tick suivant, sans registre de portes.
+- `LabAcousticDelayCache` conserve au plus douze variantes PCM en LRU,
+  indexées par ressource et nombre exact d'octets de silence (pitch
+  compris). Comparaison des octets sources, fréquence et stéréo à
+  chaque réutilisation ; clips bouclés et formats non pris en charge
+  exclus. Aucun changement de délai ou de pitch, aucune copie
+  filtrée à froid. Chaque variante retardée <= 256 Kio ; comptage
+  conservateur du snapshot source + copie retardée <= 6 Mio pour
+  le cache. Les 24 lecteurs peuvent conserver au plus 6 Mio de PCM
+  retardé supplémentaire ; ces plafonds ne sont pas des mesures de
+  mémoire totale (objets Godot, assets, DSP et allocateur exclus).
+
+La limite de deux événements indirects par tick est inchangée.
+En surcharge, les deux événements retenus parmi les 16 admis
+sont choisis par une estimation de niveau et distance (égalité FIFO).
+La lecture directe garde l'ordre original ; si la file est déjà pleine
+le nouveau tir conserve son direct sans travail indirect.
+Le plafond logique reste 118 rayons indirects/tick ; les raycasts
+effectifs, réutilisations et requêtes logiques sont comptés séparément.
+Le cache ne permet pas de dépasser le nombre de recherches autorisé.
+24 lecteurs indirects, trois retours maximum par événement avec A3.5.
+
+Le budget A2 devient partagé par viewport : 96 rayons/tick maximum.
+Une voix réserve trois rayons avant un échantillon complet et rend
+le reliquat inutilisé. Si la réserve manque, une voix active conserve
+sa dernière cible de filtrage et réessaie au tick suivant. Un nouveau
+tir démarre sans occlusion connue, puis est corrigé progressivement.
+Ce mode dégradé évite de supprimer les tirs, mais peut laisser passer
+leur attaque à travers une paroi lors d'une surcharge ; il devra être
+évalué en A3.7 (pas une règle de perception compétitive validée).
+Plafond combiné théorique dans un viewport du lab : 214 rayons/tick.
+Ce n'est pas un budget global de toutes les scènes ou de tous les
+viewports. La polyphonie des voix directes reste propre aux émetteurs.
+
+**F1 Audio → Cache acoustique (A/B)** : activé par défaut ; bypass
+des deux caches, mêmes solveurs et même mix. **Actualiser le diagnostic
+acoustique** affiche rayons, cache PCM, événements écartés, pic de voix,
+P95 et maximum du temps écoulé des 120 derniers ticks actifs du
+service ; les compteurs A2 sont affichés séparément. Pas de collecte
+à vide ni de calcul géométrique sur le callback DSP/serveur dédié.
+
+#### Validation A3.6
+
+- Test dédié 30/30 : égalité des résultats, exclusions et déplacement
+  millimétrique, ouverture/fermeture, couche et matériaux, invalidation
+  PCM, LRU et priorités. Rafale directe 104 voix : 94 traitées
+  immédiatement, 10 reportées, toutes démarrées et échantillonnées
+  après reprise ; pic 94 rayons, total 104.
+- Ryzen 7 2700, Linux Godot 4.7.2, 120 ticks actifs par configuration,
+  16 événements identiques soumis/tick, deux retenus, A3.5 activé,
+  réinitialisation des voix entre rafales. Sans cache : 10 320 demandes
+  et raycasts, P95 1824 µs, max 10788 µs ; avec cache : 10 320 demandes,
+  4440 raycasts (57 % évités), 717 réutilisations PCM, P95 1088 µs
+  (40,4 % de baisse), max 1201 µs, payload PCM retenu 367176 octets.
+  Le benchmark favorise les rafales répétées ; le bénéfice varie
+  lorsque les sources, pitchs ou positions diffèrent. Les temps sont
+  des durées écoulées sur le callback physique, pas du CPU DSP/GPU,
+  ni une garantie de performance en monde ouvert.
+- Sonde hétérogène séparée `acoustic_cache_load_probe.gd` (2/2) :
+  16 sources distinctes, auditeur mobile, sept clips et pitch variable,
+  120 ticks par mode. 10116 demandes dans chaque mode, 10116 vs 8676
+  raycasts (14,2 % évités), 720 retours dans les deux modes. P95
+  2472 vs 1835 µs (25,8 % de baisse), pics 13947 vs 13210 µs.
+  Aucun hit PCM, 1474374 octets retenus : l'intérêt du cache exact
+  de délai dépend fortement de la répétition des variantes. Les
+  pics de durée ne sont pas négligeables ; admission adaptative
+  du cache PCM et profilage en jeu à évaluer selon les mesures.
+- Sondes temps réel Dummy : matériaux et cache A/B 24/24,
+  pic 0,056034 et norme énergétique 0,786504 identiques à six décimales
+  avec ou sans cache chaud ; champ tardif 8/8, contournements 13/13,
+  réflexions 26/26, direct 7/7, occlusion 10/10. UI/mobilité 48/48
+  au dernier passage ciblé.
+- Régression complète : 41 suites locales et 13 scénarios ENet,
+  1502 vérifications, sortie 0. Une assertion UI supplémentaire
+  sur le diagnostic a ensuite passé le test ciblé 48/48.
+- Pas de cache spatial persistant inter-ticks ni de partitionnement
+  du monde à ce stade. Validation du rendu réel, CPU DSP et mémoire
+  du processus en charge avec des sources indépendantes réelles,
+  comportement concurrentiel du budget A2, Windows et écoute humaine
+  restent nécessaires avant un objectif de production.
+
+### A3.7 — Calibration et recette auditive
+
+Scène indépendante `labs/acoustic_lab/acoustic_lab.tscn`, accessible
+depuis le menu principal, sans serveur ni personnage actif. Neuf
+configurations visibles et reproductibles : terrain sans réflecteur,
+façade, mur/retour latéral, angle, porte décalée, pièce béton,
+entrepôt métallique, tunnel et pièce absorbante. Les géométries
+construites possèdent des collisions réelles ; la surface décorative
+du terrain n'en a pas pour obtenir la référence sans obstacle.
+Contrôles de distance, direction, porte, paroi et matériau selon
+la scène. L'auditeur est placé à des positions de référence, non
+déplacé par un contrôleur FPS. Le jeu réel reste nécessaire pour
+la recette des déplacements et des tirs simultanés.
+
+Huit modes, du direct sans occlusion au traitement complet,
+avec bascules d'isolement et de cache. Sept clips existants joués
+à pitch et gain fixes via `GunplayFeedback._play_reflective_shot`
+et une voix observée. Lecture uniquement sur action volontaire ;
+pas de changement des préférences ou des trims. Capture temporaire
+sur Effects, après limiteur, retirée en quittant la scène. Fenêtre
+1,6 s et décroissance préalable 0,5 s ; avertissement si résidu
+détecté, mesures de crête/normes stéréo, géométrie, chemins et
+diagnostic exportables en JSON. Ce ne sont ni des LUFS, ni des
+dB SPL, ni un RT60.
+
+Linux Godot 4.7.2 : test scène 28/28, sonde temps réel Dummy 33/33,
+répétée avec Vulkan Forward+ RTX 3060 à 960 × 540, plafond 60 FPS,
+pilote Dummy : 33/33. Pics du même clip Pistolet 1, trim +6 dB,
+Effects 0 dB : 1/10/40/100/200/251 m =
+0,324815 / 0,243953 / 0,050122 / 0,014167 / 0,002355 / 0.
+À 10 m, côté gauche norme G/D 2,597274 / 1,651321, inversion
+symétrique à droite. Mur masqué : 0,018681 sans réflexion,
+0,105785 avec paroi latérale métallique, 0,018681 après retrait.
+Porte : 0,053412 ouverte, 0,018681 fermée, 0,053412 rouverte.
+Pièce béton : six connexions tardives fermée, quatre ouverte,
+zéro à la position extérieure choisie. Entrepôt : route longue ;
+tunnel : quatre connexions, fuite détectée ; tissu : retour
+tardif géométrique inférieur au béton. Le signal total contient
+le direct ; ne pas assimiler sa crête à la seule réverbération.
+
+Campagne complète : 42 suites locales et 13 scénarios ENet,
+1532 vérifications, sortie 0. Le passage Forward+ a mesuré
+907180 Kio de RSS maximale du processus, 11,87 s CPU utilisateur
+et 2,26 s système sur 52,97 s écoulées. Ce chiffre inclut moteur,
+assets, rendu, capture et DSP ; ni VRAM, ni coût audio isolé,
+ni benchmark de charge en partie. Deux avertissements Wayland
+de décoration/icône, sans erreur de script.
+
+**Recette humaine partielle :** Erwan a testé le laboratoire sur son poste Linux et a indiqué « ça passe » avant d’autoriser le commit, le push et la PR vers dev. Ce retour global ne valide pas individuellement R01–R12 ni Windows. Pour compléter la recette, suivre
+[`docs/runbooks/acoustic-calibration.md`](../runbooks/acoustic-calibration.md)
+sur Windows et Linux, comparer à niveau constant et fournir les
+relevés. Aucun nouveau seuil de présentation ni réglage DSP
+approuvé ; champ tardif toujours opt-in dans le jeu. Ne pas déclarer
+A3 intégralement validé ni passer à une calibration compétitive
+avant les retours humains et mesures en charge.
 
 ### Critères pour terminer A3
 

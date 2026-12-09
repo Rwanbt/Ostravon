@@ -43,14 +43,14 @@ static func mirror_point(source: Vector3, listener: Vector3,
 ## validation each. One sampled patch per plane; this is not exhaustive.
 static func find_paths(space: PhysicsDirectSpaceState3D, source: Vector3,
 		listener: Vector3, search_radius: float, excluded: Array[RID] = [],
-		material_response: bool = false) -> Dictionary:
+		material_response: bool = false, cache: LabAcousticRayCache = null) -> Dictionary:
 	var paths: Array[Dictionary] = []
 	var planes: Array[Dictionary] = []
 	var queries := 0
 	if search_radius <= EPSILON or source.distance_to(listener) <= EPSILON:
 		return {"paths": paths, "queries": queries}
 	for direction in DIRECTIONS:
-		var candidate := _ray(space, listener, listener + direction * search_radius, excluded)
+		var candidate := _ray(space, listener, listener + direction * search_radius, excluded, cache)
 		queries += 1
 		if candidate.is_empty() or candidate.collider is CharacterBody3D or candidate.normal.is_zero_approx():
 			continue
@@ -75,9 +75,9 @@ static func find_paths(space: PhysicsDirectSpaceState3D, source: Vector3,
 					break
 			if not duplicate:
 				queries += 1
-				if _reaches_surface(space, listener, path.point, candidate, excluded):
+				if _reaches_surface(space, listener, path.point, candidate, excluded, cache):
 					queries += 1
-					if _reaches_surface(space, source, path.point, candidate, excluded):
+					if _reaches_surface(space, source, path.point, candidate, excluded, cache):
 						path["surface"] = surface
 						path["mode"] = &"specular"
 						if material_response:
@@ -98,7 +98,7 @@ static func find_paths(space: PhysicsDirectSpaceState3D, source: Vector3,
 		if incidence <= 0.01 or departure <= 0.01 or point.distance_to(specular_point) < MIN_SCATTER_SEPARATION:
 			continue
 		queries += 1
-		if not _reaches_surface(space, source, point, candidate, excluded):
+		if not _reaches_surface(space, source, point, candidate, excluded, cache):
 			continue
 		var length := source.distance_to(point) + listener.distance_to(point)
 		var factor := LabAcousticMaterial.scattered_factor(surface, incidence * departure)
@@ -110,7 +110,9 @@ static func find_paths(space: PhysicsDirectSpaceState3D, source: Vector3,
 
 
 static func _ray(space: PhysicsDirectSpaceState3D, start: Vector3, finish: Vector3,
-		excluded: Array[RID]) -> Dictionary:
+		excluded: Array[RID], cache: LabAcousticRayCache) -> Dictionary:
+	if cache != null:
+		return cache.cast(space, start, finish, excluded)
 	var query := PhysicsRayQueryParameters3D.create(start, finish, WORLD_MASK, excluded)
 	query.collide_with_areas = false
 	query.hit_from_inside = true
@@ -118,9 +120,9 @@ static func _ray(space: PhysicsDirectSpaceState3D, start: Vector3, finish: Vecto
 
 
 static func _reaches_surface(space: PhysicsDirectSpaceState3D, start: Vector3,
-		point: Vector3, candidate: Dictionary, excluded: Array[RID]) -> bool:
+		point: Vector3, candidate: Dictionary, excluded: Array[RID], cache: LabAcousticRayCache) -> bool:
 	var direction := start.direction_to(point)
-	var hit := _ray(space, start + direction * EPSILON, point + direction * EPSILON, excluded)
+	var hit := _ray(space, start + direction * EPSILON, point + direction * EPSILON, excluded, cache)
 	return not hit.is_empty() and hit.rid == candidate.rid \
 		and hit.position.distance_to(point) <= HIT_TOLERANCE \
 		and hit.normal.dot(candidate.normal) > 0.98

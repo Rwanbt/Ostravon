@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=7 format=3]
+[gd_resource type="AudioBusLayout" load_steps=10 format=3]
 
 [sub_resource type="AudioEffectHardLimiter" id="Limiter_effects"]
 ceiling_db = -1.0
@@ -28,6 +28,33 @@ db = 0
 cutoff_hz = 10000.0
 resonance = 0.5
 db = 0
+
+[sub_resource type="AudioEffectReverb" id="Late_short"]
+predelay_msec = 0.0
+predelay_feedback = 0.0
+room_size = 0.2
+damping = 0.85
+spread = 1.0
+dry = 0.0
+wet = 1.0
+
+[sub_resource type="AudioEffectReverb" id="Late_medium"]
+predelay_msec = 0.0
+predelay_feedback = 0.0
+room_size = 0.5
+damping = 0.65
+spread = 1.0
+dry = 0.0
+wet = 1.0
+
+[sub_resource type="AudioEffectReverb" id="Late_long"]
+predelay_msec = 0.0
+predelay_feedback = 0.0
+room_size = 0.8
+damping = 0.35
+spread = 1.0
+dry = 0.0
+wet = 1.0
 
 [resource]
 bus/1/name = &"Effects"
@@ -151,3 +178,30 @@ bus/16/volume_db = 0.0
 bus/16/send = &"Gunshots"
 bus/16/effect/0/effect = SubResource("LP_10000")
 bus/16/effect/0/enabled = true
+
+bus/17/name = &"AcousticLateShort"
+bus/17/solo = false
+bus/17/mute = false
+bus/17/bypass_fx = false
+bus/17/volume_db = 0.0
+bus/17/send = &"Gunshots"
+bus/17/effect/0/effect = SubResource("Late_short")
+bus/17/effect/0/enabled = true
+
+bus/18/name = &"AcousticLateMedium"
+bus/18/solo = false
+bus/18/mute = false
+bus/18/bypass_fx = false
+bus/18/volume_db = 0.0
+bus/18/send = &"Gunshots"
+bus/18/effect/0/effect = SubResource("Late_medium")
+bus/18/effect/0/enabled = true
+
+bus/19/name = &"AcousticLateLong"
+bus/19/solo = false
+bus/19/mute = false
+bus/19/bypass_fx = false
+bus/19/volume_db = 0.0
+bus/19/send = &"Gunshots"
+bus/19/effect/0/effect = SubResource("Late_long")
+bus/19/effect/0/enabled = true

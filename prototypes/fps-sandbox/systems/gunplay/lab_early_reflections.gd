@@ -8,6 +8,8 @@ const ENABLE_META := &"lab_early_reflections_enabled"
 const DETOUR_META := &"lab_indirect_paths_enabled"
 const MAX_DETOUR_RAYS_PER_TICK := 34
 const MATERIAL_META := &"lab_acoustic_materials_enabled"
+const LATE_META := &"lab_late_field_enabled"
+const CACHE_META := &"lab_acoustic_cache_enabled"
 const TICKET_META := &"lab_shot_ticket"
 const SEARCH_RADIUS := 30.0
 const MAX_EVENTS_PER_TICK := 2
@@ -16,8 +18,9 @@ const MAX_PATHS_PER_EVENT := 2
 const MAX_VOICES := 24
 const MAX_AMPLITUDE_SUM := 0.5
 const MIN_AMPLITUDE := 0.005
-const MAX_DELAY_S := 0.25
-const MAX_PCM_BYTES := 262144
+const MAX_DELAY_S := LabAcousticDelayCache.MAX_DELAY_S
+const MAX_PCM_BYTES := LabAcousticDelayCache.MAX_BYTES
+const PROFILE_WINDOW := 120
 # Provisional pressure-amplitude factors, not measured material data.
 const REFLECTIVITY := {
 	&"concrete": 0.45, &"stone": 0.45, &"metal": 0.55,
@@ -41,6 +44,14 @@ var dropped_events := 0
 var rendered_paths := 0
 var dropped_paths := 0
 var last_paths: Array[Dictionary] = []
+var last_late: Dictionary = {}
+var ray_requests_total := 0
+var max_ray_requests_per_tick := 0
+var _ray_cache := LabAcousticRayCache.new()
+var _delay_cache := LabAcousticDelayCache.new()
+var _tick_times: Array[int] = []
+var _profile_index := 0
+var max_active_voices := 0
 
 
 static func scope(context: Node) -> Node:
@@ -70,7 +81,31 @@ static func set_materials_enabled(context: Node, value: bool) -> void:
 
 
 static func any_enabled(context: Node) -> bool:
-	return enabled(context) or detours_enabled(context)
+	return enabled(context) or detours_enabled(context) or late_enabled(context)
+
+
+static func late_enabled(context: Node) -> bool:
+	# Explicit opt-in during A3.5 calibration; existing mix remains the baseline.
+	return bool(scope(context).get_meta(LATE_META, false))
+
+
+static func cache_enabled(context: Node) -> bool:
+	return bool(scope(context).get_meta(CACHE_META, true))
+
+
+static func set_cache_enabled(context: Node, value: bool) -> void:
+	scope(context).set_meta(CACHE_META, value)
+	var renderer := existing(context)
+	if renderer != null:
+		renderer._ray_cache.clear()
+		renderer._delay_cache.clear()
+
+
+static func set_late_enabled(context: Node, value: bool) -> void:
+	scope(context).set_meta(LATE_META, value)
+	var renderer := existing(context)
+	if not value and renderer != null:
+		renderer.cancel_kind(&"late")
 
 
 static func set_detours_enabled(context: Node, value: bool) -> void:
@@ -140,11 +175,17 @@ func submit(source: Node3D, at: Vector3, clip: AudioStream,
 
 
 func _physics_process(_delta: float) -> void:
+	var started := Time.get_ticks_usec()
+	var before_queries := _ray_cache.queries
+	_ray_cache.enabled = cache_enabled(self)
+	_delay_cache.enabled = _ray_cache.enabled
 	var tick_rays := 0
 	var detour_rays := 0
-	var sampled := 0
 	var events := _events
 	_events = []
+	var camera := get_viewport().get_camera_3d()
+	var profile: Dictionary = LabSpatialAudio.PROFILES[&"Gunshots"]
+	var selected := _select_events(events, camera, profile)
 	for event in events:
 		var source := event.source.get_ref() as Node3D
 		var direct: Node = null
@@ -155,13 +196,10 @@ func _physics_process(_delta: float) -> void:
 			release(direct)
 		if not is_instance_valid(source):
 			continue
-		var camera := get_viewport().get_camera_3d()
-		if any_enabled(self) and camera != null and sampled < MAX_EVENTS_PER_TICK:
+		if selected.has(event.ticket):
 			var position: Vector3 = event.position
 			var listener := camera.global_position
-			var profile: Dictionary = LabSpatialAudio.PROFILES[&"Gunshots"]
 			if position.distance_to(listener) < float(profile.max_distance):
-				sampled += 1
 				var exclusions: Array[RID] = []
 				_exclude_ancestors(source, exclusions)
 				_exclude_ancestors(camera, exclusions)
@@ -169,17 +207,33 @@ func _physics_process(_delta: float) -> void:
 				var paths: Array = []
 				if enabled(self):
 					var result := LabReflectionGeometry.find_paths(space,
-						position, listener, SEARCH_RADIUS, exclusions, materials_enabled(self))
+						position, listener, SEARCH_RADIUS, exclusions, materials_enabled(self), _ray_cache)
 					tick_rays += int(result.queries)
 					paths.append_array(result.paths)
 				if detours_enabled(self) and detour_rays < MAX_DETOUR_RAYS_PER_TICK:
 					var indirect := LabIndirectGeometry.find_path(space, position, listener,
-						exclusions, MAX_DETOUR_RAYS_PER_TICK - detour_rays)
+						exclusions, MAX_DETOUR_RAYS_PER_TICK - detour_rays, _ray_cache)
 					detour_rays += int(indirect.queries)
 					paths.append_array(indirect.paths)
 				last_paths = _rank_paths(paths, profile)
+				last_late = {}
+				var wet: Dictionary = {}
+				if late_enabled(self):
+					var late := LabLateFieldGeometry.estimate(space, position, listener, profile, exclusions, _ray_cache)
+					tick_rays += int(late.queries)
+					last_late = late
+					wet = late.path
+					if not wet.is_empty() and wet.amplitude >= MIN_AMPLITUDE:
+						var early_sum := 0.0
+						for path in last_paths:
+							early_sum += float(path.amplitude)
+						if early_sum + float(wet.amplitude) > MAX_AMPLITUDE_SUM:
+							for path in last_paths:
+								path.amplitude *= (MAX_AMPLITUDE_SUM - float(wet.amplitude)) / early_sum
 				for path in last_paths:
 					_render_path(event, path)
+				if not wet.is_empty() and wet.amplitude >= MIN_AMPLITUDE:
+					_render_path(event, wet)
 		elif any_enabled(self):
 			dropped_events += 1
 		if direct is LabOcclusionVoice:
@@ -187,10 +241,50 @@ func _physics_process(_delta: float) -> void:
 		elif direct is AudioStreamPlayer3D or direct is AudioStreamPlayer:
 			direct.play()
 	max_detour_rays_per_tick = maxi(max_detour_rays_per_tick, detour_rays)
-	rays_total += tick_rays + detour_rays
-	max_rays_per_tick = maxi(max_rays_per_tick, tick_rays + detour_rays)
+	var actual_queries := _ray_cache.queries - before_queries
+	rays_total += actual_queries
+	max_rays_per_tick = maxi(max_rays_per_tick, actual_queries)
+	ray_requests_total += tick_rays + detour_rays
+	max_ray_requests_per_tick = maxi(max_ray_requests_per_tick, tick_rays + detour_rays)
+	# Release hit dictionaries and collider references at the end of the
+	# synchronous batch; no geometry snapshot survives to the next tick.
+	_ray_cache.clear()
+	var active := 0
+	for slot in _slots:
+		active += int(slot.voice.playing)
+	max_active_voices = maxi(max_active_voices, active)
+	_record_tick(Time.get_ticks_usec() - started)
 	if _events.is_empty():
 		set_physics_process(false)
+
+
+## Select wet work only. Dry voices keep their original submission order
+## and are never dropped by this ranking. Tie-break by ticket (FIFO).
+func _select_events(events: Array[Dictionary], camera: Camera3D, profile: Dictionary) -> Dictionary:
+	var selected := {}
+	if not any_enabled(self) or camera == null:
+		return selected
+	var candidates: Array[Dictionary] = []
+	var listener := camera.global_position
+	var range_m := float(profile.max_distance)
+	for event in events:
+		if not is_instance_valid(event.source.get_ref()):
+			continue
+		if event.direct != null:
+			var voice: Node = event.direct.get_ref() as Node
+			if not is_instance_valid(voice) or int(voice.get_meta(TICKET_META, -1)) != event.ticket:
+				continue
+		var distance := listener.distance_to(event.position)
+		if distance >= range_m:
+			continue
+		var score := db_to_linear(float(event.gain_db)) * minf(1.0, float(profile.unit_size) / maxf(distance, 0.01))
+		score *= clampf(1.0 - distance / range_m, 0.0, 1.0)
+		candidates.append({"ticket": event.ticket, "score": score})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary):
+		return a.ticket < b.ticket if a.score == b.score else a.score > b.score)
+	for index in mini(candidates.size(), MAX_EVENTS_PER_TICK):
+		selected[candidates[index].ticket] = true
+	return selected
 
 
 func _render_path(event: Dictionary, path: Dictionary) -> void:
@@ -199,17 +293,18 @@ func _render_path(event: Dictionary, path: Dictionary) -> void:
 		dropped_paths += 1
 		return
 	var kind: StringName = path.get("kind", &"reflection")
-	var bus := LabAcousticMaterial.filter_bus(int(path.get("cutoff_hz", 0)))
+	var bus: StringName = path.get("bus", LabAcousticMaterial.filter_bus(int(path.get("cutoff_hz", 0))))
 	# Never fall through to Master if the filter route is absent.
 	if bus.is_empty() or AudioServer.get_bus_index(bus) < 0:
 		dropped_paths += 1
 		return
-	var padded := delayed_pcm(event.clip, path.extra_delay_s, event.pitch)
+	var padded := _delay_cache.get_delayed(event.clip, path.extra_delay_s, event.pitch)
 	if padded == null:
 		dropped_paths += 1
 		return
 	var voice := slot.voice
 	voice.bus = bus
+	voice.panning_strength = 0.0 if kind == &"late" else 1.0
 	voice.global_position = path.point
 	voice.stream = padded
 	voice.pitch_scale = event.pitch
@@ -226,28 +321,31 @@ func _render_path(event: Dictionary, path: Dictionary) -> void:
 ## decoder or copied recording variant. Gunshot imports are small PCM WAVs.
 ## Unsupported/looped sources fall back to dry rather than a false echo.
 static func delayed_pcm(clip: AudioStream, seconds: float, pitch: float) -> AudioStreamWAV:
-	if not clip is AudioStreamWAV or clip.loop_mode != AudioStreamWAV.LOOP_DISABLED:
-		return null
-	if clip.format != AudioStreamWAV.FORMAT_16_BITS:
-		return null
-	if not is_finite(seconds) or not is_finite(pitch) or seconds < 0.0 or seconds > MAX_DELAY_S or pitch <= 0.0 or pitch > 4.0:
-		return null
-	var frame_bytes := 4 if clip.stereo else 2
-	var frames := roundi(seconds * clip.mix_rate * pitch)
-	var original: PackedByteArray = clip.data
-	var prefix_bytes := frames * frame_bytes
-	if original.is_empty() or original.size() + prefix_bytes > MAX_PCM_BYTES:
-		return null
-	var pcm := PackedByteArray()
-	pcm.resize(prefix_bytes)
-	pcm.fill(0)
-	pcm.append_array(original)
-	var delayed := AudioStreamWAV.new()
-	delayed.format = clip.format
-	delayed.mix_rate = clip.mix_rate
-	delayed.stereo = clip.stereo
-	delayed.data = pcm
-	return delayed
+	return LabAcousticDelayCache.uncached(clip, seconds, pitch)
+
+
+func _record_tick(elapsed: int) -> void:
+	if _tick_times.size() < PROFILE_WINDOW:
+		_tick_times.append(elapsed)
+	else:
+		_tick_times[_profile_index] = elapsed
+	_profile_index = (_profile_index + 1) % PROFILE_WINDOW
+
+
+func diagnostics() -> Dictionary:
+	var sorted: Array[int] = _tick_times.duplicate()
+	sorted.sort()
+	var p95: int = 0 if sorted.is_empty() else sorted[ceili(sorted.size() * 0.95) - 1]
+	return {"ray_requests": ray_requests_total, "raycasts": rays_total,
+		"ray_hits": _ray_cache.hits, "ray_usec": _ray_cache.ray_usec,
+		"max_raycasts_per_tick": max_rays_per_tick, "max_requests_per_tick": max_ray_requests_per_tick,
+		"pcm_hits": _delay_cache.hits, "pcm_misses": _delay_cache.misses,
+		"pcm_entries": _delay_cache.size(), "pcm_bytes_retained": _delay_cache.bytes_retained,
+		"active_tick_samples": sorted.size(), "tick_p95_usec": p95,
+		"tick_max_usec": 0 if sorted.is_empty() else sorted[-1],
+		"max_active_voices": max_active_voices,
+		"dropped_events": dropped_events, "dropped_paths": dropped_paths,
+		"rendered_paths": rendered_paths}
 
 
 func _rank_paths(paths: Array, profile: Dictionary) -> Array[Dictionary]:
@@ -314,6 +412,8 @@ func cancel_kind(kind: StringName) -> void:
 		if slot.kind == kind:
 			_stop_slot(slot)
 	last_paths = last_paths.filter(func(path: Dictionary): return path.get("kind", &"reflection") != kind)
+	if kind == &"late":
+		last_late = {}
 	if _events.is_empty():
 		set_physics_process(false)
 

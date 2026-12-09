@@ -115,6 +115,12 @@ godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_ref
 godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_indirect_render_probe.gd
 # Absorption spectrale et diffusion des réflexions selon la surface :
 godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_material_render_probe.gd
+# Champ tardif et décroissance selon l'ouverture et les matériaux :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_late_field_render_probe.gd
+# Profilage A/B avec sources distinctes et auditeur mobile :
+godot --headless --path . --fixed-fps 60 --script res://tests/acoustic_cache_load_probe.gd
+# Recette du laboratoire acoustique (capture réelle du mix) :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_lab_render_probe.gd
 godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_dry_equivalence_probe.gd
 ```
 
@@ -392,10 +398,34 @@ passe-bas natifs alimentent Gunshots, puis Effects. Deux chemins indirects
 au total par tir (spéculaire, diffus ou contournement), 24 voix et au plus
 82 rayons indirects par tick (48 réflexions + 34 contournements). Le direct
 est conservé si le budget est saturé. Désactiver les matériaux conserve
-les rebonds spéculaires historiques.
+les rebonds spéculaires historiques. **Réverbération et rebonds multiples
+(A/B)** est désactivée par défaut pendant la recette : elle recherche
+des trajets à deux rebonds, estime la fuite et l'absorption, et alimente
+un retour tardif wet-only dont le DSP approxime les rebonds supérieurs.
+Activée, elle ajoute jusqu'à 36 rayons par tick (118 indirects au total)
+et un retour par tir dans le même pool de 24 voix. Les queues décroissent
+naturellement. La bascule ne modifie pas les trims.
+**Cache acoustique (A/B)** (activé par défaut) partage les rayons
+identiques dans un tick et conserve douze variantes de PCM retardé ;
+aucune géométrie n'est conservée entre deux ticks. En surcharge,
+le service privilégie les tirs estimés les plus audibles, sans
+écarter leur signal direct. Les requêtes d'occlusion directe sont
+limitées à 96 par tick et viewport ; en surcharge, les nouveaux
+sons directs démarrent sans occlusion connue et sont corrigés
+à la reprise. **Actualiser le diagnostic acoustique** affiche
+les compteurs, le PCM retenu et les temps du service indirect.
+
+Le menu principal propose **Laboratoire acoustique** (A3.7) :
+neuf environnements contrôlés, huit modes A/B, sept clips de tir fixes,
+distance/direction, parois, matériaux et portes modifiables selon la
+scène. Aucun son automatique ; mesures du bus Effects et relevé JSON.
+La [procédure de recette](../../docs/runbooks/acoustic-calibration.md)
+précise les comparaisons et les limites, notamment l'écoute humaine,
+les déplacements FPS et les tests en charge Windows/Linux.
 Les sept imports de tirs sont PCM sans compression ; les fichiers
 WAV sources restent identiques. Les valeurs sont expérimentales.
-Pas de réverbération tardive ni de simulation quantitative de diffraction ou d'épaisseur. La sonde
+La réverbération tardive reste expérimentale : ni mesure de RT60 ni
+simulation quantitative de diffraction ou d'épaisseur. La sonde
 `acoustic_occlusion_render_probe.gd` mesure la différence à distance fixe.
 Pour reproduire la comparaison, ajouter `-- --legacy` à la commande
 de la sonde spatiale. Les valeurs sont à valider à l'écoute.

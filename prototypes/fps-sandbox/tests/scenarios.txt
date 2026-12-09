@@ -27,6 +27,9 @@ suite|acoustic_reflection_pipeline_test|60
 suite|acoustic_indirect_geometry_test|60
 suite|acoustic_indirect_pipeline_test|60
 suite|acoustic_material_test|60
+suite|acoustic_late_field_test|60
+suite|acoustic_cache_test|60
+suite|acoustic_lab_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
 suite|jump_slide_landing_test|60

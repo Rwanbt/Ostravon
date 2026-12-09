@@ -240,6 +240,32 @@ func _check_mix() -> void:
 		_expect(LabEarlyReflections.materials_enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
 			"Enabling materials does not allocate a pool before the first shot")
 
+	var late := mixer.find_child("AcousticLateField", true, false) as CheckButton
+	_expect(late != null and not late.button_pressed, "F1 exposes opt-in late field A/B")
+	if late != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		late.button_pressed = true
+		_expect(LabEarlyReflections.late_enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
+			"Enabling late field does not allocate a pool before the first shot")
+		late.button_pressed = false
+		_expect(not LabEarlyReflections.late_enabled(feedback) and LabEarlyReflections.enabled(feedback)
+			and LabEarlyReflections.materials_enabled(feedback) and LabAudioMix.snapshot() == mix_before,
+			"Late bypass preserves early material processing and category mix")
+
+	var cache := mixer.find_child("AcousticCache", true, false) as CheckButton
+	_expect(cache != null and cache.button_pressed, "F1 exposes independent cache A/B")
+	if cache != null and feedback != null:
+		var mix_before := LabAudioMix.snapshot()
+		cache.button_pressed = false
+		_expect(not LabEarlyReflections.cache_enabled(feedback) and LabEarlyReflections.enabled(feedback)
+			and LabAudioMix.snapshot() == mix_before, "Cache bypass changes neither paths nor mix")
+		cache.button_pressed = true
+		_expect(LabEarlyReflections.cache_enabled(feedback) and LabEarlyReflections.existing(feedback) == null,
+			"Cache A/B does not allocate any voices before a real shot")
+	var acoustic_stats := mixer.find_child("AcousticDiagnostics", true, false) as Label
+	_expect(acoustic_stats != null and acoustic_stats.text.contains("aucun tir traité")
+		and LabEarlyReflections.existing(feedback) == null, "Diagnostics are available without allocating an audio renderer")
+
 	var all_routed := true
 	for bus: StringName in LabAudioMix.DEFAULTS:
 		var index := AudioServer.get_bus_index(bus)

@@ -10,13 +10,13 @@ const MIN_LENGTH := 0.15
 
 
 static func find_path(space: PhysicsDirectSpaceState3D, source: Vector3,
-		listener: Vector3, excluded: Array[RID] = [], budget: int = MAX_QUERIES) -> Dictionary:
+		listener: Vector3, excluded: Array[RID] = [], budget: int = MAX_QUERIES, cache: LabAcousticRayCache = null) -> Dictionary:
 	var result := {"paths": [], "queries": 0}
 	var distance := source.distance_to(listener)
 	if distance < MIN_LENGTH or budget < 1:
 		return result
 	var forward := listener.direction_to(source)
-	var first := _ray(space, listener, source, excluded)
+	var first := _ray(space, listener, source, excluded, true, cache)
 	result.queries += 1
 	if first.is_empty() or first.collider is CharacterBody3D or first.normal.is_zero_approx():
 		return result
@@ -24,7 +24,7 @@ static func find_path(space: PhysicsDirectSpaceState3D, source: Vector3,
 	# direct intersection. Never exclude the obstruction from validation.
 	var center: Vector3 = first.position
 	if result.queries < budget:
-		var reverse := _ray(space, source, listener, excluded)
+		var reverse := _ray(space, source, listener, excluded, true, cache)
 		result.queries += 1
 		if not reverse.is_empty() and reverse.rid == first.rid:
 			center = (center + reverse.position) * 0.5
@@ -43,10 +43,10 @@ static func find_path(space: PhysicsDirectSpaceState3D, source: Vector3,
 			if waypoint.distance_to(listener) < MIN_LENGTH or waypoint.distance_to(source) < MIN_LENGTH:
 				continue
 			result.queries += 1
-			if not _ray(space, listener, waypoint, excluded, false).is_empty():
+			if not _ray(space, listener, waypoint, excluded, false, cache).is_empty():
 				continue
 			result.queries += 1
-			if not _ray(space, source, waypoint, excluded, false).is_empty():
+			if not _ray(space, source, waypoint, excluded, false, cache).is_empty():
 				continue
 			var length := listener.distance_to(waypoint) + source.distance_to(waypoint)
 			var bend := (waypoint - source).normalized().angle_to((listener - waypoint).normalized())
@@ -68,11 +68,13 @@ static func find_path(space: PhysicsDirectSpaceState3D, source: Vector3,
 
 
 static func _ray(space: PhysicsDirectSpaceState3D, start: Vector3, finish: Vector3,
-		excluded: Array[RID], trim_finish: bool = true) -> Dictionary:
+		excluded: Array[RID], trim_finish: bool, cache: LabAcousticRayCache) -> Dictionary:
 	var direction := start.direction_to(finish)
-	var query := PhysicsRayQueryParameters3D.create(start + direction * ENDPOINT_MARGIN,
-		finish - direction * ENDPOINT_MARGIN if trim_finish else finish + direction * ENDPOINT_MARGIN,
-		LabReflectionGeometry.WORLD_MASK, excluded)
+	var from := start + direction * ENDPOINT_MARGIN
+	var to := finish - direction * ENDPOINT_MARGIN if trim_finish else finish + direction * ENDPOINT_MARGIN
+	if cache != null:
+		return cache.cast(space, from, to, excluded)
+	var query := PhysicsRayQueryParameters3D.create(from, to, LabReflectionGeometry.WORLD_MASK, excluded)
 	query.collide_with_areas = false
 	query.hit_from_inside = true
 	return space.intersect_ray(query)

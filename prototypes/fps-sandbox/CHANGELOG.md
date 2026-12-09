@@ -2,6 +2,12 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Recette acoustique A3.7** : laboratoire dédié accessible au menu, neuf géométries visibles, huit modes d'isolement, sept échantillons fixes, mesures stéréo et export JSON. Test scène et capture réelle Dummy/Forward+ ; grille de recette humaine ouverte, aucun nouveau réglage d'équilibrage.
+
+- **Cache et optimisation A3.6** : mémorisation exacte des rayons dans un tick, LRU de douze PCM retardés, priorité aux événements audibles, 96 rayons d'occlusion directe par tick/viewport, diagnostics et bypass F1. Budget saturé : correction d'occlusion différée, son direct préservé. Benchmarks synthétiques et rendu Dummy ; profilage en jeu et recette humaine restent ouverts.
+
+- **Réverbération et rebonds multiples A3.5 expérimentaux** : estimation géométrique de trajets à deux rebonds, fuite par ouvertures et absorption de surface ; retour tardif wet-only choisi parmi trois DSP natifs. Opt-in F1 Audio, queues naturelles, budget commun de 24 voix et 118 rayons indirects par tick. Écoute humaine et coût réel encore ouverts.
+
 - **Absorption et diffusion A3.4 expérimentales** : 23 profils acoustiques, partage borné de l'énergie spéculaire/diffuse, seconde direction issue d'une surface validée, cinq passe-bas natifs communs aux chemins indirects de tir. Bypass matériaux F1 indépendant, trims préservés, plafond de 82 rayons indirects par tick. Suppression du cache de copies PCM filtrées d'A3.3 ; champ tardif et calibration humaine encore ouverts.
 
 - **Contournements A3.3 expérimentaux** : trajet indirect en deux segments vérifiés autour des obstacles et par ouvertures, perte/filtrage selon le virage, retard relatif PCM et direction du passage. Bypass F1 indépendant, budget commun avec réflexions, cache PCM borné. Tests mur fini, porte ouverte/fermée/réouverte et capture Dummy ; diffraction approchée, pas de propagation générale.
