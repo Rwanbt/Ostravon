@@ -9,7 +9,11 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from audio_driver import DRIVERS, driver_options  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[5]
 BASE = ROOT / "build/audio-native-qualification/omg"
@@ -57,6 +61,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
     mode.add_argument("--lifecycle", choices=("idle", "bus", "world-offline", "world-realtime", "world-stop"))
+    parser.add_argument("--audio-driver", choices=DRIVERS, default="Dummy")
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--seconds", type=int, default=3)
     parser.add_argument("--quality", type=int, choices=(-1, 0, 1, 2, 3), default=2)
@@ -107,6 +112,7 @@ def main():
         )
         (project / ".godot").mkdir()
         (project / ".godot/extension_list.cfg").write_text("res://omg_audio.gdextension\n")
+        sandbox_audio, godot_audio = driver_options(args.audio_driver)
         cmd = ["bwrap", "--unshare-all", "--die-with-parent",
                "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
@@ -114,11 +120,11 @@ def main():
                "--ro-bind", str(args.godot.resolve()), "/godot",
                "--bind", str(project), "/project", "--ro-bind", str(reference), "/reference",
                "--bind", str(out), "/output", "--clearenv", "--setenv", "HOME", "/project/home",
-               "--setenv", "PATH", "/usr/bin", "--chdir", "/project",
-               "/godot", "--headless", "--audio-driver", "Dummy", "--max-fps", "60",
+               "--setenv", "PATH", "/usr/bin", *sandbox_audio, "--chdir", "/project",
+               "/godot", *godot_audio, "--max-fps", "60",
                "--path", "/project", "-s", script, "--", "/reference", "/output"]
         if args.verbose:
-            cmd.insert(cmd.index("--headless"), "--verbose")
+            cmd.insert(cmd.index("/godot") + 1, "--verbose")
         if args.compute == "gpu":
             # Expose only GPU nodes, retaining the isolated HOME and network.
             mounts = ["--ro-bind", "/sys", "/sys"]

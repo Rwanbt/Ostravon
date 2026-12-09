@@ -5,8 +5,12 @@ import argparse
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from audio_driver import DRIVERS, driver_options  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[5]
 BASE = ROOT / "build/audio-native-qualification/nexus"
@@ -21,6 +25,7 @@ def main():
     parser.add_argument("--static-snapshot", action="store_true", help="Diagnostic control; freeze dynamic fixtures as static")
     parser.add_argument("--reflection-type", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--sources", type=int, choices=(8, 16, 32, 64, 128))
+    parser.add_argument("--audio-driver", choices=DRIVERS, default="Dummy")
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--seconds", type=int, default=3)
     parser.add_argument("--rays", type=int, choices=(8, 16, 32, 64, 128), default=128,
@@ -63,13 +68,14 @@ def main():
         shutil.copy2(Path(__file__).with_name("nexus_probe.gd"), project)
         if args.sources:
             shutil.copy2(Path(__file__).with_name("load.gd"), project)
+        sandbox_audio, godot_audio = driver_options(args.audio_driver)
         command = ["bwrap", "--unshare-all", "--die-with-parent", "--ro-bind", "/usr", "/usr",
                    "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
                    "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
                    "--ro-bind", str(args.godot.resolve()), "/godot", "--bind", str(project), "/project",
                    "--ro-bind", str(reference), "/reference", "--bind", str(output), "/output",
                    "--clearenv", "--setenv", "HOME", "/tmp", "--setenv", "PATH", "/usr/bin",
-                   "--chdir", "/project", "/godot", "--headless", "--audio-driver", "Dummy", "--max-fps", "60",
+                   *sandbox_audio, "--chdir", "/project", "/godot", *godot_audio, "--max-fps", "60",
                    "--path", "/project", "-s", "res://load.gd" if args.sources else "res://nexus_probe.gd",
                    "--", "--out=/output", "--reference=/reference",
                    "--mode=nexus", "--direction=left", "--geometry=none", "--check-virtual=true",
