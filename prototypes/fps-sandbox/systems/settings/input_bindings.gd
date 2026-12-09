@@ -21,6 +21,7 @@ const REMAPPABLE: Array[Dictionary] = [
 	{"action": &"jump", "label": "Saut / franchissement", "group": "Déplacements"},
 	{"action": &"crouch", "label": "Accroupi / glissade", "group": "Déplacements"},
 	{"action": &"toggle_prone", "label": "S'allonger", "group": "Déplacements"},
+	{"action": &"dodge_roll", "label": "Roulade d'esquive", "group": "Déplacements"},
 	{"action": &"fire", "label": "Tirer", "group": "Combat"},
 	{"action": &"aim", "label": "Viser", "group": "Combat"},
 	{"action": &"reload", "label": "Recharger", "group": "Combat"},

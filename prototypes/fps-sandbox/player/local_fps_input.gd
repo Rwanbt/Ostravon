@@ -34,6 +34,8 @@ var _suspended := false
 var _crouch_tap_pending := false
 var _crouch_release_pending := false
 var _jump_tap_pending := false
+# A dodge tap shorter than one physics tick must still start the roll.
+var _dodge_tap_pending := false
 
 
 ## Every local avatar (solo, host, client) owns one LocalFpsInput, so applying
@@ -81,6 +83,7 @@ func set_suspended(suspended: bool) -> void:
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
+		_dodge_tap_pending = false
 		_player.swim_ascend = false
 		_player.set_move_intent(Vector2.ZERO, false, false)
 
@@ -104,6 +107,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_crouch_release_pending = true
 	if _captured and event.is_action_pressed(&"jump"):
 		_jump_tap_pending = true
+	if _captured and event.is_action_pressed(&"dodge_roll"):
+		_dodge_tap_pending = true
 	if event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
 		_set_capture(false)
 	elif event is InputEventMouseButton and event.pressed and not _captured:
@@ -156,9 +161,11 @@ func _physics_process(delta: float) -> void:
 	var crouch_tap := _crouch_tap_pending
 	var crouch_release := _crouch_release_pending
 	var jump_tap := _jump_tap_pending
+	var dodge_tap := _dodge_tap_pending
 	_crouch_tap_pending = false
 	_crouch_release_pending = false
 	_jump_tap_pending = false
+	_dodge_tap_pending = false
 	if not _captured or _suspended:
 		_player.swim_ascend = false
 		if network_input:
@@ -169,6 +176,7 @@ func _physics_process(delta: float) -> void:
 	var crouch := Input.is_action_pressed(&"crouch")
 	var jump := jump_tap or Input.is_action_just_pressed(&"jump")
 	var prone := Input.is_action_just_pressed(&"toggle_prone")
+	var dodge := dodge_tap or Input.is_action_just_pressed(&"dodge_roll")
 	if network_input:
 		var presses := (Press.CROUCH if crouch_tap else 0) | (Press.JUMP if jump else 0) \
 			| (Press.PRONE if prone else 0)
@@ -180,6 +188,8 @@ func _physics_process(delta: float) -> void:
 		_player.request_jump()
 	if prone:
 		_player.request_prone_toggle()
+	if dodge:
+		_player.request_dodge_roll()
 
 
 func _set_capture(captured: bool) -> void:
@@ -192,5 +202,6 @@ func _set_capture(captured: bool) -> void:
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
+		_dodge_tap_pending = false
 		_player.swim_ascend = false
 		_player.set_move_intent(Vector2.ZERO, false, false)

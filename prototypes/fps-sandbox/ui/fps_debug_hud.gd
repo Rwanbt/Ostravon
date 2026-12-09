@@ -12,6 +12,7 @@ const STATE_NAMES: Dictionary[FpsController.State, String] = {
 	FpsController.State.RISING: "Rising from prone",
 	FpsController.State.VAULTING: "Vaulting",
 	FpsController.State.MANTLING: "Mantling",
+	FpsController.State.DODGE_ROLL: "Dodge roll",
 }
 
 @export var player: FpsController

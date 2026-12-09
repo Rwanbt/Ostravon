@@ -4,8 +4,8 @@ extends CharacterBody3D
 signal stepped_down(drop: float)
 signal respawned
 
-enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING, VAULTING, MANTLING }
-enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING }
+enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING, VAULTING, MANTLING, DODGE_ROLL }
+enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING, ROLL }
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
 	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
@@ -72,6 +72,17 @@ enum MotionField {
 @export_range(1.0, 2.5) var mantle_max_height: float = 2.0
 @export_range(0.85, 2.5) var mantle_min_depth: float = 1.10
 @export_range(0.35, 1.20) var mantle_duration: float = 0.62
+
+@export_group("Dodge roll")
+## Movement Lab only: the scene opts in, because the roll is not part of the
+## network motion contract.
+@export var dodge_roll_enabled: bool = false
+## Time to cover the roll, in seconds.
+@export_range(0.20, 1.20) var roll_duration: float = 0.55
+## Fixed travel speed for the whole roll, in m/s.
+@export_range(1.0, 12.0) var roll_speed: float = 6.0
+## Delay before another roll may start, measured from the end of the last one.
+@export_range(0.0, 2.0) var roll_cooldown: float = 0.60
 
 @export_group("Respawn")
 @export var fall_limit: float = -12.0
@@ -147,6 +158,10 @@ var _network_floor := false
 var _network_normal := Vector3.ZERO
 var _network_real_velocity := Vector3.ZERO
 var _replaying_motion := false
+var _roll_requested := false
+var _roll_remaining: float = 0.0
+var _roll_direction := Vector3.ZERO
+var _roll_cooldown_remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -184,6 +199,10 @@ func respawn() -> void:
 	_slide_armed = true
 	_slide_remaining = 0.0
 	_slide_velocity = Vector2.ZERO
+	_roll_requested = false
+	_roll_remaining = 0.0
+	_roll_direction = Vector3.ZERO
+	_roll_cooldown_remaining = 0.0
 	_parkour = null
 	_parkour_elapsed = 0.0
 	_parkour_duration = 0.0
@@ -242,6 +261,35 @@ func request_prone_toggle() -> void:
 	_prone_requested = true
 
 
+func request_dodge_roll() -> void:
+	_roll_requested = true
+
+
+## A roll may start from a crouch or a slide, and in the air: the lab roll is an
+## escape move, so waiting for the floor would eat the input. Prone, parkour and
+## water keep their own transitions and stay out of the roll.
+func can_dodge_roll() -> bool:
+	return dodge_roll_enabled \
+		and (_posture == Posture.UPRIGHT or _posture == Posture.SLIDING) \
+		and not swimming and not floating_prone and not is_parkouring() \
+		and not _replaying_motion and _roll_remaining <= 0.0 \
+		and _roll_cooldown_remaining <= 0.0
+
+
+func is_dodge_rolling() -> bool:
+	return _posture == Posture.ROLL
+
+
+func get_roll_progress() -> float:
+	if not is_dodge_rolling():
+		return 0.0
+	return clampf(1.0 - _roll_remaining / maxf(roll_duration, 0.01), 0.0, 1.0)
+
+
+func get_roll_direction() -> Vector3:
+	return _roll_direction if is_dodge_rolling() else Vector3.ZERO
+
+
 func get_posture() -> Posture:
 	return _posture
 
@@ -261,6 +309,8 @@ func get_parkour_duration() -> float:
 func get_visual_phase() -> float:
 	if _posture == Posture.LOWERING or _posture == Posture.RISING:
 		return _prone_progress
+	if _posture == Posture.ROLL:
+		return get_roll_progress()
 	if _posture == Posture.MANTLING:
 		return _parkour.mantle_clip_phase(get_parkour_progress())
 	if _posture == Posture.VAULTING:
@@ -282,7 +332,7 @@ func get_mantle_contact() -> Transform3D:
 
 func apply_look(yaw_delta: float, pitch_delta: float) -> void:
 	if _posture == Posture.UPRIGHT or _posture == Posture.SLIDING \
-			or is_parkouring():
+			or _posture == Posture.ROLL or is_parkouring():
 		rotate_y(yaw_delta)
 	else:
 		_prone_yaw = clampf(_prone_yaw + yaw_delta, -PI, PI)
@@ -298,6 +348,7 @@ func get_movement_state() -> State:
 		Posture.RISING: return State.RISING
 		Posture.VAULTING: return State.VAULTING
 		Posture.MANTLING: return State.MANTLING
+		Posture.ROLL: return State.DODGE_ROLL
 	if not is_on_floor():
 		return State.AIRBORNE
 	if _is_crouched():
@@ -325,8 +376,11 @@ func _advance_motion(delta: float) -> void:
 	var toggle_prone := _prone_requested
 	var trigger_slide := _slide_requested
 	var buffered_slide := _slide_buffer_remaining > 0.0
+	var trigger_roll := _roll_requested
 	_prone_requested = false
 	_slide_requested = false
+	_roll_requested = false
+	_roll_cooldown_remaining = maxf(0.0, _roll_cooldown_remaining - delta)
 	if buffered_slide:
 		_slide_buffer_remaining = maxf(0.0, _slide_buffer_remaining - delta)
 	# While the crouch command is remembered, keep the sprint target alive so
@@ -336,6 +390,8 @@ func _advance_motion(delta: float) -> void:
 		and not _is_crouched() and not _input_direction.is_zero_approx()
 	if toggle_prone:
 		_try_toggle_prone()
+	if trigger_roll and can_dodge_roll():
+		_begin_dodge_roll()
 	if (trigger_slide or buffered_slide) and _can_slide():
 		_begin_slide()
 
@@ -345,6 +401,8 @@ func _advance_motion(delta: float) -> void:
 	match _posture:
 		Posture.SLIDING:
 			_update_slide(delta)
+		Posture.ROLL:
+			_update_dodge_roll(delta)
 		Posture.UPRIGHT:
 			_move_upright(delta)
 		_:
@@ -507,6 +565,59 @@ func _update_slide(delta: float) -> void:
 	_slide_velocity = Vector2(velocity.x, velocity.z) if is_on_wall() else heading * speed
 	if _slide_remaining <= 0.00001 or _slide_velocity.length() <= STOP_SPEED or not is_on_floor():
 		_posture = Posture.UPRIGHT
+
+
+func _begin_dodge_roll() -> void:
+	# The travel heading is captured once: look input may still turn the head,
+	# but a committed dodge never bends toward the stick mid-roll.
+	var planar := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
+	if planar.is_zero_approx():
+		planar = -global_basis.z
+	planar.y = 0.0
+	_roll_direction = planar.normalized()
+	_roll_remaining = roll_duration
+	_step_down_grace = 0.0
+	# A slide is fully replaced by the roll: no slide timer or heading may
+	# resume behind the player once the roll hands control back.
+	_slide_requested = false
+	_slide_buffer_remaining = 0.0
+	_slide_pending = false
+	_slide_cancel_requested = false
+	_slide_remaining = 0.0
+	_slide_velocity = Vector2.ZERO
+	_jump_requested = false
+	_posture = Posture.ROLL
+
+
+func _update_dodge_roll(delta: float) -> void:
+	# A roll swallows the one-tick intents instead of leaking them into the
+	# upright tick that follows: there is no jump- or slide-cancel in a roll.
+	_jump_requested = false
+	_roll_remaining = maxf(0.0, _roll_remaining - delta)
+	# The roll always travels at its fixed planar speed, but it never invents
+	# nor cancels vertical motion: a grounded roll rides the floor, while an
+	# airborne roll keeps the jump momentum it was entered with and keeps
+	# falling under the ordinary gravity of the controller.
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y += get_gravity().y * delta
+	velocity.x = _roll_direction.x * roll_speed
+	velocity.z = _roll_direction.z * roll_speed
+	move_and_slide()
+	horizontal_speed = Vector2(velocity.x, velocity.z).length()
+	if _roll_remaining <= 0.00001:
+		_finish_dodge_roll()
+
+
+func _finish_dodge_roll() -> void:
+	_roll_remaining = 0.0
+	_roll_cooldown_remaining = roll_cooldown
+	_posture = Posture.UPRIGHT
+	# The solved velocity stays as exit momentum: a grounded roll keeps sliding
+	# along a wall and an airborne roll keeps its remaining fall speed. The
+	# upright tick that follows recovers the stance, staying crouched until
+	# there is headroom to stand.
 
 
 func _try_parkour(direction: Vector3) -> bool:

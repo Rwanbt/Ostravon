@@ -36,7 +36,7 @@ func present_replica(state: FpsController.State, observed: Vector3, delta: float
 		pose: Vector3 = Vector3(-1.0, 0.0, 0.0)) -> void:
 	_visual.present(_motion_for(state), _body.global_basis.inverse() * observed,
 		state == FpsController.State.SPRINTING, pose.y, delta, pose.x,
-		state == FpsController.State.RISING, pose.z)
+		state == FpsController.State.RISING, pose.z, _body.get_roll_direction())
 
 
 
@@ -106,7 +106,8 @@ func _physics_process(delta: float) -> void:
 		local_velocity.y = _body.velocity.y
 	_visual.present(motion, local_velocity, state == FpsController.State.SPRINTING,
 		_body.get_parkour_duration(), delta, _visual_phase(state),
-		state == FpsController.State.RISING, _body.get_mantle_height())
+		state == FpsController.State.RISING, _body.get_mantle_height(),
+		_body.get_roll_direction())
 	var hands := _body.get_mantle_contact_weight()
 	_visual.place_mantle_hands(_body.get_mantle_contact(), hands)
 	_visual.set_swim_pose(_body.swimming, local_velocity, delta, _body.swim_pitch, _body.swim_yaw, _body.swim_center_height, _body.get_posture() != FpsController.Posture.UPRIGHT)
@@ -137,4 +138,5 @@ func _motion_for(state: FpsController.State) -> CharacterVisual.Motion:
 		FpsController.State.LOWERING, FpsController.State.RISING: return CharacterVisual.Motion.PRONE_TRANSITION
 		FpsController.State.VAULTING: return CharacterVisual.Motion.VAULT
 		FpsController.State.MANTLING: return CharacterVisual.Motion.MANTLE
+		FpsController.State.DODGE_ROLL: return CharacterVisual.Motion.ROLL
 	return CharacterVisual.Motion.GROUND

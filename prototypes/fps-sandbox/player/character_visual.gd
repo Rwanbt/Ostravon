@@ -2,7 +2,7 @@ class_name CharacterVisual
 extends Node3D
 ## Presentation only. Move this node with the owning actor and supply its observed motion.
 
-enum Motion { GROUND, CROUCH, AIR, SLIDE, PRONE, VAULT, MANTLE, PRONE_TRANSITION, SWIM }
+enum Motion { GROUND, CROUCH, AIR, SLIDE, PRONE, VAULT, MANTLE, PRONE_TRANSITION, SWIM, ROLL }
 
 signal foot_contact(foot: int, clip: StringName)
 enum View { FULL, HIDDEN, LOWER_BODY }
@@ -65,6 +65,32 @@ const FADE_MINIMUM: float = 0.04
 const FADE_MAXIMUM: float = 0.30
 const DEFAULT_FADE_KIND: StringName = &"default"
 
+# Dodge roll presentation. The visual turns a full somersault about the tucked
+# body's centre, and the pivot height is measured each frame so the envelope
+# rests on the floor. HIPS_HEIGHT is only the fallback: the rig's real pelvis
+# height is read at _ready.
+const HIPS_HEIGHT: float = 0.9167
+const ROLL_TURN: float = TAU
+const ROLL_TUCK_IN: float = 0.16
+const ROLL_TUCK_OUT: float = 0.22
+const ROLL_FINISH_TIME: float = 0.15
+const ROLL_SETTLE_RATE: float = 24.0
+const ROLL_ACTIVE_THRESHOLD: float = 0.01
+const DODGE_ROLL_POSE := preload("res://player/dodge_roll_pose.gd")
+## Surface radius around each envelope bone. The grounded somersault places the
+## tucked body on these spheres, so the roll hugs the floor instead of spinning
+## in the air when the downward side is the back or the chest. The hands take the
+## first contact of a dive, so the arms belong to the envelope too.
+const ROLL_ENVELOPE: Dictionary = {
+	&"pelvis": 0.13, &"spine_01": 0.13, &"spine_03": 0.13, &"neck_01": 0.06,
+	&"Head": 0.11, &"upperarm_l": 0.055, &"upperarm_r": 0.055,
+	&"lowerarm_l": 0.05, &"lowerarm_r": 0.05, &"hand_l": 0.035, &"hand_r": 0.035,
+	&"index_03_l": 0.03, &"index_03_r": 0.03, &"ring_03_l": 0.03, &"ring_03_r": 0.03,
+	&"pinky_03_l": 0.03, &"pinky_03_r": 0.03, &"thumb_03_l": 0.03, &"thumb_03_r": 0.03,
+	&"thigh_l": 0.075, &"thigh_r": 0.075, &"calf_l": 0.06, &"calf_r": 0.06,
+	&"foot_l": 0.05, &"foot_r": 0.05, &"ball_l": 0.025, &"ball_r": 0.025,
+}
+
 ## Share of the adjustable fade ceiling each transition kind gets. AnimationNodeTransition
 ## applies one fade to every input it leaves, so the incoming clip's share is the
 ## transition's own duration. Fades are fixed when the request is made, which keeps them
@@ -96,7 +122,8 @@ var animation_debug: float = 0.0
 
 @onready var _tree: AnimationTree = $AnimationTree
 @onready var _body: Node3D = $Body
-@onready var _model_facing: Node3D = $Body/ModelFacing
+@onready var _roll_pivot: Node3D = $Body/RollPivot
+@onready var _model_facing: Node3D = $Body/RollPivot/ModelFacing
 
 var _animation_player: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -124,6 +151,18 @@ var _residual_offset: float = 0.0
 var _weapon_facing := false
 var _swim_pose: LabSwimPose
 var _swim_tilt := 0.0
+var _hips_height: float = HIPS_HEIGHT
+var _roll_angle: float = 0.0
+var _roll_tuck: float = 0.0
+var _roll_spinning := false
+var _roll_envelope: Array[Dictionary] = []
+## Frozen world travel direction of the somersault, and the axis it turns about in
+## Body space. The body keeps the facing it entered with, so the axis is read from
+## the direction rather than from a yaw that follows the travel.
+var _roll_direction := Vector3.ZERO
+var _roll_axis := Vector3.RIGHT
+var _roll_entry_yaw: float = 0.0
+var _roll_axis_locked := false
 
 
 func _ready() -> void:
@@ -152,6 +191,20 @@ func _ready() -> void:
 	_swim_pose.name = "SwimStroke"
 	_skeleton.add_child(_swim_pose)
 	_swim_pose.active = false
+	# The somersault turns about the real pelvis, so a tuck can curl the whole
+	# body around it without the hips drifting.
+	var pelvis := _skeleton.find_bone(&"pelvis")
+	if pelvis >= 0:
+		var pelvis_local := _model_facing.to_local(
+			_skeleton.to_global(_skeleton.get_bone_global_pose(pelvis).origin))
+		_hips_height = clampf(pelvis_local.y, HIPS_HEIGHT * 0.7, HIPS_HEIGHT * 1.3)
+	_roll_pivot.position.y = _hips_height
+	_roll_pivot.rotation.x = 0.0
+	_model_facing.position.y = -_hips_height
+	for bone_name: StringName in ROLL_ENVELOPE:
+		var bone := _skeleton.find_bone(bone_name)
+		if bone >= 0:
+			_roll_envelope.append({"index": bone, "radius": ROLL_ENVELOPE[bone_name]})
 	if _fps_torso:
 		_fps_torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ready_to_animate = _build_tree()
@@ -233,12 +286,15 @@ func get_animation_phase() -> float:
 
 
 func get_vertical_correction() -> float:
-	return _model_facing.position.y
+	# ModelFacing is anchored so the pelvis sits on the roll pivot; callers want
+	# only the extra offset layered on that anchor.
+	return _model_facing.position.y + _hips_height
 
 
 func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 		action_duration: float, delta: float, pose_phase: float = -1.0,
-		prone_rising: bool = false, mantle_height: float = 0.0) -> void:
+		prone_rising: bool = false, mantle_height: float = 0.0,
+		roll_direction: Vector3 = Vector3.ZERO) -> void:
 	if not _ready_to_animate:
 		return
 	_age += delta
@@ -247,7 +303,7 @@ func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 	# descent and reset it once airborne again.
 	_remember_descent(local_velocity.y, motion)
 	if motion != _motion:
-		_change_motion(motion)
+		_change_motion(motion, roll_direction)
 	var planar := Vector2(local_velocity.x, local_velocity.z)
 	var speed := planar.length()
 	_update_sprint_recovery(speed, sprinting)
@@ -257,6 +313,7 @@ func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 	var rate := target_rate if changed else lerpf(_rate, target_rate, 1.0 - exp(-13.0 * delta))
 	_request_clip(clip, rate)
 	_update_facing(planar, delta)
+	_update_roll(motion == Motion.ROLL, roll_direction, planar, pose_phase, delta)
 	_update_visual_offset(pose_phase, prone_rising, delta)
 	_update_playhead(clip, pose_phase, delta, changed)
 
@@ -271,7 +328,7 @@ func _remember_descent(vertical: float, motion: Motion) -> void:
 		_last_vertical = 0.0
 
 
-func _change_motion(motion: Motion) -> void:
+func _change_motion(motion: Motion, roll_direction: Vector3 = Vector3.ZERO) -> void:
 	var grounded := motion == Motion.GROUND or motion == Motion.CROUCH
 	var keep_exit := grounded and _ground_transition == SLIDE_EXIT and _age < slide_exit_time
 	if not keep_exit:
@@ -286,9 +343,35 @@ func _change_motion(motion: Motion) -> void:
 			else:
 				_ground_transition = LAND if _last_vertical <= -HARD_LANDING_SPEED else LAND_SOFT
 	_motion = motion
+	if motion == Motion.ROLL:
+		_begin_roll_pose(roll_direction)
 	if keep_exit and motion == Motion.GROUND:
 		_righting_slide = true
 	_update_visibility()
+
+
+## Captures the facing the body enters the roll with and locks the tumble to the
+## frozen travel direction, so forward, backward, lateral and diagonal dodges each
+## turn the body toward the direction it actually travels without turning its yaw.
+func _begin_roll_pose(world_direction: Vector3) -> void:
+	_roll_axis_locked = false
+	_roll_direction = Vector3.ZERO
+	_roll_axis = Vector3.RIGHT
+	_roll_entry_yaw = wrapf(global_rotation.y + _body.rotation.y, -PI, PI)
+	_lock_roll_axis(world_direction)
+
+
+## @param world_direction horizontal travel direction of the roll, in world space.
+func _lock_roll_axis(world_direction: Vector3) -> void:
+	var flat := Vector3(world_direction.x, 0.0, world_direction.z)
+	if flat.length_squared() < 0.000001:
+		return
+	_roll_direction = flat.normalized()
+	# Body's world yaw is held for the whole pose, so the axis stays put in the
+	# world however the look turns the controller underneath it.
+	_roll_axis = (Basis(Vector3.UP, -_roll_entry_yaw) \
+		* _roll_direction.cross(Vector3.UP)).normalized()
+	_roll_axis_locked = true
 
 
 func _update_visual_offset(pose_phase: float, rising: bool, delta: float) -> void:
@@ -304,7 +387,132 @@ func _update_visual_offset(pose_phase: float, rising: bool, delta: float) -> voi
 		# Mixing standing and kneeling in local bone space briefly lowers the planted limbs.
 		var blend := clampf(_age / animation_fade, 0.0, 1.0)
 		blend_clearance = 0.070 * smoothstep(0.0, 0.54, blend) * (1.0 - smoothstep(0.60, 1.0, blend))
-	_model_facing.position.y = _residual_offset + blend_clearance
+	_model_facing.position.y = -_hips_height + _residual_offset + blend_clearance
+
+
+func _update_roll(rolling: bool, world_direction: Vector3, planar: Vector2,
+		progress: float, delta: float) -> void:
+	if rolling:
+		if not _roll_axis_locked:
+			_lock_roll_axis(world_direction)
+		if not _roll_axis_locked:
+			# Without a frozen controller direction (a replica), the observed travel
+			# is locked once so a wall slide cannot turn the somersault mid-roll.
+			_lock_roll_axis(global_basis * Vector3(planar.x, 0.0, planar.y))
+		var phase := clampf(progress, 0.0, 1.0)
+		# The eased turn starts and ends at rest, and the tuck leads the somersault
+		# so the body is already balled up when it first tips onto the ground.
+		_roll_angle = -ROLL_TURN * smoothstep(0.0, 1.0, phase)
+		_roll_tuck = smoothstep(0.0, ROLL_TUCK_IN, phase) \
+			* (1.0 - smoothstep(1.0 - ROLL_TUCK_OUT, 1.0, phase))
+		_roll_spinning = true
+	elif _roll_spinning:
+		if _roll_angle > -0.02:
+			# The roll ended before it turned: there is no somersault to finish.
+			_roll_angle = 0.0
+			_roll_spinning = false
+		else:
+			# An interrupted roll (ledge, respawn) finishes forward instead of
+			# rewinding the body, then settles upright.
+			_roll_angle = maxf(-ROLL_TURN, _roll_angle - ROLL_TURN / ROLL_FINISH_TIME * delta)
+			if _roll_angle <= -ROLL_TURN + 0.0005:
+				_roll_angle = 0.0
+				_roll_spinning = false
+		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-ROLL_SETTLE_RATE * delta))
+	else:
+		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-ROLL_SETTLE_RATE * delta))
+	if _roll_tuck < 0.0005:
+		_roll_tuck = 0.0
+	# The somersault turns about the transverse horizontal axis of the travel, so a
+	# backstep rolls backward and a lateral dodge cartwheels instead of yawing.
+	_roll_pivot.basis = Basis(_roll_axis, _roll_angle)
+	# Fallback height for the frames where the pose is not advanced (the visual
+	# is hidden): _update_roll_grounding replaces it once the tuck is applied.
+	_roll_pivot.position.y = _hips_height
+	if is_roll_visual_active():
+		# The roll holds the world facing it entered with: the local yaw only
+		# cancels a look rotation of the parent, so the tumble axis stays put.
+		_body.rotation.y = wrapf(_roll_entry_yaw - global_rotation.y, -PI, PI)
+	else:
+		_roll_axis_locked = false
+		_roll_direction = Vector3.ZERO
+
+
+## Places the tucked body on its envelope so the somersault rolls on the floor
+## instead of spinning in the air. Runs after the animation advance, because it
+## needs the posed skeleton.
+func _update_roll_grounding() -> void:
+	var spin := Basis(_roll_axis, _roll_angle)
+	var facing := _model_facing.basis
+	var offset := _model_facing.position
+	var lowest := INF
+	for entry in _roll_envelope:
+		var point: Vector3 = offset + facing \
+			* _skeleton.get_bone_global_pose(entry.index).origin
+		lowest = minf(lowest, (spin * point).y - entry.radius)
+	if lowest < INF:
+		# Blend in with the tuck: the measured height only differs once the body
+		# is actually curled, and the standing anchor is exact at rest.
+		_roll_pivot.position.y = lerpf(_hips_height, -lowest,
+			smoothstep(0.0, 0.25, _roll_tuck))
+
+
+## @return the applied somersault pitch in radians: 0 when upright, negative
+## toward a full forward turn (-ROLL_TURN).
+func get_roll_rotation() -> float:
+	return _roll_angle
+
+
+## @return the frozen world travel direction of the somersault, or ZERO when no
+## roll pose is active. The body does not turn its yaw toward it; the axis below
+## is derived from it.
+func get_roll_direction() -> Vector3:
+	return _roll_direction
+
+
+## @return the world axis the body somersaults about: the travel direction crossed
+## with up. ZERO when no roll pose is active.
+func get_roll_axis() -> Vector3:
+	if _roll_direction.is_zero_approx():
+		return Vector3.ZERO
+	return _roll_direction.cross(Vector3.UP).normalized()
+
+
+## @return the same tumble axis in Body space, i.e. the axis the RollPivot basis
+## turns about. Constant for the whole roll.
+func get_roll_local_axis() -> Vector3:
+	return _roll_axis
+
+
+## @return the model's world yaw captured when the last roll pose started. It is
+## held for the whole pose, so a look change cannot turn the body or tilt the axis.
+func get_roll_entry_yaw() -> float:
+	return _roll_entry_yaw
+
+
+## @return the procedural tuck amount currently applied to the rig, 0..1.
+func get_roll_tuck_weight() -> float:
+	return _roll_tuck
+
+
+## @return the current somersault pivot height above the actor origin, in meters.
+## While rolling it is the measured height that keeps the envelope on the floor.
+func get_roll_pivot_height() -> float:
+	return _roll_pivot.position.y
+
+
+## @return the pelvis height of the mounted rig, used as the untucked pivot.
+func get_hips_height() -> float:
+	return _hips_height
+
+
+## @return true while the body is rolling or settling back to neutral.
+func is_roll_visual_active() -> bool:
+	return _roll_spinning or _roll_tuck > ROLL_ACTIVE_THRESHOLD
+
+
+func get_skeleton() -> Skeleton3D:
+	return _skeleton
 
 
 func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed: bool) -> void:
@@ -325,8 +533,13 @@ func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed
 		if phase >= 0.0:
 			_tree.set("parameters/Seek_%s/seek_request" % clip, duration * _phase)
 		_tree.advance(delta)
+		if _roll_tuck > 0.0005:
+			# Advancing rewrites every bone, so the tuck lands on top of it.
+			DODGE_ROLL_POSE.apply(_skeleton, _roll_tuck)
 		if drawable:
 			_update_fps_torso()
+			if _roll_tuck > 0.001:
+				_update_roll_grounding()
 	if track_contacts:
 		_phase = fposmod(float(_tree.get("parameters/%s/current_position" % clip)) / duration, 1.0)
 		if not changed:
@@ -430,6 +643,7 @@ func _select_clip(speed: float, vertical: float, sprinting: bool,
 	if _ground_transition != &"" and _age < _recovery_time():
 		return _ground_transition
 	match _motion:
+		Motion.ROLL: return IDLE
 		Motion.SWIM: return IDLE
 		Motion.CROUCH: return CROUCH_MOVE if speed >= IDLE_THRESHOLD else CROUCH_IDLE
 		Motion.AIR:
@@ -521,6 +735,10 @@ func set_weapon_facing(enabled: bool) -> void:
 func _update_facing(motion: Vector2, delta: float) -> void:
 	# The authored forward cycles are reused by facing the observed travel vector.
 	# The local body-only view keeps its orientation aligned with the camera.
+	if _motion == Motion.ROLL:
+		# The roll keeps the facing it entered with: the somersault direction is
+		# read from the frozen travel vector instead of turning the body toward it.
+		return
 	var heading := 0.0
 	if not _weapon_facing and _view != View.LOWER_BODY and motion.length() >= IDLE_THRESHOLD \
 			and _motion in [Motion.GROUND, Motion.CROUCH, Motion.PRONE, Motion.SLIDE]:
