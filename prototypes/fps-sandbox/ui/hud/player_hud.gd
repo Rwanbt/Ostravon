@@ -24,9 +24,9 @@ func _ready() -> void:
 	layer = 5
 	var weapon_box := _corner(Control.PRESET_BOTTOM_RIGHT, Vector2(-MARGIN, -MARGIN), Control.GROW_DIRECTION_BEGIN)
 	weapon_box.alignment = BoxContainer.ALIGNMENT_END
-	_weapon_name = _label(weapon_box, 18, HORIZONTAL_ALIGNMENT_RIGHT)
-	_ammo = _label(weapon_box, 34, HORIZONTAL_ALIGNMENT_RIGHT)
-	_reload = _bar(weapon_box, ACCENT)
+	_weapon_name = _label(weapon_box, 14, HORIZONTAL_ALIGNMENT_RIGHT)
+	_ammo = _label(weapon_box, 26, HORIZONTAL_ALIGNMENT_RIGHT)
+	_reload = _bar(weapon_box, ACCENT, Vector2(140, 5))
 	var health_box := _corner(Control.PRESET_BOTTOM_LEFT, Vector2(MARGIN, -MARGIN), Control.GROW_DIRECTION_END)
 	_health_label = _label(health_box, 18, HORIZONTAL_ALIGNMENT_LEFT)
 	_health = _bar(health_box, Color(0.45, 0.9, 0.55))
@@ -101,11 +101,11 @@ func _label(parent: Control, size: int, alignment: HorizontalAlignment) -> Label
 	return label
 
 
-func _bar(parent: Control, color: Color) -> ProgressBar:
+func _bar(parent: Control, color: Color, size: Vector2 = Vector2(180, 6)) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.max_value = 1.0
-	bar.custom_minimum_size = Vector2(180, 6)
+	bar.custom_minimum_size = size
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = color
 	bar.add_theme_stylebox_override("fill", fill)

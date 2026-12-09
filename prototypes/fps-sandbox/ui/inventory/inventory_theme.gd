@@ -22,9 +22,6 @@ const SLOT_SIZE := Vector2(84, 84)
 const QUICK_SIZE := Vector2(62, 62)
 const HUD_SIZE := Vector2(46, 46)
 const HUD_MARGIN := 26
-# Leaves room for the player weapon block (name, ammo, reload bar) that already
-# owns the bottom-right corner in PlayerHud.
-const HUD_BOTTOM := 118
 const RADIUS := 4
 const FEEDBACK_SECONDS := 1.4
 

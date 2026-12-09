@@ -1,7 +1,9 @@
 extends CanvasLayer
 
-# Compact in-game quick access strip, bottom right. Presentation only: it mirrors
-# the quickbar references owned by the inventory overlay and never mutates them.
+# Compact in-game quick access strip, bottom center: the weapon block keeps the
+# bottom-right corner, so the two can never collide. Presentation only: it
+# mirrors the quickbar references owned by the inventory overlay and never
+# mutates them.
 
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
 const QUICK_COUNT := 6
@@ -24,10 +26,11 @@ func _ready() -> void:
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", Palette.HUD_MARGIN)
 	margin.add_theme_constant_override("margin_right", Palette.HUD_MARGIN)
-	margin.add_theme_constant_override("margin_bottom", Palette.HUD_BOTTOM)
+	margin.add_theme_constant_override("margin_bottom", Palette.HUD_MARGIN)
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_theme_constant_override("separation", 5)
 	margin.add_child(row)

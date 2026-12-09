@@ -12,7 +12,13 @@ const WorldField = preload("res://systems/inventory/world_item_field.gd")
 const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
-const COLUMNS := 4
+const DEFAULT_COLUMNS := 5
+const DEFAULT_ROWS := 4
+const CATEGORY_NAMES: Dictionary = {
+	"resource": "Ressource", "medical": "Soin", "tool": "Outil", "weapon": "Arme",
+	"ammo": "Munition", "shield": "Bouclier", "consumable": "Consommable",
+}
+const DETAIL_KEYS: Array[String] = ["CATÉGORIE", "POIDS UNITAIRE", "QUANTITÉ", "POIDS TOTAL"]
 
 var _controls: LocalFpsInput
 var _pause: PauseMenu
@@ -28,26 +34,33 @@ var _overlay: Control
 var _drop_zone: DropZone
 var _slots: Array[ItemSlot] = []
 var _shortcuts: Array[ItemSlot] = []
+var _columns := DEFAULT_COLUMNS
+var _rows := DEFAULT_ROWS
 var _selected_id: int = 0
+var _hovered_id: int = 0
 var _active: int = 0
 var _mass: Label
 var _meter: ProgressBar
 var _detail_icon: TextureRect
 var _detail_name: Label
-var _detail_meta: Label
+var _detail_values: Array[Label] = []
+var _ground_drop: DropZone
 var _feedback: Label
 var _icons := Art.new()
 var _initialized := false
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
-		weapon: GunplayWeapon, world: Node3D = null, catalog: Catalog = null) -> void:
+		weapon: GunplayWeapon, world: Node3D = null, catalog: Catalog = null,
+		columns: int = DEFAULT_COLUMNS, rows: int = DEFAULT_ROWS) -> void:
 	_controls = controls
 	_pause = pause
 	_calibration = calibration
 	_weapon = weapon
 	_world = world
 	_catalog_source = catalog
+	_columns = maxi(1, columns)
+	_rows = maxi(1, rows)
 
 
 func _ready() -> void:
@@ -67,12 +80,13 @@ func _seed() -> bool:
 		_catalog = _catalog_source
 	elif _catalog.load_file("res://systems/inventory/lab_items.json") != OK:
 		return false
-	if _bag.configure(_catalog, 16, 30000) != OK:
+	if _bag.configure(_catalog, capacity(), 30000) != OK:
 		return false
 	var ids: Array[String] = ["lab_axe", "lab_pickaxe", "lab_bandage", "lab_shield_cell",
 		"lab_component", "lab_ammo", "lab_wood", "lab_stone"]
 	var amounts: Array[int] = [1, 1, 5, 2, 12, 60, 6, 3]
-	for index in range(ids.size()):
+	# A tuned grid can be smaller than the fixture: seed only what fits.
+	for index in range(mini(ids.size(), capacity())):
 		if _bag.insert(index, index + 1, ids[index], amounts[index]) != Bag.Result.ACCEPTED:
 			return false
 	_quickbar = Quickbar.new(_bag)
@@ -205,11 +219,11 @@ func _build_body() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	var grid := GridContainer.new()
-	grid.columns = COLUMNS
+	grid.columns = _columns
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	row.add_child(grid)
-	for index in range(16):
+	for index in range(capacity()):
 		var slot := _make_slot(false, index, Palette.SLOT_SIZE)
 		_slots.append(slot)
 		grid.add_child(slot)
@@ -231,10 +245,40 @@ func _build_details() -> Control:
 	_detail_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_detail_name)
-	_detail_meta = _label("", 12, Palette.MUTED)
-	_detail_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_detail_meta)
+	column.add_child(_build_detail_rows())
+	column.add_child(_build_ground_drop())
 	return column
+
+
+# Key/value rows: the grid stays a picture, the column carries the numbers.
+func _build_detail_rows() -> Control:
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 4)
+	for key in DETAIL_KEYS:
+		var row := HBoxContainer.new()
+		var label := _label(key, 11, Palette.MUTED)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var value := _label("", 11, Palette.TEXT)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.add_child(value)
+		_detail_values.append(value)
+		rows.add_child(row)
+	return rows
+
+
+# The only control that executes a drop, so a release elsewhere cannot move an item.
+func _build_ground_drop() -> Control:
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", Palette.surface(
+		Palette.SURFACE_EMPTY, Palette.BORDER, Palette.RADIUS, 1))
+	_ground_drop = DropZone.new()
+	_ground_drop.configure(_accept_world_drop, _drop_world, _probe_world_drop,
+		DropZone.Role.TARGET)
+	_ground_drop.custom_minimum_size = Vector2(0, 46)
+	frame.add_child(_ground_drop)
+	return frame
 
 
 func _build_strip() -> Control:
@@ -258,7 +302,22 @@ func _make_slot(quick: bool, index: int, minimum: Vector2) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.configure(quick, index, minimum, _payload, _can_drop, _drop)
 	slot.pressed.connect(_select.bind(quick, index))
+	slot.mouse_entered.connect(_hover.bind(quick, index))
+	slot.mouse_exited.connect(_unhover.bind(quick, index))
 	return slot
+
+
+func _hover(quick: bool, index: int) -> void:
+	var stack := _quickbar.resolve(index) if quick else _bag.slot(index)
+	if stack.is_empty():
+		return
+	_hovered_id = int(stack["instance_id"])
+	_update_details()
+
+
+func _unhover(_quick: bool, _index: int) -> void:
+	_hovered_id = 0
+	_update_details()
 
 
 func _select(quick: bool, index: int) -> void:
@@ -391,32 +450,38 @@ func _update_weight() -> void:
 
 
 func _update_details() -> void:
-	var stack := _bag.slot(_bag.find_instance(_selected_id))
+	# Hover wins over selection so the column answers the pointer without extra clicks.
+	var focus := _hovered_id if _hovered_id != 0 else _selected_id
+	var stack := _bag.slot(_bag.find_instance(focus))
 	if stack.is_empty():
 		# A faint generic silhouette keeps the empty column composed instead of blank.
 		_detail_icon.texture = _icons.texture("")
 		_detail_icon.modulate = Color(1.0, 1.0, 1.0, 0.10)
 		_detail_name.text = ""
-		_detail_meta.text = ""
+		for value in _detail_values:
+			value.text = ""
 		return
 	var definition := _catalog.definition(stack["item_id"])
 	_detail_icon.texture = _icons.texture(stack["item_id"])
 	_detail_icon.modulate = Color.WHITE
 	_detail_name.text = definition["display_name"]
 	var quantity := int(stack["quantity"])
-	var parts: Array[String] = []
-	if quantity > 1:
-		parts.append("×%d" % quantity)
-	parts.append(_kilo(quantity * int(stack["unit_weight_grams"])) + " kg")
-	_detail_meta.text = "   ·   ".join(parts)
+	var unit := int(stack["unit_weight_grams"])
+	var shown: Array[String] = [
+		str(CATEGORY_NAMES.get(str(definition["category"]), str(definition["category"]))),
+		_weight_text(unit),
+		str(quantity),
+		_weight_text(quantity * unit),
+	]
+	for index in range(_detail_values.size()):
+		_detail_values[index].text = shown[index]
 
 
 func _update_hud() -> void:
 	for index in range(6):
 		if index < 2:
-			var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
-			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg"),
-				str(_weapon.ammo_for(slot_id).loaded))
+			# The weapon block already owns the ammo readout; never repeat it here.
+			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg"), "")
 			continue
 		var stack := _quickbar.resolve(index)
 		if stack.is_empty():
@@ -437,6 +502,16 @@ func _flash(message: String) -> void:
 
 func _quantity_text(quantity: int) -> String:
 	return "" if quantity <= 1 else str(quantity)
+
+
+func capacity() -> int:
+	return _columns * _rows
+
+
+func _weight_text(grams: int) -> String:
+	if absi(grams) < 1000:
+		return "%d g" % grams
+	return "%s kg" % _kilo(grams)
 
 
 func _kilo(grams: int) -> String:

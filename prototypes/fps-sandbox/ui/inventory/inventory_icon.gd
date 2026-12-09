@@ -1,19 +1,46 @@
 extends RefCounted
 
-# Original vector silhouettes for the visual experiment. No external art or license dependency.
+# Item icons. Original PNG art ships for the six catalogue items that have it;
+# every other id keeps the generated vector silhouette below, so a missing or
+# not-yet-imported file degrades instead of breaking the grid.
+
+const PNG_BY_ID: Dictionary = {
+	"lab_axe": "res://assets/ui/inventory/lab_axe.png",
+	"lab_pickaxe": "res://assets/ui/inventory/lab_pickaxe.png",
+	"lab_bandage": "res://assets/ui/inventory/lab_bandage.png",
+	"lab_wood": "res://assets/ui/inventory/lab_wood.png",
+	"lab_stone": "res://assets/ui/inventory/lab_stone.png",
+	"lab_iron_ore": "res://assets/ui/inventory/lab_iron_ore.png",
+}
+
 var _cache: Dictionary[String, Texture2D] = {}
 
 
 func texture(id: String) -> Texture2D:
 	if _cache.has(id):
 		return _cache[id]
+	var output := _raster(id)
+	if output == null:
+		output = _silhouette(id)
+	if output == null:
+		return null
+	_cache[id] = output
+	return output
+
+
+func _raster(id: String) -> Texture2D:
+	var path := str(PNG_BY_ID.get(id, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func _silhouette(id: String) -> Texture2D:
 	var image := Image.new()
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 0 128 96"><g stroke="#d5e0df" stroke-width="2" stroke-linejoin="round">' + _shape(id) + '</g></svg>'
 	if image.load_svg_from_string(svg) != OK:
 		return null
-	var output := ImageTexture.create_from_image(image)
-	_cache[id] = output
-	return output
+	return ImageTexture.create_from_image(image)
 
 
 func _shape(id: String) -> String:

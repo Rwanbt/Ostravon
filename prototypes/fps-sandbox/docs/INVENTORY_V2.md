@@ -1,7 +1,8 @@
 # Inventaire V2 — interface et HUD d'accès rapide
 
-État : première passe jouable, branche `feat/inventory-in-game`. Les visuels
-d'objets restent provisoires (silhouettes vectorielles générées).
+État : P1.1 intégré sur `feat/inventory-harvesting-integration`. Grille 5 × 4
+configurable, détails au survol, zone de dépôt explicite, HUD en bas au centre,
+icônes PNG pour six objets (silhouettes vectorielles en secours).
 
 ## Intention
 
@@ -11,18 +12,24 @@ et une lecture fondée sur les formes plutôt que sur les libellés.
 
 ## Ce qui change par rapport à la V1
 
-- Le panneau d'inventaire affiche une grille d'icônes, une jauge de masse et un
-  panneau de détails réduit à trois éléments : silhouette, nom, quantité + masse.
+- Le panneau d'inventaire affiche une grille d'icônes **5 × 4** (capacité
+  configurable), une jauge de masse et un panneau de détails : silhouette, nom,
+  catégorie, poids unitaire, quantité et poids total de la pile. Les valeurs
+  suivent le survol, puis la sélection, sans rien ajouter dans les cases.
 - Les descriptions d'objets, les titres de sections et le bouton « Fermer »
   disparaissent. `Tab` reste la seule ouverture/fermeture.
 - Les raccourcis affichent un numéro, une icône et une quantité. Le rôle
   (`ARME I`, `OUTIL`…) n'apparaît plus qu'en infobulle, et seulement si
   l'emplacement est vide.
 - Les retours sont transitoires (`ASSIGNÉ` / `REFUSÉ`) et s'effacent seuls.
-- Un HUD d'accès rapide à six emplacements apparaît en jeu, en bas à droite,
-  au-dessus du bloc d'arme existant : compact, semi-transparent, numéro + icône
-  + quantité, emplacement actif souligné par l'accent. Il disparaît quand
-  l'inventaire ou le menu pause est ouvert.
+- Un HUD d'accès rapide à six emplacements apparaît en jeu, **en bas au centre**,
+  compact, semi-transparent, numéro + icône + quantité, emplacement actif
+  souligné par l'accent. Il disparaît quand l'inventaire ou le menu pause est
+  ouvert. La munition n'y est **plus dupliquée** : elle reste dans le bloc d'arme
+  en bas à droite, rendu plus compact.
+- Une **zone de dépôt au sol explicite** ferme la colonne de détails. C'est le
+  seul endroit où un relâchement dépose ; partout ailleurs le glisser-déposer est
+  refusé, donc aucun dépôt accidentel n'est possible.
 
 ## Architecture
 
@@ -42,12 +49,15 @@ L'emplacement actif du HUD est un état d'affichage : c'est le dernier
 emplacement de raccourci sélectionné ou recevant une assignation acceptée. Il
 ne déclenche encore aucun équipement réel.
 
-## Dépôt d'objet au sol — comportement attendu (non implémenté)
+## Dépôt d'objet au sol
 
-Le dépôt n'est pas codé dans cette passe : il demande une entité monde, un
-ramassage et une autorité de transaction, hors du périmètre de l'UI.
+Le dépôt est câblé : `world_item_field.gd` porte l'entité monde, le ramassage et
+l'autorité de transaction. Le panneau expose une **zone explicite** (le cadre
+« DÉPOSER AU SOL » sous les détails) ; le fond d'écran ne fait plus que du
+retour visuel et **refuse tout relâchement**, ce qui supprime les dépôts
+accidentels.
 
-Comportement cible, à respecter lors de l'implémentation :
+Contrat respecté :
 
 1. **Identité conservée** : la pile déposée garde son `instance_id`, son
    `item_id` et sa quantité ; elle n'est pas recréée depuis le catalogue.
@@ -63,38 +73,56 @@ Comportement cible, à respecter lors de l'implémentation :
 6. **Ramassage symétrique** : reprendre une pile suit les mêmes règles de
    masse et d'empilement que le reste du sac.
 
-Point d'extension prévu dans l'overlay : `_can_drop` / `_drop`. Un dépôt
-« hors interface » (vers le monde) devra passer par une méthode dédiée, pas par
-ces callbacks qui ne concernent que le sac et les raccourcis.
+Le dépôt vers le monde passe par `_drop_world` / `_probe_world_drop`, jamais par
+`_can_drop` / `_drop`, qui ne concernent que le sac et les raccourcis. Une pile
+qui échoue reste dans le sac : la transaction est atomique, ce que couvre
+`inventory_world_loop_test`.
+
+## Séparation des piles — reporté
+
+Le modèle est compatible : `InventoryContainer.transfer_to` accepte déjà une
+quantité partielle et `first_free_slot()` trouve la destination. Ce qui manque
+est l'affordance d'interface : la V3 n'a ni menu contextuel ni sélection
+multiple, et le clic droit entre en conflit avec le lancement de
+glisser-déposer du `Button` (Godot déclenche `_get_drag_data` sur n'importe
+quel bouton pressé).
+
+Intégration ultérieure, sans toucher au conteneur : rendre le bouton conscient
+du bouton pressé dans `inventory_item_slot.gd`, puis ajouter une action de
+division vers le premier emplacement libre en réutilisant `transfer_to`. La
+variante avec montant viendra après.
 
 ## Limites connues
 
-- Visuels d'objets provisoires, générés à l'exécution ; aucune illustration
-  finale.
-- Les emplacements 1–2 affichent les armes du `GunplayWeapon` et leur munition
-  chargée ; ils ne sont pas éditables depuis l'inventaire.
+- Six objets du catalogue ont une icône PNG d'origine ; les autres gardent la
+  silhouette vectorielle générée à l'exécution, qui sert aussi de secours.
+- Les emplacements 1–2 affichent les armes du `GunplayWeapon` ; ils ne sont pas
+  éditables depuis l'inventaire et leur munition n'est plus répétée dans le HUD.
 - Sélectionner un raccourci ne change pas l'arme équipée ni l'objet en main.
-- Aucun test d'inventaire automatisé n'existe dans cette branche ; la V2 a été
-  vérifiée par une sonde temporaire (15 contrôles) et par le chargement de
-  `movement_lab.tscn`, pas par une suite versionnée.
 - Pas de navigation clavier/manette dans la grille, pas de localisation des
   rares libellés.
-- Le HUD est ancré en bas à droite et suppose une résolution bureau ; aucun
-  placement adaptatif pour écrans très étroits.
+- Aucune adaptation aux écrans de forme autre que 16:9 ; les résolutions
+  1152×648, 1920×1080 et 2560×1440 sont vérifiées par `inventory_layout_test`.
 
 ## Tester dans Godot
 
 1. Ouvrir `prototypes/fps-sandbox` avec Godot 4.7.2.
 2. Lancer la scène `labs/movement_lab/movement_lab.tscn` (F6) ou le jeu (F5 →
    « Movement Lab et Gunplay Lab »).
-3. Hors inventaire : le bandeau à six cases doit être visible en bas à droite,
-   discret, avec le numéro de chaque case et la munition chargée sur les armes.
+3. Hors inventaire : le bandeau à six cases doit être visible **en bas au
+   centre**, discret, avec le numéro de chaque case ; la munition reste dans le
+   bloc d'arme en bas à droite et n'apparaît jamais deux fois.
 4. `Tab` : ouverture, souris libérée, déplacement suspendu, HUD masqué.
-5. Cliquer une pile du sac : la silhouette, le nom et « quantité · masse »
-   s'affichent à droite. Glisser une pile vers OUTIL/SOIN/BOUCLIER/LIBRE, puis
-   l'inverse ; vérifier qu'une catégorie incorrecte répond `REFUSÉ` et que la
-   case active du bandeau suit la dernière assignation acceptée.
-6. `Tab` : fermeture, souris recapturée, HUD de nouveau visible avec le nouvel
+5. Cliquer une pile du sac, puis la survoler : la colonne de droite montre
+   silhouette, nom, catégorie, poids unitaire, quantité et poids total de la
+   pile. Glisser une pile vers OUTIL/SOIN/BOUCLIER/LIBRE, puis l'inverse ;
+   vérifier qu'une catégorie incorrecte répond `REFUSÉ` et que la case active du
+   bandeau suit la dernière assignation acceptée.
+6. Glisser une pile **hors du cadre « DÉPOSER AU SOL »** : rien ne doit se
+   passer. La lâcher **dedans** : le retour indique `DÉPOSER AU SOL` quand la
+   visée est libre et `DÉPÔT IMPOSSIBLE` sinon ; la pile ne quitte le sac qu'en
+   cas de succès.
+7. `Tab` : fermeture, souris recapturée, HUD de nouveau visible avec le nouvel
    emplacement actif.
-7. Vérifier qu'`Échap` pendant l'inventaire ferme l'inventaire sans laisser le
+8. Vérifier qu'`Échap` pendant l'inventaire ferme l'inventaire sans laisser le
    jeu figé, puis ouvre le menu pause au second appui.
