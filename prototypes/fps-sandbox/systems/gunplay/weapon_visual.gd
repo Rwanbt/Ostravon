@@ -8,10 +8,12 @@ const SHOT_POSE_TIME: float = 0.21
 ## Close-range swing, in seconds. Long enough to read on screen, short enough to
 ## stay usable at the melee cooldown.
 const MELEE_POSE_TIME: float = 0.32
-const SWAP_LOWER_TIME := 0.11
-const SWAP_RAISE_TIME := 0.20
 var _displayed_slot: GunplayWeapon.Slot
+## Remaining switch time, split at `_swap_raise`: the outgoing weapon's holster
+## time lowers it, then the incoming weapon's draw time raises it.
 var _swap_time := 0.0
+var _swap_lower := 0.0
+var _swap_raise := 0.0
 # Camera-space direction and reach at each silhouette, independent of firearm sway.
 const STRIKE_KEYS: Array[Vector4] = [
 	Vector4(-0.55, -0.75, -1.0, 0.32),
@@ -42,7 +44,10 @@ var _aim: float = 0.0
 var _lower: float = 0.0
 var _prone_view: float = 0.0
 var _stow: float = 0.0
-var _raise: float = 0.0
+## 0 when the weapon is out of the hands, 1 when it is ready. Timed by the
+## weapon's own holster and draw durations, so the hand visibly keeps up with the
+## weight it carries.
+var _equip_weight: float = 0.0
 var _upper_weight: float = 0.0
 var _recoil := Vector2.ZERO
 var _recoil_travel: float = 0.0
@@ -147,20 +152,41 @@ func _setup() -> void:
 func _on_weapon_changed(slot: GunplayWeapon.Slot) -> void:
 	if not _weapon.equipped:
 		_rebuild_mounts(slot)
-	elif _swap_time <= 0.0 or _swap_time <= SWAP_RAISE_TIME:
-		_swap_time = SWAP_LOWER_TIME + SWAP_RAISE_TIME
+		return
+	# A switch that lands while the outgoing weapon is still on its way down keeps
+	# the running dip: the mount changes to the most recent slot at the bottom, so
+	# a quick double press never snaps the weapon back up mid-motion.
+	if _swap_time > _swap_raise:
+		return
+	# The mount changes at the bottom of the dip, so the switch reads as one
+	# motion: the old weapon goes down for its own holster time, the new one comes
+	# up for its own draw time.
+	_swap_lower = _weapon.config_for(_displayed_slot).holster_time
+	_swap_raise = _weapon.config_for(slot).draw_time
+	_swap_time = _swap_lower + _swap_raise
 
 
 func _advance_swap(delta: float) -> void:
 	_swap_time = maxf(0.0, _swap_time - delta)
-	if _swap_time <= SWAP_RAISE_TIME and _displayed_slot != _weapon.current_slot:
+	if _swap_time <= _swap_raise and _displayed_slot != _weapon.current_slot:
 		_rebuild_mounts(_weapon.current_slot)
 
 
 func _swap_dip() -> float:
-	if _swap_time > SWAP_RAISE_TIME:
-		return 1.0 - smoothstep(SWAP_RAISE_TIME, SWAP_RAISE_TIME + SWAP_LOWER_TIME, _swap_time)
-	return smoothstep(0.0, SWAP_RAISE_TIME, _swap_time)
+	if _swap_time <= 0.0:
+		return 0.0
+	if _swap_time > _swap_raise:
+		return 1.0 - smoothstep(_swap_raise, _swap_raise + _swap_lower, _swap_time)
+	return smoothstep(0.0, _swap_raise, _swap_time)
+
+
+## Linear in wall-clock time, not smoothed: a duration the weapon owns is the
+## whole point of the setting, and an exponential would make every weapon settle
+## at the same visible speed.
+func _update_equip_weight(delta: float) -> void:
+	var target := float(_weapon.equipped)
+	var duration := _weapon.config.draw_time if _weapon.equipped else _weapon.config.holster_time
+	_equip_weight = move_toward(_equip_weight, target, delta / maxf(duration, 0.01))
 
 
 func _rebuild_mounts(slot: GunplayWeapon.Slot) -> void:
@@ -251,7 +277,7 @@ func _process(delta: float) -> void:
 	var prone := _weapon.handling.stance == GunplayHandling.Stance.PRONE
 	_prone_view = lerpf(_prone_view, float(prone), 1.0 - exp(-14.0 * delta))
 	_stow = lerpf(_stow, motion.y, 1.0 - exp(-26.0 * delta))
-	_raise = lerpf(_raise, float(_weapon.equipped), 1.0 - exp(-19.0 * delta))
+	_update_equip_weight(delta)
 	# The shoulder reticle is always live, so the drawn weapon follows the exact
 	# firing axis whenever the body can hold it. aim_ray_direction() is the
 	# pre-spread direction the next shot takes, shoulder convergence included;
@@ -267,10 +293,14 @@ func _process(delta: float) -> void:
 	_update_recoil(delta, cfg)
 	_update_reload()
 	_presentation.set_armed_body(_weapon.equipped)
-	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third and (_melee_time > 0.0 or (_weapon.equipped and _stow < 0.92 and (cfg.scope_zoom <= 1.0 or _aim < 0.52)))
+	# Stays drawn until the lowering motion reaches the bottom, so a holster order
+	# is something the player sees instead of a model that vanishes.
+	var drawn := _equip_weight > 0.0
+	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third \
+		and (_melee_time > 0.0 or (drawn and _stow < 0.92 and (cfg.scope_zoom <= 1.0 or _aim < 0.52)))
 	for child in _first.get_children():
 		if child is Node3D and child != _arms and not child is Marker3D:
-			child.visible = _weapon.equipped
+			child.visible = drawn
 	_update_viewmodel(delta, cfg)
 	_update_cameras(delta, cfg, third)
 	_update_third(delta, third)
@@ -326,7 +356,7 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 	hip.y += cfg.weapon_vertical_offset
 	hip.z += cfg.weapon_depth_offset
 	var low_ready := _lower * (1.0 - _aim)
-	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _raise)
+	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _equip_weight)
 	var reload_lift := sin(PI * _reload_phase) * 0.095 if _weapon.reload_remaining > 0.0 else 0.0
 	var hip_angles := Vector3(cfg.weapon_pitch_offset,
 		cfg.weapon_yaw_offset * side, cfg.weapon_roll_offset * side) * PI / 180.0
@@ -340,7 +370,7 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 	var strike_weight := _punch_weight()
 	pose.basis *= Basis.from_euler(Vector3(-0.22, -0.10, 0.12) * strike_weight)
 	pose.origin += Vector3(0.055, -0.09, 0.025) * strike_weight
-	var swap := _swap_dip()
+	var swap := maxf(_swap_dip(), 1.0 - _equip_weight)
 	pose.basis *= Basis(Vector3.RIGHT, -0.85 * swap)
 	pose.origin += Vector3(0.10 * side, -0.34, 0.06) * swap
 	_first.transform = pose
@@ -626,7 +656,9 @@ func _on_equip(value: bool) -> void:
 	_presentation.set_armed_body(value)
 	if value:
 		if not _weapon.config.equip_clip.is_empty():
-			_play(_weapon.config.equip_clip, 0.25)
+			# Stretch the racking clip over the draw so the hands and the motion
+			# finish together instead of the clip ending mid-raise.
+			_play(_weapon.config.equip_clip, _weapon.config.draw_time)
 		_feedback.handling_cue(_weapon.config.sound_intensity)
 	else:
 		_reset_feedback()
@@ -640,7 +672,6 @@ func _reset_feedback() -> void:
 	_previous_view_axis = Vector3.ZERO
 	_aim = 0.0
 	_prone_view = 0.0
-	_raise = 0.0
 	_fire_time = 0.0
 	_melee_time = 0.0
 	_reload_phase = 0.0

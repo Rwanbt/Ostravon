@@ -9,7 +9,7 @@ enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING, RO
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
 	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
-	PRONE, PARKOUR, JUMP_PAD
+	PRONE, PARKOUR, JUMP_PAD, ROLL, STAMINA
 }
 
 @export_group("Movement")
@@ -74,9 +74,9 @@ enum MotionField {
 @export_range(0.35, 1.20) var mantle_duration: float = 0.62
 
 @export_group("Dodge roll")
-## Movement Lab only: the scene opts in, because the roll is not part of the
-## network motion contract.
-@export var dodge_roll_enabled: bool = false
+## Carried by every body: the roll travels through the replicated motion state,
+## so a scene clears it only to keep the move out of its own sandbox.
+@export var dodge_roll_enabled: bool = true
 ## Time to cover the roll, in seconds.
 @export_range(0.20, 1.20) var roll_duration: float = 0.55
 ## Fixed travel speed for the whole roll, in m/s.
@@ -88,6 +88,14 @@ enum MotionField {
 ## below jump_impulse: a dive is an escape, not a second jump. Crouched entries
 ## keep the low roll and airborne entries keep their own vertical momentum.
 @export_range(0.0, 10.0) var dive_impulse: float = 2.0
+
+@export_group("Stamina")
+## Endurance budget of the sprint, the roll, the slide entry and the jump. Cleared
+## only where the movement contract is measured without the endurance policy.
+@export var stamina_enabled: bool = true:
+	set(value):
+		stamina_enabled = value
+		stamina.enabled = value
 
 @export_group("Respawn")
 @export var fall_limit: float = -12.0
@@ -106,6 +114,12 @@ const POSTURE_PROBE_SAMPLES: int = 12
 const MAX_YAW_PROBE_STEP: float = PI / 36.0
 
 var horizontal_speed: float = 0.0
+## Endurance budget of the movement abilities. Public because the HUD and the
+## tests read it; the controller is the only writer.
+var stamina := StaminaMeter.new()
+# The sprint the body actually holds this step: false once the budget refuses it,
+# so the state, the speed and the spread all agree the player is walking.
+var _sprinting := false
 # Opt-in local lab until the surface state is part of network replay.
 var surface_motion_enabled := false
 var armed_sprint_multiplier := 0.75
@@ -177,6 +191,7 @@ func _ready() -> void:
 	_upright_radius = _capsule.radius
 	_headroom_shape.radius = _capsule.radius
 	_smoothed_target_speed = walk_speed
+	stamina.enabled = stamina_enabled
 	set_spawn_transform(global_transform)
 
 
@@ -230,6 +245,8 @@ func respawn() -> void:
 	_jump_requested = false
 	_jump_pad_contact = -1
 	_jump_pad_cooldown = 0.0
+	_sprinting = false
+	stamina.refill()
 	reset_physics_interpolation()
 	if not _replaying_motion:
 		respawned.emit()
@@ -277,12 +294,14 @@ func request_dodge_roll() -> void:
 ## A roll may start from a crouch or a slide, and in the air: the lab roll is an
 ## escape move, so waiting for the floor would eat the input. Prone, parkour and
 ## water keep their own transitions and stay out of the roll.
-func can_dodge_roll() -> bool:
+## @param replayed true only for the server/prediction replay of a replicated
+## request: the roll it started is reproduced, not a second local order.
+func can_dodge_roll(replayed := false) -> bool:
 	return dodge_roll_enabled \
 		and (_posture == Posture.UPRIGHT or _posture == Posture.SLIDING) \
 		and not swimming and not floating_prone and not is_parkouring() \
-		and not _replaying_motion and _roll_remaining <= 0.0 \
-		and _roll_cooldown_remaining <= 0.0
+		and (replayed or not _replaying_motion) and _roll_remaining <= 0.0 \
+		and _roll_cooldown_remaining <= 0.0 and stamina.allows(StaminaMeter.ROLL_COST)
 
 
 func is_dodge_rolling() -> bool:
@@ -371,7 +390,7 @@ func get_movement_state() -> State:
 		return State.CROUCHED
 	if horizontal_speed <= STOP_SPEED:
 		return State.IDLE
-	return State.SPRINTING if _sprint_requested else State.WALKING
+	return State.SPRINTING if _sprinting else State.WALKING
 
 
 func _physics_process(delta: float) -> void:
@@ -379,6 +398,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_motion(delta: float) -> void:
+	# The sprint lasts one motion step: a posture that cannot sprint clears it
+	# here, and only _move_upright may hold it again.
+	_sprinting = false
 	# Both intents live for exactly one motion step, whatever the posture that
 	# consumes them, so a press made while upright never leaks into a later prone.
 	var crouch_pressed := _crouch_press_pending
@@ -406,13 +428,14 @@ func _advance_motion(delta: float) -> void:
 		and not _is_crouched() and not _input_direction.is_zero_approx()
 	if toggle_prone:
 		_try_toggle_prone()
-	if trigger_roll and can_dodge_roll():
+	if trigger_roll and can_dodge_roll(_replaying_motion):
 		_begin_dodge_roll()
 	if (trigger_slide or buffered_slide) and _can_slide():
 		_begin_slide()
 
 	if is_parkouring():
 		_update_parkour(delta)
+		stamina.advance(delta, false)
 		return
 	match _posture:
 		Posture.SLIDING:
@@ -424,12 +447,14 @@ func _advance_motion(delta: float) -> void:
 		_:
 			_move_prone(delta, crouch_pressed, sprint_pressed)
 	if is_parkouring():
+		stamina.advance(delta, false)
 		return
 	_update_jump_pads(delta)
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
 	if surface_motion_enabled:
 		_update_ground_surface()
+	stamina.advance(delta, _sprinting)
 
 
 func _update_jump_pads(delta: float) -> void:
@@ -438,7 +463,7 @@ func _update_jump_pads(delta: float) -> void:
 	if _jump_pad_contact >= pads.size() or (_jump_pad_contact >= 0
 			and not (pads[_jump_pad_contact] as ArenaJumpPad).contains_column(global_position)):
 		_jump_pad_contact = -1
-	if _jump_pad_contact >= 0 or _jump_pad_cooldown > 0.0 or not is_on_floor() or _posture != Posture.UPRIGHT:
+	if _jump_pad_contact >= 0 or _jump_pad_cooldown > 0.0 or not is_on_floor() or not _reaches_jump_pad():
 		return
 	for index in pads.size():
 		var pad := pads[index] as ArenaJumpPad
@@ -446,11 +471,34 @@ func _update_jump_pads(delta: float) -> void:
 			continue
 		_jump_pad_contact = index
 		_jump_pad_cooldown = pad.cooldown
+		_leave_travel_posture()
 		velocity = pad.launch(velocity)
 		_step_down_grace = 0.0
 		if not _replaying_motion:
 			pad.present_launch()
 		break
+
+
+## A pad is a floor contact, so every grounded travel posture that crosses its
+## column reaches it: upright walking, a slide and a roll. Prone, parkour and
+## water keep their own rates and never launch.
+func _reaches_jump_pad() -> bool:
+	return _posture == Posture.UPRIGHT or _posture == Posture.SLIDING or _posture == Posture.ROLL
+
+
+## A slide and a roll rewrite the horizontal velocity every tick, which would
+## swallow the launch on the next one: the travel posture hands control back
+## before the pad sets the ballistic trajectory, keeping the momentum it built.
+func _leave_travel_posture() -> void:
+	match _posture:
+		Posture.SLIDING:
+			_slide_remaining = 0.0
+			_slide_velocity = Vector2.ZERO
+			_posture = Posture.UPRIGHT
+		Posture.ROLL:
+			_finish_dodge_roll()
+		_:
+			pass
 
 
 func _move_upright(delta: float) -> void:
@@ -468,7 +516,10 @@ func _move_upright(delta: float) -> void:
 	var jumping := _jump_requested and grounded
 	_jump_requested = false
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var wanted_speed := effective_sprint_speed() if _sprint_requested else walk_speed
+	# A sprint the budget refuses is a walk: the state, the speed and the gunplay
+	# spread all follow the same flag instead of diverging for one tick.
+	_sprinting = _sprint_requested and stamina.allows()
+	var wanted_speed := effective_sprint_speed() if _sprinting else walk_speed
 	if _is_crouched() or (_crouch_requested and not _slide_pending):
 		wanted_speed = crouch_speed
 	# Blend the walk/sprint/stance target so speed changes never snap.
@@ -491,7 +542,9 @@ func _move_upright(delta: float) -> void:
 		if _try_parkour(direction):
 			_update_parkour(delta)
 			return
-		velocity.y = jump_impulse
+		# An empty bar swallows the order instead of lifting the player for free.
+		if stamina.spend(StaminaMeter.JUMP_COST):
+			velocity.y = jump_impulse
 	elif not grounded:
 		velocity.y += get_gravity().y * delta
 	elif horizontal.length_squared() > 0.0 and max_step_height > 0.0:
@@ -519,7 +572,8 @@ func effective_sprint_speed() -> float:
 func _can_slide() -> bool:
 	return _posture == Posture.UPRIGHT and not swimming and _slide_armed and _motion_has_floor() \
 		and _sprint_requested and not _is_crouched() \
-		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed
+		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed \
+		and stamina.allows(StaminaMeter.SLIDE_COST)
 
 
 func _begin_slide() -> void:
@@ -530,6 +584,7 @@ func _begin_slide() -> void:
 	_slide_buffer_remaining = 0.0
 	_slide_pending = false
 	_step_down_grace = 0.0
+	stamina.spend(StaminaMeter.SLIDE_COST)
 	_posture = Posture.SLIDING
 
 
@@ -593,6 +648,7 @@ func _begin_dodge_roll() -> void:
 	_roll_direction = planar.normalized()
 	_roll_remaining = roll_duration
 	_step_down_grace = 0.0
+	stamina.spend(StaminaMeter.ROLL_COST)
 	# A grounded stance that is not crouched leaps into the roll: standing and
 	# sliding entries dive. A crouched stance is the low roll, and an airborne
 	# entry keeps the momentum it already has, so neither one gains a dive.
@@ -1064,7 +1120,7 @@ func _try_step_down() -> void:
 		stepped_down.emit(before.y - global_position.y)
 
 func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool,
-		tapped: bool, jump: bool = false, prone: bool = false) -> void:
+		tapped: bool, jump: bool = false, prone: bool = false, dodge: bool = false) -> void:
 	global_rotation.y = yaw
 	_view_pivot.rotation.x = pitch
 	set_move_intent(direction, sprint, crouch, tapped, tapped and not crouch)
@@ -1072,6 +1128,8 @@ func set_network_intent(direction: Vector2, yaw: float, pitch: float, sprint: bo
 		request_jump()
 	if prone:
 		request_prone_toggle()
+	if dodge:
+		request_dodge_roll()
 
 
 func _motion_has_floor() -> bool:
@@ -1097,10 +1155,15 @@ func capture_network_motion() -> Array:
 	var prone := [_prone_progress, _prone_yaw, _upright_target_height, _active_prone_height,
 		_active_prone_length, _capsule.radius]
 	var parkour := [_parkour_elapsed, _parkour.to_state()] if is_parkouring() else []
+	# The roll travels as its own state: the frozen heading, the remaining time,
+	# the dive flags and the cooldown all decide the trajectory the next tick
+	# resolves, so a replay cannot re-derive them from the posture alone.
+	var roll := [_roll_remaining, Vector2(_roll_direction.x, _roll_direction.z),
+		_roll_dive, _roll_launch_pending, _roll_cooldown_remaining]
 	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
 		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
 		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags,
-		prone, parkour, Vector2(_jump_pad_contact, _jump_pad_cooldown)]
+		prone, parkour, Vector2(_jump_pad_contact, _jump_pad_cooldown), roll, stamina.capture()]
 
 
 func restore_network_motion(state: Array) -> void:
@@ -1136,6 +1199,17 @@ func restore_network_motion(state: Array) -> void:
 	var jump_pad: Vector2 = state[MotionField.JUMP_PAD]
 	_jump_pad_contact = int(jump_pad.x)
 	_jump_pad_cooldown = jump_pad.y
+	_restore_network_roll(state[MotionField.ROLL])
+	stamina.restore(state[MotionField.STAMINA])
+
+
+func _restore_network_roll(roll: Array) -> void:
+	_roll_remaining = roll[0]
+	var heading: Vector2 = roll[1]
+	_roll_direction = Vector3(heading.x, 0.0, heading.y)
+	_roll_dive = roll[2]
+	_roll_launch_pending = roll[3]
+	_roll_cooldown_remaining = roll[4]
 
 
 func _restore_network_posture(height: float, prone: Array) -> void:

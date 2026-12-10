@@ -185,6 +185,11 @@ func _check_ammunition() -> void:
 	await _tap()
 	_expect(_weapon.shots == 0, "A holstered weapon cannot fire")
 	_weapon.set_equipped(true)
+	# The equip is a draw: the trigger stays locked until the weapon is up.
+	var drawing := 0
+	while _weapon.is_drawing() and drawing < 120:
+		await physics_frame
+		drawing += 1
 	_weapon.set_trigger(true)
 	await _frames(35)
 	_weapon.set_trigger(true)

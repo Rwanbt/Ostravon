@@ -80,9 +80,11 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 
 func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	await _wait(func(): return rival.weapon.current_slot == GunplayWeapon.Slot.SMG and rival.weapon.equipped)
-	# WHY: the visual swap keeps the previous model while the weapon lowers.
-	await create_timer(GunplayWeaponVisual.SWAP_LOWER_TIME + 0.05).timeout
+	# WHY: the visual keeps the previous model drawn until the outgoing weapon has
+	# finished lowering, which is now the weapon's own holster duration.
 	var visual := rival.weapon.get_node("Visual") as GunplayWeaponVisual
+	await _wait(func(): return visual._displayed_slot == GunplayWeapon.Slot.SMG)
+	await create_timer(0.05).timeout
 	_expect(visual._third.name == &"P90Mount" and visual._third.is_visible_in_tree()
 		and is_instance_valid(visual._third.find_child("AnimationPlayer", true, false)),
 		"Remote peer shows the animated P90 in its hands")

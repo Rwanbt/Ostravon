@@ -8,15 +8,20 @@ extends CanvasLayer
 const MARGIN: float = 32.0
 const ACCENT := Color(0.55, 0.85, 1.0)
 const WARNING := Color(1.0, 0.55, 0.4)
+const STAMINA := Color(0.95, 0.78, 0.35)
 
 var weapon: GunplayWeapon
 var duel: ArenaDuelState
+## Movement body of the local player: the endurance gauge reads its budget.
+var player: FpsController
 
 var _weapon_name: Label
 var _ammo: Label
 var _reload: ProgressBar
 var _health: ProgressBar
 var _health_label: Label
+var _stamina: ProgressBar
+var _stamina_label: Label
 var _notice: Label
 
 
@@ -28,6 +33,9 @@ func _ready() -> void:
 	_ammo = _label(weapon_box, 34, HORIZONTAL_ALIGNMENT_RIGHT)
 	_reload = _bar(weapon_box, ACCENT)
 	var health_box := _corner(Control.PRESET_BOTTOM_LEFT, Vector2(MARGIN, -MARGIN), Control.GROW_DIRECTION_END)
+	_stamina_label = _label(health_box, 16, HORIZONTAL_ALIGNMENT_LEFT)
+	_stamina = _bar(health_box, STAMINA)
+	_stamina.custom_minimum_size.x = 260
 	_health_label = _label(health_box, 18, HORIZONTAL_ALIGNMENT_LEFT)
 	_health = _bar(health_box, Color(0.45, 0.9, 0.55))
 	_health.custom_minimum_size.x = 260
@@ -43,6 +51,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_present_weapon()
+	_present_stamina()
 	_present_duel()
 
 
@@ -60,6 +69,22 @@ func _present_weapon() -> void:
 	_ammo.text = stock
 	_ammo.modulate = WARNING if weapon.ammo.loaded == 0 else Color.WHITE
 	_reload.value = weapon.reload_progress()
+
+
+## The gauge only exists where the body actually pays for its movement: a
+## disabled budget means the sprint, the roll, the slide and the jump are free,
+## so an always-full bar would be a lie.
+func _present_stamina() -> void:
+	var live := is_instance_valid(player) and player.stamina.enabled
+	_stamina.visible = live
+	_stamina_label.visible = live
+	if not live:
+		return
+	var exhausted := player.stamina.is_exhausted()
+	_stamina.value = player.stamina.ratio()
+	_stamina.modulate = WARNING if exhausted else Color.WHITE
+	_stamina_label.text = "Endurance · épuisée" if exhausted else "Endurance"
+	_stamina_label.modulate = WARNING if exhausted else Color.WHITE
 
 
 func _present_duel() -> void:

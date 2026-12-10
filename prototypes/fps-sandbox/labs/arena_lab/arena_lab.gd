@@ -23,6 +23,7 @@ func _ready() -> void:
 	add_child(pause)
 	var hud := PlayerHud.new()
 	hud.weapon = _player.get_node("GunplayWeapon") as GunplayWeapon
+	hud.player = _player
 	add_child(hud)
 
 

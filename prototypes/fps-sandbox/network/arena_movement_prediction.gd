@@ -97,12 +97,13 @@ func _matches(predicted: Array, state: Array) -> bool:
 		and predicted[Field.POSTURE] == state[Field.POSTURE] and predicted[Field.GROUNDED] == state[Field.GROUNDED] \
 		and absf(predicted[Field.HEIGHT] - state[Field.HEIGHT]) <= 0.06 \
 		and absf(predicted[Field.SLIDE_TIME] - state[Field.SLIDE_TIME]) <= 0.05 \
+		and absf(predicted[Field.STAMINA][0] - state[Field.STAMINA][0]) <= 0.05 \
 		and (predicted[Field.JUMP_PAD] as Vector2).is_equal_approx(state[Field.JUMP_PAD])
 
 
 func _simulate(input: Array, delta: float, replayed: bool) -> void:
 	var look: Vector2 = input[1]
-	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4], input[5], input[6])
+	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4], input[5], input[6], input[7])
 	_body.advance_network_motion(delta, replayed)
 
 

@@ -108,9 +108,9 @@ func look_pitch() -> float:
 
 
 func apply_command(direction: Vector2, yaw: float, pitch: float, sprint: bool, crouch: bool,
-		pressed: Vector3i) -> void:
+		pressed: Vector4i) -> void:
 	body.set_network_intent(direction, yaw, pitch, sprint, crouch,
-		pressed.x > 0, pressed.y > 0, pressed.z > 0)
+		pressed.x > 0, pressed.y > 0, pressed.z > 0, pressed.w > 0)
 
 
 func snapshot(peer_id: int) -> Array:
@@ -120,7 +120,8 @@ func snapshot(peer_id: int) -> Array:
 		weapon.current_slot, weapon.weapon_revision, weapon.aim_recoil, weapon.shots,
 		weapon.ammo_for(GunplayWeapon.Slot.PISTOL).loaded, weapon.ammo_for(GunplayWeapon.Slot.PISTOL).reserve,
 		weapon.ammo_for(GunplayWeapon.Slot.SMG).loaded, weapon.ammo_for(GunplayWeapon.Slot.SMG).reserve,
-		weapon.ammo_for(GunplayWeapon.Slot.SNIPER).loaded, weapon.ammo_for(GunplayWeapon.Slot.SNIPER).reserve]
+		weapon.ammo_for(GunplayWeapon.Slot.SNIPER).loaded, weapon.ammo_for(GunplayWeapon.Slot.SNIPER).reserve,
+		weapon.draw_remaining]
 	var pose := FpsPresentation.capture_pose(body)
 	return [peer_id, body.global_position, body.global_rotation.y, body.get_real_velocity(),
 		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun,
@@ -171,6 +172,9 @@ func _receive_weapon(data: Array) -> void:
 	var starts_reload := weapon.reload_remaining <= 0.0 and float(data[3]) > 0.0
 	weapon.reload_remaining = data[3]
 	weapon.reload_duration = data[4]
+	# The authority owns the draw: a client never shortens it locally, so it cannot
+	# fire before the server's body is up.
+	weapon.draw_remaining = data[18]
 	if starts_reload:
 		weapon.reloading.emit(weapon.reload_duration)
 	weapon.handling.stance = GunplayHandling.stance_for(_state as FpsController.State)

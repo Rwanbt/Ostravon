@@ -22,6 +22,9 @@ func _run() -> void:
 		return
 	await scene_changed
 	_player = current_scene.get_node("Player") as FpsController
+	# The re-arm contract is about the slide timer, not the endurance policy: this
+	# suite chains three slides inside one sprint, which the budget rightly refuses.
+	_player.stamina_enabled = false
 	_player.slide_duration = 0.45
 	_player.slide_input_buffer = 0.15
 	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, Vector3(-46.0, 0.05, 41.0)))

@@ -2,6 +2,16 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Roulade dans tous les modes** : la roulade n’existait que dans le Movement Lab, par un opt-in de scène, car son état ne passait pas le contrat de mouvement réseau. La direction figée, le temps restant, les indicateurs de plongeon et le délai de récupération rejoignent l’état répliqué, et l’appui voyage dans la commande de mouvement. Arena Lab et multijoueur la proposent donc aussi. Le serveur et la prédiction client rejouent la même roulade que le client ; un refus local reste un refus serveur.
+
+- **Tremplins en glissade et en roulade** : un tremplin ne se déclenchait qu’à pied, la glissade et la roulade réécrivant la vitesse horizontale à chaque tick. Les deux postures de déplacement au sol franchissent maintenant la colonne du tremplin, rendent la main à la trajectoire balistique et conservent l’élan acquis.
+
+- **Molette de changement d’arme** : un geste de molette émet une rafale de crans, et chaque cran changeait d’arme. Avec deux armes portées, une rafale d’amplitude paire ramenait sur l’arme de départ. La rafale ne sélectionne plus qu’une fois par geste ; un appui d’épaule de manette reste immédiat et non fusionné.
+
+- **Dégainage et regainage réglables par arme** : le changement d’arme durait 0,31 s au total et l’arme rangée disparaissait instantanément. Chaque arme porte désormais ses propres durées de descente et de montée, doublées pour le pistolet (0,22 s + 0,40 s), plus lentes pour le P90 (0,26 s + 0,46 s) et le sniper (0,32 s + 0,55 s). L’arme descend visiblement avant de disparaître et remonte sur toute la durée du dégainage ; le clip de manipulation est étiré sur la même durée. La détente est verrouillée pendant la montée (`FireStatus.DRAWING`) : un changement d’arme, un dégainage ou une réapparition empêchent de tirer avant que l’arme soit en position, et cette durée est répliquée pour que le client ne puisse pas tirer avant le corps autoritaire.
+
+- **Jauge d’endurance** : première passe d’un budget partagé par les capacités de déplacement. Le sprint vide la barre en continu ; la roulade (28), l’entrée en glissade (18) et le saut (12) prélèvent un coût fixe. La barre se remplit après 0,65 s de calme et verrouille les quatre capacités jusqu’à 30 points après une vidange complète. Jauge en bas à gauche de l’ATH, restaurée au respawn, et état répliqué : le serveur rejoue la même dépense et la même récupération que le client.
+
 - **Réticules et viseurs** (#55) : couches indépendantes, mêlée et optiques, aperçu interactif et profils partageables dans les paramètres. Ostravon Precision devient le défaut d’usine avec les dimensions validées en jeu ; l’ancien réglage F1 explicite est repris dans les préférences v4. Cinq variantes de marqueurs de touche sont personnalisables et prévisualisables.
 
 - **Recette acoustique A3.7** : laboratoire dédié accessible au menu, neuf géométries visibles, huit modes d'isolement, sept échantillons fixes, mesures stéréo et export JSON. Test scène et capture réelle Dummy/Forward+ ; grille de recette humaine ouverte, aucun nouveau réglage d'équilibrage.

@@ -13,7 +13,7 @@ var _session: ArenaNetworkSession
 var _actor: ArenaNetworkAvatar
 var _command: ArenaNetworkSession.Command
 var _sequence := 0
-var _presses := Vector3i.ZERO
+var _presses := Vector4i.ZERO
 var _clock_ms := 0
 
 
@@ -41,6 +41,7 @@ func _run() -> void:
 	_check_large_gap_is_bounded()
 	_check_suspended_input_is_neutral()
 	_check_timeout_does_not_replay_presses()
+	_check_dodge_press_edge()
 	_check_death_drops_input()
 	_session.disconnect_session()
 	print("Network commands: %d passed, %d failed." % [_checks - _failures, _failures])
@@ -166,6 +167,25 @@ func _ticks_jump(count: int) -> bool:
 		_tick()
 		jumped = jumped or _actor.body.velocity.y > 1.0
 	return jumped
+
+
+## The press counter carries a fourth edge for the dodge roll: a rise must reach
+## the authoritative body, and the torso of the command must stay intact on the
+## wire (a type mismatch would drop every command silently).
+func _check_dodge_press_edge() -> void:
+	_actor.body.global_transform = (_session._arena.get_node("Spawns/West") as Marker3D).global_transform
+	_actor.body.velocity = Vector3.ZERO
+	_drain()
+	_expect(not _actor.body.is_dodge_rolling(), "The avatar is not rolling before the press")
+	_presses.w += 1
+	_send()
+	_command.arrival_ms = _clock_ms
+	_tick()
+	_expect(_actor.body.is_dodge_rolling(),
+		"A raised dodge press reaches the authoritative body as a roll")
+	_expect(_command.received_presses.w == _presses.w,
+		"The wire command keeps its fourth press counter")
+	_drain()
 
 
 func _check_death_drops_input() -> void:
