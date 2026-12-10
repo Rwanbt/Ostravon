@@ -19,6 +19,8 @@ const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 ## v3 moved sensitivity and field of view out of the F1 calibration file.
 const FORMAT_VERSION: int = 4
 const CROSSHAIR_SECTION: StringName = &"crosshair"
+const HUD_SECTION: StringName = &"hud"
+const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
 const VIEW_RANGES := {
 	&"mouse_sensitivity": Vector2(0.01, 1.0),
@@ -55,6 +57,8 @@ const DEFAULTS := {
 
 var path: String
 var _values: Dictionary = {}
+var _hud_profile: Dictionary = HUD_MODEL.defaults()
+var _hud_profiles: Dictionary = {}
 var _crosshair_profile: Dictionary = {}
 var _crosshair_profiles: Dictionary = {}
 var _default_bindings: Dictionary = {}
@@ -188,6 +192,32 @@ func reset_controls() -> void:
 	changed.emit(&"controls", &"")
 
 
+func hud_profile() -> Dictionary:
+	return _hud_profile.duplicate(true)
+
+
+func set_hud_profile(profile: Dictionary) -> void:
+	var validated := HUD_MODEL.sanitize(profile)
+	if validated == _hud_profile:
+		return
+	_hud_profile = validated
+	_persist(true)
+	changed.emit(HUD_SECTION, &"active")
+
+
+func hud_profiles() -> Dictionary:
+	return _hud_profiles.duplicate(true)
+
+
+func set_hud_profiles(profiles: Dictionary) -> void:
+	var validated := HUD_MODEL.sanitize_custom_profiles(profiles)
+	if validated == _hud_profiles:
+		return
+	_hud_profiles = validated
+	_persist(true)
+	changed.emit(HUD_SECTION, &"profiles")
+
+
 func crosshair_profile() -> Dictionary:
 	return _crosshair_profile.duplicate(true)
 
@@ -238,6 +268,8 @@ func save() -> Error:
 	stored[String(CROSSHAIR_SECTION)] = {
 		"active": CrosshairPreferences.to_data(_crosshair_profile), "profiles": profiles,
 	}
+	stored[String(HUD_SECTION)] = _hud_profile.duplicate(true)
+	stored["hud_profiles"] = _hud_profiles.duplicate(true)
 	stored["version"] = FORMAT_VERSION
 	return JsonFile.write_atomic(path, stored)
 
@@ -267,6 +299,8 @@ func _load() -> void:
 	gamepad.load_data(parsed.get("gamepad", {}))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()
+	_hud_profile = HUD_MODEL.sanitize(parsed.get(String(HUD_SECTION)))
+	_hud_profiles = HUD_MODEL.sanitize_custom_profiles(parsed.get("hud_profiles"))
 	_load_crosshairs(parsed)
 
 

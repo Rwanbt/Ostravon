@@ -1,10 +1,16 @@
 extends Control
 
 const RTT_PRESETS := [0, 30, 60, 100, 150]
+const THEME_PATH := "res://ui/design_system/ostravon_theme.tres"
+const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
+const BACKDROP := "res://ui/design_system/assets/industrial_scene.svg"
+const MENU_MARGIN := 24.0
+const MENU_MAX_SIZE := Vector2(940.0, 560.0)
+const SINGLE_COLUMN_WIDTH := 850.0
 
 @onready var _session: ArenaNetworkSession = $Session
 @onready var _panel: PanelContainer = $Menu
-@onready var _rows: VBoxContainer = $Menu/Rows
+@onready var _rows: VBoxContainer = $Menu/Scroll/Rows
 @onready var _status: Label = $Status
 
 var _name_field: LineEdit
@@ -23,58 +29,151 @@ var _jitter_field: SpinBox
 var _loss_field: SpinBox
 var _show_network := false
 var _settings: SettingsMenu
+var _cards: GridContainer
+var _menu_status: Label
+var _backdrop: TextureRect
+var _dim: ColorRect
 
 
 func _ready() -> void:
-	var title := Label.new()
-	title.text = "Arena Lab · Multijoueur"
-	title.add_theme_font_size_override("font_size", 25)
-	_rows.add_child(title)
-	_name_field = _field("Pseudo", "Joueur")
-	_name_field.max_length = 24
-	_address_field = _field("Adresse IP", "127.0.0.1")
-	var port_row := _row("Port UDP")
-	_port_field = SpinBox.new()
-	_port_field.min_value = 1
-	_port_field.max_value = 65535
-	_port_field.value = ArenaNetworkSession.DEFAULT_PORT
-	port_row.add_child(_port_field)
-	_build_network_options()
-	_host_button = _button("Héberger", _host)
-	_join_button = _button("Rejoindre", _join)
-	_resume_button = _button("Reprendre", _resume)
-	_leave_button = _button("Se déconnecter", func(): _session.disconnect_session())
-	_button("Paramètres", _show_settings)
-	_button("Menu principal", func(): _open_solo("res://ui/menus/main_menu.tscn"))
+	theme = load(THEME_PATH) as Theme
+	_build_backdrop()
+	_build_session_menu()
 	_settings = SettingsMenu.new()
 	_settings.hide()
-	_settings.closed.connect(func(): _panel.show())
+	_settings.closed.connect(_restore_menu)
 	add_child(_settings)
+	get_viewport().size_changed.connect(_resize_menu)
+	_resize_menu()
 	_session.status_changed.connect(_refresh)
 	_refresh()
 	_parse_arguments()
 
 
-func _build_network_options() -> void:
+func _build_backdrop() -> void:
+	_backdrop = TextureRect.new()
+	_backdrop.name = "SessionBackdrop"
+	_backdrop.texture = load(BACKDROP) as Texture2D
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim = ColorRect.new()
+	_dim.name = "SessionDim"
+	_dim.color = Color("111417a0")
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dim)
+	move_child(_dim, 1)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.hide()
+
+
+func _build_session_menu() -> void:
+	var header := (load(HEADER_SCENE) as PackedScene).instantiate() as Control
+	header.set("brand_text", "OSTRAVON")
+	header.set("context_text", "ARENA LAB / SESSION")
+	_rows.add_child(header)
+	var title := Label.new()
+	title.text = "Multijoueur"
+	title.theme_type_variation = &"HeadingLabel"
+	_rows.add_child(title)
+	_cards = GridContainer.new()
+	_cards.columns = 2
+	_cards.add_theme_constant_override("h_separation", 16)
+	_cards.add_theme_constant_override("v_separation", 12)
+	_rows.add_child(_cards)
+	var connection := _card("01 / Connexion")
+	var network := _card("02 / Réseau expérimental")
+	_build_connection(connection)
+	_build_network_options(network)
+	_menu_status = Label.new()
+	_menu_status.name = "SessionStatus"
+	_menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_status.theme_type_variation = &"MutedLabel"
+	_rows.add_child(_menu_status)
+	var actions := HFlowContainer.new()
+	actions.alignment = FlowContainer.ALIGNMENT_END
+	_rows.add_child(actions)
+	_resume_button = _button("Reprendre", _resume, actions, &"PrimaryButton")
+	_leave_button = _button("Se déconnecter", func(): _session.disconnect_session(), actions)
+	_button("Paramètres", _show_settings, actions)
+	_button("Menu principal", func(): _open_solo("res://ui/menus/main_menu.tscn"), actions, &"GhostButton")
+
+
+func _card(caption: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"AnalyticPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards.add_child(panel)
+	var content := VBoxContainer.new()
+	panel.add_child(content)
+	var heading := Label.new()
+	heading.text = caption
+	heading.theme_type_variation = &"AccentLabel"
+	content.add_child(heading)
+	content.add_child(HSeparator.new())
+	return content
+
+
+func _build_connection(parent: VBoxContainer) -> void:
+	_name_field = _field("Pseudo", "Joueur", parent)
+	_name_field.max_length = 24
+	_address_field = _field("Adresse IP", "127.0.0.1", parent)
+	var port_row := _row("Port UDP", parent)
+	_port_field = SpinBox.new()
+	_port_field.min_value = 1
+	_port_field.max_value = 65535
+	_port_field.value = ArenaNetworkSession.DEFAULT_PORT
+	_port_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	port_row.add_child(_port_field)
+	var actions := HFlowContainer.new()
+	parent.add_child(actions)
+	_join_button = _button("Rejoindre", _join, actions, &"PrimaryButton")
+	_host_button = _button("Héberger", _host, actions)
+
+
+func _build_network_options(parent: VBoxContainer) -> void:
 	_prediction_toggle = CheckButton.new()
 	_prediction_toggle.text = "Prédiction et interpolation réseau"
 	_prediction_toggle.button_pressed = true
-	_rows.add_child(_prediction_toggle)
+	parent.add_child(_prediction_toggle)
 	_projectile_network_toggle = CheckButton.new()
 	_projectile_network_toggle.text = "Hôte : projectiles serveur expérimentaux"
-	_rows.add_child(_projectile_network_toggle)
+	parent.add_child(_projectile_network_toggle)
 	_rtt_field = OptionButton.new()
 	for value in RTT_PRESETS:
 		_rtt_field.add_item("%d ms" % value)
-	_row("RTT ajouté au client").add_child(_rtt_field)
+	_row("RTT ajouté au client", parent).add_child(_rtt_field)
 	_jitter_field = SpinBox.new()
 	_jitter_field.max_value = 60.0
 	_jitter_field.suffix = " ms"
-	_row("Jitter par sens").add_child(_jitter_field)
+	_row("Jitter par sens", parent).add_child(_jitter_field)
 	_loss_field = SpinBox.new()
 	_loss_field.max_value = 50.0
 	_loss_field.suffix = " %"
-	_row("Perte par sens").add_child(_loss_field)
+	_row("Perte par sens", parent).add_child(_loss_field)
+
+
+func _resize_menu() -> void:
+	var viewport_size := get_viewport_rect().size
+	var target := (viewport_size - Vector2.ONE * MENU_MARGIN * 2.0).clamp(
+		Vector2(0, 0), MENU_MAX_SIZE)
+	_panel.offset_left = -target.x * 0.5
+	_panel.offset_right = target.x * 0.5
+	_panel.offset_top = -target.y * 0.5
+	_panel.offset_bottom = target.y * 0.5
+	_cards.columns = 1 if viewport_size.x < SINGLE_COLUMN_WIDTH else 2
+
+
+func _restore_menu() -> void:
+	_panel.show()
+	_update_menu_background()
+	if _resume_button.visible:
+		_resume_button.grab_focus()
+	elif not _join_button.disabled:
+		_join_button.grab_focus()
 
 
 func _apply_network_options() -> void:
@@ -83,29 +182,32 @@ func _apply_network_options() -> void:
 		int(_jitter_field.value), _loss_field.value)
 
 
-func _row(title: String) -> HBoxContainer:
+func _row(title: String, parent: VBoxContainer) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size.x = 100
+	label.custom_minimum_size.x = 115
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
-	_rows.add_child(row)
+	parent.add_child(row)
 	return row
 
 
-func _field(title: String, value: String) -> LineEdit:
+func _field(title: String, value: String, parent: VBoxContainer) -> LineEdit:
 	var field := LineEdit.new()
 	field.text = value
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row(title).add_child(field)
+	_row(title, parent).add_child(field)
 	return field
 
 
-func _button(title: String, action: Callable) -> Button:
+func _button(title: String, action: Callable, parent: Container,
+		variation: StringName = &"Button") -> Button:
 	var button := Button.new()
 	button.text = title
+	button.theme_type_variation = variation
 	button.pressed.connect(action)
-	_rows.add_child(button)
+	parent.add_child(button)
 	return button
 
 
@@ -124,6 +226,7 @@ func _join() -> void:
 func _show_settings() -> void:
 	_panel.hide()
 	_settings.show()
+	_update_menu_background()
 
 
 func _input(event: InputEvent) -> void:
@@ -143,7 +246,7 @@ func _input(event: InputEvent) -> void:
 		var avatar := _session.players[_session.local_id]
 		avatar.controls.set_suspended(true)
 		avatar.controls.set_capture(false)
-		_panel.show()
+		_restore_menu()
 	get_viewport().set_input_as_handled()
 
 
@@ -153,6 +256,7 @@ func _resume() -> void:
 		controls.set_suspended(false)
 		controls.set_capture(true)
 		_panel.hide()
+		_update_menu_background()
 
 
 func _open_solo(scene: String) -> void:
@@ -180,7 +284,7 @@ func _refresh() -> void:
 		if is_instance_valid(_hud):
 			_hud.queue_free()
 			_hud = null
-		_panel.show()
+		_restore_menu()
 	elif _session.message == "En jeu.":
 		var local := _session.players[_session.local_id]
 		if _reticle == null:
@@ -190,13 +294,23 @@ func _refresh() -> void:
 			add_child(_reticle)
 		if _hud == null:
 			_hud = PlayerHud.new()
+			_hud.player = local.body
+			_hud.map_world = local.get_parent()
 			_hud.weapon = local.weapon
 			_hud.duel = local.duel
-			_hud.player = local.body
 			add_child(_hud)
 		if local.controls.is_captured():
 			_panel.hide()
+	_update_menu_background()
 	print("%s %s · %d joueur(s)" % [_session.role, _session.message, _session.players.size()])
+
+
+func _update_menu_background() -> void:
+	var menu_visible := _panel.visible and not _settings.visible
+	_backdrop.visible = menu_visible and _session.local_id == 0
+	_dim.visible = menu_visible and _session.local_id != 0
+	if is_instance_valid(_hud):
+		_hud.visible = not _panel.visible and not _settings.visible
 
 
 func _process(_delta: float) -> void:
@@ -208,16 +322,12 @@ func _process(_delta: float) -> void:
 		for avatar in _session.players.values():
 			names.append(avatar.nickname)
 		_status.text += "\n%s · %s Menu" % [", ".join(names), _key(&"pause")]
-		_show_duel(_session.players[_session.local_id])
 	_status.text += "\n%s · Diagnostic réseau" % _key(&"gunplay_statistics")
 	if _show_network:
 		_show_telemetry()
-
-
-func _show_duel(_local: ArenaNetworkAvatar) -> void:
-	_status.text += "\n%s Pistolet · %s P90 · %s Sniper · %s Ranger · %s Caméra · %s Viser · %s Recharger" % [
-		_key(&"weapon_slot_1"), _key(&"weapon_slot_2"), _key(&"weapon_slot_3"), _key(&"holster_weapon"),
-		_key(&"toggle_character_view"), _key(&"aim"), _key(&"reload")]
+	_menu_status.text = "%s · %s   /   ID %s   /   Joueurs %d/2" % [
+		role, _session.message, id, _session.players.size()]
+	_status.visible = _show_network and not _panel.visible and not _settings.visible
 
 
 static func _key(action: StringName) -> String:

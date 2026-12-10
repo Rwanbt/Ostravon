@@ -52,12 +52,13 @@ script = ExtResource("3")
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Panel" type="PanelContainer" parent="Interface"]
+theme_type_variation = &"AnalyticPanel"
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 12.0
-offset_right = 360.0
-offset_bottom = -12.0
+offset_top = 96.0
+offset_right = 420.0
+offset_bottom = -116.0
 
 [node name="Margin" type="MarginContainer" parent="Interface/Panel"]
 theme_override_constants/margin_left = 12

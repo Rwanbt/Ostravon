@@ -33,11 +33,15 @@ const ARM_DIMENSIONS := ["length", "thickness", "tip_thickness", "waist_thicknes
 ## Fields shown only for the shapes that use them.
 const SHAPE_DEPENDENT_KEYS := ARM_DIMENSIONS + ["chevron_angle"]
 const Renderer = preload("res://ui/crosshair_renderer.gd")
+const STACK_THRESHOLD := 660.0
 
 var preferences: PlayerPreferences
 var _profile: Dictionary
 var _section := "ranged"
 var _hitmarker_kind := "hit"
+var _layout: BoxContainer
+var _editor: VBoxContainer
+var _preview_sidebar: ScrollContainer
 var _hitmarker_toolbar: HBoxContainer
 var _rows: VBoxContainer
 var _scroll: ScrollContainer
@@ -56,20 +60,21 @@ var _pending_name := ""
 
 func _ready() -> void:
 	_profile = preferences.crosshair_profile() if preferences else Model.preset(Model.DEFAULT_PRESET)
-	var layout := HBoxContainer.new()
-	layout.add_theme_constant_override("separation", 14)
-	add_child(layout)
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build_editor(layout)
-	var sidebar := ScrollContainer.new()
-	sidebar.custom_minimum_size.x = 315
-	sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sidebar.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sidebar.follow_focus = true
-	layout.add_child(sidebar)
+	_layout = BoxContainer.new()
+	_layout.add_theme_constant_override("separation", 14)
+	add_child(_layout)
+	_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_editor(_layout)
+	_preview_sidebar = ScrollContainer.new()
+	_preview_sidebar.custom_minimum_size.x = 315
+	_preview_sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preview_sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_preview_sidebar.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_preview_sidebar.follow_focus = true
+	_layout.add_child(_preview_sidebar)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sidebar.add_child(side)
+	_preview_sidebar.add_child(side)
 	_build_preview(side)
 	_build_profiles(side)
 	_build_section()
@@ -79,27 +84,42 @@ func _ready() -> void:
 		preferences.changed.connect(_on_preferences_changed)
 	else:
 		_status.text = "Préférences indisponibles : modifications temporaires."
+	_update_responsive_layout()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _layout != null:
+		_update_responsive_layout()
+
+
+func _update_responsive_layout() -> void:
+	var stacked := size.x < STACK_THRESHOLD
+	_layout.vertical = stacked
+	_editor.custom_minimum_size.x = 0.0 if stacked else 290.0
+	_preview_sidebar.custom_minimum_size.x = 0.0 if stacked else 315.0
+	_preview_sidebar.custom_minimum_size.y = 175.0 if stacked else 0.0
 
 
 func _build_editor(parent: Container) -> void:
-	var editor := VBoxContainer.new()
-	editor.custom_minimum_size.x = 290
-	editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(editor)
+	_editor = VBoxContainer.new()
+	_editor.custom_minimum_size.x = 290
+	_editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(_editor)
 	var bar := HBoxContainer.new()
-	editor.add_child(bar)
+	_editor.add_child(bar)
 	_choice(bar, SECTIONS, 0, _select_section)
 	_button(bar, "Réinitialiser la section", _reset_section)
 	_hitmarker_toolbar = HBoxContainer.new()
 	_hitmarker_toolbar.hide()
-	editor.add_child(_hitmarker_toolbar)
+	_editor.add_child(_hitmarker_toolbar)
 	_choice(_hitmarker_toolbar, HITMARKER_LABELS, 0, _select_hitmarker)
 	_button(_hitmarker_toolbar, "Rejouer l’aperçu", _preview_hitmarker)
 	_scroll = ScrollContainer.new()
 	_scroll.follow_focus = true
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	editor.add_child(_scroll)
+	_editor.add_child(_scroll)
 
 
 func _build_preview(parent: Container) -> void:
@@ -303,6 +323,7 @@ func _add_field(key: String, caption: String, layer: String = "", shapes: Array 
 	else:
 		label = _label(row, caption)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if SHAPE_DEPENDENT_KEYS.has(key):
 		var section := _section
 		var refresh_visibility := func():
@@ -485,6 +506,7 @@ func _export_profile() -> void:
 func _label(parent: Container, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
+	label.theme_type_variation = &"MutedLabel"
 	parent.add_child(label)
 	return label
 
@@ -492,7 +514,8 @@ func _label(parent: Container, text: String) -> Label:
 func _button(parent: Container, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 30
+	button.theme_type_variation = &"CompactButton"
+	button.custom_minimum_size.y = 34
 	parent.add_child(button)
 	button.pressed.connect(action)
 	return button

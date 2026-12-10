@@ -1,19 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/fps_settings_panel.gd" id="1_panel"]
 [ext_resource type="Script" uid="uid://d10fh8krcgx7x" path="res://ui/binding_prompt.gd" id="binding_prompt"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxPanel"]
-bg_color = Color(0.07, 0.08, 0.1, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.5, 0.62, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [node name="FpsSettingsPanel" type="CanvasLayer"]
 visible = false
@@ -23,9 +11,11 @@ script = ExtResource("1_panel")
 [node name="Panel" type="PanelContainer" parent="."]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 724.0
-offset_bottom = 584.0
-theme_override_styles/panel = SubResource("StyleBoxPanel")
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_right = 884.0
+offset_bottom = -24.0
+theme_type_variation = &"CalibrationPanel"
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
@@ -41,10 +31,12 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Panel/Margin/Layout"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Réglages de mouvement"
+theme_type_variation = &"HeadingLabel"
+text = "SUITE DE DÉVELOPPEMENT  /  F1"
 
 [node name="Parameters" type="ScrollContainer" parent="Panel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 340)
+custom_minimum_size = Vector2(0, 100)
+size_flags_vertical = 3
 layout_mode = 2
 horizontal_scroll_mode = 0
 
@@ -53,51 +45,60 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Actions" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="Actions" type="HFlowContainer" parent="Panel/Margin/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="ResetButton" type="Button" parent="Panel/Margin/Layout/Actions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Réinitialiser (P0.2)"
 
 [node name="OriginalButton" type="Button" parent="Panel/Margin/Layout/Actions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Original P0.2"
 
 [node name="DynamicButton" type="Button" parent="Panel/Margin/Layout/Actions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Dynamique"
 
 [node name="RealisticButton" type="Button" parent="Panel/Margin/Layout/Actions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Réaliste"
 
 [node name="HybridButton" type="Button" parent="Panel/Margin/Layout/Actions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Ostravon Hybrid"
 
-[node name="CustomActions" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="CustomActions" type="HFlowContainer" parent="Panel/Margin/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="SaveCustomButton" type="Button" parent="Panel/Margin/Layout/CustomActions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 text = "Enregistrer le profil personnalisé"
 
 [node name="LoadCustomButton" type="Button" parent="Panel/Margin/Layout/CustomActions"]
 layout_mode = 2
+theme_type_variation = &"CompactButton"
 disabled = true
 text = "Charger le profil personnalisé"
 
 [node name="ProfileLabel" type="Label" parent="Panel/Margin/Layout"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
+theme_type_variation = &"AccentLabel"
 text = "Profil : personnalisé"
 
 [node name="Hint" type="Label" parent="Panel/Margin/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.74, 0.8, 1)
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 12
 text = "F1 ou Échap ferme le panneau. Les réglages sont enregistrés localement. Profils expérimentaux : aucun n'est validé."
 

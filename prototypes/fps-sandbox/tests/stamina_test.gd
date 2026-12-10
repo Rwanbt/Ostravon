@@ -194,16 +194,16 @@ func _check_hud() -> void:
 	_expect(_hud._stamina.visible
 		and absf(_hud._stamina.value - _player.stamina.ratio()) < 0.02,
 		"The gauge shows the endurance ratio (%.2f)" % _hud._stamina.value)
-	_expect(_hud._stamina_label.text == "Endurance",
+	_expect(_hud._stamina_label.text == "%d %%" % roundi(_player.stamina.ratio() * 100.0),
 		"The gauge is labelled in the player's language")
 	_player.stamina.value = 0.0
 	_player.stamina.drain(0.5)
 	await _frames(3)
-	_expect(_hud._stamina_label.text == "Endurance · épuisée",
+	_expect(_hud._stamina_label.text.ends_with(" · ÉPUISÉE"),
 		"The gauge names the exhausted state")
 	_player.stamina.refill()
 	await _frames(3)
-	_expect(_hud._stamina_label.text == "Endurance" and is_equal_approx(_hud._stamina.value, 1.0),
+	_expect(_hud._stamina_label.text == "100 %" and is_equal_approx(_hud._stamina.value, 1.0),
 		"A refilled bar restores the gauge")
 	_player.stamina_enabled = false
 	await _frames(3)
@@ -241,7 +241,7 @@ func _check_network_motion() -> void:
 
 func _find_hud(node: Node) -> PlayerHud:
 	var hud := node as PlayerHud
-	if hud != null:
+	if hud != null and not hud.preview_mode:
 		return hud
 	for child in node.get_children():
 		var found := _find_hud(child)

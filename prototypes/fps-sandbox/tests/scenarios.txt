@@ -45,6 +45,10 @@ suite|preferences_test|60
 suite|parkour_test|60
 suite|roll_continuity_test|60
 suite|server_operations_test|60
+suite|design_system_test|60
+suite|diagnostics_layout_test|60
+suite|player_hud_test|60
+suite|hud_customization_test|60
 suite|settings_menu_test|60
 suite|slide_rearm_test|60
 suite|stamina_test|60
