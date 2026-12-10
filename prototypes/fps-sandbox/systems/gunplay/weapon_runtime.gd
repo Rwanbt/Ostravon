@@ -435,11 +435,34 @@ func aim_ray_direction() -> Vector3:
 	return _intended_direction(_shot_geometry())
 
 
+## @return the world point the next shot aims at, before spread. In local
+## shoulder view it is the point the active camera sees at the screen centre, so
+## the impact projects onto the fixed crosshair. Everywhere else it is the
+## deterministic shoulder target the server, replicas and headless runs resolve.
+func aim_point() -> Vector3:
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	return _aim_point(aim, exclusions)
+
+
 func preview_impact() -> Vector3:
 	var aim := _shot_geometry()
 	var direction := _intended_direction(aim)
 	return resolver.resolve(player.get_world_3d().direct_space_state, aim.origin, direction,
 		_muzzle(aim), player.get_rid(), config, hit_exclusions, false)["position"]
+
+
+## @return true when world geometry crosses the eye -> logical-muzzle segment,
+## i.e. when _fire would resolve on near cover instead of the aimed target. A
+## hitbox on that segment is a point-blank target, not cover. Side-effect free:
+## no damage, no statistics, no cooldown.
+func shot_obstructed() -> bool:
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	return resolver.obstructed(player.get_world_3d().direct_space_state, aim.origin,
+		_muzzle(aim), exclusions)
 
 
 func ammo_status() -> String:
@@ -466,15 +489,48 @@ func _rendered_muzzle() -> Variant:
 	return muzzle_provider.call()
 
 
+## @return the shoulder target the deterministic model resolves, or, when this
+## body owns a local shoulder camera, the point that camera sees at screen
+## centre. The camera point is presentation-only: server ballistics, replicas,
+## network clients without a resolving weapon and headless bodies keep the
+## shoulder model so the wire and the server never diverge.
+func _aim_point(aim: Transform3D, exclusions: Array[RID]) -> Vector3:
+	var centred := _camera_centre_point(aim, exclusions)
+	if centred.is_finite():
+		return centred
+	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
+	return resolver.shoulder_target(player.get_world_3d().direct_space_state, pivot, aim_recoil,
+		handling.aim_fraction, handling.stance, config.weapon_range, exclusions, aim_shoulder)
+
+
+func _camera_centre_point(aim: Transform3D, exclusions: Array[RID]) -> Vector3:
+	if not third_person_aim or server_ballistics or not is_physics_processing():
+		return Vector3.INF
+	if player.get_node_or_null("LocalInput") == null:
+		return Vector3.INF
+	var active := player.get_viewport().get_camera_3d()
+	# The first-person eye is the shot origin, so only a distinct active camera
+	# (the shoulder rig) needs the shot to converge on what it shows.
+	if active == null or active == camera:
+		return Vector3.INF
+	var origin := active.global_position
+	var point := resolver.camera_target(player.get_world_3d().direct_space_state,
+		active.global_transform, aim.origin, config.weapon_range, exclusions)
+	# A clipped shoulder camera can see the body it rides: a target between the
+	# camera and the eye is not a shot target, so the shoulder model stays.
+	if origin.distance_to(point) <= origin.distance_to(aim.origin):
+		return Vector3.INF
+	if aim.origin.direction_to(point).dot(-aim.basis.z) <= 0.05:
+		return Vector3.INF
+	return point
+
+
 func _intended_direction(aim: Transform3D) -> Vector3:
 	if not third_person_aim:
 		return -aim.basis.z
-	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
 	var exclusions := hit_exclusions.duplicate()
 	exclusions.append(player.get_rid())
-	var point := resolver.shoulder_target(player.get_world_3d().direct_space_state, pivot, aim_recoil,
-		handling.aim_fraction, handling.stance, config.weapon_range, exclusions, aim_shoulder)
-	var toward := aim.origin.direction_to(point)
+	var toward := aim.origin.direction_to(_aim_point(aim, exclusions))
 	# A wall clipped by the shoulder camera can be behind the player.
 	return toward if toward.dot(-aim.basis.z) > 0.05 else -aim.basis.z
 

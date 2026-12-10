@@ -15,15 +15,22 @@ extends SceneTree
 ##        --script res://tests/gunplay_aim_regression_test.gd
 
 const SETTINGS_PATH: String = "user://__gunplay_aim_regression_test.json"
+const PREFERENCES_PATH: String = "user://__gunplay_aim_regression_preferences.json"
 const SPAWN_POSITION := Vector3(-6.0, 0.05, 12.7)
 const SPAWN_BASIS := Basis(Vector3.UP, -PI * 0.5)
 ## Contract tolerances (aim-fix task-15). Do not widen without the owner's word.
 const RETICLE_DIRECTION_PX: float = 1.0
 const RETICLE_SYMMETRY_PX: float = 2.0
-const SHOT_AGREEMENT_PX: float = 1.5
 const MUZZLE_TOLERANCE_M: float = 0.05
 const EDGE_STEP_PX: float = 2.0
 const FALLBACK_MAX_M: float = 1.0
+## Centred-crosshair contract (task-17). The reticle is screen-fixed: a
+## non-zero distance is a regression, not a tolerance.
+const RETICLE_CENTRE_PX: float = 0.01
+## Local third-person convergence (task-18): the firing axis targets the point
+## the active shoulder camera sees at screen centre, so preview and impact land
+## on the fixed crosshair. Measured 0.00 px; 1.0 px is the near-exact bound.
+const SHOT_ON_CROSSHAIR_PX: float = 1.0
 
 
 class Target extends Node3D:
@@ -79,9 +86,11 @@ func _run() -> void:
 	local.set_suspended(true)
 	(_weapon.get_node("Input") as Node).set_physics_process(false)
 	await _check_reticle_near_geometry()
+	await _check_centered_reticle()
 	await _check_shoulder_aim()
 	await _check_muzzle_origins()
 	await _check_near_cover()
+	await _check_block_indicator()
 	print("Gunplay aim regression: %d passed, %d failed." % [_checks - _failed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -303,7 +312,70 @@ func _check_reticle_near_geometry() -> void:
 	await _frames(6)
 
 
-# ------------------------------------------------------- 2) shoulder aim
+# -------------------------------------------------- 2) centred crosshair
+
+func _check_centered_reticle() -> void:
+	var centre := _center()
+	await _arm(GunplayWeapon.Slot.PISTOL, FpsPresentation.CameraView.FIRST_PERSON, false,
+		FpsPresentation.Shoulder.RIGHT)
+	await _spawn()
+	await _frames(4)
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"First-person hip reticle is exactly at the screen centre (%.2f px)"
+		% _reticle.aim_screen.distance_to(centre))
+	# An abrupt flick is the reported symptom: the old direction projection was
+	# sampled on the physics tick and trailed the camera. A screen-fixed reticle
+	# may not move by a single pixel while the view turns.
+	var yaw_before := _player.global_rotation.y
+	var samples: Array[Vector2] = []
+	for index in 12:
+		_player.apply_look(deg_to_rad(9.0), deg_to_rad(-4.0 if index % 2 == 0 else 4.0))
+		await physics_frame
+		await process_frame
+		samples.append(_reticle.aim_screen)
+	var yaw := absf(wrapf(_player.global_rotation.y - yaw_before, -PI, PI))
+	var steady := samples.all(func(sample: Vector2) -> bool:
+		return sample.distance_to(centre) <= RETICLE_CENTRE_PX)
+	_expect(yaw > deg_to_rad(60.0),
+		"The flick really turned the view (%.0f deg yaw)" % rad_to_deg(yaw))
+	_expect(steady, "The reticle stays exactly centred through an abrupt flick")
+	_weapon.aim_requested = true
+	await _frames(30)
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"First-person ADS reticle is exactly at the screen centre")
+	_weapon.aim_requested = false
+	await _frames(10)
+	# Third person: an obstacle under the aim ray used to drag the reticle onto
+	# its projected impact. The crosshair must ignore it; only true near cover
+	# may raise the separate marker (checked below).
+	_presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	await _frames(40)
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"Third-person hip reticle is exactly at the screen centre")
+	var camera := root.get_camera_3d()
+	var forward := -camera.global_basis.z
+	var obstacle := _wall(camera.global_position + forward * 8.0, forward,
+		Vector3(6.0, 4.0, 0.12))
+	await _frames(6)
+	var on_obstacle := not camera.is_position_behind(_weapon.preview_impact())
+	_expect(on_obstacle, "The distant obstacle really catches the aim ray")
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"Third-person reticle does not follow the impact on a distant obstacle")
+	_expect(not _reticle.blocked,
+		"A distant obstacle under the aim ray is not near cover")
+	obstacle.queue_free()
+	await _frames(10)
+	_weapon.aim_requested = true
+	await _frames(30)
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"Third-person ADS reticle is exactly at the screen centre")
+	_weapon.aim_requested = false
+	await _frames(10)
+	_presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	await _frames(10)
+
+
+# ------------------------------------------------------- 3) shoulder aim
 
 func _check_shoulder_aim() -> void:
 	var measured := {}
@@ -320,7 +392,7 @@ func _check_shoulder_aim() -> void:
 			# Mirror symmetry: the left shoulder must mirror the right one.
 			_expect(absf(offsets[FpsPresentation.Shoulder.RIGHT]
 				+ offsets[FpsPresentation.Shoulder.LEFT]) <= RETICLE_SYMMETRY_PX,
-				"%s aim offset mirrors across the two shoulders (R %+.1f px, L %+.1f px)"
+				"%s impact mirrors across the two shoulders (R %+.1f px, L %+.1f px)"
 				% [label, offsets[FpsPresentation.Shoulder.RIGHT],
 					offsets[FpsPresentation.Shoulder.LEFT]])
 			measured[label] = offsets
@@ -338,8 +410,8 @@ func _check_shoulder_aim() -> void:
 	await _frames(10)
 
 
-## Fires at a target on the current screen centre and returns the reticle x
-## offset; asserts the shot lands on that target and the three markers agree.
+## Fires at a target on the current screen centre and returns the impact x
+## offset; asserts the shot lands on that target and the crosshair stayed put.
 func _shoulder_shot(slot: GunplayWeapon.Slot, view: FpsPresentation.CameraView,
 		aiming: bool, side: FpsPresentation.Shoulder, label: String) -> float:
 	await _arm(slot, view, aiming, side)
@@ -358,21 +430,29 @@ func _shoulder_shot(slot: GunplayWeapon.Slot, view: FpsPresentation.CameraView,
 	var preview := _weapon.preview_impact()
 	var shot := await _fire()
 	var impact: Vector3 = shot.get("position", preview)
-	var reticle := _reticle.aim_screen
-	var spread := maxf(reticle.distance_to(camera.unproject_position(preview)),
-		maxf(reticle.distance_to(camera.unproject_position(impact)),
-			camera.unproject_position(preview).distance_to(camera.unproject_position(impact))))
-	var offset := reticle.x - _center().x
+	var side_label := "right" if side == FpsPresentation.Shoulder.RIGHT else "left"
+	var third := view == FpsPresentation.CameraView.THIRD_PERSON
+	var centre := _center()
+	var impact_screen := camera.unproject_position(impact)
 	_expect(target.health < before and shot.get("zone", &"") == &"torso",
 		"%s %s shoulder hits the target under the screen centre (%.1f damage, zone %s)" % [
-			label, "right" if side == FpsPresentation.Shoulder.RIGHT else "left",
-			float(shot.get("damage", 0.0)), shot.get("zone", "-")])
-	_expect(spread <= SHOT_AGREEMENT_PX,
-		"%s %s reticle, preview and impact agree (%.2f px)" % [
-			label, "right" if side == FpsPresentation.Shoulder.RIGHT else "left", spread])
+			label, side_label, float(shot.get("damage", 0.0)), shot.get("zone", "-")])
+	_expect(_reticle.aim_screen.distance_to(centre) <= RETICLE_CENTRE_PX,
+		"%s %s reticle is exactly centred (%.2f px)" % [
+			label, side_label, _reticle.aim_screen.distance_to(centre)])
+	# The crosshair is fixed and the local firing axis converges on it: the
+	# preview and the real impact must both land under the crosshair.
+	var preview_parallax := camera.unproject_position(preview).distance_to(centre)
+	var impact_parallax := impact_screen.distance_to(centre)
+	_expect(preview_parallax <= SHOT_ON_CROSSHAIR_PX,
+		"%s %s preview converges on the fixed crosshair (%.2f px)" % [
+			label, side_label, preview_parallax])
+	_expect(impact_parallax <= SHOT_ON_CROSSHAIR_PX,
+		"%s %s shot lands on the fixed crosshair (%.2f px)" % [
+			label, side_label, impact_parallax])
 	target.queue_free()
 	await _frames(4)
-	return offset
+	return impact_screen.x - centre.x
 
 
 # ------------------------------------------------------ 3) muzzle origins
@@ -483,10 +563,68 @@ func _cover_shot(side: FpsPresentation.Shoulder) -> Dictionary:
 	return shot
 
 
-func _expect(condition: bool, label: String) -> void:
+# ------------------------------------------------- 5) blocked-shot indication
+
+func _check_block_indicator() -> void:
+	var preferences := root.get_node_or_null("Preferences") as PlayerPreferences
+	if not _expect(preferences != null, "Preferences autoload is available for the toggle"):
+		return
+	var previous_path := preferences.path
+	preferences.path = PREFERENCES_PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(preferences.path))
+	await _arm(GunplayWeapon.Slot.PISTOL, FpsPresentation.CameraView.FIRST_PERSON, false,
+		FpsPresentation.Shoulder.RIGHT)
+	await _spawn()
+	var camera := _player.first_person_camera
+	var forward := -camera.global_basis.z
+	var right := _player.global_basis.x
+	# Near cover on the weapon's side: the eye sees the target, the shot does not.
+	var wall := _wall(camera.global_position + forward * 0.40 + right * 0.315,
+		forward, Vector3(0.47, 2.4, 0.12))
+	await _frames(12)
+	var eye := camera.global_position
+	var logical: Vector3 = _weapon._muzzle(_weapon._shot_geometry())
+	_expect(_segment_hits(eye, logical), "The cover really crosses the eye-to-muzzle segment")
+	_expect(_reticle.blocked, "True near cover raises the blocked state")
+	_expect(_reticle.blocked_alpha > 0.5, "The blocked marker becomes visible (%.2f)"
+		% _reticle.blocked_alpha)
+	_expect(_reticle.aim_screen.distance_to(_center()) <= RETICLE_CENTRE_PX,
+		"The blocked marker never moves the reticle")
+	# The indication is a player preference: off hides it, on restores it, and
+	# the value survives a restart through PlayerPreferences.
+	preferences.set_value(&"view", &"cover_indicator", false)
+	await _frames(20)
+	_expect(_reticle.blocked_alpha < 0.01, "Disabling the setting hides the blocked marker")
+	_expect(_reticle.aim_screen.distance_to(_center()) <= RETICLE_CENTRE_PX,
+		"The centred reticle stays visible with the marker disabled")
+	ProjectSettings.set_setting(PlayerPreferences.PATH_SETTING, preferences.path)
+	var reloaded := PlayerPreferences.new()
+	root.add_child(reloaded)
+	_expect(reloaded.get_value(&"view", &"cover_indicator") == false,
+		"The blocked-marker setting survives a restart")
+	reloaded.queue_free()
+	ProjectSettings.set_setting(PlayerPreferences.PATH_SETTING, "")
+	preferences.set_value(&"view", &"cover_indicator", true)
+	await _frames(12)
+	_expect(_reticle.blocked_alpha > 0.5, "Re-enabling the setting restores the marker (%.2f)"
+		% _reticle.blocked_alpha)
+	# Hysteresis: a single clear frame must not flicker the marker off and on.
+	wall.queue_free()
+	await _frames(4)
+	_expect(_reticle.blocked, "The marker holds through the first frames after the cover clears")
+	await _frames(24)
+	_expect(not _reticle.blocked, "The blocked state clears after the release hold")
+	_expect(_reticle.blocked_alpha < 0.01, "The marker fades out after the release hold (%.3f)"
+		% _reticle.blocked_alpha)
+	preferences.path = previous_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PREFERENCES_PATH))
+
+
+func _expect(condition: bool, label: String) -> bool:
 	_checks += 1
 	if condition:
 		print("PASS: ", label)
 	else:
 		_failed += 1
 		printerr("FAIL: ", label)
+	return condition

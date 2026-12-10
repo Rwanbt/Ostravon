@@ -48,7 +48,7 @@ const DEFAULTS := {
 	&"controls": {&"invert_y": false},
 	&"view": {
 		&"mouse_sensitivity": 0.12, &"ads_sensitivity": 1.0, &"base_fov": 75.0,
-		&"camera_view": &"first_person",
+		&"camera_view": &"first_person", &"cover_indicator": true,
 	},
 }
 

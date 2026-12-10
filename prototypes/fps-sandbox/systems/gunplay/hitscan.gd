@@ -48,6 +48,27 @@ func shoulder_target(space: PhysicsDirectSpaceState3D, pivot: Transform3D, recoi
 	return _cast(space, origin, end, exclusions).get("position", end)
 
 
+## @return where the given camera's centre ray first meets geometry, or its end
+## when nothing is hit. A local shoulder camera is behind and aside from the eye,
+## so converging the eye shot on this point is what makes the impact project onto
+## the fixed crosshair; casting from the pivot instead leaves a parallel ray.
+func camera_target(space: PhysicsDirectSpaceState3D, camera: Transform3D, eye: Vector3,
+		reach: float, exclusions: Array[RID]) -> Vector3:
+	var origin := camera.origin
+	var forward := -camera.basis.orthonormalized().z
+	var end := origin + forward * (reach + origin.distance_to(eye))
+	return _cast(space, origin, end, exclusions).get("position", end)
+
+
+## @return true when world geometry crosses the eye -> muzzle segment, i.e. the
+## near cover that makes resolve() report a blocked shot. A hitbox on that
+## segment is a point-blank target, not cover.
+func obstructed(space: PhysicsDirectSpaceState3D, eye: Vector3, muzzle: Vector3,
+		exclusions: Array[RID]) -> bool:
+	var hit := _cast(space, eye, muzzle, exclusions)
+	return not hit.is_empty() and not (hit.get("collider") is GunplayHitbox)
+
+
 func resolve(space: PhysicsDirectSpaceState3D, eye: Vector3, direction: Vector3,
 		muzzle: Vector3, excluded: RID, config: GunplayConfig, extra_excluded: Array[RID] = [],
 		apply_damage: bool = true) -> Dictionary:
