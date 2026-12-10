@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	create_timer(15.0).timeout.connect(func(): quit(1))
+	create_timer(40.0).timeout.connect(func(): quit(1))
 	ProjectSettings.set_setting(MovementSettingsStore.PATH_SETTING, "user://__gunplay_reload_test.json")
 	if change_scene_to_file("res://labs/movement_lab/movement_lab.tscn") != OK:
 		quit(1)
@@ -28,9 +28,45 @@ func _run() -> void:
 	await _check_reload_from_sprint()
 	await _check_jump_and_landing()
 	await _check_prone()
+	await _check_roll_reload()
+	await _check_swim_reload()
 	await _check_trigger_and_mantle()
 	print("Gunplay reload: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_roll_reload() -> void:
+	await _start_at()
+	await _frames(95)
+	_weapon.ammo.loaded = 2
+	_weapon.ammo.reserve = 20
+	_player.request_dodge_roll()
+	await _frames(3)
+	_weapon.request_reload()
+	await _frames(3)
+	_expect(_player.is_dodge_rolling() and _weapon.reload_remaining > 0.0, "Reload starts during an active roll")
+	await _frames(100)
+	_expect(_weapon.reload_remaining == 0.0 and _weapon.ammo.loaded == _weapon.config.capacity() and _weapon.ammo.loaded + _weapon.ammo.reserve == 22, "Roll reload completes exactly once")
+
+
+func _check_swim_reload() -> void:
+	var pool := current_scene.get_node("Zones/GunplayLab/WorldPhysics/DeepPool") as LabFluidVolume
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, Vector3(pool.global_position.x - 3.0, pool.surface_height() - 2.3, pool.global_position.z)))
+	_weapon.set_equipped(true)
+	await _frames(120)
+	_player.set_move_intent(Vector2.UP, false, false)
+	await _frames(30)
+	var normal := _player.horizontal_speed
+	_weapon.ammo.stock(2, 20)
+	_weapon.request_reload()
+	await _frames(25)
+	var slower := _player.horizontal_speed
+	_expect(_player.swimming and _weapon.reload_remaining > 0.0 and normal > 1.0 and absf(slower - normal * _player.swim_reload_multiplier) < 0.15,
+		"Swim reload starts and reduces speed %.2f -> %.2f m/s" % [normal, slower])
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	await _frames(85)
+	_expect(_weapon.reload_remaining == 0.0 and _weapon.ammo.loaded == _weapon.config.capacity() and _weapon.ammo.loaded + _weapon.ammo.reserve == 22, "Swim reload completes exactly once")
 
 
 func _start_at(point := Vector3(-45, 0.05, 42)) -> void:

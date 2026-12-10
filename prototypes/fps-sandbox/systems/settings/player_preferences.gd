@@ -17,12 +17,22 @@ const DEFAULT_PATH: String = "user://preferences.json"
 const PATH_SETTING: String = "preferences/path"
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 ## v3 moved sensitivity and field of view out of the F1 calibration file.
-const FORMAT_VERSION: int = 3
+const FORMAT_VERSION: int = 4
+const CROSSHAIR_SECTION: StringName = &"crosshair"
+const HUD_SECTION: StringName = &"hud"
+const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
+const LEAN_MODES: Array[StringName] = [&"manual", &"context", &"shared"]
+const LEAN_ACTIVATIONS: Array[StringName] = [&"hold", &"toggle"]
+const LEAN_AUTO_CONDITIONS: Array[StringName] = [&"ads", &"armed", &"always"]
+const LEAN_AUTO_DIRECTIONS: Array[StringName] = [&"shoulder", &"movement", &"smart"]
 const VIEW_RANGES := {
 	&"mouse_sensitivity": Vector2(0.01, 1.0),
 	&"ads_sensitivity": Vector2(0.1, 2.0),
 	&"base_fov": Vector2(55.0, 110.0),
+	&"lean_long_press": Vector2(0.15, 0.60),
+	&"lean_auto_distance": Vector2(0.25, 1.20),
+	&"lean_auto_delay": Vector2(0.0, 0.50),
 }
 const LABEL: String = "Player preferences"
 ## A slider emits a value per step; one write after the movement settles.
@@ -48,12 +58,21 @@ const DEFAULTS := {
 	&"controls": {&"invert_y": false},
 	&"view": {
 		&"mouse_sensitivity": 0.12, &"ads_sensitivity": 1.0, &"base_fov": 75.0,
-		&"camera_view": &"first_person",
+		&"camera_view": &"first_person", &"cover_indicator": true,
+		&"immersive_roll": true,
+		&"lean_mode": &"shared", &"lean_activation": &"hold",
+		&"lean_long_press": 0.25, &"lean_auto_enabled": false,
+		&"lean_auto_condition": &"ads", &"lean_auto_direction": &"shoulder",
+		&"lean_auto_distance": 0.65, &"lean_auto_delay": 0.12,
 	},
 }
 
 var path: String
 var _values: Dictionary = {}
+var _hud_profile: Dictionary = HUD_MODEL.defaults()
+var _hud_profiles: Dictionary = {}
+var _crosshair_profile: Dictionary = {}
+var _crosshair_profiles: Dictionary = {}
 var _default_bindings: Dictionary = {}
 ## Display values applied but not yet confirmed, mapped to their saved value.
 var _unconfirmed_display: Dictionary = {}
@@ -185,6 +204,58 @@ func reset_controls() -> void:
 	changed.emit(&"controls", &"")
 
 
+func hud_profile() -> Dictionary:
+	return _hud_profile.duplicate(true)
+
+
+func set_hud_profile(profile: Dictionary) -> void:
+	var validated := HUD_MODEL.sanitize(profile)
+	if validated == _hud_profile:
+		return
+	_hud_profile = validated
+	_persist(true)
+	changed.emit(HUD_SECTION, &"active")
+
+
+func hud_profiles() -> Dictionary:
+	return _hud_profiles.duplicate(true)
+
+
+func set_hud_profiles(profiles: Dictionary) -> void:
+	var validated := HUD_MODEL.sanitize_custom_profiles(profiles)
+	if validated == _hud_profiles:
+		return
+	_hud_profiles = validated
+	_persist(true)
+	changed.emit(HUD_SECTION, &"profiles")
+
+
+func crosshair_profile() -> Dictionary:
+	return _crosshair_profile.duplicate(true)
+
+
+func set_crosshair_profile(profile: Dictionary) -> void:
+	var validated := CrosshairPreferences.sanitize(profile)
+	if validated == _crosshair_profile:
+		return
+	_crosshair_profile = validated
+	_persist(true)
+	changed.emit(CROSSHAIR_SECTION, &"active")
+
+
+func crosshair_profiles() -> Dictionary:
+	return _crosshair_profiles.duplicate(true)
+
+
+func set_crosshair_profiles(profiles: Dictionary) -> void:
+	var validated := CrosshairPreferences.sanitize_custom_profiles(profiles)
+	if validated == _crosshair_profiles:
+		return
+	_crosshair_profiles = validated
+	_persist(true)
+	changed.emit(CROSSHAIR_SECTION, &"profiles")
+
+
 func apply_all() -> void:
 	for section: StringName in DEFAULTS:
 		for key: StringName in DEFAULTS[section]:
@@ -203,6 +274,14 @@ func save() -> Error:
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
+	var profiles := {}
+	for profile_name: String in _crosshair_profiles:
+		profiles[profile_name] = CrosshairPreferences.to_data(_crosshair_profiles[profile_name])
+	stored[String(CROSSHAIR_SECTION)] = {
+		"active": CrosshairPreferences.to_data(_crosshair_profile), "profiles": profiles,
+	}
+	stored[String(HUD_SECTION)] = _hud_profile.duplicate(true)
+	stored["hud_profiles"] = _hud_profiles.duplicate(true)
 	stored["version"] = FORMAT_VERSION
 	return JsonFile.write_atomic(path, stored)
 
@@ -232,6 +311,32 @@ func _load() -> void:
 	gamepad.load_data(parsed.get("gamepad", {}))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()
+	_hud_profile = HUD_MODEL.sanitize(parsed.get(String(HUD_SECTION)))
+	_hud_profiles = HUD_MODEL.sanitize_custom_profiles(parsed.get("hud_profiles"))
+	_load_crosshairs(parsed)
+
+
+func _load_crosshairs(parsed: Dictionary) -> void:
+	var stored: Variant = parsed.get(String(CROSSHAIR_SECTION))
+	if stored is Dictionary:
+		_crosshair_profile = CrosshairPreferences.sanitize(stored.get("active"))
+		_crosshair_profiles = CrosshairPreferences.sanitize_custom_profiles(stored.get("profiles"))
+		return
+	_crosshair_profile = CrosshairPreferences.preset("precision")
+	_crosshair_profiles = {}
+	if int(parsed.get("version", 0)) >= FORMAT_VERSION:
+		return
+	var calibration: Dictionary = MovementSettingsStore.new().load_settings().get("values", {})
+	if not calibration.has(&"dynamic_reticle"):
+		return
+	_crosshair_profile = CrosshairPreferences.preset("classic")
+	var dynamic_enabled := float(calibration[&"dynamic_reticle"]) >= 0.5
+	var ranged: Dictionary = _crosshair_profile["ranged"]
+	ranged["dynamic"] = dynamic_enabled
+	ranged["center"]["enabled"] = not dynamic_enabled
+	ranged["spread"]["enabled"] = dynamic_enabled
+	# The old toggle remains readable until the new owner has durably saved it.
+	_persist(true)
 
 
 ## Before v3 the sensitivity and field of view lived in the F1 calibration file;
@@ -324,6 +429,10 @@ static func _choices_for(key: StringName) -> Array[StringName]:
 		&"window_mode": return WINDOW_MODES
 		&"vsync": return VSYNC_MODES
 		&"camera_view": return CAMERA_VIEWS
+		&"lean_mode": return LEAN_MODES
+		&"lean_activation": return LEAN_ACTIVATIONS
+		&"lean_auto_condition": return LEAN_AUTO_CONDITIONS
+		&"lean_auto_direction": return LEAN_AUTO_DIRECTIONS
 	return []
 
 

@@ -3,11 +3,18 @@ extends Node
 
 enum Action { EQUIP, HOLSTER, FIRE, RELOAD, EQUIP_SMG, RELEASE_FIRE, NEXT_WEAPON, PREVIOUS_WEAPON, MELEE, EQUIP_SNIPER }
 
+## One mouse-wheel gesture emits a burst of notches. Cycling once per notch turns
+## a firm scroll into a round trip through the carried weapons that lands back on
+## the weapon the player started from, so a burst selects exactly once. A gamepad
+## shoulder is a discrete press and stays immediate.
+const WHEEL_GESTURE_SECONDS: float = 0.25
+
 signal action_requested(action: Action)
 
 var network_controlled := false
 var aiming := false
 var trigger_held := false
+var _wheel_gesture_remaining := 0.0
 
 @onready var _weapon := get_parent() as GunplayWeapon
 @onready var _local := get_parent().get_parent().get_node_or_null("LocalInput") as LocalFpsInput
@@ -22,11 +29,24 @@ func _on_capture_changed(captured: bool) -> void:
 	if not captured:
 		aiming = false
 		trigger_held = false
+		_wheel_gesture_remaining = 0.0
 		if not network_controlled:
 			_weapon.cancel_input()
 
 
-func _physics_process(_delta: float) -> void:
+## @return false for a wheel notch that belongs to the gesture already consumed,
+## so one physical scroll selects one weapon whatever its amplitude.
+func _wheel_gesture_open(event: InputEvent) -> bool:
+	if not event is InputEventMouseButton:
+		return true
+	if _wheel_gesture_remaining > 0.0:
+		return false
+	_wheel_gesture_remaining = WHEEL_GESTURE_SECONDS
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	_wheel_gesture_remaining = maxf(0.0, _wheel_gesture_remaining - delta)
 	if not network_controlled and (_local == null or not _local.is_captured()):
 		_weapon.cancel_input()
 
@@ -45,9 +65,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"weapon_slot_3"):
 		_weapon.request_weapon(GunplayWeapon.Slot.SNIPER)
 	elif event.is_action_pressed(&"next_weapon"):
-		_weapon.cycle_weapon(1)
+		if _wheel_gesture_open(event):
+			_weapon.cycle_weapon(1)
 	elif event.is_action_pressed(&"previous_weapon"):
-		_weapon.cycle_weapon(-1)
+		if _wheel_gesture_open(event):
+			_weapon.cycle_weapon(-1)
 	elif event.is_action_pressed(&"melee"):
 		_weapon.request_melee()
 	elif event.is_action_pressed(&"holster_weapon"):
@@ -75,8 +97,12 @@ func _send_network_action(event: InputEvent) -> bool:
 	elif event.is_action_pressed(&"weapon_slot_3"):
 		action_requested.emit(Action.EQUIP_SNIPER)
 	elif event.is_action_pressed(&"next_weapon"):
+		if not _wheel_gesture_open(event):
+			return true
 		action_requested.emit(Action.NEXT_WEAPON)
 	elif event.is_action_pressed(&"previous_weapon"):
+		if not _wheel_gesture_open(event):
+			return true
 		action_requested.emit(Action.PREVIOUS_WEAPON)
 	elif event.is_action_pressed(&"melee"):
 		action_requested.emit(Action.MELEE)

@@ -13,7 +13,7 @@ var _session: ArenaNetworkSession
 var _actor: ArenaNetworkAvatar
 var _command: ArenaNetworkSession.Command
 var _sequence := 0
-var _presses := Vector3i.ZERO
+var _presses := Vector4i.ZERO
 var _clock_ms := 0
 
 
@@ -41,20 +41,22 @@ func _run() -> void:
 	_check_large_gap_is_bounded()
 	_check_suspended_input_is_neutral()
 	_check_timeout_does_not_replay_presses()
+	_check_dodge_press_edge()
+	_check_lean_authority()
 	_check_death_drops_input()
 	_session.disconnect_session()
 	print("Network commands: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
-func _send(direction := Vector2.ZERO, jump := false, captured := true, sequence := -1) -> void:
+func _send(direction := Vector2.ZERO, jump := false, captured := true, sequence := -1, lean_side := 0, shoulder_side := 1) -> void:
 	if sequence < 0:
 		_sequence += 1
 		sequence = _sequence
 	if jump:
 		_presses.y += 1
 	_session._accept_command(PEER, sequence, direction, Vector2.ZERO, false, false, _presses,
-		_actor.duel.life, false, captured, false, false)
+		_actor.duel.life, false, captured, false, false, lean_side, shoulder_side)
 
 
 func _tick() -> void:
@@ -166,6 +168,52 @@ func _ticks_jump(count: int) -> bool:
 		_tick()
 		jumped = jumped or _actor.body.velocity.y > 1.0
 	return jumped
+
+
+## The press counter carries a fourth edge for the dodge roll: a rise must reach
+## the authoritative body, and the torso of the command must stay intact on the
+## wire (a type mismatch would drop every command silently).
+func _check_dodge_press_edge() -> void:
+	_actor.body.global_transform = (_session._arena.get_node("Spawns/West") as Marker3D).global_transform
+	_actor.body.velocity = Vector3.ZERO
+	_drain()
+	_expect(not _actor.body.is_dodge_rolling(), "The avatar is not rolling before the press")
+	_presses.w += 1
+	_send()
+	_command.arrival_ms = _clock_ms
+	_tick()
+	_expect(_actor.body.is_dodge_rolling(),
+		"A raised dodge press reaches the authoritative body as a roll")
+	_expect(_command.received_presses.w == _presses.w,
+		"The wire command keeps its fourth press counter")
+	_drain()
+
+
+func _check_lean_authority() -> void:
+	_actor.body.set_spawn_transform((_session._arena.get_node("Spawns/West") as Marker3D).global_transform)
+	_drain()
+	var before := _command.received_sequence
+	_send(Vector2.ZERO, false, true, before + 1, 50, 1)
+	_expect(_command.received_sequence == before, "Server rejects lean outside signed intent bounds")
+	_send(Vector2.ZERO, false, true, before + 1, 0, 0)
+	_expect(_command.received_sequence == before, "Server rejects invalid shoulder")
+	for step in 20:
+		_send(Vector2.ZERO, false, true, -1, 1, -1)
+		_command.arrival_ms = _clock_ms
+		_tick()
+	_expect(_actor.body.lean.amount > 0.9 and _actor.weapon.aim_shoulder == -1.0, "Authoritative body accepts bounded lean and shoulder")
+	var head_offset := 0.0
+	for child in _actor.duel.get_children():
+		if child is GunplayHitbox and child.zone == &"head":
+			head_offset = child.position.x
+	_expect(absf(head_offset - _actor.body.lean.offset()) < 0.001, "Authoritative head hitbox follows physical lean")
+	var snapshot := _actor.snapshot(PEER)
+	_expect(absf(float(snapshot[12]) - _actor.body.lean.amount) < 0.001 and snapshot[13] == -1, "Snapshot replicates lean and shoulder")
+	for step in 20:
+		_send(Vector2.ZERO, false, false, -1, 1, -1)
+		_command.arrival_ms = _clock_ms
+		_tick()
+	_expect(is_zero_approx(_actor.body.lean.amount), "Suspended network commands cannot sustain lean")
 
 
 func _check_death_drops_input() -> void:

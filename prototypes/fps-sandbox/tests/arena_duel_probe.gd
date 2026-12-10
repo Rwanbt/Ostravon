@@ -180,6 +180,9 @@ func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	_expect(local.duel.deaths == 1 and rival.duel.eliminations == 1,
 		"Death and elimination counters also synchronize on the victim")
 	await _wait(func(): return local.duel.life == 2 and local.weapon.equipped)
+	# The respawn re-selects the pistol, which is a draw: the trigger stays locked
+	# until the weapon is up, so the shot below must wait for it.
+	await _wait(func(): return not local.weapon.is_drawing())
 	_expect(local.confirmed_shot == 1 and local.duel.protection_remaining > 1.0
 		and local.weapon.ammo.loaded == local.weapon.config.capacity(),
 		"No dead shot fires after respawn; protection and stock are restored")

@@ -97,12 +97,25 @@ func _matches(predicted: Array, state: Array) -> bool:
 		and predicted[Field.POSTURE] == state[Field.POSTURE] and predicted[Field.GROUNDED] == state[Field.GROUNDED] \
 		and absf(predicted[Field.HEIGHT] - state[Field.HEIGHT]) <= 0.06 \
 		and absf(predicted[Field.SLIDE_TIME] - state[Field.SLIDE_TIME]) <= 0.05 \
+		and absf(predicted[Field.STAMINA][0] - state[Field.STAMINA][0]) <= 0.05 \
+		and predicted[Field.STAMINA][2] == state[Field.STAMINA][2] \
+		and predicted[Field.STAMINA][3] == state[Field.STAMINA][3] \
+		and predicted[Field.AIR_SOURCE] == state[Field.AIR_SOURCE] \
+		and absf(predicted[Field.LEAN][1] - state[Field.LEAN][1]) <= 0.01 \
 		and (predicted[Field.JUMP_PAD] as Vector2).is_equal_approx(state[Field.JUMP_PAD])
 
 
 func _simulate(input: Array, delta: float, replayed: bool) -> void:
 	var look: Vector2 = input[1]
-	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4], input[5], input[6])
+	_body.set_network_intent(input[0], look.x, look.y, input[2], input[3], input[4], input[5], input[6], input[7])
+	# A reconcile can restore an older equipment state. Resimulated ticks keep
+	# the authoritative snapshot budget; the new live tick uses the latest
+	# confirmed equipment, even if its change signal arrived before replay.
+	if not replayed:
+		var weapon := _body.get_node_or_null("GunplayWeapon") as GunplayWeapon
+		if weapon != null:
+			_body.stamina.set_armed(weapon.equipped)
+	_body.lean.set_intent(int(input[8]) if input.size() > 8 else 0)
 	_body.advance_network_motion(delta, replayed)
 
 

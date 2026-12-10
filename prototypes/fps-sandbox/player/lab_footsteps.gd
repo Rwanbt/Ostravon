@@ -14,8 +14,7 @@ func _ready() -> void:
 	visual.foot_contact.connect(_on_foot_contact)
 	_player.respawned.connect(_reset)
 	_audio = AudioStreamPlayer3D.new()
-	_audio.bus = &"Footsteps"
-	_audio.max_distance = 25.0
+	LabSpatialAudio.configure(_audio, &"Footsteps")
 	_audio.max_polyphony = 1
 	add_child(_audio)
 	for bank in RecordedAudio.FOOTSTEPS.values():
@@ -41,5 +40,5 @@ func _on_foot_contact(_foot: int, _clip: StringName) -> void:
 	match state:
 		FpsController.State.SPRINTING: gain = 0.9
 		FpsController.State.CROUCHED: gain = 0.3
-	_audio.volume_db = LabAudioMix.event_gain_db(&"Footsteps", bank, gain)
+	LabSpatialAudio.apply_event_gain(_audio, LabAudioMix.event_gain_db(&"Footsteps", bank, gain))
 	_audio.play()

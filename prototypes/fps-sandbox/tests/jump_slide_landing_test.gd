@@ -33,6 +33,7 @@ func _run() -> void:
 	await _frames(15)
 
 	_expect(_player.slide_jump_enabled, "Jumping out of a slide is enabled by default")
+	await _check_jump_gravity()
 	await _check_jump_leaves_a_slide()
 	await _check_slide_jump_keeps_momentum()
 	await _check_slide_jump_speed_cap()
@@ -40,6 +41,36 @@ func _run() -> void:
 	store.clear()
 	print("Jump/slide/landing: %d passed, %d failed." % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _measure_jump() -> Vector2:
+	await _reset()
+	var origin := _player.global_position.y
+	var apex := origin
+	_player.request_jump()
+	var ticks := 0
+	for frame in 150:
+		await physics_frame
+		ticks += 1
+		apex = maxf(apex, _player.global_position.y)
+		if frame > 2 and _player.is_on_floor():
+			break
+	return Vector2(ticks / 60.0, apex - origin)
+
+
+func _check_jump_gravity() -> void:
+	var ascent := _player.jump_ascent_gravity
+	var descent := _player.jump_descent_gravity
+	_player.jump_ascent_gravity = 1.0
+	_player.jump_descent_gravity = 1.0
+	var reference := await _measure_jump()
+	_player.jump_ascent_gravity = ascent
+	_player.jump_descent_gravity = descent
+	var tuned := await _measure_jump()
+	_expect(tuned.x < reference.x * 0.9 and tuned.x > 0.55,
+		"Measured jump airtime %.3f -> %.3f s" % [reference.x, tuned.x])
+	_expect(tuned.y > reference.y * 0.8 and tuned.y <= reference.y,
+		"Jump retains useful height %.3f -> %.3f m" % [reference.y, tuned.y])
 
 
 ## The reported bug: pressing jump while sliding did nothing until the slide ended.

@@ -248,6 +248,11 @@ func _check_live_hitscan_tracer(weapon: GunplayWeapon) -> void:
 	await _frames(12)
 	_manager.enabled = false
 	weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	# The slot change is a draw: the trigger stays locked until the pistol is up.
+	var drawing := 0
+	while weapon.is_drawing() and drawing < 120:
+		await physics_frame
+		drawing += 1
 	weapon.restock()
 	var feedback := weapon.get_node("Visual/Feedback") as GunplayFeedback
 	var shots: Array[Dictionary] = []

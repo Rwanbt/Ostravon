@@ -11,7 +11,11 @@ func _init() -> void:
 	_camera_probe.radius = 0.15
 
 
-static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: bool) -> Vector3:
+## @param side +1 for the right shoulder, -1 for the left. The camera owns the
+## choice, so the shoulder line has to follow it: a fixed right side would keep
+## resolving the shot from the shoulder the player just left.
+static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: bool,
+		side: float = 1.0) -> Vector3:
 	var prone := float(stance == GunplayHandling.Stance.PRONE)
 	var sliding := float(stance == GunplayHandling.Stance.SLIDE)
 	var lateral := lerpf(0.62, 0.48, aim) + 0.25 * prone
@@ -19,8 +23,8 @@ static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: b
 		# Unarmed keeps the shoulder too: centred, the third person reticle would
 		# sit on the character's back. Ballistics never take this branch, they
 		# always ask for the armed offset.
-		return Vector3(lateral, 0.38, 0)
-	return Vector3(lateral, 0.38 + 0.45 * prone + 0.17 * sliding, 0)
+		return Vector3(lateral * side, 0.38, 0)
+	return Vector3(lateral * side, 0.38 + 0.45 * prone + 0.17 * sliding, 0)
 
 
 static func shoulder_distance(aim: float) -> float:
@@ -28,8 +32,9 @@ static func shoulder_distance(aim: float) -> float:
 
 
 func shoulder_target(space: PhysicsDirectSpaceState3D, pivot: Transform3D, recoil: Vector2,
-		aim: float, stance: GunplayHandling.Stance, reach: float, exclusions: Array[RID]) -> Vector3:
-	var origin := pivot * shoulder_offset(aim, stance, true)
+		aim: float, stance: GunplayHandling.Stance, reach: float, exclusions: Array[RID],
+		side: float = 1.0) -> Vector3:
+	var origin := pivot * shoulder_offset(aim, stance, true, side)
 	var rearward := pivot.basis.z * shoulder_distance(aim)
 	var sweep := PhysicsShapeQueryParameters3D.new()
 	sweep.shape = _camera_probe
@@ -44,6 +49,27 @@ func shoulder_target(space: PhysicsDirectSpaceState3D, pivot: Transform3D, recoi
 	var direction := -(pivot.basis * Basis.from_euler(rotation)).z
 	var end := origin + direction * (reach + rearward.length())
 	return _cast(space, origin, end, exclusions).get("position", end)
+
+
+## @return where the given camera's centre ray first meets geometry, or its end
+## when nothing is hit. A local shoulder camera is behind and aside from the eye,
+## so converging the eye shot on this point is what makes the impact project onto
+## the fixed crosshair; casting from the pivot instead leaves a parallel ray.
+func camera_target(space: PhysicsDirectSpaceState3D, camera: Transform3D, eye: Vector3,
+		reach: float, exclusions: Array[RID]) -> Vector3:
+	var origin := camera.origin
+	var forward := -camera.basis.orthonormalized().z
+	var end := origin + forward * (reach + origin.distance_to(eye))
+	return _cast(space, origin, end, exclusions).get("position", end)
+
+
+## @return true when world geometry crosses the eye -> muzzle segment, i.e. the
+## near cover that makes resolve() report a blocked shot. A hitbox on that
+## segment is a point-blank target, not cover.
+func obstructed(space: PhysicsDirectSpaceState3D, eye: Vector3, muzzle: Vector3,
+		exclusions: Array[RID]) -> bool:
+	var hit := _cast(space, eye, muzzle, exclusions)
+	return not hit.is_empty() and not (hit.get("collider") is GunplayHitbox)
 
 
 func resolve(space: PhysicsDirectSpaceState3D, eye: Vector3, direction: Vector3,

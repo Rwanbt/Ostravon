@@ -2,6 +2,38 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Mobilité V2 (0.6.4.4, en développement)** : saut plus court, rechargement indépendant de la posture, bonus d’endurance sans arme, suivi de tête et roulade immersive réglable, inclinaison physique manuelle/contextuelle/automatique avec état réseau et calibration F1. Voir [spécification et limites](docs/MOBILITY_REFINEMENT.md).
+
+- **Roulade dans tous les modes** : la roulade n’existait que dans le Movement Lab, par un opt-in de scène, car son état ne passait pas le contrat de mouvement réseau. La direction figée, le temps restant, les indicateurs de plongeon et le délai de récupération rejoignent l’état répliqué, et l’appui voyage dans la commande de mouvement. Arena Lab et multijoueur la proposent donc aussi. Le serveur et la prédiction client rejouent la même roulade que le client ; un refus local reste un refus serveur.
+
+- **Tremplins en glissade et en roulade** : un tremplin ne se déclenchait qu’à pied, la glissade et la roulade réécrivant la vitesse horizontale à chaque tick. Les deux postures de déplacement au sol franchissent maintenant la colonne du tremplin, rendent la main à la trajectoire balistique et conservent l’élan acquis.
+
+- **Molette de changement d’arme** : un geste de molette émet une rafale de crans, et chaque cran changeait d’arme. Avec deux armes portées, une rafale d’amplitude paire ramenait sur l’arme de départ. La rafale ne sélectionne plus qu’une fois par geste ; un appui d’épaule de manette reste immédiat et non fusionné.
+
+- **Dégainage et regainage réglables par arme** : le changement d’arme durait 0,31 s au total et l’arme rangée disparaissait instantanément. Chaque arme porte désormais ses propres durées de descente et de montée, doublées pour le pistolet (0,22 s + 0,40 s), plus lentes pour le P90 (0,26 s + 0,46 s) et le sniper (0,32 s + 0,55 s). L’arme descend visiblement avant de disparaître et remonte sur toute la durée du dégainage ; le clip de manipulation est étiré sur la même durée. La détente est verrouillée pendant la montée (`FireStatus.DRAWING`) : un changement d’arme, un dégainage ou une réapparition empêchent de tirer avant que l’arme soit en position, et cette durée est répliquée pour que le client ne puisse pas tirer avant le corps autoritaire.
+
+- **Jauge d’endurance** : première passe d’un budget partagé par les capacités de déplacement. Le sprint vide la barre en continu ; la roulade (28), l’entrée en glissade (18) et le saut (12) prélèvent un coût fixe. La barre se remplit après 0,65 s de calme et verrouille les quatre capacités jusqu’à 30 points après une vidange complète. Jauge en bas à gauche de l’ATH, restaurée au respawn, et état répliqué : le serveur rejoue la même dépense et la même récupération que le client.
+
+- **Réticules et viseurs** (#55) : couches indépendantes, mêlée et optiques, aperçu interactif et profils partageables dans les paramètres. Ostravon Precision devient le défaut d’usine avec les dimensions validées en jeu ; l’ancien réglage F1 explicite est repris dans les préférences v4. Cinq variantes de marqueurs de touche sont personnalisables et prévisualisables.
+
+- **Recette acoustique A3.7** : laboratoire dédié accessible au menu, neuf géométries visibles, huit modes d'isolement, sept échantillons fixes, mesures stéréo et export JSON. Test scène et capture réelle Dummy/Forward+ ; grille de recette humaine ouverte, aucun nouveau réglage d'équilibrage.
+
+- **Cache et optimisation A3.6** : mémorisation exacte des rayons dans un tick, LRU de douze PCM retardés, priorité aux événements audibles, 96 rayons d'occlusion directe par tick/viewport, diagnostics et bypass F1. Budget saturé : correction d'occlusion différée, son direct préservé. Benchmarks synthétiques et rendu Dummy ; profilage en jeu et recette humaine restent ouverts.
+
+- **Réverbération et rebonds multiples A3.5 expérimentaux** : estimation géométrique de trajets à deux rebonds, fuite par ouvertures et absorption de surface ; retour tardif wet-only choisi parmi trois DSP natifs. Opt-in F1 Audio, queues naturelles, budget commun de 24 voix et 118 rayons indirects par tick. Écoute humaine et coût réel encore ouverts.
+
+- **Absorption et diffusion A3.4 expérimentales** : 23 profils acoustiques, partage borné de l'énergie spéculaire/diffuse, seconde direction issue d'une surface validée, cinq passe-bas natifs communs aux chemins indirects de tir. Bypass matériaux F1 indépendant, trims préservés, plafond de 82 rayons indirects par tick. Suppression du cache de copies PCM filtrées d'A3.3 ; champ tardif et calibration humaine encore ouverts.
+
+- **Contournements A3.3 expérimentaux** : trajet indirect en deux segments vérifiés autour des obstacles et par ouvertures, perte/filtrage selon le virage, retard relatif PCM et direction du passage. Bypass F1 indépendant, budget commun avec réflexions, cache PCM borné. Tests mur fini, porte ouverte/fermée/réouverte et capture Dummy ; diffraction approchée, pas de propagation générale.
+
+- **Réflexions précoces A3.1–A3.2** : trajets spéculaires validés sur surfaces finies, rendu directionnel des tirs locaux et observés avec le même échantillon et retard relatif PCM. Pool partagé borné, bypass distinct F1, direct préservé en cas de saturation. Sept imports de tir PCM sans changement des WAV sources ; diffraction, champ diffus et recette restent à faire.
+
+- **Occlusion A2 expérimentale** : première obstruction du trajet sonore, perte et filtre par matériau, lissage temporel, requêtes physiques bornées pour les voix de combat distantes et impacts. Bascule A/B dans F1 Audio, sans changement des huit trims. Tests de géométrie et capture Dummy à distance fixe ; pas de réverbération, ni de propagation avancée.
+
+- **Spatialisation A1 expérimentale** : profils 3D par catégorie, tirs distants jusqu’à 250 m, plafond proche relatif au gain, profils réappliqués aux impacts recyclés. Mesures Dummy A/B avec panoramique et marge +6 dB, banques et mix conservés. Recette humaine ouverte ; occlusion et réverbération non implémentées.
+
+- **Réserve audio effective** : tirs, manipulations et mêlée utilisaient directement leur niveau de base sans la réserve commune de 7 dB. Le chemin de présentation local et distant applique désormais le calcul partagé ; test de régression des voix et sonde Dummy utilisant les voix réelles. Sonde de référence de distance et de panoramique des tirs observés, sans changement du modèle spatial.
+
 - **Retours de recette** : sprint sans arme et multiplicateur armé dans F1 Déplacements et profils persistants, vitesse cible dans F4 ; crawl procédural avec trajectoires des mains et cinématique inverse des coudes, doigts ouverts, pieds en extension ; référence tirs +6 dB, plafond +12 dB et réserve commune de 7 dB. Banque béton inchangée. Validation humaine de la nage et du mixage encore ouverte.
 
 - **Recette audio et mobilité** : pas synchronisés aux contacts du cycle d’animation, huit pas de bottes sur béton CC0, mixeur F1 avec huit bus, audition individuelle, profil JSON partageable et limiteur de sécurité ; sprint armé configurable, capsule de nage horizontale et inclinable avec mouvements procéduraux des membres. 125 clips documentés.

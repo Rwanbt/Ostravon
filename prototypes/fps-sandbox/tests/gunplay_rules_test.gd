@@ -8,7 +8,7 @@ const ACTIONS: Array[StringName] = [&"fire", &"reload", &"melee", &"switch"]
 ## Expected permission per action, in STATES order.
 const MATRIX := {
 	&"fire": [true, true, true, true, true, false, false, false],
-	&"reload": [true, true, false, false, false, false, false, false],
+	&"reload": [true, true, true, true, true, false, false, false],
 	&"melee": [true, true, true, true, true, false, true, false],
 	&"switch": [true, true, true, true, true, false, true, false],
 }

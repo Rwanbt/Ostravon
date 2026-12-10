@@ -74,8 +74,46 @@ const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"animation_debug", "label": "Diagnostic animation (0/1)", "target": &"visual", "min": 0.0, "max": 1.0, "step": 1.0, "decimals": 0, "group": GROUP_ANIMATIONS},
 ]
 
-const CATEGORIES: Array[Dictionary] = MOVEMENT_CATEGORIES + GunplayTuning.CATEGORIES
-const ROW_SPECS: Array[Dictionary] = MOVEMENT_ROWS + GunplayTuning.ROWS
+const MOBILITY_CATEGORIES: Array[Dictionary] = [
+	{"id": &"roll", "label": "Roulade"},
+	{"id": &"stamina", "label": "Endurance"},
+	{"id": &"lean", "label": "Inclinaison"},
+	{"id": &"swim", "label": "Nage"},
+]
+const MOBILITY_ROWS: Array[Dictionary] = [
+	{"key": &"jump_impulse", "label": "Saut : impulsion (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": &"movement"},
+	{"key": &"jump_ascent_gravity", "label": "Saut : gravité montée (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"jump_descent_gravity", "label": "Saut : gravité descente (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"free_fall_gravity", "label": "Chute : gravité (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"roll_duration", "label": "Durée (s)", "target": &"player", "min": 0.2, "max": 1.2, "step": 0.01, "decimals": 2, "group": &"roll"},
+	{"key": &"roll_speed", "label": "Vitesse (m/s)", "target": &"player", "min": 1.0, "max": 12.0, "step": 0.1, "decimals": 1, "group": &"roll"},
+	{"key": &"roll_cooldown", "label": "Recharge de roulade (s)", "target": &"player", "min": 0.0, "max": 2.0, "step": 0.05, "decimals": 2, "group": &"roll"},
+	{"key": &"dive_impulse", "label": "Impulsion plongeon (m/s)", "target": &"player", "min": 0.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": &"roll"},
+	{"key": &"roll_head_follow_weight", "label": "Suivi vertical tête (×)", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"roll"},
+	{"key": &"roll_head_follow_rate", "label": "Vitesse de suivi", "target": &"camera", "min": 0.0, "max": 60.0, "step": 1.0, "decimals": 0, "group": &"roll"},
+	{"key": &"stamina_base_capacity", "label": "Capacité armée", "target": &"stamina", "min": 25.0, "max": 300.0, "step": 5.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_unarmed_multiplier", "label": "Bonus sans arme (×)", "target": &"stamina", "min": 1.0, "max": 4.0, "step": 0.1, "decimals": 1, "group": &"stamina"},
+	{"key": &"stamina_sprint_drain", "label": "Sprint (pts/s)", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_jump_cost", "label": "Coût saut", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_slide_cost", "label": "Coût glissade", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_roll_cost", "label": "Coût roulade", "target": &"stamina", "min": 0.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_regeneration", "label": "Récupération (pts/s)", "target": &"stamina", "min": 0.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_regeneration_delay", "label": "Délai récupération (s)", "target": &"stamina", "min": 0.0, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"stamina"},
+	{"key": &"stamina_recovery_threshold", "label": "Seuil épuisement (%)", "target": &"stamina", "min": 5.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"lean_max_angle", "label": "Angle maximal (°)", "target": &"lean", "min": 0.0, "max": 30.0, "step": 1.0, "decimals": 0, "group": &"lean"},
+	{"key": &"lean_max_offset", "label": "Décalage maximal (m)", "target": &"lean", "min": 0.0, "max": 0.45, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_enter_time", "label": "Transition entrée (s)", "target": &"lean", "min": 0.03, "max": 0.5, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_exit_time", "label": "Transition sortie (s)", "target": &"lean", "min": 0.03, "max": 0.5, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_collision_margin", "label": "Marge collision (m)", "target": &"lean", "min": 0.02, "max": 0.15, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_cover_hysteresis", "label": "Hystérésis couverture (m)", "target": &"lean", "min": 0.0, "max": 0.3, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_camera_rotation_weight", "label": "Rotation caméra (×)", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"lean"},
+	{"key": &"swim_speed", "label": "Vitesse de nage (m/s)", "target": &"player", "min": 0.5, "max": 6.0, "step": 0.1, "decimals": 1, "group": &"swim"},
+	{"key": &"swim_reload_multiplier", "label": "Vitesse en recharge (×)", "target": &"player", "min": 0.1, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"swim"},
+	{"key": &"swim_acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 20.0, "step": 0.5, "decimals": 1, "group": &"swim"},
+]
+
+const CATEGORIES: Array[Dictionary] = MOVEMENT_CATEGORIES + MOBILITY_CATEGORIES + GunplayTuning.CATEGORIES
+const ROW_SPECS: Array[Dictionary] = MOVEMENT_ROWS + MOBILITY_ROWS + GunplayTuning.ROWS
 
 const SAVE_DEBOUNCE_SECONDS: float = 0.4
 const LABEL_LAUNCH: String = "Profil : valeurs de lancement"
@@ -116,6 +154,14 @@ var _weapon: GunplayWeapon
 var _rows: Dictionary[StringName, HSlider] = {}
 var _value_labels: Dictionary[StringName, Label] = {}
 var _row_nodes: Dictionary[StringName, HBoxContainer] = {}
+var _category_rail: VBoxContainer
+var _category_title: Label
+var _mobility_diagnostics: Label
+var _mobility_reset: Button
+var _mobility_export: Button
+var _mobility_defaults: Dictionary[StringName, float] = {}
+var _category_actions: HFlowContainer
+var _category_buttons: Dictionary[StringName, Button] = {}
 var _active_category: StringName = CATEGORY_ALL
 var _open := false
 var _restore_capture := false
@@ -128,8 +174,11 @@ var _save_timer: Timer
 
 
 func _ready() -> void:
+	($Panel as Control).theme = load("res://ui/design_system/ostravon_theme.tres") as Theme
 	visible = false
 	_open = false
+	get_viewport().size_changed.connect(_resize_suite)
+	_resize_suite()
 	_store = MovementSettingsStore.new()
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
@@ -146,14 +195,18 @@ func _ready() -> void:
 		_gunplay = _weapon.config
 		_weapon.weapon_changed.connect(_refresh_weapon_rows)
 	_build_rows()
+	for spec in MOBILITY_ROWS:
+		_mobility_defaults[spec["key"]] = get_parameter(spec["key"])
 	for spec in ROW_SPECS:
 		if spec["group"] == GROUP_ANIMATIONS:
 			_animation_defaults[spec["key"]] = get_parameter(spec["key"])
 	_animation_reset = Button.new()
+	_animation_reset.theme_type_variation = &"CompactButton"
 	_animation_reset.text = "Rétablir les réglages d’animation"
 	_animation_reset.pressed.connect(reset_animation_defaults)
 	_animation_reset.hide()
 	_gunplay_reset = Button.new()
+	_gunplay_reset.theme_type_variation = &"CompactButton"
 	_gunplay_reset.text = "Rétablir les réglages du tir"
 	_gunplay_reset.pressed.connect(reset_gunplay_defaults)
 	_gunplay_reset.hide()
@@ -168,8 +221,37 @@ func _ready() -> void:
 	_build_projectile_toggles()
 	_build_audio_mix()
 	_build_slide_actions()
+	set_category_filter(CATEGORY_ALL)
 	_connect_buttons()
 	_restore_settings()
+
+
+func _reset_mobility_category() -> void:
+	for spec in MOBILITY_ROWS:
+		if spec["group"] == _active_category:
+			set_parameter(spec["key"], _mobility_defaults[spec["key"]])
+
+
+func _process(_delta: float) -> void:
+	if not _open or not is_instance_valid(player) or _mobility_diagnostics == null or not _mobility_diagnostics.visible:
+		return
+	match _active_category:
+		&"movement":
+			_mobility_diagnostics.text = "Dernier saut : %.3f s · hauteur %.2f m · vitesse Y %.2f m/s" % [player.last_jump_airtime, player.last_jump_height, player.velocity.y]
+		&"stamina":
+			_mobility_diagnostics.text = "Endurance : %.1f / %.1f pts · sprint théorique restant %.1f s" % [player.stamina.value, player.stamina.capacity(), player.stamina.value / maxf(player.stamina.stamina_sprint_drain, 0.001)]
+		&"roll":
+			var head := _visual.get_head_global_position().y if _visual != null else 0.0
+			_mobility_diagnostics.text = "Phase %.0f %% · tête Y %.2f m · caméra Y %.2f m" % [player.get_roll_progress() * 100.0, head, _camera.global_position.y if _camera != null else 0.0]
+		&"lean":
+			_mobility_diagnostics.text = "Inclinaison : intention %d · angle %.1f° · décalage %.2f m" % [player.lean.requested, rad_to_deg(player.lean.angle()), player.lean.offset()]
+		&"swim":
+			_mobility_diagnostics.text = "Nage : %.2f m/s · recharge %s" % [player.horizontal_speed if player.swimming else 0.0, "active" if _weapon != null and _weapon.reload_remaining > 0.0 else "inactive"]
+
+
+func _resize_suite() -> void:
+	var panel := $Panel as PanelContainer
+	panel.offset_right = minf(1320.0, get_viewport().get_visible_rect().size.x - 24.0)
 
 
 func _exit_tree() -> void:
@@ -269,6 +351,8 @@ func active_category() -> StringName:
 
 func set_category_filter(category: StringName) -> void:
 	_active_category = category
+	for category_id in _category_buttons:
+		_category_buttons[category_id].set_pressed_no_signal(category_id == category)
 	for spec in ROW_SPECS:
 		var row: HBoxContainer = _row_nodes.get(spec["key"])
 		if row != null:
@@ -278,6 +362,19 @@ func set_category_filter(category: StringName) -> void:
 	_aim_advanced.visible = category == &"aim"
 	_gunplay_reset.visible = category in [&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"]
 	_sync_projectile_parameters()
+	var profile_visible := category in [CATEGORY_ALL, GROUP_MOVEMENT, GROUP_POSTURE, GROUP_SLIDE, GROUP_CAMERA, &"roll", &"stamina", &"lean", &"swim"]
+	for node_name in ["Actions", "CustomActions", "ProfileLabel"]:
+		(_layout.get_node(node_name) as Control).visible = profile_visible
+	(_layout.get_node("SlideActions") as Control).visible = category in [CATEGORY_ALL, GROUP_SLIDE, GROUP_CAMERA]
+	var slide_actions := _layout.get_node("SlideActions")
+	for child in slide_actions.get_children():
+		(child as Control).visible = category != GROUP_CAMERA if child.name != "NeutralImmersion" else category != GROUP_SLIDE
+	_category_title.text = _category_buttons[category].text if _category_buttons.has(category) else "Réglages"
+	var mobility := category in [&"movement", &"roll", &"stamina", &"lean", &"swim"]
+	_mobility_diagnostics.visible = mobility
+	_mobility_reset.visible = mobility
+	_mobility_export.visible = mobility or category == CATEGORY_ALL
+	_category_actions.visible = _animation_reset.visible or _gunplay_reset.visible or _aim_advanced.visible or _mobility_export.visible
 
 
 func set_aim_advanced(enabled: bool) -> void:
@@ -303,8 +400,8 @@ func _sync_lab_toggle() -> void:
 	if _projectile_toggle != null:
 		var manager := _weapon.projectile_manager
 		var available := is_instance_valid(manager)
-		_projectile_toggle.visible = available
-		_trajectory_toggle.visible = available
+		_projectile_toggle.visible = available and _active_category in [CATEGORY_ALL, &"projectiles"]
+		_trajectory_toggle.visible = _projectile_toggle.visible
 		_projectile_category.visible = available
 		if available:
 			_projectile_toggle.set_pressed_no_signal(manager.enabled)
@@ -479,19 +576,23 @@ func _build_rows() -> void:
 		var line := HBoxContainer.new()
 		var name_label := Label.new()
 		name_label.text = String(spec["label"])
-		name_label.custom_minimum_size = Vector2(250.0, 0.0)
+		name_label.custom_minimum_size = Vector2(240.0, 0.0)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.add_theme_font_size_override("font_size", 14)
 		line.add_child(name_label)
 		var slider := HSlider.new()
 		slider.min_value = float(spec["min"])
 		slider.max_value = float(spec["max"])
 		slider.step = float(spec["step"])
-		slider.custom_minimum_size = Vector2(220.0, 22.0)
+		slider.custom_minimum_size = Vector2(120.0, 22.0)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.value_changed.connect(_on_slider_changed.bind(key))
 		line.add_child(slider)
 		var value_label := Label.new()
 		value_label.custom_minimum_size = Vector2(78.0, 0.0)
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value_label.theme_type_variation = &"MetricLabel"
+		value_label.add_theme_font_size_override("font_size", 14)
 		line.add_child(value_label)
 		_rows_box.add_child(line)
 		_rows[key] = slider
@@ -500,28 +601,85 @@ func _build_rows() -> void:
 
 
 func _build_category_bar() -> void:
-	var bar := HFlowContainer.new()
-	bar.name = "CategoryBar"
-	var all_button := Button.new()
-	all_button.text = "Tout"
-	all_button.pressed.connect(set_category_filter.bind(CATEGORY_ALL))
-	bar.add_child(all_button)
+	var margin := $Panel/Margin as MarginContainer
+	var panel := $Panel as PanelContainer
+	var rail_margin := MarginContainer.new()
+	rail_margin.name = "RailMargin"
+	rail_margin.add_theme_constant_override("margin_left", 16)
+	rail_margin.add_theme_constant_override("margin_top", 12)
+	rail_margin.add_theme_constant_override("margin_bottom", 12)
+	rail_margin.add_theme_constant_override("margin_right", 16)
+	panel.add_child(rail_margin)
+	var rail_outer := HBoxContainer.new()
+	rail_margin.add_child(rail_outer)
+	var rail_scroll := ScrollContainer.new()
+	rail_scroll.custom_minimum_size.x = 218
+	rail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rail_outer.add_child(rail_scroll)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail_outer.add_child(spacer)
+	rail_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail_outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 254)
+	_category_rail = VBoxContainer.new()
+	_category_rail.name = "CategoryBar"
+	_category_rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_category_rail.add_theme_constant_override("separation", 4)
+	rail_scroll.add_child(_category_rail)
+	var caption := Label.new()
+	caption.text = "LABORATOIRE / F1"
+	caption.theme_type_variation = &"AccentLabel"
+	_category_rail.add_child(caption)
+	_category_rail.add_child(_category_button(CATEGORY_ALL, "Tout"))
 	for category in CATEGORIES:
-		var button := Button.new()
-		button.text = String(category["label"])
-		button.pressed.connect(set_category_filter.bind(category["id"]))
-		bar.add_child(button)
-	bar.add_child(_animation_reset)
-	bar.add_child(_gunplay_reset)
-	bar.add_child(_aim_advanced)
-	_layout.add_child(bar)
+		_category_rail.add_child(_category_button(category["id"], String(category["label"])))
+	_category_title = Label.new()
+	_category_title.theme_type_variation = &"HeadingLabel"
+	_category_title.add_theme_font_size_override("font_size", 20)
+	_layout.add_child(_category_title)
 	var parameters := _layout.get_node("Parameters") as Control
-	_layout.move_child(bar, parameters.get_index())
+	_layout.move_child(_category_title, parameters.get_index())
+	_mobility_diagnostics = Label.new()
+	_mobility_diagnostics.theme_type_variation = &"MutedLabel"
+	_mobility_diagnostics.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layout.add_child(_mobility_diagnostics)
+	_layout.move_child(_mobility_diagnostics, parameters.get_index())
+	_category_actions = HFlowContainer.new()
+	_mobility_reset = Button.new()
+	_mobility_reset.text = "Valeurs mobilité par défaut"
+	_mobility_reset.theme_type_variation = &"CompactButton"
+	_mobility_reset.pressed.connect(_reset_mobility_category)
+	_category_actions.add_child(_mobility_reset)
+	_mobility_export = Button.new()
+	_mobility_export.text = "Copier calibration JSON"
+	_mobility_export.theme_type_variation = &"CompactButton"
+	_mobility_export.pressed.connect(func(): DisplayServer.clipboard_set(JSON.stringify(current_values(), "  ")))
+	_category_actions.add_child(_mobility_export)
+	_category_actions.add_child(_animation_reset)
+	_category_actions.add_child(_gunplay_reset)
+	_category_actions.add_child(_aim_advanced)
+	_layout.add_child(_category_actions)
+	_layout.move_child(_category_actions, parameters.get_index())
 
 
 ## Lab convenience next to the title: the reserve never runs out, but the
 ## magazine still empties and must be reloaded. Session-only by design, so it is
 ## not one of the persisted tuning rows.
+func _category_button(category: StringName, caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.theme_type_variation = &"NavigationButton"
+	button.toggle_mode = true
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 34
+	button.set_pressed_no_signal(category == _active_category)
+	button.pressed.connect(set_category_filter.bind(category))
+	_category_buttons[category] = button
+	return button
+
+
 func _build_lab_toggle() -> void:
 	_infinite_ammo_toggle = CheckButton.new()
 	_infinite_ammo_toggle.name = "InfiniteAmmoToggle"
@@ -570,14 +728,13 @@ func _build_projectile_toggles() -> void:
 	row.add_child(_trajectory_toggle)
 	_projectile_toggle.hide()
 	_trajectory_toggle.hide()
-	_projectile_category = Button.new()
-	_projectile_category.text = "Balistique & physique"
-	_projectile_category.pressed.connect(set_category_filter.bind(&"projectiles"))
-	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(_projectile_category)
+	_projectile_category = _category_button(&"projectiles", "Balistique & physique")
+	_category_rail.add_child(_projectile_category)
 	_projectile_category.hide()
 	_projectile_scroll = ScrollContainer.new()
 	_projectile_scroll.name = "LabProjectileScroll"
 	_projectile_scroll.custom_minimum_size = parameters.custom_minimum_size
+	_projectile_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_projectile_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_layout.add_child(_projectile_scroll)
 	_layout.move_child(_projectile_scroll, parameters.get_index())
@@ -590,10 +747,12 @@ func _build_projectile_toggles() -> void:
 	_add_projectile_parameter(&"damping", "Amortissement (1/s)", 0.0, 2.0, 0.01)
 	_add_projectile_parameter(&"maximum_distance", "Limite de vol (m)", 1.0, 250.0, 1.0)
 	var reset := Button.new()
+	reset.theme_type_variation = &"CompactButton"
 	reset.text = "Rétablir le profil de vol"
 	reset.pressed.connect(_reset_projectile_profile)
 	_projectile_parameters.add_child(reset)
 	var replay := Button.new()
+	replay.theme_type_variation = &"CompactButton"
 	replay.name = "LabReplayButton"
 	replay.text = "Rejouer le dernier vol (3 s)"
 	replay.pressed.connect(func():
@@ -603,10 +762,12 @@ func _build_projectile_toggles() -> void:
 	_projectile_parameters.add_child(replay)
 	for entry: Array in [["Pas de tir long", "WorldPhysics/LongFiringLine"], ["Pas de tir court", "FiringLine"], ["Piscine", "WorldPhysics/PoolEntrySpawn"]]:
 		var go := Button.new()
+		go.theme_type_variation = &"CompactButton"
 		go.text = entry[0]
 		go.pressed.connect(_teleport_lab.bind(String(entry[1])))
 		_projectile_parameters.add_child(go)
 	var reset_world := Button.new()
+	reset_world.theme_type_variation = &"CompactButton"
 	reset_world.text = "Réinitialiser les objets"
 	reset_world.pressed.connect(func():
 		var course := get_tree().current_scene.get_node_or_null("Zones/GunplayLab/WorldPhysics") as LabWorldPhysics
@@ -653,14 +814,13 @@ func _reset_projectile_profile() -> void:
 
 
 func _build_audio_mix() -> void:
-	var button := Button.new()
-	button.text = "Audio"
-	button.pressed.connect(set_category_filter.bind(&"audio_lab"))
-	(_layout.get_node("CategoryBar") as HFlowContainer).add_child(button)
+	var button := _category_button(&"audio_lab", "Audio")
+	_category_rail.add_child(button)
 	_audio_mix_panel = LabAudioMixPanel.new()
 	_audio_mix_panel.name = "LabAudioMix"
 	var parameters := _layout.get_node("Parameters") as Control
 	_audio_mix_panel.custom_minimum_size = parameters.custom_minimum_size
+	_audio_mix_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_layout.add_child(_audio_mix_panel)
 	_layout.move_child(_audio_mix_panel, parameters.get_index())
 	_audio_mix_panel.hide()
@@ -672,6 +832,8 @@ func _sync_projectile_parameters() -> void:
 	var manager := _weapon.projectile_manager
 	var showing := is_instance_valid(manager) and _active_category == &"projectiles"
 	_projectile_scroll.visible = showing
+	_projectile_toggle.visible = is_instance_valid(manager) and _active_category in [CATEGORY_ALL, &"projectiles"]
+	_trajectory_toggle.visible = _projectile_toggle.visible
 	var audio_showing := _audio_mix_panel != null and _active_category == &"audio_lab"
 	if _audio_mix_panel != null:
 		_audio_mix_panel.visible = audio_showing
@@ -691,10 +853,13 @@ func _build_slide_actions() -> void:
 	bar.add_child(hint)
 	for preset: StringName in [MovementProfiles.SLIDE_P03, MovementProfiles.SLIDE_P031]:
 		var button := Button.new()
+		button.theme_type_variation = &"CompactButton"
 		button.text = "Glissade : %s" % MovementProfiles.slide_display_name(preset)
 		button.pressed.connect(apply_slide_preset.bind(preset))
 		bar.add_child(button)
 	var neutral_button := Button.new()
+	neutral_button.theme_type_variation = &"CompactButton"
+	neutral_button.name = "NeutralImmersion"
 	neutral_button.text = "Immersion neutre"
 	neutral_button.pressed.connect(neutralise_immersion)
 	bar.add_child(neutral_button)
@@ -748,7 +913,7 @@ func _update_value_label(key: StringName, value: float) -> void:
 	match key:
 		&"dummy_mode":
 			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
-		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
+		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"motion_gunplay_debug":
 			label.text = "Oui" if value >= 0.5 else "Non"
 		&"armed_sprint_multiplier":
 			label.text = "%.2f× / %.2f m/s" % [value, player.sprint_speed * value]
@@ -771,6 +936,10 @@ func _target_object(target: StringName) -> Object:
 	match target:
 		&"player":
 			return player if is_instance_valid(player) else null
+		&"stamina":
+			return player.stamina if is_instance_valid(player) else null
+		&"lean":
+			return player.lean if is_instance_valid(player) else null
 		&"input":
 			return _input
 		&"camera":

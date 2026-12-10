@@ -2,16 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/fps_debug_hud.gd" id="1_hud"]
 
-[sub_resource type="StyleBoxFlat" id="StatsPanel"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.055, 0.075, 0.09, 0.85)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+[ext_resource type="Script" path="res://ui/hud/diagnostics_column.gd" id="2_column"]
 
 [node name="FpsDebugHud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -25,18 +16,27 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Stats" type="PanelContainer" parent="Hud"]
+[node name="DiagnosticsColumn" type="VBoxContainer" parent="Hud"]
 layout_mode = 0
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 265.0
+offset_right = 300.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StatsPanel")
+script = ExtResource("2_column")
 
-[node name="Readout" type="Label" parent="Hud/Stats"]
+[node name="Stats" type="PanelContainer" parent="Hud/DiagnosticsColumn"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"DiagnosticsPanel"
+
+[node name="Readout" type="Label" parent="Hud/DiagnosticsColumn/Stats"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MetricLabel"
+theme_override_font_sizes/font_size = 12
+theme_override_constants/line_spacing = 1
+autowrap_mode = 3
 
 [node name="Reticle" type="Label" parent="Hud"]
 layout_mode = 1
@@ -61,22 +61,3 @@ theme_override_font_sizes/font_size = 18
 text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="Controls" type="Label" parent="Hud"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -72.0
-offset_bottom = -13.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.09, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "WASD / ZQSD  Move   ·   Mouse  Look   ·   Shift  Sprint   ·   C  Crouch   ·   Space  Jump / Parkour
-Sprint + C  Slide   ·   X  Prone   ·   F1  Settings   ·   Esc / Click  Mouse
-F2  Camera   ·   Shift+F2  Body view (experimental)"
-horizontal_alignment = 1

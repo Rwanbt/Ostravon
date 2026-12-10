@@ -31,6 +31,9 @@ func _run() -> void:
 
 	await _check_bindings()
 	await _check_wheel_cycles_weapons()
+	await _check_wheel_gesture()
+	await _check_equipment_timing()
+	await _check_switch_locks_trigger()
 	await _check_swap_animation()
 	await _check_melee_cooldown()
 	await _check_unarmed_punch_pose()
@@ -87,20 +90,132 @@ func _check_wheel_cycles_weapons() -> void:
 
 func _check_swap_animation() -> void:
 	var visual := _weapon.get_node("Visual") as GunplayWeaponVisual
-	await _frames(24)
+	await _frames(40)
 	var previous := visual._first
 	var ready := previous.position.y
 	_weapon.select_weapon(GunplayWeapon.Slot.SMG)
 	await _frames(4)
 	_expect(visual._first == previous and previous.position.y < ready - 0.05,
 		"The outgoing weapon lowers before the mount changes")
-	await _frames(7)
+	var lower_frames := 4
+	while visual._displayed_slot != GunplayWeapon.Slot.SMG and lower_frames < 80:
+		await physics_frame
+		lower_frames += 1
 	_expect(visual._displayed_slot == GunplayWeapon.Slot.SMG and visual._swap_dip() > 0.25,
 		"The incoming weapon first appears lowered")
+	var raise_frames := 0
+	while visual._swap_dip() > 0.0 and raise_frames < 120:
+		await physics_frame
+		raise_frames += 1
+	var expected := (_weapon.config_for(GunplayWeapon.Slot.PISTOL).holster_time
+		+ _weapon.config_for(GunplayWeapon.Slot.SMG).draw_time) * 60.0
+	_expect(absf(lower_frames + raise_frames - expected) <= 4.0,
+		"A switch lasts the outgoing holster time plus the incoming draw time (%d frames, expected %.0f)"
+		% [lower_frames + raise_frames, expected])
 	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
-	await _frames(24)
+	await _frames(60)
 	_expect(visual._displayed_slot == GunplayWeapon.Slot.PISTOL and visual._swap_dip() == 0.0,
 		"Rapid switching settles on the most recent slot")
+
+
+## One wheel gesture emits a burst of notches. Cycling once per notch would walk
+## the whole arsenal and land back on the starting weapon, which is exactly the
+## reported bug; the burst must select once whatever its amplitude.
+func _check_wheel_gesture() -> void:
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	await _frames(45)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.PISTOL, "The wheel gesture starts on the pistol")
+	await _wheel_burst(MOUSE_BUTTON_WHEEL_UP, 4)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SMG,
+		"A burst of four wheel-up notches selects the next weapon once")
+	await _frames(20)
+	await _wheel_burst(MOUSE_BUTTON_WHEEL_UP, 4)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SNIPER,
+		"A second gesture scrolls exactly one further step")
+	await _frames(20)
+	await _wheel_burst(MOUSE_BUTTON_WHEEL_DOWN, 3)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SMG,
+		"A burst of wheel-down notches selects the previous weapon once")
+	await _frames(20)
+	# The shoulder button is a discrete press: two taps are two steps.
+	await _pad_press(JOY_BUTTON_RIGHT_SHOULDER, &"next_weapon")
+	await _frames(2)
+	await _pad_press(JOY_BUTTON_RIGHT_SHOULDER, &"next_weapon")
+	await _frames(2)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.PISTOL,
+		"Two shoulder taps stay two discrete switches")
+	await _frames(20)
+
+
+## Drawing and holstering are the weapon's own durations: a heavy weapon must be
+## visibly slower to raise, and the model must lower itself instead of vanishing.
+func _check_equipment_timing() -> void:
+	var pistol := _weapon.config_for(GunplayWeapon.Slot.PISTOL)
+	var smg := _weapon.config_for(GunplayWeapon.Slot.SMG)
+	var sniper := _weapon.config_for(GunplayWeapon.Slot.SNIPER)
+	_expect(pistol.holster_time > 0.0 and pistol.draw_time > 0.0,
+		"Every weapon carries a holster and a draw duration")
+	_expect(pistol.draw_time >= 0.30 and pistol.holster_time >= 0.15,
+		"The pistol keeps a deliberate draw instead of the old instant swap (%.2f / %.2f s)"
+		% [pistol.draw_time, pistol.holster_time])
+	_expect(pistol.draw_time < smg.draw_time and smg.draw_time < sniper.draw_time,
+		"The draw reads as weight: pistol %.2f s < SMG %.2f s < sniper %.2f s"
+		% [pistol.draw_time, smg.draw_time, sniper.draw_time])
+	var visual := _weapon.get_node("Visual") as GunplayWeaponVisual
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	await _frames(45)
+	_weapon.set_equipped(false)
+	var frames := 0
+	while visual._first.visible and frames < 120:
+		await physics_frame
+		frames += 1
+	_expect(frames >= roundi(pistol.holster_time * 60.0) - 2,
+		"The weapon stays drawn while it lowers into the holster (%d frames)" % frames)
+	_expect(not visual._first.visible, "The lowered weapon leaves the view once its holster time elapsed")
+	_weapon.set_equipped(true)
+	var shots_before := _weapon.shots
+	_weapon.set_trigger(true)
+	await _frames(2)
+	_weapon.set_trigger(false)
+	_expect(_weapon.shots == shots_before and _weapon.fire_status == GunplayWeapon.FireStatus.DRAWING,
+		"The trigger stays locked while the weapon comes up")
+	frames = 0
+	while (_weapon.is_drawing() or visual._equip_weight < 1.0) and frames < 120:
+		await physics_frame
+		frames += 1
+	_expect(frames >= roundi(pistol.draw_time * 60.0) - 2,
+		"The draw takes the weapon's own draw time (%d frames)" % frames)
+	_weapon.set_trigger(true)
+	await _frames(3)
+	_weapon.set_trigger(false)
+	_expect(_weapon.shots == shots_before + 1, "The trigger returns once the weapon is up")
+
+
+## A switch is a draw too: the incoming weapon must lock the trigger for its own
+## draw time even when it is not reloading and the player is free to act.
+func _check_switch_locks_trigger() -> void:
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	await _frames(45)
+	var shots_before := _weapon.shots
+	_weapon.select_weapon(GunplayWeapon.Slot.SNIPER)
+	_weapon.set_trigger(true)
+	await _frames(2)
+	_weapon.set_trigger(false)
+	_expect(_weapon.current_slot == GunplayWeapon.Slot.SNIPER and _weapon.shots == shots_before
+		and _weapon.fire_status == GunplayWeapon.FireStatus.DRAWING,
+		"A weapon switch locks the trigger until the new weapon is up")
+	var frames := 0
+	while _weapon.is_drawing() and frames < 120:
+		await physics_frame
+		frames += 1
+	_expect(frames >= roundi(_weapon.config_for(GunplayWeapon.Slot.SNIPER).draw_time * 60.0) - 2,
+		"The incoming weapon keeps its own draw time (%d frames)" % frames)
+	_weapon.set_trigger(true)
+	await _frames(3)
+	_weapon.set_trigger(false)
+	_expect(_weapon.shots == shots_before + 1, "The sniper fires once it is up")
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	await _frames(45)
 
 
 func _check_melee_cooldown() -> void:
@@ -150,7 +265,7 @@ func _check_unarmed_punch_pose() -> void:
 
 
 func _check_armed_strike_return() -> void:
-	await _frames(18)
+	await _frames(40)
 	var visual := _weapon.get_node("Visual") as GunplayWeaponVisual
 	var ready := visual._first.position
 	_weapon.melee_cooldown = 0.0
@@ -236,6 +351,29 @@ func _has_joypad_axis(action: StringName, axis: JoyAxis) -> bool:
 func _frames(count: int) -> void:
 	for frame in range(count):
 		await physics_frame
+
+
+func _wheel_burst(button: MouseButton, count: int) -> void:
+	for index in range(count):
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = true
+		event.factor = 1.0
+		Input.parse_input_event(event)
+	await _frames(2)
+
+
+func _pad_press(button: JoyButton, action: StringName) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = 2
+	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	if not Input.is_action_pressed(action):
+		return
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	Input.parse_input_event(release)
 
 
 func _expect(condition: bool, label: String) -> void:

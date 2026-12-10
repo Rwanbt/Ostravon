@@ -123,8 +123,14 @@ func _run() -> void:
 	weapon.config.spread_base = 0.0
 	weapon.config.spread_per_shot = 0.0
 	weapon.config.spread_limit = 0.0
+	# The equip at scene start is a draw: wait for the weapon to be up, or the
+	# trigger lock would swallow the shot this check exists for.
 	for index in 18:
 		await physics_frame
+	var drawing := 0
+	while weapon.is_drawing() and drawing < 120:
+		await physics_frame
+		drawing += 1
 	weapon.reset_statistics()
 	var loaded := weapon.ammo.loaded
 	weapon.set_trigger(true)

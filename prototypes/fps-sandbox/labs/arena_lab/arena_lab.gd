@@ -22,6 +22,8 @@ func _ready() -> void:
 	pause.setup(_local_input, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel)
 	add_child(pause)
 	var hud := PlayerHud.new()
+	hud.player = _player
+	hud.map_world = self
 	hud.weapon = _player.get_node("GunplayWeapon") as GunplayWeapon
 	add_child(hud)
 

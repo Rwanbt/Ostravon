@@ -36,8 +36,9 @@ func _run() -> void:
 	await _check_main_menu_navigation()
 	await _check_settings_menu_writes_owners()
 	await _check_invert_look()
-	await _check_menu_is_centred()
-	await _check_main_menu_is_centred()
+	await _check_pause_navigation()
+	await _check_settings_fills_viewport()
+	await _check_main_menu_layout()
 
 	_preferences.reset_controls()
 	for path in [PREFERENCES_PATH, MOVEMENT_PATH]:
@@ -160,15 +161,27 @@ func _check_device_capture_and_reset() -> void:
 	var menu := SettingsMenu.new()
 	root.add_child(menu)
 	await process_frame
-	var tabs := menu.get_child(0).get_child(1) as TabContainer
+	var tabs := menu._tabs as TabContainer
 	var gamepad := InputBindings.Device.GAMEPAD
 	var desktop := InputBindings.Device.KEYBOARD_MOUSE
 	var menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
 	var tabs_style := tabs.get_theme_stylebox("panel") as StyleBoxFlat
 	_expect(menu_style != null and menu_style.bg_color.a == 1.0
 		and tabs_style != null and tabs_style.bg_color.a == 1.0, "Both settings surfaces are opaque")
+	_expect(not tabs.tabs_visible and menu._navigation_buttons.size() == tabs.get_tab_count(),
+		"Settings uses seven accessible side navigation entries for its existing pages")
+	var selected_style := menu._navigation_buttons[0].get_theme_stylebox("pressed") as StyleBoxFlat
+	_expect(selected_style != null and selected_style.border_width_left == selected_style.border_width_right
+		and selected_style.border_width_left == selected_style.border_width_top
+		and selected_style.border_width_left == selected_style.border_width_bottom,
+		"Selected navigation has a complete, evenly bordered outline")
 	tabs.current_tab = 3
 	await process_frame
+	_expect(menu._navigation_buttons[3].button_pressed and menu._navigation_buttons[3].text == "Manette",
+		"Changing the underlying page synchronizes the selected side navigation entry")
+	menu._navigation_buttons[3].pressed.emit()
+	_expect(menu._navigation_buttons[3].button_pressed and tabs.current_tab == 3,
+		"Pressing an already selected section keeps it selected")
 	await _activate_button(menu._binding_buttons[gamepad][&"jump"])
 	_send_key(KEY_G, &"jump")
 	_send_axis(JOY_AXIS_RIGHT_X, 0.35, &"jump")
@@ -200,7 +213,7 @@ func _check_device_capture_and_reset() -> void:
 	_preferences.set_gamepad_value(&"curve", 2.5)
 	for iteration in range(2):
 		await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
-		_expect(tabs.get_tab_count() == 5 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
+		_expect(tabs.get_tab_count() == 7 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
 			"Gamepad reset %d retains the selected page without a ghost tab" % (iteration + 1))
 	_expect(tuning == _preferences.gamepad and is_equal_approx(tuning.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
 		and _send_pad(JOY_BUTTON_A, &"jump") and _send_key(KEY_G, &"jump"),
@@ -268,8 +281,16 @@ func _check_main_menu_navigation() -> void:
 	await scene_changed
 	var buttons := current_scene.find_children("*", "Button", true, false)
 	var titles := buttons.map(func(button: Button) -> String: return button.text)
-	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Multijoueur", "Paramètres", "Quitter"]:
+	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
 		_expect(title in titles, "Main menu offers « %s »" % title)
+	current_scene._show_settings()
+	await process_frame
+	_expect(current_scene._settings.visible and current_scene._settings._tabs.get_tab_count() == 7,
+		"Main menu opens full-screen settings with all seven sections")
+	current_scene._settings.close()
+	await process_frame
+	_expect(not current_scene._settings.visible and current_scene._buttons.get_child(0).has_focus(),
+		"Closing settings returns keyboard focus to the main menu")
 	for scene in [MainMenuScenes.ARENA, MainMenuScenes.MULTIPLAYER, MainMenuScenes.MOVEMENT]:
 		_expect(change_scene_to_file(scene) == OK, "Main menu target loads: %s" % scene)
 		await scene_changed
@@ -309,9 +330,30 @@ func _check_invert_look() -> void:
 	_preferences.set_value(&"controls", &"invert_y", false)
 
 
-## Regression: the menu block and the settings panel used to be pinned to the
-## top-left corner, so they only looked centred for one viewport size.
-func _check_main_menu_is_centred() -> void:
+func _check_pause_navigation() -> void:
+	var pause_nodes := current_scene.find_children("*", "PauseMenu", true, false)
+	var pause: PauseMenu = pause_nodes[0] as PauseMenu if not pause_nodes.is_empty() else null
+	if not _expect(pause != null, "Movement Lab exposes its live pause menu"):
+		return
+	pause.open()
+	await process_frame
+	_expect(pause.is_open() and pause._dimmer.visible and pause._panel.visible,
+		"Pausing preserves the game scene beneath a dimmed left panel")
+	pause._show_settings()
+	await process_frame
+	_expect(pause._settings.visible and not pause._panel.visible,
+		"Pause opens the shared full-screen settings screen")
+	pause._settings.close()
+	await process_frame
+	_expect(pause._panel.visible and pause._resume_button.has_focus(),
+		"Closing pause settings restores the resume button focus")
+	pause.resume()
+	_expect(not pause.is_open() and not pause._dimmer.visible,
+		"Resuming hides the left panel and dim overlay")
+
+
+## The asymmetrical main navigation must remain visible and keyboard accessible.
+func _check_main_menu_layout() -> void:
 	change_scene_to_file(MAIN_MENU)
 	await scene_changed
 	await process_frame
@@ -322,48 +364,112 @@ func _check_main_menu_is_centred() -> void:
 		root.size = viewport_size
 		await process_frame
 		await process_frame
-		var column := current_scene.get_child(1) as Control
+		var column := current_scene.find_child("MainActions", true, false) as Control
+		if not _expect(column != null, "Main menu has a named, addressable action column"):
+			continue
 		var rect := column.get_global_rect()
-		var expected := (Vector2(viewport_size) - rect.size) * 0.5
-		_expect(rect.position.is_equal_approx(expected),
-			"The main menu block is centred in %s (got %s, expected %s)"
-				% [viewport_size, rect.position, expected])
-		_expect(root.get_visible_rect().encloses(rect),
-			"The main menu block stays inside %s" % viewport_size)
+		_expect(rect.position.x < float(viewport_size.x) * 0.2
+			and rect.get_center().x < float(viewport_size.x) * 0.5,
+			"Main navigation is left anchored in %s" % viewport_size)
+		_expect(root.get_visible_rect().encloses(rect), "Main navigation stays inside %s" % viewport_size)
+		var header := current_scene.find_child("MainMenuHeader", true, false) as Control
+		var traces := header.get_node_or_null("CopperTraces") as Control if header else null
+		_expect(traces != null and is_equal_approx(header.get_global_rect().end.x, float(viewport_size.x))
+			and is_equal_approx(traces.get_global_rect().end.x, float(viewport_size.x)),
+			"The header and copper traces reach the exact right viewport edge in %s" % viewport_size)
+		var headline := current_scene.find_child("MainHeadline", true, false) as Label
+		_expect(headline != null and headline.get_theme_font_size("font_size") >= 60
+			and rect.encloses(headline.get_global_rect()),
+			"Responsive headline remains prominent and inside the action column in %s" % viewport_size)
+		for button in current_scene._buttons.get_children():
+			_expect(root.get_visible_rect().encloses(button.get_global_rect()),
+				"Main action « %s » stays inside %s" % [button.text, viewport_size])
+			var marker := button.get_node_or_null("ActionMarker") as Label
+			_expect(marker != null and marker.text.ends_with("›")
+				and button.get_global_rect().encloses(marker.get_global_rect()),
+				"Main action « %s » keeps a contained navigation marker (button %s, marker %s)" % [
+					button.text, button.get_global_rect(), marker.get_global_rect() if marker else "missing"])
 
 
-func _check_menu_is_centred() -> void:
+func _check_settings_fills_viewport() -> void:
 	var menu := SettingsMenu.new()
 	root.add_child(menu)
 	await process_frame
 	await process_frame
 	for viewport_size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720),
-			Vector2i(1366, 768), Vector2i(1152, 648)]:
+			Vector2i(1366, 768), Vector2i(1152, 648), Vector2i(960, 540), Vector2i(800, 600)]:
 		root.content_scale_size = viewport_size
 		root.size = viewport_size
 		await process_frame
 		await process_frame
 		await process_frame
 		var rect := menu.get_global_rect()
-		var expected := (Vector2(viewport_size) - menu.size) * 0.5
-		_expect(rect.position.is_equal_approx(expected)
-				and is_equal_approx(rect.position.x + rect.size.x, Vector2(viewport_size).x - expected.x),
-			"The settings panel stays centred in %s (got %s, expected %s)"
-				% [viewport_size, rect.position, expected])
+		_expect(rect.position.is_equal_approx(Vector2.ZERO)
+			and rect.size.is_equal_approx(Vector2(viewport_size)),
+			"Settings fills viewport %s (got %s)" % [viewport_size, rect])
+		var shared_header := menu.find_child("SettingsMenuHeader", true, false) as Control
+		_expect(shared_header != null and shared_header.get_parent() == menu._rail
+			and is_equal_approx(shared_header.size.y, 66.0)
+			and is_equal_approx(shared_header.size.x, menu._rail.size.x)
+			and menu._rail.get_global_rect().encloses(shared_header.get_global_rect()),
+			"Settings brand header is restricted to the left navigation at %s" % viewport_size)
+		if shared_header != null:
+			var brand := shared_header.get_node("Brand") as Label
+			var traces := shared_header.get_node("CopperTraces") as Control
+			_expect(shared_header.get_global_rect().encloses(brand.get_global_rect())
+				and brand.size.x >= brand.get_theme_font("font").get_string_size(brand.text,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, brand.get_theme_font_size("font_size")).x
+				and is_equal_approx(traces.get_global_rect().end.x, shared_header.get_global_rect().end.x),
+				"Brand fits and copper reaches the rail header edge at %s" % viewport_size)
+		var has_context := float(viewport_size.x) >= 1220.0
+		_expect(menu._context_panel.visible == has_context,
+			"Informational panel visibility follows viewport %s" % viewport_size)
+		_expect(menu._main_column.size.x <= 720.5 and viewport_size.x >= menu._main_column.get_global_rect().end.x,
+			"Controls keep a balanced bounded width in %s" % viewport_size)
+		_expect(is_equal_approx(menu._tabs.global_position.y, menu._main_column.global_position.y)
+			and menu._tabs.size.y >= viewport_size.y - 52.0
+			and is_equal_approx(menu._tabs.global_position.y, menu._rail.global_position.y),
+			"Settings reclaim the entire header height at %s" % viewport_size)
+		if has_context:
+			_expect(is_equal_approx(menu._context_panel.get_node("ContextCard").global_position.y,
+				menu._tabs.global_position.y), "Context card aligns with settings at %s" % viewport_size)
+			_expect(menu._main_column.get_global_rect().end.x < menu._context_panel.get_global_rect().position.x
+				and menu._context_panel.get_global_rect().end.x <= float(viewport_size.x),
+				"Context card fits beside controls within %s" % viewport_size)
 	var viewport := root.get_visible_rect()
-	var title := menu.get_child(0).get_child(0) as Label
-	_expect(viewport.encloses(title.get_global_rect()),
-		"The settings title of the smallest window stays inside the viewport")
-	var tabs := menu.get_child(0).get_child(1) as TabContainer
-	var rail := tabs.get_child(0) as Control
-	_expect(viewport.encloses(rail.get_global_rect()),
-		"The settings tab rail starts inside the viewport instead of being cut at the left")
+	var tabs := menu._tabs as TabContainer
+	_expect(is_equal_approx(tabs.global_position.y, menu._main_column.global_position.y),
+		"The settings content starts directly at the body top without a redundant heading")
+	var rail := menu._rail as Control
+	_expect(viewport.encloses(rail.get_global_rect()) and rail.get_global_rect().end.x < tabs.global_position.x,
+		"Settings rail is fully inside viewport and left of the content")
+	_expect(tabs.get_tab_count() == menu._navigation_buttons.size() and not tabs.tabs_visible,
+		"Every tab remains mapped to exactly one visible side navigation button")
 	# TabContainer only lays out the current page, so each tab is opened in turn.
-	for page_index: int in range(1, tabs.get_child_count()):
+	for page_index: int in range(tabs.get_tab_count()):
 		tabs.current_tab = page_index
 		await process_frame
 		await process_frame
-		var page := tabs.get_child(page_index) as VBoxContainer
+		_expect(menu._navigation_buttons[page_index].button_pressed
+			and menu._navigation_buttons[page_index].text == tabs.get_tab_title(page_index),
+			"Side navigation follows page %s" % tabs.get_tab_title(page_index))
+		var page := tabs.get_tab_control(page_index)
+		if page is CrosshairSettingsTab:
+			var layout := page.get_child(0) as Control
+			_expect(page.get_global_rect().encloses(layout.get_global_rect()),
+				"The crosshair editor and preview fit their tab: %s in %s" % [
+					layout.get_global_rect(), page.get_global_rect()])
+			_expect(page._layout.vertical and layout.get_global_rect().encloses(page._editor.get_global_rect())
+				and layout.get_global_rect().encloses(page._preview_sidebar.get_global_rect()),
+				"Narrow crosshair page stacks its editor and preview without clipping either panel")
+			continue
+		if page.name == "ATH":
+			_expect(page.get_global_rect().encloses(page._layout.get_global_rect()),
+				"HUD editor layout fits the page")
+			_expect(page.get_global_rect().encloses(page._preview_column.get_global_rect())
+				and page._editor.size.y > 0.0 and page._editor.size.x > 0.0,
+				"Narrow HUD editor keeps preview visible beside a usable scroll area")
+			continue
 		var scroll := page.get_child(0) as ScrollContainer
 		var rows := scroll.get_child(0)
 		_expect(scroll.size.y > 0.0 and scroll.size.x > 0.0,
@@ -377,6 +483,27 @@ func _check_menu_is_centred() -> void:
 				overflow.append("%s %s" % [row.get_class(), row.get_global_rect()])
 		_expect(overflow.is_empty(), "No %s row spills sideways in %s (offenders: %s)"
 			% [page.name, viewport.size, overflow])
+	root.content_scale_size = Vector2i(1280, 720)
+	root.size = Vector2i(1280, 720)
+	await process_frame
+	await process_frame
+	menu._select_tab(1)
+	await process_frame
+	_expect(menu._navigation_buttons[1].has_focus() and menu._context_panel.visible
+		and menu._navigation_buttons[1].button_pressed,
+		"Selecting Gameplay moves keyboard focus and updates the active navigation")
+	menu._select_tab(2)
+	await process_frame
+	_expect(menu._context_panel.visible and menu._context_title.text.contains("AUDIO"),
+		"Audio keeps the factual context panel")
+	menu._select_tab(4)
+	await process_frame
+	_expect(not menu._context_panel.visible and menu._navigation_buttons[4].has_focus(),
+		"Controls use the full content width and receive keyboard focus")
+	menu._select_tab(5)
+	await process_frame
+	_expect(not menu._context_panel.visible and menu._navigation_buttons[5].has_focus(),
+		"Crosshair uses the full content width and receives keyboard focus")
 	menu.queue_free()
 	await process_frame
 

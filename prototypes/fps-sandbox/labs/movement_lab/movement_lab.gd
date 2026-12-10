@@ -22,6 +22,8 @@ func _ready() -> void:
 	# The F1 switch can turn it off for the session.
 	var weapon := _player.get_node_or_null("GunplayWeapon") as GunplayWeapon
 	if weapon != null:
+		# The legacy preview already puts the sniper in slot 2.
+		weapon.arena_sniper = weapon.experimental_secondary == null
 		weapon.infinite_ammo = 1.0
 		var projectiles := LabProjectileManager.new()
 		projectiles.name = "LabProjectiles"
@@ -32,6 +34,8 @@ func _ready() -> void:
 	pause.setup(_local_input, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel)
 	add_child(pause)
 	var hud := PlayerHud.new()
+	hud.player = _player
+	hud.map_world = self
 	hud.weapon = weapon
 	add_child(hud)
 	var world := WorldField.new()

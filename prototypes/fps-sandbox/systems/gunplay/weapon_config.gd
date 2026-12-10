@@ -6,6 +6,12 @@ extends Resource
 @export var fire_clip: StringName = &"PistolArmature|Fire"
 @export var reload_clip: StringName = &"PistolArmature|Reload"
 @export var equip_clip: StringName = &"PistolArmature|Slide"
+## Seconds the hand needs to bring this weapon down and out of the way. A switch
+## spends it before the incoming weapon starts to rise.
+@export_range(0.05, 1.20) var holster_time: float = 0.22
+## Seconds the hand needs to bring this weapon up and ready. It reads as weight:
+## the heavier the weapon, the longer the hand takes to raise it.
+@export_range(0.10, 1.60) var draw_time: float = 0.40
 @export var automatic := false
 @export var reserve_capacity := 48
 @export var aim_sensitivity := 1.0
@@ -71,7 +77,6 @@ extends Resource
 @export var spread_per_shot: float = 0.27
 @export var spread_limit: float = 2.5
 @export var spread_recovery: float = 0.8
-@export var dynamic_reticle: float = 1.0
 @export var motion_gunplay_debug: float = 0.0
 @export var idle_spread: float = 1.0
 @export var idle_recoil: float = 1.0

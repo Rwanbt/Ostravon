@@ -27,6 +27,7 @@ func _run() -> void:
 	for marker: Marker3D in [west, east]:
 		await _check_routes(marker)
 	await _check_slide(west)
+	await _check_pad_travel(west)
 	await _check_jump_and_vault()
 	await _check_lifts()
 	await _check_roof_cover_routes()
@@ -96,7 +97,12 @@ func _check_weapon() -> void:
 	var weapon := _player.get_node("GunplayWeapon") as GunplayWeapon
 	weapon.set_equipped(true)
 	weapon.aim_requested = true
-	await _frames(16)
+	# The first equip is a draw: wait for the weapon to be up and aimed, or both
+	# the aim and the trigger checks would measure the raise instead.
+	var waited := 0
+	while (weapon.is_drawing() or weapon.handling.aim_fraction <= 0.85) and waited < 120:
+		await physics_frame
+		waited += 1
 	_expect(weapon.handling.aim_fraction > 0.85, "The existing pistol reaches ADS in Arena Lab")
 	var impacts: Array[Dictionary] = []
 	weapon.fired.connect(func(result: Dictionary): impacts.append(result), CONNECT_ONE_SHOT)
@@ -137,18 +143,84 @@ func _check_slide(marker: Marker3D) -> void:
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
 	await _frames(26)
-	var crouch := InputEventKey.new()
-	crouch.keycode = KEY_C
-	crouch.physical_keycode = KEY_C
-	crouch.pressed = true
-	Input.parse_input_event(crouch)
+	_press_crouch(true)
 	await _frames(3)
 	_expect(_player.get_movement_state() == FpsController.State.SLIDING,
 		"C initiates a sprint slide on the spawn exit")
-	crouch.pressed = false
-	Input.parse_input_event(crouch)
+	_press_crouch(false)
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
+
+
+## A lift is a floor contact, not a walking-only trigger: the two travel postures
+## that cross a pad column on the ground — a crouched low roll and a sprint slide
+## — must both launch, and each must hand the posture back so the next tick of its
+## own velocity no longer overwrites the ballistic trajectory.
+func _check_pad_travel(marker: Marker3D) -> void:
+	var pads := get_nodes_in_group(ArenaJumpPad.GROUP)
+	if pads.is_empty():
+		return
+	var pad := pads[0] as ArenaJumpPad
+	await _check_roll_launch(pad, marker)
+	await _check_slide_launch(pad, marker)
+
+
+func _check_roll_launch(pad: ArenaJumpPad, marker: Marker3D) -> void:
+	_player.set_spawn_transform(marker.global_transform)
+	_player.rotation.y = PI
+	await _frames(10)
+	_press_crouch(true)
+	await _frames(20)
+	_player.request_dodge_roll()
+	await _frames(2)
+	_expect(_player.is_dodge_rolling() and not _player.is_dive_rolling(),
+		"The crouched low roll stays in contact with the floor before the lift")
+	_player.global_position = pad.global_position + Vector3.UP * 0.02
+	await _frames(1)
+	_expect(_player.velocity.y > 5.0,
+		"A lift launches a rolling player (%.2f m/s)" % _player.velocity.y)
+	_expect(not _player.is_dodge_rolling(),
+		"The launch ends the roll instead of letting it rewrite the trajectory")
+	_press_crouch(false)
+	await _await_landed()
+
+
+func _check_slide_launch(pad: ArenaJumpPad, marker: Marker3D) -> void:
+	_player.set_spawn_transform(marker.global_transform)
+	_player.rotation.y = PI
+	await _frames(10)
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	await _frames(26)
+	_press_crouch(true)
+	await _frames(3)
+	_expect(_player.get_posture() == FpsController.Posture.SLIDING,
+		"The player is sliding before crossing the lift")
+	_player.global_position = pad.global_position + Vector3.UP * 0.02
+	await _frames(1)
+	_expect(_player.velocity.y > 5.0,
+		"A lift launches a sliding player (%.2f m/s)" % _player.velocity.y)
+	_expect(_player.get_posture() == FpsController.Posture.UPRIGHT,
+		"The launched slide hands control back to the ballistic path")
+	_press_crouch(false)
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+	await _await_landed()
+
+
+func _await_landed() -> void:
+	var waited := 0
+	while not _player.is_on_floor() and waited < 240:
+		await physics_frame
+		waited += 1
+
+
+func _press_crouch(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_C
+	event.physical_keycode = KEY_C
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 func _check_jump_and_vault() -> void:

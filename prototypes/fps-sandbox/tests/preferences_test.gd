@@ -26,6 +26,7 @@ func _run() -> void:
 	_clean()
 	_check_migration_from_calibration()
 	await _check_applies_to_network_avatar()
+	_check_mobility_preferences()
 	_check_rejects_invalid_values()
 	await _check_display_is_transactional()
 	await _check_slider_saves_are_debounced()
@@ -60,8 +61,8 @@ func _check_migration_from_calibration() -> void:
 		"A v2 file adopts sensitivity and FOV from the old calibration without losing audio")
 	_preferences.save()
 	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	_expect(int(saved.get("version", 0)) == 3 and is_equal_approx(float(saved["view"]["base_fov"]), 88.0),
-		"The migrated values are saved in format 3")
+	_expect(int(saved.get("version", 0)) == PlayerPreferences.FORMAT_VERSION and is_equal_approx(float(saved["view"]["base_fov"]), 88.0),
+		"The migrated values are saved in the current format")
 	MovementSettingsStore.new().save_settings({&"mouse_sensitivity": 0.05}, {}, &"")
 	_reload()
 	_expect(is_equal_approx(_preferences.get_value(&"view", &"mouse_sensitivity"), 0.31),
@@ -92,8 +93,26 @@ func _check_applies_to_network_avatar() -> void:
 		"Respawn keeps the view preferences")
 	_preferences.set_value(&"view", &"base_fov", 70.0)
 	_expect(is_equal_approx(camera.base_fov, 70.0), "A preference change reaches the avatar live")
+	_expect(camera.immersive_roll_enabled, "Immersive roll defaults to enabled")
+	_preferences.set_value(&"view", &"immersive_roll", false)
+	_expect(not camera.immersive_roll_enabled, "Comfort preference reaches camera live")
+	_preferences.set_value(&"view", &"immersive_roll", true)
 	body.queue_free()
 	for key: StringName in [&"mouse_sensitivity", &"ads_sensitivity", &"base_fov"]:
+		_preferences.set_value(&"view", key, PlayerPreferences.DEFAULTS[&"view"][key])
+
+
+func _check_mobility_preferences() -> void:
+	_preferences.set_value(&"view", &"lean_auto_enabled", true)
+	_preferences.set_value(&"view", &"lean_auto_condition", &"always")
+	_preferences.set_value(&"view", &"lean_auto_direction", &"smart")
+	_preferences.set_value(&"view", &"lean_auto_distance", 20.0)
+	_preferences.set_value(&"view", &"lean_long_press", 0.4)
+	_preferences.save()
+	_reload()
+	_expect(_preferences.get_value(&"view", &"lean_auto_enabled") and _preferences.get_value(&"view", &"lean_auto_condition") == &"always" and _preferences.get_value(&"view", &"lean_auto_direction") == &"smart", "Automatic lean choices persist through restart")
+	_expect(is_equal_approx(_preferences.get_value(&"view", &"lean_auto_distance"), 1.2) and is_equal_approx(_preferences.get_value(&"view", &"lean_long_press"), 0.4), "Lean distance is clamped and hold duration is persisted")
+	for key: StringName in [&"lean_auto_enabled", &"lean_auto_condition", &"lean_auto_direction", &"lean_auto_distance", &"lean_long_press"]:
 		_preferences.set_value(&"view", key, PlayerPreferences.DEFAULTS[&"view"][key])
 
 

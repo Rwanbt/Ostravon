@@ -14,6 +14,10 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Réticules et viseurs
+
+Dans **Paramètres → Réticules et viseurs**, modifiez les couches à distance, la mêlée et les optiques, ou appliquez un profil prédéfini. Le panneau est partagé entre le menu principal, la pause et le laboratoire réseau. Voir le [guide et les résultats de qualification](crosshairs.md).
+
 ## Balistique et physique expérimentales — Movement / Gunplay Lab
 
 Le laboratoire combiné reste l'unique environnement solo de développement.
@@ -105,6 +109,23 @@ godot --headless --path . --fixed-fps 60 --script res://tests/world_physics_lab_
 ./tests/run_all.sh "$(command -v godot)"
 # Contrôle du signal audio sans sortie haut-parleur :
 godot --headless --path . --audio-driver Dummy --script res://tests/recorded_audio_render_probe.gd
+# Référence d'atténuation et panoramique des sons 3D distants :
+godot --headless --path . --audio-driver Dummy --script res://tests/spatial_audio_baseline_probe.gd
+# Comparaison du signal acoustique dégagé / masqué :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_occlusion_render_probe.gd
+# Réflexions directionnelles, délais courts/longs et équivalence du direct :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_reflection_render_probe.gd
+# Comparaison porte ouverte / fermée, sans réflexion spéculaire :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_indirect_render_probe.gd
+# Absorption spectrale et diffusion des réflexions selon la surface :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_material_render_probe.gd
+# Champ tardif et décroissance selon l'ouverture et les matériaux :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_late_field_render_probe.gd
+# Profilage A/B avec sources distinctes et auditeur mobile :
+godot --headless --path . --fixed-fps 60 --script res://tests/acoustic_cache_load_probe.gd
+# Recette du laboratoire acoustique (capture réelle du mix) :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_lab_render_probe.gd
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_dry_equivalence_probe.gd
 ```
 
 Les mêmes scénarios sont déclarés dans `tests/scenarios.txt` pour le lanceur
@@ -115,7 +136,9 @@ validation pour les décisions, mesures et limites.
 
 **F5** lance le Movement Lab et le Gunplay Lab en solo. Pour un duel, ouvrir `res://network/multiplayer_lab.tscn` avec **F6** et saisir les informations de connexion. Les commandes PowerShell de la section P0.6.1 restent valables. Utiliser la même version du prototype sur les deux postes.
 
-**1** équipe le pistolet, **2** le P90, **0** range l’arme, **clic droit** vise et **R** recharge. Le pistolet tire une fois par appui. Maintenir le clic gauche avec le P90 lance une rafale. Le P90 expérimental dispose de 30 cartouches, d’une cadence de 750 tirs/min, de 16 points de dégâts de base et d’un rechargement de 2 s. Les deux armes gardent leur chargeur et leur réserve lors d’un changement. Changer d’arme interrompt le rechargement en cours. Les déplacements compatibles continuent pendant le rechargement.
+**1** équipe le pistolet, **2** le P90, **0** range l’arme, **clic droit** vise et **R** recharge. La molette passe à l’arme suivante ou précédente : un geste de molette, quelle que soit son amplitude, ne change d’arme qu’une fois. Le pistolet tire une fois par appui. Maintenir le clic gauche avec le P90 lance une rafale. Le P90 expérimental dispose de 30 cartouches, d’une cadence de 750 tirs/min, de 16 points de dégâts de base et d’un rechargement de 2 s. Les deux armes gardent leur chargeur et leur réserve lors d’un changement. Changer d’arme interrompt le rechargement en cours. Les déplacements compatibles continuent pendant le rechargement.
+
+Le dégainage et le regainage sont animés et propres à chaque arme : le pistolet descend en 0,22 s et remonte en 0,40 s, le P90 en 0,26 s et 0,46 s, le sniper en 0,32 s et 0,55 s. Un changement d’arme enchaîne la descente de l’arme rangée et la montée de la nouvelle. **La détente est verrouillée pendant la montée** : l’arme ne peut pas tirer avant d’être en position, et le verrou dure exactement le temps de dégainage de l’arme concernée. Ces durées se règlent par arme dans les ressources `systems/gunplay/*_config.tres`.
 
 Le recul de visée déplace la direction des tirs en solo et sur le serveur. Il s’accumule pendant une rafale, décroît progressivement et peut être compensé à la souris. La dispersion se calcule séparément autour de cette direction. Le recul visuel de l’arme et les effets de caméra ne déterminent pas le rayon serveur. En solo, sélectionner une arme puis ouvrir **F1** pour régler sa sensibilité ADS et son recul. Les réglages sont enregistrés séparément. F2 bascule entre FPS et vue épaule en solo et en duel. Le réticule indique le point accessible depuis l’arme et tient compte des couvertures proches. En ADS FPS, le P90 affiche un point rouge. Le marqueur de touche signale un impact ayant infligé des dégâts. Un stock réellement vide est indiqué par « 0 / 0 · Épuisé ».
 
@@ -250,7 +273,11 @@ Le mannequin masculin provisoire utilise les animations in-place Quaternius. Le 
 
 Depuis le menu principal, Movement Lab place le personnage à son point d’apparition et active sa caméra. Utiliser ZQSD en AZERTY ou WASD en QWERTY (mêmes touches physiques) pour se déplacer, la souris pour regarder, Maj pour sprinter, Espace pour sauter et C pour s’accroupir. Échap ouvre la pause ; « Reprendre » ou Échap recapture la souris sans tirer. Un Alt+Tab ouvre aussi la pause, pour que le retour en jeu ne déclenche ni tir ni déplacement.
 
-Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **X** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Sauter, sprinter ou s’accroupir en sort aussi : **Espace**, **Maj** ou **C** déclenchent le redressement, et **C** maintenu laisse le personnage accroupi. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+Pendant le sprint, appuyer sur **C** pour glisser. Relâcher puis presser de nouveau **C** pendant la glissade l’annule. Pour recommencer, relâcher **C**, retrouver une posture compatible et la vitesse nécessaire, puis appuyer à nouveau. **Maj** peut rester enfoncée. Maintenir **C** ne déclenche aucune action répétée. **Ctrl** bascule la position allongée si la place le permet. Cette touche se configure dans l’InputMap avec l’action `toggle_prone`. Sauter, sprinter ou s’accroupir en sort aussi : **Espace**, **Maj** ou **C** déclenchent le redressement, et **C** maintenu laisse le personnage accroupi. Le lab comporte une piste plane avec un mur d’arrêt, deux pentes et deux tunnels de rampement.
+
+**X** déclenche aussi la roulade d’esquive, disponible dans tous les modes — Movement Lab, Arena Lab et multijoueur — et sur la manette avec **LB**. Elle part d’une posture debout, accroupie ou glissée, et même en l’air : la direction est figée au départ, la roulade couvre une distance fixe puis rend le contrôle après un court délai. Une roulade entrée debout ou depuis une glissade plonge ; entrée accroupie, elle reste au sol. La trajectoire fait partie de l’état de mouvement répliqué : le serveur rejoue la même roulade que le client. Franchir un tremplin de l’Arena Lab en glissade ou en roulade décolle comme à pied, en conservant l’élan.
+
+Une jauge d’**Endurance** apparaît en bas à gauche de l’ATH, au-dessus des points de vie. Le sprint la vide progressivement ; la roulade, l’entrée en glissade et le saut prélèvent un coût fixe, la roulade étant la plus chère. La barre se remplit après un court délai sans effort. Vidée, elle verrouille le sprint, la roulade, la glissade et le saut jusqu’à ce qu’elle ait récupéré environ un tiers. La jauge et les coûts sont partagés par le serveur : un sprint refusé côté client est refusé côté serveur. Les réserves et le budget sont restaurés à chaque réapparition.
 
 En avançant vers un obstacle, appuyer une fois sur **Espace**. Le jeu tente de franchir un obstacle étroit ou de se hisser sur une plateforme assez profonde. Si aucun passage sûr n’est possible, Espace déclenche le saut habituel lorsque la posture le permet. Le parcours **Vault Course** se trouve au nord du Movement Lab. Le nouveau parcours **Parkour Course**, à l’est, enchaîne saut, franchissement et hissage et comporte des cas de refus.
 
@@ -351,9 +378,67 @@ restent les préférences générales. Enregistrer/charger localement dans
 `user://lab_audio_mix.cfg`, ou copier/coller le profil JSON entre collaborateurs.
 Le réglage de référence réduit les pas de 4 dB au niveau du bus et place
 les tirs à +6 dB, avec une réserve commune de 7 dB sur les événements.
-Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence.
+Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence. Le niveau de base est calculé par la même fonction
+pour les tirs, manipulations et mêlée locaux ou distants, l'audition et les autres événements.
+Le réglage spatial reste distinct du trim : le plafond proche suit le gain de l’événement. Les tirs locaux restent non positionnels. Le limiteur reste actif pour les superpositions.
 Aucune valeur n'est validée comme mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
-et les huit routes de mixage avec le pilote Dummy.
+et les huit routes de mixage avec le pilote Dummy. Elle mesure notamment les voix de présentation
+réellement configurées par les tirs, manipulations et mêlée. La sonde
+`spatial_audio_baseline_probe.gd` mesure la décroissance et le panoramique
+des tirs d'un autre avatar. Les profils expérimentaux (voir `systems/gunplay/lab_spatial_audio.gd`)
+limitent les tirs distants à 250 m, les impacts à 40/80/100 m, les pas du lab
+et rechargements à 25 m, la mêlée à 20 m et les manipulations à 15 m.
+Les banques et trims existants ne changent pas. Les pas réseau ne sont
+pas introduits dans ce lot. L'occlusion expérimentale des sons distants
+de combat et des impacts est activée par défaut : premier obstacle solide,
+profil par matériau et lissage temporel. **F1 → Audio → Occlusion acoustique
+(A/B)** la désactive pour la session du laboratoire sans modifier les trims.
+Comparer les impacts derrière un obstacle et les sons distants en duel.
+Le tir local conserve un direct centré (lecteur 3D à panoramique nul,
+niveau compensé) et les pas locaux sont inchangés. **Réflexions précoces
+(A/B)** ajoute les premiers rebonds des tirs, déterminés par la géométrie
+réelle des parois, avec retard PCM relatif et direction du dernier rebond.
+**Contournements acoustiques (A/B)** ajoute une contribution par
+un passage libre autour de l'obstacle direct, avec perte et passe-bas
+selon l'angle. **Matériaux et diffusion (A/B)** applique aux réflexions
+une perte spectrale selon le matériau et redistribue une partie de leur
+énergie vers un autre point de surface vérifié. Métal et tissu donnent ainsi
+des réponses différentes, sans changer les banques ni le mixeur. Cinq bus
+passe-bas natifs alimentent Gunshots, puis Effects. Deux chemins indirects
+au total par tir (spéculaire, diffus ou contournement), 24 voix et au plus
+82 rayons indirects par tick (48 réflexions + 34 contournements). Le direct
+est conservé si le budget est saturé. Désactiver les matériaux conserve
+les rebonds spéculaires historiques. **Réverbération et rebonds multiples
+(A/B)** est désactivée par défaut pendant la recette : elle recherche
+des trajets à deux rebonds, estime la fuite et l'absorption, et alimente
+un retour tardif wet-only dont le DSP approxime les rebonds supérieurs.
+Activée, elle ajoute jusqu'à 36 rayons par tick (118 indirects au total)
+et un retour par tir dans le même pool de 24 voix. Les queues décroissent
+naturellement. La bascule ne modifie pas les trims.
+**Cache acoustique (A/B)** (activé par défaut) partage les rayons
+identiques dans un tick et conserve douze variantes de PCM retardé ;
+aucune géométrie n'est conservée entre deux ticks. En surcharge,
+le service privilégie les tirs estimés les plus audibles, sans
+écarter leur signal direct. Les requêtes d'occlusion directe sont
+limitées à 96 par tick et viewport ; en surcharge, les nouveaux
+sons directs démarrent sans occlusion connue et sont corrigés
+à la reprise. **Actualiser le diagnostic acoustique** affiche
+les compteurs, le PCM retenu et les temps du service indirect.
+
+Le menu principal propose **Laboratoire acoustique** (A3.7) :
+neuf environnements contrôlés, huit modes A/B, sept clips de tir fixes,
+distance/direction, parois, matériaux et portes modifiables selon la
+scène. Aucun son automatique ; mesures du bus Effects et relevé JSON.
+La [procédure de recette](../../docs/runbooks/acoustic-calibration.md)
+précise les comparaisons et les limites, notamment l'écoute humaine,
+les déplacements FPS et les tests en charge Windows/Linux.
+Les sept imports de tirs sont PCM sans compression ; les fichiers
+WAV sources restent identiques. Les valeurs sont expérimentales.
+La réverbération tardive reste expérimentale : ni mesure de RT60 ni
+simulation quantitative de diffraction ou d'épaisseur. La sonde
+`acoustic_occlusion_render_probe.gd` mesure la différence à distance fixe.
+Pour reproduire la comparaison, ajouter `-- --legacy` à la commande
+de la sonde spatiale. Les valeurs sont à valider à l'écoute.
 
 **F1 → Déplacements** : régler Sprint sans arme (m/s) et Sprint armé
 (multiplicateur 0,60–1,00, défaut 0,75). Le sprint armé affiche aussi sa vitesse

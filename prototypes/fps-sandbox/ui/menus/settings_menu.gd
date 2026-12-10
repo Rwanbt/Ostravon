@@ -8,19 +8,23 @@ extends PanelContainer
 
 signal closed
 
-## A centred panel grows from its middle anchor only if it is told to grow both
-## ways: set_anchors_and_offsets_preset() keeps the default grow direction, which
-## pins the panel to its top-left corner and drifts it off screen on resize.
-const CENTRE_PRESET := Control.PRESET_CENTER
-const CENTRE_GROW := Control.GROW_DIRECTION_BOTH
-## Room for the widest label and tab title, so the right-hand columns stay on
-## screen down to 1280 px.
-const PANEL_SIZE := Vector2(800, 560)
-const SURFACE := Color("151d28")
-const WELL := Color("101722")
-const BORDER := Color("3a4b60")
-const ACCENT := Color("9edbf4")
-const MUTED := Color("b0bfd1")
+const SURFACE := Color("111417")
+const WELL := Color("191e21")
+const BORDER := Color("41484b")
+const RAIL_WIDTH := 232.0
+const RAIL_NARROW_WIDTH := 184.0
+const COMPACT_THRESHOLD := 1000.0
+const SMALL_ROW_WIDTH := 125.0
+const SMALL_READOUT_WIDTH := 92.0
+const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
+const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
+const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
+const CONTEXT_MIN_VIEWPORT_WIDTH := 1220.0
+const CONTEXT_WIDTH := 250.0
+const CONTENT_MAX_WIDTH := 720.0
+const CONTENT_WITH_CARD_GAP := 20.0
+const BODY_HORIZONTAL_MARGIN := 26.0
+const BODY_COLUMN_GAP := 28.0
 const DISPLAY_TAB := "Affichage"
 const GAMEPAD_TAB := "Manette"
 const LABEL_COLUMN_WIDTH := 220
@@ -36,6 +40,15 @@ var _preferences: PlayerPreferences
 ## True while a slider applies its value, so the write is debounced.
 var _slider_editing := false
 var _tabs: TabContainer
+var _navigation: VBoxContainer
+var _rail: VBoxContainer
+var _navigation_buttons: Array[Button] = []
+var _row_labels: Array[Label] = []
+var _readouts: Array[Label] = []
+var _main_column: VBoxContainer
+var _context_panel: VBoxContainer
+var _context_title: Label
+var _context_description: Label
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
 var _waiting_device: InputBindings.Device
@@ -48,55 +61,233 @@ var _confirm_timer: Timer
 
 func _ready() -> void:
 	_preferences = get_node_or_null("/root/Preferences") as PlayerPreferences
-	set_anchors_and_offsets_preset(CENTRE_PRESET)
-	grow_horizontal = CENTRE_GROW
-	grow_vertical = CENTRE_GROW
-	custom_minimum_size = PANEL_SIZE
-	add_theme_stylebox_override("panel", _surface(SURFACE, 20))
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 10)
-	add_child(layout)
-	var title := Label.new()
-	title.text = "Paramètres"
-	title.add_theme_color_override("font_color", ACCENT)
-	title.add_theme_font_size_override("font_size", 26)
-	layout.add_child(title)
+	theme = load(MENU_THEME) as Theme
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	custom_minimum_size = Vector2.ZERO
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_theme_stylebox_override("panel", _surface(SURFACE, 0))
+	var body_margin := MarginContainer.new()
+	body_margin.name = "SettingsShell"
+	_set_margins(body_margin, 26, 22, 26, 26)
+	body_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(body_margin)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 28)
+	body_margin.add_child(body)
+	_rail = VBoxContainer.new()
+	_rail.name = "NavigationRail"
+	_rail.custom_minimum_size.x = RAIL_WIDTH
+	_rail.add_theme_constant_override("separation", 10)
+	body.add_child(_rail)
+	_build_rail_header()
+	var rail_label := Label.new()
+	rail_label.text = "PARAMÈTRES"
+	rail_label.theme_type_variation = &"MutedLabel"
+	_rail.add_child(rail_label)
+	_navigation = VBoxContainer.new()
+	_navigation.add_theme_constant_override("separation", 6)
+	_rail.add_child(_navigation)
+	var rail_spacer := Control.new()
+	rail_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rail.add_child(rail_spacer)
+	var back_button := Button.new()
+	back_button.text = "←  Retour"
+	back_button.theme_type_variation = &"GhostButton"
+	back_button.custom_minimum_size.y = 46
+	back_button.pressed.connect(close)
+	_rail.add_child(back_button)
+	var content_row := HBoxContainer.new()
+	content_row.name = "SettingsContent"
+	content_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_row.add_theme_constant_override("separation", CONTENT_WITH_CARD_GAP)
+	body.add_child(content_row)
+	_main_column = VBoxContainer.new()
+	_main_column.name = "SettingsControls"
+	_main_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_main_column.add_theme_constant_override("separation", 16)
+	content_row.add_child(_main_column)
 	_tabs = TabContainer.new()
-	_tabs.add_theme_stylebox_override("panel", _surface(WELL, 14))
-	_tabs.add_theme_stylebox_override("tab_selected", _surface(Color("25374a"), 9))
-	_tabs.tab_changed.connect(func(_index: int): _cancel_capture())
+	_tabs.name = "SettingsPages"
+	_tabs.tabs_visible = false
+	_tabs.add_theme_stylebox_override("panel", _surface(WELL, 16))
+	_tabs.tab_changed.connect(_on_tab_changed)
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(_tabs)
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_main_column.add_child(_tabs)
 	_build_display_tab()
 	_build_gameplay_tab()
 	_build_audio_tab()
 	_build_gamepad_tab()
 	_build_controls_tab()
-	_build_confirm_bar(layout)
-	var back := Button.new()
-	back.text = "Retour"
-	back.custom_minimum_size.y = 34
-	back.size_flags_horizontal = Control.SIZE_SHRINK_END
-	back.pressed.connect(close)
-	layout.add_child(back)
+	var crosshair_tab := CrosshairSettingsTab.new()
+	crosshair_tab.name = "Réticules et viseurs"
+	crosshair_tab.preferences = _preferences
+	_tabs.add_child(crosshair_tab)
+	var hud_tab := preload("res://ui/menus/hud_settings_tab.gd").new()
+	hud_tab.name = "ATH"
+	hud_tab.preferences = _preferences
+	_tabs.add_child(hud_tab)
+	_build_confirm_bar(_main_column)
+	_build_context_card(content_row)
+	_build_navigation()
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
-			back.grab_focus()
+			_navigation_buttons[_tabs.current_tab].grab_focus()
 		else:
 			_cancel_capture())
+	_update_responsive_layout()
+
+
+func _build_rail_header() -> void:
+	# Keep the visual identity within the navigation column, leaving the
+	# complete height of the right-hand content available to settings.
+	var header := (load(HEADER_SCENE) as PackedScene).instantiate() as Control
+	header.name = "SettingsMenuHeader"
+	header.set("brand_text", "OSTRAVON")
+	header.set("context_text", "")
+	var mark := header.get_node("Mark") as TextureRect
+	mark.offset_left = 4.0
+	mark.offset_right = 32.0
+	var brand := header.get_node("Brand") as Label
+	brand.anchor_right = 1.0
+	brand.offset_left = 40.0
+	brand.offset_right = -4.0
+	brand.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_rail.add_child(header)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _rail != null:
+		_update_responsive_layout()
+	# The parent may free this node while a display change is being confirmed.
+	if what == NOTIFICATION_PREDELETE and _confirm_timer != null \
+			and _confirm_timer.timeout.is_connected(_revert_display):
+		_confirm_timer.timeout.disconnect(_revert_display)
+
+
+func _update_responsive_layout() -> void:
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var compact_height := get_viewport().get_visible_rect().size.y < 620.0
+	for button in _navigation_buttons:
+		button.custom_minimum_size.y = 36.0 if compact_height else 45.0
+	_navigation.add_theme_constant_override("separation", 4 if compact_height else 6)
+	_rail.custom_minimum_size.x = RAIL_NARROW_WIDTH if viewport_width < COMPACT_THRESHOLD else RAIL_WIDTH
+	if _context_panel == null:
+		return
+	var selected: int = _tabs.current_tab if _tabs != null else 0
+	var has_context := viewport_width >= CONTEXT_MIN_VIEWPORT_WIDTH and selected < 3
+	_context_panel.visible = has_context
+	var available := viewport_width - BODY_HORIZONTAL_MARGIN * 2.0 - _rail.custom_minimum_size.x - BODY_COLUMN_GAP
+	if has_context:
+		available -= CONTEXT_WIDTH + CONTENT_WITH_CARD_GAP
+	_main_column.custom_minimum_size.x = minf(CONTENT_MAX_WIDTH, maxf(0.0, available))
+	_main_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if selected >= 3 else Control.SIZE_SHRINK_BEGIN
+	var column_width: float = SMALL_ROW_WIDTH if viewport_width < COMPACT_THRESHOLD else LABEL_COLUMN_WIDTH
+	var readout_width: float = SMALL_READOUT_WIDTH if viewport_width < COMPACT_THRESHOLD else READOUT_MINIMUM_WIDTH
+	for label in _row_labels:
+		if is_instance_valid(label):
+			label.custom_minimum_size.x = column_width
+	for readout in _readouts:
+		if is_instance_valid(readout):
+			readout.custom_minimum_size.x = readout_width
+
+
+func _build_navigation() -> void:
+	for index in _tabs.get_tab_count():
+		var button := Button.new()
+		button.name = "Navigation%02d" % index
+		button.text = _tabs.get_tab_title(index)
+		button.theme_type_variation = &"NavigationButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.toggle_mode = true
+		button.custom_minimum_size.y = 45
+		button.pressed.connect(_select_tab.bind(index))
+		_navigation.add_child(button)
+		_navigation_buttons.append(button)
+	_on_tab_changed(_tabs.current_tab)
+
+
+func _select_tab(index: int) -> void:
+	_tabs.current_tab = index
+	_on_tab_changed(index)
+
+
+func _on_tab_changed(index: int) -> void:
+	_cancel_capture()
+	if index < 0 or index >= _tabs.get_tab_count():
+		return
+	_update_context_copy(index)
+	_update_responsive_layout()
+	for button_index in _navigation_buttons.size():
+		_navigation_buttons[button_index].set_pressed_no_signal(button_index == index)
+	if index < _navigation_buttons.size() and is_visible_in_tree():
+		_navigation_buttons[index].grab_focus()
+
+
+func _build_context_card(parent: HBoxContainer) -> void:
+	_context_panel = VBoxContainer.new()
+	_context_panel.name = "ContextColumn"
+	_context_panel.custom_minimum_size.x = CONTEXT_WIDTH
+	_context_panel.add_theme_constant_override("separation", 0)
+	parent.add_child(_context_panel)
+	var card := PanelContainer.new()
+	card.name = "ContextCard"
+	card.add_theme_stylebox_override("panel", _surface(WELL, 18))
+	_context_panel.add_child(card)
+	var details := VBoxContainer.new()
+	details.add_theme_constant_override("separation", 14)
+	card.add_child(details)
+	_context_title = Label.new()
+	_context_title.theme_type_variation = &"AccentLabel"
+	details.add_child(_context_title)
+	var illustration := TextureRect.new()
+	illustration.name = "ContextIllustration"
+	illustration.texture = load(INDUSTRIAL_SCENE) as Texture2D
+	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	illustration.custom_minimum_size.y = 136.0
+	illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details.add_child(illustration)
+	var illustration_label := Label.new()
+	illustration_label.text = "ILLUSTRATION  /  ENVIRONNEMENT OSTRAVON"
+	illustration_label.theme_type_variation = &"MutedLabel"
+	illustration_label.add_theme_font_size_override("font_size", 9)
+	details.add_child(illustration_label)
+	details.add_child(HSeparator.new())
+	_context_description = Label.new()
+	_context_description.theme_type_variation = &"MutedLabel"
+	_context_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(_context_description)
+	_update_context_copy(_tabs.current_tab)
+
+
+func _update_context_copy(index: int) -> void:
+	if _context_title == null:
+		return
+	match index:
+		0:
+			_context_title.text = "01  /  AFFICHAGE"
+			_context_description.text = "Les changements de mode et de résolution se prévisualisent pendant 12 secondes. Confirmez-les pour les enregistrer."
+		1:
+			_context_title.text = "02  /  JOUABILITÉ"
+			_context_description.text = "La sensibilité, le champ de vision et les réglages de caméra sont appliqués directement à votre personnage."
+		2:
+			_context_title.text = "03  /  AUDIO"
+			_context_description.text = "Réglez le volume général et les effets séparément. Ces commandes agissent sur les bus audio réellement utilisés."
+
+
+static func _set_margins(container: MarginContainer, left: int, top: int, right: int, bottom: int) -> void:
+	container.add_theme_constant_override("margin_left", left)
+	container.add_theme_constant_override("margin_top", top)
+	container.add_theme_constant_override("margin_right", right)
+	container.add_theme_constant_override("margin_bottom", bottom)
 
 
 func close() -> void:
 	_cancel_capture()
 	hide()
 	closed.emit()
-
-
-func _notification(what: int) -> void:
-	# The parent may free this node while a display change is being confirmed.
-	if what == NOTIFICATION_PREDELETE and _confirm_timer != null \
-			and _confirm_timer.timeout.is_connected(_revert_display):
-		_confirm_timer.timeout.disconnect(_revert_display)
 
 
 func is_capturing() -> bool:
@@ -222,7 +413,53 @@ func _build_gameplay_tab() -> void:
 	invert.toggled.connect(func(enabled: bool): _store_pref(&"controls", &"invert_y", enabled))
 	rows.add_child(invert)
 	_invert_mouse = invert
+	var blocked := CheckButton.new()
+	blocked.text = "Indicateur de tir bloqué"
+	blocked.button_pressed = bool(_pref(&"view", &"cover_indicator"))
+	blocked.toggled.connect(func(enabled: bool): _store_pref(&"view", &"cover_indicator", enabled))
+	rows.add_child(blocked)
+	_note(rows, "Le repère de couverture reste fixe au centre et ne s'allume que si un obstacle bloque réellement le tir.")
 	_note(rows, InputBindings.format_prompt("La sensibilité en visée multiplie celle calibrée pour chaque arme ({toggle_settings})."))
+
+
+	_heading(rows, "Roulade et inclinaison")
+	var immersive := CheckButton.new()
+	immersive.text = "Rotation immersive en roulade"
+	immersive.button_pressed = bool(_pref(&"view", &"immersive_roll"))
+	immersive.toggled.connect(func(enabled: bool): _store_pref(&"view", &"immersive_roll", enabled))
+	rows.add_child(immersive)
+	_note(rows, "Désactivée : horizon stable, suivi vertical de la tête conservé.")
+	var mode := _choice(rows, "Commande d’inclinaison", ["Manuelle", "Épaule active", "Appui long épaule"], PlayerPreferences.LEAN_MODES.find(_pref(&"view", &"lean_mode")))
+	var activation := _choice(rows, "Activation", ["Maintenir", "Basculer"], PlayerPreferences.LEAN_ACTIVATIONS.find(_pref(&"view", &"lean_activation")))
+	activation.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_activation", PlayerPreferences.LEAN_ACTIVATIONS[index]))
+	var duration := _slider(rows, "Durée de l’appui long", 0.15, 0.60, 0.01, _pref(&"view", &"lean_long_press"),
+		func(value: float) -> String: return "%d ms" % roundi(value * 1000.0),
+		func(value: float): _store_pref(&"view", &"lean_long_press", value))
+	var duration_row := duration.get_parent() as Control
+	duration_row.visible = mode.selected == 2
+	mode.item_selected.connect(func(index: int):
+		_store_pref(&"view", &"lean_mode", PlayerPreferences.LEAN_MODES[index])
+		duration_row.visible = index == 2)
+	var automatic := CheckButton.new()
+	automatic.text = "Inclinaison automatique près des obstacles"
+	automatic.button_pressed = bool(_pref(&"view", &"lean_auto_enabled"))
+	rows.add_child(automatic)
+	var auto_rows := VBoxContainer.new()
+	rows.add_child(auto_rows)
+	auto_rows.visible = automatic.button_pressed
+	automatic.toggled.connect(func(enabled: bool):
+		_store_pref(&"view", &"lean_auto_enabled", enabled)
+		auto_rows.visible = enabled)
+	var condition := _choice(auto_rows, "Déclenchement", ["En visée", "Arme équipée", "Toujours"], PlayerPreferences.LEAN_AUTO_CONDITIONS.find(_pref(&"view", &"lean_auto_condition")))
+	condition.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_auto_condition", PlayerPreferences.LEAN_AUTO_CONDITIONS[index]))
+	var direction := _choice(auto_rows, "Direction", ["Épaule active", "Déplacement", "Bord libre"], PlayerPreferences.LEAN_AUTO_DIRECTIONS.find(_pref(&"view", &"lean_auto_direction")))
+	direction.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_auto_direction", PlayerPreferences.LEAN_AUTO_DIRECTIONS[index]))
+	_slider(auto_rows, "Distance de détection", 0.25, 1.20, 0.05, _pref(&"view", &"lean_auto_distance"),
+		func(value: float) -> String: return "%.2f m" % value,
+		func(value: float): _store_pref(&"view", &"lean_auto_distance", value))
+	_slider(auto_rows, "Délai automatique", 0.0, 0.50, 0.01, _pref(&"view", &"lean_auto_delay"),
+		func(value: float) -> String: return "%d ms" % roundi(value * 1000.0),
+		func(value: float): _store_pref(&"view", &"lean_auto_delay", value))
 
 
 static func _horizontal_fov(vertical_degrees: float) -> float:
@@ -317,7 +554,7 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 	_binding_buttons[device] = {}
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_color_override("font_color", ACCENT)
+	status.theme_type_variation = &"AccentLabel"
 	_binding_status[device] = status
 	rows.add_child(status)
 	var group := ""
@@ -328,7 +565,8 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 			group = entry.group
 			_heading(rows, "Commandes · %s" % group)
 		var button := Button.new()
-		button.custom_minimum_size.y = 32
+		button.custom_minimum_size.y = 36
+		button.theme_type_variation = &"CompactButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_begin_capture.bind(entry.action, device))
 		_row(rows, entry.label).add_child(button)
@@ -411,6 +649,12 @@ func _tab(title: String) -> VBoxContainer:
 		_tabs.add_child(page)
 		_tabs.set_tab_title(_tabs.get_tab_idx_from_control(page), title)
 	else:
+		for index in range(_row_labels.size() - 1, -1, -1):
+			if not is_instance_valid(_row_labels[index]) or page.is_ancestor_of(_row_labels[index]):
+				_row_labels.remove_at(index)
+		for index in range(_readouts.size() - 1, -1, -1):
+			if not is_instance_valid(_readouts[index]) or page.is_ancestor_of(_readouts[index]):
+				_readouts.remove_at(index)
 		for child in page.get_children():
 			page.remove_child(child)
 			child.queue_free()
@@ -438,7 +682,7 @@ static func _surface(color: Color, padding: int) -> StyleBoxFlat:
 	style.bg_color = color
 	style.border_color = BORDER
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(7)
+	style.set_corner_radius_all(3)
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_content_margin(side, padding)
 	return style
@@ -449,7 +693,7 @@ static func _heading(rows: VBoxContainer, title: String) -> void:
 	heading.text = title
 	heading.custom_minimum_size.y = 30
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", ACCENT)
+	heading.theme_type_variation = &"AccentLabel"
 	rows.add_child(heading)
 	rows.add_child(HSeparator.new())
 
@@ -458,7 +702,9 @@ func _row(rows: VBoxContainer, title: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size.x = LABEL_COLUMN_WIDTH
+	label.custom_minimum_size.x = SMALL_ROW_WIDTH if size.x < COMPACT_THRESHOLD else LABEL_COLUMN_WIDTH
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_row_labels.append(label)
 	row.add_child(label)
 	rows.add_child(row)
 	return row
@@ -467,6 +713,7 @@ func _row(rows: VBoxContainer, title: String) -> HBoxContainer:
 func _choice(rows: VBoxContainer, title: String, labels: Array, selected: int) -> OptionButton:
 	var option := OptionButton.new()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	option.fit_to_longest_item = false
 	for text: String in labels:
 		option.add_item(text)
 	option.select(maxi(0, selected))
@@ -485,7 +732,8 @@ func _slider(rows: VBoxContainer, title: String, minimum: float, maximum: float,
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var readout := Label.new()
-	readout.custom_minimum_size.x = READOUT_MINIMUM_WIDTH
+	readout.custom_minimum_size.x = SMALL_READOUT_WIDTH if size.x < COMPACT_THRESHOLD else READOUT_MINIMUM_WIDTH
+	_readouts.append(readout)
 	readout.text = format.call(value)
 	slider.value_changed.connect(func(changed: float):
 		readout.text = format.call(changed)
@@ -501,5 +749,5 @@ func _note(rows: VBoxContainer, text: String) -> void:
 	var note := Label.new()
 	note.text = text
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_color_override("font_color", MUTED)
+	note.theme_type_variation = &"MutedLabel"
 	rows.add_child(note)
