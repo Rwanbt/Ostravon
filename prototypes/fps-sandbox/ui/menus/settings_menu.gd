@@ -226,6 +226,12 @@ func _build_gameplay_tab() -> void:
 	invert.toggled.connect(func(enabled: bool): _store_pref(&"controls", &"invert_y", enabled))
 	rows.add_child(invert)
 	_invert_mouse = invert
+	var blocked := CheckButton.new()
+	blocked.text = "Indicateur de tir bloqué"
+	blocked.button_pressed = bool(_pref(&"view", &"cover_indicator"))
+	blocked.toggled.connect(func(enabled: bool): _store_pref(&"view", &"cover_indicator", enabled))
+	rows.add_child(blocked)
+	_note(rows, "Le repère de couverture reste fixe au centre et ne s'allume que si un obstacle bloque réellement le tir.")
 	_note(rows, InputBindings.format_prompt("La sensibilité en visée multiplie celle calibrée pour chaque arme ({toggle_settings})."))
 
 

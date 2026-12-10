@@ -48,6 +48,13 @@ extends Camera3D
 @export_group("Vault framing")
 @export_range(0.0, 1.0) var vault_camera_weight: float = 1.0
 
+@export_group("Dodge roll")
+## Camera roll at the deepest point of the dodge roll, in degrees. Zero disables it.
+@export_range(0.0, 40.0) var roll_camera_tilt_degrees: float = 14.0
+## Camera drop at the deepest point of the dodge roll, in meters. Zero disables it.
+@export_range(0.0, 0.5) var roll_camera_dip: float = 0.20
+@export_range(0.0, 40.0) var roll_transition_rate: float = 22.0
+
 const SMOOTHING_FAST_RATE: float = 38.0
 const SMOOTHING_SLOW_RATE: float = 7.0
 const BOB_FADE_RATE: float = 6.0
@@ -79,6 +86,8 @@ var _slide_blend: float = 0.0
 var _previous_on_floor: bool = true
 var _previous_vertical_speed: float = 0.0
 var _vault_blend: float = 0.0
+var _roll_blend: float = 0.0
+var _roll_tilt_sign: float = 0.0
 var _parkour_view_y: float = 0.0
 # Eye position at the last two physics ticks. The camera blends them itself so
 # that a stair snap absorbed by _step_offset is not also spread over a tick.
@@ -120,6 +129,8 @@ func _on_player_respawned() -> void:
 	_previous_on_floor = true
 	_previous_vertical_speed = 0.0
 	_vault_blend = 0.0
+	_roll_blend = 0.0
+	_roll_tilt_sign = 0.0
 	_parkour_view_y = _player.global_position.y
 	_reset_tick_eye()
 
@@ -190,6 +201,7 @@ func _process(delta: float) -> void:
 	_update_landing(delta)
 	_update_movement_tilt(delta)
 	_update_slide_framing(delta)
+	_update_roll_framing(delta)
 	_update_field_of_view(delta)
 	_update_head_bob(delta)
 	var parkour_offset := _update_parkour_framing(delta)
@@ -197,11 +209,12 @@ func _process(delta: float) -> void:
 	var pivot := get_parent() as Node3D
 	effects_offset = Vector3(_bob_x,
 		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend
+		- roll_camera_dip * _roll_blend
 		+ parkour_offset, 0.0)
 	position = effects_offset + pivot.global_basis.inverse() * (network_view_offset + _interpolation_offset(pivot))
 	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x + weapon_aim_recoil.x)
 	rotation.y = deg_to_rad(weapon_kick.y + weapon_aim_recoil.y)
-	rotation.z = _tilt
+	rotation.z = _tilt + _roll_tilt_sign * deg_to_rad(roll_camera_tilt_degrees) * _roll_blend
 
 
 func _interpolation_offset(pivot: Node3D) -> Vector3:
@@ -269,6 +282,22 @@ func _update_slide_framing(delta: float) -> void:
 		_slide_blend = lerpf(_slide_blend, target, 1.0 - exp(-slide_transition_rate * delta))
 	if _slide_blend < 0.0005:
 		_slide_blend = 0.0
+
+
+func _update_roll_framing(delta: float) -> void:
+	var target := 0.0
+	if _player.is_dodge_rolling():
+		# One tuck per roll: the dip and the lean peak mid-roll and return to
+		# zero before the roll ends, so the camera rights itself with the body.
+		target = sin(PI * _player.get_roll_progress())
+		_roll_tilt_sign = -signf(_player.get_roll_direction().dot(_player.global_basis.x))
+	if roll_transition_rate <= 0.0:
+		_roll_blend = target
+	else:
+		_roll_blend = lerpf(_roll_blend, target, 1.0 - exp(-roll_transition_rate * delta))
+	if _roll_blend < 0.0005:
+		_roll_blend = 0.0
+		_roll_tilt_sign = 0.0
 
 
 func _update_field_of_view(delta: float) -> void:

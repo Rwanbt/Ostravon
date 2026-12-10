@@ -1,0 +1,7 @@
+config_version=5
+[application]
+config/name="Acoustic clock control"
+[audio]
+driver/mix_rate=44100
+[physics]
+common/physics_ticks_per_second=60

@@ -109,6 +109,23 @@ godot --headless --path . --fixed-fps 60 --script res://tests/world_physics_lab_
 ./tests/run_all.sh "$(command -v godot)"
 # Contrôle du signal audio sans sortie haut-parleur :
 godot --headless --path . --audio-driver Dummy --script res://tests/recorded_audio_render_probe.gd
+# Référence d'atténuation et panoramique des sons 3D distants :
+godot --headless --path . --audio-driver Dummy --script res://tests/spatial_audio_baseline_probe.gd
+# Comparaison du signal acoustique dégagé / masqué :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_occlusion_render_probe.gd
+# Réflexions directionnelles, délais courts/longs et équivalence du direct :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_reflection_render_probe.gd
+# Comparaison porte ouverte / fermée, sans réflexion spéculaire :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_indirect_render_probe.gd
+# Absorption spectrale et diffusion des réflexions selon la surface :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_material_render_probe.gd
+# Champ tardif et décroissance selon l'ouverture et les matériaux :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_late_field_render_probe.gd
+# Profilage A/B avec sources distinctes et auditeur mobile :
+godot --headless --path . --fixed-fps 60 --script res://tests/acoustic_cache_load_probe.gd
+# Recette du laboratoire acoustique (capture réelle du mix) :
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_lab_render_probe.gd
+godot --headless --path . --audio-driver Dummy --script res://tests/acoustic_dry_equivalence_probe.gd
 ```
 
 Les mêmes scénarios sont déclarés dans `tests/scenarios.txt` pour le lanceur
@@ -355,9 +372,67 @@ restent les préférences générales. Enregistrer/charger localement dans
 `user://lab_audio_mix.cfg`, ou copier/coller le profil JSON entre collaborateurs.
 Le réglage de référence réduit les pas de 4 dB au niveau du bus et place
 les tirs à +6 dB, avec une réserve commune de 7 dB sur les événements.
-Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence.
+Les anciens profils conservent leurs trims ; Défauts charge la nouvelle référence. Le niveau de base est calculé par la même fonction
+pour les tirs, manipulations et mêlée locaux ou distants, l'audition et les autres événements.
+Le réglage spatial reste distinct du trim : le plafond proche suit le gain de l’événement. Les tirs locaux restent non positionnels. Le limiteur reste actif pour les superpositions.
 Aucune valeur n'est validée comme mixage final. La sonde `recorded_audio_render_probe.gd` vérifie les signaux
-et les huit routes de mixage avec le pilote Dummy.
+et les huit routes de mixage avec le pilote Dummy. Elle mesure notamment les voix de présentation
+réellement configurées par les tirs, manipulations et mêlée. La sonde
+`spatial_audio_baseline_probe.gd` mesure la décroissance et le panoramique
+des tirs d'un autre avatar. Les profils expérimentaux (voir `systems/gunplay/lab_spatial_audio.gd`)
+limitent les tirs distants à 250 m, les impacts à 40/80/100 m, les pas du lab
+et rechargements à 25 m, la mêlée à 20 m et les manipulations à 15 m.
+Les banques et trims existants ne changent pas. Les pas réseau ne sont
+pas introduits dans ce lot. L'occlusion expérimentale des sons distants
+de combat et des impacts est activée par défaut : premier obstacle solide,
+profil par matériau et lissage temporel. **F1 → Audio → Occlusion acoustique
+(A/B)** la désactive pour la session du laboratoire sans modifier les trims.
+Comparer les impacts derrière un obstacle et les sons distants en duel.
+Le tir local conserve un direct centré (lecteur 3D à panoramique nul,
+niveau compensé) et les pas locaux sont inchangés. **Réflexions précoces
+(A/B)** ajoute les premiers rebonds des tirs, déterminés par la géométrie
+réelle des parois, avec retard PCM relatif et direction du dernier rebond.
+**Contournements acoustiques (A/B)** ajoute une contribution par
+un passage libre autour de l'obstacle direct, avec perte et passe-bas
+selon l'angle. **Matériaux et diffusion (A/B)** applique aux réflexions
+une perte spectrale selon le matériau et redistribue une partie de leur
+énergie vers un autre point de surface vérifié. Métal et tissu donnent ainsi
+des réponses différentes, sans changer les banques ni le mixeur. Cinq bus
+passe-bas natifs alimentent Gunshots, puis Effects. Deux chemins indirects
+au total par tir (spéculaire, diffus ou contournement), 24 voix et au plus
+82 rayons indirects par tick (48 réflexions + 34 contournements). Le direct
+est conservé si le budget est saturé. Désactiver les matériaux conserve
+les rebonds spéculaires historiques. **Réverbération et rebonds multiples
+(A/B)** est désactivée par défaut pendant la recette : elle recherche
+des trajets à deux rebonds, estime la fuite et l'absorption, et alimente
+un retour tardif wet-only dont le DSP approxime les rebonds supérieurs.
+Activée, elle ajoute jusqu'à 36 rayons par tick (118 indirects au total)
+et un retour par tir dans le même pool de 24 voix. Les queues décroissent
+naturellement. La bascule ne modifie pas les trims.
+**Cache acoustique (A/B)** (activé par défaut) partage les rayons
+identiques dans un tick et conserve douze variantes de PCM retardé ;
+aucune géométrie n'est conservée entre deux ticks. En surcharge,
+le service privilégie les tirs estimés les plus audibles, sans
+écarter leur signal direct. Les requêtes d'occlusion directe sont
+limitées à 96 par tick et viewport ; en surcharge, les nouveaux
+sons directs démarrent sans occlusion connue et sont corrigés
+à la reprise. **Actualiser le diagnostic acoustique** affiche
+les compteurs, le PCM retenu et les temps du service indirect.
+
+Le menu principal propose **Laboratoire acoustique** (A3.7) :
+neuf environnements contrôlés, huit modes A/B, sept clips de tir fixes,
+distance/direction, parois, matériaux et portes modifiables selon la
+scène. Aucun son automatique ; mesures du bus Effects et relevé JSON.
+La [procédure de recette](../../docs/runbooks/acoustic-calibration.md)
+précise les comparaisons et les limites, notamment l'écoute humaine,
+les déplacements FPS et les tests en charge Windows/Linux.
+Les sept imports de tirs sont PCM sans compression ; les fichiers
+WAV sources restent identiques. Les valeurs sont expérimentales.
+La réverbération tardive reste expérimentale : ni mesure de RT60 ni
+simulation quantitative de diffraction ou d'épaisseur. La sonde
+`acoustic_occlusion_render_probe.gd` mesure la différence à distance fixe.
+Pour reproduire la comparaison, ajouter `-- --legacy` à la commande
+de la sonde spatiale. Les valeurs sont à valider à l'écoute.
 
 **F1 → Déplacements** : régler Sprint sans arme (m/s) et Sprint armé
 (multiplicateur 0,60–1,00, défaut 0,75). Le sprint armé affiche aussi sa vitesse

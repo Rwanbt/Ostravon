@@ -4,6 +4,24 @@
 
 - **Réticules et viseurs** (#55) : couches indépendantes, mêlée et optiques, aperçu interactif et profils partageables dans les paramètres. Ostravon Precision devient le défaut d’usine avec les dimensions validées en jeu ; l’ancien réglage F1 explicite est repris dans les préférences v4. Cinq variantes de marqueurs de touche sont personnalisables et prévisualisables.
 
+- **Recette acoustique A3.7** : laboratoire dédié accessible au menu, neuf géométries visibles, huit modes d'isolement, sept échantillons fixes, mesures stéréo et export JSON. Test scène et capture réelle Dummy/Forward+ ; grille de recette humaine ouverte, aucun nouveau réglage d'équilibrage.
+
+- **Cache et optimisation A3.6** : mémorisation exacte des rayons dans un tick, LRU de douze PCM retardés, priorité aux événements audibles, 96 rayons d'occlusion directe par tick/viewport, diagnostics et bypass F1. Budget saturé : correction d'occlusion différée, son direct préservé. Benchmarks synthétiques et rendu Dummy ; profilage en jeu et recette humaine restent ouverts.
+
+- **Réverbération et rebonds multiples A3.5 expérimentaux** : estimation géométrique de trajets à deux rebonds, fuite par ouvertures et absorption de surface ; retour tardif wet-only choisi parmi trois DSP natifs. Opt-in F1 Audio, queues naturelles, budget commun de 24 voix et 118 rayons indirects par tick. Écoute humaine et coût réel encore ouverts.
+
+- **Absorption et diffusion A3.4 expérimentales** : 23 profils acoustiques, partage borné de l'énergie spéculaire/diffuse, seconde direction issue d'une surface validée, cinq passe-bas natifs communs aux chemins indirects de tir. Bypass matériaux F1 indépendant, trims préservés, plafond de 82 rayons indirects par tick. Suppression du cache de copies PCM filtrées d'A3.3 ; champ tardif et calibration humaine encore ouverts.
+
+- **Contournements A3.3 expérimentaux** : trajet indirect en deux segments vérifiés autour des obstacles et par ouvertures, perte/filtrage selon le virage, retard relatif PCM et direction du passage. Bypass F1 indépendant, budget commun avec réflexions, cache PCM borné. Tests mur fini, porte ouverte/fermée/réouverte et capture Dummy ; diffraction approchée, pas de propagation générale.
+
+- **Réflexions précoces A3.1–A3.2** : trajets spéculaires validés sur surfaces finies, rendu directionnel des tirs locaux et observés avec le même échantillon et retard relatif PCM. Pool partagé borné, bypass distinct F1, direct préservé en cas de saturation. Sept imports de tir PCM sans changement des WAV sources ; diffraction, champ diffus et recette restent à faire.
+
+- **Occlusion A2 expérimentale** : première obstruction du trajet sonore, perte et filtre par matériau, lissage temporel, requêtes physiques bornées pour les voix de combat distantes et impacts. Bascule A/B dans F1 Audio, sans changement des huit trims. Tests de géométrie et capture Dummy à distance fixe ; pas de réverbération, ni de propagation avancée.
+
+- **Spatialisation A1 expérimentale** : profils 3D par catégorie, tirs distants jusqu’à 250 m, plafond proche relatif au gain, profils réappliqués aux impacts recyclés. Mesures Dummy A/B avec panoramique et marge +6 dB, banques et mix conservés. Recette humaine ouverte ; occlusion et réverbération non implémentées.
+
+- **Réserve audio effective** : tirs, manipulations et mêlée utilisaient directement leur niveau de base sans la réserve commune de 7 dB. Le chemin de présentation local et distant applique désormais le calcul partagé ; test de régression des voix et sonde Dummy utilisant les voix réelles. Sonde de référence de distance et de panoramique des tirs observés, sans changement du modèle spatial.
+
 - **Retours de recette** : sprint sans arme et multiplicateur armé dans F1 Déplacements et profils persistants, vitesse cible dans F4 ; crawl procédural avec trajectoires des mains et cinématique inverse des coudes, doigts ouverts, pieds en extension ; référence tirs +6 dB, plafond +12 dB et réserve commune de 7 dB. Banque béton inchangée. Validation humaine de la nage et du mixage encore ouverte.
 
 - **Recette audio et mobilité** : pas synchronisés aux contacts du cycle d’animation, huit pas de bottes sur béton CC0, mixeur F1 avec huit bus, audition individuelle, profil JSON partageable et limiteur de sécurité ; sprint armé configurable, capsule de nage horizontale et inclinable avec mouvements procéduraux des membres. 125 clips documentés.

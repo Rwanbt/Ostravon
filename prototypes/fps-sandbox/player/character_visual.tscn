@@ -9,7 +9,11 @@ model_scene = ExtResource("2_model")
 
 [node name="Body" type="Node3D" parent="."]
 
-[node name="ModelFacing" type="Node3D" parent="Body"]
+[node name="RollPivot" type="Node3D" parent="Body"]
+position = Vector3(0, 0.9, 0)
+
+[node name="ModelFacing" type="Node3D" parent="Body/RollPivot"]
+position = Vector3(0, -0.9, 0)
 rotation = Vector3(0, 3.1415927, 0)
 
 [node name="AnimationTree" type="AnimationTree" parent="."]

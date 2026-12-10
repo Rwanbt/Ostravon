@@ -1,14 +1,41 @@
 class_name GunplaySpreadReticle
 extends Control
 
-const Renderer = preload("res://ui/crosshair_renderer.gd")
-const MELEE_PRESENTATION_SECONDS: float = 0.25
-const MELEE_REACH_INTERVAL: float = 0.1
+## Fixed-centre player crosshair, drawn by the shared reticle renderer.
+##
+## The reticle marks the middle of the viewport instead of following the
+## projected impact. A world-space anchor inherits every camera-only offset
+## (head bob, stair and landing smoothing, slide/roll framing, render
+## interpolation) and can swing across silhouettes when the aim ray grazes
+## geometry. That is unusable for competitive aim, and under a fast flick it
+## can trail the camera through no fault of the aim. The firing axis lives in
+## the weapon; the crosshair is a screen-fixed reference, so presentation can no
+## longer move it. The hit marker is screen-fixed for the same reason.
+##
+## A profile may opt into following the aim point instead (`dynamic`), which
+## restores exactly that instability: it is a deliberate, documented choice.
+##
+## Cover feedback is a separate marker. It only reports a real near-cover
+## obstruction (the weapon's eye -> muzzle segment), so geometry that merely
+## sits under the aim ray cannot move or flash the crosshair. A short release
+## hold and a fade keep the marker from flickering on silhouette edges.
 
-var _melee_reach_remaining := 0.0
-var _melee_in_range := false
+const Renderer = preload("res://ui/crosshair_renderer.gd")
 const OPEN_RATE: float = 25.0
 const CLOSE_RATE: float = 15.0
+const MELEE_PRESENTATION_SECONDS: float = 0.25
+## The melee reach query runs a handful of rays; a tenth of a second is enough
+## for a colour hint and keeps the per-frame cost flat.
+const MELEE_REACH_INTERVAL: float = 0.1
+## Hold the warning after the obstruction clears: an edge crossing must not
+## flicker the marker on and off frame by frame.
+const BLOCK_RELEASE_SECONDS: float = 0.12
+const BLOCK_FADE_RATE: float = 22.0
+# Compact "no shot" badge under the crosshair. It is anchored to the screen, not
+# to the spread, so obstacle flicker can never move it.
+const BLOCK_BADGE_OFFSET: float = 28.0
+const BLOCK_BADGE_HALF: float = 4.6
+const BLOCK_MARKER_COLOR := Color(1.0, 0.72, 0.30)
 
 var weapon: GunplayWeapon
 var rendered_angle: float = 0.0
@@ -18,16 +45,23 @@ var reflex_alpha: float = 0.0
 var scope_alpha: float = 0.0
 var hit_alpha: float = 0.0
 var aim_screen := Vector2.ZERO
+## True while the next shot would be stopped by near cover. Exposed for tests.
+var blocked: bool = false
+var blocked_alpha: float = 0.0
+
 var _hit_screen := Vector2.ZERO
 var _preview: Vector3
 var _has_preview := false
 var _profile: Dictionary
 var _preferences: PlayerPreferences
 var _melee_remaining := 0.0
+var _melee_reach_remaining := 0.0
+var _melee_in_range := false
 var _seen_hits := 0
 var _hit_outcome := ""
 var _hit_duration := 0.0
 var _hit_remaining := 0.0
+var _blocked_hold: float = 0.0
 
 
 func _ready() -> void:
@@ -58,6 +92,28 @@ func _physics_process(delta: float) -> void:
 	_has_preview = is_instance_valid(weapon) and weapon.equipped
 	if _has_preview:
 		_preview = weapon.preview_impact()
+	_update_blocked(delta)
+	_update_melee_reach(delta)
+
+
+## The obstruction query is the weapon's own eye -> muzzle rule, so this
+## marker and the actual shot can never disagree about what cover is.
+func _update_blocked(delta: float) -> void:
+	var ready := is_instance_valid(weapon) and weapon.equipped and weapon.can_act()
+	if not ready:
+		blocked = false
+		_blocked_hold = 0.0
+		return
+	if weapon.shot_obstructed():
+		_blocked_hold = BLOCK_RELEASE_SECONDS
+	else:
+		_blocked_hold = maxf(0.0, _blocked_hold - delta)
+	blocked = _blocked_hold > 0.0
+
+
+## Only a holstered player can strike: the ranged weapon must never learn
+## anything from this hint.
+func _update_melee_reach(delta: float) -> void:
 	var melee: Dictionary = _profile.get("melee", {})
 	if not is_instance_valid(weapon) or weapon.equipped \
 			or not melee.get("custom", false) or not melee.get("range_color_enabled", false):
@@ -74,15 +130,27 @@ func _process(delta: float) -> void:
 	_melee_remaining = maxf(0.0, _melee_remaining - delta)
 	var camera := get_viewport().get_camera_3d()
 	if not is_instance_valid(weapon) or camera == null:
+		blocked = false
+		blocked_alpha = 0.0
 		hide()
 		return
 	rendered_angle = smooth_angle(rendered_angle, weapon.handling.spread(weapon.config), delta)
 	_update_reticle_visibility()
 	_update_hitmarker(delta)
-	var center := get_viewport_rect().get_center()
-	aim_screen = _screen_point(camera, _preview, center) if weapon.equipped and _has_preview else center
-	_hit_screen = _screen_point(camera, weapon.last_impact.get("position", _preview), aim_screen) if hit_alpha > 0.0 else aim_screen
-	visible = maxf(scope_alpha, maxf(visibility_alpha, maxf(reflex_alpha, hit_alpha))) > 0.01
+	var centre := get_viewport_rect().get_center()
+	# Screen-fixed by contract unless the profile explicitly asks to follow aim.
+	var follows_aim: bool = _profile["ranged"]["dynamic"] and weapon.equipped
+	aim_screen = _screen_point(camera, _preview, centre) if follows_aim and _has_preview else centre
+	_hit_screen = _screen_point(camera, weapon.last_impact.get("position", _preview), aim_screen) \
+		if follows_aim and hit_alpha > 0.0 else aim_screen
+	# The warning survives the ADS fade: the sights being hidden must not hide
+	# the fact that the shot is stopped by cover.
+	var show_block := blocked and _indicator_enabled()
+	blocked_alpha = lerpf(blocked_alpha, 1.0 if show_block else 0.0, 1.0 - exp(-BLOCK_FADE_RATE * delta))
+	if blocked_alpha < 0.005:
+		blocked_alpha = 0.0
+	visible = maxf(blocked_alpha,
+		maxf(scope_alpha, maxf(visibility_alpha, maxf(reflex_alpha, hit_alpha)))) > 0.01
 	if visible:
 		pixel_radius = project_radius(camera, rendered_angle, aim_screen) if weapon.equipped else 0.0
 		queue_redraw()
@@ -102,6 +170,12 @@ func _update_reticle_visibility() -> void:
 		visibility_alpha *= 1.0 - scope_alpha
 	elif weapon.current_slot == GunplayWeapon.Slot.SMG:
 		reflex_alpha = smoothstep(0.65, 0.90, aim)
+
+
+## The indicator is a player preference: the HUD can be turned off without
+## losing the fixed crosshair, and the value survives restarts.
+func _indicator_enabled() -> bool:
+	return _preferences == null or bool(_preferences.get_value(&"view", &"cover_indicator"))
 
 
 func _on_statistics_reset() -> void:
@@ -154,4 +228,16 @@ func _draw() -> void:
 		_profile, not weapon.equipped or _melee_remaining > 0.0, viewport_size * 0.5,
 		not weapon.equipped and _melee_in_range)
 	Renderer.draw_reflex(self, viewport_size, reflex_alpha, _profile)
+	if blocked_alpha > 0.01:
+		_draw_blocked(viewport_size.y / 720.0)
 	Renderer.draw_hitmarker(self, viewport_size, _hit_screen, hit_alpha, _hit_outcome, _profile)
+
+
+func _draw_blocked(scale_px: float) -> void:
+	var badge := aim_screen + Vector2(0.0, BLOCK_BADGE_OFFSET * scale_px)
+	var half := BLOCK_BADGE_HALF * scale_px
+	var ink := Color(BLOCK_MARKER_COLOR, blocked_alpha)
+	draw_rect(Rect2(badge - Vector2(half, half), Vector2(half, half) * 2.0),
+		ink, false, 1.5 * scale_px, true)
+	draw_line(badge + Vector2(-half, half), badge + Vector2(half, -half),
+		ink, 1.5 * scale_px, true)

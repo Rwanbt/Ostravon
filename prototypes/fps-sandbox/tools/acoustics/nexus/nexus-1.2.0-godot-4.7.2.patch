@@ -1,0 +1,59 @@
+diff --git a/src/resonance_player.cpp b/src/resonance_player.cpp
+index e1660f4..a957c22 100644
+--- a/src/resonance_player.cpp
++++ b/src/resonance_player.cpp
+@@ -314,6 +314,9 @@ bool ResonanceStreamPlayback::is_base_playing() const {
+ int ResonanceStreamPlayback::_get_loop_count() const {
+     return base_playback.is_valid() ? base_playback->get_loop_count() : 0;
+ }
++double ResonanceStreamPlayback::_get_playback_position() const {
++    return base_playback.is_valid() ? base_playback->get_playback_position() : 0.0;
++}
+ void ResonanceStreamPlayback::_seek(double position) {
+     if (base_playback.is_valid())
+         base_playback->seek(position);
+@@ -396,6 +399,7 @@ bool ResonanceReverbPlayback::_is_playing() const {
+                                                     parent->any_internal_playback_has_reverb_ring_data());
+ }
+ int ResonanceReverbPlayback::_get_loop_count() const { return 0; }
++double ResonanceReverbPlayback::_get_playback_position() const { return 0.0; }
+ void ResonanceReverbPlayback::_seek(double _position) {}
+
+ void ResonanceReverbStream::set_parent_link(std::shared_ptr<ReverbParentLink> p_link) {
+diff --git a/src/resonance_player.h b/src/resonance_player.h
+index 3299c8d..cb0ba5d 100644
+--- a/src/resonance_player.h
++++ b/src/resonance_player.h
+@@ -399,6 +399,7 @@ class ResonanceStreamPlayback : public AudioStreamPlayback {
+     virtual void _stop() override;
+     virtual bool _is_playing() const override;
+     virtual int _get_loop_count() const override;
++    virtual double _get_playback_position() const override;
+     virtual void _seek(double position) override;
+
+     bool is_tail_drain_complete() const { return tail_drain_complete_.load(std::memory_order_acquire); }
+@@ -470,6 +471,7 @@ class ResonanceReverbPlayback : public AudioStreamPlayback {
+     virtual void _stop() override;
+     virtual bool _is_playing() const override;
+     virtual int _get_loop_count() const override;
++    virtual double _get_playback_position() const override;
+     virtual void _seek(double position) override;
+
+   protected:
+diff --git a/src/resonance_server_lifecycle.cpp b/src/resonance_server_lifecycle.cpp
+index 6c1f727..91e508b 100644
+--- a/src/resonance_server_lifecycle.cpp
++++ b/src/resonance_server_lifecycle.cpp
+@@ -1006,7 +1006,11 @@ bool ResonanceServer::is_simulating() const {
+         return false;
+     if (_scene_type() == IPL_SCENETYPE_CUSTOM)
+         return godot_physics_bridge_.has_valid_world();
+-    return global_triangle_count.load(std::memory_order_acquire) > 0;
++    // Phonon can simulate direct sound with an empty triangle scene. Geometry
++    // readiness is enforced independently by is_spatial_audio_output_ready().
++    // Requiring a triangle here prevents the player's first parameter push,
++    // indefinitely silencing direct audio in a physically empty world.
++    return true;
+ }
+
+ bool ResonanceServer::is_spatial_audio_output_ready() const {
