@@ -47,7 +47,6 @@ const ROWS: Array[Dictionary] = [
 	{"key": &"spread_per_shot", "label": "Dispersion ajoutée par tir (°)", "target": &"gunplay", "min": 0, "max": 4, "step": 0.01, "decimals": 2, "group": &"combat_motion"},
 	{"key": &"spread_limit", "label": "Limite de dispersion cumulative (°)", "target": &"gunplay", "min": 0, "max": 8, "step": 0.05, "decimals": 2, "group": &"combat_motion"},
 	{"key": &"spread_recovery", "label": "Récupération (°/s)", "target": &"gunplay", "min": 0, "max": 15, "step": 0.05, "decimals": 2, "group": &"combat_motion"},
-	{"key": &"dynamic_reticle", "label": "Réticule de dispersion", "target": &"gunplay", "min": 0, "max": 1, "step": 1, "decimals": 0, "group": &"combat_motion"},
 	{"key": &"motion_gunplay_debug", "label": "Diagnostic combat en mouvement", "target": &"gunplay", "min": 0, "max": 1, "step": 1, "decimals": 0, "group": &"combat_motion"},
 	{"key": &"idle_spread", "label": "Immobile · dispersion", "target": &"gunplay", "min": 0.1, "max": 4, "step": 0.05, "decimals": 2, "group": &"combat_motion"},
 	{"key": &"idle_recoil", "label": "Immobile · recul", "target": &"gunplay", "min": 0.1, "max": 4, "step": 0.05, "decimals": 2, "group": &"combat_motion"},

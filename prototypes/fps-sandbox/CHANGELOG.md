@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Réticules et viseurs** (#55) : couches indépendantes, mêlée et optiques, aperçu interactif et profils partageables dans les paramètres. Ostravon Precision devient le défaut d’usine avec les dimensions validées en jeu ; l’ancien réglage F1 explicite est repris dans les préférences v4. Cinq variantes de marqueurs de touche sont personnalisables et prévisualisables.
+
 - **Recette acoustique A3.7** : laboratoire dédié accessible au menu, neuf géométries visibles, huit modes d'isolement, sept échantillons fixes, mesures stéréo et export JSON. Test scène et capture réelle Dummy/Forward+ ; grille de recette humaine ouverte, aucun nouveau réglage d'équilibrage.
 
 - **Cache et optimisation A3.6** : mémorisation exacte des rayons dans un tick, LRU de douze PCM retardés, priorité aux événements audibles, 96 rayons d'occlusion directe par tick/viewport, diagnostics et bypass F1. Budget saturé : correction d'occlusion différée, son direct préservé. Benchmarks synthétiques et rendu Dummy ; profilage en jeu et recette humaine restent ouverts.

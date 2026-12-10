@@ -39,6 +39,15 @@ static func resolve(space: PhysicsDirectSpaceState3D, origin: Vector3, direction
 	return result
 
 
+static func has_reachable_target(space: PhysicsDirectSpaceState3D, origin: Vector3,
+		direction: Vector3, excluded: Array[RID]) -> bool:
+	var target := _cone_target(space, origin, direction, excluded)
+	if target.is_empty():
+		return false
+	var clear := _cast(space, origin, target["position"], excluded)
+	return clear.is_empty() or clear["collider"] == target["collider"]
+
+
 ## Traces the centre line first, then a small fan, so a target just off the
 ## crosshair is still reachable while a target behind the player never is.
 static func _cone_target(space: PhysicsDirectSpaceState3D, origin: Vector3, direction: Vector3,

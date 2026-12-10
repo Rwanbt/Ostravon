@@ -71,7 +71,6 @@ extends Resource
 @export var spread_per_shot: float = 0.27
 @export var spread_limit: float = 2.5
 @export var spread_recovery: float = 0.8
-@export var dynamic_reticle: float = 1.0
 @export var motion_gunplay_debug: float = 0.0
 @export var idle_spread: float = 1.0
 @export var idle_recoil: float = 1.0

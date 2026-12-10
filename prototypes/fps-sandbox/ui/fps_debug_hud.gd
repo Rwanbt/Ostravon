@@ -19,7 +19,6 @@ const STATE_NAMES: Dictionary[FpsController.State, String] = {
 
 @onready var _readout: Label = $Hud/Stats/Readout
 @onready var _reticle: Label = $Hud/Reticle
-@onready var _weapon_visual := player.get_node_or_null("GunplayWeapon/Visual") as GunplayWeaponVisual if player != null else null
 @onready var _visual: CharacterVisual = player.get_node_or_null("CharacterVisual") as CharacterVisual if player != null else null
 
 
@@ -37,6 +36,7 @@ func _ready() -> void:
 		spread.weapon = _weapon
 		spread.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(spread)
+		_reticle.hide()
 
 
 func _input(event: InputEvent) -> void:
@@ -49,10 +49,6 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_readout.get_parent().visible = _diagnostics
-	var first_person := player.get_viewport().get_camera_3d() == player.first_person_camera
-	var aim := _weapon_visual.aim_blend() if first_person and _weapon_visual != null else 0.0
-	_reticle.modulate.a = 1.0 - aim
-	_reticle.visible = _weapon == null or not _weapon.equipped
 	var position := player.global_position
 	var state := player.get_movement_state()
 	var grounded := player.is_on_floor() and not player.is_parkouring()
