@@ -8,6 +8,15 @@ var _checks: int = 0
 var _failed: int = 0
 
 
+class Target extends Node3D:
+	var health := 100.0
+
+	func receive_hit(damage: float) -> Dictionary:
+		health -= damage
+		return {"damage": damage, "health": health, "killed": health <= 0.0,
+			"target": get_instance_id()}
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -38,10 +47,13 @@ func _run() -> void:
 	await _check_ammunition()
 	await _check_infinite_ammo_toggle()
 	await _check_range_and_cover()
+	await _check_shot_obstruction_query()
 	await _check_dummies()
 	_check_settings(store)
 	await _check_immersion(store)
 	await _check_sights_and_grips()
+	await _check_third_person_aim_alignment()
+	await _check_fp_shoulder_presentation()
 	await _check_trigger_buffer()
 	_check_calibration_panel(store)
 	await _check_dynamic_postures()
@@ -260,6 +272,38 @@ func _check_range_and_cover() -> void:
 	var short := resolver.resolve(space, origin, bearing, origin, _player.get_rid(), _weapon.config)
 	_expect(not short.has("damage"), "Target beyond configured range is out of reach")
 	_weapon.config.weapon_range = 80.0
+
+
+## The centered reticle's cover indicator asks for the obstruction of the eye ->
+## logical-muzzle segment, not for whatever the aim ray ends on. It is the same
+## near-cover rule _fire uses, so it must follow the muzzle side and stay quiet
+## when nothing crosses that segment.
+func _check_shot_obstruction_query() -> void:
+	var line := _lab.get_node("FiringLine") as Marker3D
+	_player.set_spawn_transform(line.global_transform)
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	_weapon.aim_requested = false
+	await _frames(24)
+	_expect(not _weapon.shot_obstructed(), "The open range reports no near cover")
+	var camera := _player.first_person_camera
+	var forward := -camera.global_basis.z
+	var right := _player.global_basis.x * _weapon.aim_shoulder
+	var cover := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	# Same framing as the regression probe: 0.40 m ahead and clear of the body
+	# capsule, but across the eye -> hip-muzzle line on the weapon's side.
+	box.size = Vector3(0.47, 2.4, 0.12)
+	shape.shape = box
+	cover.add_child(shape)
+	current_scene.add_child(cover)
+	cover.global_transform = Transform3D(Basis.looking_at(forward),
+		camera.global_position + forward * 0.40 + right * 0.315)
+	await _frames(4)
+	_expect(_weapon.shot_obstructed(), "Near cover across the eye -> muzzle segment is reported")
+	cover.queue_free()
+	await _frames(4)
+	_expect(not _weapon.shot_obstructed(), "Clearing the cover clears the query")
 
 
 func _check_dummies() -> void:
@@ -491,11 +535,234 @@ func _check_sights_and_grips() -> void:
 	var boom := _player.get_node("ViewPivot/ThirdPersonRig") as SpringArm3D
 	await _frames(24)
 	var barrel_direction := _pistol_barrel(third)
-	var barrel_pitch := barrel_direction.y
-	_expect(boom.spring_length < 2.15 and barrel_pitch > 0.10
-		and barrel_direction.dot(-camera.global_basis.z) > 0.97,
-		"Shoulder ADS closes distance and raises the third-person gun (pitch %.2f)" % barrel_pitch)
+	var firing := _weapon.aim_ray_direction()
+	_expect(boom.spring_length < 2.15 and barrel_direction.dot(firing) > 0.999,
+		"Shoulder ADS closes distance and puts the drawn barrel on the firing axis (%.2f deg)" %
+		rad_to_deg(acos(clampf(barrel_direction.dot(firing), -1.0, 1.0))))
 	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+
+
+## The fixed crosshair marks the centre of the active shoulder camera, so the
+## local shot must converge on the point that camera sees at screen centre: the
+## parallel shoulder ray is not the camera ray (the camera rides behind and aside
+## from the eye). The barrel and the trigger hand are drawn from the actual
+## muzzle onto that point, on both shoulders, at hip and at ADS. The deterministic
+## shoulder model stays the server/headless path and is covered by its own suites.
+func _check_third_person_aim_alignment() -> void:
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	var line := _lab.get_node("FiringLine") as Marker3D
+	_player.set_spawn_transform(line.global_transform)
+	var presentation := _player.get_node("Presentation") as FpsPresentation
+	presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	var mounted := _player.get_node("PistolMount") as Node3D
+	var visual := _player.get_node("CharacterVisual") as CharacterVisual
+	var skeleton := visual.find_child("Skeleton3D", true, false) as Skeleton3D
+	var wrist := skeleton.find_bone(&"hand_r")
+	var primary := mounted.get_node("PrimaryGrip") as Marker3D
+	var muzzle := mounted.get_node("Muzzle") as Marker3D
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	_weapon.restock()
+	# Deterministic impact: the shot must be measurable against the reticle, so
+	# the spread cone, the aim kick and the camera recoil are removed for this
+	# function only and restored afterwards.
+	var cfg := _weapon.config_for(GunplayWeapon.Slot.PISTOL)
+	var base := cfg.spread_base
+	var per_shot := cfg.spread_per_shot
+	var recoil_scale := cfg.aim_recoil_scale
+	var camera_recoil := cfg.recoil_camera
+	var recoil_vertical := cfg.recoil_vertical
+	var recoil_horizontal := cfg.recoil_horizontal
+	cfg.spread_base = 0.0
+	cfg.spread_per_shot = 0.0
+	cfg.aim_recoil_scale = 0.0
+	cfg.recoil_camera = 0.0
+	cfg.recoil_vertical = 0.0
+	cfg.recoil_horizontal = 0.0
+	for side: FpsPresentation.Shoulder in [FpsPresentation.Shoulder.RIGHT,
+			FpsPresentation.Shoulder.LEFT]:
+		presentation.set_shoulder(side)
+		await _frames(30)
+		for aiming: bool in [false, true]:
+			_weapon.aim_requested = aiming
+			_weapon.handling.accumulated = 0.0
+			_weapon.cooldown = 0.0
+			await _frames(30)
+			var camera := root.get_camera_3d()
+			var centre := _player.get_viewport().get_visible_rect().get_center()
+			var forward := -camera.global_basis.z
+			# Put a target whose front face is on the camera centre ray and just in
+			# front of whatever the ray already met, so the centred point is its face.
+			var placed := _weapon.aim_point() - forward * 0.05 + forward * 0.30
+			var target := _target(placed, Vector3(1.2, 1.2, 0.6), forward)
+			await _frames(6)
+			var point := _weapon.aim_point()
+			var preview := _weapon.preview_impact()
+			var preview_px := camera.unproject_position(preview).distance_to(centre)
+			var barrel := _pistol_barrel(mounted)
+			var muzzle_point := muzzle.global_position
+			var barrel_error := rad_to_deg(acos(clampf(
+				barrel.dot(muzzle_point.direction_to(point)), -1.0, 1.0)))
+			var eye_parallax := rad_to_deg(acos(clampf(
+				barrel.dot(_weapon.aim_ray_direction()), -1.0, 1.0)))
+			var label := "%s %s" % [
+				"R" if side == FpsPresentation.Shoulder.RIGHT else "L",
+				"ADS" if aiming else "Hip"]
+			_expect(camera.unproject_position(preview).distance_to(centre) < 1.0,
+				"%s preview converges on the active camera centre (%.2f px)" % [label, preview_px])
+			_expect(barrel_error < 1.0,
+				"%s barrel is drawn from the muzzle to the aim point (%.2f deg, eye parallax %.2f deg)"
+				% [label, barrel_error, eye_parallax])
+			# The rendered pose only exists inside the skeleton update: Godot restores
+			# the unmodified bone poses once the skin has been built, so the wrist is
+			# sampled from skeleton_updated, after the grip modifier has run.
+			var alignment: Array[float] = [0.0]
+			var on_skin := func() -> void:
+				var wrist_basis := (skeleton.global_transform
+					* skeleton.get_bone_global_pose(wrist)).basis
+				var grip := primary.global_basis
+				alignment[0] = minf(absf(wrist_basis.x.dot(grip.x)),
+					minf(absf(wrist_basis.y.dot(grip.y)), absf(wrist_basis.z.dot(grip.z))))
+			skeleton.skeleton_updated.connect(on_skin)
+			await _frames(4)
+			skeleton.skeleton_updated.disconnect(on_skin)
+			_expect(alignment[0] > 0.999,
+				"%s trigger wrist shares the drawn grip yaw/pitch (min axis %.4f)" %
+				[label, alignment[0]])
+			var impact_px: Array[float] = [INF]
+			var on_shot := func(result: Dictionary) -> void:
+				impact_px[0] = camera.unproject_position(result["position"]).distance_to(centre)
+			_weapon.fired.connect(on_shot)
+			await _tap()
+			_weapon.fired.disconnect(on_shot)
+			_expect(impact_px[0] < 1.0 and target.health < 100.0,
+				"%s fired impact lands on the crosshair target (%.2f px, %.0f damage)" %
+				[label, impact_px[0], 100.0 - target.health])
+			target.queue_free()
+			await _frames(4)
+	# Server / replica parity: the convergence belongs to the body that actually
+	# resolves its own shot. The authoritative model keeps the deterministic
+	# shoulder ray, so the wire never depends on a client camera.
+	var local_point := _weapon.aim_point()
+	_weapon.server_ballistics = true
+	await _frames(3)
+	var server_point := _weapon.aim_point()
+	_weapon.server_ballistics = false
+	_weapon.set_physics_process(false)
+	await _frames(3)
+	var replica_point := _weapon.aim_point()
+	_weapon.set_physics_process(true)
+	_expect(server_point.distance_to(local_point) > 0.05
+		and replica_point.distance_to(local_point) > 0.05,
+		"Only the local resolving body converges on the camera (server offset %.2f m, replica offset %.2f m)"
+		% [server_point.distance_to(local_point), replica_point.distance_to(local_point)])
+	cfg.spread_base = base
+	cfg.spread_per_shot = per_shot
+	cfg.aim_recoil_scale = recoil_scale
+	cfg.recoil_camera = camera_recoil
+	cfg.recoil_vertical = recoil_vertical
+	cfg.recoil_horizontal = recoil_horizontal
+	# First person keeps the eye on the shot origin: the same crosshair check.
+	_weapon.aim_requested = true
+	presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT)
+	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	await _frames(30)
+	var fp_camera := root.get_camera_3d()
+	var fp_centre := _player.get_viewport().get_visible_rect().get_center()
+	_expect(fp_camera.unproject_position(_weapon.preview_impact()).distance_to(fp_centre) < 1.0,
+		"First-person preview still projects on the crosshair")
+	_weapon.aim_requested = false
+	await _frames(6)
+
+
+## A hitbox target whose front face lies on the camera centre ray.
+func _target(at: Vector3, size: Vector3, forward: Vector3) -> Target:
+	var actor := Target.new()
+	var area := GunplayHitbox.new()
+	area.zone = &"torso"
+	area.receiver = actor
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	area.add_child(collision)
+	actor.add_child(area)
+	current_scene.add_child(actor)
+	actor.global_transform = Transform3D(Basis.looking_at(forward), at)
+	return actor
+
+
+## The shoulder eye offset is useless if the first-person presentation ignores
+## it: the weapon and both hands must cross the screen, while ADS keeps the
+## sight line and the shot on the centre.
+func _check_fp_shoulder_presentation() -> void:
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	var line := _lab.get_node("FiringLine") as Marker3D
+	_player.set_spawn_transform(line.global_transform)
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	_weapon.aim_requested = false
+	var presentation := _player.get_node("Presentation") as FpsPresentation
+	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT)
+	await _frames(35)
+	var camera := _player.first_person_camera
+	var pivot := _player.get_node("ViewPivot") as Node3D
+	var mount := camera.get_node("PistolMount") as Node3D
+	var hands := _hand_screen_offsets(mount, camera)
+	_expect(presentation.get_shoulder() == FpsPresentation.Shoulder.RIGHT
+		and camera.to_local(mount.global_position).x > 0.10
+		and _screen_offset_x(camera, mount.global_position) > 100.0,
+		"The right shoulder presents the first-person weapon on screen right")
+	_expect(hands.x > 0.0 and hands.y > 0.0,
+		"Both first-person hands sit on the weapon's right side")
+	presentation.swap_shoulder()
+	await _frames(35)
+	hands = _hand_screen_offsets(mount, camera)
+	_expect(presentation.get_shoulder() == FpsPresentation.Shoulder.LEFT
+		and pivot.position.x < -0.10, "The left shoulder moves the first-person eye")
+	_expect(camera.to_local(mount.global_position).x < -0.10
+		and _screen_offset_x(camera, mount.global_position) < -100.0,
+		"The left shoulder crosses the first-person weapon to screen left")
+	_expect(hands.x < 0.0 and hands.y < 0.0,
+		"Both first-person hands cross to screen left with the weapon")
+	_weapon.aim_requested = true
+	await _frames(45)
+	_expect(_sight_error(mount, camera) < 0.35
+		and absf(_screen_offset_x(camera, _weapon.preview_impact())) < 1.0,
+		"Left-shoulder ADS keeps the sight line and shot preview centred")
+	# Sample the impact in the fired callback: the shot is resolved before the
+	# recoil moves the camera, so a later projection would measure the kick.
+	var shot_offset: Array[float] = [INF]
+	var shot_zone: Array[StringName] = [&""]
+	var on_shot := func(result: Dictionary) -> void:
+		shot_zone[0] = result.get("zone", &"")
+		shot_offset[0] = absf(_screen_offset_x(camera, result["position"]))
+	_weapon.fired.connect(on_shot)
+	await _tap()
+	_weapon.fired.disconnect(on_shot)
+	_expect(shot_zone[0] == &"plate" and shot_offset[0] < 1.5,
+		"A left-shoulder ADS shot still hits the aimed plate at the centre (%.2f px)" % shot_offset[0])
+	presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT)
+	await _frames(45)
+	_expect(_sight_error(mount, camera) < 0.35,
+		"Right-shoulder ADS restores the same centred sight line")
+	_weapon.aim_requested = false
+	await _frames(20)
+
+
+func _screen_offset_x(camera: Camera3D, point: Vector3) -> float:
+	var center := camera.get_viewport().get_visible_rect().get_center()
+	return camera.unproject_position(point).x - center.x
+
+
+## Screen-space X offsets of the rendered trigger and support wrists, in pixels.
+func _hand_screen_offsets(mount: Node3D, camera: Camera3D) -> Vector2:
+	var ik := mount.find_child("SupportHandIK", true, false)
+	if ik == null:
+		return Vector2.ZERO
+	var skeleton := ik.get_parent() as Skeleton3D
+	var right := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"hand_r"))
+	var left := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"hand_l"))
+	return Vector2(_screen_offset_x(camera, right.origin), _screen_offset_x(camera, left.origin))
 
 
 func _check_trigger_buffer() -> void:

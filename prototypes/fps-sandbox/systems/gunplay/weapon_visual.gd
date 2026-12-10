@@ -69,12 +69,21 @@ var _rear: Marker3D
 var _front: Marker3D
 var _world_grip: Marker3D
 var _world_support: Marker3D
+var _world_muzzle: Marker3D
 var _low_pose := GunplayLowPose.new()
 var _support: GunplaySupportHandPose
 var _primary_pose: GunplayPrimaryHandPose
 var _look_pose: GunplayLookPose
+var _third_wrist: GunplayPrimaryHandPose
 var _character_visual: CharacterVisual
 var _debug_points: Array[MeshInstance3D] = []
+## World firing axis (eye -> camera centre point, see aim_ray_direction()) the
+## drawn shoulder weapon and torso follow, and how much of the aim pose is
+## blended in. The barrel itself is then placed from the drawn muzzle towards
+## aim_point(), so the third-person eye/muzzle parallax cannot leave it off its
+## own tracer.
+var _third_aim := Vector3.FORWARD
+var _third_aim_weight: float = 0.0
 
 
 func _ready() -> void:
@@ -90,6 +99,9 @@ func _setup() -> void:
 	_boom = player.get_node("ViewPivot/ThirdPersonRig") as SpringArm3D
 	_third_camera = _boom.get_node("Camera") as Camera3D
 	_presentation = player.get_node("Presentation") as FpsPresentation
+	# Presentation owns the mount transforms, so the weapon can only learn the
+	# drawn barrel from here; the runtime keeps the logical muzzle as fallback.
+	_weapon.set_muzzle_provider(_visible_muzzle)
 	var visual := player.get_node("CharacterVisual") as CharacterVisual
 	_character_visual = visual
 	var skeleton := visual.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -109,6 +121,14 @@ func _setup() -> void:
 		skeleton.add_child(_strike_body)
 		_world_punch = GunplaySupportHandPose.new()
 		skeleton.add_child(_world_punch)
+		# Last modifier: the eye, both grips, the strike and the weapon hand have
+		# already posed the arm, so the trigger wrist is the one that settles the
+		# grip on the drawn gun. Influence owns the blend, so it can hand the
+		# wrist back to the low poses and to the authored clip.
+		_third_wrist = GunplayPrimaryHandPose.new()
+		_third_wrist.name = "ThirdPrimaryWrist"
+		_third_wrist.influence = 0.0
+		skeleton.add_child(_third_wrist)
 		skeleton.skeleton_updated.connect(_align_third_grip)
 	_feedback = GunplayFeedback.new()
 	_feedback.name = "Feedback"
@@ -164,6 +184,7 @@ func _rebuild_mounts(slot: GunplayWeapon.Slot) -> void:
 		_third = _make_mount(_weapon.player)
 		_world_grip = _third.get_node("PrimaryGrip") as Marker3D
 		_world_support = _third.get_node("SupportGrip") as Marker3D
+		_world_muzzle = _third.get_node("Muzzle") as Marker3D
 		_feedback.add_muzzle(_third, (_third.get_node("Muzzle") as Marker3D).position)
 	_reset_feedback()
 	for mount: Node3D in [old_first, old_third]:
@@ -174,6 +195,19 @@ func _rebuild_mounts(slot: GunplayWeapon.Slot) -> void:
 
 func aim_blend() -> float:
 	return _aim
+
+
+## @return world position of the Muzzle marker of the mount that is actually
+## drawn, or null when no weapon is visible this frame (holstered, scope
+## overlay, observer without a mount). Called by GunplayWeapon per shot.
+func _visible_muzzle() -> Variant:
+	var third := _presentation != null \
+		and _presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON
+	var mount: Node3D = _third if third else _first
+	if not is_instance_valid(mount) or not mount.visible:
+		return null
+	var marker := mount.get_node_or_null("Muzzle") as Marker3D
+	return marker.global_position if marker != null else null
 
 
 func _make_mount(parent: Node3D) -> Node3D:
@@ -218,6 +252,16 @@ func _process(delta: float) -> void:
 	_prone_view = lerpf(_prone_view, float(prone), 1.0 - exp(-14.0 * delta))
 	_stow = lerpf(_stow, motion.y, 1.0 - exp(-26.0 * delta))
 	_raise = lerpf(_raise, float(_weapon.equipped), 1.0 - exp(-19.0 * delta))
+	# The shoulder reticle is always live, so the drawn weapon follows the exact
+	# firing axis whenever the body can hold it. aim_ray_direction() is the
+	# pre-spread direction the next shot takes, shoulder convergence included;
+	# aim_direction() is the first-person look axis, about SHOULDER_PITCH above
+	# the reticle.
+	_third_aim = _weapon.aim_ray_direction() if third else _weapon.aim_direction()
+	var holding := is_instance_valid(_third) and _weapon.equipped and third \
+		and not _weapon.player.swimming and not _weapon.player.floating_prone \
+		and _stow < 0.92 and usable and _weapon.reload_remaining <= 0.0
+	_third_aim_weight = lerpf(_third_aim_weight, float(holding), 1.0 - exp(-12.0 * delta))
 	_fire_time = maxf(0.0, _fire_time - delta)
 	_melee_time = maxf(0.0, _melee_time - delta)
 	_update_recoil(delta, cfg)
@@ -272,25 +316,33 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 	var modifiers := _weapon.handling.modifiers
 	var unstable := clampf(1.0 - modifiers.w, 0.0, 0.7)
 	var movement := (_sway * 0.72 + stride) * cfg.weapon_sway * modifiers.z * lerpf(1.0, unstable * 0.23, _aim)
+	# The shoulder swap belongs to the eye: mirror the whole first-person
+	# presentation across the camera axis so the weapon and both arms cross with
+	# it. ADS stays centred because _ads_transform owns that pose.
+	var side := _presentation.get_shoulder_blend()
 	var hip_base := Vector3(0.17, -0.205, -0.27) if _weapon.current_slot == GunplayWeapon.Slot.SMG else HIP
 	var hip := hip_base.lerp(Vector3(0.132, -0.079, -0.34), _prone_view)
-	hip += Vector3(cfg.weapon_horizontal_offset, cfg.weapon_vertical_offset, cfg.weapon_depth_offset)
+	hip.x = hip.x * side + cfg.weapon_horizontal_offset * side
+	hip.y += cfg.weapon_vertical_offset
+	hip.z += cfg.weapon_depth_offset
 	var low_ready := _lower * (1.0 - _aim)
 	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _raise)
 	var reload_lift := sin(PI * _reload_phase) * 0.095 if _weapon.reload_remaining > 0.0 else 0.0
-	var hip_angles := Vector3(cfg.weapon_pitch_offset, cfg.weapon_yaw_offset, cfg.weapon_roll_offset) * PI / 180.0
+	var hip_angles := Vector3(cfg.weapon_pitch_offset,
+		cfg.weapon_yaw_offset * side, cfg.weapon_roll_offset * side) * PI / 180.0
 	var hip_transform := Transform3D(Basis.from_euler(hip_angles), hip)
 	var pose := hip_transform.interpolate_with(_ads_transform(cfg.ads_eye_distance), _aim)
 	var kick := Vector3(deg_to_rad(_recoil.x) - 0.48 * low_ready - 0.38 * reload_lift,
-		deg_to_rad(_recoil.y), movement.x * 0.75)
+		deg_to_rad(_recoil.y), movement.x * 0.75 * side)
 	pose.basis = Basis.from_euler(kick) * pose.basis
-	pose.origin += Vector3(movement.x, movement.y + tuck + reload_lift, _recoil_travel - reload_lift * 0.22)
+	pose.origin += Vector3(movement.x * side, movement.y + tuck + reload_lift,
+		_recoil_travel - reload_lift * 0.22)
 	var strike_weight := _punch_weight()
 	pose.basis *= Basis.from_euler(Vector3(-0.22, -0.10, 0.12) * strike_weight)
 	pose.origin += Vector3(0.055, -0.09, 0.025) * strike_weight
 	var swap := _swap_dip()
 	pose.basis *= Basis(Vector3.RIGHT, -0.85 * swap)
-	pose.origin += Vector3(0.10, -0.34, 0.06) * swap
+	pose.origin += Vector3(0.10 * side, -0.34, 0.06) * swap
 	_first.transform = pose
 
 
@@ -322,13 +374,24 @@ func _update_third(delta: float, third: bool) -> void:
 	if not is_instance_valid(_third):
 		return
 	_third.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and _weapon.equipped and third and _stow < 0.92
-	_character_visual.set_weapon_facing(_third.visible and _aim > 0.15)
+	# The torso has to face the camera yaw while the barrel holds the firing
+	# axis, or the arms would reach across the chest; a reloading or lowering
+	# weapon hands the body back to the travel-facing gait.
+	_character_visual.set_weapon_facing(_third.visible and _third_aim_weight > 0.15)
 	_look_pose.world_right = _weapon.player.global_basis.x
 	var low_ready := _third.visible and _weapon.can_act() and _weapon.reload_remaining <= 0.0
 	_low_pose.advance(delta, _weapon.handling.stance, low_ready, -_camera.global_basis.z,
 		_weapon.player.global_position.y, _world_grip.transform, _world_support.position)
-	_look_pose.influence = _aim * _upper_weight * (1.0 - _low_pose.weight) if _third.visible else 0.0
-	_look_pose.pitch = asin(clampf(_weapon.aim_direction().y, -1.0, 1.0))
+	var low := _low_pose.weight
+	_look_pose.influence = _third_aim_weight * (1.0 - low) if _third.visible else 0.0
+	# Lean the torso onto the same axis as the barrel, so the authored aim clip
+	# and the drawn gun pitch together instead of the clip staying level.
+	_look_pose.pitch = asin(clampf(_third_aim.y, -1.0, 1.0))
+	if _third_wrist != null:
+		# The grip's own frame, exactly as the first-person arms use it: the
+		# trigger hand keeps the gun's yaw and pitch instead of the clip's.
+		_third_wrist.target_basis = _world_grip.global_transform.basis
+		_third_wrist.influence = _third_aim_weight * (1.0 - low) if _third.visible else 0.0
 	var dip := maxf(_swap_dip(), _punch_weight() * 0.55)
 	var basis := _weapon.player.global_basis
 	_world_weapon_hand.punch(basis * Vector3(0.35, -1.0, -0.25),
@@ -341,11 +404,19 @@ func _align_third_grip() -> void:
 		return
 	var wrist := _world_skeleton.global_transform * _world_skeleton.get_bone_global_pose(_world_wrist)
 	var held := wrist.orthonormalized() * _world_grip.transform.affine_inverse()
-	var look := _weapon.aim_direction()
 	var up := _weapon.player.global_basis.y
+	var look := _third_aim
+	if is_instance_valid(_world_muzzle):
+		var target := _weapon.aim_point()
+		var muzzle := _world_muzzle.global_position
+		# The barrel is drawn from the muzzle that actually fires, along the ray
+		# that reaches the target point; merely keeping it parallel to the eye
+		# axis leaves the shoulder eye/muzzle parallax visible on the crosshair.
+		if target.is_finite() and muzzle.distance_to(target) > 0.05:
+			look = muzzle.direction_to(target)
 	var oriented := Basis.looking_at(look, up)
 	var low := _low_pose.weight
-	var basis := held.basis.slerp(oriented, _aim).slerp(_low_pose.basis, low)
+	var basis := held.basis.slerp(oriented, _third_aim_weight).slerp(_low_pose.basis, low)
 	_third.global_transform = Transform3D(basis, wrist.origin - basis * _world_grip.position)
 
 
@@ -354,7 +425,10 @@ func _update_poses(delta: float, usable: bool) -> void:
 		return
 	var desired_weight := float(is_instance_valid(_third) and _third.visible and usable)
 	_upper_weight = lerpf(_upper_weight, desired_weight, 1.0 - exp(-12.0 * delta))
-	var clip: StringName = &"Pistol_Aim_Neutral" if _aim > 0.5 else &"Pistol_Idle"
+	# Shoulder view always shows a live reticle, so the body holds the authored
+	# aim clip there even at hip; only the range frame uses the idle clip.
+	var aiming_pose := _aim > 0.5 or _third_aim_weight > 0.5
+	var clip: StringName = &"Pistol_Aim_Neutral" if aiming_pose else &"Pistol_Idle"
 	var rate := 1.0
 	var phase := -1.0
 	if _weapon.reload_remaining > 0.0:

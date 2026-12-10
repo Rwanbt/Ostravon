@@ -5,13 +5,16 @@ suite|advanced_movement_test|60
 suite|animation_transition_test|60
 suite|animation_tuning_test|60
 suite|arena_lab_test|60
+suite|body_roll_visual_test|60
 suite|character_animation_test|60
+suite|dodge_roll_test|60
 suite|fps_controller_test|60
 suite|fps_feel_test|60
 suite|frame_pacing_test|144
 suite|gamepad_settings_test|60
 suite|ground_control_test|60
 suite|gunplay_aim_hotfix_test|60
+suite|gunplay_aim_regression_test|60
 suite|gunplay_arsenal_test|60
 suite|gunplay_lab_test|60
 suite|gunplay_reload_test|60
@@ -27,6 +30,7 @@ suite|network_snapshot_buffer_test|60
 suite|p031_movement_test|60
 suite|preferences_test|60
 suite|parkour_test|60
+suite|roll_continuity_test|60
 suite|server_operations_test|60
 suite|settings_menu_test|60
 suite|slide_rearm_test|60

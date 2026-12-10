@@ -39,6 +39,13 @@ var server_ballistics := false
 # Assigned only by the combined local Movement/Gunplay Lab.
 var projectile_manager: LabProjectileManager
 var third_person_aim := false
+## +1 (right) or -1 (left). Pushed by FpsPresentation, which owns the camera
+## side: the barrel, the shoulder line and the obstruction test all follow the
+## shoulder the player is actually behind.
+var aim_shoulder: float = 1.0
+## Registered by GunplayWeaponVisual. Returns the barrel position of the mount
+## that is actually drawn, or null when the weapon has no visible presentation.
+var muzzle_provider: Callable
 var hit_exclusions: Array[RID] = []
 var _shot_command: int = 0
 var equipped: bool = false
@@ -80,6 +87,11 @@ func attach_lab_projectiles(manager: LabProjectileManager) -> void:
 	projectile_manager = manager
 	manager.resolved.connect(_on_projectile_resolved)
 	player.respawned.connect(manager.clear)
+
+
+## Called by the presenting visual, which alone knows which mount is drawn.
+func set_muzzle_provider(provider: Callable) -> void:
+	muzzle_provider = provider
 
 
 func _on_projectile_resolved(result: Dictionary) -> void:
@@ -190,6 +202,12 @@ func present_confirmed_shot(result: Dictionary, ordinal: int, local: bool) -> vo
 		return
 	set_equipped(true)
 	aim_recoil = result.get("aim_recoil", aim_recoil)
+	# The server has no barrel to draw, so it publishes the logical muzzle. The
+	# local client owns the presentation and restores the visible one.
+	var rendered: Variant = _rendered_muzzle() if local else null
+	if rendered != null and result.has("tracer_origin"):
+		result = result.duplicate()
+		result["tracer_origin"] = rendered
 	fired.emit(result)
 
 
@@ -373,19 +391,23 @@ func _fire() -> void:
 	var eye := aim.origin
 	var direction := _intended_direction(aim)
 	var muzzle := _muzzle(aim)
+	# Presentation starts where the drawn barrel is; the simulation keeps the
+	# logical muzzle so a hidden or observer weapon still shoots consistently.
+	var rendered: Variant = _rendered_muzzle()
+	var visible_muzzle: Vector3 = muzzle if rendered == null else rendered
 	var cone := handling.spread(config)
 	var sampled := handling.sample(direction, cone, spread_random.randf(), spread_random.randf())
 	var result: Dictionary
 	if _uses_lab_projectiles():
 		var exclusions := hit_exclusions.duplicate()
 		exclusions.append(player.get_rid())
-		result = projectile_manager.launch(eye, muzzle, sampled, config, exclusions)
+		result = projectile_manager.launch(eye, visible_muzzle, sampled, config, exclusions)
 	else:
 		result = resolver.resolve(player.get_world_3d().direct_space_state,
 			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
 		# Render only along the verified segment; do not draw through close cover.
 		if (result["position"] as Vector3 - muzzle).dot(sampled) > 0.0:
-			result["tracer_origin"] = muzzle
+			result["tracer_origin"] = visible_muzzle
 	if server_ballistics:
 		result["command"] = _shot_command
 		result["tick"] = Engine.get_physics_frames()
@@ -402,8 +424,26 @@ func _fire() -> void:
 	fired.emit(result)
 
 
+## The aim axis of the weapon frame, before the shoulder convergence.
 func aim_direction() -> Vector3:
 	return -_shot_geometry().basis.z
+
+
+## The exact direction the next shot will take, spread excluded. The reticle
+## draws this in first person, where the eye is the shot origin.
+func aim_ray_direction() -> Vector3:
+	return _intended_direction(_shot_geometry())
+
+
+## @return the world point the next shot aims at, before spread. In local
+## shoulder view it is the point the active camera sees at the screen centre, so
+## the impact projects onto the fixed crosshair. Everywhere else it is the
+## deterministic shoulder target the server, replicas and headless runs resolve.
+func aim_point() -> Vector3:
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	return _aim_point(aim, exclusions)
 
 
 func preview_impact() -> Vector3:
@@ -411,6 +451,18 @@ func preview_impact() -> Vector3:
 	var direction := _intended_direction(aim)
 	return resolver.resolve(player.get_world_3d().direct_space_state, aim.origin, direction,
 		_muzzle(aim), player.get_rid(), config, hit_exclusions, false)["position"]
+
+
+## @return true when world geometry crosses the eye -> logical-muzzle segment,
+## i.e. when _fire would resolve on near cover instead of the aimed target. A
+## hitbox on that segment is a point-blank target, not cover. Side-effect free:
+## no damage, no statistics, no cooldown.
+func shot_obstructed() -> bool:
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	return resolver.obstructed(player.get_world_3d().direct_space_state, aim.origin,
+		_muzzle(aim), exclusions)
 
 
 func ammo_status() -> String:
@@ -421,18 +473,64 @@ func ammo_status() -> String:
 
 
 func _muzzle(aim: Transform3D) -> Vector3:
-	return aim * config.hip_muzzle_offset.lerp(config.aim_muzzle_offset, handling.aim_fraction)
+	var offset := config.hip_muzzle_offset.lerp(config.aim_muzzle_offset, handling.aim_fraction)
+	# The drawn weapon is on the camera's shoulder, so the logical barrel follows
+	# the same side instead of staying on the authored right-hand calibration.
+	offset.x *= aim_shoulder
+	return aim * offset
+
+
+## @return the barrel of the mount that is drawn, or null when the visual has no
+## weapon to show. Gameplay never requires it: the logical muzzle stays the
+## authority for the shot, this only places what the player can see.
+func _rendered_muzzle() -> Variant:
+	if not muzzle_provider.is_valid():
+		return null
+	return muzzle_provider.call()
+
+
+## @return the shoulder target the deterministic model resolves, or, when this
+## body owns a local shoulder camera, the point that camera sees at screen
+## centre. The camera point is presentation-only: server ballistics, replicas,
+## network clients without a resolving weapon and headless bodies keep the
+## shoulder model so the wire and the server never diverge.
+func _aim_point(aim: Transform3D, exclusions: Array[RID]) -> Vector3:
+	var centred := _camera_centre_point(aim, exclusions)
+	if centred.is_finite():
+		return centred
+	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
+	return resolver.shoulder_target(player.get_world_3d().direct_space_state, pivot, aim_recoil,
+		handling.aim_fraction, handling.stance, config.weapon_range, exclusions, aim_shoulder)
+
+
+func _camera_centre_point(aim: Transform3D, exclusions: Array[RID]) -> Vector3:
+	if not third_person_aim or server_ballistics or not is_physics_processing():
+		return Vector3.INF
+	if player.get_node_or_null("LocalInput") == null:
+		return Vector3.INF
+	var active := player.get_viewport().get_camera_3d()
+	# The first-person eye is the shot origin, so only a distinct active camera
+	# (the shoulder rig) needs the shot to converge on what it shows.
+	if active == null or active == camera:
+		return Vector3.INF
+	var origin := active.global_position
+	var point := resolver.camera_target(player.get_world_3d().direct_space_state,
+		active.global_transform, aim.origin, config.weapon_range, exclusions)
+	# A clipped shoulder camera can see the body it rides: a target between the
+	# camera and the eye is not a shot target, so the shoulder model stays.
+	if origin.distance_to(point) <= origin.distance_to(aim.origin):
+		return Vector3.INF
+	if aim.origin.direction_to(point).dot(-aim.basis.z) <= 0.05:
+		return Vector3.INF
+	return point
 
 
 func _intended_direction(aim: Transform3D) -> Vector3:
 	if not third_person_aim:
 		return -aim.basis.z
-	var pivot := (camera.get_parent() as Node3D).global_transform.orthonormalized()
 	var exclusions := hit_exclusions.duplicate()
 	exclusions.append(player.get_rid())
-	var point := resolver.shoulder_target(player.get_world_3d().direct_space_state, pivot, aim_recoil,
-		handling.aim_fraction, handling.stance, config.weapon_range, exclusions)
-	var toward := aim.origin.direction_to(point)
+	var toward := aim.origin.direction_to(_aim_point(aim, exclusions))
 	# A wall clipped by the shoulder camera can be behind the player.
 	return toward if toward.dot(-aim.basis.z) > 0.05 else -aim.basis.z
 

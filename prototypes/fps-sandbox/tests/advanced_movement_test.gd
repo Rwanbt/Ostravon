@@ -182,11 +182,11 @@ func _slope_deceleration(downhill: bool, influence: float) -> float:
 
 
 func _check_prone_transition() -> void:
-	var using_x := false
+	var using_ctrl := false
 	for event in InputMap.action_get_events(&"toggle_prone"):
-		if event is InputEventKey and event.physical_keycode == KEY_X:
-			using_x = true
-	_expect(using_x, "Prone action defaults to X")
+		if event is InputEventKey and event.physical_keycode == KEY_CTRL:
+			using_ctrl = true
+	_expect(using_ctrl, "Prone action defaults to Ctrl")
 	await _place(PRONE_SPOT)
 	var camera_y := _player.first_person_camera.global_position.y
 	await _toggle_prone()
