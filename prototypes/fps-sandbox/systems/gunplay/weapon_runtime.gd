@@ -328,11 +328,9 @@ func request_melee() -> bool:
 
 
 func can_reload_here() -> bool:
-	# Sprinting is a stable grounded posture like walking: the player may start a
-	# reload while running instead of being forced to stop.
-	return can_act() and player.get_movement_state() in [
-		FpsController.State.IDLE, FpsController.State.WALKING,
-		FpsController.State.SPRINTING, FpsController.State.CROUCHED]
+	# Reload is independent of firing and aim. Only a holster or an action
+	# requiring both hands on the environment prevents magazine manipulation.
+	return equipped and not player.is_parkouring()
 
 
 func request_reload() -> void:
@@ -359,7 +357,7 @@ func _physics_process(delta: float) -> void:
 	aim_recoil *= exp(-config.aim_recoil_return * delta)
 	ammo.reconcile_capacity(config.capacity())
 	if reload_remaining > 0.0:
-		if player.is_parkouring() or player.swimming or player.floating_prone:
+		if not can_reload_here():
 			reload_remaining = 0.0
 		else:
 			reload_remaining = maxf(0.0, reload_remaining - delta)

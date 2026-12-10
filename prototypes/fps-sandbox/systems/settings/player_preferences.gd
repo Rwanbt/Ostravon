@@ -22,10 +22,17 @@ const CROSSHAIR_SECTION: StringName = &"crosshair"
 const HUD_SECTION: StringName = &"hud"
 const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
+const LEAN_MODES: Array[StringName] = [&"manual", &"context", &"shared"]
+const LEAN_ACTIVATIONS: Array[StringName] = [&"hold", &"toggle"]
+const LEAN_AUTO_CONDITIONS: Array[StringName] = [&"ads", &"armed", &"always"]
+const LEAN_AUTO_DIRECTIONS: Array[StringName] = [&"shoulder", &"movement", &"smart"]
 const VIEW_RANGES := {
 	&"mouse_sensitivity": Vector2(0.01, 1.0),
 	&"ads_sensitivity": Vector2(0.1, 2.0),
 	&"base_fov": Vector2(55.0, 110.0),
+	&"lean_long_press": Vector2(0.15, 0.60),
+	&"lean_auto_distance": Vector2(0.25, 1.20),
+	&"lean_auto_delay": Vector2(0.0, 0.50),
 }
 const LABEL: String = "Player preferences"
 ## A slider emits a value per step; one write after the movement settles.
@@ -52,6 +59,11 @@ const DEFAULTS := {
 	&"view": {
 		&"mouse_sensitivity": 0.12, &"ads_sensitivity": 1.0, &"base_fov": 75.0,
 		&"camera_view": &"first_person", &"cover_indicator": true,
+		&"immersive_roll": true,
+		&"lean_mode": &"shared", &"lean_activation": &"hold",
+		&"lean_long_press": 0.25, &"lean_auto_enabled": false,
+		&"lean_auto_condition": &"ads", &"lean_auto_direction": &"shoulder",
+		&"lean_auto_distance": 0.65, &"lean_auto_delay": 0.12,
 	},
 }
 
@@ -417,6 +429,10 @@ static func _choices_for(key: StringName) -> Array[StringName]:
 		&"window_mode": return WINDOW_MODES
 		&"vsync": return VSYNC_MODES
 		&"camera_view": return CAMERA_VIEWS
+		&"lean_mode": return LEAN_MODES
+		&"lean_activation": return LEAN_ACTIVATIONS
+		&"lean_auto_condition": return LEAN_AUTO_CONDITIONS
+		&"lean_auto_direction": return LEAN_AUTO_DIRECTIONS
 	return []
 
 

@@ -50,7 +50,7 @@ func _check_solo(path: String) -> void:
 		"Armor track is visible without inventing protection")
 	_expect(hud._stamina_label.text == "100 %" and hud._stamina.value == 1.0,
 		"Solo endurance reads the real full movement budget")
-	body.stamina.spend(63.0)
+	body.stamina.spend(body.stamina.capacity() * 0.63)
 	hud.set_armor_display(30.0, 60.0)
 	await _frames()
 	_expect(hud._stamina_label.text == "37 %" and is_equal_approx(hud._stamina.value, 0.37),

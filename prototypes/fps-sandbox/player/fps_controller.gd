@@ -6,10 +6,11 @@ signal respawned
 
 enum State { IDLE, WALKING, SPRINTING, CROUCHED, AIRBORNE, SLIDING, PRONE, LOWERING, RISING, VAULTING, MANTLING, DODGE_ROLL }
 enum Posture { UPRIGHT, SLIDING, LOWERING, PRONE, RISING, VAULTING, MANTLING, ROLL }
+enum AirSource { FALL, JUMP, PAD, DIVE }
 enum MotionField {
 	POSITION, VELOCITY, YAW, PITCH, REAL_VELOCITY, GROUNDED, NORMAL, HEIGHT, POSTURE, SPEED,
 	DIRECTION, TARGET_SPEED, STEP_GRACE, SLIDE_TIME, SLIDE_VELOCITY, SLIDE_BUFFER, FLAGS,
-	PRONE, PARKOUR, JUMP_PAD, ROLL, STAMINA
+	PRONE, PARKOUR, JUMP_PAD, ROLL, STAMINA, AIR_SOURCE, LEAN
 }
 
 @export_group("Movement")
@@ -17,6 +18,9 @@ enum MotionField {
 @export_range(0.0, 20.0) var sprint_speed: float = 7.5
 @export_range(0.0, 20.0) var crouch_speed: float = 2.2
 @export_range(0.0, 30.0) var jump_impulse: float = 4.5
+@export_range(0.5, 3.0) var jump_ascent_gravity: float = 1.1
+@export_range(0.5, 3.0) var jump_descent_gravity: float = 1.8
+@export_range(0.5, 3.0) var free_fall_gravity: float = 1.0
 @export_range(0.0, 60.0) var acceleration: float = 20.0
 @export_range(0.0, 60.0) var deceleration: float = 18.0
 @export_range(0.0, 40.0) var ground_active_brake: float = 12.0
@@ -117,6 +121,11 @@ var horizontal_speed: float = 0.0
 ## Endurance budget of the movement abilities. Public because the HUD and the
 ## tests read it; the controller is the only writer.
 var stamina := StaminaMeter.new()
+var lean := LeanController.new()
+var shoulder_eye_offset := 0.0
+var swim_speed := 2.1
+var swim_reload_multiplier := 0.6
+var swim_acceleration := 6.0
 # The sprint the body actually holds this step: false once the budget refuses it,
 # so the state, the speed and the spread all agree the player is walking.
 var _sprinting := false
@@ -142,6 +151,14 @@ var _crouch_requested := false
 var _crouch_held := false
 var _ignore_crouch_until_release := false
 var _jump_requested := false
+var _air_source := AirSource.FALL
+# Local lab measurements, never used to drive simulation or sent on the wire.
+var last_jump_airtime := 0.0
+var last_jump_height := 0.0
+var _jump_measurement_active := false
+var _jump_measurement_time := 0.0
+var _jump_measurement_origin := 0.0
+var _jump_measurement_apex := 0.0
 var _jump_pad_contact := -1
 var _jump_pad_cooldown := 0.0
 # One-tick intents, consumed by the next motion step: a jump, a fresh sprint
@@ -192,6 +209,9 @@ func _ready() -> void:
 	_headroom_shape.radius = _capsule.radius
 	_smoothed_target_speed = walk_speed
 	stamina.enabled = stamina_enabled
+	stamina.set_armed(is_instance_valid(_carried_weapon) and _carried_weapon.equipped)
+	if is_instance_valid(_carried_weapon):
+		_carried_weapon.equipment_changed.connect(stamina.set_armed)
 	set_spawn_transform(global_transform)
 
 
@@ -243,10 +263,13 @@ func respawn() -> void:
 	swim_ascend = false
 	_smoothed_target_speed = walk_speed
 	_jump_requested = false
+	_air_source = AirSource.FALL
+	_jump_measurement_active = false
 	_jump_pad_contact = -1
 	_jump_pad_cooldown = 0.0
 	_sprinting = false
 	stamina.refill()
+	lean.reset()
 	reset_physics_interpolation()
 	if not _replaying_motion:
 		respawned.emit()
@@ -301,7 +324,7 @@ func can_dodge_roll(replayed := false) -> bool:
 		and (_posture == Posture.UPRIGHT or _posture == Posture.SLIDING) \
 		and not swimming and not floating_prone and not is_parkouring() \
 		and (replayed or not _replaying_motion) and _roll_remaining <= 0.0 \
-		and _roll_cooldown_remaining <= 0.0 and stamina.allows(StaminaMeter.ROLL_COST)
+		and _roll_cooldown_remaining <= 0.0 and stamina.allows(stamina.stamina_roll_cost)
 
 
 func is_dodge_rolling() -> bool:
@@ -436,6 +459,7 @@ func _advance_motion(delta: float) -> void:
 	if is_parkouring():
 		_update_parkour(delta)
 		stamina.advance(delta, false)
+		_advance_lean(delta)
 		return
 	match _posture:
 		Posture.SLIDING:
@@ -448,13 +472,57 @@ func _advance_motion(delta: float) -> void:
 			_move_prone(delta, crouch_pressed, sprint_pressed)
 	if is_parkouring():
 		stamina.advance(delta, false)
+		_advance_lean(delta)
 		return
+	_sample_jump_measurement(delta)
+	if is_on_floor():
+		_air_source = AirSource.FALL
 	_update_jump_pads(delta)
 	var actual_velocity := get_real_velocity()
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
 	if surface_motion_enabled:
 		_update_ground_surface()
 	stamina.advance(delta, _sprinting)
+	_advance_lean(delta)
+
+
+func _begin_jump_measurement() -> void:
+	if _replaying_motion:
+		return
+	_jump_measurement_active = true
+	_jump_measurement_time = 0.0
+	_jump_measurement_origin = global_position.y
+	_jump_measurement_apex = global_position.y
+
+
+func _sample_jump_measurement(delta: float) -> void:
+	if not _jump_measurement_active or _replaying_motion:
+		return
+	if _air_source != AirSource.JUMP or swimming or is_parkouring():
+		_jump_measurement_active = false
+		return
+	_jump_measurement_time += delta
+	_jump_measurement_apex = maxf(_jump_measurement_apex, global_position.y)
+	if is_on_floor():
+		last_jump_airtime = _jump_measurement_time
+		last_jump_height = _jump_measurement_apex - _jump_measurement_origin
+		_jump_measurement_active = false
+
+
+func _advance_lean(delta: float) -> void:
+	lean.advance(self, delta, _input_direction, _sprinting)
+	if not swimming and not floating_prone:
+		_view_pivot.position.x = lean.offset() + shoulder_eye_offset * (1.0 - absf(lean.amount))
+
+
+func _vertical_gravity() -> float:
+	var gravity := get_gravity().y
+	match _air_source:
+		AirSource.JUMP:
+			return gravity * (jump_ascent_gravity if velocity.y > 0.0 else jump_descent_gravity)
+		AirSource.FALL:
+			return gravity * free_fall_gravity
+	return gravity
 
 
 func _update_jump_pads(delta: float) -> void:
@@ -473,6 +541,7 @@ func _update_jump_pads(delta: float) -> void:
 		_jump_pad_cooldown = pad.cooldown
 		_leave_travel_posture()
 		velocity = pad.launch(velocity)
+		_air_source = AirSource.PAD
 		_step_down_grace = 0.0
 		if not _replaying_motion:
 			pad.present_launch()
@@ -543,10 +612,12 @@ func _move_upright(delta: float) -> void:
 			_update_parkour(delta)
 			return
 		# An empty bar swallows the order instead of lifting the player for free.
-		if stamina.spend(StaminaMeter.JUMP_COST):
+		if stamina.spend(stamina.stamina_jump_cost):
 			velocity.y = jump_impulse
+			_air_source = AirSource.JUMP
+			_begin_jump_measurement()
 	elif not grounded:
-		velocity.y += get_gravity().y * delta
+		velocity.y += _vertical_gravity() * delta
 	elif horizontal.length_squared() > 0.0 and max_step_height > 0.0:
 		_try_step_up(Vector3(horizontal.x, 0.0, horizontal.y) * delta, target)
 
@@ -573,7 +644,7 @@ func _can_slide() -> bool:
 	return _posture == Posture.UPRIGHT and not swimming and _slide_armed and _motion_has_floor() \
 		and _sprint_requested and not _is_crouched() \
 		and not _input_direction.is_zero_approx() and horizontal_speed >= slide_min_speed \
-		and stamina.allows(StaminaMeter.SLIDE_COST)
+		and stamina.allows(stamina.stamina_slide_cost)
 
 
 func _begin_slide() -> void:
@@ -584,7 +655,7 @@ func _begin_slide() -> void:
 	_slide_buffer_remaining = 0.0
 	_slide_pending = false
 	_step_down_grace = 0.0
-	stamina.spend(StaminaMeter.SLIDE_COST)
+	stamina.spend(stamina.stamina_slide_cost)
 	_posture = Posture.SLIDING
 
 
@@ -629,6 +700,8 @@ func _update_slide(delta: float) -> void:
 		_posture = Posture.UPRIGHT
 		_slide_remaining = 0.0
 		velocity.y = jump_impulse
+		_air_source = AirSource.JUMP
+		_begin_jump_measurement()
 		move_and_slide()
 		return
 	move_and_slide()
@@ -648,7 +721,7 @@ func _begin_dodge_roll() -> void:
 	_roll_direction = planar.normalized()
 	_roll_remaining = roll_duration
 	_step_down_grace = 0.0
-	stamina.spend(StaminaMeter.ROLL_COST)
+	stamina.spend(stamina.stamina_roll_cost)
 	# A grounded stance that is not crouched leaps into the roll: standing and
 	# sliding entries dive. A crouched stance is the low roll, and an airborne
 	# entry keeps the momentum it already has, so neither one gains a dive.
@@ -666,6 +739,7 @@ func _begin_dodge_roll() -> void:
 	_posture = Posture.ROLL
 	if _roll_dive:
 		velocity.y = dive_impulse
+		_air_source = AirSource.DIVE
 
 
 func _update_dodge_roll(delta: float) -> void:
@@ -686,7 +760,7 @@ func _update_dodge_roll(delta: float) -> void:
 	elif is_on_floor():
 		velocity.y = 0.0
 	else:
-		velocity.y += get_gravity().y * delta
+		velocity.y += _vertical_gravity() * delta
 	velocity.x = _roll_direction.x * roll_speed
 	velocity.z = _roll_direction.z * roll_speed
 	move_and_slide()
@@ -834,7 +908,7 @@ func _move_prone(delta: float, crouch_pressed: bool, sprint_pressed: bool) -> vo
 		var target_y := fluid.surface_height() - _active_prone_height * 0.62
 		velocity.y = move_toward(velocity.y, clampf((target_y - global_position.y) * 5.0, -1.5, 1.5), delta * 12.0)
 	elif not is_on_floor():
-		velocity.y += get_gravity().y * delta
+		velocity.y += _vertical_gravity() * delta
 	move_and_slide()
 
 
@@ -846,9 +920,11 @@ func _move_swim(delta: float, fluid: LabFluidVolume) -> void:
 	swimming = true
 	_jump_requested = false
 	var direction := global_basis * Vector3(_input_direction.x, 0.0, _input_direction.y)
-	var target := direction * 2.1
-	velocity.x = move_toward(velocity.x, target.x, delta * 6.0)
-	velocity.z = move_toward(velocity.z, target.z, delta * 6.0)
+	var reloading := is_instance_valid(_carried_weapon) and _carried_weapon.reload_remaining > 0.0
+	var speed := swim_speed * (swim_reload_multiplier if reloading else 1.0)
+	var target := direction * speed
+	velocity.x = move_toward(velocity.x, target.x, delta * swim_acceleration)
+	velocity.z = move_toward(velocity.z, target.z, delta * swim_acceleration)
 	var surface_y := fluid.surface_height()
 	var rest_y := surface_y - prone_height * 0.72
 	var vertical := clampf((rest_y - global_position.y) * 4.0, -1.4, 1.4)
@@ -866,6 +942,7 @@ func _move_swim(delta: float, fluid: LabFluidVolume) -> void:
 
 
 func _begin_swim() -> void:
+	_air_source = AirSource.FALL
 	_upright_target_height = standing_height
 	_active_prone_height = prone_height
 	_active_prone_length = prone_length
@@ -1163,7 +1240,7 @@ func capture_network_motion() -> Array:
 	return [global_position, velocity, global_rotation.y, _view_pivot.rotation.x, get_real_velocity(),
 		is_on_floor(), get_floor_normal(), _capsule.height, _posture, horizontal_speed, _input_direction,
 		_smoothed_target_speed, _step_down_grace, _slide_remaining, _slide_velocity, _slide_buffer_remaining, flags,
-		prone, parkour, Vector2(_jump_pad_contact, _jump_pad_cooldown), roll, stamina.capture()]
+		prone, parkour, Vector2(_jump_pad_contact, _jump_pad_cooldown), roll, stamina.capture(), _air_source, lean.capture()]
 
 
 func restore_network_motion(state: Array) -> void:
@@ -1201,6 +1278,10 @@ func restore_network_motion(state: Array) -> void:
 	_jump_pad_cooldown = jump_pad.y
 	_restore_network_roll(state[MotionField.ROLL])
 	stamina.restore(state[MotionField.STAMINA])
+	_air_source = state[MotionField.AIR_SOURCE] as AirSource
+	lean.restore(state[MotionField.LEAN])
+	if not swimming and not floating_prone:
+		_view_pivot.position.x = lean.offset() + shoulder_eye_offset * (1.0 - absf(lean.amount))
 
 
 func _restore_network_roll(roll: Array) -> void:

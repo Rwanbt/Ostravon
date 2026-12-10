@@ -49,11 +49,14 @@ extends Camera3D
 @export_range(0.0, 1.0) var vault_camera_weight: float = 1.0
 
 @export_group("Dodge roll")
-## Camera roll at the deepest point of the dodge roll, in degrees. Zero disables it.
-@export_range(0.0, 40.0) var roll_camera_tilt_degrees: float = 14.0
-## Camera drop at the deepest point of the dodge roll, in meters. Zero disables it.
-@export_range(0.0, 0.5) var roll_camera_dip: float = 0.20
-@export_range(0.0, 40.0) var roll_transition_rate: float = 22.0
+## Immersive follows the actual skeleton turn. Comfort follows the same head
+## height but keeps a level horizon throughout the roll.
+@export var immersive_roll_enabled: bool = true
+@export_range(0.0, 1.0) var roll_head_follow_weight: float = 1.0
+@export_range(0.0, 60.0) var roll_head_follow_rate: float = 36.0
+
+@export_group("Lean")
+@export_range(0.0, 1.0) var lean_camera_rotation_weight: float = 1.0
 
 const SMOOTHING_FAST_RATE: float = 38.0
 const SMOOTHING_SLOW_RATE: float = 7.0
@@ -86,8 +89,8 @@ var _slide_blend: float = 0.0
 var _previous_on_floor: bool = true
 var _previous_vertical_speed: float = 0.0
 var _vault_blend: float = 0.0
-var _roll_blend: float = 0.0
-var _roll_tilt_sign: float = 0.0
+var _roll_head_offset: float = 0.0
+var _visual: CharacterVisual
 var _parkour_view_y: float = 0.0
 # Eye position at the last two physics ticks. The camera blends them itself so
 # that a stair snap absorbed by _step_offset is not also spread over a tick.
@@ -101,6 +104,8 @@ func _ready() -> void:
 	# look rotation, so mouse input never waits for the next physics tick.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_player = _find_player()
+	if is_instance_valid(_player):
+		_visual = _player.get_node_or_null("CharacterVisual") as CharacterVisual
 	fov = base_fov
 	_motion_fov = base_fov
 	position = Vector3.ZERO
@@ -129,8 +134,7 @@ func _on_player_respawned() -> void:
 	_previous_on_floor = true
 	_previous_vertical_speed = 0.0
 	_vault_blend = 0.0
-	_roll_blend = 0.0
-	_roll_tilt_sign = 0.0
+	_roll_head_offset = 0.0
 	_parkour_view_y = _player.global_position.y
 	_reset_tick_eye()
 
@@ -201,7 +205,7 @@ func _process(delta: float) -> void:
 	_update_landing(delta)
 	_update_movement_tilt(delta)
 	_update_slide_framing(delta)
-	_update_roll_framing(delta)
+	_update_roll_head_follow(delta)
 	_update_field_of_view(delta)
 	_update_head_bob(delta)
 	var parkour_offset := _update_parkour_framing(delta)
@@ -209,12 +213,18 @@ func _process(delta: float) -> void:
 	var pivot := get_parent() as Node3D
 	effects_offset = Vector3(_bob_x,
 		_bob_y + _step_offset + _landing_offset - slide_camera_drop * _slide_blend
-		- roll_camera_dip * _roll_blend
 		+ parkour_offset, 0.0)
+	# Head height is measured in world space. An eye-height correction in the
+	# pitched pivot's local Y would push the camera forward into nearby walls.
+	effects_offset += pivot.global_basis.inverse() * (Vector3.UP * _roll_head_offset)
 	position = effects_offset + pivot.global_basis.inverse() * (network_view_offset + _interpolation_offset(pivot))
-	rotation.x = deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x + weapon_aim_recoil.x)
-	rotation.y = deg_to_rad(weapon_kick.y + weapon_aim_recoil.y)
-	rotation.z = _tilt + _roll_tilt_sign * deg_to_rad(roll_camera_tilt_degrees) * _roll_blend
+	var recoil_and_framing := Basis.from_euler(Vector3(
+		deg_to_rad(-3.0) * _vault_blend + deg_to_rad(weapon_kick.x + weapon_aim_recoil.x),
+		deg_to_rad(weapon_kick.y + weapon_aim_recoil.y), _tilt + _lean_visual_angle()))
+	var visual_turn := _roll_visual_turn(pivot)
+	# Compose the rendered somersault ahead of cosmetic recoil. Shot direction is
+	# resolved from the ViewPivot by gunplay, so this never changes ballistics.
+	basis = visual_turn * recoil_and_framing
 
 
 func _interpolation_offset(pivot: Node3D) -> Vector3:
@@ -260,6 +270,9 @@ func _update_landing(delta: float) -> void:
 
 
 func _update_movement_tilt(delta: float) -> void:
+	if _visual != null and _visual.is_roll_visual_active():
+		_tilt = 0.0
+		return
 	var target := 0.0
 	if movement_tilt_degrees > 0.0 and _player.is_on_floor():
 		var lateral_speed := _player.velocity.dot(_player.global_basis.x)
@@ -284,20 +297,47 @@ func _update_slide_framing(delta: float) -> void:
 		_slide_blend = 0.0
 
 
-func _update_roll_framing(delta: float) -> void:
+func set_immersive_roll_enabled(enabled: bool) -> void:
+	immersive_roll_enabled = enabled
+
+
+func _update_roll_head_follow(delta: float) -> void:
 	var target := 0.0
-	if _player.is_dodge_rolling():
-		# One tuck per roll: the dip and the lean peak mid-roll and return to
-		# zero before the roll ends, so the camera rights itself with the body.
-		target = sin(PI * _player.get_roll_progress())
-		_roll_tilt_sign = -signf(_player.get_roll_direction().dot(_player.global_basis.x))
-	if roll_transition_rate <= 0.0:
-		_roll_blend = target
+	if _visual != null and _visual.is_roll_visual_active():
+		var capsule := _player.get_node_or_null("Capsule") as CollisionShape3D
+		if capsule != null and capsule.shape is CapsuleShape3D:
+			var shape := capsule.shape as CapsuleShape3D
+			var head_y := _visual.get_head_global_position().y - _player.global_position.y
+			# Keep the viewpoint inside the occupied collision capsule. A visual hand
+			# or head may briefly reach beyond the collider during the dive.
+			var inset := shape.radius * 0.5
+			var safe_y := clampf(head_y, inset, shape.height - inset)
+			target = (safe_y - (get_parent() as Node3D).position.y) * roll_head_follow_weight
+	if roll_head_follow_rate <= 0.0:
+		_roll_head_offset = target
 	else:
-		_roll_blend = lerpf(_roll_blend, target, 1.0 - exp(-roll_transition_rate * delta))
-	if _roll_blend < 0.0005:
-		_roll_blend = 0.0
-		_roll_tilt_sign = 0.0
+		_roll_head_offset = lerpf(_roll_head_offset, target,
+			1.0 - exp(-roll_head_follow_rate * delta))
+	if absf(_roll_head_offset) < 0.0005 and is_zero_approx(target):
+		_roll_head_offset = 0.0
+
+
+func _roll_visual_turn(pivot: Node3D) -> Basis:
+	if not immersive_roll_enabled or _visual == null or not _visual.is_roll_visual_active():
+		return Basis.IDENTITY
+	var axis := _visual.get_roll_axis()
+	if axis.is_zero_approx():
+		return Basis.IDENTITY
+	var angle := _visual.get_roll_rotation()
+	# The frozen axis belongs to world space. Conjugating with the current look
+	# pivot allows free mouse look without twisting the roll toward the gaze.
+	return pivot.global_basis.inverse() * Basis(axis, angle) * pivot.global_basis
+
+
+func _lean_visual_angle() -> float:
+	if _player.is_dodge_rolling() or (_visual != null and _visual.is_roll_visual_active()):
+		return 0.0
+	return -_player.lean.angle() * lean_camera_rotation_weight
 
 
 func _update_field_of_view(delta: float) -> void:

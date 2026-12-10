@@ -11,6 +11,9 @@ const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 
 var network_input := false
+var lean_side := 0
+var shoulder_side := 1
+var _lean_input := LeanInput.new()
 
 @onready var _weapon := get_parent().get_node_or_null("GunplayWeapon") as GunplayWeapon
 
@@ -47,7 +50,7 @@ func _ready() -> void:
 	_preferences.changed.connect(_apply_view_preferences)
 
 
-func _apply_view_preferences(section: StringName, _key: StringName) -> void:
+func _apply_view_preferences(section: StringName, key: StringName) -> void:
 	if section != &"view":
 		return
 	mouse_sensitivity = float(_preferences.get_value(&"view", &"mouse_sensitivity"))
@@ -55,6 +58,9 @@ func _apply_view_preferences(section: StringName, _key: StringName) -> void:
 	var camera := _player.get_node_or_null("ViewPivot/FirstPersonCamera") as FpsCameraEffects
 	if camera != null:
 		camera.base_fov = float(_preferences.get_value(&"view", &"base_fov"))
+		camera.set_immersive_roll_enabled(bool(_preferences.get_value(&"view", &"immersive_roll")))
+	if String(key).begins_with("lean_"):
+		_reset_lean_input()
 
 
 func activate() -> void:
@@ -80,6 +86,7 @@ func set_capture(captured: bool) -> void:
 func set_suspended(suspended: bool) -> void:
 	_suspended = suspended
 	if suspended:
+		_reset_lean_input()
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
@@ -100,6 +107,9 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active or _suspended:
+		return
+	if _captured and _handle_lean_event(event):
+		get_viewport().set_input_as_handled()
 		return
 	if _captured and event.is_action_pressed(&"crouch"):
 		_crouch_tap_pending = true
@@ -173,6 +183,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
 	var sprint := Input.is_action_pressed(&"sprint")
+	_sample_lean(delta, direction, sprint)
 	var crouch := Input.is_action_pressed(&"crouch")
 	var jump := jump_tap or Input.is_action_just_pressed(&"jump")
 	var prone := Input.is_action_just_pressed(&"toggle_prone")
@@ -199,9 +210,89 @@ func _set_capture(captured: bool) -> void:
 	if changed:
 		capture_changed.emit(captured)
 	if not captured:
+		_reset_lean_input()
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
 		_dodge_tap_pending = false
 		_player.swim_ascend = false
 		_player.set_move_intent(Vector2.ZERO, false, false)
+
+
+func _lean_pref(key: StringName) -> Variant:
+	return _preferences.get_value(&"view", key) if _preferences != null else PlayerPreferences.DEFAULTS[&"view"][key]
+
+
+func _handle_lean_event(event: InputEvent) -> bool:
+	var presentation := _player.get_node_or_null("Presentation") as FpsPresentation
+	if presentation == null:
+		return false
+	if event.is_action_pressed(&"swap_shoulder") and not event.is_echo():
+		if _lean_pref(&"lean_mode") == &"shared":
+			_lean_input.press_shoulder()
+		else:
+			presentation.swap_shoulder()
+		return true
+	if event.is_action_released(&"swap_shoulder"):
+		if _lean_input.release_shoulder():
+			presentation.swap_shoulder()
+		return true
+	if _lean_pref(&"lean_activation") == &"toggle" and not event.is_echo():
+		if event.is_action_pressed(&"lean_left"):
+			_lean_input.toggle_direction(-1)
+			return true
+		if event.is_action_pressed(&"lean_right"):
+			_lean_input.toggle_direction(1)
+			return true
+		if event.is_action_pressed(&"lean"):
+			_lean_input.toggle_context()
+			return true
+	return false
+
+
+func _sample_lean(delta: float, direction: Vector2, sprint: bool) -> void:
+	var presentation := _player.get_node_or_null("Presentation") as FpsPresentation
+	if presentation == null:
+		return
+	var shoulder := 1 if presentation.get_shoulder() == FpsPresentation.Shoulder.RIGHT else -1
+	shoulder_side = shoulder
+	var toggle: bool = _lean_pref(&"lean_activation") == &"toggle"
+	_lean_input.advance_shoulder(delta, float(_lean_pref(&"lean_long_press")), toggle)
+	var left := Input.is_action_pressed(&"lean_left")
+	var right := Input.is_action_pressed(&"lean_right")
+	var context := Input.is_action_pressed(&"lean")
+	var preferred := shoulder
+	if _lean_pref(&"lean_mode") == &"manual" and absf(direction.x) > 0.2:
+		preferred = int(signf(direction.x))
+	lean_side = _lean_input.manual_side(left, right, context, preferred, toggle)
+	var manual := left or right or context or _lean_input.shoulder_long or lean_side != 0
+	if manual or sprint or not _auto_lean_enabled():
+		_lean_input.update_auto(0, delta, 0.0)
+	else:
+		var mode: StringName = _lean_pref(&"lean_auto_direction")
+		preferred = shoulder
+		if mode == &"movement" and absf(direction.x) > 0.2:
+			preferred = int(signf(direction.x))
+		elif mode == &"smart" and _lean_input.auto_side != 0:
+			preferred = _lean_input.auto_side
+		var candidate := _player.lean.auto_candidate(_player, float(_lean_pref(&"lean_auto_distance")),
+			preferred, mode == &"smart", _lean_input.auto_side)
+		lean_side = _lean_input.update_auto(candidate, delta, float(_lean_pref(&"lean_auto_delay")))
+	if not network_input:
+		_player.lean.set_intent(lean_side)
+
+
+func _auto_lean_enabled() -> bool:
+	if not bool(_lean_pref(&"lean_auto_enabled")):
+		return false
+	match _lean_pref(&"lean_auto_condition"):
+		&"ads": return _weapon != null and _weapon.equipped and Input.is_action_pressed(&"aim")
+		&"armed": return _weapon != null and _weapon.equipped
+	return true
+
+
+func _reset_lean_input() -> void:
+	_lean_input.reset()
+	lean_side = 0
+	if _player != null:
+		_player.lean.set_intent(0)

@@ -231,6 +231,13 @@ var _roll_axis_locked := false
 ## procedural rolls aim every bone from this fixed pose so the tuck and the dive
 ## reach cannot change direction in a single frame.
 var _roll_reference: Array[Transform3D] = []
+var _head_bone: int = -1
+var _lean_spine_bone: int = -1
+var _lean_angle: float = 0.0
+var _lean_offset: float = 0.0
+var _lean_spine_translation := Vector3.ZERO
+const LEAN_SPINE_BONES: Array[StringName] = [&"spine_01", &"spine_02", &"spine_03"]
+const LEAN_SPINE_WEIGHTS: Array[float] = [0.25, 0.35, 0.40]
 
 
 func _ready() -> void:
@@ -244,6 +251,9 @@ func _ready() -> void:
 		arms.hide()
 	_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	_skeleton = _find_skeleton(model)
+	if _skeleton != null:
+		_head_bone = _skeleton.find_bone(&"Head")
+		_lean_spine_bone = _skeleton.find_bone(&"spine_01")
 	_full_mesh = model.find_child("Mannequin", true, false) as MeshInstance3D
 	_lower_mesh = model.find_child("LowerBody", true, false) as MeshInstance3D
 	_fps_torso = model.find_child("FpsChest", true, false) as MeshInstance3D
@@ -695,6 +705,58 @@ func get_skeleton() -> Skeleton3D:
 	return _skeleton
 
 
+## The actual posed head centre, including the roll pivot and grounded tuck.
+## Empty visuals fall back to their own origin instead of exposing stale poses.
+func get_head_global_position() -> Vector3:
+	if _skeleton == null or _head_bone < 0:
+		return global_position
+	return _skeleton.to_global(_skeleton.get_bone_global_pose(_head_bone).origin)
+
+
+## The visual head follows the authoritative lean reach. The pelvis, legs and
+## capsule remain untouched; angle and offset are supplied by the same controller.
+func set_lean_pose(angle: float, horizontal_offset: float) -> void:
+	_lean_angle = angle
+	_lean_offset = horizontal_offset
+
+
+func _clear_lean_translation() -> void:
+	if _lean_spine_bone < 0 or _lean_spine_translation.is_zero_approx():
+		return
+	_skeleton.set_bone_pose_position(_lean_spine_bone,
+		_skeleton.get_bone_pose_position(_lean_spine_bone) - _lean_spine_translation)
+	_lean_spine_translation = Vector3.ZERO
+
+
+func _apply_upper_body_lean() -> void:
+	if _lean_spine_bone < 0 or _motion == Motion.ROLL:
+		return
+	if absf(_lean_angle) < 0.0001 and absf(_lean_offset) < 0.0001:
+		return
+	var head_before := get_head_global_position()
+	for index in LEAN_SPINE_BONES.size():
+		var bone := _skeleton.find_bone(LEAN_SPINE_BONES[index])
+		if bone >= 0:
+			var authored := _skeleton.get_bone_pose_rotation(bone)
+			_skeleton.set_bone_pose_rotation(bone,
+				authored * Quaternion(Vector3.BACK,
+					_lean_angle * LEAN_SPINE_WEIGHTS[index]))
+	# Animation clips do not all place the head at the same height or facing.
+	# Correct the residual in the spine's parent frame after the authored lean,
+	# so its world-space horizontal displacement equals the collision-tested reach.
+	var angular_delta := get_head_global_position() - head_before
+	angular_delta.y = 0.0
+	var desired_delta := global_basis.x * _lean_offset
+	var correction_world := desired_delta - angular_delta
+	var parent := _skeleton.get_bone_parent(_lean_spine_bone)
+	var parent_basis := _skeleton.global_basis
+	if parent >= 0:
+		parent_basis *= _skeleton.get_bone_global_pose(parent).basis
+	_lean_spine_translation = parent_basis.inverse() * correction_world
+	_skeleton.set_bone_pose_position(_lean_spine_bone,
+		_skeleton.get_bone_pose_position(_lean_spine_bone) + _lean_spine_translation)
+
+
 func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed: bool) -> void:
 	var duration := _animation_player.get_animation(clip).length
 	var previous_phase := _phase
@@ -706,10 +768,17 @@ func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed
 	else:
 		_phase = clampf(phase, 0.0, 1.0)
 	var drawable := _full_mesh.visible or _lower_mesh.visible
+	# First-person rolls still need the posed skeleton and its grounded pivot:
+	# hiding the skin must not freeze the head that the camera follows.
+	var poses_head := _motion == Motion.ROLL or _roll_spinning
 	# The gait tree advances even in head-hidden first person so the same actual
 	# animation playhead drives the contact event and the visible skeleton.
 	var track_contacts := FOOT_CONTACTS.has(clip) and (drawable or foot_contact.has_connections())
-	if drawable or track_contacts:
+	if drawable or track_contacts or poses_head:
+		# Remove the previous frame's correction before evaluating a new authored
+		# pose. Some clips animate only rotations, so relying on advance() to reset
+		# bone positions would accumulate a translation every tick.
+		_clear_lean_translation()
 		if phase >= 0.0:
 			_tree.set("parameters/Seek_%s/seek_request" % clip, duration * _phase)
 		_tree.advance(delta)
@@ -719,10 +788,11 @@ func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed
 			# Advancing rewrites every bone, so the roll pose lands on top of it.
 			# The dive reach and the tuck are layered, reach first.
 			_apply_roll_pose()
+		_apply_upper_body_lean()
 		if drawable:
 			_update_fps_torso()
-			if poses_roll:
-				_update_roll_grounding()
+		if poses_roll and (drawable or poses_head):
+			_update_roll_grounding()
 	if track_contacts:
 		_phase = fposmod(float(_tree.get("parameters/%s/current_position" % clip)) / duration, 1.0)
 		if not changed:

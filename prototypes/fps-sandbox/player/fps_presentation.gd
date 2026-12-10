@@ -7,11 +7,11 @@ enum CameraView { FIRST_PERSON, THIRD_PERSON, TRUE_FIRST_PERSON }
 ## calibrated with; the side belongs to the local player only.
 enum Shoulder { RIGHT, LEFT }
 
-## Lateral camera offset of each view, in meters. First person stays inside the
-## 0.32 m body capsule, so the eye can never enter a wall. Third person only
-## moves the SpringArm origin: the arm's own sweep keeps owning the camera
-## collision, and 0.55 m sits inside the 0.48-0.62 m shoulder framing the
-## gunplay already uses.
+## Lateral camera offset of each view, in meters. The first-person shoulder
+## displacement stays within the standing body capsule on its own; lean is
+## checked independently by LeanController's obstacle probe. Third person only
+## moves the SpringArm origin: its own sweep owns camera collision, and 0.55 m
+## matches the existing shoulder framing used by gunplay.
 const FIRST_PERSON_SHOULDER_OFFSET: float = 0.16
 const THIRD_PERSON_SHOULDER_OFFSET: float = 0.55
 ## Lateral travel speed of the swap, in seconds^-1. It matches the gunplay
@@ -50,6 +50,7 @@ func _ready() -> void:
 	_boom.process_mode = Node.PROCESS_MODE_DISABLED
 	_visual.set_view(CharacterVisual.View.HIDDEN)
 	_shoulder_lateral = _shoulder_target()
+	_publish_shoulder_eye_offset()
 	_push_aim_shoulder()
 
 
@@ -57,6 +58,7 @@ func configure_network(observer: bool, replica: bool) -> void:
 	_networked = true
 	_push_aim_shoulder()
 	_network_local = not observer
+	_publish_shoulder_eye_offset()
 	set_process_unhandled_input(not observer)
 	if observer:
 		_camera_view = CameraView.THIRD_PERSON
@@ -68,6 +70,9 @@ func configure_network(observer: bool, replica: bool) -> void:
 
 func present_replica(state: FpsController.State, observed: Vector3, delta: float,
 		pose: Vector3 = Vector3(-1.0, 0.0, 0.0)) -> void:
+	# Network replicas do not run this node's local physics callback. Consume the
+	# interpolated authoritative lean before presenting their skeleton pose.
+	_visual.set_lean_pose(_body.lean.angle(), _body.lean.offset())
 	_visual.present(_motion_for(state), _body.global_basis.inverse() * observed,
 		state == FpsController.State.SPRINTING, pose.y, delta, pose.x,
 		state == FpsController.State.RISING, pose.z, _body.get_roll_direction())
@@ -83,6 +88,7 @@ func set_camera_view(view: CameraView) -> void:
 	# The two views use very different distances; jump to the new side instead
 	# of sliding the first-person eye through a third-person offset.
 	_shoulder_lateral = _shoulder_target()
+	_publish_shoulder_eye_offset()
 	_boom.process_mode = Node.PROCESS_MODE_INHERIT if view == CameraView.THIRD_PERSON else Node.PROCESS_MODE_DISABLED
 	_sync_body_view()
 	if _weapon != null:
@@ -110,13 +116,8 @@ func get_shoulder_blend() -> float:
 	return clampf(_shoulder_lateral / FIRST_PERSON_SHOULDER_OFFSET, -1.0, 1.0)
 
 
-## @return the side the gunplay must resolve its shoulder line and its barrel
-## from. A networked session keeps the authored right side: the server resolves
-## shots from its own centred pivot and the wire carries no shoulder side yet, so
-## the local view must not move the line the server is going to use.
+## The selected side is also sent to the server for authoritative gunplay.
 func get_aim_shoulder() -> float:
-	if _networked:
-		return 1.0
 	return 1.0 if _shoulder == Shoulder.RIGHT else -1.0
 
 
@@ -137,6 +138,13 @@ func _push_aim_shoulder() -> void:
 		_weapon.aim_shoulder = get_aim_shoulder()
 
 
+func _publish_shoulder_eye_offset() -> void:
+	# Physics owns the final pivot for local shots and rollback. Presentation
+	# publishes only its independently blended shoulder contribution.
+	_body.shoulder_eye_offset = 0.0 if _networked \
+		or _camera_view == CameraView.THIRD_PERSON else _shoulder_lateral
+
+
 func _shoulder_target() -> float:
 	var distance := THIRD_PERSON_SHOULDER_OFFSET if _camera_view == CameraView.THIRD_PERSON \
 		else FIRST_PERSON_SHOULDER_OFFSET
@@ -149,21 +157,25 @@ func _process(delta: float) -> void:
 	_shoulder_lateral = lerpf(_shoulder_lateral, target, 1.0 - exp(-SHOULDER_SWAP_RATE * delta))
 	if absf(_shoulder_lateral - target) < SHOULDER_SETTLED:
 		_shoulder_lateral = target
+	_publish_shoulder_eye_offset()
+	var lean_amount := clampf(_body.lean.amount, -1.0, 1.0)
+	var lean_offset := _body.lean.offset()
+	var shoulder_amount := _shoulder_lateral * (1.0 - absf(lean_amount))
 	if _camera_view == CameraView.THIRD_PERSON:
-		if not _body.swimming:
+		if not _body.swimming and is_zero_approx(lean_amount):
 			# The swim envelope owns the pivot when the eye follows the head end
 			# of the floating capsule; only the standing eye is re-centred.
 			_pivot.position.x = 0.0
 		# WeaponVisual writes the whole arm position every frame. The lateral
 		# term is the presentation's; height, depth and aim recoil stay gunplay's.
-		_boom.position.x = _clamp_shoulder_lateral(_shoulder_lateral)
+		_boom.position.x = _clamp_shoulder_lateral(shoulder_amount)
 	elif not _body.swimming and not _body.floating_prone:
 		# The weapon derives its shot geometry from the pivot, so the first-person
 		# eye offset belongs to the pivot: the camera and the shot line move
 		# together and the crosshair stays on the shot. A networked session is
-		# resolved from the server's own centred pivot, so its local eye stays on
-		# the body axis; the third-person framing above is view-only either way.
-		_pivot.position.x = 0.0 if _networked else _shoulder_lateral
+		# resolved from the server's own pivot, so network shoulder framing is
+		# centred locally. The server still receives the chosen shoulder side.
+		_pivot.position.x = lean_offset + (0.0 if _networked else shoulder_amount)
 
 
 ## Keeps the SpringArm origin out of the wall beside the body: the arm's sweep
@@ -199,7 +211,9 @@ func _sync_body_view() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if InputMap.has_action(&"swap_shoulder") and event.is_action_pressed(&"swap_shoulder"):
-		if _local_input_ready():
+		# LocalInput owns tap/hold gestures. Keep the legacy fallback for standalone
+		# presentation tests that instantiate the visual without local controls.
+		if _body.get_node_or_null("LocalInput") == null and _local_input_ready():
 			swap_shoulder()
 			get_viewport().set_input_as_handled()
 		return
@@ -242,6 +256,7 @@ func _local_input_ready() -> bool:
 
 func _physics_process(delta: float) -> void:
 	var state := _body.get_movement_state()
+	_visual.set_lean_pose(_body.lean.angle(), _body.lean.offset())
 	var motion := CharacterVisual.Motion.SWIM if _body.swimming else _motion_for(state)
 	var observed := _body.velocity if _body.is_parkouring() else _body.get_real_velocity()
 	var local_velocity := _body.global_basis.inverse() * observed

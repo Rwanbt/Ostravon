@@ -31,12 +31,42 @@ const EXHAUSTED_THRESHOLD := 30.0
 
 var enabled := true
 var value := MAXIMUM
+var stamina_base_capacity := MAXIMUM:
+	set(next):
+		var remaining := ratio()
+		stamina_base_capacity = maxf(next, 1.0)
+		value = remaining * capacity()
+var stamina_unarmed_multiplier := 2.0:
+	set(next):
+		var remaining := ratio()
+		stamina_unarmed_multiplier = maxf(next, 1.0)
+		value = remaining * capacity()
+var stamina_sprint_drain := SPRINT_DRAIN
+var stamina_roll_cost := ROLL_COST
+var stamina_slide_cost := SLIDE_COST
+var stamina_jump_cost := JUMP_COST
+var stamina_regeneration := REGENERATION
+var stamina_regeneration_delay := REGENERATION_DELAY
+var stamina_recovery_threshold := EXHAUSTED_THRESHOLD
+var _armed := true
 var _quiet := 0.0
 var _exhausted := false
 
 
 func ratio() -> float:
-	return clampf(value / MAXIMUM, 0.0, 1.0)
+	return clampf(value / capacity(), 0.0, 1.0)
+
+
+func capacity() -> float:
+	return stamina_base_capacity * (1.0 if _armed else stamina_unarmed_multiplier)
+
+
+func set_armed(armed: bool) -> void:
+	if armed == _armed:
+		return
+	var remaining := ratio()
+	_armed = armed
+	value = remaining * capacity()
 
 
 func is_exhausted() -> bool:
@@ -71,32 +101,33 @@ func advance(delta: float, sprinting: bool) -> void:
 		return
 	_quiet = maxf(0.0, _quiet - delta)
 	if sprinting and value > 0.0:
-		_consume(SPRINT_DRAIN * delta)
+		_consume(stamina_sprint_drain * delta)
 	if sprinting or _quiet > 0.0:
 		return
-	value = minf(MAXIMUM, value + REGENERATION * delta)
-	if _exhausted and value >= EXHAUSTED_THRESHOLD:
+	value = minf(capacity(), value + stamina_regeneration * delta)
+	if _exhausted and ratio() * 100.0 >= stamina_recovery_threshold:
 		_exhausted = false
 
 
 func refill() -> void:
-	value = MAXIMUM
+	value = capacity()
 	_quiet = 0.0
 	_exhausted = false
 
 
 func capture() -> Array:
-	return [value, _quiet, _exhausted]
+	return [value, _quiet, _exhausted, _armed]
 
 
 func restore(state: Array) -> void:
 	value = state[0]
 	_quiet = state[1]
 	_exhausted = state[2]
+	_armed = state[3]
 
 
 func _consume(amount: float) -> void:
 	value = maxf(0.0, value - amount)
-	_quiet = REGENERATION_DELAY
+	_quiet = stamina_regeneration_delay
 	if value <= 0.0001:
 		_exhausted = true

@@ -296,7 +296,9 @@ func _process(delta: float) -> void:
 	# Stays drawn until the lowering motion reaches the bottom, so a holster order
 	# is something the player sees instead of a model that vanishes.
 	var drawn := _equip_weight > 0.0
-	_first.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and not observer and not third \
+	var water := _weapon.player.swimming or _weapon.player.floating_prone
+	var reloading := _weapon.reload_remaining > 0.0
+	_first.visible = (not water or reloading) and not observer and not third \
 		and (_melee_time > 0.0 or (drawn and _stow < 0.92 and (cfg.scope_zoom <= 1.0 or _aim < 0.52)))
 	for child in _first.get_children():
 		if child is Node3D and child != _arms and not child is Marker3D:
@@ -312,7 +314,7 @@ func _process(delta: float) -> void:
 
 func _posture_weights() -> Vector2:
 	if _weapon.player.swimming or _weapon.player.floating_prone:
-		return Vector2.ONE
+		return Vector2(0.35, 0.0) if _weapon.reload_remaining > 0.0 else Vector2.ONE
 	# X lowers the weapon; Y withdraws the camera rig for tight body poses.
 	match _weapon.handling.stance:
 		GunplayHandling.Stance.SPRINT: return Vector2(0.48, 0.0)
@@ -321,6 +323,8 @@ func _posture_weights() -> Vector2:
 		GunplayHandling.Stance.SLIDE: return Vector2(0.45, 0.0)
 		GunplayHandling.Stance.PRONE: return Vector2(0.03, 0.0)
 		GunplayHandling.Stance.HANDS_BUSY:
+			if _weapon.player.is_dodge_rolling() and _weapon.reload_remaining > 0.0:
+				return Vector2(0.45, 0.0)
 			return Vector2.ONE
 	return Vector2.ZERO
 
@@ -403,7 +407,8 @@ func _update_cameras(delta: float, cfg: GunplayConfig, third: bool) -> void:
 func _update_third(delta: float, third: bool) -> void:
 	if not is_instance_valid(_third):
 		return
-	_third.visible = not _weapon.player.swimming and not _weapon.player.floating_prone and _weapon.equipped and third and _stow < 0.92
+	var water := _weapon.player.swimming or _weapon.player.floating_prone
+	_third.visible = (not water or _weapon.reload_remaining > 0.0) and _weapon.equipped and third and _stow < 0.92
 	# The torso has to face the camera yaw while the barrel holds the firing
 	# axis, or the arms would reach across the chest; a reloading or lowering
 	# weapon hands the body back to the travel-facing gait.
@@ -453,7 +458,7 @@ func _align_third_grip() -> void:
 func _update_poses(delta: float, usable: bool) -> void:
 	if not _pose_ready:
 		return
-	var desired_weight := float(is_instance_valid(_third) and _third.visible and usable)
+	var desired_weight := float(is_instance_valid(_third) and _third.visible and (usable or _weapon.reload_remaining > 0.0))
 	_upper_weight = lerpf(_upper_weight, desired_weight, 1.0 - exp(-12.0 * delta))
 	# Shoulder view always shows a live reticle, so the body holds the authored
 	# aim clip there even at hip; only the range frame uses the idle clip.
@@ -471,9 +476,10 @@ func _update_poses(delta: float, usable: bool) -> void:
 		phase = 1.0 - _fire_time / SHOT_POSE_TIME
 	var action_time := _pose_clip_length(clip) * phase
 	var weight := _upper_weight
-	if clip == &"Pistol_Reload" and _weapon.handling.stance in [
-			GunplayHandling.Stance.PRONE, GunplayHandling.Stance.SLIDE]:
-		weight = 0.0
+	# Preserve the roll tuck and the supporting arm while prone; the weapon
+	# and the reload timeline remain visible, without overriding the whole pose.
+	if clip == &"Pistol_Reload" and (_weapon.player.is_dodge_rolling() or _weapon.handling.stance == GunplayHandling.Stance.PRONE):
+		weight *= 0.35
 	_pose.update(weight, clip, rate, action_time, _low_pose.weight)
 	if _world_punch != null:
 		var key := _sample_strike_pose(1.0 - _melee_time / MELEE_POSE_TIME)

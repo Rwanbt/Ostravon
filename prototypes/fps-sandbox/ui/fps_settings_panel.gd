@@ -74,8 +74,46 @@ const MOVEMENT_ROWS: Array[Dictionary] = [
 	{"key": &"animation_debug", "label": "Diagnostic animation (0/1)", "target": &"visual", "min": 0.0, "max": 1.0, "step": 1.0, "decimals": 0, "group": GROUP_ANIMATIONS},
 ]
 
-const CATEGORIES: Array[Dictionary] = MOVEMENT_CATEGORIES + GunplayTuning.CATEGORIES
-const ROW_SPECS: Array[Dictionary] = MOVEMENT_ROWS + GunplayTuning.ROWS
+const MOBILITY_CATEGORIES: Array[Dictionary] = [
+	{"id": &"roll", "label": "Roulade"},
+	{"id": &"stamina", "label": "Endurance"},
+	{"id": &"lean", "label": "Inclinaison"},
+	{"id": &"swim", "label": "Nage"},
+]
+const MOBILITY_ROWS: Array[Dictionary] = [
+	{"key": &"jump_impulse", "label": "Saut : impulsion (m/s)", "target": &"player", "min": 1.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": &"movement"},
+	{"key": &"jump_ascent_gravity", "label": "Saut : gravité montée (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"jump_descent_gravity", "label": "Saut : gravité descente (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"free_fall_gravity", "label": "Chute : gravité (×)", "target": &"player", "min": 0.5, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"movement"},
+	{"key": &"roll_duration", "label": "Durée (s)", "target": &"player", "min": 0.2, "max": 1.2, "step": 0.01, "decimals": 2, "group": &"roll"},
+	{"key": &"roll_speed", "label": "Vitesse (m/s)", "target": &"player", "min": 1.0, "max": 12.0, "step": 0.1, "decimals": 1, "group": &"roll"},
+	{"key": &"roll_cooldown", "label": "Recharge de roulade (s)", "target": &"player", "min": 0.0, "max": 2.0, "step": 0.05, "decimals": 2, "group": &"roll"},
+	{"key": &"dive_impulse", "label": "Impulsion plongeon (m/s)", "target": &"player", "min": 0.0, "max": 10.0, "step": 0.1, "decimals": 1, "group": &"roll"},
+	{"key": &"roll_head_follow_weight", "label": "Suivi vertical tête (×)", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"roll"},
+	{"key": &"roll_head_follow_rate", "label": "Vitesse de suivi", "target": &"camera", "min": 0.0, "max": 60.0, "step": 1.0, "decimals": 0, "group": &"roll"},
+	{"key": &"stamina_base_capacity", "label": "Capacité armée", "target": &"stamina", "min": 25.0, "max": 300.0, "step": 5.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_unarmed_multiplier", "label": "Bonus sans arme (×)", "target": &"stamina", "min": 1.0, "max": 4.0, "step": 0.1, "decimals": 1, "group": &"stamina"},
+	{"key": &"stamina_sprint_drain", "label": "Sprint (pts/s)", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_jump_cost", "label": "Coût saut", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_slide_cost", "label": "Coût glissade", "target": &"stamina", "min": 0.0, "max": 50.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_roll_cost", "label": "Coût roulade", "target": &"stamina", "min": 0.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_regeneration", "label": "Récupération (pts/s)", "target": &"stamina", "min": 0.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"stamina_regeneration_delay", "label": "Délai récupération (s)", "target": &"stamina", "min": 0.0, "max": 3.0, "step": 0.05, "decimals": 2, "group": &"stamina"},
+	{"key": &"stamina_recovery_threshold", "label": "Seuil épuisement (%)", "target": &"stamina", "min": 5.0, "max": 80.0, "step": 1.0, "decimals": 0, "group": &"stamina"},
+	{"key": &"lean_max_angle", "label": "Angle maximal (°)", "target": &"lean", "min": 0.0, "max": 30.0, "step": 1.0, "decimals": 0, "group": &"lean"},
+	{"key": &"lean_max_offset", "label": "Décalage maximal (m)", "target": &"lean", "min": 0.0, "max": 0.45, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_enter_time", "label": "Transition entrée (s)", "target": &"lean", "min": 0.03, "max": 0.5, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_exit_time", "label": "Transition sortie (s)", "target": &"lean", "min": 0.03, "max": 0.5, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_collision_margin", "label": "Marge collision (m)", "target": &"lean", "min": 0.02, "max": 0.15, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_cover_hysteresis", "label": "Hystérésis couverture (m)", "target": &"lean", "min": 0.0, "max": 0.3, "step": 0.01, "decimals": 2, "group": &"lean"},
+	{"key": &"lean_camera_rotation_weight", "label": "Rotation caméra (×)", "target": &"camera", "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"lean"},
+	{"key": &"swim_speed", "label": "Vitesse de nage (m/s)", "target": &"player", "min": 0.5, "max": 6.0, "step": 0.1, "decimals": 1, "group": &"swim"},
+	{"key": &"swim_reload_multiplier", "label": "Vitesse en recharge (×)", "target": &"player", "min": 0.1, "max": 1.0, "step": 0.05, "decimals": 2, "group": &"swim"},
+	{"key": &"swim_acceleration", "label": "Accélération (m/s²)", "target": &"player", "min": 1.0, "max": 20.0, "step": 0.5, "decimals": 1, "group": &"swim"},
+]
+
+const CATEGORIES: Array[Dictionary] = MOVEMENT_CATEGORIES + MOBILITY_CATEGORIES + GunplayTuning.CATEGORIES
+const ROW_SPECS: Array[Dictionary] = MOVEMENT_ROWS + MOBILITY_ROWS + GunplayTuning.ROWS
 
 const SAVE_DEBOUNCE_SECONDS: float = 0.4
 const LABEL_LAUNCH: String = "Profil : valeurs de lancement"
@@ -118,6 +156,10 @@ var _value_labels: Dictionary[StringName, Label] = {}
 var _row_nodes: Dictionary[StringName, HBoxContainer] = {}
 var _category_rail: VBoxContainer
 var _category_title: Label
+var _mobility_diagnostics: Label
+var _mobility_reset: Button
+var _mobility_export: Button
+var _mobility_defaults: Dictionary[StringName, float] = {}
 var _category_actions: HFlowContainer
 var _category_buttons: Dictionary[StringName, Button] = {}
 var _active_category: StringName = CATEGORY_ALL
@@ -153,6 +195,8 @@ func _ready() -> void:
 		_gunplay = _weapon.config
 		_weapon.weapon_changed.connect(_refresh_weapon_rows)
 	_build_rows()
+	for spec in MOBILITY_ROWS:
+		_mobility_defaults[spec["key"]] = get_parameter(spec["key"])
 	for spec in ROW_SPECS:
 		if spec["group"] == GROUP_ANIMATIONS:
 			_animation_defaults[spec["key"]] = get_parameter(spec["key"])
@@ -180,6 +224,29 @@ func _ready() -> void:
 	set_category_filter(CATEGORY_ALL)
 	_connect_buttons()
 	_restore_settings()
+
+
+func _reset_mobility_category() -> void:
+	for spec in MOBILITY_ROWS:
+		if spec["group"] == _active_category:
+			set_parameter(spec["key"], _mobility_defaults[spec["key"]])
+
+
+func _process(_delta: float) -> void:
+	if not _open or not is_instance_valid(player) or _mobility_diagnostics == null or not _mobility_diagnostics.visible:
+		return
+	match _active_category:
+		&"movement":
+			_mobility_diagnostics.text = "Dernier saut : %.3f s · hauteur %.2f m · vitesse Y %.2f m/s" % [player.last_jump_airtime, player.last_jump_height, player.velocity.y]
+		&"stamina":
+			_mobility_diagnostics.text = "Endurance : %.1f / %.1f pts · sprint théorique restant %.1f s" % [player.stamina.value, player.stamina.capacity(), player.stamina.value / maxf(player.stamina.stamina_sprint_drain, 0.001)]
+		&"roll":
+			var head := _visual.get_head_global_position().y if _visual != null else 0.0
+			_mobility_diagnostics.text = "Phase %.0f %% · tête Y %.2f m · caméra Y %.2f m" % [player.get_roll_progress() * 100.0, head, _camera.global_position.y if _camera != null else 0.0]
+		&"lean":
+			_mobility_diagnostics.text = "Inclinaison : intention %d · angle %.1f° · décalage %.2f m" % [player.lean.requested, rad_to_deg(player.lean.angle()), player.lean.offset()]
+		&"swim":
+			_mobility_diagnostics.text = "Nage : %.2f m/s · recharge %s" % [player.horizontal_speed if player.swimming else 0.0, "active" if _weapon != null and _weapon.reload_remaining > 0.0 else "inactive"]
 
 
 func _resize_suite() -> void:
@@ -295,7 +362,7 @@ func set_category_filter(category: StringName) -> void:
 	_aim_advanced.visible = category == &"aim"
 	_gunplay_reset.visible = category in [&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"]
 	_sync_projectile_parameters()
-	var profile_visible := category in [CATEGORY_ALL, GROUP_MOVEMENT, GROUP_POSTURE, GROUP_SLIDE, GROUP_CAMERA]
+	var profile_visible := category in [CATEGORY_ALL, GROUP_MOVEMENT, GROUP_POSTURE, GROUP_SLIDE, GROUP_CAMERA, &"roll", &"stamina", &"lean", &"swim"]
 	for node_name in ["Actions", "CustomActions", "ProfileLabel"]:
 		(_layout.get_node(node_name) as Control).visible = profile_visible
 	(_layout.get_node("SlideActions") as Control).visible = category in [CATEGORY_ALL, GROUP_SLIDE, GROUP_CAMERA]
@@ -303,7 +370,11 @@ func set_category_filter(category: StringName) -> void:
 	for child in slide_actions.get_children():
 		(child as Control).visible = category != GROUP_CAMERA if child.name != "NeutralImmersion" else category != GROUP_SLIDE
 	_category_title.text = _category_buttons[category].text if _category_buttons.has(category) else "Réglages"
-	_category_actions.visible = _animation_reset.visible or _gunplay_reset.visible or _aim_advanced.visible
+	var mobility := category in [&"movement", &"roll", &"stamina", &"lean", &"swim"]
+	_mobility_diagnostics.visible = mobility
+	_mobility_reset.visible = mobility
+	_mobility_export.visible = mobility or category == CATEGORY_ALL
+	_category_actions.visible = _animation_reset.visible or _gunplay_reset.visible or _aim_advanced.visible or _mobility_export.visible
 
 
 func set_aim_advanced(enabled: bool) -> void:
@@ -570,7 +641,22 @@ func _build_category_bar() -> void:
 	_layout.add_child(_category_title)
 	var parameters := _layout.get_node("Parameters") as Control
 	_layout.move_child(_category_title, parameters.get_index())
+	_mobility_diagnostics = Label.new()
+	_mobility_diagnostics.theme_type_variation = &"MutedLabel"
+	_mobility_diagnostics.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layout.add_child(_mobility_diagnostics)
+	_layout.move_child(_mobility_diagnostics, parameters.get_index())
 	_category_actions = HFlowContainer.new()
+	_mobility_reset = Button.new()
+	_mobility_reset.text = "Valeurs mobilité par défaut"
+	_mobility_reset.theme_type_variation = &"CompactButton"
+	_mobility_reset.pressed.connect(_reset_mobility_category)
+	_category_actions.add_child(_mobility_reset)
+	_mobility_export = Button.new()
+	_mobility_export.text = "Copier calibration JSON"
+	_mobility_export.theme_type_variation = &"CompactButton"
+	_mobility_export.pressed.connect(func(): DisplayServer.clipboard_set(JSON.stringify(current_values(), "  ")))
+	_category_actions.add_child(_mobility_export)
 	_category_actions.add_child(_animation_reset)
 	_category_actions.add_child(_gunplay_reset)
 	_category_actions.add_child(_aim_advanced)
@@ -850,6 +936,10 @@ func _target_object(target: StringName) -> Object:
 	match target:
 		&"player":
 			return player if is_instance_valid(player) else null
+		&"stamina":
+			return player.stamina if is_instance_valid(player) else null
+		&"lean":
+			return player.lean if is_instance_valid(player) else null
 		&"input":
 			return _input
 		&"camera":
