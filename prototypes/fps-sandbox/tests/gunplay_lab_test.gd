@@ -42,6 +42,7 @@ func _run() -> void:
 	_check_settings(store)
 	await _check_immersion(store)
 	await _check_sights_and_grips()
+	await _check_fp_shoulder_presentation()
 	await _check_trigger_buffer()
 	_check_calibration_panel(store)
 	await _check_dynamic_postures()
@@ -496,6 +497,80 @@ func _check_sights_and_grips() -> void:
 		and barrel_direction.dot(-camera.global_basis.z) > 0.97,
 		"Shoulder ADS closes distance and raises the third-person gun (pitch %.2f)" % barrel_pitch)
 	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+
+
+## The shoulder eye offset is useless if the first-person presentation ignores
+## it: the weapon and both hands must cross the screen, while ADS keeps the
+## sight line and the shot on the centre.
+func _check_fp_shoulder_presentation() -> void:
+	_player.set_move_intent(Vector2.ZERO, false, false)
+	var line := _lab.get_node("FiringLine") as Marker3D
+	_player.set_spawn_transform(line.global_transform)
+	_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	_weapon.aim_requested = false
+	var presentation := _player.get_node("Presentation") as FpsPresentation
+	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT)
+	await _frames(35)
+	var camera := _player.first_person_camera
+	var pivot := _player.get_node("ViewPivot") as Node3D
+	var mount := camera.get_node("PistolMount") as Node3D
+	var hands := _hand_screen_offsets(mount, camera)
+	_expect(presentation.get_shoulder() == FpsPresentation.Shoulder.RIGHT
+		and camera.to_local(mount.global_position).x > 0.10
+		and _screen_offset_x(camera, mount.global_position) > 100.0,
+		"The right shoulder presents the first-person weapon on screen right")
+	_expect(hands.x > 0.0 and hands.y > 0.0,
+		"Both first-person hands sit on the weapon's right side")
+	presentation.swap_shoulder()
+	await _frames(35)
+	hands = _hand_screen_offsets(mount, camera)
+	_expect(presentation.get_shoulder() == FpsPresentation.Shoulder.LEFT
+		and pivot.position.x < -0.10, "The left shoulder moves the first-person eye")
+	_expect(camera.to_local(mount.global_position).x < -0.10
+		and _screen_offset_x(camera, mount.global_position) < -100.0,
+		"The left shoulder crosses the first-person weapon to screen left")
+	_expect(hands.x < 0.0 and hands.y < 0.0,
+		"Both first-person hands cross to screen left with the weapon")
+	_weapon.aim_requested = true
+	await _frames(45)
+	_expect(_sight_error(mount, camera) < 0.35
+		and absf(_screen_offset_x(camera, _weapon.preview_impact())) < 1.0,
+		"Left-shoulder ADS keeps the sight line and shot preview centred")
+	# Sample the impact in the fired callback: the shot is resolved before the
+	# recoil moves the camera, so a later projection would measure the kick.
+	var shot_offset: Array[float] = [INF]
+	var shot_zone: Array[StringName] = [&""]
+	var on_shot := func(result: Dictionary) -> void:
+		shot_zone[0] = result.get("zone", &"")
+		shot_offset[0] = absf(_screen_offset_x(camera, result["position"]))
+	_weapon.fired.connect(on_shot)
+	await _tap()
+	_weapon.fired.disconnect(on_shot)
+	_expect(shot_zone[0] == &"plate" and shot_offset[0] < 1.5,
+		"A left-shoulder ADS shot still hits the aimed plate at the centre (%.2f px)" % shot_offset[0])
+	presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT)
+	await _frames(45)
+	_expect(_sight_error(mount, camera) < 0.35,
+		"Right-shoulder ADS restores the same centred sight line")
+	_weapon.aim_requested = false
+	await _frames(20)
+
+
+func _screen_offset_x(camera: Camera3D, point: Vector3) -> float:
+	var center := camera.get_viewport().get_visible_rect().get_center()
+	return camera.unproject_position(point).x - center.x
+
+
+## Screen-space X offsets of the rendered trigger and support wrists, in pixels.
+func _hand_screen_offsets(mount: Node3D, camera: Camera3D) -> Vector2:
+	var ik := mount.find_child("SupportHandIK", true, false)
+	if ik == null:
+		return Vector2.ZERO
+	var skeleton := ik.get_parent() as Skeleton3D
+	var right := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"hand_r"))
+	var left := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"hand_l"))
+	return Vector2(_screen_offset_x(camera, right.origin), _screen_offset_x(camera, left.origin))
 
 
 func _check_trigger_buffer() -> void:

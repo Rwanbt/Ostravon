@@ -14,6 +14,7 @@ suite|frame_pacing_test|144
 suite|gamepad_settings_test|60
 suite|ground_control_test|60
 suite|gunplay_aim_hotfix_test|60
+suite|gunplay_aim_regression_test|60
 suite|gunplay_arsenal_test|60
 suite|gunplay_lab_test|60
 suite|gunplay_reload_test|60
@@ -29,6 +30,7 @@ suite|network_snapshot_buffer_test|60
 suite|p031_movement_test|60
 suite|preferences_test|60
 suite|parkour_test|60
+suite|roll_continuity_test|60
 suite|server_operations_test|60
 suite|settings_menu_test|60
 suite|slide_rearm_test|60

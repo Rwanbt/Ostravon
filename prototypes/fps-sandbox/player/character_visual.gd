@@ -71,11 +71,62 @@ const DEFAULT_FADE_KIND: StringName = &"default"
 # height is read at _ready.
 const HIPS_HEIGHT: float = 0.9167
 const ROLL_TURN: float = TAU
-const ROLL_TUCK_IN: float = 0.16
-const ROLL_TUCK_OUT: float = 0.22
+const ROLL_TUCK_IN: float = 0.44
+const ROLL_TUCK_OUT: float = 0.48
 const ROLL_FINISH_TIME: float = 0.15
 const ROLL_SETTLE_RATE: float = 24.0
+## The arms keep their tuck through the landing and open a little slower than the
+## body, so the hands never reach for the floor while the feet are still folded.
+const ROLL_ARM_SETTLE_RATE: float = 14.0
 const ROLL_ACTIVE_THRESHOLD: float = 0.01
+## Dive extension: a dive reaches along its frozen travel direction before the
+## tuck rolls the body into a ball. Progress shares of the roll; the plain low
+## roll keeps its original tuck curve exactly. The dive forms and releases its
+## ball more slowly than the low roll: the support has to move from the feet to
+## the back and then back onto the planted feet, and that hand-over is what a
+## short tuck window turned into a single-frame pop.
+const ROLL_DIVE_EXTEND_IN: float = 0.20
+const ROLL_DIVE_TUCK_START: float = 0.28
+const ROLL_DIVE_TUCK_IN: float = 0.28
+const ROLL_DIVE_TUCK_OUT: float = 0.30
+## The dive lands the roll with a residual tuck instead of unfolding its legs in
+## the last frames of the somersault: the support hand-over from the back to the
+## planted feet then happens over the settle, while the body is already upright.
+const ROLL_DIVE_EXIT_HOLD: float = 0.30
+const ROLL_DIVE_SETTLE_RATE: float = 24.0
+## A dive's launch arc keeps the actor off the floor for the first ~70% of the
+## roll, so no bone can really touch it yet. The pivot eases toward the measured
+## ball height at this step instead of following every limb, then lands exactly on
+## the measurement once the actor is down. Presentation only: no speed is
+## reported to the controller.
+const ROLL_DIVE_AIR_END: float = 0.72
+const ROLL_DIVE_AIR_PIVOT_STEP: float = 0.07
+## A grounded low roll can ease its descent (the body cannot sink through the
+## floor while it is being lifted) but never its rise. The entry pivot is eased
+## down to the measured ball height instead of snapping to it while the curl is
+## still forming; the rise on the way out keeps the feet on the floor.
+const ROLL_LOW_DESCENT_STEP: float = 0.08
+## The low roll also curls before it tips: the somersault starts after this share
+## of the roll, so the tuck is already forming when the body first goes over. The
+## endpoints stay 0 and one full turn.
+## The low roll keeps the same hand-over staging as the dive so its endpoint is
+## still neutral after the settle: a small residual ball at the last rolling frame,
+## then the feet recover as the pose clears. The scalar curve still starts and
+## ends at 0 over the motion.
+const ROLL_LOW_EXIT_HOLD: float = 0.25
+## A small dive-like anticipation for the low roll too: the curl leads the tip by
+## this share of the roll. Endpoints stay upright at 0 and one full turn at 1.
+const ROLL_LOW_TURN_START: float = 0.05
+## The arms are the only aim chain that can be near-antipodal to the animated
+## pose during a locomotion crossfade, and a shortest-arc blend across that pair
+## flips on a single frame. The arm layer is capped per tick; it still reaches its
+## target a frame or two later but can never snap in one frame. The legs and the
+## torso are not capped: their chain has to stay coherent with the floor envelope.
+const ROLL_POSE_MAX_STEP: float = 0.40
+const ROLL_POSE_BONES: Array[StringName] = [
+	&"upperarm_l", &"lowerarm_l", &"hand_l",
+	&"upperarm_r", &"lowerarm_r", &"hand_r",
+]
 const DODGE_ROLL_POSE := preload("res://player/dodge_roll_pose.gd")
 ## Surface radius around each envelope bone. The grounded somersault places the
 ## tucked body on these spheres, so the roll hugs the floor instead of spinning
@@ -101,6 +152,11 @@ const FADE_KINDS: Dictionary = {
 	&"mantle": 1.00,
 	&"posture": 0.85,
 	&"cycle": 0.85,
+	# A roll has no authored clip: it borrows Idle while the procedural tuck takes
+	# over. A quick fade made the entry clip snap on the first frame (the run or
+	# crouch arms/legs reset before the tuck covered them); the slowest allowed
+	# fade hides that reset under the curl.
+	&"roll": 2.50,
 	DEFAULT_FADE_KIND: 0.85,
 }
 const LAUNCH_CLIPS: Array[StringName] = [TAKEOFF, NINJA_START]
@@ -154,6 +210,14 @@ var _swim_tilt := 0.0
 var _hips_height: float = HIPS_HEIGHT
 var _roll_angle: float = 0.0
 var _roll_tuck: float = 0.0
+var _roll_extension: float = 0.0
+var _roll_arm_tuck: float = 0.0
+var _roll_dive := false
+## Last grounded pivot height, kept across the frame where _update_roll writes
+## the standing fallback, so the dive can ease the airborne pivot down.
+var _roll_pivot_previous: float = HIPS_HEIGHT
+## Phase of the current roll tick, read by the grounding pass.
+var _roll_phase: float = 0.0
 var _roll_spinning := false
 var _roll_envelope: Array[Dictionary] = []
 ## Frozen world travel direction of the somersault, and the axis it turns about in
@@ -163,6 +227,10 @@ var _roll_direction := Vector3.ZERO
 var _roll_axis := Vector3.RIGHT
 var _roll_entry_yaw: float = 0.0
 var _roll_axis_locked := false
+## Neutral global pose of the rig, captured once the idle clip first poses it. The
+## procedural rolls aim every bone from this fixed pose so the tuck and the dive
+## reach cannot change direction in a single frame.
+var _roll_reference: Array[Transform3D] = []
 
 
 func _ready() -> void:
@@ -212,6 +280,7 @@ func _ready() -> void:
 	if _ready_to_animate:
 		_request_clip(IDLE, 1.0)
 		_tree.advance(0.0)
+		_roll_reference = DODGE_ROLL_POSE.capture_global_pose(_skeleton)
 
 
 func _update_fps_torso() -> void:
@@ -294,7 +363,7 @@ func get_vertical_correction() -> float:
 func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 		action_duration: float, delta: float, pose_phase: float = -1.0,
 		prone_rising: bool = false, mantle_height: float = 0.0,
-		roll_direction: Vector3 = Vector3.ZERO) -> void:
+		roll_direction: Vector3 = Vector3.ZERO, dive_rolling: bool = false) -> void:
 	if not _ready_to_animate:
 		return
 	_age += delta
@@ -313,7 +382,8 @@ func present(motion: Motion, local_velocity: Vector3, sprinting: bool,
 	var rate := target_rate if changed else lerpf(_rate, target_rate, 1.0 - exp(-13.0 * delta))
 	_request_clip(clip, rate)
 	_update_facing(planar, delta)
-	_update_roll(motion == Motion.ROLL, roll_direction, planar, pose_phase, delta)
+	_update_roll(motion == Motion.ROLL, roll_direction, planar, pose_phase, delta,
+		dive_rolling)
 	_update_visual_offset(pose_phase, prone_rising, delta)
 	_update_playhead(clip, pose_phase, delta, changed)
 
@@ -357,6 +427,9 @@ func _begin_roll_pose(world_direction: Vector3) -> void:
 	_roll_axis_locked = false
 	_roll_direction = Vector3.ZERO
 	_roll_axis = Vector3.RIGHT
+	_roll_extension = 0.0
+	_roll_arm_tuck = 0.0
+	_roll_dive = false
 	_roll_entry_yaw = wrapf(global_rotation.y + _body.rotation.y, -PI, PI)
 	_lock_roll_axis(world_direction)
 
@@ -391,7 +464,7 @@ func _update_visual_offset(pose_phase: float, rising: bool, delta: float) -> voi
 
 
 func _update_roll(rolling: bool, world_direction: Vector3, planar: Vector2,
-		progress: float, delta: float) -> void:
+		progress: float, delta: float, dive_rolling: bool) -> void:
 	if rolling:
 		if not _roll_axis_locked:
 			_lock_roll_axis(world_direction)
@@ -400,11 +473,51 @@ func _update_roll(rolling: bool, world_direction: Vector3, planar: Vector2,
 			# is locked once so a wall slide cannot turn the somersault mid-roll.
 			_lock_roll_axis(global_basis * Vector3(planar.x, 0.0, planar.y))
 		var phase := clampf(progress, 0.0, 1.0)
+		_roll_phase = phase
+		_roll_dive = dive_rolling
 		# The eased turn starts and ends at rest, and the tuck leads the somersault
 		# so the body is already balled up when it first tips onto the ground.
-		_roll_angle = -ROLL_TURN * smoothstep(0.0, 1.0, phase)
-		_roll_tuck = smoothstep(0.0, ROLL_TUCK_IN, phase) \
-			* (1.0 - smoothstep(1.0 - ROLL_TUCK_OUT, 1.0, phase))
+		# A dive first reaches along its travel: the somersault waits for the reach
+		# so the anticipation is a stretch, not limbs flailing mid-turn.
+		var turn_start := ROLL_DIVE_EXTEND_IN if dive_rolling else ROLL_LOW_TURN_START
+		var turn := clampf((phase - turn_start) / (1.0 - turn_start), 0.0, 1.0)
+		_roll_angle = -ROLL_TURN * smoothstep(0.0, 1.0, turn)
+		# A dive holds its reach until the somersault is under way, then curls into
+		# the same ball as the low roll. Its tuck window is wider: the support rolls
+		# from the feet to the back and back onto the feet over more frames.
+		var tuck_start := ROLL_DIVE_TUCK_START if dive_rolling else 0.0
+		var tuck_in := ROLL_DIVE_TUCK_IN if dive_rolling else ROLL_TUCK_IN
+		var tuck_out := ROLL_DIVE_TUCK_OUT if dive_rolling else ROLL_TUCK_OUT
+		var release := 1.0 - smoothstep(1.0 - tuck_out, 1.0, phase)
+		var curl := smoothstep(tuck_start, tuck_start + tuck_in, phase)
+		if not dive_rolling:
+			# A smoothstep lead-in keeps the first frames from lifting the body; the
+			# rest is linear, so the envelope descent stays under the pivot easing
+			# cap and the ball floats less while it forms. Same 0..1 endpoints.
+			var switch := 0.12
+			if phase > switch:
+				var lead := smoothstep(0.0, tuck_in, switch)
+				curl = lead + (1.0 - lead) \
+					* clampf((phase - switch) / (tuck_in - switch), 0.0, 1.0)
+		if dive_rolling:
+			# Keep a residual ball at the last frame: the feet recover on the
+			# settle, not during the last degrees of the somersault.
+			release = ROLL_DIVE_EXIT_HOLD + (1.0 - ROLL_DIVE_EXIT_HOLD) * release
+		else:
+			release = ROLL_LOW_EXIT_HOLD + (1.0 - ROLL_LOW_EXIT_HOLD) * release
+		_roll_tuck = curl * release
+		_roll_extension = 0.0
+		if dive_rolling:
+			_roll_extension = smoothstep(0.0, ROLL_DIVE_EXTEND_IN, phase) \
+				* (1.0 - smoothstep(ROLL_DIVE_TUCK_START,
+					ROLL_DIVE_TUCK_START + ROLL_DIVE_TUCK_IN, phase))
+			# The legs release first: the arms stay folded through the uncoil so the
+			# hands cannot become the ground contact while the feet are still up.
+			# They open only once the body is nearly upright, then settle.
+			_roll_arm_tuck = smoothstep(tuck_start, tuck_start + tuck_in, phase) \
+				* (1.0 - smoothstep(0.90, 1.0, phase))
+		else:
+			_roll_arm_tuck = _roll_tuck
 		_roll_spinning = true
 	elif _roll_spinning:
 		if _roll_angle > -0.02:
@@ -418,16 +531,30 @@ func _update_roll(rolling: bool, world_direction: Vector3, planar: Vector2,
 			if _roll_angle <= -ROLL_TURN + 0.0005:
 				_roll_angle = 0.0
 				_roll_spinning = false
-		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-ROLL_SETTLE_RATE * delta))
+		var tuck_rate := ROLL_DIVE_SETTLE_RATE if _roll_dive else ROLL_SETTLE_RATE
+		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-tuck_rate * delta))
+		_roll_arm_tuck = lerpf(_roll_arm_tuck, 0.0,
+			1.0 - exp(-(ROLL_ARM_SETTLE_RATE if _roll_dive else ROLL_SETTLE_RATE) * delta))
 	else:
-		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-ROLL_SETTLE_RATE * delta))
+		var tuck_rate := ROLL_DIVE_SETTLE_RATE if _roll_dive else ROLL_SETTLE_RATE
+		_roll_tuck = lerpf(_roll_tuck, 0.0, 1.0 - exp(-tuck_rate * delta))
+		_roll_arm_tuck = lerpf(_roll_arm_tuck, 0.0,
+			1.0 - exp(-(ROLL_ARM_SETTLE_RATE if _roll_dive else ROLL_SETTLE_RATE) * delta))
+	if not rolling:
+		_roll_extension = lerpf(_roll_extension, 0.0,
+			1.0 - exp(-ROLL_SETTLE_RATE * delta))
 	if _roll_tuck < 0.0005:
 		_roll_tuck = 0.0
+	if _roll_arm_tuck < 0.0005:
+		_roll_arm_tuck = 0.0
+	if _roll_extension < 0.0005:
+		_roll_extension = 0.0
 	# The somersault turns about the transverse horizontal axis of the travel, so a
 	# backstep rolls backward and a lateral dodge cartwheels instead of yawing.
 	_roll_pivot.basis = Basis(_roll_axis, _roll_angle)
 	# Fallback height for the frames where the pose is not advanced (the visual
-	# is hidden): _update_roll_grounding replaces it once the tuck is applied.
+	# is hidden): _update_roll_grounding replaces it once the pose is applied.
+	_roll_pivot_previous = _roll_pivot.position.y
 	_roll_pivot.position.y = _hips_height
 	if is_roll_visual_active():
 		# The roll holds the world facing it entered with: the local yaw only
@@ -438,9 +565,30 @@ func _update_roll(rolling: bool, world_direction: Vector3, planar: Vector2,
 		_roll_direction = Vector3.ZERO
 
 
-## Places the tucked body on its envelope so the somersault rolls on the floor
+## Applies the procedural roll on the posed rig, capping the arm layer per bone
+## and per tick. The cap only ever slows the arms by a frame; it never blocks the
+## final pose and it never touches the leg/torso envelope.
+func _apply_roll_pose() -> void:
+	var before := {}
+	for bone: StringName in ROLL_POSE_BONES:
+		var index := _skeleton.find_bone(bone)
+		if index >= 0:
+			before[index] = _skeleton.get_bone_pose_rotation(index)
+	DODGE_ROLL_POSE.apply(_skeleton, _roll_tuck, _roll_extension,
+		_roll_axis.cross(Vector3.UP), _roll_reference, _roll_arm_tuck)
+	for index: int in before:
+		var applied := _skeleton.get_bone_pose_rotation(index)
+		var step: float = before[index].angle_to(applied)
+		if step > ROLL_POSE_MAX_STEP:
+			_skeleton.set_bone_pose_rotation(index,
+				before[index].slerp(applied, ROLL_POSE_MAX_STEP / step))
+
+
+## Places the posed body on its envelope so the somersault rolls on the floor
 ## instead of spinning in the air. Runs after the animation advance, because it
-## needs the posed skeleton.
+## needs the posed skeleton. Only the tuck drives the contact: a dive reach is
+## airborne, so grounding it by the extended limbs would drag the whole body down
+## before the somersault has actually started.
 func _update_roll_grounding() -> void:
 	var spin := Basis(_roll_axis, _roll_angle)
 	var facing := _model_facing.basis
@@ -451,10 +599,24 @@ func _update_roll_grounding() -> void:
 			* _skeleton.get_bone_global_pose(entry.index).origin
 		lowest = minf(lowest, (spin * point).y - entry.radius)
 	if lowest < INF:
-		# Blend in with the tuck: the measured height only differs once the body
-		# is actually curled, and the standing anchor is exact at rest.
-		_roll_pivot.position.y = lerpf(_hips_height, -lowest,
-			smoothstep(0.0, 0.25, _roll_tuck))
+		# The measured height only matters once the body is actually curled. A dive
+		# reach is airborne: grounding it by the extended limbs made the whole body
+		# dive and rise while the actor was still only starting its arc. The tuck
+		# alone drives the contact, so the low roll keeps its exact old behaviour.
+		var blend := smoothstep(0.0, 0.25, _roll_tuck)
+		var height := lerpf(_hips_height, -lowest, blend)
+		if _roll_dive and _roll_phase < ROLL_DIVE_AIR_END:
+			# The launch arc is still in the air: reach the ball height by easing,
+			# never by the single-frame support hand-over of the envelope.
+			height = clampf(height, _roll_pivot_previous - ROLL_DIVE_AIR_PIVOT_STEP,
+				_roll_pivot_previous + ROLL_DIVE_AIR_PIVOT_STEP)
+		elif not _roll_dive:
+			# A grounded low roll must never sink through the floor: the envelope
+			# height is a hard lower bound. Its descent may lag (the body cannot be
+			# pulled through the ground while being lifted), but a required rise is
+			# followed at once, because lagging it would put the feet underground.
+			height = maxf(-lowest, _roll_pivot_previous - ROLL_LOW_DESCENT_STEP)
+		_roll_pivot.position.y = height
 
 
 ## @return the applied somersault pitch in radians: 0 when upright, negative
@@ -495,6 +657,23 @@ func get_roll_tuck_weight() -> float:
 	return _roll_tuck
 
 
+## @return the dive reach amount currently applied to the rig, 0..1. Exactly 0
+## for every non-dive roll.
+func get_roll_extension_weight() -> float:
+	return _roll_extension
+
+
+## @return the arm tuck amount currently applied to the rig, 0..1. A dive keeps
+## the arms folded through the landing and opens them after the feet recover.
+func get_roll_arm_tuck_weight() -> float:
+	return _roll_arm_tuck
+
+
+## @return true while the dive extension pose is applied to the rig.
+func is_dive_pose() -> bool:
+	return _roll_extension > ROLL_ACTIVE_THRESHOLD
+
+
 ## @return the current somersault pivot height above the actor origin, in meters.
 ## While rolling it is the measured height that keeps the envelope on the floor.
 func get_roll_pivot_height() -> float:
@@ -508,7 +687,8 @@ func get_hips_height() -> float:
 
 ## @return true while the body is rolling or settling back to neutral.
 func is_roll_visual_active() -> bool:
-	return _roll_spinning or _roll_tuck > ROLL_ACTIVE_THRESHOLD
+	return _roll_spinning or _roll_tuck > ROLL_ACTIVE_THRESHOLD \
+		or _roll_extension > ROLL_ACTIVE_THRESHOLD
 
 
 func get_skeleton() -> Skeleton3D:
@@ -533,12 +713,15 @@ func _update_playhead(clip: StringName, pose_phase: float, delta: float, changed
 		if phase >= 0.0:
 			_tree.set("parameters/Seek_%s/seek_request" % clip, duration * _phase)
 		_tree.advance(delta)
-		if _roll_tuck > 0.0005:
-			# Advancing rewrites every bone, so the tuck lands on top of it.
-			DODGE_ROLL_POSE.apply(_skeleton, _roll_tuck)
+		var poses_roll := _roll_tuck > 0.0005 or _roll_extension > 0.0005 \
+			or _roll_arm_tuck > 0.0005
+		if poses_roll:
+			# Advancing rewrites every bone, so the roll pose lands on top of it.
+			# The dive reach and the tuck are layered, reach first.
+			_apply_roll_pose()
 		if drawable:
 			_update_fps_torso()
-			if _roll_tuck > 0.001:
+			if poses_roll:
 				_update_roll_grounding()
 	if track_contacts:
 		_phase = fposmod(float(_tree.get("parameters/%s/current_position" % clip)) / duration, 1.0)
@@ -711,6 +894,8 @@ func _fade_duration(kind: StringName) -> float:
 
 ## @return the transition kind that sets how long the selector takes to reach this clip.
 func _fade_kind_for(clip: StringName) -> StringName:
+	if _motion == Motion.ROLL and clip == IDLE:
+		return &"roll"
 	if clip in LAUNCH_CLIPS:
 		# The impulse must read as instant, so it gets the shortest share.
 		return &"launch"

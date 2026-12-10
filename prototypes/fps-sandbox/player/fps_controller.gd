@@ -83,6 +83,11 @@ enum MotionField {
 @export_range(1.0, 12.0) var roll_speed: float = 6.0
 ## Delay before another roll may start, measured from the end of the last one.
 @export_range(0.0, 2.0) var roll_cooldown: float = 0.60
+## Upward impulse of a dive roll, in m/s. A grounded standing or slide entry
+## leaps into the roll instead of sliding low along the floor. It stays well
+## below jump_impulse: a dive is an escape, not a second jump. Crouched entries
+## keep the low roll and airborne entries keep their own vertical momentum.
+@export_range(0.0, 10.0) var dive_impulse: float = 2.0
 
 @export_group("Respawn")
 @export var fall_limit: float = -12.0
@@ -162,6 +167,8 @@ var _roll_requested := false
 var _roll_remaining: float = 0.0
 var _roll_direction := Vector3.ZERO
 var _roll_cooldown_remaining: float = 0.0
+var _roll_dive := false
+var _roll_launch_pending := false
 
 
 func _ready() -> void:
@@ -203,6 +210,8 @@ func respawn() -> void:
 	_roll_remaining = 0.0
 	_roll_direction = Vector3.ZERO
 	_roll_cooldown_remaining = 0.0
+	_roll_dive = false
+	_roll_launch_pending = false
 	_parkour = null
 	_parkour_elapsed = 0.0
 	_parkour_duration = 0.0
@@ -278,6 +287,13 @@ func can_dodge_roll() -> bool:
 
 func is_dodge_rolling() -> bool:
 	return _posture == Posture.ROLL
+
+
+## True for the whole of a roll that was launched as a dive, i.e. from a
+## grounded standing or sliding stance. A crouched roll (the low roll) and an
+## airborne roll both keep their old motion and return false.
+func is_dive_rolling() -> bool:
+	return is_dodge_rolling() and _roll_dive
 
 
 func get_roll_progress() -> float:
@@ -577,6 +593,11 @@ func _begin_dodge_roll() -> void:
 	_roll_direction = planar.normalized()
 	_roll_remaining = roll_duration
 	_step_down_grace = 0.0
+	# A grounded stance that is not crouched leaps into the roll: standing and
+	# sliding entries dive. A crouched stance is the low roll, and an airborne
+	# entry keeps the momentum it already has, so neither one gains a dive.
+	_roll_dive = _motion_has_floor() and (_posture == Posture.SLIDING or not _is_crouched())
+	_roll_launch_pending = _roll_dive
 	# A slide is fully replaced by the roll: no slide timer or heading may
 	# resume behind the player once the roll hands control back.
 	_slide_requested = false
@@ -587,6 +608,8 @@ func _begin_dodge_roll() -> void:
 	_slide_velocity = Vector2.ZERO
 	_jump_requested = false
 	_posture = Posture.ROLL
+	if _roll_dive:
+		velocity.y = dive_impulse
 
 
 func _update_dodge_roll(delta: float) -> void:
@@ -595,10 +618,16 @@ func _update_dodge_roll(delta: float) -> void:
 	_jump_requested = false
 	_roll_remaining = maxf(0.0, _roll_remaining - delta)
 	# The roll always travels at its fixed planar speed, but it never invents
-	# nor cancels vertical motion: a grounded roll rides the floor, while an
-	# airborne roll keeps the jump momentum it was entered with and keeps
-	# falling under the ordinary gravity of the controller.
-	if is_on_floor():
+	# nor cancels vertical motion: a grounded roll rides the floor, an airborne
+	# roll keeps the jump momentum it was entered with and keeps falling under
+	# the ordinary gravity of the controller.
+	# The dive's launch tick must not clamp the impulse back to the floor: it is
+	# the same instantaneous launch as a jump, so gravity starts on the next
+	# tick. Once airborne, a dive falls like any other roll and the contact
+	# clamp below turns the landing into the rest of the low roll.
+	if _roll_launch_pending:
+		_roll_launch_pending = false
+	elif is_on_floor():
 		velocity.y = 0.0
 	else:
 		velocity.y += get_gravity().y * delta
@@ -613,6 +642,8 @@ func _update_dodge_roll(delta: float) -> void:
 func _finish_dodge_roll() -> void:
 	_roll_remaining = 0.0
 	_roll_cooldown_remaining = roll_cooldown
+	_roll_dive = false
+	_roll_launch_pending = false
 	_posture = Posture.UPRIGHT
 	# The solved velocity stays as exit momentum: a grounded roll keeps sliding
 	# along a wall and an airborne roll keeps its remaining fall speed. The

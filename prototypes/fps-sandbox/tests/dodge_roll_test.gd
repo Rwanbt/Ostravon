@@ -2,7 +2,8 @@ extends SceneTree
 
 ## Headless contract suite for the dodge roll: the four entry directions, frozen
 ## trajectory, recovery and cooldown, wall contact, the crouch/slide/air
-## transitions (with gravity kept authoritative in the air), the stance refusals
+## transitions (with gravity kept authoritative in the air), the dive launch of
+## standing and slide entries against the low crouched roll, the stance refusals
 ## that remain and the hold edge-trigger. Drives the real FpsController through
 ## the Movement Lab.
 
@@ -57,6 +58,7 @@ func _run() -> void:
 	_check_contract()
 	await _check_entry_direction()
 	await _check_direction_matrix()
+	await _check_standing_dive_launch()
 	await _check_default_direction()
 	await _check_recovery_and_cooldown()
 	await _check_wall_head_on()
@@ -82,14 +84,19 @@ func _check_contract() -> void:
 			keys.append((event as InputEventKey).physical_keycode)
 		elif event is InputEventJoypadButton:
 			buttons.append((event as InputEventJoypadButton).button_index)
-	_expect(keys.has(KEY_V), "dodge_roll is bound to V")
+	_expect(keys.has(KEY_X), "dodge_roll is bound to X")
 	_expect(buttons.has(JOY_BUTTON_LEFT_SHOULDER),
 		"dodge_roll is bound to the left shoulder button")
 	_expect(is_equal_approx(_player.roll_speed, 6.0), "roll_speed defaults to 6.0 m/s")
 	_expect(is_equal_approx(_player.roll_duration, 0.55), "roll_duration defaults to 0.55 s")
 	_expect(is_equal_approx(_player.roll_cooldown, 0.60), "roll_cooldown defaults to 0.60 s")
+	_expect(is_equal_approx(_player.dive_impulse, 2.0), "dive_impulse defaults to 2.0 m/s")
+	_expect(_player.dive_impulse < _player.jump_impulse,
+		"The dive impulse stays below the jump impulse (%.2f < %.2f m/s)" %
+		[_player.dive_impulse, _player.jump_impulse])
 	_expect(_player.get_movement_state() != FpsController.State.DODGE_ROLL,
 		"An idle player is not reported as DODGE_ROLL")
+	_expect(not _player.is_dive_rolling(), "An idle player is not dive rolling")
 	_expect(is_zero_approx(_player.get_roll_progress()), "Idle roll progress is zero")
 	_expect(_player.get_roll_direction().is_zero_approx(), "Idle roll direction is zero")
 	_expect(_player.can_dodge_roll(), "An upright grounded player can dodge roll")
@@ -179,6 +186,50 @@ func _check_direction_matrix() -> void:
 			"The %s roll does not drift off its axis (%.2f m)" % [label, drift])
 		Input.action_release(action)
 		await _frames(2)
+
+
+## A grounded standing roll is the dive: one impulse at launch, then the ordinary
+## gravity arc while the roll keeps its own timer. The dive must never turn into a
+## second jump, and it must land before the roll hands control back.
+func _check_standing_dive_launch() -> void:
+	await _spawn(FLAT_SPAWN)
+	Input.action_press(&"move_forward")
+	await _frames(3)
+	var start := _player.global_position
+	_player.request_dodge_roll()
+	# The launch tick applies the impulse and skips gravity, like a jump launch.
+	await _frames(1)
+	_expect(_player.is_dodge_rolling(), "A standing request starts the dive roll")
+	_expect(_player.is_dive_rolling(), "A grounded standing roll is reported as a dive")
+	_expect(absf(_player.velocity.y - _player.dive_impulse) < 0.10,
+		"The dive applies dive_impulse once at launch (%.2f m/s)" % _player.velocity.y)
+	var previous := _player.velocity.y
+	var peak := start.y
+	var rose := false
+	var extra_lift := false
+	var landed_while_rolling := false
+	var ticks := 0
+	while _player.is_dodge_rolling() and ticks < 90:
+		await physics_frame
+		ticks += 1
+		peak = maxf(peak, _player.global_position.y)
+		rose = rose or _player.global_position.y > start.y + 0.10
+		landed_while_rolling = landed_while_rolling or _player.is_on_floor()
+		if not _player.is_on_floor():
+			extra_lift = extra_lift or _player.velocity.y > previous + 0.01
+		previous = _player.velocity.y
+	_expect(rose, "The standing dive lifts the capsule off the floor (peak %.2f m)" %
+		(peak - start.y))
+	_expect(peak - start.y < 0.35,
+		"The dive arc stays a dive instead of a jump (%.2f m)" % (peak - start.y))
+	_expect(not extra_lift, "The dive applies its impulse once and never lifts again")
+	_expect(landed_while_rolling, "The dive lands while the roll is still active")
+	_expect(ticks >= 28 and ticks <= 40, "The dive keeps the roll timer (%d ticks)" % ticks)
+	_expect(_player.get_posture() == FpsController.Posture.UPRIGHT,
+		"The dive roll returns to UPRIGHT")
+	_expect(not _player.is_dive_rolling(), "The dive flag clears when the roll ends")
+	_expect(_player.is_on_floor(), "The dive roll lands before the timer ends")
+	Input.action_release(&"move_forward")
 
 
 func _check_default_direction() -> void:
@@ -298,8 +349,14 @@ func _check_air_entry_preserves_gravity() -> void:
 	_expect(entry_vertical > 0.0,
 		"The air roll is entered on the way up (%.2f m/s)" % entry_vertical)
 	_player.request_dodge_roll()
-	await _frames(2)
+	await _frames(1)
 	_expect(_player.is_dodge_rolling(), "An airborne request starts a roll on the next tick")
+	_expect(not _player.is_dive_rolling(), "An airborne roll is not a dive")
+	var gravity_step := absf(_player.get_gravity().y) / 60.0
+	_expect(absf(_player.velocity.y - (entry_vertical - gravity_step)) < 0.02,
+		"The airborne roll adds no impulse: entry %.2f m/s only loses gravity (%.2f m/s)" %
+		[entry_vertical, _player.velocity.y])
+	await _frames(1)
 	_expect(_player.get_movement_state() == FpsController.State.DODGE_ROLL,
 		"The airborne roll reports DODGE_ROLL over AIRBORNE")
 	_expect(_player.get_roll_direction().distance_to(Vector3(0.0, 0.0, -1.0)) < 0.02,
@@ -308,7 +365,6 @@ func _check_air_entry_preserves_gravity() -> void:
 		"The airborne roll travels at roll_speed (%.2f m/s)" % _player.horizontal_speed)
 	_expect(_player.velocity.y < entry_vertical and _player.velocity.y > 0.0,
 		"The roll keeps the jump momentum instead of zeroing it (%.2f m/s)" % _player.velocity.y)
-	var gravity_step := absf(_player.get_gravity().y) / 60.0
 	var previous := _player.velocity.y
 	var hover := false
 	var lifted := false
@@ -349,6 +405,7 @@ func _check_air_roll_landing() -> void:
 	_player.request_dodge_roll()
 	await _frames(2)
 	_expect(_player.is_dodge_rolling(), "The late-air request starts a roll")
+	_expect(not _player.is_dive_rolling(), "A late-air roll is not a dive")
 	var landed_while_rolling := false
 	var ticks := 0
 	while _player.is_dodge_rolling() and ticks < 90:
@@ -402,20 +459,29 @@ func _check_crouch_entry() -> void:
 	_player.request_dodge_roll()
 	await _frames(2)
 	_expect(_player.is_dodge_rolling(), "A crouched request starts a roll")
+	_expect(not _player.is_dive_rolling(), "A crouched roll is the low roll, not a dive")
+	_expect(absf(_player.velocity.y) < 0.05,
+		"The crouched roll applies no dive impulse (%.3f m/s)" % _player.velocity.y)
 	_expect(_player.get_movement_state() == FpsController.State.DODGE_ROLL,
 		"The crouched roll reports DODGE_ROLL")
 	_expect(_player.get_roll_direction().distance_to(Vector3(0.0, 0.0, -1.0)) < 0.02,
 		"The crouched roll follows the forward input")
 	var frozen := true
 	var airborne := false
+	var lifted := false
+	var dive := false
 	var ticks := 0
 	while _player.is_dodge_rolling() and ticks < 90:
 		await physics_frame
 		ticks += 1
 		frozen = frozen and absf(_capsule_height() - crouched_height) < 0.02
 		airborne = airborne or not _player.is_on_floor()
+		lifted = lifted or _player.velocity.y > 0.05
+		dive = dive or _player.is_dive_rolling()
 	_expect(frozen, "The crouched roll freezes the capsule at its entry height")
 	_expect(not airborne, "The crouched roll stays in contact with the floor")
+	_expect(not lifted, "The crouched low roll never lifts off the floor")
+	_expect(not dive, "The crouched low roll keeps is_dive_rolling() false for its whole run")
 	_expect(absf(_player.global_position.y - start.y) < 0.12,
 		"The crouched roll keeps the capsule on the floor (%.3f m)" %
 		(_player.global_position.y - start.y))
@@ -458,8 +524,12 @@ func _check_slide_entry() -> void:
 	var start := _player.global_position
 	var yaw := _player.global_rotation.y
 	_player.request_dodge_roll()
-	await _frames(2)
+	await _frames(1)
 	_expect(_player.is_dodge_rolling(), "A sliding request starts a roll")
+	_expect(_player.is_dive_rolling(), "A grounded slide roll dives instead of sliding low")
+	_expect(absf(_player.velocity.y - _player.dive_impulse) < 0.10,
+		"The slide dive applies dive_impulse at launch (%.2f m/s)" % _player.velocity.y)
+	await _frames(1)
 	_expect(_player.get_movement_state() == FpsController.State.DODGE_ROLL,
 		"The slide roll reports DODGE_ROLL")
 	_expect(_player.get_roll_direction().distance_to(Vector3(0.0, 0.0, -1.0)) < 0.02,
@@ -469,17 +539,24 @@ func _check_slide_entry() -> void:
 		_player.horizontal_speed)
 	var resumed_slide := false
 	var airborne := false
+	var landed := false
+	var dive := true
 	var ticks := 0
 	while _player.is_dodge_rolling() and ticks < 90:
+		dive = dive and _player.is_dive_rolling()
 		await physics_frame
 		ticks += 1
 		resumed_slide = resumed_slide or _player.get_posture() == FpsController.Posture.SLIDING
 		airborne = airborne or not _player.is_on_floor()
+		landed = landed or (airborne and _player.is_on_floor())
 	for frame in range(25):
 		await physics_frame
 		resumed_slide = resumed_slide or _player.get_posture() == FpsController.Posture.SLIDING
 	_expect(not resumed_slide, "The slide is fully consumed by the roll and never resumes")
-	_expect(not airborne, "The slide roll stays on the floor")
+	_expect(airborne, "The slide dive leaves the floor")
+	_expect(landed, "The slide dive lands while the roll is still active")
+	_expect(dive, "The slide dive keeps is_dive_rolling() true until the roll ends")
+	_expect(not _player.is_dive_rolling(), "The slide dive flag clears when the roll ends")
 	_expect(absf(_player.global_rotation.y - yaw) < 0.0001,
 		"The slide roll never yaws the controller body")
 	var travelled := _player.global_position - start
@@ -494,7 +571,7 @@ func _check_slide_entry() -> void:
 
 func _check_hold_edge_trigger() -> void:
 	await _spawn(FLAT_SPAWN)
-	Input.parse_input_event(_key_event(KEY_V, true))
+	Input.parse_input_event(_key_event(KEY_X, true))
 	await _frames(3)
 	_expect(_player.is_dodge_rolling(), "The dodge_roll action starts a roll")
 	var quiet_frames := 0
@@ -507,33 +584,43 @@ func _check_hold_edge_trigger() -> void:
 		else:
 			quiet_frames += 1
 	_expect(not restarted, "Holding the dodge input never restarts the roll")
-	Input.parse_input_event(_key_event(KEY_V, false))
+	Input.parse_input_event(_key_event(KEY_X, false))
 	await _frames(2)
-	Input.parse_input_event(_key_event(KEY_V, true))
+	Input.parse_input_event(_key_event(KEY_X, true))
 	await _frames(3)
 	_expect(_player.is_dodge_rolling(), "Release then press starts a second roll")
-	Input.parse_input_event(_key_event(KEY_V, false))
+	Input.parse_input_event(_key_event(KEY_X, false))
 	await _frames(2)
 	await _await_roll_end(90)
 
 
+## The dive is a single launch: a jump pressed mid-roll must add no second
+## impulse, must not extend the arc, and must not replay after the roll.
 func _check_jump_ignored() -> void:
 	await _spawn(FLAT_SPAWN)
 	Input.action_press(&"move_right")
 	await _frames(3)
 	_player.request_dodge_roll()
-	await _frames(4)
-	_expect(_player.is_dodge_rolling(), "The roll is active before the jump request")
-	_player.request_jump()
+	await _frames(2)
+	_expect(_player.is_dodge_rolling(), "The dive roll is active before the jump request")
+	_expect(_player.is_dive_rolling(), "The standing roll dives before the jump request")
 	var highest := _player.global_position.y
+	var previous := _player.velocity.y
 	var airborne := false
+	var lifted_again := false
+	_player.request_jump()
 	for frame in range(20):
 		await physics_frame
 		highest = maxf(highest, _player.global_position.y)
 		airborne = airborne or not _player.is_on_floor()
-	_expect(not airborne, "A jump request during the roll does not launch the player")
-	_expect(highest - FLAT_SPAWN.y < 0.1,
-		"The roll keeps the capsule on the floor (peak %.2f m)" % highest)
+		if not _player.is_on_floor():
+			lifted_again = lifted_again or _player.velocity.y > previous + 0.01
+		previous = _player.velocity.y
+	_expect(airborne, "The dive is airborne when the jump is requested")
+	_expect(not lifted_again, "A jump request during the dive adds no second impulse")
+	_expect(highest - FLAT_SPAWN.y < 0.35,
+		"The jump cannot add the jump height to the dive arc (peak %.2f m)" %
+		(highest - FLAT_SPAWN.y))
 	await _await_roll_end(90)
 	_expect(_player.get_posture() == FpsController.Posture.UPRIGHT,
 		"The ignored jump leaves the roll upright")

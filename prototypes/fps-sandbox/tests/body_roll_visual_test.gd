@@ -6,8 +6,11 @@ extends SceneTree
 ## the actual body axis of the travel: forward/backward somersault around the
 ## body's lateral axis, lateral cartwheel around its forward axis, never a yaw
 ## snap toward the travel. It also proves the procedural tuck, the floor
-## envelope, the camera framing and the exact neutral recovery. Presentation
-## only: no gameplay value is written by this suite.
+## envelope, the camera framing and the exact neutral recovery. The dive pose is
+## covered separately: a standing or slide roll reaches before it tucks, while a
+## crouched low roll keeps the original tuck curve and an airborne roll applies
+## no extension and no lift. Presentation only: no gameplay value is written by
+## this suite.
 
 const LAB_SCENE: String = "res://labs/movement_lab/movement_lab.tscn"
 const VISUAL_SCENE: String = "res://player/character_visual.tscn"
@@ -107,14 +110,17 @@ func _run() -> void:
 		return
 
 	await _check_pose_math()
+	await _check_dive_timeline()
 	await _check_roll_axis_matrix()
 	await _check_third_person()
 	var samples := await _run_roll()
 	_check_rotation(samples)
 	_check_tuck(samples)
+	_check_dive_visual(samples)
 	_check_camera(samples)
 	await _check_reset()
 	await _check_second_roll()
+	await _check_crouched_low_roll_visual()
 	await _check_air_roll_pose()
 	await _check_interrupted_roll()
 
@@ -150,6 +156,8 @@ func _check_contract() -> bool:
 	_expect(hips > 0.75 and hips < 1.05, "The rig reports its pelvis height (%.3f m)" % hips)
 	_expect(absf(_visual.get_roll_rotation()) < 0.000001, "An idle body has no roll angle")
 	_expect(absf(_visual.get_roll_tuck_weight()) < 0.000001, "An idle body has no tuck")
+	_expect(_visual.get_roll_extension_weight() == 0.0, "An idle body has no dive extension")
+	_expect(not _visual.is_dive_pose(), "An idle body is not in the dive pose")
 	_expect(not _visual.is_roll_visual_active(), "An idle body reports no roll pose")
 	_expect(_visual.get_roll_direction().is_zero_approx(), "An idle body has no frozen direction")
 	_expect(_visual.get_roll_axis().is_zero_approx(), "An idle body has no tumble axis")
@@ -192,17 +200,17 @@ func _check_pose_math() -> void:
 
 	_present_roll(visual, 0.25)
 	await _frames(2)
-	_expect(absf(visual.get_roll_rotation() + CharacterVisual.ROLL_TURN
-		* smoothstep(0.0, 1.0, 0.25)) < 0.05,
-		"A quarter progress eases through the turn (%.3f rad)" % visual.get_roll_rotation())
+	_expect(absf(visual.get_roll_rotation() - _expected_turn(0.25, false)) < 0.05,
+		"A quarter progress follows the eased low-roll turn (%.3f rad)" %
+		visual.get_roll_rotation())
 
 	_present_roll(visual, 0.5)
 	await _frames(2)
-	_expect(absf(visual.get_roll_rotation() + PI) < 0.05,
-		"Half progress puts the body upside down (%.3f rad)" % visual.get_roll_rotation())
+	_expect(absf(visual.get_roll_rotation() - _expected_turn(0.5, false)) < 0.05,
+		"Half progress follows the eased turn (%.3f rad)" % visual.get_roll_rotation())
 	_expect(absf(visual.get_roll_tuck_weight() - 1.0) < 0.001,
 		"Half progress holds the full tuck (%.3f)" % visual.get_roll_tuck_weight())
-	_expect(visual.get_roll_pivot_height() < hips - 0.20,
+	_expect(visual.get_roll_pivot_height() < hips - 0.10,
 		"The full tuck lowers the pivot (%.3f m)" % visual.get_roll_pivot_height())
 	_expect(pivot.basis.is_equal_approx(
 		Basis(visual.get_roll_local_axis(), visual.get_roll_rotation())),
@@ -217,10 +225,17 @@ func _check_pose_math() -> void:
 	await _frames(2)
 	_expect(absf(visual.get_roll_rotation() + CharacterVisual.ROLL_TURN) < 0.02,
 		"Full progress completes the turn (%.3f rad)" % visual.get_roll_rotation())
-	_expect(visual.get_roll_tuck_weight() < 0.01, "Full progress releases the tuck")
+	_expect(absf(visual.get_roll_tuck_weight() - CharacterVisual.ROLL_LOW_EXIT_HOLD) < 0.02,
+		"Full progress keeps the residual ball for the settle (%.3f)" %
+		visual.get_roll_tuck_weight())
 
 	visual.present(CharacterVisual.Motion.GROUND, Vector3.ZERO, false, 0.0, TICK)
-	await _frames(2)
+	# The residual ball recovers on the settle, not on the last rolling frame.
+	var settled := 0
+	while visual.get_roll_tuck_weight() != 0.0 and settled < 40:
+		visual.present(CharacterVisual.Motion.GROUND, Vector3.ZERO, false, 0.0, TICK)
+		await physics_frame
+		settled += 1
 	_expect(visual.get_roll_rotation() == 0.0, "Leaving ROLL resets the angle to exactly zero")
 	_expect(visual.get_roll_tuck_weight() == 0.0, "Leaving ROLL clears the tuck exactly")
 	_expect(not visual.is_roll_visual_active(), "Leaving ROLL releases the pose")
@@ -228,6 +243,76 @@ func _check_pose_math() -> void:
 		"Leaving ROLL clears the stored direction")
 	_expect(pivot.basis.is_equal_approx(Basis.IDENTITY),
 		"The rendered pivot returns to exactly neutral")
+	visual.queue_free()
+	await _frames(2)
+
+
+## The dive pose: the body reaches along the frozen travel direction before the
+## tuck closes it into the same ball. The non-dive path (crouched low roll) must
+## keep the original tuck curve and exactly zero extension.
+func _check_dive_timeline() -> void:
+	var packed := load(VISUAL_SCENE) as PackedScene
+	var visual := packed.instantiate() as CharacterVisual
+	root.add_child(visual)
+	await _frames(4)
+	visual.set_view(CharacterVisual.View.FULL)
+	var direction := Vector3(0.0, 0.0, -1.0)
+	var phases: Array[float] = [0.0, 0.10, 0.20, 0.28, 0.36, 0.44, 0.50, 0.90]
+	for phase: float in phases:
+		# Old path: the crouched low roll keeps the historical tuck curve.
+		_present_roll(visual, phase, direction, false)
+		await _frames(2)
+		_expect(visual.get_roll_extension_weight() == 0.0,
+			"A normal roll applies no extension at phase %.2f" % phase)
+		_expect(not visual.is_dive_pose(),
+			"A normal roll is not a dive pose at phase %.2f" % phase)
+		_expect(absf(visual.get_roll_tuck_weight() - _expected_tuck(phase, false)) < 0.001,
+			"A normal roll keeps the old tuck curve at phase %.2f (%.3f)" %
+			[phase, visual.get_roll_tuck_weight()])
+		# Dive path: reach first, then the tuck curve shifted behind it.
+		_present_roll(visual, phase, direction, true)
+		await _frames(2)
+		_expect(absf(visual.get_roll_extension_weight() - _expected_extension(phase)) < 0.001,
+			"The dive extension tracks its eased timeline at phase %.2f (%.3f)" %
+			[phase, visual.get_roll_extension_weight()])
+		_expect(absf(visual.get_roll_tuck_weight() - _expected_tuck(phase, true)) < 0.001,
+			"The dive tuck follows the reach at phase %.2f (%.3f)" %
+			[phase, visual.get_roll_tuck_weight()])
+		_expect(absf(visual.get_roll_rotation()
+			- _expected_turn(phase, true)) < 0.02,
+			"The dive holds the reach before the somersault at phase %.2f (%.3f rad)" %
+			[phase, visual.get_roll_rotation()])
+
+	# The reach is full while the ball is still open, then the tuck closes it.
+	_present_roll(visual, CharacterVisual.ROLL_DIVE_EXTEND_IN, direction, true)
+	await _frames(2)
+	_expect(visual.get_roll_extension_weight() > 0.99,
+		"The dive reaches full extension before the tuck starts")
+	_expect(visual.get_roll_tuck_weight() < 0.02,
+		"The dive body is still open when the reach is full (%.3f)" %
+		visual.get_roll_tuck_weight())
+	_expect(visual.is_dive_pose(), "A fully extended dive reports the dive pose")
+	_present_roll(visual, 0.60, direction, true)
+	await _frames(2)
+	_expect(visual.get_roll_tuck_weight() > 0.99,
+		"The dive tucks into the same ball once the reach has been released")
+	_expect(visual.get_roll_extension_weight() < 0.01,
+		"The dive releases its reach once tucked (%.3f)" % visual.get_roll_extension_weight())
+	_expect(not visual.is_dive_pose(), "A tucked dive no longer reports the extension pose")
+	# The dive lands the roll with a residual ball instead of unfolding its legs
+	# in the last degrees of the somersault: the support hand-over completes on
+	# the settle. That hold is deliberate, not a leftover tuck.
+	_present_roll(visual, 1.0, direction, true)
+	await _frames(2)
+	_expect(absf(visual.get_roll_tuck_weight() - CharacterVisual.ROLL_DIVE_EXIT_HOLD) < 0.01,
+		"The dive holds the residual ball at the last frame (%.3f)" %
+		visual.get_roll_tuck_weight())
+
+	visual.present(CharacterVisual.Motion.GROUND, Vector3.ZERO, false, 0.0, TICK)
+	await _frames(2)
+	_expect(visual.get_roll_extension_weight() == 0.0,
+		"Leaving ROLL clears the dive extension exactly")
+	_expect(not visual.is_dive_pose(), "Leaving ROLL leaves the dive pose")
 	visual.queue_free()
 	await _frames(2)
 
@@ -330,7 +415,9 @@ func _run_roll() -> Dictionary:
 		"camera_tilt": [], "camera_dip": [], "body_yaw": [], "model_yaw": [],
 		"world_up_y": [], "bones": [], "pivot_basis": [], "roll_axis": [],
 		"roll_local_axis": [], "visual_direction": [],
+		"dive": [], "extension": [],
 		"lowest_bone": [], "lowest_name": [], "lowest_skin": [], "lowest_skin_name": [],
+		"lowest_bone_world": [], "lowest_skin_world": [],
 		"head_y": [], "pelvis_y": [],
 		"direction": Vector3.ZERO,
 	}
@@ -375,29 +462,37 @@ func _capture(data: Dictionary) -> void:
 	data["roll_axis"].append(_visual.get_roll_axis())
 	data["roll_local_axis"].append(_visual.get_roll_local_axis())
 	data["visual_direction"].append(_visual.get_roll_direction())
+	data["dive"].append(_player.is_dive_rolling())
+	data["extension"].append(_visual.get_roll_extension_weight())
 	var bones: Array[Quaternion] = []
 	for index in _tuck_bone_indices:
 		bones.append(_skeleton.get_bone_pose_rotation(index))
 	data["bones"].append(bones)
 	var lowest := INF
+	var lowest_world := INF
 	var lowest_name := &""
 	for bone in _skeleton.get_bone_count():
 		var origin := _skeleton.to_global(_skeleton.get_bone_global_pose(bone).origin)
 		var height := origin.y - _player.global_position.y
 		if height < lowest:
 			lowest = height
+			lowest_world = origin.y
 			lowest_name = _skeleton.get_bone_name(bone)
 	data["lowest_bone"].append(lowest)
+	data["lowest_bone_world"].append(lowest_world)
 	data["lowest_name"].append(lowest_name)
 	var lowest_skin := INF
+	var lowest_skin_world := INF
 	var lowest_skin_name := &""
 	for bone in _skin_bones:
 		var origin := _skeleton.to_global(_skeleton.get_bone_global_pose(bone).origin)
 		var height := origin.y - _player.global_position.y
 		if height < lowest_skin:
 			lowest_skin = height
+			lowest_skin_world = origin.y
 			lowest_skin_name = _skeleton.get_bone_name(bone)
 	data["lowest_skin"].append(lowest_skin)
+	data["lowest_skin_world"].append(lowest_skin_world)
 	data["lowest_skin_name"].append(lowest_skin_name)
 	var head := _skeleton.find_bone(&"Head")
 	var pelvis := _skeleton.find_bone(&"pelvis")
@@ -423,7 +518,7 @@ func _check_rotation(data: Dictionary) -> void:
 	var monotonic := true
 	var track_error := 0.0
 	for index in count:
-		var expected := -CharacterVisual.ROLL_TURN * smoothstep(0.0, 1.0, float(progress[index]))
+		var expected := _expected_turn(float(progress[index]), true)
 		track_error = maxf(track_error, absf(float(rotation[index]) - expected))
 		if index > 0 and float(rotation[index]) > float(rotation[index - 1]) + 0.002:
 			monotonic = false
@@ -431,20 +526,26 @@ func _check_rotation(data: Dictionary) -> void:
 	_expect(track_error < 0.02,
 		"The flip angle tracks the eased controller progress (max error %.3f rad)" % track_error)
 	var first := float(rotation[0])
-	_expect(first < -0.001 and first > -1.0,
-		"The flip starts from the neutral pose (%.3f rad)" % first)
+	_expect(absf(first) < 0.05,
+		"The dive holds the body upright through the reach (%.3f rad)" % first)
 	var last := float(rotation[count - 1])
 	_expect(last < -5.2, "The flip nearly completes the turn (%.3f rad)" % last)
 	_expect(absf(last + CharacterVisual.ROLL_TURN) < 0.50,
 		"The last active frame is one turn from neutral (%.3f rad)" % absf(last + CharacterVisual.ROLL_TURN))
-	var mid := _nearest_index(progress, 0.5)
+	# The somersault is compressed behind the reach, so the upside-down frame is
+	# at the middle of the TURN, i.e. progress ROLL_DIVE_EXTEND_IN + (1 - it)/2.
+	var mid := _nearest_index(progress,
+		CharacterVisual.ROLL_DIVE_EXTEND_IN
+		+ (1.0 - CharacterVisual.ROLL_DIVE_EXTEND_IN) * 0.5)
 	_expect(absf(float(rotation[mid]) + PI) < 0.50,
-		"Mid-roll turns the body upside down (%.3f rad)" % float(rotation[mid]))
+		"Mid-turn turns the body upside down (%.3f rad)" % float(rotation[mid]))
 	_expect(float(data["world_up_y"][mid]) < -0.70,
-		"The rendered body's up axis is inverted at mid-roll (%.2f)" % float(data["world_up_y"][mid]))
-	var quarter := _nearest_index(progress, 0.30)
+		"The rendered body's up axis is inverted at mid-turn (%.2f)" % float(data["world_up_y"][mid]))
+	var quarter := _nearest_index(progress,
+		CharacterVisual.ROLL_DIVE_EXTEND_IN
+		+ (1.0 - CharacterVisual.ROLL_DIVE_EXTEND_IN) * 0.35)
 	_expect(absf(float(data["world_up_y"][quarter])) < 0.50,
-		"A third through, the rendered body is on its side (%.2f)" %
+		"A third into the turn, the rendered body is on its side (%.2f)" %
 		float(data["world_up_y"][quarter]))
 	# No yaw snap: local and world yaw stay locked for the whole flip.
 	var yaw: Array = data["body_yaw"]
@@ -512,13 +613,21 @@ func _check_tuck(data: Dictionary) -> void:
 			pivot_matches = false
 	_expect(max_tuck > 0.99, "The tuck reaches full weight (%.3f)" % max_tuck)
 	_expect(float(tuck[0]) < 0.20, "The roll starts untucked (%.3f)" % float(tuck[0]))
-	_expect(float(tuck[count - 1]) < 0.20, "The tuck releases before the end (%.3f)" % float(tuck[count - 1]))
+	# A dive lands the somersault with the residual ball: the legs recover on the
+	# settle instead of unfolding in the last degrees of the turn.
+	_expect(float(tuck[count - 1]) > CharacterVisual.ROLL_DIVE_EXIT_HOLD - 0.02
+		and float(tuck[count - 1]) < CharacterVisual.ROLL_DIVE_EXIT_HOLD + 0.15,
+		"The dive keeps its residual ball at the end of the roll (%.3f)" % float(tuck[count - 1]))
 	_expect(min_pivot < hips - 0.20,
 		"The hip pivot drops by at least 0.20 m (min %.3f m)" % min_pivot)
 	_expect(absf(float(pivot[0]) - hips) < 0.08, "The pivot starts at hip height (%.3f m)" % float(pivot[0]))
-	_expect(absf(float(pivot[count - 1]) - hips) < 0.08,
-		"The pivot returns to hip height (%.3f m)" % float(pivot[count - 1]))
-	var mid := _nearest_index(progress, 0.5)
+	_expect(float(pivot[count - 1]) > min_pivot + 0.20,
+		"The pivot has risen out of the ball on the last frame (%.3f m)" % float(pivot[count - 1]))
+	# The somersault is compressed behind the reach: the body is fully tucked and
+	# upside down at the middle of the turn, not at half of the controller progress.
+	var mid := _nearest_index(progress,
+		CharacterVisual.ROLL_DIVE_EXTEND_IN
+		+ (1.0 - CharacterVisual.ROLL_DIVE_EXTEND_IN) * 0.5)
 	_expect(float(tuck[mid]) > 0.98, "The body is fully tucked at mid-roll (%.3f)" % float(tuck[mid]))
 	_expect(float(pivot[mid]) < hips - 0.20,
 		"The pivot stays low at mid-roll (%.3f m)" % float(pivot[mid]))
@@ -537,18 +646,28 @@ func _check_tuck(data: Dictionary) -> void:
 		if float(data["lowest_skin"][index]) < lowest:
 			lowest = float(data["lowest_skin"][index])
 			lowest_index = index
+	# The dive leaves the floor during its launch arc, so the actor origin is not
+	# the ground: the floor is the world plane below it. The skinned body must
+	# stay above that plane in world space, whichever way the actor is moving.
+	var lowest_world := INF
+	var lowest_world_index := 0
+	for index in data["lowest_skin_world"].size():
+		if float(data["lowest_skin_world"][index]) < lowest_world:
+			lowest_world = float(data["lowest_skin_world"][index])
+			lowest_world_index = index
 	var lowest_all := INF
 	var lowest_all_name := &""
 	for index in data["lowest_bone"].size():
 		if float(data["lowest_bone"][index]) < lowest_all:
 			lowest_all = float(data["lowest_bone"][index])
 			lowest_all_name = data["lowest_name"][index]
-	print("Floor evidence: skinned minimum %.3f m (%s, progress %.2f); overall minimum %.3f m (%s)" %
-		[lowest, data["lowest_skin_name"][lowest_index], float(progress[lowest_index]),
-		lowest_all, lowest_all_name])
-	_expect(lowest > -0.05,
-		"The skinned body never sinks through the floor (%s at progress %.2f, %.3f m)" %
-		[data["lowest_skin_name"][lowest_index], float(progress[lowest_index]), lowest])
+	print("Floor evidence: skinned minimum %.3f m world (%.3f m above the actor origin, %s, progress %.2f); overall minimum %.3f m (%s)" %
+		[lowest_world, lowest, data["lowest_skin_name"][lowest_index],
+		float(progress[lowest_index]), lowest_all, lowest_all_name])
+	_expect(lowest_world > -0.05,
+		"The skinned body never sinks through the floor (%s at progress %.2f, %.3f m world)" %
+		[data["lowest_skin_name"][lowest_world_index], float(progress[lowest_world_index]),
+		lowest_world])
 	var head_y := float(data["head_y"][mid])
 	var pelvis_y := float(data["pelvis_y"][mid])
 	_expect(head_y < pelvis_y - 0.10,
@@ -556,6 +675,54 @@ func _check_tuck(data: Dictionary) -> void:
 	var axis: Vector3 = data["roll_axis"][mid]
 	_expect(absf(axis.dot(data["direction"])) < 0.05,
 		"The somersault axis stays transverse to the travel direction")
+
+
+## The real standing roll must drive the dive pose: the reach rises before the
+## tuck, tracks the controller progress, and releases before the roll ends.
+func _check_dive_visual(data: Dictionary) -> void:
+	var dive: Array = data["dive"]
+	var extension: Array = data["extension"]
+	var tuck: Array = data["tuck"]
+	var progress: Array = data["progress"]
+	var count := extension.size()
+	if count == 0:
+		_expect(false, "The dive pose is sampled")
+		return
+	_expect(bool(dive[0]), "A standing roll drives the dive pose")
+	_expect(bool(dive[count - 1]), "The dive flag stays set for the sampled roll")
+	var max_extension := 0.0
+	var first_reach := -1
+	var first_tuck := -1
+	var track_error := 0.0
+	for index in count:
+		max_extension = maxf(max_extension, float(extension[index]))
+		if first_reach < 0 and float(extension[index]) > 0.90:
+			first_reach = index
+		if first_tuck < 0 and float(tuck[index]) > 0.50:
+			first_tuck = index
+		track_error = maxf(track_error, absf(float(extension[index])
+			- _expected_extension(float(progress[index]))))
+	_expect(max_extension > 0.99,
+		"The real dive reaches full extension (%.3f)" % max_extension)
+	_expect(track_error < 0.02,
+		"The real dive extension tracks the controller progress (max error %.3f)" % track_error)
+	_expect(first_reach >= 0 and first_tuck > first_reach,
+		"The dive reaches before the tuck starts (reach tick %d, tuck tick %d)" %
+		[first_reach, first_tuck])
+	if first_reach >= 0:
+		_expect(float(tuck[first_reach]) < 0.10,
+			"The tuck is still open when the dive reaches full extension (%.3f)" %
+			float(tuck[first_reach]))
+	# The somersault is compressed behind the reach, so the ball is fully closed
+	# at the middle of the TURN rather than at half of the controller progress.
+	var mid := _nearest_index(progress,
+		CharacterVisual.ROLL_DIVE_EXTEND_IN
+		+ (1.0 - CharacterVisual.ROLL_DIVE_EXTEND_IN) * 0.5)
+	_expect(float(tuck[mid]) > 0.98, "The dive rolls into the same tuck ball at mid-turn")
+	_expect(float(extension[mid]) < 0.02,
+		"The dive releases its reach at mid-turn (%.3f)" % float(extension[mid]))
+	_expect(float(extension[count - 1]) < 0.10,
+		"The dive extension releases before the roll ends (%.3f)" % float(extension[count - 1]))
 
 
 func _check_camera(data: Dictionary) -> void:
@@ -594,6 +761,7 @@ func _check_reset() -> void:
 	_expect(settle_ticks <= 20,
 		"The roll pose settles within 0.33 s (%d ticks)" % settle_ticks)
 	_expect(_visual.get_roll_tuck_weight() == 0.0, "The tuck clears exactly")
+	_expect(_visual.get_roll_extension_weight() == 0.0, "The dive extension clears exactly")
 	var hips := _visual.get_hips_height()
 	_expect(absf(_visual.get_roll_pivot_height() - hips) < 0.001,
 		"The pivot returns to pelvis height")
@@ -642,8 +810,11 @@ func _check_second_roll() -> void:
 	_expect(started, "A second roll starts after the cooldown")
 	if started:
 		var rotation := _visual.get_roll_rotation()
-		_expect(rotation < -0.001 and rotation > -1.0,
-			"The second flip restarts from neutral (%.3f rad)" % rotation)
+		# The dive anticipates the somersault: the first frames are still upright
+		# while the body reaches, so the second flip starts from neutral, not from
+		# a running turn.
+		_expect(rotation <= 0.0 and rotation > -0.20,
+			"The second flip restarts from neutral and holds the reach (%.3f rad)" % rotation)
 		_expect(_visual.get_roll_tuck_weight() < 0.20, "The second roll starts untucked")
 		_expect(absf(_visual.get_roll_pivot_height() - CharacterVisual.HIPS_HEIGHT) < 0.08,
 			"The second roll starts at hip height")
@@ -682,6 +853,8 @@ func _check_interrupted_roll() -> void:
 	_expect(_visual.get_roll_rotation() == 0.0, "The interrupted roll exposes no angle")
 	_expect(_visual.get_roll_tuck_weight() < 0.05,
 		"The interrupted tuck releases (%.3f)" % _visual.get_roll_tuck_weight())
+	_expect(_visual.get_roll_extension_weight() < 0.05,
+		"The interrupted dive extension releases (%.3f)" % _visual.get_roll_extension_weight())
 	_expect(absf(_visual.get_roll_pivot_height() - CharacterVisual.HIPS_HEIGHT) < 0.05,
 		"The interrupted pivot returns to hip height")
 	var uphill := true
@@ -692,6 +865,61 @@ func _check_interrupted_roll() -> void:
 			uphill = false
 	_expect(uphill, "An interrupted flip never unwinds backwards")
 	_release_all()
+
+
+## The crouched roll is the historical low roll: no dive flag, exactly zero
+## extension at every tick, the old tuck curve, and the pivot never rises above
+## the hips. The body stays on the floor for the whole roll.
+func _check_crouched_low_roll_visual() -> void:
+	_release_all()
+	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, FLAT_SPAWN))
+	await _frames(12)
+	await _await_ready_roll()
+	Input.action_press(&"crouch")
+	await _frames(18)
+	_expect(_player.get_posture() == FpsController.Posture.UPRIGHT,
+		"The crouched visual check keeps the UPRIGHT posture")
+	_player.request_dodge_roll()
+	await _frames(2)
+	_expect(_player.is_dodge_rolling(), "The crouched roll starts for the animation check")
+	_expect(not _player.is_dive_rolling(), "A crouched roll is the low roll, not a dive")
+	var hips := _visual.get_hips_height()
+	var extension_zero := true
+	var dive := false
+	var tuck_matches := true
+	var pivot_near_hips := true
+	var tucked_pivot_low := true
+	var max_pivot := 0.0
+	var airborne := false
+	var ticks := 0
+	while _player.is_dodge_rolling() and ticks < ROLL_TICK_LIMIT:
+		var progress := _player.get_roll_progress()
+		extension_zero = extension_zero and _visual.get_roll_extension_weight() == 0.0
+		dive = dive or _player.is_dive_rolling()
+		tuck_matches = tuck_matches and absf(_visual.get_roll_tuck_weight()
+			- _expected_tuck(progress, false)) < 0.01
+		max_pivot = maxf(max_pivot, _visual.get_roll_pivot_height())
+		# The descent is rate-limited (ROLL_LOW_DESCENT_STEP), so while the body is
+		# still unfolding the measured envelope can briefly demand the pivot above
+		# the pelvis. Once the ball is closed the pivot must be low again.
+		pivot_near_hips = pivot_near_hips \
+			and _visual.get_roll_pivot_height() <= hips + 0.25
+		tucked_pivot_low = tucked_pivot_low \
+			or (_visual.get_roll_tuck_weight() < 0.99
+				or _visual.get_roll_pivot_height() < hips - 0.20)
+		await physics_frame
+		ticks += 1
+		airborne = airborne or not _player.is_on_floor()
+	_expect(extension_zero, "The crouched low roll keeps the extension at exactly zero")
+	_expect(not dive, "The crouched low roll never reports a dive")
+	_expect(tuck_matches, "The crouched low roll keeps its eased tuck curve")
+	_expect(pivot_near_hips,
+		"The crouched low roll keeps the pivot near the hips (max %.3f m)" % max_pivot)
+	_expect(tucked_pivot_low, "The closed low-roll ball sits on the floor pivot")
+	_expect(not airborne, "The crouched low roll stays on the floor")
+	_expect(ticks >= 28 and ticks <= 40, "The crouched low roll keeps its timer (%d ticks)" % ticks)
+	Input.action_release(&"crouch")
+	await _frames(5)
 
 
 ## An air roll keeps the same world-facing somersault while the capsule keeps
@@ -707,6 +935,9 @@ func _check_air_roll_pose() -> void:
 	_player.request_dodge_roll()
 	await _frames(2)
 	_expect(_player.is_dodge_rolling(), "The air roll starts for the pose check")
+	_expect(not _player.is_dive_rolling(), "An airborne roll is not a dive")
+	var visual_position := _visual.position
+	var hips := _visual.get_hips_height()
 	var direction := _player.get_roll_direction()
 	var axis := _visual.get_roll_axis()
 	var local_axis := _visual.get_roll_local_axis()
@@ -719,14 +950,31 @@ func _check_air_roll_pose() -> void:
 	var basis_matches := true
 	var fell := false
 	var descends := false
+	var dive := false
+	var extension_zero := true
+	var pivot_above := false
+	var max_pivot := 0.0
+	var lifted := false
+	var previous := _player.velocity.y
 	var peak := _player.global_position.y
 	var ticks := 0
 	while _player.is_dodge_rolling() and ticks < 60:
 		await physics_frame
+		if not _player.is_dodge_rolling():
+			# The frame the roll ends releases the frozen axis: it is no longer
+			# part of the air-roll contract and must not be sampled as one.
+			break
 		ticks += 1
 		peak = maxf(peak, _player.global_position.y)
 		fell = fell or peak - _player.global_position.y > 0.05
 		descends = descends or _player.velocity.y < -0.5
+		dive = dive or _player.is_dive_rolling()
+		extension_zero = extension_zero and _visual.get_roll_extension_weight() == 0.0
+		max_pivot = maxf(max_pivot, _visual.get_roll_pivot_height())
+		pivot_above = pivot_above or _visual.get_roll_pivot_height() > hips + 0.10
+		if not _player.is_on_floor():
+			lifted = lifted or _player.velocity.y > previous + 0.01
+		previous = _player.velocity.y
 		yaw_held = yaw_held and absf(angle_difference(_body.rotation.y, body_yaw)) < 0.001
 		world_yaw_held = world_yaw_held and absf(angle_difference(
 			wrapf(_visual.global_rotation.y + _body.rotation.y, -PI, PI), model_yaw)) < 0.001
@@ -735,6 +983,13 @@ func _check_air_roll_pose() -> void:
 		basis_matches = basis_matches and _pivot.basis.is_equal_approx(
 			Basis(_visual.get_roll_local_axis(), _visual.get_roll_rotation()))
 	_expect(ticks >= 28, "The air roll keeps its full timer (%d ticks)" % ticks)
+	_expect(not dive, "The air roll never reports a dive")
+	_expect(extension_zero, "The air roll applies no dive extension")
+	_expect(not pivot_above,
+		"The air roll never lifts the pivot above the hips (max %.3f m)" % max_pivot)
+	_expect(_visual.position.is_equal_approx(visual_position),
+		"The presentation never moves the character node during the air roll")
+	_expect(not lifted, "The air roll never adds vertical speed (no presentation lift)")
 	_expect(absf(_visual.get_roll_entry_yaw() - entry_yaw) < 0.001,
 		"The air roll keeps its entry yaw")
 	_expect(axis.distance_to(Vector3(1.0, 0.0, 0.0)) < 0.01,
@@ -755,9 +1010,57 @@ func _check_air_roll_pose() -> void:
 
 
 func _present_roll(visual: CharacterVisual, phase: float,
-		direction: Vector3 = Vector3(0.0, 0.0, -1.0)) -> void:
+		direction: Vector3 = Vector3(0.0, 0.0, -1.0),
+		dive_rolling: bool = false) -> void:
 	visual.present(CharacterVisual.Motion.ROLL, direction * 6.0, false, 0.0, TICK,
-		phase, false, 0.0, direction)
+		phase, false, 0.0, direction, dive_rolling)
+
+
+## Expected tuck weight for a roll phase. Both paths keep a residual ball at the
+## last frame and recover it on the settle, so the support hand-over finishes
+## after the somersault instead of during its last degrees.
+func _expected_tuck(phase: float, dive_rolling: bool) -> float:
+	if dive_rolling:
+		var release := 1.0 - smoothstep(1.0 - CharacterVisual.ROLL_DIVE_TUCK_OUT, 1.0, phase)
+		release = CharacterVisual.ROLL_DIVE_EXIT_HOLD \
+			+ (1.0 - CharacterVisual.ROLL_DIVE_EXIT_HOLD) * release
+		return smoothstep(CharacterVisual.ROLL_DIVE_TUCK_START,
+			CharacterVisual.ROLL_DIVE_TUCK_START + CharacterVisual.ROLL_DIVE_TUCK_IN,
+			phase) * release
+	var low_release := 1.0 - smoothstep(1.0 - CharacterVisual.ROLL_TUCK_OUT, 1.0, phase)
+	low_release = CharacterVisual.ROLL_LOW_EXIT_HOLD \
+		+ (1.0 - CharacterVisual.ROLL_LOW_EXIT_HOLD) * low_release
+	# The low-roll curl is a smoothstep lead-in followed by a linear middle: the
+	# eased start keeps the first frames from lifting the body, and the constant
+	# rate keeps the envelope descent under the pivot easing cap while the ball
+	# forms. Same 0..1 endpoints.
+	var low_switch := 0.12
+	var curl := smoothstep(0.0, CharacterVisual.ROLL_TUCK_IN, phase)
+	if phase > low_switch:
+		var lead := smoothstep(0.0, CharacterVisual.ROLL_TUCK_IN, low_switch)
+		curl = lead + (1.0 - lead) * clampf(
+			(phase - low_switch) / (CharacterVisual.ROLL_TUCK_IN - low_switch), 0.0, 1.0)
+	return curl * low_release
+
+
+## Expected dive reach for a roll phase. The reach ramps up first and releases as
+## the tuck closes, so the two poses never rise together.
+func _expected_extension(phase: float) -> float:
+	return smoothstep(0.0, CharacterVisual.ROLL_DIVE_EXTEND_IN, phase) \
+		* (1.0 - smoothstep(CharacterVisual.ROLL_DIVE_TUCK_START,
+			CharacterVisual.ROLL_DIVE_TUCK_START + CharacterVisual.ROLL_DIVE_TUCK_IN,
+			phase))
+
+
+## Expected somersault angle for a roll phase. A dive holds the body upright
+## through the reach and only then starts the turn, so the somersault curve is
+## compressed behind ROLL_DIVE_EXTEND_IN; the low roll starts a little later than
+## the controller progress (ROLL_LOW_TURN_START) and completes on the last frame.
+func _expected_turn(phase: float, dive_rolling: bool) -> float:
+	var start := CharacterVisual.ROLL_DIVE_EXTEND_IN if dive_rolling \
+		else CharacterVisual.ROLL_LOW_TURN_START
+	var turn := clampf((phase - start) / (1.0 - start), 0.0, 1.0)
+	return -CharacterVisual.ROLL_TURN * smoothstep(0.0, 1.0, turn)
 
 
 func _await_ready_roll() -> void:

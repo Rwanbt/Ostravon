@@ -14,8 +14,9 @@ var scope_alpha: float = 0.0
 var hit_alpha: float = 0.0
 var aim_screen := Vector2.ZERO
 var _hit_screen := Vector2.ZERO
-var _preview: Vector3
-var _has_preview := false
+var _aim_direction := Vector3.FORWARD
+var _aim_point := Vector3.ZERO
+var _has_aim := false
 
 
 func _ready() -> void:
@@ -23,9 +24,12 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_has_preview = is_instance_valid(weapon) and weapon.equipped
-	if _has_preview:
-		_preview = weapon.preview_impact()
+	_has_aim = is_instance_valid(weapon) and weapon.equipped
+	if not _has_aim:
+		return
+	_aim_direction = weapon.aim_ray_direction()
+	if weapon.third_person_aim:
+		_aim_point = weapon.preview_impact()
 
 
 func _process(delta: float) -> void:
@@ -44,12 +48,40 @@ func _process(delta: float) -> void:
 	var confirmed := float(weapon.last_impact.get("damage", 0.0)) > 0.0
 	hit_alpha = smoothstep(0.0, 0.64, strength) if confirmed else 0.0
 	var center := get_viewport_rect().get_center()
-	aim_screen = _screen_point(camera, _preview, center) if _has_preview else center
-	_hit_screen = _screen_point(camera, weapon.last_impact.get("position", _preview), aim_screen) if hit_alpha > 0.0 else aim_screen
+	# The first-person eye is the shot origin, so the crosshair is the shot
+	# DIRECTION seen by the camera: projecting the impact point instead would let
+	# every camera-only offset (head bob, stair and landing smoothing, slide and
+	# roll framing, render interpolation) drag the crosshair across the screen,
+	# and near geometry that drag grows with 1 / distance. The shoulder camera
+	# sits behind the weapon, so there the crosshair must stay on the real impact
+	# point: its geometry has no camera-only offset to cancel.
+	if not _has_aim:
+		aim_screen = center
+	elif weapon.third_person_aim:
+		aim_screen = _screen_point(camera, _aim_point, center)
+	else:
+		aim_screen = direction_screen(camera, _aim_direction, center,
+			get_viewport_rect().size.y)
+	# The hit marker is a real world point, so it keeps the camera projection.
+	_hit_screen = _screen_point(camera, weapon.last_impact.get("position", Vector3.ZERO),
+		aim_screen) if hit_alpha > 0.0 else aim_screen
 	visible = maxf(scope_alpha, maxf(visibility_alpha, maxf(reflex_alpha, hit_alpha))) > 0.01
 	if visible:
 		pixel_radius = project_radius(camera, rendered_angle, aim_screen)
 		queue_redraw()
+
+
+## @return where a world direction appears on screen from the camera's
+## orientation alone, independent of its position and of the hit distance. The
+## focal length follows the camera's current field of view, so ADS and scope
+## zoom keep the crosshair on the same direction.
+static func direction_screen(camera: Camera3D, direction: Vector3, center: Vector2,
+		viewport_height: float) -> Vector2:
+	var local := camera.global_basis.orthonormalized().inverse() * direction
+	if local.z >= -0.0001:
+		return center
+	var focal := (viewport_height * 0.5) / tan(deg_to_rad(camera.fov) * 0.5)
+	return center + Vector2(local.x / -local.z, -local.y / -local.z) * focal
 
 
 func _screen_point(camera: Camera3D, at: Vector3, fallback: Vector2) -> Vector2:

@@ -11,12 +11,17 @@ func _init() -> void:
 	_camera_probe.radius = 0.15
 
 
-static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: bool) -> Vector3:
+## @param side +1 for the right shoulder, -1 for the left. The camera owns the
+## choice, so the shoulder line has to follow it: a fixed right side would keep
+## resolving the shot from the shoulder the player just left.
+static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: bool,
+		side: float = 1.0) -> Vector3:
 	var prone := float(stance == GunplayHandling.Stance.PRONE)
 	var sliding := float(stance == GunplayHandling.Stance.SLIDE)
 	if not armed:
 		return Vector3(0, 0.38, 0)
-	return Vector3(lerpf(0.62, 0.48, aim) + 0.25 * prone, 0.38 + 0.45 * prone + 0.17 * sliding, 0)
+	return Vector3((lerpf(0.62, 0.48, aim) + 0.25 * prone) * side,
+		0.38 + 0.45 * prone + 0.17 * sliding, 0)
 
 
 static func shoulder_distance(aim: float) -> float:
@@ -24,8 +29,9 @@ static func shoulder_distance(aim: float) -> float:
 
 
 func shoulder_target(space: PhysicsDirectSpaceState3D, pivot: Transform3D, recoil: Vector2,
-		aim: float, stance: GunplayHandling.Stance, reach: float, exclusions: Array[RID]) -> Vector3:
-	var origin := pivot * shoulder_offset(aim, stance, true)
+		aim: float, stance: GunplayHandling.Stance, reach: float, exclusions: Array[RID],
+		side: float = 1.0) -> Vector3:
+	var origin := pivot * shoulder_offset(aim, stance, true, side)
 	var rearward := pivot.basis.z * shoulder_distance(aim)
 	var sweep := PhysicsShapeQueryParameters3D.new()
 	sweep.shape = _camera_probe

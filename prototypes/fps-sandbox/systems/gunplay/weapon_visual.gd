@@ -90,6 +90,9 @@ func _setup() -> void:
 	_boom = player.get_node("ViewPivot/ThirdPersonRig") as SpringArm3D
 	_third_camera = _boom.get_node("Camera") as Camera3D
 	_presentation = player.get_node("Presentation") as FpsPresentation
+	# Presentation owns the mount transforms, so the weapon can only learn the
+	# drawn barrel from here; the runtime keeps the logical muzzle as fallback.
+	_weapon.set_muzzle_provider(_visible_muzzle)
 	var visual := player.get_node("CharacterVisual") as CharacterVisual
 	_character_visual = visual
 	var skeleton := visual.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -174,6 +177,19 @@ func _rebuild_mounts(slot: GunplayWeapon.Slot) -> void:
 
 func aim_blend() -> float:
 	return _aim
+
+
+## @return world position of the Muzzle marker of the mount that is actually
+## drawn, or null when no weapon is visible this frame (holstered, scope
+## overlay, observer without a mount). Called by GunplayWeapon per shot.
+func _visible_muzzle() -> Variant:
+	var third := _presentation != null \
+		and _presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON
+	var mount: Node3D = _third if third else _first
+	if not is_instance_valid(mount) or not mount.visible:
+		return null
+	var marker := mount.get_node_or_null("Muzzle") as Marker3D
+	return marker.global_position if marker != null else null
 
 
 func _make_mount(parent: Node3D) -> Node3D:
@@ -272,25 +288,33 @@ func _update_viewmodel(delta: float, cfg: GunplayConfig) -> void:
 	var modifiers := _weapon.handling.modifiers
 	var unstable := clampf(1.0 - modifiers.w, 0.0, 0.7)
 	var movement := (_sway * 0.72 + stride) * cfg.weapon_sway * modifiers.z * lerpf(1.0, unstable * 0.23, _aim)
+	# The shoulder swap belongs to the eye: mirror the whole first-person
+	# presentation across the camera axis so the weapon and both arms cross with
+	# it. ADS stays centred because _ads_transform owns that pose.
+	var side := _presentation.get_shoulder_blend()
 	var hip_base := Vector3(0.17, -0.205, -0.27) if _weapon.current_slot == GunplayWeapon.Slot.SMG else HIP
 	var hip := hip_base.lerp(Vector3(0.132, -0.079, -0.34), _prone_view)
-	hip += Vector3(cfg.weapon_horizontal_offset, cfg.weapon_vertical_offset, cfg.weapon_depth_offset)
+	hip.x = hip.x * side + cfg.weapon_horizontal_offset * side
+	hip.y += cfg.weapon_vertical_offset
+	hip.z += cfg.weapon_depth_offset
 	var low_ready := _lower * (1.0 - _aim)
 	var tuck := -0.17 * low_ready - 0.25 * _stow - 0.095 * (1.0 - _raise)
 	var reload_lift := sin(PI * _reload_phase) * 0.095 if _weapon.reload_remaining > 0.0 else 0.0
-	var hip_angles := Vector3(cfg.weapon_pitch_offset, cfg.weapon_yaw_offset, cfg.weapon_roll_offset) * PI / 180.0
+	var hip_angles := Vector3(cfg.weapon_pitch_offset,
+		cfg.weapon_yaw_offset * side, cfg.weapon_roll_offset * side) * PI / 180.0
 	var hip_transform := Transform3D(Basis.from_euler(hip_angles), hip)
 	var pose := hip_transform.interpolate_with(_ads_transform(cfg.ads_eye_distance), _aim)
 	var kick := Vector3(deg_to_rad(_recoil.x) - 0.48 * low_ready - 0.38 * reload_lift,
-		deg_to_rad(_recoil.y), movement.x * 0.75)
+		deg_to_rad(_recoil.y), movement.x * 0.75 * side)
 	pose.basis = Basis.from_euler(kick) * pose.basis
-	pose.origin += Vector3(movement.x, movement.y + tuck + reload_lift, _recoil_travel - reload_lift * 0.22)
+	pose.origin += Vector3(movement.x * side, movement.y + tuck + reload_lift,
+		_recoil_travel - reload_lift * 0.22)
 	var strike_weight := _punch_weight()
 	pose.basis *= Basis.from_euler(Vector3(-0.22, -0.10, 0.12) * strike_weight)
 	pose.origin += Vector3(0.055, -0.09, 0.025) * strike_weight
 	var swap := _swap_dip()
 	pose.basis *= Basis(Vector3.RIGHT, -0.85 * swap)
-	pose.origin += Vector3(0.10, -0.34, 0.06) * swap
+	pose.origin += Vector3(0.10 * side, -0.34, 0.06) * swap
 	_first.transform = pose
 
 
