@@ -21,7 +21,7 @@ const COMMANDS_PER_TICK := 3
 # holes left by lost unreliable packets instead of skipping inputs.
 const COMMAND_REDUNDANCY := 8
 const WIRE_TYPES: Array[int] = [TYPE_INT, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_BOOL, TYPE_BOOL,
-	TYPE_VECTOR4I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL]
+	TYPE_VECTOR4I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_INT, TYPE_INT]
 const COMMAND_BACKLOG := 30
 # Server ticks of credit a player may bank while waiting, to catch up after a
 # delivery gap. Bounds the extra speed a client gains by sending faster.
@@ -57,6 +57,8 @@ class Command:
 	var last_action: int
 	var action_life: int
 	var captured: bool
+	var lean_side := 0
+	var shoulder_side := 1
 	var actions: Array[Array] = []
 	var pending: Array[Array] = []
 	var received_sequence: int
@@ -313,17 +315,19 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 	var aiming := actor.weapon_input.aiming and captured
 	var trigger_held := actor.weapon_input.trigger_held and captured
 	var third_person := actor.weapon.third_person_aim
+	var lean_side := actor.controls.lean_side if captured else 0
+	var shoulder_side := actor.controls.shoulder_side
 	if _authority:
 		_accept_command(local_id, _send_sequence, direction, look, sprint, crouch,
-			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person)
+			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person, lean_side, shoulder_side)
 	else:
 		_sent_times[_send_sequence] = Time.get_ticks_msec()
 		_sent_times.erase(_send_sequence - PING_HISTORY)
 		if actor.prediction != null and actor.duel.health > 0.0:
-			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped, jump, prone, dodge],
+			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped, jump, prone, dodge, lean_side],
 				1.0 / float(Engine.physics_ticks_per_second))
 		_recent_commands.append([_send_sequence, direction, look, sprint, crouch,
-			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person])
+			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person, lean_side, shoulder_side])
 		while _recent_commands.size() > COMMAND_REDUNDANCY:
 			_recent_commands.pop_front()
 		var batch := _recent_commands.duplicate(true)
@@ -358,7 +362,7 @@ func _receive_commands(batch: Array) -> void:
 	for entry: Variant in batch:
 		if _is_wire_command(entry):
 			_accept_command(id, entry[0], entry[1], entry[2], entry[3], entry[4], entry[5],
-				entry[6], entry[7], entry[8], entry[9], entry[10])
+				entry[6], entry[7], entry[8], entry[9], entry[10], entry[11], entry[12])
 
 
 static func _is_wire_command(entry: Variant) -> bool:
@@ -379,11 +383,14 @@ static func _maximum_component(value: Vector4i) -> int:
 
 
 func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, presses: Vector4i, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+		crouch: bool, presses: Vector4i, life: int, aiming: bool, captured: bool, trigger_held: bool,
+		third_person: bool, lean_side: int = 0, shoulder_side: int = 1) -> void:
 	var command := _commands.get(id) as Command
 	if command == null or sequence <= command.received_sequence or not direction.is_finite() or not look.is_finite():
 		return
 	if life != players[id].duel.life:
+		return
+	if absi(lean_side) > 1 or absi(shoulder_side) != 1:
 		return
 	var lowest := presses - command.received_presses
 	if _minimum_component(lowest) < 0 or _maximum_component(presses) > sequence:
@@ -398,7 +405,7 @@ func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, 
 	command.arrival_ms = Time.get_ticks_msec()
 	command.pending.append([sequence, direction.limit_length(), wrapf(look.x, -PI, PI),
 		clampf(look.y, deg_to_rad(-89.0), deg_to_rad(89.0)), sprint, crouch, presses, life,
-		aiming, trigger_held, third_person, captured, stale_gap])
+		aiming, trigger_held, third_person, captured, stale_gap, lean_side, shoulder_side])
 	while command.pending.size() > COMMAND_BACKLOG:
 		command.pending.pop_front()
 
@@ -421,7 +428,7 @@ func _fill_lost_commands(command: Command, sequence: int) -> void:
 func _last_applied(command: Command) -> Array:
 	return [command.sequence, command.direction, command.yaw, command.pitch, command.sprint, command.crouch,
 		command.presses, command.life, command.aiming, command.trigger_held, command.third_person, command.captured,
-		false]
+		false, command.lean_side, command.shoulder_side]
 
 
 func _take_pending(command: Command) -> void:
@@ -439,6 +446,8 @@ func _take_pending(command: Command) -> void:
 	command.third_person = entry[10]
 	command.captured = entry[11]
 	command.discard_edges = entry[12]
+	command.lean_side = entry[13]
+	command.shoulder_side = entry[14]
 
 
 func _timeout_commands() -> int:
@@ -469,9 +478,11 @@ func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, del
 	if command.pending.is_empty():
 		if command.sequence == 0 or now - command.arrival_ms > COMMAND_TIMEOUT_MS:
 			actor.body.set_move_intent(Vector2.ZERO, false, false)
+			actor.body.lean.set_intent(0)
 			actor.weapon.cancel_input()
 			_drop_expired_actions(command)
 			actor.body.advance_network_motion(delta, false)
+			actor.duel.sync_hitboxes()
 		# Otherwise hold the body: the next command continues from this tick.
 		return
 	for step in mini(command.pending.size(), COMMANDS_PER_TICK):
@@ -491,7 +502,13 @@ func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, del
 		else:
 			# A suspended or unfocused client only keeps its view.
 			actor.apply_command(Vector2.ZERO, command.yaw, command.pitch, false, false, Vector4i.ZERO)
+		actor.body.lean.set_intent(command.lean_side if command.captured else 0)
+		actor.weapon.aim_shoulder = float(command.shoulder_side)
+		var presentation := actor.body.get_node_or_null("Presentation") as FpsPresentation
+		if presentation != null:
+			presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT if command.shoulder_side > 0 else FpsPresentation.Shoulder.LEFT)
 		actor.body.advance_network_motion(delta, false)
+		actor.duel.sync_hitboxes()
 		actor.weapon.aim_requested = command.aiming
 		actor.weapon.third_person_aim = command.third_person
 		actor.acknowledged = command.sequence

@@ -412,7 +412,8 @@ func _run_roll() -> Dictionary:
 	await _await_ready_roll()
 	var data := {
 		"rotation": [], "tuck": [], "pivot": [], "pivot_node": [], "progress": [],
-		"camera_tilt": [], "camera_dip": [], "body_yaw": [], "model_yaw": [],
+		"body_yaw": [], "model_yaw": [],
+		"camera_up_y": [], "camera_y": [],
 		"world_up_y": [], "bones": [], "pivot_basis": [], "roll_axis": [],
 		"roll_local_axis": [], "visual_direction": [],
 		"dive": [], "extension": [],
@@ -453,8 +454,8 @@ func _capture(data: Dictionary) -> void:
 	data["pivot"].append(_visual.get_roll_pivot_height())
 	data["pivot_node"].append(_pivot.position.y)
 	data["progress"].append(_player.get_roll_progress())
-	data["camera_tilt"].append(_camera.rotation.z)
-	data["camera_dip"].append(_camera.effects_offset.y)
+	data["camera_up_y"].append(_camera.global_basis.y.y)
+	data["camera_y"].append(_camera.global_position.y - _player.global_position.y)
 	data["body_yaw"].append(_body.rotation.y)
 	data["model_yaw"].append(wrapf(_visual.global_rotation.y + _body.rotation.y, -PI, PI))
 	data["world_up_y"].append(_pivot.global_basis.y.y)
@@ -726,22 +727,20 @@ func _check_dive_visual(data: Dictionary) -> void:
 
 
 func _check_camera(data: Dictionary) -> void:
-	var tilt: Array = data["camera_tilt"]
-	var dip: Array = data["camera_dip"]
 	var progress: Array = data["progress"]
-	var tuck: Array = data["tuck"]
-	var peak := 0
-	for index in tilt.size():
-		if absf(float(tilt[index])) > absf(float(tilt[peak])):
-			peak = index
-	_expect(absf(float(tilt[peak])) > deg_to_rad(6.0),
-		"The camera leans with the roll (%.1f deg)" % rad_to_deg(absf(float(tilt[peak]))))
-	_expect(float(tilt[peak]) < 0.0, "A rightward roll leans the camera to the same side")
-	_expect(float(dip[peak]) < -0.08,
-		"The camera dips with the body (%.2f m)" % float(dip[peak]))
-	_expect(absf(float(progress[peak]) - 0.5) < 0.15,
-		"The camera peak lands on mid-roll (progress %.2f)" % float(progress[peak]))
-	_expect(float(tuck[peak]) > 0.90, "The camera dips while the body is tucked")
+	var middle := _nearest_index(progress,
+		CharacterVisual.ROLL_DIVE_EXTEND_IN
+		+ (1.0 - CharacterVisual.ROLL_DIVE_EXTEND_IN) * 0.5)
+	_expect(_camera.immersive_roll_enabled,
+		"Immersive roll follows the skeleton by default")
+	_expect(float(data["camera_up_y"][middle]) < -0.7,
+		"The camera turns upside down with the actual body at mid-turn (%.2f)" %
+		float(data["camera_up_y"][middle]))
+	var head: float = data["head_y"][middle]
+	var camera: float = data["camera_y"][middle]
+	_expect(absf(camera - clampf(head, 0.16, 1.64)) < 0.16,
+		"The camera follows the tucked head height within the collider (head %.2f, camera %.2f)" %
+		[head, camera])
 
 
 func _check_reset() -> void:

@@ -40,6 +40,7 @@ func _run() -> void:
 	_check_presets()
 	_check_categories()
 	_check_panel_rows()
+	_check_mobility_calibration()
 	_check_slide_preset_application()
 	_check_profiles_leave_slide_alone()
 	await _check_slide_physics()
@@ -87,7 +88,7 @@ func _check_presets() -> void:
 func _check_categories() -> void:
 	var ids := _panel.category_ids()
 	_expect(ids == [&"movement", &"posture", &"slide", &"camera", &"animations",
-		&"weapon", &"aim", &"combat_motion", &"damage", &"dummy"], "F1 preserves movement categories and adds gunplay categories")
+		&"roll", &"stamina", &"lean", &"swim", &"weapon", &"aim", &"combat_motion", &"damage", &"dummy"], "F1 preserves movement categories and adds gunplay categories")
 	_panel.set_aim_advanced(true)
 	var covered := true
 	for key: StringName in _panel.parameter_keys():
@@ -122,6 +123,20 @@ func _check_panel_rows() -> void:
 	for key: StringName in [&"slide_input_buffer", &"movement_tilt_degrees", &"landing_dip",
 			&"slide_camera_drop", &"slide_fov_boost"]:
 		_expect(_panel.parameter_keys().has(key), "F1 exposes %s" % key)
+
+
+func _check_mobility_calibration() -> void:
+	_panel.set_parameter(&"jump_descent_gravity", 2.0)
+	_panel.set_parameter(&"stamina_unarmed_multiplier", 2.5)
+	_panel.set_parameter(&"lean_max_offset", 0.3)
+	_panel.set_parameter(&"swim_reload_multiplier", 0.5)
+	_expect(is_equal_approx(_player.jump_descent_gravity, 2.0) and is_equal_approx(_player.stamina.stamina_unarmed_multiplier, 2.5), "F1 updates actual jump and stamina owners")
+	_expect(is_equal_approx(_player.lean.lean_max_offset, 0.3) and is_equal_approx(_player.swim_reload_multiplier, 0.5), "F1 updates actual lean and swimming owners")
+	for category: StringName in [&"movement", &"stamina", &"lean", &"swim"]:
+		_panel.set_category_filter(category)
+		_panel._reset_mobility_category()
+	_expect(is_equal_approx(_player.jump_descent_gravity, 1.8) and is_equal_approx(_player.stamina.stamina_unarmed_multiplier, 2.0) and is_equal_approx(_player.lean.lean_max_offset, 0.25) and is_equal_approx(_player.swim_reload_multiplier, 0.6), "F1 category reset restores authored mobility defaults")
+	_panel.set_category_filter(&"all")
 
 
 func _check_slide_preset_application() -> void:

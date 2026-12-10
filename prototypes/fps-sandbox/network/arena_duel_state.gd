@@ -15,6 +15,7 @@ var _weapon: GunplayWeapon
 var _spawn: Transform3D
 var _respawn_delay: float
 var _protection_time: float
+var _zone_centers: Dictionary[GunplayHitbox, Vector3] = {}
 
 
 func setup(body: FpsController, weapon: GunplayWeapon, spawn: Transform3D, server: bool,
@@ -54,18 +55,32 @@ func _add_zone(zone: StringName, center: Vector3, size: Vector3, server: bool) -
 	area.add_child(collision)
 	add_child(area)
 	area.position = center
+	_zone_centers[area] = center
 	_weapon.hit_exclusions.append(area.get_rid())
 
 
 func _physics_process(delta: float) -> void:
-	var capsule := _body.get_node("Capsule") as CollisionShape3D
-	scale.y = (capsule.shape as CapsuleShape3D).height
+	sync_hitboxes()
 	if health > 0.0:
 		protection_remaining = maxf(0.0, protection_remaining - delta)
 	else:
 		respawn_remaining = maxf(0.0, respawn_remaining - delta)
 		if respawn_remaining <= 0.0:
 			_respawn()
+
+
+func sync_hitboxes() -> void:
+	var capsule := _body.get_node("Capsule") as CollisionShape3D
+	scale.y = (capsule.shape as CapsuleShape3D).height
+	_update_lean_hitboxes()
+
+
+func _update_lean_hitboxes() -> void:
+	for area: GunplayHitbox in _zone_centers:
+		var center: Vector3 = _zone_centers[area]
+		area.position.x = center.x + _body.lean.zone_offset(center.y)
+		var weight := clampf((center.y - 0.45) / 0.469, 0.0, 1.0)
+		area.rotation.z = -_body.lean.angle() * weight
 
 
 func receive_hit(damage: float) -> Dictionary:
@@ -86,6 +101,7 @@ func _die() -> void:
 	respawn_remaining = _respawn_delay
 	_weapon.set_equipped(false)
 	_body.set_move_intent(Vector2.ZERO, false, false)
+	_body.lean.reset()
 	_set_targetable(false)
 
 
@@ -112,6 +128,7 @@ func snapshot() -> Array:
 
 func set_preview_height(eye_height: float) -> void:
 	scale.y = eye_height + FpsController.EYE_INSET
+	_update_lean_hitboxes()
 
 
 func apply_snapshot(data: Array) -> void:

@@ -26,6 +26,8 @@ var _target_eye: float
 var _velocity: Vector3
 var _state: int
 var _pose := Vector3(-1.0, 0.0, 0.0)
+var _target_lean := 0.0
+var _target_shoulder := 1
 var _authoritative: bool
 var _snap_position := false
 var _pose_buffer: ArenaSnapshotBuffer
@@ -125,7 +127,7 @@ func snapshot(peer_id: int) -> Array:
 	var pose := FpsPresentation.capture_pose(body)
 	return [peer_id, body.global_position, body.global_rotation.y, body.get_real_velocity(),
 		body.get_movement_state(), pivot.position.y, acknowledged, pivot.rotation.x, duel.snapshot(), gun,
-		body.capture_network_motion(), pose]
+		body.capture_network_motion(), pose, body.lean.amount, int(weapon.aim_shoulder)]
 
 
 func receive_snapshot(tick: int, sample: Array) -> void:
@@ -136,6 +138,8 @@ func receive_snapshot(tick: int, sample: Array) -> void:
 	_target_eye = sample[5]
 	_target_pitch = sample[7]
 	_pose = sample[11]
+	_target_lean = float(sample[12])
+	_target_shoulder = int(sample[13])
 	var previous_life := duel.life
 	var was_alive := duel.health > 0.0
 	duel.apply_snapshot(sample[8])
@@ -212,6 +216,8 @@ func _present_buffered(delta: float) -> void:
 	rotation.y = lerp_angle(before[2], after[2], weight)
 	pivot.position.y = lerpf(before[5], after[5], weight)
 	pivot.rotation.x = lerpf(before[7], after[7], weight)
+	_apply_replica_lean(lerpf(float(before[12]), float(after[12]), weight),
+		int(after[13]) if weight >= 1.0 else int(before[13]))
 	velocity = velocity.lerp(after[3], weight)
 	body.horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	var state: int = after[4] if weight >= 1.0 else before[4]
@@ -235,7 +241,16 @@ func _interpolate(weight: float) -> void:
 		rotation.y = lerp_angle(rotation.y, _target_yaw, weight)
 		pivot.rotation.x = lerpf(pivot.rotation.x, _target_pitch, weight)
 	pivot.position.y = lerpf(pivot.position.y, _target_eye, weight)
+	_apply_replica_lean(lerpf(body.lean.amount, _target_lean, weight), _target_shoulder)
 	_snap_position = false
+
+
+func _apply_replica_lean(amount: float, shoulder: int) -> void:
+	body.lean.amount = clampf(amount, -1.0, 1.0)
+	var pivot := body.first_person_camera.get_parent() as Node3D
+	pivot.position.x = body.lean.offset()
+	if _presentation != null and controls == null:
+		_presentation.set_shoulder(FpsPresentation.Shoulder.RIGHT if shoulder > 0 else FpsPresentation.Shoulder.LEFT)
 
 
 func _blend_position(position_now: Vector3, weight: float) -> Vector3:

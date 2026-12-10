@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Mobilité V2 (0.6.4.4, en développement)** : saut plus court, rechargement indépendant de la posture, bonus d’endurance sans arme, suivi de tête et roulade immersive réglable, inclinaison physique manuelle/contextuelle/automatique avec état réseau et calibration F1. Voir [spécification et limites](docs/MOBILITY_REFINEMENT.md).
+
 - **Roulade dans tous les modes** : la roulade n’existait que dans le Movement Lab, par un opt-in de scène, car son état ne passait pas le contrat de mouvement réseau. La direction figée, le temps restant, les indicateurs de plongeon et le délai de récupération rejoignent l’état répliqué, et l’appui voyage dans la commande de mouvement. Arena Lab et multijoueur la proposent donc aussi. Le serveur et la prédiction client rejouent la même roulade que le client ; un refus local reste un refus serveur.
 
 - **Tremplins en glissade et en roulade** : un tremplin ne se déclenchait qu’à pied, la glissade et la roulade réécrivant la vitesse horizontale à chaque tick. Les deux postures de déplacement au sol franchissent maintenant la colonne du tremplin, rendent la main à la trajectoire balistique et conservent l’élan acquis.

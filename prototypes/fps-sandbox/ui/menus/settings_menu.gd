@@ -422,6 +422,46 @@ func _build_gameplay_tab() -> void:
 	_note(rows, InputBindings.format_prompt("La sensibilité en visée multiplie celle calibrée pour chaque arme ({toggle_settings})."))
 
 
+	_heading(rows, "Roulade et inclinaison")
+	var immersive := CheckButton.new()
+	immersive.text = "Rotation immersive en roulade"
+	immersive.button_pressed = bool(_pref(&"view", &"immersive_roll"))
+	immersive.toggled.connect(func(enabled: bool): _store_pref(&"view", &"immersive_roll", enabled))
+	rows.add_child(immersive)
+	_note(rows, "Désactivée : horizon stable, suivi vertical de la tête conservé.")
+	var mode := _choice(rows, "Commande d’inclinaison", ["Manuelle", "Épaule active", "Appui long épaule"], PlayerPreferences.LEAN_MODES.find(_pref(&"view", &"lean_mode")))
+	var activation := _choice(rows, "Activation", ["Maintenir", "Basculer"], PlayerPreferences.LEAN_ACTIVATIONS.find(_pref(&"view", &"lean_activation")))
+	activation.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_activation", PlayerPreferences.LEAN_ACTIVATIONS[index]))
+	var duration := _slider(rows, "Durée de l’appui long", 0.15, 0.60, 0.01, _pref(&"view", &"lean_long_press"),
+		func(value: float) -> String: return "%d ms" % roundi(value * 1000.0),
+		func(value: float): _store_pref(&"view", &"lean_long_press", value))
+	var duration_row := duration.get_parent() as Control
+	duration_row.visible = mode.selected == 2
+	mode.item_selected.connect(func(index: int):
+		_store_pref(&"view", &"lean_mode", PlayerPreferences.LEAN_MODES[index])
+		duration_row.visible = index == 2)
+	var automatic := CheckButton.new()
+	automatic.text = "Inclinaison automatique près des obstacles"
+	automatic.button_pressed = bool(_pref(&"view", &"lean_auto_enabled"))
+	rows.add_child(automatic)
+	var auto_rows := VBoxContainer.new()
+	rows.add_child(auto_rows)
+	auto_rows.visible = automatic.button_pressed
+	automatic.toggled.connect(func(enabled: bool):
+		_store_pref(&"view", &"lean_auto_enabled", enabled)
+		auto_rows.visible = enabled)
+	var condition := _choice(auto_rows, "Déclenchement", ["En visée", "Arme équipée", "Toujours"], PlayerPreferences.LEAN_AUTO_CONDITIONS.find(_pref(&"view", &"lean_auto_condition")))
+	condition.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_auto_condition", PlayerPreferences.LEAN_AUTO_CONDITIONS[index]))
+	var direction := _choice(auto_rows, "Direction", ["Épaule active", "Déplacement", "Bord libre"], PlayerPreferences.LEAN_AUTO_DIRECTIONS.find(_pref(&"view", &"lean_auto_direction")))
+	direction.item_selected.connect(func(index: int): _store_pref(&"view", &"lean_auto_direction", PlayerPreferences.LEAN_AUTO_DIRECTIONS[index]))
+	_slider(auto_rows, "Distance de détection", 0.25, 1.20, 0.05, _pref(&"view", &"lean_auto_distance"),
+		func(value: float) -> String: return "%.2f m" % value,
+		func(value: float): _store_pref(&"view", &"lean_auto_distance", value))
+	_slider(auto_rows, "Délai automatique", 0.0, 0.50, 0.01, _pref(&"view", &"lean_auto_delay"),
+		func(value: float) -> String: return "%d ms" % roundi(value * 1000.0),
+		func(value: float): _store_pref(&"view", &"lean_auto_delay", value))
+
+
 static func _horizontal_fov(vertical_degrees: float) -> float:
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical_degrees) * 0.5) * 16.0 / 9.0))
 

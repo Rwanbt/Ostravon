@@ -6,6 +6,8 @@ suite|animation_transition_test|60
 suite|animation_tuning_test|60
 suite|arena_lab_test|60
 suite|body_roll_visual_test|60
+suite|roll_camera_follow_test|60
+suite|lean_controller_test|60
 suite|character_animation_test|60
 suite|crosshair_preferences_test|60
 suite|dodge_roll_test|60

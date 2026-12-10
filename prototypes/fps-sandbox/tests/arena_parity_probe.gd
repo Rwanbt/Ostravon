@@ -17,6 +17,7 @@ var _loss := 0.0
 var _barrier := ""
 var _failures := 0
 var _rival_states: Dictionary[int, bool] = {}
+var _rival_lean_seen := false
 
 
 func _initialize() -> void:
@@ -85,6 +86,7 @@ func _client() -> void:
 	# The prone round trip needs the clearance the course gave it: the roll travels
 	# several metres, so it runs last.
 	await _prone_round_trip(local)
+	await _lean(local)
 	await _roll(local)
 	_expect(local.prediction.corrections - corrections <= 10 and local.prediction.max_correction < 0.5,
 		"Prediction agrees with the server through jump, vault, prone and roll (%d corrections, max %.2f m)" % [
@@ -99,6 +101,7 @@ func _client() -> void:
 	for state in rival_moves:
 		_expect(_rival_states.has(state), "Rival replica shows the other player's %s" %
 			FpsController.State.keys()[state])
+	_expect(_rival_lean_seen, "Rival replica receives signed physical lean")
 	# Leave one after the other, as two players would.
 	if _role == "bravo":
 		await _wait_size(1)
@@ -168,6 +171,23 @@ func _roll(local: ArenaNetworkAvatar) -> void:
 	await _settle(local)
 
 
+func _lean(local: ArenaNetworkAvatar) -> void:
+	Input.action_press(&"lean_right")
+	var predicted := false
+	var confirmed := false
+	for frame in 50:
+		await physics_frame
+		_track_rival()
+		predicted = predicted or local.body.lean.amount > 0.6
+		confirmed = confirmed or local._target_lean > 0.6
+	Input.action_release(&"lean_right")
+	_expect(predicted and confirmed, "Client predicts lean and server confirms it")
+	for frame in 35:
+		await physics_frame
+		_track_rival()
+	_expect(absf(local.body.lean.amount) < 0.05 and absf(local._target_lean) < 0.05, "Releasing lean returns both simulations to neutral")
+
+
 func _prone_round_trip(local: ArenaNetworkAvatar) -> void:
 	await _press(&"toggle_prone")
 	var down := await _wait_state(local, FpsController.State.PRONE, 90)
@@ -220,6 +240,7 @@ func _track_rival() -> void:
 		var buffer := _session.players[id]._pose_buffer
 		if buffer != null and buffer.after != null and not buffer.after.is_empty():
 			_rival_states[int(buffer.after[4])] = true
+			_rival_lean_seen = _rival_lean_seen or float(buffer.after[12]) > 0.6
 
 
 func _physics_frames(count: int) -> void:

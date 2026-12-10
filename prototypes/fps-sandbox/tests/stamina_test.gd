@@ -43,6 +43,7 @@ func _run() -> void:
 	await _spawn(FLAT_SPAWN)
 
 	_check_contract()
+	_check_equipment_capacity()
 	await _check_sprint_drain()
 	await _check_jump_cost()
 	await _check_slide_cost()
@@ -61,7 +62,7 @@ func _check_contract() -> void:
 	_expect(_player.stamina.enabled, "The budget is active on the controller")
 	_expect(is_equal_approx(StaminaMeter.MAXIMUM, 100.0),
 		"The full bar is 100 points (%.0f)" % StaminaMeter.MAXIMUM)
-	_expect(is_equal_approx(_player.stamina.value, StaminaMeter.MAXIMUM) and not _player.stamina.is_exhausted(),
+	_expect(is_equal_approx(_player.stamina.value, _player.stamina.capacity()) and not _player.stamina.is_exhausted(),
 		"A fresh body starts with a full bar")
 	_expect(is_equal_approx(_player.stamina.ratio(), 1.0), "A full bar reads as a full gauge")
 	_expect(StaminaMeter.ROLL_COST > StaminaMeter.SLIDE_COST
@@ -75,6 +76,33 @@ func _check_contract() -> void:
 	_expect(standalone.stamina.enabled,
 		"The player scene carries the budget without a scene-owned opt-in")
 	standalone.free()
+
+
+func _check_equipment_capacity() -> void:
+	var weapon := _player.get_node("GunplayWeapon") as GunplayWeapon
+	weapon.set_equipped(true)
+	_player.stamina.refill()
+	_player.stamina.spend(60.0)
+	weapon.set_equipped(false)
+	_expect(is_equal_approx(_player.stamina.capacity(), 200.0) and is_equal_approx(_player.stamina.value, 80.0),
+		"Holster doubles capacity without regenerating the remaining percentage")
+	_player.stamina.spend(20.0)
+	weapon.set_equipped(true)
+	_expect(is_equal_approx(_player.stamina.capacity(), 100.0) and is_equal_approx(_player.stamina.value, 30.0),
+		"Drawing restores armed capacity while retaining the spent percentage")
+	for iteration in 10:
+		weapon.set_equipped(false)
+		weapon.set_equipped(true)
+	_expect(is_equal_approx(_player.stamina.value, 30.0), "Repeated switching cannot refill stamina")
+	_player.stamina.drain(30.0)
+	weapon.set_equipped(false)
+	_expect(_player.stamina.is_exhausted() and is_zero_approx(_player.stamina.value), "Holster cannot bypass exhaustion")
+	var snapshot := _player.stamina.capture()
+	weapon.set_equipped(true)
+	_player.stamina.restore(snapshot)
+	_expect(is_equal_approx(_player.stamina.capacity(), 200.0) and _player.stamina.is_exhausted(), "Snapshot restores equipment capacity and exhaustion")
+	_player.stamina.set_armed(true)
+	_player.stamina.refill()
 
 
 ## Sprinting is the only continuous spend: the bar drains while the body runs and
@@ -223,10 +251,10 @@ func _check_network_motion() -> void:
 	await _frames(40)
 	var snapshot := _player.capture_network_motion()
 	var state: Array = snapshot[FpsController.MotionField.STAMINA]
-	_expect(state.size() == 3, "The motion snapshot carries the budget state")
+	_expect(state.size() == 4, "The motion snapshot carries the budget state")
 	_expect(absf(float(state[0]) - _player.stamina.value) < 0.001,
 		"The snapshot carries the endurance value (%.2f)" % float(state[0]))
-	_expect(float(state[0]) < StaminaMeter.MAXIMUM,
+	_expect(float(state[0]) < _player.stamina.capacity(),
 		"The snapshot carries a budget the sprint already spent")
 	Input.action_release(&"sprint")
 	Input.action_release(&"move_forward")
