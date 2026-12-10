@@ -7,6 +7,11 @@ extends CanvasLayer
 
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
 const QUICK_COUNT := 6
+# The Obsidian Meridian ENDURANCE panel owns the bottom-centre band (24 px
+# margin, ~18 px once scaled). Both are bottom anchored with fixed pixel
+# heights, so this lift clears the panel at every window size while keeping
+# the strip centred: it only moves the bottom margin, never the slot sizes.
+const BOTTOM_LIFT := 32
 
 var _pause: PauseMenu
 var _quantities: Array[String] = []
@@ -28,7 +33,7 @@ func _ready() -> void:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_theme_constant_override("margin_left", Palette.HUD_MARGIN)
 	margin.add_theme_constant_override("margin_right", Palette.HUD_MARGIN)
-	margin.add_theme_constant_override("margin_bottom", Palette.HUD_MARGIN)
+	margin.add_theme_constant_override("margin_bottom", Palette.HUD_MARGIN + BOTTOM_LIFT)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.size_flags_vertical = Control.SIZE_SHRINK_END
