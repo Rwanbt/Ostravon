@@ -14,6 +14,10 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Réticules et viseurs
+
+Dans **Paramètres → Réticules et viseurs**, modifiez les couches à distance, la mêlée et les optiques, ou appliquez un profil prédéfini. Le panneau est partagé entre le menu principal, la pause et le laboratoire réseau. Voir le [guide et les résultats de qualification](crosshairs.md).
+
 ## Balistique et physique expérimentales — Movement / Gunplay Lab
 
 Le laboratoire combiné reste l'unique environnement solo de développement.

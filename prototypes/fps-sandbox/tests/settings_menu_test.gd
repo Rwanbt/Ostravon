@@ -200,7 +200,7 @@ func _check_device_capture_and_reset() -> void:
 	_preferences.set_gamepad_value(&"curve", 2.5)
 	for iteration in range(2):
 		await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
-		_expect(tabs.get_tab_count() == 5 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
+		_expect(tabs.get_tab_count() == 6 and tabs.current_tab == 3 and tabs.get_tab_control(3) == page,
 			"Gamepad reset %d retains the selected page without a ghost tab" % (iteration + 1))
 	_expect(tuning == _preferences.gamepad and is_equal_approx(tuning.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
 		and _send_pad(JOY_BUTTON_A, &"jump") and _send_key(KEY_G, &"jump"),
@@ -359,11 +359,17 @@ func _check_menu_is_centred() -> void:
 	_expect(viewport.encloses(rail.get_global_rect()),
 		"The settings tab rail starts inside the viewport instead of being cut at the left")
 	# TabContainer only lays out the current page, so each tab is opened in turn.
-	for page_index: int in range(1, tabs.get_child_count()):
+	for page_index: int in range(tabs.get_tab_count()):
 		tabs.current_tab = page_index
 		await process_frame
 		await process_frame
-		var page := tabs.get_child(page_index) as VBoxContainer
+		var page := tabs.get_tab_control(page_index)
+		if page is CrosshairSettingsTab:
+			var layout := page.get_child(0) as Control
+			_expect(page.get_global_rect().encloses(layout.get_global_rect()),
+				"The crosshair editor and preview fit their tab: %s in %s" % [
+					layout.get_global_rect(), page.get_global_rect()])
+			continue
 		var scroll := page.get_child(0) as ScrollContainer
 		var rows := scroll.get_child(0)
 		_expect(scroll.size.y > 0.0 and scroll.size.x > 0.0,

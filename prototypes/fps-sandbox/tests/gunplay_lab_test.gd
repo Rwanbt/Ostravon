@@ -106,6 +106,33 @@ func _check_live_input() -> void:
 	_input_key(KEY_0)
 	await _frames(2)
 	_expect(not _weapon.equipped and not _weapon.aim_requested, "The holster binding clears aim")
+	await _check_sniper_and_hud()
+
+
+func _check_sniper_and_hud() -> void:
+	_input_key(KEY_2)
+	await _frames(3)
+	_expect(_weapon.equipped and _weapon.current_slot == GunplayWeapon.Slot.SMG,
+		"Slot 2 still equips the SMG in the combined lab")
+	_input_key(KEY_3)
+	await _frames(3)
+	_expect(_weapon.equipped and _weapon.current_slot == GunplayWeapon.Slot.SNIPER,
+		"Slot 3 equips the sniper at the Gunplay Lab firing line")
+	var player_huds: Array[PlayerHud] = []
+	for child in current_scene.get_children():
+		if child is PlayerHud:
+			player_huds.append(child)
+	_expect(player_huds.size() == 1 and player_huds[0].weapon == _weapon,
+		"The combined lab has one player HUD bound to the equipped weapon")
+	if player_huds.size() == 1:
+		var hud := player_huds[0]
+		_expect(hud._weapon_name.text == _weapon.config.display_name
+			and hud._ammo.visible and hud._ammo.text == _weapon.ammo_status(),
+			"The player HUD shows the sniper name and current ammunition")
+	_input_key(KEY_1)
+	await _frames(3)
+	_input_key(KEY_0)
+	await _frames(3)
 
 
 func _input_key(key: Key) -> void:
@@ -440,8 +467,8 @@ func _check_sights_and_grips() -> void:
 	_expect(error < 0.35 and _pistol_barrel(first).dot(-camera.global_basis.z) > 0.999,
 		"Both sights project to the ADS centre (%.3f px) with the model facing forward" % error)
 	var hud := current_scene.get_node("FpsDebugHud")
-	var reticle := hud.get_node("Hud/Reticle") as Label
-	_expect(camera.fov < 65.0 and reticle.modulate.a < 0.02,
+	var reticle := hud.get_node("SpreadReticle") as GunplaySpreadReticle
+	_expect(camera.fov < 65.0 and not reticle.visible,
 		"The optical sights take over from the reticle as the FOV settles")
 	var skeleton := first.find_child("SupportHandIK", true, false).get_parent() as Skeleton3D
 	var primary := first.get_node("PrimaryGrip") as Marker3D
@@ -778,17 +805,15 @@ func _check_motion_panel(store: MovementSettingsStore) -> void:
 	panel.set_category_filter(&"combat_motion")
 	panel.set_parameter(&"sprint_spread", 3.05)
 	panel.set_parameter(&"prone_stability", 1.40)
-	panel.set_parameter(&"dynamic_reticle", 1.0)
 	panel.set_parameter(&"motion_gunplay_debug", 1.0)
 	panel.save_custom_profile()
 	var values: Dictionary = store.load_settings().get("values", {})
 	_expect(is_equal_approx(values.get(&"sprint_spread", 0.0), 3.05)
 		and is_equal_approx(values.get(&"prone_stability", 0.0), 1.40)
-		and values.get(&"dynamic_reticle") == 1.0,
-		"Posture multipliers and the optional reticle persist with the F1 profile")
+		and not values.has(&"dynamic_reticle"),
+		"F1 persists posture multipliers without owning reticle preferences")
 	panel.reset_gunplay_defaults()
-	_expect(is_equal_approx(_weapon.config.sprint_spread, 2.7)
-		and is_equal_approx(_weapon.config.dynamic_reticle, 1.0), "Gunplay reset restores movement-combat defaults")
+	_expect(is_equal_approx(_weapon.config.sprint_spread, 2.7), "Gunplay reset restores movement-combat defaults")
 
 func _check_dynamic_reticle() -> void:
 	var start := Vector3(-46.0, 0.05, 41.0)

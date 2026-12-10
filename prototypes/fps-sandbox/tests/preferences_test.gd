@@ -60,8 +60,8 @@ func _check_migration_from_calibration() -> void:
 		"A v2 file adopts sensitivity and FOV from the old calibration without losing audio")
 	_preferences.save()
 	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	_expect(int(saved.get("version", 0)) == 3 and is_equal_approx(float(saved["view"]["base_fov"]), 88.0),
-		"The migrated values are saved in format 3")
+	_expect(int(saved.get("version", 0)) == PlayerPreferences.FORMAT_VERSION and is_equal_approx(float(saved["view"]["base_fov"]), 88.0),
+		"The migrated values are saved in the current format")
 	MovementSettingsStore.new().save_settings({&"mouse_sensitivity": 0.05}, {}, &"")
 	_reload()
 	_expect(is_equal_approx(_preferences.get_value(&"view", &"mouse_sensitivity"), 0.31),

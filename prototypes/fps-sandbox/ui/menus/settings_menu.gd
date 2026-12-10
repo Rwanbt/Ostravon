@@ -72,6 +72,10 @@ func _ready() -> void:
 	_build_audio_tab()
 	_build_gamepad_tab()
 	_build_controls_tab()
+	var crosshair_tab := CrosshairSettingsTab.new()
+	crosshair_tab.name = "Réticules et viseurs"
+	crosshair_tab.preferences = _preferences
+	_tabs.add_child(crosshair_tab)
 	_build_confirm_bar(layout)
 	var back := Button.new()
 	back.text = "Retour"

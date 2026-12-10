@@ -17,7 +17,8 @@ const DEFAULT_PATH: String = "user://preferences.json"
 const PATH_SETTING: String = "preferences/path"
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 ## v3 moved sensitivity and field of view out of the F1 calibration file.
-const FORMAT_VERSION: int = 3
+const FORMAT_VERSION: int = 4
+const CROSSHAIR_SECTION: StringName = &"crosshair"
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
 const VIEW_RANGES := {
 	&"mouse_sensitivity": Vector2(0.01, 1.0),
@@ -54,6 +55,8 @@ const DEFAULTS := {
 
 var path: String
 var _values: Dictionary = {}
+var _crosshair_profile: Dictionary = {}
+var _crosshair_profiles: Dictionary = {}
 var _default_bindings: Dictionary = {}
 ## Display values applied but not yet confirmed, mapped to their saved value.
 var _unconfirmed_display: Dictionary = {}
@@ -185,6 +188,32 @@ func reset_controls() -> void:
 	changed.emit(&"controls", &"")
 
 
+func crosshair_profile() -> Dictionary:
+	return _crosshair_profile.duplicate(true)
+
+
+func set_crosshair_profile(profile: Dictionary) -> void:
+	var validated := CrosshairPreferences.sanitize(profile)
+	if validated == _crosshair_profile:
+		return
+	_crosshair_profile = validated
+	_persist(true)
+	changed.emit(CROSSHAIR_SECTION, &"active")
+
+
+func crosshair_profiles() -> Dictionary:
+	return _crosshair_profiles.duplicate(true)
+
+
+func set_crosshair_profiles(profiles: Dictionary) -> void:
+	var validated := CrosshairPreferences.sanitize_custom_profiles(profiles)
+	if validated == _crosshair_profiles:
+		return
+	_crosshair_profiles = validated
+	_persist(true)
+	changed.emit(CROSSHAIR_SECTION, &"profiles")
+
+
 func apply_all() -> void:
 	for section: StringName in DEFAULTS:
 		for key: StringName in DEFAULTS[section]:
@@ -203,6 +232,12 @@ func save() -> Error:
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
+	var profiles := {}
+	for profile_name: String in _crosshair_profiles:
+		profiles[profile_name] = CrosshairPreferences.to_data(_crosshair_profiles[profile_name])
+	stored[String(CROSSHAIR_SECTION)] = {
+		"active": CrosshairPreferences.to_data(_crosshair_profile), "profiles": profiles,
+	}
 	stored["version"] = FORMAT_VERSION
 	return JsonFile.write_atomic(path, stored)
 
@@ -232,6 +267,30 @@ func _load() -> void:
 	gamepad.load_data(parsed.get("gamepad", {}))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()
+	_load_crosshairs(parsed)
+
+
+func _load_crosshairs(parsed: Dictionary) -> void:
+	var stored: Variant = parsed.get(String(CROSSHAIR_SECTION))
+	if stored is Dictionary:
+		_crosshair_profile = CrosshairPreferences.sanitize(stored.get("active"))
+		_crosshair_profiles = CrosshairPreferences.sanitize_custom_profiles(stored.get("profiles"))
+		return
+	_crosshair_profile = CrosshairPreferences.preset("precision")
+	_crosshair_profiles = {}
+	if int(parsed.get("version", 0)) >= FORMAT_VERSION:
+		return
+	var calibration: Dictionary = MovementSettingsStore.new().load_settings().get("values", {})
+	if not calibration.has(&"dynamic_reticle"):
+		return
+	_crosshair_profile = CrosshairPreferences.preset("classic")
+	var dynamic_enabled := float(calibration[&"dynamic_reticle"]) >= 0.5
+	var ranged: Dictionary = _crosshair_profile["ranged"]
+	ranged["dynamic"] = dynamic_enabled
+	ranged["center"]["enabled"] = not dynamic_enabled
+	ranged["spread"]["enabled"] = dynamic_enabled
+	# The old toggle remains readable until the new owner has durably saved it.
+	_persist(true)
 
 
 ## Before v3 the sensitivity and field of view lived in the F1 calibration file;

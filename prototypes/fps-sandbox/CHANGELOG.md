@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Réticules et viseurs** (#55) : couches indépendantes, mêlée et optiques, aperçu interactif et profils partageables dans les paramètres. Ostravon Precision devient le défaut d’usine avec les dimensions validées en jeu ; l’ancien réglage F1 explicite est repris dans les préférences v4. Cinq variantes de marqueurs de touche sont personnalisables et prévisualisables.
+
 - **Retours de recette** : sprint sans arme et multiplicateur armé dans F1 Déplacements et profils persistants, vitesse cible dans F4 ; crawl procédural avec trajectoires des mains et cinématique inverse des coudes, doigts ouverts, pieds en extension ; référence tirs +6 dB, plafond +12 dB et réserve commune de 7 dB. Banque béton inchangée. Validation humaine de la nage et du mixage encore ouverte.
 
 - **Recette audio et mobilité** : pas synchronisés aux contacts du cycle d’animation, huit pas de bottes sur béton CC0, mixeur F1 avec huit bus, audition individuelle, profil JSON partageable et limiteur de sécurité ; sprint armé configurable, capsule de nage horizontale et inclinable avec mouvements procéduraux des membres. 125 clips documentés.

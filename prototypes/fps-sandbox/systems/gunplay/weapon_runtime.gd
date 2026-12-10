@@ -406,6 +406,16 @@ func aim_direction() -> Vector3:
 	return -_shot_geometry().basis.z
 
 
+func preview_melee_reach() -> bool:
+	if equipped or _hands_busy():
+		return false
+	var aim := _shot_geometry()
+	var exclusions := hit_exclusions.duplicate()
+	exclusions.append(player.get_rid())
+	return GunplayMelee.has_reachable_target(player.get_world_3d().direct_space_state,
+		aim.origin, _intended_direction(aim), exclusions)
+
+
 func preview_impact() -> Vector3:
 	var aim := _shot_geometry()
 	var direction := _intended_direction(aim)

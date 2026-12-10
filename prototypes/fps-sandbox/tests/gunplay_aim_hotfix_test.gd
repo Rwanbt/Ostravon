@@ -39,6 +39,7 @@ func _run() -> void:
 		await _check_view(slot, FpsPresentation.CameraView.THIRD_PERSON)
 	await _check_cover()
 	_check_empty_stock()
+	await _check_holstered_reticle()
 	print("Gunplay aim: %d passed, %d failed." % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -70,9 +71,9 @@ func _check_view(slot: GunplayWeapon.Slot, view: FpsPresentation.CameraView) -> 
 	if third:
 		_expect(_reticle.visibility_alpha > 0.7, "%s has dynamic crosshair in shoulder view" % label)
 	elif slot == GunplayWeapon.Slot.SMG:
-		_expect(_reticle.reflex_alpha > 0.9 and _reticle.aim_screen.distance_to(
-			camera.unproject_position(_weapon.preview_impact())) < 1.0,
-			"P90 ADS reflex dot projects the actual aim point")
+		_expect(_reticle.reflex_alpha > 0.9 and _reticle.scope_alpha == 0.0
+			and _reticle.aim_screen.distance_to(camera.unproject_position(_weapon.preview_impact())) < 1.0,
+			"P90 ADS selects only reflex and preserves the projected bullet aim point")
 	var count := _shots.size()
 	_tap()
 	await _frames(3)
@@ -138,6 +139,21 @@ func _check_empty_stock() -> void:
 	_weapon.select_weapon(GunplayWeapon.Slot.SMG)
 	_expect(_weapon.ammo.loaded == 0 and _weapon.ammo.reserve == 0
 		and _weapon.ammo_status().contains("Épuisé"), "A legitimately depleted P90 preserves 0 / 0 and labels it")
+
+
+func _check_holstered_reticle() -> void:
+	await _position(GunplayWeapon.Slot.SMG, FpsPresentation.CameraView.FIRST_PERSON, true)
+	_weapon.config.scope_zoom = 2.0
+	await _frames(4)
+	_expect(_reticle.scope_alpha > 0.9 and _reticle.reflex_alpha == 0.0,
+		"A scoped SMG selects scope without drawing reflex")
+	_weapon.set_equipped(false)
+	await _frames(4)
+	var fallback := current_scene.get_node("FpsDebugHud/Hud/Reticle") as Label
+	_expect(_reticle.visible and _reticle.aim_screen == root.get_visible_rect().get_center()
+		and _reticle.pixel_radius == 0.0 and _reticle.reflex_alpha == 0.0
+		and _reticle.scope_alpha == 0.0 and not fallback.visible,
+		"Holster keeps one centered custom reticle with neither optic")
 
 
 func _tap() -> void:

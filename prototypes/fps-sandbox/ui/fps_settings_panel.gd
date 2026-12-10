@@ -748,7 +748,7 @@ func _update_value_label(key: StringName, value: float) -> void:
 	match key:
 		&"dummy_mode":
 			label.text = ["Par cible", "Statique", "Marche", "Course"][clampi(roundi(value), 0, 3)]
-		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"dynamic_reticle", &"motion_gunplay_debug":
+		&"show_hitboxes", &"viewmodel_debug", &"trigger_debug", &"motion_gunplay_debug":
 			label.text = "Oui" if value >= 0.5 else "Non"
 		&"armed_sprint_multiplier":
 			label.text = "%.2f× / %.2f m/s" % [value, player.sprint_speed * value]

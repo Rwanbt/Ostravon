@@ -6,6 +6,7 @@ suite|animation_transition_test|60
 suite|animation_tuning_test|60
 suite|arena_lab_test|60
 suite|character_animation_test|60
+suite|crosshair_preferences_test|60
 suite|fps_controller_test|60
 suite|fps_feel_test|60
 suite|frame_pacing_test|144
