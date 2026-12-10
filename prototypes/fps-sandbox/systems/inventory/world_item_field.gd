@@ -135,13 +135,22 @@ func aimed_drop_id() -> int:
 	var forward := -camera.global_basis.z
 	var hit := _ray(origin, origin + forward * REACH_METERS)
 	if not hit.is_empty():
-		var body := hit.get("collider") as StaticBody3D
-		if body != null and body.has_meta("world_drop_id"):
-			var id: int = body.get_meta("world_drop_id")
-			if _bodies.get(id) == body:
-				return id
+		var id := _owned_drop_id(hit.get("collider"))
+		if id != 0:
+			return id
 	var limit := REACH_METERS if hit.is_empty() else origin.distance_to(hit["position"])
 	return _assisted_drop_id(origin, forward, limit)
+
+
+func _owned_drop_id(collider: Object) -> int:
+	# Physics queries also return CSG shapes and other non-StaticBody3D nodes.
+	# Passing those objects to the typed dictionary values array raises an error.
+	if not collider is StaticBody3D or not collider.has_meta("world_drop_id"):
+		return 0
+	var id: Variant = collider.get_meta("world_drop_id")
+	if id is int and _bodies.get(id) == collider:
+		return id
+	return 0
 
 
 # Small objects are hard to hit with a single ray. The assist only accepts a body
@@ -320,14 +329,14 @@ func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
 	var collider: Object = hit.get("collider")
 	# A dropped item has vertical sides: its face is not a floor, but the ground
 	# under it is, so the search below must run instead of refusing outright.
-	var on_drop := collider != null and _bodies.values().has(collider)
+	var on_drop := _owned_drop_id(collider) != 0
 	if not on_drop and float(hit["normal"].y) < FLOOR_MIN_NORMAL:
 		return {}
 	# Aiming at the actor or a fixture is refused outright: the neighbour search
 	# below only makes room for other dropped items, it never sidesteps a solid.
 	if not on_drop:
 		var blocker := _overlap_at(_center_at(hit["position"]))
-		if blocker != null and not _bodies.values().has(blocker):
+		if blocker != null and _owned_drop_id(blocker) == 0:
 			return {}
 	# The aimed point first, then neighbouring spots: successive drops at the
 	# same place have to find room instead of refusing each other.
@@ -377,7 +386,7 @@ func _free_spot(origin: Vector3, point: Vector3) -> Dictionary:
 	if float(probe["normal"].y) < FLOOR_MIN_NORMAL:
 		return {}
 	var collider: Object = probe.get("collider")
-	if collider != null and _bodies.values().has(collider):
+	if _owned_drop_id(collider) != 0:
 		return {}
 	var center := _center_at(probe["position"])
 	if origin.distance_to(center) > REACH_METERS:

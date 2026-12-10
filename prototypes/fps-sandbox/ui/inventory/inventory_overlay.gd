@@ -15,12 +15,9 @@ const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const HOLSTER: StringName = &"holster_weapon"
 const FIRE: StringName = &"fire"
-# Digits 1-6 address the strip slots directly, whatever they hold. They are
-# consumed here so the firearm commands bound to the same keys never run twice.
-const QUICKBAR_ACTIONS: Array[StringName] = [
-	&"inventory_quickbar_1", &"inventory_quickbar_2", &"inventory_quickbar_3",
-	&"inventory_quickbar_4", &"inventory_quickbar_5", &"inventory_quickbar_6",
-]
+# The quickbar has independent bindings; firearm selection remains owned by
+# GunplayWeaponInput. Default digits 4–9 select these six slots.
+const QUICKBAR_ACTIONS = InputBindings.QUICKBAR_ACTIONS
 const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
 const SWING_INTERVAL := 0.6
 const DEFAULT_COLUMNS := 5
@@ -87,6 +84,9 @@ func _ready() -> void:
 	_build_tool_view()
 	_overlay.hide()
 	_initialized = true
+	var preferences := get_node_or_null("/root/Preferences") as PlayerPreferences
+	if preferences != null:
+		preferences.changed.connect(_on_preferences_changed)
 	_refresh()
 
 
@@ -131,7 +131,11 @@ func _input(event: InputEvent) -> void:
 			if _world.call("pickup_aimed", _bag) == WorldField.PickupResult.ACCEPTED:
 				_refresh()
 		return
-	_quickbar_slot_key(event)
+	if not _overlay.visible and (not _controls.is_captured() or _pause.is_open() \
+			or (_calibration != null and _calibration.is_open())):
+		return
+	if _quickbar_slot_key(event):
+		return
 	if not _overlay.visible:
 		_hands_free_key(event)
 		_tool_strike(event)
@@ -413,8 +417,6 @@ func _use_quick_slot(index: int) -> void:
 		_hands_free()
 		return
 	if index < 2:
-		if _equipment != null:
-			_equipment.holster()
 		var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
 		var accepted := is_instance_valid(_weapon) and _weapon.request_weapon(slot_id)
 		_flash("ARME" if accepted else "REFUSÉ")
@@ -515,28 +517,41 @@ func _refresh() -> void:
 		var stack := _quickbar.resolve(index)
 		var selected := index == _active_highlight()
 		if stack.is_empty():
-			_shortcuts[index].present(null, ROLE_NAMES[index], "", str(index + 1), selected)
+			_shortcuts[index].present(null, ROLE_NAMES[index], "", _quickbar_caption(index), selected)
 		else:
-			_show_stack(_shortcuts[index], stack, str(index + 1), selected)
+			_show_stack(_shortcuts[index], stack, _quickbar_caption(index), selected)
 	_update_weight()
 	_update_details()
 	_update_hud()
 
 
-func _quickbar_slot_key(event: InputEvent) -> void:
+func _quickbar_slot_key(event: InputEvent) -> bool:
 	for index in range(QUICKBAR_ACTIONS.size()):
 		if not event.is_action_pressed(QUICKBAR_ACTIONS[index], false, true):
 			continue
 		get_viewport().set_input_as_handled()
 		_use_quick_slot(index)
-		return
+		return true
+	return false
+
+
+func _quickbar_caption(index: int) -> String:
+	var event := InputBindings.primary_event(QUICKBAR_ACTIONS[index])
+	if event == null:
+		event = InputBindings.primary_event(QUICKBAR_ACTIONS[index], InputBindings.Device.GAMEPAD)
+	return InputBindings.describe(event)
+
+
+func _on_preferences_changed(section: StringName, _key: StringName) -> void:
+	if section == &"controls" or section == &"gamepad":
+		_refresh()
 
 
 # One state at a time: the weapon really carried wins, then the tool, then the
 # last accepted assignment. A tool can never stay equipped behind a firearm.
 func _active_highlight() -> int:
 	if is_instance_valid(_weapon) and _weapon.equipped:
-		return int(_weapon.current_slot)
+		return int(_weapon.current_slot) if _weapon.current_slot < GunplayWeapon.Slot.SNIPER else -1
 	if _equipment != null:
 		var tool := _equipment.active_tool()
 		if not tool.is_empty():
@@ -556,7 +571,7 @@ func _show_weapon(index: int) -> void:
 	var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
 	var name_text: String = _weapon.config_for(slot_id).display_name
 	var texture := _icons.texture("lab_pistol" if index == 0 else "smg")
-	_shortcuts[index].present(texture, name_text, "", str(index + 1),
+	_shortcuts[index].present(texture, name_text, "", _quickbar_caption(index),
 		index == _active_highlight())
 
 
@@ -615,6 +630,7 @@ func _update_view() -> void:
 
 func _update_hud() -> void:
 	for index in range(6):
+		_hud.set_caption(index, _quickbar_caption(index))
 		if index < 2:
 			# The weapon block already owns the ammo readout; never repeat it here.
 			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg"), "")

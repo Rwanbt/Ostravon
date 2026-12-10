@@ -18,7 +18,7 @@ et une lecture fondée sur les formes plutôt que sur les libellés.
   suivent le survol, puis la sélection, sans rien ajouter dans les cases.
 - Les descriptions d'objets, les titres de sections et le bouton « Fermer »
   disparaissent. `Tab` reste la seule ouverture/fermeture.
-- Les raccourcis affichent un numéro, une icône et une quantité. Le rôle
+- Les raccourcis affichent la touche configurée, une icône et une quantité. Les touches 4–9 sélectionnent les six cellules par défaut ; 1–3 restent dédiées aux commandes d’armes (pistolet, secondaire, sniper). Les deux groupes sont reconfigurables dans les paramètres. Le sniper n’est pas représenté par une cellule de la barre. Le rôle
   (`ARME I`, `OUTIL`…) n'apparaît plus qu'en infobulle, et seulement si
   l'emplacement est vide.
 - Les retours sont transitoires (`ASSIGNÉ` / `REFUSÉ`) et s'effacent seuls.

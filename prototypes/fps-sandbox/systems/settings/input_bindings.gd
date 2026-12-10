@@ -11,6 +11,10 @@ extends RefCounted
 enum Device { ANY = -1, KEYBOARD_MOUSE = 0, GAMEPAD = 1 }
 
 const DEVICE_KEYS := {Device.KEYBOARD_MOUSE: "keyboard_mouse", Device.GAMEPAD: "gamepad"}
+const QUICKBAR_ACTIONS: Array[StringName] = [
+	&"inventory_quickbar_1", &"inventory_quickbar_2", &"inventory_quickbar_3",
+	&"inventory_quickbar_4", &"inventory_quickbar_5", &"inventory_quickbar_6",
+]
 
 const REMAPPABLE: Array[Dictionary] = [
 	{"action": &"move_forward", "label": "Avancer", "group": "Déplacements"},
@@ -27,6 +31,7 @@ const REMAPPABLE: Array[Dictionary] = [
 	{"action": &"reload", "label": "Recharger", "group": "Combat"},
 	{"action": &"weapon_slot_1", "label": "Pistolet", "group": "Combat"},
 	{"action": &"weapon_slot_2", "label": "P90", "group": "Combat"},
+	{"action": &"weapon_slot_3", "label": "Sniper", "group": "Combat"},
 	{"action": &"next_weapon", "label": "Arme suivante", "group": "Combat"},
 	{"action": &"previous_weapon", "label": "Arme précédente", "group": "Combat"},
 	{"action": &"melee", "label": "Corps à corps", "group": "Combat"},
@@ -325,6 +330,30 @@ static func apply_custom(custom: Variant) -> void:
 			var events := _decode_device(stored, device)
 			if stored.is_empty() or not events.is_empty():
 				_replace_device_events(action, device, events)
+		_remove_quickbar_conflicts(overrides, device)
+
+
+# Existing preferences predate the quickbar defaults. Preserve every existing
+# gameplay binding; explicitly saved quickbar keys precede newly added defaults.
+static func _remove_quickbar_conflicts(overrides: Dictionary, device: Device) -> void:
+	var claimed: Array[InputEvent] = []
+	for action in remappable_actions():
+		if action not in QUICKBAR_ACTIONS:
+			claimed.append_array(action_events(action, device))
+	var ordered: Array[StringName] = []
+	for action in QUICKBAR_ACTIONS:
+		if overrides.has(String(action)):
+			ordered.append(action)
+	for action in QUICKBAR_ACTIONS:
+		if action not in ordered:
+			ordered.append(action)
+	for action in ordered:
+		var events := action_events(action, device)
+		var remaining := events.filter(func(candidate: InputEvent) -> bool:
+			return not claimed.any(func(event: InputEvent) -> bool: return same_input(event, candidate)))
+		if remaining.size() != events.size():
+			_replace_device_events(action, device, remaining)
+		claimed.append_array(remaining)
 
 
 static func migrate_v1(custom: Variant) -> Dictionary:

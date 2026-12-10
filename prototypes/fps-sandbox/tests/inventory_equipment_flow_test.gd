@@ -34,23 +34,23 @@ func _run() -> void:
 	var equipment: RefCounted = overlay.get("_equipment")
 	var view: Node3D = overlay.get("_view")
 
-	# Digit 3 addresses slot 3: the axe comes out and the firearm is stowed.
-	_press(KEY_3)
+	# Digit 6 addresses slot 3: the axe comes out and the firearm is stowed.
+	_press(KEY_6)
 	await process_frame
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
-		"Key 3 equips the axe held in slot 3")
+		"Key 6 equips the axe held in slot 3")
 	_expect(not weapon.equipped, "Equipping the axe stows the firearm")
 	_expect(overlay.call("_active_highlight") == 2, "The strip lights slot 3")
 	_expect(view != null and view.visible, "The tool view follows the axe")
 
-	# Digit 6 addresses slot 6, it does not walk through the tools.
-	_press(KEY_6)
+	# Digit 9 addresses slot 6, it does not walk through the tools.
+	_press(KEY_9)
 	await process_frame
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_pickaxe",
-		"Key 6 equips the pickaxe held in slot 6")
+		"Key 9 equips the pickaxe held in slot 6")
 	_expect(overlay.call("_active_highlight") == 5, "The strip lights slot 6")
 
-	# Digit 1 addresses slot 1: the firearm wins and the tool is gone.
+	# Weapon digit 1 selects the pistol: the firearm wins and the tool is gone.
 	_press(KEY_1)
 	await process_frame
 	_expect(weapon.equipped, "Key 1 carries the firearm")
@@ -58,11 +58,57 @@ func _run() -> void:
 	_expect(overlay.call("_active_highlight") == 0, "The strip lights slot 1")
 
 	# A rapid change must end in one state too.
-	_press(KEY_3)
+	_press(KEY_6)
 	_press(KEY_1)
 	await process_frame
 	_expect(weapon.equipped and equipment.call("active_tool").is_empty(),
 		"A rapid weapon/tool/weapon sequence leaves one state")
+
+	# The sniper is independent of the axe's shortcut.
+	_press(KEY_3)
+	await process_frame
+	_expect(weapon.equipped and weapon.current_slot == GunplayWeapon.Slot.SNIPER,
+		"Weapon key 3 selects the sniper, not the axe")
+	_expect(overlay.call("_active_highlight") == -1, "Sniper does not light the axe cell")
+	_press(KEY_2)
+	await process_frame
+	_expect(weapon.current_slot == GunplayWeapon.Slot.SMG, "Weapon key 2 selects the secondary")
+	# The separate quickbar can still select both firearm cells.
+	_press(KEY_4)
+	await process_frame
+	_expect(weapon.current_slot == GunplayWeapon.Slot.PISTOL, "Quickbar key 4 selects cell 1")
+	_press(KEY_5)
+	await process_frame
+	_expect(weapon.current_slot == GunplayWeapon.Slot.SMG, "Quickbar key 5 selects cell 2")
+	var pause := overlay.get("_pause") as PauseMenu
+	pause.open()
+	_press(KEY_6)
+	await process_frame
+	_expect(weapon.equipped and weapon.current_slot == GunplayWeapon.Slot.SMG,
+		"Quickbar cannot equip a tool through the pause menu")
+	pause.resume()
+	var preferences := root.get_node("Preferences") as PlayerPreferences
+	var remap := InputEventKey.new()
+	remap.physical_keycode = KEY_6
+	_expect(preferences.rebind(&"weapon_slot_3", remap) == &"inventory_quickbar_3",
+		"Remapping sniper to the axe key swaps the bindings")
+	_expect(overlay.call("_quickbar_caption", 2) == "3", "Inventory label follows the remap")
+	var hud: Node = overlay.get("_hud")
+	_expect(hud.get("_captions")[2].text == "3", "In-game label follows the remap")
+	_press(KEY_3)
+	await process_frame
+	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
+		"Remapped axe follows its new physical key")
+	_press(KEY_6)
+	await process_frame
+	_expect(weapon.equipped and weapon.current_slot == GunplayWeapon.Slot.SNIPER
+		and equipment.call("active_tool").is_empty(), "Remapped sniper replaces the tool")
+	preferences.reset_controls()
+	InputBindings.apply_custom({"keyboard_mouse": {"weapon_slot_3": [{"key": int(KEY_6)}]}})
+	_expect(InputBindings.primary_event(&"weapon_slot_3").physical_keycode == KEY_6
+		and InputBindings.primary_event(&"inventory_quickbar_3") == null,
+		"An existing saved weapon binding retains ownership of a new quickbar default")
+	preferences.reset_controls()
 
 	# 0 frees the hands.
 	_press(KEY_0)

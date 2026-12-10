@@ -17,6 +17,7 @@ var _pause: PauseMenu
 var _quantities: Array[String] = []
 var _icons_by_slot: Array[Texture2D] = []
 var _slots: Array[Panel] = []
+var _captions: Array[Label] = []
 var _active := -1
 var _suspended := false
 
@@ -73,9 +74,14 @@ func _process(_delta: float) -> void:
 	visible = not _suspended and not (_pause != null and _pause.is_open())
 
 
+func set_caption(index: int, caption: String) -> void:
+	_captions[index].text = caption
+
+
 func _add_number(slot: Panel, number: int) -> void:
 	var label := Label.new()
 	label.text = str(number)
+	_captions.append(label)
 	label.add_theme_font_size_override("font_size", 9)
 	label.add_theme_color_override("font_color", Palette.MUTED)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

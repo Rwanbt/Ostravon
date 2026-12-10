@@ -58,16 +58,20 @@ func _check_hud(size: Vector2i, overlay: Node, player_hud: Node) -> void:
 		"Quick strip is centred (drift %.1f px)" % centre_delta)
 	_expect(strip.end.y <= canvas.size.y - EDGE_TOLERANCE + 1.0,
 		"Quick strip stays above the bottom edge (%.0f)" % strip.end.y)
-	var weapon_box: Control = player_hud.get("_weapon_name").get_parent()
+	var weapon_box: Control = player_hud.get("_weapon_panel")
 	_expect(not strip.intersects(_screen_rect(weapon_box)),
 		"Quick strip clears the weapon block")
-	# The bottom-wide debug legend used to sit exactly under the strip.
+	var stamina_box: Control = player_hud.get("_stamina_panel")
+	_expect(not stamina_box.is_visible_in_tree() or not strip.intersects(_screen_rect(stamina_box)),
+		"Quick strip clears the endurance block")
+	# Obsidian Meridian replaced the bottom legend with the F4 diagnostics rail.
 	var debug_hud := _find(current_scene, "fps_debug_hud.gd")
 	_expect(debug_hud != null, "Debug HUD exists")
 	if debug_hud != null:
-		var controls := debug_hud.get("_controls") as Label
-		_expect(controls != null and not controls.visible,
-			"Debug instructions stay hidden by default")
+		var column := debug_hud.call("diagnostics_column") as VBoxContainer
+		var stats := column.get_node_or_null("Stats") as Control if column != null else null
+		_expect(stats != null and not stats.is_visible_in_tree(),
+			"F4 movement diagnostics stay hidden by default")
 
 
 func _check_panel(size: Vector2i, overlay: Node) -> void:
