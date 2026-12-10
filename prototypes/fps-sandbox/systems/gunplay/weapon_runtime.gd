@@ -15,7 +15,7 @@ const DEFAULT_PISTOL := preload("res://systems/gunplay/pistol_config.tres")
 const DEFAULT_SMG := preload("res://systems/gunplay/p90_config.tres")
 const DEFAULT_SNIPER := preload("res://systems/gunplay/sniper_preview_config.tres")
 
-enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST, PROJECTILE_LIMIT }
+enum FireStatus { NONE, FIRED, BUFFERED, COOLDOWN, EMPTY, STOWED, RELOADING, INCOMPATIBLE, CAPTURE_LOST, PROJECTILE_LIMIT, DRAWING }
 
 const TRIGGER_BUFFER_SECONDS: float = 0.10
 
@@ -55,6 +55,10 @@ var equipped: bool = false
 var infinite_ammo: float = 0.0
 var aim_requested: bool = false
 var cooldown: float = 0.0
+## Time left before the drawn weapon is up and may fire. The duration is the
+## weapon's own draw_time, so a heavy gun locks the trigger longer; the state is
+## replicated so a client cannot fire before the server's body is ready either.
+var draw_remaining: float = 0.0
 var reload_remaining: float = 0.0
 var reload_duration: float = 0.0
 var melee_cooldown: float = 0.0
@@ -152,6 +156,8 @@ func _change_weapon(slot: Slot, revision: int) -> void:
 	config = _configs[slot]
 	ammo = _magazines[slot]
 	_reset_actions()
+	# The incoming weapon has to come up before it can fire: a switch is a draw.
+	draw_remaining = config.draw_time if equipped else 0.0
 	weapon_changed.emit(slot)
 
 
@@ -164,7 +170,14 @@ func set_equipped(value: bool) -> void:
 		return
 	equipped = value
 	_reset_actions()
+	draw_remaining = config.draw_time if value else 0.0
 	equipment_changed.emit(value)
+
+
+## @return true while the drawn weapon is still coming up: the trigger is locked
+## for the weapon's own draw time.
+func is_drawing() -> bool:
+	return draw_remaining > 0.0
 
 
 func set_trigger(pressed: bool) -> void:
@@ -242,6 +255,8 @@ func _fire_refusal() -> FireStatus:
 	var blocked := _posture_refusal()
 	if blocked != FireStatus.NONE:
 		return blocked
+	if is_drawing():
+		return FireStatus.DRAWING
 	if reload_remaining > 0.0:
 		return FireStatus.RELOADING
 	if ammo.loaded <= 0:
@@ -336,6 +351,7 @@ func reload_progress() -> float:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	draw_remaining = maxf(0.0, draw_remaining - delta)
 	melee_cooldown = maxf(0.0, melee_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	var minimum := -delta if _automatic_stream and _trigger_down else 0.0

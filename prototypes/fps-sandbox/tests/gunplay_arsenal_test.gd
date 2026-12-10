@@ -50,6 +50,12 @@ func _check_burst_and_recoil() -> void:
 	var animator := visual._first.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	_expect(visual._first.is_visible_in_tree() and animator.has_animation(_weapon.config.fire_clip)
 		and animator.has_animation(_weapon.config.reload_clip), "P90 viewmodel has its imported fire and reload clips")
+	# The switch is a draw: the trigger stays locked until the P90 is up, so the
+	# burst window must start once the weapon is ready or it would measure the draw.
+	var drawing := 0
+	while _weapon.is_drawing() and drawing < 120:
+		await physics_frame
+		drawing += 1
 	_trigger(true)
 	await _frames(63)
 	_trigger(false)

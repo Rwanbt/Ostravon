@@ -3,7 +3,7 @@ extends Node
 
 signal capture_changed(captured: bool)
 ## Discrete presses sampled on a physics tick, as a bit set for network commands.
-enum Press { CROUCH = 1, JUMP = 2, PRONE = 4 }
+enum Press { CROUCH = 1, JUMP = 2, PRONE = 4, DODGE = 8 }
 
 ## Written by the player preferences; read here so input never depends on UI.
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
@@ -179,7 +179,7 @@ func _physics_process(delta: float) -> void:
 	var dodge := dodge_tap or Input.is_action_just_pressed(&"dodge_roll")
 	if network_input:
 		var presses := (Press.CROUCH if crouch_tap else 0) | (Press.JUMP if jump else 0) \
-			| (Press.PRONE if prone else 0)
+			| (Press.PRONE if prone else 0) | (Press.DODGE if dodge else 0)
 		move_sampled.emit(direction, sprint, crouch, presses)
 		return
 	_player.swim_ascend = Input.is_action_pressed(&"jump")

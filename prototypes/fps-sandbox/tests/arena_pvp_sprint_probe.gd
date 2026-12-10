@@ -59,8 +59,11 @@ func _bravo(rival: ArenaNetworkAvatar, local: ArenaNetworkAvatar) -> void:
 	await _wait(func(): return local.body.global_position.y > 3.3)
 	_expect(local.body.global_position.y > 3.3, "Second client receives lift motion")
 	await _wait(func(): return rival.weapon.current_slot == GunplayWeapon.Slot.SNIPER)
-	await create_timer(GunplayWeaponVisual.SWAP_LOWER_TIME + 0.12).timeout
 	var visual := rival.weapon.get_node("Visual") as GunplayWeaponVisual
+	# WHY: the swap keeps the previous model drawn until the outgoing weapon has
+	# finished lowering, which is now the weapon's own holster duration.
+	await _wait(func(): return visual._displayed_slot == GunplayWeapon.Slot.SNIPER)
+	await create_timer(0.05).timeout
 	var reticle := _session.get_parent().get("_reticle") as GunplaySpreadReticle
 	_expect(visual._third.name == &"SniperPreviewMount" and visual._third.is_visible_in_tree()
 		and reticle.scope_alpha == 0.0, "Remote sniper model appears without a remote scope overlay")

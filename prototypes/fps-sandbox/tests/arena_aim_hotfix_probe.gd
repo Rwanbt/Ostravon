@@ -47,7 +47,10 @@ func _alpha(local: ArenaNetworkAvatar, rival: ArenaNetworkAvatar) -> void:
 	_expect(reticle.hit_alpha > 0.0 and local.weapon.hits == 1, "Network pistol confirms a visible shoulder hitmarker")
 	_click(&"weapon_slot_2")
 	await _wait(func(): return local.weapon.current_slot == GunplayWeapon.Slot.SMG)
-	await create_timer(0.32).timeout
+	# The switch is a draw: the trigger stays locked until the P90 is up, so the
+	# shot waits for the replicated draw instead of a guessed delay.
+	await _wait(func(): return not local.weapon.is_drawing())
+	await create_timer(0.02).timeout
 	_click(&"fire")
 	await _wait(func(): return local.confirmed_shot == 2)
 	await process_frame

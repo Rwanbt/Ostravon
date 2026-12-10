@@ -82,9 +82,12 @@ func _client() -> void:
 		await _vault(local)
 	else:
 		await _jump(local)
+	# The prone round trip needs the clearance the course gave it: the roll travels
+	# several metres, so it runs last.
 	await _prone_round_trip(local)
+	await _roll(local)
 	_expect(local.prediction.corrections - corrections <= 10 and local.prediction.max_correction < 0.5,
-		"Prediction agrees with the server through jump, vault and prone (%d corrections, max %.2f m)" % [
+		"Prediction agrees with the server through jump, vault, prone and roll (%d corrections, max %.2f m)" % [
 			local.prediction.corrections - corrections, local.prediction.max_correction])
 	_write_marker("-%s-done" % _role)
 	var rival_role := "bravo" if _role == "alpha" else "alpha"
@@ -142,6 +145,26 @@ func _vault(local: ArenaNetworkAvatar) -> void:
 	Input.action_press(&"move_forward")
 	await _physics_frames(15)
 	Input.action_release(&"move_forward")
+	await _settle(local)
+
+
+## The roll is the newest replicated move: its frozen heading, its timer and its
+## dive flags have to reach the server, or the client would keep travelling while
+## the replay stood still.
+func _roll(local: ArenaNetworkAvatar) -> void:
+	await _press(&"dodge_roll")
+	var predicted := false
+	var confirmed := false
+	for frame in 60:
+		await physics_frame
+		_track_rival()
+		predicted = predicted or local.body.get_movement_state() == FpsController.State.DODGE_ROLL
+		confirmed = confirmed or local._state == FpsController.State.DODGE_ROLL
+	_expect(predicted, "Client predicts the dodge roll")
+	_expect(confirmed, "Server confirms the dodge roll")
+	_expect(local.body.global_position.distance_to(local._target_position) < 0.12,
+		"A rolled body stays reconciled (%.3f m apart)" %
+			local.body.global_position.distance_to(local._target_position))
 	await _settle(local)
 
 

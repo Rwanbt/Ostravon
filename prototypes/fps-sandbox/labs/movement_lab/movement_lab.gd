@@ -9,7 +9,6 @@ func _ready() -> void:
 	_player.set_spawn_transform(_spawn.global_transform)
 	_local_input.activate()
 	_player.surface_motion_enabled = true
-	_player.dodge_roll_enabled = true
 	$Terrain.set_meta(CombatSurface.META, &"concrete")
 	var footsteps := LabFootsteps.new()
 	footsteps.name = "SurfaceFootsteps"
@@ -32,4 +31,5 @@ func _ready() -> void:
 	add_child(pause)
 	var hud := PlayerHud.new()
 	hud.weapon = weapon
+	hud.player = _player
 	add_child(hud)

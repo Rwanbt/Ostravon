@@ -70,6 +70,9 @@ func _run() -> void:
 	await _check_stance_refusal()
 	await _check_hold_edge_trigger()
 	await _check_jump_ignored()
+	# Last: restoring a snapshot hands the body into replay-driven floor
+	# detection, which no local movement check may run after.
+	await _check_network_motion_round_trip()
 
 	print("Dodge roll: %d passed, %d failed." % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -100,12 +103,12 @@ func _check_contract() -> void:
 	_expect(is_zero_approx(_player.get_roll_progress()), "Idle roll progress is zero")
 	_expect(_player.get_roll_direction().is_zero_approx(), "Idle roll direction is zero")
 	_expect(_player.can_dodge_roll(), "An upright grounded player can dodge roll")
-	_expect(_player.dodge_roll_enabled, "The Movement Lab enables the dodge roll")
+	_expect(_player.dodge_roll_enabled, "Every body carries the dodge roll")
 	var packed := load(PLAYER_SCENE) as PackedScene
 	var standalone := packed.instantiate() as FpsController
 	root.add_child(standalone)
-	_expect(not standalone.dodge_roll_enabled,
-		"The dodge roll stays disabled for a standalone player scene")
+	_expect(standalone.dodge_roll_enabled,
+		"The player scene enables the roll without a scene-owned opt-in")
 	standalone.free()
 
 
@@ -283,6 +286,45 @@ func _check_recovery_and_cooldown() -> void:
 	await _frames(2)
 	_expect(_player.is_dodge_rolling(), "A request after the cooldown starts a new roll")
 	await _await_roll_end(90)
+
+
+## The roll travels through the replicated motion state: a snapshot carries the
+## frozen heading, the remaining time, the dive flags and the cooldown, so the
+## server and the prediction replay the same trajectory instead of standing still.
+func _check_network_motion_round_trip() -> void:
+	await _spawn(FLAT_SPAWN)
+	Input.action_press(&"move_right")
+	await _frames(3)
+	_player.request_dodge_roll()
+	await _frames(3)
+	_expect(_player.is_dodge_rolling(), "The roll is active before the motion snapshot")
+	var snapshot := _player.capture_network_motion()
+	var roll: Array = snapshot[FpsController.MotionField.ROLL]
+	_expect(roll.size() == 5 and float(roll[0]) > 0.0,
+		"The snapshot carries the remaining roll time (%.3f s)" % float(roll[0]))
+	_expect((roll[1] as Vector2).distance_to(Vector2.RIGHT) < 0.02,
+		"The snapshot carries the frozen roll heading")
+	_expect(bool(roll[2]), "The snapshot carries the dive flag")
+	_expect(not bool(roll[3]), "The snapshot carries the launch-pending flag")
+	_expect(is_zero_approx(float(roll[4])),
+		"The roll is still running, so its cooldown is not armed yet")
+	var armed_at := _player.global_position
+	await _frames(12)
+	_expect(float(_player.capture_network_motion()[FpsController.MotionField.ROLL][0]) < float(roll[0]),
+		"The remaining roll time counts down between snapshots")
+	_player.restore_network_motion(snapshot)
+	var restored: Array = _player.capture_network_motion()[FpsController.MotionField.ROLL]
+	_expect(float(restored[0]) == float(roll[0]) and bool(restored[2]) == bool(roll[2])
+		and (restored[1] as Vector2).is_equal_approx(roll[1]),
+		"Restoring the snapshot re-arms the whole roll state")
+	_expect((_player.global_position - armed_at).length() < 0.001,
+		"Restoring the snapshot rewinds the roll position")
+	await _await_roll_end(180)
+	var ended: Array = _player.capture_network_motion()[FpsController.MotionField.ROLL]
+	_expect(is_zero_approx(float(ended[0])) and is_equal_approx(float(ended[4]), _player.roll_cooldown),
+		"The snapshot carries the cooldown once the roll has ended (%.2f s)" % float(ended[4]))
+	Input.action_release(&"move_right")
+	await _frames(5)
 
 
 func _check_wall_head_on() -> void:

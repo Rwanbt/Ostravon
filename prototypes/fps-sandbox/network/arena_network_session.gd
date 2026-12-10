@@ -21,7 +21,7 @@ const COMMANDS_PER_TICK := 3
 # holes left by lost unreliable packets instead of skipping inputs.
 const COMMAND_REDUNDANCY := 8
 const WIRE_TYPES: Array[int] = [TYPE_INT, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_BOOL, TYPE_BOOL,
-	TYPE_VECTOR3I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL]
+	TYPE_VECTOR4I, TYPE_INT, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL, TYPE_BOOL]
 const COMMAND_BACKLOG := 30
 # Server ticks of credit a player may bank while waiting, to catch up after a
 # delivery gap. Bounds the extra speed a client gains by sending faster.
@@ -45,9 +45,9 @@ class Command:
 	var yaw: float
 	var sprint: bool
 	var crouch: bool
-	## Cumulative crouch, jump and prone presses; a rise means a new edge.
-	var presses := Vector3i.ZERO
-	var last_consumed := Vector3i.ZERO
+	## Cumulative crouch, jump, prone and dodge presses; a rise means a new edge.
+	var presses := Vector4i.ZERO
+	var last_consumed := Vector4i.ZERO
 	var arrival_ms: int
 	var pitch: float
 	var aiming: bool
@@ -60,7 +60,7 @@ class Command:
 	var actions: Array[Array] = []
 	var pending: Array[Array] = []
 	var received_sequence: int
-	var received_presses := Vector3i.ZERO
+	var received_presses := Vector4i.ZERO
 	## Server ticks this player may still simulate; earned from the server clock.
 	var credit := 0.0
 	var discard_edges := false
@@ -94,7 +94,7 @@ var _commands: Dictionary[int, Command] = {}
 var _tick := 0
 var _last_snapshot := 0
 var _send_sequence := 0
-var _send_presses := Vector3i.ZERO
+var _send_presses := Vector4i.ZERO
 var _recent_commands: Array[Array] = []
 var _sent_times: Dictionary[int, int] = {}
 
@@ -192,7 +192,7 @@ func disconnect_session(reason: String = "Déconnecté.") -> void:
 	_tick = 0
 	_last_snapshot = 0
 	_send_sequence = 0
-	_send_presses = Vector3i.ZERO
+	_send_presses = Vector4i.ZERO
 	_recent_commands.clear()
 	local_id = 0
 	latency_ms = -1
@@ -305,7 +305,8 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 	var tapped := bool(presses & LocalFpsInput.Press.CROUCH)
 	var jump := bool(presses & LocalFpsInput.Press.JUMP)
 	var prone := bool(presses & LocalFpsInput.Press.PRONE)
-	_send_presses += Vector3i(int(tapped), int(jump), int(prone))
+	var dodge := bool(presses & LocalFpsInput.Press.DODGE)
+	_send_presses += Vector4i(int(tapped), int(jump), int(prone), int(dodge))
 	var actor := players[local_id]
 	var look := Vector2(actor.body.global_rotation.y, actor.look_pitch())
 	var captured := actor.controls.is_captured()
@@ -319,7 +320,7 @@ func _submit_local(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 		_sent_times[_send_sequence] = Time.get_ticks_msec()
 		_sent_times.erase(_send_sequence - PING_HISTORY)
 		if actor.prediction != null and actor.duel.health > 0.0:
-			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped, jump, prone],
+			actor.prediction.advance(_send_sequence, [direction, look, sprint, crouch, tapped, jump, prone, dodge],
 				1.0 / float(Engine.physics_ticks_per_second))
 		_recent_commands.append([_send_sequence, direction, look, sprint, crouch,
 			_send_presses, actor.duel.life, aiming, captured, trigger_held, third_person])
@@ -369,15 +370,23 @@ static func _is_wire_command(entry: Variant) -> bool:
 	return true
 
 
+static func _minimum_component(value: Vector4i) -> int:
+	return mini(value.x, mini(value.y, mini(value.z, value.w)))
+
+
+static func _maximum_component(value: Vector4i) -> int:
+	return maxi(value.x, maxi(value.y, maxi(value.z, value.w)))
+
+
 func _accept_command(id: int, sequence: int, direction: Vector2, look: Vector2, sprint: bool,
-		crouch: bool, presses: Vector3i, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
+		crouch: bool, presses: Vector4i, life: int, aiming: bool, captured: bool, trigger_held: bool, third_person: bool) -> void:
 	var command := _commands.get(id) as Command
 	if command == null or sequence <= command.received_sequence or not direction.is_finite() or not look.is_finite():
 		return
 	if life != players[id].duel.life:
 		return
 	var lowest := presses - command.received_presses
-	if mini(lowest.x, mini(lowest.y, lowest.z)) < 0 or maxi(presses.x, maxi(presses.y, presses.z)) > sequence:
+	if _minimum_component(lowest) < 0 or _maximum_component(presses) > sequence:
 		return
 	# WHY: after a gap longer than the timeout, the press counter may carry a
 	# press of unknown age; consuming it silently avoids replaying a stale jump.
@@ -475,13 +484,13 @@ func _simulate_player(actor: ArenaNetworkAvatar, command: Command, now: int, del
 			command.last_consumed = command.presses
 		if actor.duel.life != command.life:
 			continue
-		var pressed := (command.presses - command.last_consumed).clamp(Vector3i.ZERO, Vector3i.ONE)
+		var pressed := (command.presses - command.last_consumed).clamp(Vector4i.ZERO, Vector4i.ONE)
 		command.last_consumed = command.presses
 		if command.captured:
 			actor.apply_command(command.direction, command.yaw, command.pitch, command.sprint, command.crouch, pressed)
 		else:
 			# A suspended or unfocused client only keeps its view.
-			actor.apply_command(Vector2.ZERO, command.yaw, command.pitch, false, false, Vector3i.ZERO)
+			actor.apply_command(Vector2.ZERO, command.yaw, command.pitch, false, false, Vector4i.ZERO)
 		actor.body.advance_network_motion(delta, false)
 		actor.weapon.aim_requested = command.aiming
 		actor.weapon.third_person_aim = command.third_person

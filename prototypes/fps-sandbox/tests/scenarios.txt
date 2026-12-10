@@ -47,6 +47,7 @@ suite|roll_continuity_test|60
 suite|server_operations_test|60
 suite|settings_menu_test|60
 suite|slide_rearm_test|60
+suite|stamina_test|60
 suite|vaulting_test|60
 suite|wheel_and_melee_test|60
 network|basic|

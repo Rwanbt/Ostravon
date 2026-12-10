@@ -192,6 +192,7 @@ func _refresh() -> void:
 			_hud = PlayerHud.new()
 			_hud.weapon = local.weapon
 			_hud.duel = local.duel
+			_hud.player = local.body
 			add_child(_hud)
 		if local.controls.is_captured():
 			_panel.hide()
