@@ -6,7 +6,7 @@ enum Mode { RANGED, MELEE, REFLEX, SCOPE }
 
 const BASE_SPREAD := 8.0
 const MOTION_AMPLITUDE := Vector2(30, 12)
-const BACKGROUNDS := [Color("263346"), Color("a9b5b4"), Color("4d5e44")]
+const BACKGROUNDS := [Color("191e21"), Color("394346"), Color("5e6962")]
 
 var _profile: Dictionary = {}
 var _mode := Mode.RANGED

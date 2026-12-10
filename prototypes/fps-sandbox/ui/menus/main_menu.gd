@@ -7,10 +7,19 @@ const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
+const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
+const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
+const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
+const TITLE_SIZE_LARGE := 74
+const TITLE_SIZE_COMPACT := 62
+const COMPACT_HEIGHT := 700.0
+const ACTION_MARKER := Color("a0a9ad")
 
 var _buttons: VBoxContainer
 var _settings: SettingsMenu
 var _status: Label
+var _menu_column: VBoxContainer
+var _headline: Label
 
 
 func _ready() -> void:
@@ -19,32 +28,50 @@ func _ready() -> void:
 		_open.call_deferred(MULTIPLAYER_LAB)
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	theme = load(MENU_THEME) as Theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.045, 0.06, 0.075)
+	backdrop.color = Color("111417")
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var column := VBoxContainer.new()
-	# A centred preset pins the node to the top-left corner unless it grows both
-	# ways, which is what keeps the whole menu block centred at any window size.
-	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-	column.custom_minimum_size.x = 320
-	column.add_theme_constant_override("separation", 12)
-	add_child(column)
-	var title := Label.new()
-	title.text = "O S T R A V O N"
-	title.add_theme_font_size_override("font_size", 44)
-	column.add_child(title)
+	if ResourceLoader.exists(INDUSTRIAL_SCENE):
+		var illustration := TextureRect.new()
+		illustration.name = "IndustrialIllustration"
+		illustration.texture = load(INDUSTRIAL_SCENE) as Texture2D
+		illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(illustration)
+	_menu_column = VBoxContainer.new()
+	_menu_column.name = "MainActions"
+	_menu_column.anchor_bottom = 1.0
+	_menu_column.offset_left = 62.0
+	_menu_column.offset_right = 474.0
+	_menu_column.offset_top = 132.0
+	_menu_column.offset_bottom = -18.0
+	_menu_column.add_theme_constant_override("separation", 7)
+	add_child(_menu_column)
+	var eyebrow := Label.new()
+	eyebrow.text = "EXPÉRIENCE  /  PROTOTYPE"
+	eyebrow.theme_type_variation = &"AccentLabel"
+	_menu_column.add_child(eyebrow)
+	_headline = Label.new()
+	_headline.name = "MainHeadline"
+	_headline.text = "OSTRAVON"
+	_headline.theme_type_variation = &"HeadingLabel"
+	_menu_column.add_child(_headline)
+	_update_title_size()
 	var subtitle := Label.new()
-	subtitle.text = "FPS Sandbox · %s" % version_label()
-	subtitle.modulate = Color(0.55, 0.82, 0.95)
-	column.add_child(subtitle)
+	subtitle.text = "FPS Sandbox   ·   %s" % version_label()
+	subtitle.theme_type_variation = &"MutedLabel"
+	_menu_column.add_child(subtitle)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 8
+	_menu_column.add_child(gap)
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 8)
-	_buttons.custom_minimum_size.x = 320
-	column.add_child(_buttons)
+	_menu_column.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
@@ -53,18 +80,40 @@ func _ready() -> void:
 	_button("Quitter", func(): get_tree().quit())
 	_status = Label.new()
 	_status.modulate = Color(1, 0.6, 0.5)
-	column.add_child(_status)
+	_menu_column.add_child(_status)
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_menu_column.add_child(fill)
 	var help := Label.new()
 	var prompt := BindingPrompt.new()
 	prompt.template = "{pause} : pause · {toggle_settings} : calibration · {toggle_character_view} : caméra · {toggle_fullscreen} : plein écran"
 	help.add_child(prompt)
-	help.modulate = Color(1, 1, 1, 0.55)
-	column.add_child(help)
+	help.theme_type_variation = &"MutedLabel"
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_column.add_child(help)
+	if ResourceLoader.exists(HEADER_SCENE):
+		var header := (load(HEADER_SCENE) as PackedScene).instantiate() as Control
+		header.name = "MainMenuHeader"
+		header.set("brand_text", "OSTRAVON")
+		header.set("context_text", "PROTOCOLE / ACCUEIL")
+		header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		header.offset_bottom = 66.0
+		add_child(header)
 	_settings = SettingsMenu.new()
 	_settings.hide()
 	_settings.closed.connect(func(): _buttons.get_child(0).grab_focus())
 	add_child(_settings)
 	_buttons.get_child(0).grab_focus()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _headline != null:
+		_update_title_size()
+
+
+func _update_title_size() -> void:
+	var font_size := TITLE_SIZE_COMPACT if size.y < COMPACT_HEIGHT else TITLE_SIZE_LARGE
+	_headline.add_theme_font_size_override("font_size", font_size)
 
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:
@@ -82,9 +131,29 @@ static func version_label() -> String:
 func _button(title: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = title
-	button.custom_minimum_size.y = 40
+	var order := _buttons.get_child_count() + 1
+	if _buttons.get_child_count() == 0:
+		button.theme_type_variation = &"PrimaryButton"
+	elif title == "Quitter":
+		button.theme_type_variation = &"GhostButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 44
 	button.pressed.connect(action)
 	_buttons.add_child(button)
+	var marker := Label.new()
+	marker.name = "ActionMarker"
+	marker.text = "%02d  ›" % order
+	marker.theme_type_variation = &"MetricLabel"
+	marker.add_theme_color_override("font_color", Color("252b2e") if order == 1 else ACTION_MARKER)
+	marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.anchor_left = 1.0
+	marker.anchor_right = 1.0
+	marker.anchor_bottom = 1.0
+	marker.offset_left = -116.0
+	marker.offset_right = -14.0
+	button.add_child(marker)
 
 
 func _show_settings() -> void:

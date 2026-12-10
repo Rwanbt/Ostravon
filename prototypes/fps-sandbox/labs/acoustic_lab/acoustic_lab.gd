@@ -34,9 +34,11 @@ var _scenario: OptionButton
 var _fire: Button
 var _last_measurement: Dictionary = {}
 var _baseline_peak := 0.0
+var _hud: PlayerHud
 
 
 func _ready() -> void:
+	($Interface/Panel as Control).theme = load("res://ui/design_system/ostravon_theme.tres") as Theme
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	feedback.attach_observed_source(source)
 	_bank.random_pitch = 1.0
@@ -45,6 +47,10 @@ func _ready() -> void:
 	select_scenario(AcousticLabGeometry.Scenario.FIELD)
 	select_mode(Mode.FULL)
 	_install_capture()
+	_hud = PlayerHud.new()
+	_hud.observer_mode = true
+	_hud.map_world = geometry
+	add_child(_hud)
 
 
 func select_scenario(index: int) -> void:
@@ -59,6 +65,7 @@ func select_scenario(index: int) -> void:
 	_reflector.set_pressed_no_signal(true)
 	_material.select(1 if index == AcousticLabGeometry.Scenario.REFLECTION else 0)
 	_update_controls()
+	_refresh_map()
 	_report.text = "Configuration prête. Attendre la fin du retour précédent avant de comparer."
 
 
@@ -73,6 +80,11 @@ func select_mode(index: int) -> void:
 	LabEarlyReflections.set_cache_enabled(self, index != Mode.UNCACHED)
 
 
+func _refresh_map() -> void:
+	if is_instance_valid(_hud):
+		_hud.refresh_minimap_geometry.call_deferred()
+
+
 func _sync_positions() -> void:
 	camera.position = geometry.listener_position()
 	source.position = geometry.source_position - Vector3.UP * 1.4
@@ -82,6 +94,7 @@ func _sync_positions() -> void:
 func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "Laboratoire acoustique · A3.8 (comparaison)"
+	title.theme_type_variation = &"HeadingLabel"
 	title.add_theme_font_size_override("font_size", 22)
 	_panel.add_child(title)
 	_label("Écoute volontaire uniquement. Commencer à faible volume ; conserver le même niveau pour A/B.")
@@ -96,18 +109,24 @@ func _build_ui() -> void:
 	_side = _option("Direction (terrain)", ["Gauche", "Centre", "Droite"], func(index: int):
 		geometry.set_source_side(index - 1)
 		_sync_positions())
-	_door = _toggle("Porte ouverte", true, geometry.set_door_open)
+	_door = _toggle("Porte ouverte", true, func(value: bool):
+		geometry.set_door_open(value)
+		_refresh_map())
 	_outside = _toggle("Auditeur à l'extérieur", false, func(value: bool):
 		geometry.set_outside(value)
 		_sync_positions())
-	_reflector = _toggle("Paroi réfléchissante présente", true, geometry.set_reflector_enabled)
+	_reflector = _toggle("Paroi réfléchissante présente", true, func(value: bool):
+		geometry.set_reflector_enabled(value)
+		_refresh_map())
 	_material = _option("Matériau de la paroi", ["Béton", "Métal", "Bois", "Roche", "Tissu"], func(index: int):
 		geometry.set_reflector_material([&"concrete", &"metal", &"wood", &"stone", &"fabric"][index]))
 	_toggle("Masquer le repère sonore", false, func(value: bool): $Source/Marker.visible = not value)
 	_samples = _option("Enregistrement fixe", ["Pistolet 1", "Pistolet 2", "Pistolet 3", "Pistolet 4",
 		"SMG 1", "SMG 2", "SMG 3"], func(index: int): _sample_index = index)
 	_fire = _button("Jouer un tir de référence", play_reference)
+	_fire.theme_type_variation = &"PrimaryButton"
 	_report = _label("Configuration prête.")
+	_report.theme_type_variation = &"DataLabel"
 	_button("Copier le dernier relevé JSON", _copy_measurement)
 	_button("Retour au menu", _return_to_menu)
 
