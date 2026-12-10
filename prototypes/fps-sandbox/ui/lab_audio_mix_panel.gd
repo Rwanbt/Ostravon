@@ -16,6 +16,7 @@ var _sample_label: Label
 var _status: Label
 var _bank_ids: Array[StringName] = []
 var _content: VBoxContainer
+var _acoustic_stats: Label
 
 func _ready() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -29,6 +30,54 @@ func _ready() -> void:
 	help.text = "Mixage de développement (dB) · Master / Effets dans les préférences générales · limiteur de sécurité à -1 dB. Tirs : référence +6 dB, marge jusqu’à +12 dB (7 dB de réserve commune)."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(help)
+	var occlusion := CheckButton.new()
+	occlusion.name = "Occlusion"
+	occlusion.text = "Occlusion acoustique (A/B)"
+	occlusion.button_pressed = true
+	occlusion.tooltip_text = "Compare les sons 3D de combat avec et sans obstacles. Réglage de session, indépendant du mix JSON."
+	occlusion.toggled.connect(_set_occlusion)
+	_content.add_child(occlusion)
+	var reflections := CheckButton.new()
+	reflections.name = "EarlyReflections"
+	reflections.text = "Réflexions précoces (A/B)"
+	reflections.button_pressed = LabEarlyReflections.enabled(self)
+	reflections.tooltip_text = "Compare les premiers rebonds géométriques des tirs ; indépendant de l'occlusion et du mix."
+	reflections.toggled.connect(func(value: bool): LabEarlyReflections.set_enabled(self, value))
+	_content.add_child(reflections)
+	var detours := CheckButton.new()
+	detours.name = "IndirectPaths"
+	detours.text = "Contournements acoustiques (A/B)"
+	detours.button_pressed = LabEarlyReflections.detours_enabled(self)
+	detours.tooltip_text = "Compare les chemins indirects par angles et ouvertures ; approximation de diffraction, indépendante des réflexions."
+	detours.toggled.connect(func(value: bool): LabEarlyReflections.set_detours_enabled(self, value))
+	_content.add_child(detours)
+	var materials := CheckButton.new()
+	materials.name = "AcousticMaterials"
+	materials.text = "Matériaux et diffusion (A/B)"
+	materials.button_pressed = LabEarlyReflections.materials_enabled(self)
+	materials.tooltip_text = "Compare les réflexions simples aux réflexions avec absorption spectrale et redistribution directionnelle."
+	materials.toggled.connect(func(value: bool): LabEarlyReflections.set_materials_enabled(self, value))
+	_content.add_child(materials)
+	var late := CheckButton.new()
+	late.name = "AcousticLateField"
+	late.text = "Réverbération et rebonds multiples (A/B)"
+	late.button_pressed = LabEarlyReflections.late_enabled(self)
+	late.tooltip_text = "Champ tardif expérimental des tirs, déterminé par les surfaces, ouvertures et rebonds. Les queues existantes décroissent naturellement."
+	late.toggled.connect(func(value: bool): LabEarlyReflections.set_late_enabled(self, value))
+	_content.add_child(late)
+	var cache := CheckButton.new()
+	cache.name = "AcousticCache"
+	cache.text = "Cache acoustique (A/B)"
+	cache.button_pressed = LabEarlyReflections.cache_enabled(self)
+	cache.tooltip_text = "Réutilise les rayons strictement identiques dans un tick et les copies PCM de même retard. Aucun trajet conservé entre deux ticks."
+	cache.toggled.connect(func(value: bool): LabEarlyReflections.set_cache_enabled(self, value))
+	_content.add_child(cache)
+	_button(_content, "Actualiser le diagnostic acoustique", _refresh_acoustic_stats)
+	_acoustic_stats = Label.new()
+	_acoustic_stats.name = "AcousticDiagnostics"
+	_acoustic_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(_acoustic_stats)
+	_refresh_acoustic_stats()
 	for bus: StringName in LabAudioMix.DEFAULTS:
 		_add_bus(bus)
 	var actions := HFlowContainer.new()
@@ -65,6 +114,27 @@ func _ready() -> void:
 	_sample.value_changed.connect(func(_value: float): _refresh_sample())
 	_refresh_sample()
 	refresh()
+
+
+func _refresh_acoustic_stats() -> void:
+	var lines := PackedStringArray()
+	var renderer := LabEarlyReflections.existing(self)
+	if renderer != null:
+		var stats := renderer.diagnostics()
+		lines.append("Indirect : %d rayons / %d demandes · %d réutilisés" %
+			[stats.raycasts, stats.ray_requests, stats.ray_hits])
+		lines.append("Tick actif P95 %.2f ms · max %.2f ms · pic %d voix" %
+			[stats.tick_p95_usec / 1000.0, stats.tick_max_usec / 1000.0, stats.max_active_voices])
+		lines.append("PCM : %d variantes · %.1f Kio · %d réutilisations · %d événements écartés" %
+			[stats.pcm_entries, stats.pcm_bytes_retained / 1024.0, stats.pcm_hits, stats.dropped_events])
+	else:
+		lines.append("Indirect : aucun tir traité.")
+	var direct := LabAcousticDirectBudget.existing(get_viewport())
+	if direct != null:
+		lines.append("Direct : %d rayons · pic %d/tick · %d échantillons reportés" %
+			[direct.rays_total, direct.max_rays_per_tick, direct.deferred_samples])
+	_acoustic_stats.text = "\n".join(lines)
+
 
 func _add_bus(bus: StringName) -> void:
 	var row := HBoxContainer.new()
@@ -130,3 +200,9 @@ func _audition(bank: StringName, index: int, bus: StringName) -> void:
 func stop_preview() -> void:
 	if _preview != null:
 		_preview.stop()
+
+
+func _set_occlusion(enabled: bool) -> void:
+	for node in get_tree().get_nodes_in_group(GunplayFeedback.ACOUSTIC_GROUP):
+		if node is GunplayFeedback and node.get_viewport() == get_viewport():
+			node.set_occlusion_enabled(enabled)

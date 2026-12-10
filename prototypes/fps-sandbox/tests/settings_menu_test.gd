@@ -268,7 +268,7 @@ func _check_main_menu_navigation() -> void:
 	await scene_changed
 	var buttons := current_scene.find_children("*", "Button", true, false)
 	var titles := buttons.map(func(button: Button) -> String: return button.text)
-	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Multijoueur", "Paramètres", "Quitter"]:
+	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
 		_expect(title in titles, "Main menu offers « %s »" % title)
 	for scene in [MainMenuScenes.ARENA, MainMenuScenes.MULTIPLAYER, MainMenuScenes.MOVEMENT]:
 		_expect(change_scene_to_file(scene) == OK, "Main menu target loads: %s" % scene)
