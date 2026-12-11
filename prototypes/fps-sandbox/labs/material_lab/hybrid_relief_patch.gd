@@ -4,6 +4,7 @@ extends Node3D
 ## supplies the shading slope once; displaced vertices retain a planar frame.
 ## No collision, no geometry+POM double displacement, no claim of smooth LOD.
 
+const ADAPTIVE := preload("res://labs/material_lab/adaptive_relief_mesh.gd")
 const TILE_M := 1.6
 const NEAR_ENTER := 1.4
 const NEAR_EXIT := 1.8
@@ -90,7 +91,8 @@ static func build(review: GeneratedPlasterPreview, count: int = 256) -> HybridRe
 	var contract: Array = GeneratedPlasterPreview.STRUCTURED.get(str(review.material_id),[])
 	if contract.is_empty():
 		return null
-	var mesh := mesh_from_depth(review.relief_depth_image,float(contract[3]),count)
+	var mesh := ADAPTIVE.new().build(review.relief_depth_image,float(contract[3])) as ArrayMesh if count == 0 \
+		else mesh_from_depth(review.relief_depth_image,float(contract[3]),count)
 	if mesh == null:
 		return null
 	var native := MaterialVisuals.variant(review.material,TILE_M,1.0) as ORMMaterial3D
@@ -139,4 +141,4 @@ func update_distance(distance_m: float) -> void:
 
 
 func triangle_count() -> int:
-	return segments*segments*2 if current_detail == Detail.GEOMETRY else 2
+	return geometry_node.mesh.surface_get_array_index_len(0)/3 if current_detail == Detail.GEOMETRY else 2

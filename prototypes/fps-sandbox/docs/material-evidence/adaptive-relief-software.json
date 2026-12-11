@@ -1,0 +1,118 @@
+{
+  "assertions_godot": 97,
+  "camera_distance_m": 1.1,
+  "camera_elevation_deg": 20,
+  "captures": {
+    "brick_red_adaptive": {
+      "mean_abs_rgb_difference_vs_uniform": [
+        0.0924782986111111,
+        0.062447916666666665,
+        0.052408854166666664
+      ],
+      "sha256": "11aa73510ec29b4e136b8eaf490125c6a22c0041f8231fd07ed91900ec2f27d0"
+    },
+    "brick_red_uniform256": {
+      "sha256": "c282af8e5426b34797489db07e6656a66de0f62f9ac566cfa391362fe2d6ff0b"
+    },
+    "cobble_stone_adaptive": {
+      "mean_abs_rgb_difference_vs_uniform": [
+        0.08036458333333334,
+        0.07472222222222222,
+        0.06579427083333333
+      ],
+      "sha256": "4cf26db17eafe7a4a5b667dafa09359699b0855361153206b0cc3a24895158ae"
+    },
+    "cobble_stone_uniform256": {
+      "sha256": "36ce9d5487659ebb69affddcb73707d5fccd0d2c770a6eb2c4b02a6f9c4038f8"
+    }
+  },
+  "lattice": 256,
+  "metrics": [
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 300,
+      "id": "brick_red",
+      "max_mm": 4.29705905914307,
+      "missing": 0,
+      "overlap_error_m": 4.65661287307739e-10,
+      "rms_mm": 0.595384881395373,
+      "tolerance_mm": 0.3,
+      "triangles": 107046,
+      "vertices": 54036
+    },
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 235,
+      "id": "brick_red",
+      "max_mm": 4.29705905914307,
+      "missing": 0,
+      "overlap_error_m": 4.65661287307739e-10,
+      "rms_mm": 0.597923511588173,
+      "tolerance_mm": 0.6,
+      "triangles": 92546,
+      "vertices": 46786
+    },
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 215,
+      "id": "brick_red",
+      "max_mm": 4.29705905914307,
+      "missing": 0,
+      "overlap_error_m": 4.65661287307739e-10,
+      "rms_mm": 0.603065018244665,
+      "tolerance_mm": 1.2,
+      "triangles": 84716,
+      "vertices": 42871
+    },
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 286,
+      "id": "cobble_stone",
+      "max_mm": 4.67647025734186,
+      "missing": 0,
+      "overlap_error_m": 9.31322574615479e-10,
+      "rms_mm": 0.610729038556512,
+      "tolerance_mm": 0.3,
+      "triangles": 119434,
+      "vertices": 60230
+    },
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 216,
+      "id": "cobble_stone",
+      "max_mm": 4.67647025734186,
+      "missing": 0,
+      "overlap_error_m": 9.31322574615479e-10,
+      "rms_mm": 0.618425814349445,
+      "tolerance_mm": 0.6,
+      "triangles": 84250,
+      "vertices": 42638
+    },
+    {
+      "bad_edges_or_winding": 0,
+      "boundary_edges": 1024,
+      "build_ms": 204,
+      "id": "cobble_stone",
+      "max_mm": 4.67647025734186,
+      "missing": 0,
+      "overlap_error_m": 9.31322574615479e-10,
+      "rms_mm": 0.625998029916338,
+      "tolerance_mm": 1.2,
+      "triangles": 75720,
+      "vertices": 38373
+    }
+  ],
+  "qualification": "editor-only topology study; not realism or GPU performance qualification",
+  "renderer": "Godot 4.7.2 Forward+ software Vulkan llvmpipe LLVM 21.1.8",
+  "resolution": [
+    640,
+    360
+  ],
+  "samples_per_case": 262144,
+  "selected_tolerance_mm": 1.2
+}

@@ -33,7 +33,7 @@ func _ready() -> void:
 	column.add_child(toolbar)
 	material_select = _options(toolbar,["Pavés","Briques"])
 	revision_select = _options(toolbar,[])
-	density = _options(toolbar,["128 subdivisions","256 subdivisions"])
+	density = _options(toolbar,["128 subdivisions","256 subdivisions","Adaptatif 256 (1,2 mm)"])
 	density.select(0)
 	detail = _options(toolbar,["Auto","Géométrie","POM","Normales"])
 	var lights := _options(toolbar,MaterialLabStage.LIGHTS)
@@ -140,7 +140,8 @@ func _rebuild() -> void:
 			review_root.path_join(str(id)),id) != OK:
 		status.text = review.last_error
 		return
-	hybrid = HybridReliefPatch.build(review,128 if density.selected == 0 else 256)
+	var count: int = [128,256,0][density.selected]
+	hybrid = HybridReliefPatch.build(review,count)
 	if hybrid == null:
 		status.text = "Construction du relief impossible."
 		return
