@@ -21,7 +21,7 @@ const WORLD_AND_TARGETS: int = 1 | GunplayHitbox.HIT_LAYER
 ## result so the presentation layer can treat both identically. An empty
 ## dictionary means nothing was within reach.
 static func resolve(space: PhysicsDirectSpaceState3D, origin: Vector3, direction: Vector3,
-		excluded: Array[RID]) -> Dictionary:
+		excluded: Array[RID], damage_policy: Callable = Callable()) -> Dictionary:
 	var target := _cone_target(space, origin, direction, excluded)
 	if target.is_empty():
 		return {}
@@ -33,7 +33,8 @@ static func resolve(space: PhysicsDirectSpaceState3D, origin: Vector3, direction
 	var clear := _cast(space, origin, point, excluded)
 	if not clear.is_empty() and clear["collider"] != hitbox:
 		return {"position": clear["position"], "distance": origin.distance_to(clear["position"])}
-	var result := hitbox.deliver(DAMAGE)
+	var result := {"blocked": true} if damage_policy.is_valid() and not damage_policy.call(hitbox) \
+		else hitbox.deliver(DAMAGE)
 	result.merge({"position": point, "distance": origin.distance_to(point), "zone": hitbox.zone,
 		"melee": true})
 	return result

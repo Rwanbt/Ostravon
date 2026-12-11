@@ -510,7 +510,7 @@ func _check_settings_fills_viewport() -> void:
 
 class MainMenuScenes:
 	const MOVEMENT := "res://labs/movement_lab/movement_lab.tscn"
-	const ARENA := "res://labs/arena_lab/arena_lab.tscn"
+	const ARENA := "res://labs/arena_lab/arena_training_lab.tscn"
 	const MULTIPLAYER := "res://network/multiplayer_lab.tscn"
 
 

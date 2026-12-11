@@ -32,8 +32,15 @@ var _network_local := false
 ## server's own view pivot, so the first-person eye offset below must not move
 ## the local aim origin there.
 var _networked := false
+var _observer := false
 var _shoulder: Shoulder = Shoulder.RIGHT
 var _shoulder_lateral: float = 0.0
+var _previous_body_position := Vector3.ZERO
+var _current_body_position := Vector3.ZERO
+var _previous_eye_position := Vector3.ZERO
+var _current_eye_position := Vector3.ZERO
+var _previous_arm_length := 0.0
+var _current_arm_length := 0.0
 ## Reused lateral sweep for the SpringArm origin; reallocating it every frame
 ## would put garbage on the camera path.
 var _shoulder_probe := PhysicsShapeQueryParameters3D.new()
@@ -52,10 +59,13 @@ func _ready() -> void:
 	_shoulder_lateral = _shoulder_target()
 	_publish_shoulder_eye_offset()
 	_push_aim_shoulder()
+	_reset_camera_samples()
+	_body.respawned.connect(_reset_camera_samples)
 
 
 func configure_network(observer: bool, replica: bool) -> void:
 	_networked = true
+	_observer = observer
 	_push_aim_shoulder()
 	_network_local = not observer
 	_publish_shoulder_eye_offset()
@@ -94,6 +104,7 @@ func set_camera_view(view: CameraView) -> void:
 	if _weapon != null:
 		_weapon.third_person_aim = view == CameraView.THIRD_PERSON
 	if view == CameraView.THIRD_PERSON:
+		_reset_camera_samples()
 		_third_camera.make_current()
 	else:
 		_body.first_person_camera.make_current()
@@ -158,6 +169,9 @@ func _process(delta: float) -> void:
 	if absf(_shoulder_lateral - target) < SHOULDER_SETTLED:
 		_shoulder_lateral = target
 	_publish_shoulder_eye_offset()
+	if _observer:
+		# A replica needs the full body pose, not an unused shoulder camera.
+		return
 	var lean_amount := clampf(_body.lean.amount, -1.0, 1.0)
 	var lean_offset := _body.lean.offset()
 	var shoulder_amount := _shoulder_lateral * (1.0 - absf(lean_amount))
@@ -169,6 +183,7 @@ func _process(delta: float) -> void:
 		# WeaponVisual writes the whole arm position every frame. The lateral
 		# term is the presentation's; height, depth and aim recoil stay gunplay's.
 		_boom.position.x = _clamp_shoulder_lateral(shoulder_amount)
+		_update_third_camera_translation()
 	elif not _body.swimming and not _body.floating_prone:
 		# The weapon derives its shot geometry from the pivot, so the first-person
 		# eye offset belongs to the pivot: the camera and the shot line move
@@ -176,6 +191,60 @@ func _process(delta: float) -> void:
 		# resolved from the server's own pivot, so network shoulder framing is
 		# centred locally. The server still receives the chosen shoulder side.
 		_pivot.position.x = lean_offset + (0.0 if _networked else shoulder_amount)
+
+
+## Like the first-person camera, the shoulder camera is a render-driven leaf:
+## mouse look, shoulder swaps and recoil remain immediate. Interpolate only
+## physics-driven translation here, not the live look basis. The character and
+## the rest of the world retain Godot's native physics interpolation.
+func _reset_camera_samples() -> void:
+	_current_body_position = _body.global_position
+	_previous_body_position = _current_body_position
+	_current_eye_position = _pivot.position
+	_previous_eye_position = _current_eye_position
+	_current_arm_length = _boom.get_hit_length()
+	_previous_arm_length = _current_arm_length
+
+
+func _record_camera_samples() -> void:
+	_previous_body_position = _current_body_position
+	_current_body_position = _body.global_position
+	_previous_eye_position = _current_eye_position
+	_current_eye_position = _pivot.position
+	_previous_arm_length = _current_arm_length
+	_current_arm_length = _boom.get_hit_length()
+
+
+func _update_third_camera_translation() -> void:
+	# SpringArm owns the collision-limited local distance. Reconstruct the
+	# uncorrected position rather than accumulating a render offset each frame.
+	var base := Vector3(0.0, 0.0, _boom.get_hit_length())
+	var offset := Vector3.ZERO
+	if get_tree().physics_interpolation and _body.global_position.is_equal_approx(_current_body_position):
+		var fraction := Engine.get_physics_interpolation_fraction()
+		offset = _previous_body_position.lerp(_current_body_position, fraction) - _current_body_position
+		if _pivot.position.is_equal_approx(_current_eye_position):
+			var eye_offset := _previous_eye_position.lerp(_current_eye_position, fraction) - _current_eye_position
+			offset += _body.global_basis * eye_offset
+		if is_equal_approx(base.z, _current_arm_length):
+			var arm_offset := lerpf(_previous_arm_length, _current_arm_length, fraction) - base.z
+			# Pull in immediately on an obstruction; ordinary ADS travel and
+			# extension still interpolate between the physics samples.
+			if base.z < _boom.spring_length - 0.02:
+				arm_offset = minf(0.0, arm_offset)
+			offset += _boom.global_basis.z * arm_offset
+	# A teleport/reconciliation outside the tick invalidates the translation
+	# sample. A short swept correction also keeps interpolation out of cover.
+	if not offset.is_zero_approx() and _boom.shape != null:
+		_shoulder_probe.shape = _boom.shape
+		_shoulder_probe.transform = Transform3D(Basis.IDENTITY, _boom.to_global(base))
+		_shoulder_probe.motion = offset
+		_shoulder_probe.collision_mask = _boom.collision_mask
+		_shoulder_probe.exclude = [_body.get_rid()]
+		var result := _body.get_world_3d().direct_space_state.cast_motion(_shoulder_probe)
+		if result.size() == 2:
+			offset *= result[0]
+	_third_camera.position = base + _boom.global_basis.inverse() * offset
 
 
 ## Keeps the SpringArm origin out of the wall beside the body: the arm's sweep
@@ -255,6 +324,8 @@ func _local_input_ready() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if not _observer:
+		_record_camera_samples()
 	var state := _body.get_movement_state()
 	_visual.set_lean_pose(_body.lean.angle(), _body.lean.offset())
 	var motion := CharacterVisual.Motion.SWIM if _body.swimming else _motion_for(state)

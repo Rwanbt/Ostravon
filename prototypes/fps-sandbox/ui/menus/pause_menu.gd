@@ -14,6 +14,10 @@ var _panel: PanelContainer
 var _dimmer: ColorRect
 var _resume_button: Button
 var _settings: SettingsMenu
+var _training: ArenaTrainingPanel
+var _training_session: ArenaTrainingSession
+var _training_config: ArenaTrainingConfig
+var _column: VBoxContainer
 
 
 func setup(local_input: LocalFpsInput, calibration: FpsSettingsPanel) -> void:
@@ -41,6 +45,7 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", panel_style)
 	add_child(_panel)
 	var column := VBoxContainer.new()
+	_column = column
 	column.add_theme_constant_override("separation", 12)
 	_panel.add_child(column)
 	var brand := Label.new()
@@ -78,14 +83,14 @@ func _ready() -> void:
 	_settings.hide()
 	_settings.closed.connect(func():
 		_panel.show()
-		_resume_button.grab_focus())
+		_focus_pause_button())
 	add_child(_settings)
 	_panel.hide()
 	_dimmer.hide()
 
 
 func is_open() -> bool:
-	return _panel.visible or _settings.visible
+	return _panel.visible or _settings.visible or (is_instance_valid(_training) and _training.visible)
 
 
 func _input(event: InputEvent) -> void:
@@ -94,6 +99,10 @@ func _input(event: InputEvent) -> void:
 	var toggled := event.is_action_pressed(&"release_mouse") \
 		or event.is_action_pressed(&"pause")
 	if not toggled or _settings.visible:
+		return
+	if is_instance_valid(_training) and _training.visible:
+		_close_training()
+		get_viewport().set_input_as_handled()
 		return
 	if _calibration != null and _calibration.is_open():
 		return
@@ -113,17 +122,24 @@ func _notification(what: int) -> void:
 
 
 func open() -> void:
+	_resume_button.disabled = is_instance_valid(_training_session) and not _training_session.can_resume()
 	_controls.set_suspended(true)
 	_controls.set_capture(false)
 	_dimmer.show()
 	_panel.show()
-	_resume_button.grab_focus()
+	_focus_pause_button()
 
 
 func resume() -> void:
+	if is_instance_valid(_training_session) and not _training_session.can_resume():
+		open_training()
+		return
+	_resume_button.disabled = false
 	_panel.hide()
 	_dimmer.hide()
 	_settings.hide()
+	if is_instance_valid(_training):
+		_training.hide()
 	_controls.set_suspended(false)
 	_controls.set_capture(true)
 
@@ -135,3 +151,52 @@ func _show_settings() -> void:
 
 func _to_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU)
+
+
+func configure_training(session: ArenaTrainingSession, config: ArenaTrainingConfig) -> void:
+	_training_session = session
+	_training_config = config
+	_training = ArenaTrainingPanel.new()
+	_training.name = "ArenaTrainingPanel"
+	_training.applied.connect(_apply_training)
+	_training.cancelled.connect(_close_training)
+	add_child(_training)
+	var button := Button.new()
+	button.text = "Entraînement / résultats"
+	button.theme_type_variation = &"GhostButton"
+	button.custom_minimum_size.y = 48
+	button.pressed.connect(open_training)
+	_column.add_child(button)
+	_column.move_child(button, _resume_button.get_index() + 1)
+
+
+func open_training() -> void:
+	open()
+	_panel.hide()
+	var current := _training_session.config if is_instance_valid(_training_session.player_state) else _training_config
+	_training.open(current, _training_session.report(), _training_session.results_snapshot())
+
+
+func _apply_training(config: ArenaTrainingConfig) -> void:
+	_training_config = config
+	var error := config.save()
+	if error != OK:
+		push_warning("Arena training preferences could not be saved: %d" % error)
+	_training_session.request_config(config)
+	resume()
+
+
+func _close_training() -> void:
+	_training.hide()
+	_panel.show()
+	_focus_pause_button()
+
+
+func _focus_pause_button() -> void:
+	if _resume_button.disabled:
+		for child: Node in _column.get_children():
+			if child is Button and not child.disabled:
+				child.grab_focus()
+				return
+	else:
+		_resume_button.grab_focus()
