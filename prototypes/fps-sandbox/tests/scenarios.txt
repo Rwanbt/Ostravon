@@ -151,6 +151,7 @@ suite|human_groom_optical_studio_test|120
 suite|human_groom_stage_cache_test|180
 suite|human_groom_fiber_lod_test|180
 suite|human_groom_hair_cards_test|180
+suite|human_groom_hybrid_lod_test|180
 suite|human_groom_group_ux_test|60
 suite|human_groom_workspace_test|60
 network|basic|

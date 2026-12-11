@@ -7,10 +7,11 @@ const REFERENCE: int = 0
 const NEAR: int = 1
 const MID: int = 2
 const CARDS: int = 3
+const HYBRID: int = 4
 
 
 static func valid_level(level: int) -> bool:
-	return level >= REFERENCE and level <= CARDS
+	return level >= REFERENCE and level <= HYBRID
 
 
 static func select(strands: Dictionary, level: int, max_samples: int) -> Dictionary:

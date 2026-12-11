@@ -627,7 +627,8 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("LOD 1 · 50 % des fibres / 14 points max",1)
 	fiber_lod_menu.add_item("LOD 2 · 25 % des fibres / 10 points max (exp.)",2)
 	fiber_lod_menu.add_item("Cartes capillaires · prototype (sans attaches)",3)
-	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans, incompatible avec les attaches. La densité source reste inchangée."
+	fiber_lod_menu.add_item("Hybride · cartes + fibres protégées (exp.)",4)
+	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
 	fiber_lod_menu.hide()
@@ -879,6 +880,7 @@ func _change_fiber_filter(index: int) -> void:
 func _update_fiber_info() -> void:
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
+		hair_panel.card_label.text = "Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique"
 	_update_occlusion_feedback()
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
@@ -898,6 +900,8 @@ func _update_fiber_info() -> void:
 				fiber_info.text += "\n%d racines individuelles · %d omises · %d attachées"%[stats.surface_samples,stats.surface_omitted,stats.surface_attached]
 				if stats.has("card_count"):
 					fiber_info.text += "\nAtlas %d × %d · projection max %.1f mm · aperçu expérimental"%[stats.card_atlas_width,stats.card_atlas_height,stats.card_max_projection_depth_m*1000.0]
+					if stats.has("hybrid_tube_fibers"):
+						fiber_info.text += "\n%d fibres protégées · %d fibres projetées"%[stats.hybrid_tube_fibers,stats.hybrid_card_source_fibers]
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):

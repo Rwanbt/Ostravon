@@ -309,7 +309,7 @@ func set_advanced_hair(enabled: bool) -> bool:
 
 
 func _sync_fiber_material() -> void:
-	if _anatomical_preview and _lod_level==FiberLod.CARDS and fiber_node.mesh!=null and fiber_node.mesh.get_surface_count()>0:
+	if _anatomical_preview and (_lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID) and fiber_node.mesh!=null and fiber_node.mesh.get_surface_count()>0:
 		var material: ShaderMaterial = fiber_node.mesh.surface_get_material(0) as ShaderMaterial
 		if material!=null:
 			material.set_shader_parameter("color",fiber_material.albedo_color)
@@ -317,6 +317,8 @@ func _sync_fiber_material() -> void:
 				material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
 			material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
 		fiber_node.material_override = null
+		if _lod_level==FiberLod.HYBRID and fiber_node.mesh.get_surface_count()==2:
+			fiber_node.set_surface_override_material(1,(advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material)
 	else:
 		fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material
 
@@ -337,7 +339,7 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("occlusion_strength",_occlusion_strength)
 	advanced_hair_material.set_shader_parameter("density_volume",null)
 	_optical_status = {}
-	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
+	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
 		return true
 	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
 	if volume.is_empty() or volume.get("texture")==null:
@@ -403,13 +405,15 @@ func _update_fiber_mesh() -> void:
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
 					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,_lod_level)
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,_lod_level)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
 					"attachment_max_error_m":prepared.max_handle_error_m}
 
 		fiber_stats = {}
+		if fiber_node.mesh!=null and fiber_node.mesh.get_surface_count()==2:
+			fiber_node.set_surface_override_material(1,null)
 		if result.is_empty():
 			fiber_node.mesh = null
 			fiber_node.hide()
@@ -423,7 +427,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_"):
+				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
