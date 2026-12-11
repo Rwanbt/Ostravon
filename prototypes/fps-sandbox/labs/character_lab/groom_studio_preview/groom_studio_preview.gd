@@ -646,7 +646,8 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("LOD 2 · 25 % des fibres / 10 points max (exp.)",2)
 	fiber_lod_menu.add_item("Cartes capillaires · prototype (sans attaches)",3)
 	fiber_lod_menu.add_item("Hybride · cartes + fibres protégées (exp.)",4)
-	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. La densité source reste inchangée."
+	fiber_lod_menu.add_item("Multicouche · mèches intérieures + fibres (exp.)",5)
+	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
 	fiber_lod_menu.hide()
@@ -924,7 +925,7 @@ func _change_scalp_coverage(_index: int) -> void:
 
 func _update_fiber_info() -> void:
 	if scalp_coverage_menu!=null:
-		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id()>=3 or backend.simulating() or backend._expansion_suspended
+		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id() in [3,4] or backend.simulating() or backend._expansion_suspended
 		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
@@ -950,6 +951,10 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nAtlas %d × %d · projection max %.1f mm · aperçu expérimental"%[stats.card_atlas_width,stats.card_atlas_height,stats.card_max_projection_depth_m*1000.0]
 					if stats.has("hybrid_tube_fibers"):
 						fiber_info.text += "\n%d fibres protégées · %d fibres projetées"%[stats.hybrid_tube_fibers,stats.hybrid_card_source_fibers]
+				elif stats.has("layered_source_fibers"):
+					fiber_info.text += "\nMulticouche · %d fibres individuelles · %d fibres projetées dans %d mèches"%[stats.layered_tube_fibers,stats.layered_core_fibers,stats.get("layered_card_count",0)]
+					if stats.layered_core_fibers==0:
+						fiber_info.text += "\nAucune mèche intérieure compatible : fibres conservées."
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):

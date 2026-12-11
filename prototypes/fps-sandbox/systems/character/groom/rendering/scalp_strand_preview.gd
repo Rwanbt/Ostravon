@@ -9,6 +9,7 @@ const MicroClump = preload("res://systems/character/groom/rendering/scalp_micro_
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const HairCards = preload("res://systems/character/groom/rendering/scalp_hair_cards.gd")
 const Hybrid = preload("res://systems/character/groom/rendering/scalp_hybrid_lod.gd")
+const Layered = preload("res://systems/character/groom/rendering/scalp_layered_preview.gd")
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
 var _flow_weights: Dictionary = {}
 var _flow_labels: Dictionary = {}
@@ -108,7 +109,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms","card_build_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -193,7 +194,9 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var selection_ms: float = (Time.get_ticks_usec()-selection_at)/1000.0
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
-	if lod_level==FiberLod.HYBRID:
+	if lod_level==FiberLod.LAYERED:
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options)
+	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")
 	elif lod_level==FiberLod.CARDS:
@@ -207,7 +210,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
 	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
 		return {}
-	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID:
+	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID or lod_level == FiberLod.LAYERED:
 		result.lod_level = lod_level
 	elif lod_level != FiberLod.REFERENCE:
 		result.lod_level = lod_level
@@ -337,7 +340,7 @@ static func _key_eligible(neutral: Dictionary, fitted: Dictionary, prepared: Dic
 		if not id is int or not labels[id] is int:
 			return false
 	for option: Variant in options:
-		if not option is String or not (options[option] is int or options[option] is float or options[option] is bool):
+		if not (option is String or option is StringName) or not (options[option] is int or options[option] is float or options[option] is bool):
 			return false
 	return true
 

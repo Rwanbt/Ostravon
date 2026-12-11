@@ -108,6 +108,12 @@ func _run() -> void:
 	expect(_build(preview).is_empty(),"Invalid late mesh request")
 	options.max_samples = 32
 	expect(_build(preview).surface_cache_hit,"Previous result survives failure")
+	# Dictionary dot assignment in the studio creates StringName keys.
+	# High-density max_vertices/max_samples must not disable the exact cache.
+	options = {&"variation":0.25,&"max_samples":32,&"max_vertices":1200000}
+	var named: Dictionary = _build(preview)
+	expect(not named.is_empty() and _build(preview).get("surface_cache_hit",false),"StringName options retain exact cache")
+	_same(named,_build(Preview.new()),"StringName options oracle")
 	var ids: Array = prepared.curves.keys()
 	var guide: int = ids[0]
 	var points: PackedVector3Array = prepared.curves[guide]

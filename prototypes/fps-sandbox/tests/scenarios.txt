@@ -156,6 +156,8 @@ suite|human_groom_high_density_test|180
 suite|human_groom_master_density_test|300
 suite|human_groom_scalp_coverage_bake_test|120
 suite|human_groom_scalp_coverage_studio_test|120
+suite|human_groom_scalp_core_test|120
+suite|human_groom_layered_studio_test|180
 suite|human_groom_group_ux_test|60
 suite|human_groom_workspace_test|60
 network|basic|
