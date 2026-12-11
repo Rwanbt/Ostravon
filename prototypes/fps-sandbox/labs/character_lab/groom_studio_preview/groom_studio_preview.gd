@@ -53,6 +53,7 @@ var hairline_render_row: VBoxContainer
 var hairline_density_menu: OptionButton
 var hairline_taper_menu: OptionButton
 var scalp_coverage_menu: OptionButton
+var scalp_detail_toggle: CheckBox
 var micro_controls: VBoxContainer
 var micro_strength: SpinBox
 var micro_radius: SpinBox
@@ -594,6 +595,15 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	scalp_coverage_menu.tooltip_text = "Prototype H1 : ombre de racines dérivée du groom actif, distincte des fibres. Ne change ni le calibre ni le maillage. Désactivée en simulation et en mode cartes."
 	hairline_render_row.add_child(scalp_coverage_menu)
 	scalp_coverage_menu.item_selected.connect(_change_scalp_coverage)
+	scalp_detail_toggle = CheckBox.new()
+	scalp_detail_toggle.text = "Microdétail directionnel"
+	scalp_detail_toggle.tooltip_text = "Texture originale orientée par les fibres; réduit le reflet de peau sous les racines. Décocher pour comparer au fond uniforme."
+	scalp_detail_toggle.button_pressed = true
+	scalp_detail_toggle.disabled = true
+	hairline_render_row.add_child(scalp_detail_toggle)
+	scalp_detail_toggle.toggled.connect(func(enabled: bool) -> void:
+		backend.set_scalp_detail(enabled)
+		_update_fiber_info())
 
 	fiber_count_menu = OptionButton.new()
 	for count: int in [1,2,4,8]:
@@ -915,6 +925,7 @@ func _change_scalp_coverage(_index: int) -> void:
 func _update_fiber_info() -> void:
 	if scalp_coverage_menu!=null:
 		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id()>=3 or backend.simulating() or backend._expansion_suspended
+		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
 		hair_panel.card_label.text = "Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique"

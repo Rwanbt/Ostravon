@@ -83,12 +83,154 @@ func _synthetic() -> void:
 	expect(Bake.bake(mesh,triangles,weights,{0:PackedVector3Array([Vector3.ZERO,Vector3(INF,0,0)])},{},CPU).is_empty(),"Reject nonfinite curve")
 	expect(Bake.bake(mesh,triangles,weights,{0:curve},{0:NAN},CPU).is_empty(),"Reject nonfinite width")
 	expect(Bake.bake(mesh,triangles,weights,{0:curve},{},{"resolution":2048}).is_empty(),"Reject excessive resolution")
+	expect(Bake.bake(mesh,triangles,weights,{0:curve},{},{"pad_uv":1}).is_empty(),"Reject invalid UV padding option")
 	var invalid: PackedVector3Array = weights.duplicate()
 	invalid[0] = Vector3(NAN,0,1)
 	expect(Bake.bake(mesh,triangles,invalid,{0:curve},{},CPU).is_empty(),"Reject nonfinite barycentrics")
 	var invalid_tri: PackedInt32Array = triangles.duplicate()
 	invalid_tri[0] = 100
 	expect(Bake.bake(mesh,invalid_tri,weights,{0:curve},{},CPU).is_empty(),"Reject nonexistent face binding")
+
+func _direction_fixture(direction: Vector3) -> Dictionary:
+	var triangles := PackedInt32Array()
+	var weights := PackedVector3Array()
+	var curves: Dictionary = {}
+	var normals := PackedVector3Array()
+	for z: int in 21:
+		for x: int in 21:
+			var u: float = 0.25+float(x)*0.025
+			var v: float = 0.25+float(z)*0.025
+			var point := Vector3(-0.04+0.08*u,1.66,0.01+0.08*v)
+			var id: int = weights.size()
+			if u+v<=1.0:
+				triangles.append_array(PackedInt32Array([0,1,2]))
+				weights.append(Vector3(maxf(0.0,1.0-u-v),u,v))
+			else:
+				triangles.append_array(PackedInt32Array([1,3,2]))
+				weights.append(Vector3(1.0-v,maxf(0.0,u+v-1.0),1.0-u))
+			curves[id] = PackedVector3Array([point,point+direction*0.004,point+direction*0.03])
+			normals.append(Vector3.UP)
+	return {"triangles":triangles,"weights":weights,"curves":curves,"normals":normals}
+
+func _direction_bake(mesh: ArrayMesh, data: Dictionary, options: Dictionary = {}) -> Dictionary:
+	var settings: Dictionary = {"directional":true,"create_texture":false}
+	settings.merge(options,true)
+	return Bake.bake(mesh,data.triangles,data.weights,data.curves,{},settings)
+
+func _gradients(image: Image) -> Vector2:
+	var bytes: PackedByteArray = image.get_data()
+	var size: int = image.get_width()
+	var energy := Vector2.ZERO
+	for y: int in range(220,292):
+		for x: int in range(220,292):
+			var index: int = y*size+x
+			var dx: float = float(bytes[index+1])-bytes[index]
+			var dy: float = float(bytes[index+size])-bytes[index]
+			energy += Vector2(dx*dx,dy*dy)
+	return energy
+
+func _difference(a: Image,b: Image) -> float:
+	var first: PackedByteArray = a.get_data()
+	var second: PackedByteArray = b.get_data()
+	var sum: float = 0.0
+	for i: int in first.size():
+		sum += absf(float(first[i])-second[i])
+	return sum/maxi(1,first.size()-first.count(0))
+
+## Identical physical patch on two distinct, mirrored UV islands. This
+## deliberately isolates atlas orientation from the metric tangent pattern.
+func _verify_uv_islands(fixture: Dictionary) -> void:
+	var arrays: Array = _mesh(false).surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	vertices.append_array(vertices.duplicate())
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([
+		Vector2(0.0625,0.3125),Vector2(0.4375,0.3125),Vector2(0.0625,0.6875),Vector2(0.4375,0.6875),
+		Vector2(0.9375,0.3125),Vector2(0.5625,0.3125),Vector2(0.9375,0.6875),Vector2(0.5625,0.6875)])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2,1,3,2,4,5,6,5,7,6])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var result: Dictionary = _direction_bake(mesh,fixture)
+	if not expect(not result.is_empty(),"Mirrored UV islands fixture"):
+		return
+	var pixels: PackedByteArray = result.detail.get_data()
+	var error: float = 0.0
+	var active: int = 0
+	for y: int in range(220,292):
+		for x: int in range(92,164):
+			var a: int = pixels[y*512+x]
+			var b: int = pixels[y*512+511-x]
+			error += absf(float(a)-b)
+			active += int(a>0)
+	error /= maxi(active,1)
+	print("DIRECTION mirrored UV islands mean byte error=",error," active=",active)
+	expect(active>1000 and error<0.25,"Same physical patch gives same detail across mirrored UV islands")
+
+func _directional() -> void:
+	var mesh: ArrayMesh = _mesh(false)
+	var x_fixture: Dictionary = _direction_fixture(Vector3(1,0.3,0).normalized())
+	var z_fixture: Dictionary = _direction_fixture(Vector3(0,0.3,1).normalized())
+	var x_bake: Dictionary = _direction_bake(mesh,x_fixture)
+	var z_bake: Dictionary = _direction_bake(mesh,z_fixture)
+	if not expect(not x_bake.is_empty() and not z_bake.is_empty(),"Both directional bakes valid"):
+		return
+	var legacy: Dictionary = Bake.bake(mesh,x_fixture.triangles,x_fixture.weights,x_fixture.curves,{},CPU)
+	expect(not legacy.has("detail") and not legacy.has("detail_texture"),"Default API unchanged")
+	expect(legacy.coverage.get_data()==x_bake.coverage.get_data() and legacy.mask.get_data()==x_bake.mask.get_data() and legacy.coverage.get_data()==z_bake.coverage.get_data(),"Coverage exactly invariant to direction and option")
+	expect(x_bake.detail.get_format()==Image.FORMAT_R8 and not x_bake.detail.has_mipmaps() and x_bake.detail_texture==null,"Linear optional detail image")
+	var x_energy: Vector2 = _gradients(x_bake.detail)
+	var z_energy: Vector2 = _gradients(z_bake.detail)
+	print("DIRECTION gradient energies X ",x_energy," Z ",z_energy," ratios ",x_energy.y/maxf(1.0,x_energy.x)," ",z_energy.x/maxf(1.0,z_energy.y))
+	expect(x_energy.y>x_energy.x*2.0 and z_energy.x>z_energy.y*2.0,"Metric grooves align with both rotated tangents")
+	var transformed: Dictionary = x_fixture.duplicate(true)
+	var morph := Basis(Vector3.FORWARD,0.37)
+	var head := Basis(Vector3(1,2,3).normalized(),0.74)
+	for id: int in transformed.curves:
+		var line: PackedVector3Array = transformed.curves[id]
+		for point: int in line.size():
+			line[point] = head*(morph*line[point])+Vector3(0.1,0.2,0.3)
+		transformed.curves[id] = line
+		transformed.normals[id] = head*(morph*Vector3.UP)
+	var posed: Dictionary = _direction_bake(mesh,transformed,{"root_normals":transformed.normals,"head_inverse":head.inverse(),"create_texture":true})
+	if expect(not posed.is_empty(),"Head and morph transport bake"):
+		var error: float = _difference(x_bake.detail,posed.detail)
+		print("DIRECTION pose transport mean byte error=",error)
+		expect(error<0.25 and posed.coverage.get_data()==legacy.coverage.get_data(),"Head and normal transport restore neutral pattern")
+		expect(posed.detail_texture is ImageTexture and posed.detail_texture.get_width()==512,"Optional detail texture")
+	var repeated: Dictionary = _direction_bake(mesh,x_fixture,{"root_normals":x_fixture.normals})
+	expect(not repeated.is_empty() and repeated.detail.get_data()==x_bake.detail.get_data(),"Determinism and explicit neutral normal agree with fallback")
+	_verify_uv_islands(x_fixture)
+	var upright: Dictionary = _direction_bake(mesh,_direction_fixture(Vector3.UP))
+	expect(not upright.is_empty() and upright.metrics.detail_texels==0 and upright.metrics.directional_roots==0,"Upright normal-only fallback emits no arbitrary direction")
+	var mixed: Dictionary = x_fixture.duplicate(true)
+	for id: int in x_fixture.curves:
+		var original: PackedVector3Array = x_fixture.curves[id]
+		mixed.triangles.append_array(x_fixture.triangles.slice(id*3,id*3+3))
+		mixed.weights.append(x_fixture.weights[id])
+		var root_point: Vector3 = original[0]
+		mixed.curves[id+x_fixture.curves.size()] = PackedVector3Array([root_point,root_point+Vector3(-1,0.3,0).normalized()*0.03])
+	var conflicting: Dictionary = _direction_bake(mesh,mixed)
+	expect(not conflicting.is_empty() and conflicting.metrics.directional_roots==mixed.curves.size() and conflicting.metrics.detail_texels==0,"Opposing tangents cancel rather than picking a direction")
+	var overlap: Dictionary = _direction_bake(_mesh(true),x_fixture)
+	if expect(not overlap.is_empty(),"Overlap detail fixture"):
+		_verify_detail_mask(overlap,"synthetic overlap")
+		expect(overlap.detail.get_pixel(256,251).r==0.0,"Non-scalp UV overlap has no detail")
+	expect(_direction_bake(mesh,x_fixture,{"directional":1}).is_empty(),"Reject nonboolean directional option")
+	expect(_direction_bake(mesh,x_fixture,{"root_normals":PackedVector3Array([Vector3.UP])}).is_empty(),"Reject wrong normal count")
+	var bad_normals: PackedVector3Array = x_fixture.normals.duplicate()
+	bad_normals[0] = Vector3(NAN,1,0)
+	expect(_direction_bake(mesh,x_fixture,{"root_normals":bad_normals}).is_empty(),"Reject nonfinite posed normal")
+	expect(_direction_bake(mesh,x_fixture,{"head_inverse":Basis.from_scale(Vector3(2,1,1))}).is_empty(),"Reject nonrotation head inverse")
+
+func _verify_detail_mask(result: Dictionary,label: String) -> void:
+	var detail: PackedByteArray = result.detail.get_data()
+	var coverage: PackedByteArray = result.coverage.get_data()
+	var count: int = 0
+	var outside: int = 0
+	for i: int in detail.size():
+		count += int(detail[i]>0)
+		outside += int(detail[i]>0 and coverage[i]==0)
+	expect(outside==0 and count==result.metrics.detail_texels and count>0,label+" bounded detail support matches coverage")
 
 func _canonical() -> void:
 	var model: Node3D = MODEL.instantiate()
@@ -106,8 +248,11 @@ func _canonical() -> void:
 	var guides: Dictionary[int,PackedVector3Array] = {}
 	for id: int in fitted.positions.size():
 		var line := PackedVector3Array()
+		var normal: Vector3 = fitted.normals[id]
+		var tangent: Vector3 = Vector3.FORWARD-normal*normal.dot(Vector3.FORWARD)
+		var lay: Vector3 = (normal*0.45+tangent).normalized()
 		for step: int in 8:
-			line.append(fitted.positions[id]+fitted.normals[id]*(0.1*step/7.0))
+			line.append(fitted.positions[id]+lay*(0.1*step/7.0))
 		guides[id] = line
 	var sampler := Samples.new()
 	var count: int = 98304 if "--max" in OS.get_cmdline_user_args() else 8192
@@ -131,10 +276,44 @@ func _canonical() -> void:
 		expect(full.metrics.mask_texels>100 and full.metrics.covered_texels>0,"Usable canonical scalp UV")
 		expect(full.mask.get_data()==first.mask.get_data(),"Neutral anatomy mask independent of groom density")
 		_verify_outside(body.mesh,full.coverage)
+		var directional: Dictionary = Bake.bake(body.mesh,sampler.triangles,sampler.weights,expanded.curves,expanded.width_scales,{"directional":true,"root_normals":samples.normals,"create_texture":false})
+		if expect(not directional.is_empty(),"Canonical actual expanded directional bake"):
+			print("DIRECTION canonical ",directional.metrics)
+			expect(directional.coverage.get_data()==full.coverage.get_data() and directional.mask.get_data()==full.mask.get_data(),"Canonical coverage invariant")
+			expect(directional.metrics.directional_roots>count/2 and directional.metrics.detail_texels>100,"Actual root lay produces detail")
+			_verify_detail_mask(directional,"canonical")
+			_verify_outside(body.mesh,directional.detail)
+			var padded: Dictionary = Bake.bake(body.mesh,sampler.triangles,sampler.weights,expanded.curves,expanded.width_scales,{"directional":true,"root_normals":samples.normals,"create_texture":false,"pad_uv":true})
+			if expect(not padded.is_empty(),"Canonical UV padding"):
+				expect(padded.metrics.padded_raster_texels>0 and padded.metrics.mask_texels>directional.metrics.mask_texels,"Padding expands usable seam support")
+				var old_pixels: PackedByteArray = directional.coverage.get_data()
+				var padded_pixels: PackedByteArray = padded.coverage.get_data()
+				var old_mask: PackedByteArray = directional.mask.get_data()
+				var changed: int = 0
+				for index: int in old_mask.size():
+					if old_mask[index]>0 and old_pixels[index]!=padded_pixels[index]:
+						changed += 1
+				expect(changed==0,"Padding preserves coverage on all previously safe texels")
+				_verify_detail_mask(padded,"canonical padded")
+				_verify_outside(body.mesh,padded.coverage)
+				_verify_outside(body.mesh,padded.detail)
+				print("PADDED canonical ",padded.metrics)
 		var high: Dictionary = Bake.bake(body.mesh,sampler.triangles,sampler.weights,sparse,widths,{"resolution":1024})
 		if _verify(high,"canonical 1024"):
 			expect(high.texture is ImageTexture and high.texture.get_width()==1024,"Texture creation without GPU")
 			_verify_outside(body.mesh,high.coverage)
+			var high_detail: Dictionary = Bake.bake(body.mesh,sampler.triangles,sampler.weights,sparse,widths,{"directional":true,"resolution":1024,"root_normals":samples.normals,"create_texture":false})
+			if expect(not high_detail.is_empty(),"Canonical 1024 directional bake"):
+				print("DIRECTION canonical 1024 ",high_detail.metrics)
+				expect(high_detail.coverage.get_data()==high.coverage.get_data(),"1024 coverage invariant")
+				_verify_detail_mask(high_detail,"canonical 1024")
+				_verify_outside(body.mesh,high_detail.detail)
+				var high_padded: Dictionary = Bake.bake(body.mesh,sampler.triangles,sampler.weights,expanded.curves,expanded.width_scales,{"resolution":1024,"directional":true,"root_normals":samples.normals,"create_texture":false,"pad_uv":true})
+				if expect(not high_padded.is_empty(),"1024 padded actual source"):
+					expect(high_padded.metrics.mask_texels>high.metrics.mask_texels and high_padded.metrics.padded_raster_texels>0,"1024 seam expansion")
+					_verify_detail_mask(high_padded,"canonical 1024 padded")
+					_verify_outside(body.mesh,high_padded.coverage)
+					_verify_outside(body.mesh,high_padded.detail)
 	model.free()
 
 ## Independent probe of actual non-scalp triangles, including bilinear
@@ -166,6 +345,7 @@ func _verify_outside(mesh: ArrayMesh, coverage: Image) -> void:
 
 func _run() -> void:
 	_synthetic()
+	_directional()
 	_canonical()
 	print("Human groom scalp coverage bake: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

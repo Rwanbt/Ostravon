@@ -50,6 +50,8 @@ var _optical_result: Dictionary = {}
 const OpticalDensity = preload("res://systems/character/groom/rendering/scalp_optical_density.gd")
 const CoverageBake = preload("res://systems/character/groom/rendering/scalp_coverage_bake.gd")
 var _coverage_result: Dictionary = {}
+var _coverage_normals := PackedVector3Array()
+var _coverage_head_inverse := Basis.IDENTITY
 
 
 func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE) -> Dictionary:
@@ -295,6 +297,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_optical_widths = strands.get("width_scales",{}).duplicate()
 		_optical_radius = radius
 		_optical_scale = visual_scale
+		_coverage_normals = samples.normals
+		_coverage_head_inverse = head.basis.inverse()
 	result.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
 	if not key.is_empty():
 		_last_key = key
@@ -367,11 +371,12 @@ func coverage_map(mesh: Mesh) -> Dictionary:
 		var reused: Dictionary = _coverage_result.duplicate()
 		reused.cache_hit = true
 		return reused
-	var baked: Dictionary = CoverageBake.bake(_mesh,sampler.triangles,sampler.weights,_optical_curves,_optical_widths,{"resolution":1024})
-	if baked.is_empty() or baked.get("texture")==null:
+	var baked: Dictionary = CoverageBake.bake(_mesh,sampler.triangles,sampler.weights,_optical_curves,_optical_widths,{"resolution":1024,"directional":true,"root_normals":_coverage_normals,"head_inverse":_coverage_head_inverse,"pad_uv":true})
+	if baked.is_empty() or baked.get("texture")==null or baked.get("detail_texture")==null:
 		return {}
 	baked.erase("coverage")
 	baked.erase("mask")
+	baked.erase("detail")
 	baked.cache_hit = false
 	_coverage_result = baked
 	return baked.duplicate()
@@ -392,6 +397,8 @@ func _clear_result() -> void:
 	_optical_widths.clear()
 	_optical_result.clear()
 	_coverage_result.clear()
+	_coverage_normals = PackedVector3Array()
+	_coverage_head_inverse = Basis.IDENTITY
 
 func _on_output_mesh_changed() -> void:
 	_clear_result()

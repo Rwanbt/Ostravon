@@ -64,6 +64,7 @@ var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
 var _skin_surface: ShaderMaterial
 var _scalp_strength: float = 0.0
+var _scalp_detail_enabled: bool = true
 var scalp_coverage_stats: Dictionary = {}
 var fiber_stats: Dictionary = {}
 var accessory_preview: AccessoryPreview = AccessoryPreview.new()
@@ -346,12 +347,23 @@ func set_scalp_coverage(strength: float) -> bool:
 	return _sync_scalp_coverage()
 
 
+## Toggle the directional material detail without changing geometry or bake.
+func set_scalp_detail(enabled: bool) -> bool:
+	if _skin_surface==null:
+		return false
+	_scalp_detail_enabled = enabled
+	_skin_surface.set_shader_parameter("studio_scalp_detail_strength",1.0 if enabled and not scalp_coverage_stats.is_empty() else 0.0)
+	return true
+
+
 func _sync_scalp_coverage() -> bool:
 	scalp_coverage_stats = {}
 	if _skin_surface==null:
 		return false
 	_skin_surface.set_shader_parameter("studio_scalp_strength",0.0)
 	_skin_surface.set_shader_parameter("studio_scalp_coverage",null)
+	_skin_surface.set_shader_parameter("studio_scalp_detail",null)
+	_skin_surface.set_shader_parameter("studio_scalp_detail_strength",0.0)
 	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or _simulation or _expansion_suspended:
 		return true
 	var baked: Dictionary = _scalp_preview.coverage_map(fiber_node.mesh)
@@ -359,9 +371,11 @@ func _sync_scalp_coverage() -> bool:
 		return false
 	_sync_scalp_color()
 	_skin_surface.set_shader_parameter("studio_scalp_coverage",baked.texture)
+	_skin_surface.set_shader_parameter("studio_scalp_detail",baked.detail_texture)
 	_skin_surface.set_shader_parameter("studio_scalp_strength",_scalp_strength)
 	scalp_coverage_stats = baked.metrics.duplicate()
 	scalp_coverage_stats.cache_hit = baked.cache_hit
+	set_scalp_detail(_scalp_detail_enabled)
 	return true
 
 

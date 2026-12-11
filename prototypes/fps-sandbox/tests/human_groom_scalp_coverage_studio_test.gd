@@ -51,7 +51,7 @@ func _run() -> void:
 	lab.hairline_taper_menu.select(2)
 	lab.micro_strength.value = 50
 	lab.micro_flyaway.value = 35
-	lab.fiber_count_menu.select(6 if capture else 0)
+	lab.fiber_count_menu.select((5 if "--half" in OS.get_cmdline_user_args() else 6) if capture else 0)
 	lab.fiber_width_menu.select(0)
 	if capture:
 		lab.fiber_filter_menu.select(2)
@@ -86,38 +86,76 @@ func _run() -> void:
 		quit(1)
 		return
 	var texture: Texture2D = skin.get_shader_parameter("studio_scalp_coverage")
+	var detail: Texture2D = skin.get_shader_parameter("studio_scalp_detail")
 	expect(texture!=null and skin.get_shader_parameter("studio_scalp_strength")==1.0 and lab.backend.fiber_node.mesh==mesh,"Material-only activation")
+	expect(detail!=null and detail.get_width()==1024 and skin.get_shader_parameter("studio_scalp_detail_strength")==1.0 and not lab.scalp_detail_toggle.disabled,"Directional detail is available")
+	lab.scalp_detail_toggle.button_pressed = false
+	expect(skin.get_shader_parameter("studio_scalp_detail_strength")==0.0 and skin.get_shader_parameter("studio_scalp_detail")==detail and lab.backend.fiber_node.mesh==mesh,"Flat reference uses same textures and geometry")
+	lab.scalp_detail_toggle.button_pressed = true
+	expect(skin.get_shader_parameter("studio_scalp_detail_strength")==1.0 and skin.get_shader_parameter("studio_scalp_detail")==detail,"Restore detail without bake")
 	expect(not lab.backend.set_scalp_coverage(NAN) and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Invalid strength rejected")
 	print("SCALP CAP METRICS ",JSON.stringify(stats))
 	if capture:
 		texture.get_image().save_png(output.path_join("scalp-coverage.png"))
+		expect(detail.get_image().save_png(output.path_join("scalp-detail.png"))==OK,"Save generated microtexture")
+		var bare_material: ShaderMaterial = Coverage.material()
+		var backing_material: ShaderMaterial = Coverage.root_material(texture,1.0)
+		var diagnostic_fiber: StandardMaterial3D = Coverage.fiber_material()
+		var original_body: Material = lab.backend.body.material_override
+		var original_fiber: Material = lab.backend.fiber_node.material_override
 		for view: String in ["Front","Left","Top","Back"]:
 			lab.preview.view(view)
+			lab.backend.set_scalp_detail(false)
+			var flat: Image = await _image()
+			expect(flat.save_png(output.path_join("flat-"+view.to_lower()+".png"))==OK,"Save uniform cap "+view)
+			lab.backend.set_scalp_detail(true)
 			var picture: Image = await _image()
 			expect(picture.save_png(output.path_join("layered-"+view.to_lower()+".png"))==OK,"Save cap+fibres "+view)
 			lab.backend.fiber_node.hide()
 			var only: Image = await _image()
 			expect(only.save_png(output.path_join("cap-only-"+view.to_lower()+".png"))==OK,"Save cap only "+view)
+			lab.backend.set_scalp_detail(false)
+			var flat_only: Image = await _image()
+			expect(flat_only.save_png(output.path_join("flat-only-"+view.to_lower()+".png"))==OK,"Save flat cap only "+view)
+			lab.backend.set_scalp_detail(true)
+			lab.backend.body.material_override = bare_material
+			var bare: Image = await _image()
+			var mask: Dictionary = Coverage.mask_pixels(bare)
 			lab.backend.fiber_node.show()
+			lab.backend.fiber_node.material_override = diagnostic_fiber
+			var fiber_mask: Image = await _image()
+			lab.backend.body.material_override = backing_material
+			var layer_mask: Image = await _image()
+			var measured: Dictionary = Coverage.measure_layers(fiber_mask,layer_mask,mask)
+			expect(not measured.is_empty() and measured.fiber_pixels==Coverage.measure(fiber_mask,mask).covered_scalp_pixels,"Layer diagnostics preserve geometry "+view)
+			expect(fiber_mask.save_png(output.path_join("fiber-mask-"+view.to_lower()+".png"))==OK and layer_mask.save_png(output.path_join("layer-mask-"+view.to_lower()+".png"))==OK,"Save separate diagnostic "+view)
+			records.append({"view":view,"size":[picture.get_width(),picture.get_height()],"metrics":measured})
+			print("LAYER METRICS ",view," ",measured)
+			lab.backend.body.material_override = original_body
+			lab.backend.fiber_node.material_override = original_fiber
 		var file := FileAccess.open(output.path_join("scalp-review.json"),FileAccess.WRITE)
 		if file!=null:
-			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"stats":stats,"fibers":lab.backend.fiber_stats.fibers},"\t"))
+			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"stats":stats,"fibers":lab.backend.fiber_stats.fibers,"captures":records},"\t"))
 			file.close()
 		else:
 			expect(false,"Manifest")
 	expect(lab.backend.set_scalp_coverage(0.5) and skin.get_shader_parameter("studio_scalp_coverage")==texture and lab.backend.scalp_coverage_stats.cache_hit,"Strength uses cached bake")
+	expect(skin.get_shader_parameter("studio_scalp_detail")==detail,"Detail texture reused across strength changes")
 	lab.backend.set_fiber_color(Color("#20150f"))
 	expect(skin.get_shader_parameter("studio_scalp_color")==Color("#20150f") and skin.get_shader_parameter("studio_scalp_coverage")==texture and lab.backend.fiber_node.mesh==mesh,"Recolor without reconstruction")
 	expect(lab.backend.set_scalp_coverage(0.0) and skin.get_shader_parameter("studio_scalp_strength")==0.0 and skin.get_shader_parameter("studio_scalp_coverage")==null,"Disable and clear texture")
+	expect(skin.get_shader_parameter("studio_scalp_detail_strength")==0.0 and skin.get_shader_parameter("studio_scalp_detail")==null,"Disable and clear detail")
 	expect(lab.backend.set_scalp_coverage(1.0) and skin.get_shader_parameter("studio_scalp_coverage")==texture,"Exact cache reuse")
 	expect(lab.identity.groom.to_dictionary()==before,"No authored changes")
 	if not capture:
 		lab.fiber_lod_menu.select(3)
 		lab.fiber_lod_menu.item_selected.emit(3)
 		expect(lab.backend.fiber_stats.has("card_count") and skin.get_shader_parameter("studio_scalp_strength")==0.0 and lab.scalp_coverage_menu.disabled,"Cards suspend root shading")
+		expect(lab.scalp_detail_toggle.disabled and skin.get_shader_parameter("studio_scalp_detail_strength")==0.0,"Cards suspend detail")
 		lab.fiber_lod_menu.select(0)
 		lab.fiber_lod_menu.item_selected.emit(0)
 		expect(skin.get_shader_parameter("studio_scalp_strength")==1.0 and not lab.scalp_coverage_menu.disabled and not lab.backend.scalp_coverage_stats.is_empty(),"Return restores root shading")
+		expect(not lab.scalp_detail_toggle.disabled and skin.get_shader_parameter("studio_scalp_detail_strength")==1.0,"Return restores detail")
 	lab.fiber_toggle.button_pressed = false
 	expect(skin.get_shader_parameter("studio_scalp_strength")==0.0 and lab.backend.scalp_coverage_stats.is_empty(),"Hidden fibres disable cap")
 	lab.queue_free()

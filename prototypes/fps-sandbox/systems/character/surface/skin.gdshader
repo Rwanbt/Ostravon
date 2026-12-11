@@ -67,16 +67,22 @@ void fragment() {
 	float scar_mask = (1.0 - smoothstep(0.00045, 0.0017, abs(scar.y) / scar_width))
 		* taper * scar_strength * skin_only;
 	base = mix(base, scar_color.rgb, scar_mask * 0.78);
-	base = apply_groom_overlay(base, UV, d.a);
+	vec2 studio_roots = studio_scalp_layers(UV);
+	base = apply_groom_overlay(base, UV, d.a, studio_roots);
 	ALBEDO = clamp(base, vec3(0.0), vec3(1.0));
 	ROUGHNESS = clamp(mix(roughness + (d.a - 0.5) * 0.14 * pores,
 		lip_roughness, mask.r), 0.15, 0.95);
 	SPECULAR = 0.36;
+	// Dense roots are less skin-like: damp the broad skin highlight and SSS.
+	// The directional option remains opt-in through the existing root layer.
+	float root_material_weight = studio_roots.x*studio_scalp_detail_strength;
+	ROUGHNESS = mix(ROUGHNESS,0.72+0.12*studio_roots.y,0.70*root_material_weight);
+	SPECULAR = mix(SPECULAR,0.20,root_material_weight);
 	// Tangent-space maps: pore and wrinkle strengths are independent.
 	vec3 p = texture(pore_normal, UV * 5.0).rgb * 2.0 - 1.0;
 	vec3 w = texture(wrinkle_normal, UV).rgb * 2.0 - 1.0;
 	vec3 n = normalize(vec3(p.xy * pores * (1.0 - mask.r * 0.8) + w.xy * wrinkles, 1.0));
 	NORMAL_MAP = n * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 1.0;
-	SSS_STRENGTH = subsurface;
+	SSS_STRENGTH = subsurface*(1.0-0.65*root_material_weight);
 }
