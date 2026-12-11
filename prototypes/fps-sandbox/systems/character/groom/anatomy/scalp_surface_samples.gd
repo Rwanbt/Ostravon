@@ -7,7 +7,8 @@ const Hairline = preload("res://systems/character/groom/anatomy/scalp_hairline_r
 const Mask = preload("res://systems/character/groom/anatomy/scalp_mask.gd")
 const Roots = preload("res://systems/character/groom/anatomy/scalp_root_set.gd")
 const Set = preload("res://systems/character/groom/data/guide_set.gd")
-const MAX_SAMPLES: int = 24576
+const Limits = preload("res://systems/character/groom/data/scalp_preview_limits.gd")
+const MAX_SAMPLES: int = Limits.MAX_ROOTS
 const SEED: int = 731927
 const TRANSITION_M: float = 0.006
 const FIRST_STAGE: int = 256
@@ -170,7 +171,8 @@ static func _generate(vertices: PackedVector3Array, indices: PackedInt32Array, c
 				break
 		if positions.size()!=goal:
 			return {}
-		stage = mini(stage*2,MAX_SAMPLES)
+		# Preserve the previous final spacing stage and exact old prefixes.
+		stage = Limits.LEGACY_ROOTS if stage==16384 else mini(stage*2,MAX_SAMPLES)
 	return {"positions":positions,"triangles":new_triangles,"weights":new_weights,"margins":new_margins,"hairline_weights":new_hairline_weights,"spacing":spacing}
 
 

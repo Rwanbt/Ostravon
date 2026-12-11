@@ -17,7 +17,7 @@ static func build(strands: Dictionary, labels: Dictionary, radius: float, visual
 		return {}
 	var samples: Variant = options.get("max_samples",32)
 	var budget: Variant = options.get("max_vertices",Volume.DEFAULT_VERTICES)
-	if not samples is int or samples<4 or samples>64 or not budget is int or budget<12 or budget>Volume.MAX_VERTICES:
+	if not samples is int or samples<4 or samples>64 or not budget is int or budget<12 or budget>Volume.Limits.HIGH_DENSITY_VERTICES:
 		return {}
 	for parent: Variant in labels:
 		if not parent is int or parent<0 or parent>=Volume.MAX_ROOTS or not labels[parent] is int:

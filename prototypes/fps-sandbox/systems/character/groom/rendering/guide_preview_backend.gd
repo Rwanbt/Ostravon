@@ -256,6 +256,8 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 	if anatomical and volume_options.is_empty():
 		return false
 	var maximum: int = FiberMesh.MAX_FIBERS if volume_options.is_empty() else VolumeMesh.MAX_FIBERS
+	if anatomical:
+		maximum = VolumeMesh.MAX_INDEPENDENT_ROOTS/Roots.CANONICAL_COUNT
 	if fibers_per_root<1 or fibers_per_root>maximum or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0:
 		return false
 	var previous: Dictionary = _volume_options

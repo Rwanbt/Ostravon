@@ -1,7 +1,7 @@
 extends RefCounted
 ## Render-only micro-clumps. Neutral roots select a fixed, compatible local
 ## anchor; geometry is attracted only partially. No collision/physics claim.
-const MAX_STRANDS: int = 24576
+const MAX_STRANDS: int = preload("res://systems/character/groom/data/scalp_preview_limits.gd").MAX_ROOTS
 const MAX_POINTS: int = 64
 const PROTECTED_LABEL: int = 768
 const MAX_ANCHORS_PER_CELL: int = 8

@@ -6,6 +6,7 @@ const Appearance = preload("res://systems/character/human_appearance.gd")
 const DNA = preload("res://systems/character/human_dna.gd")
 const Backend = preload("res://systems/character/groom/rendering/guide_preview_backend.gd")
 const Set = preload("res://systems/character/groom/data/guide_set.gd")
+const ScalpLimits = preload("res://systems/character/groom/data/scalp_preview_limits.gd")
 const Edit = preload("res://systems/character/groom/editing/guide_edit_session.gd")
 const NaturalTexture = preload("res://systems/character/groom/curves/natural_texture.gd")
 const GuideDistribution = preload("res://systems/character/groom/anatomy/scalp_guide_distribution.gd")
@@ -800,9 +801,17 @@ func _anatomical_mode_changed(_enabled: bool) -> void:
 
 func _update_volume_count_labels() -> void:
 	var independent: bool = anatomical_toggle.button_pressed and volume_toggle.button_pressed
+	var selected_id: int = fiber_count_menu.get_selected_id()
+	# Only anatomical preview can request the extra authoring density.
+	if independent and fiber_count_menu.item_count==5:
+		fiber_count_menu.add_item("49 152 racines individuelles · haute densité",64)
+	elif not independent and fiber_count_menu.item_count==6:
+		fiber_count_menu.remove_item(5)
+		if selected_id==64:
+			fiber_count_menu.select(4)
 	for index: int in fiber_count_menu.item_count:
 		var count: int = fiber_count_menu.get_item_id(index)
-		fiber_count_menu.set_item_text(index,"%d racines individuelles"%(count*768) if independent else "%d fibres / follicule"%count)
+		fiber_count_menu.set_item_text(index,"49 152 racines individuelles · haute densité" if count==64 else ("%d racines individuelles"%(count*768) if independent else "%d fibres / follicule"%count))
 
 
 func _volume_mode_changed(enabled: bool) -> void:
@@ -823,8 +832,12 @@ func _volume_mode_changed(enabled: bool) -> void:
 func _volume_options() -> Dictionary:
 	if not volume_toggle.button_pressed:
 		return {}
-	return {"spread_m":volume_spread.value*0.001,"clump":volume_clump.value*0.01,
+	var options: Dictionary = {"spread_m":volume_spread.value*0.001,"clump":volume_clump.value*0.01,
 		"variation":volume_variation.value*0.01}
+	if anatomical_toggle.button_pressed and fiber_count_menu.get_selected_id()==64:
+		options.max_vertices = ScalpLimits.HIGH_DENSITY_VERTICES
+		options.max_samples = 16
+	return options
 
 
 func _toggle_fibers(enabled: bool) -> void:

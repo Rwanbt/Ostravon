@@ -6,7 +6,8 @@ const Frames = preload("res://systems/character/groom/curves/curve_frames.gd")
 const SIDES: int = 3
 const MAX_FIBERS: int = 32
 const MAX_ROOTS: int = 768
-const MAX_INDEPENDENT_ROOTS: int = 24576
+const Limits = preload("res://systems/character/groom/data/scalp_preview_limits.gd")
+const MAX_INDEPENDENT_ROOTS: int = Limits.MAX_ROOTS
 const MAX_VERTICES: int = 1500000
 const DEFAULT_VERTICES: int = 1200000
 const MAX_PINS: int = 8
@@ -90,9 +91,10 @@ static func _config(curves: Dictionary, options: Dictionary) -> Dictionary:
 		"independent":options.get("independent_roots",false),"widths":options.get("width_scales",{})}
 	if not _range(config.spread,0.0,0.01) or not _range(config.clump,0.0,1.0) or not _range(config.variation,0.0,1.0):
 		return {}
-	if not config.max_vertices is int or config.max_vertices<12 or config.max_vertices>MAX_VERTICES or not config.max_samples is int or config.max_samples<4 or config.max_samples>64:
-		return {}
 	if not config.independent is bool or not config.widths is Dictionary:
+		return {}
+	var limit: int = Limits.HIGH_DENSITY_VERTICES if config.independent else MAX_VERTICES
+	if not config.max_vertices is int or config.max_vertices<12 or config.max_vertices>limit or not config.max_samples is int or config.max_samples<4 or config.max_samples>64:
 		return {}
 	config.root_limit = MAX_INDEPENDENT_ROOTS if config.independent else MAX_ROOTS
 	if curves.size()>config.root_limit or config.widths.size()>config.root_limit or (not config.independent and not config.widths.is_empty()):
@@ -158,7 +160,7 @@ static func _required(roots: Dictionary, cap: int, fibers: int) -> int:
 	var samples: int = 0
 	for entry: Dictionary in roots.values():
 		if entry.required.size()>cap:
-			return MAX_VERTICES+1
+			return Limits.HIGH_DENSITY_VERTICES+1
 		samples += mini(cap,entry.all_fractions.size())
 	return samples*SIDES*fibers
 

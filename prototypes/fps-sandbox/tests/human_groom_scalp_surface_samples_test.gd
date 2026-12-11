@@ -219,7 +219,7 @@ func _morph(appearance: Appearance, body: MeshInstance3D, samples: Samples, neut
 
 func _reject(mesh: ArrayMesh, canonical: PackedVector3Array, samples: Samples) -> void:
 	var saved: PackedVector3Array = samples.weights.duplicate()
-	expect(not samples.configure(mesh,canonical,0) and not samples.configure(mesh,canonical,24577),"Reject invalid count")
+	expect(not samples.configure(mesh,canonical,0) and not samples.configure(mesh,canonical,Samples.MAX_SAMPLES+1),"Reject invalid count")
 	expect(not samples.configure(mesh,canonical.slice(0,767),768),"Reject wrong parent count")
 	var bad: PackedVector3Array = canonical.duplicate()
 	bad[0]=Vector3.INF

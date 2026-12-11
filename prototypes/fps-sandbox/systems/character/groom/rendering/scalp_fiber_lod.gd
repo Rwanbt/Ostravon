@@ -1,7 +1,7 @@
 extends RefCounted
 ## Render-only subset of the final expanded centerlines. IDs, widths, pins and
 ## parent assignments are preserved. No density compensation or authored edits.
-const MAX_STRANDS: int = 24576
+const MAX_STRANDS: int = preload("res://systems/character/groom/data/scalp_preview_limits.gd").MAX_ROOTS
 const MAX_PARENTS: int = 768
 const REFERENCE: int = 0
 const NEAR: int = 1

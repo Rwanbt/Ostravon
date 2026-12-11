@@ -1,7 +1,7 @@
 extends RefCounted
 ## Independent anatomical strand preview. One sample owns exactly one parent;
 ## no blending, collision or physical length guarantee.
-const MAX_STRANDS: int = 24576
+const MAX_STRANDS: int = preload("res://systems/character/groom/data/scalp_preview_limits.gd").MAX_ROOTS
 const MAX_SAMPLES: int = 64
 const MAX_PINS: int = 8
 const EPS: float = 0.000001

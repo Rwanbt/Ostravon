@@ -5,7 +5,7 @@ extends RefCounted
 ## for a path of length ds, use tau*ds/cell_size_m. BODY-local coordinates:
 ## uvw=(point-bounds_min)/bounds_size; outside [0,1] contributes zero.
 ## This is not directional visibility or multiple scattering.
-const MAX_STRANDS: int = 24576
+const MAX_STRANDS: int = preload("res://systems/character/groom/data/scalp_preview_limits.gd").MAX_ROOTS
 const MAX_POINTS: int = 64
 const MAX_SAMPLES: int = 4000000
 const MAX_EXTENT_M: float = 2.5
