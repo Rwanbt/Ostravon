@@ -39,6 +39,14 @@ func clips() -> PackedStringArray:
 	return _player.get_animation_list() if is_instance_valid(_player) else PackedStringArray()
 
 
+## Whether the named donor clip is authored as a loop. The lab uses this to
+## keep non-loop blend endpoints at the last pose instead of wrapping them.
+func clip_loops(clip: StringName) -> bool:
+	if not is_instance_valid(_player) or not _player.has_animation(clip):
+		return false
+	return _player.get_animation(clip).loop_mode != Animation.LOOP_NONE
+
+
 func select_clip(clip: StringName) -> bool:
 	if not is_instance_valid(_player) or not _player.has_animation(clip):
 		return false

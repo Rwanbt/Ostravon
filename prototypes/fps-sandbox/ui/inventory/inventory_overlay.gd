@@ -40,6 +40,9 @@ var _quickbar: Quickbar
 var _equipment: Equipment
 var _view: ToolView
 var _swing_cooldown := 0.0
+var _forestry: PhysicalTimber
+var _strike_instance := 0
+var _impact_pending := false
 var _hud: Hud
 var _overlay: Control
 var _drop_zone: DropZone
@@ -71,6 +74,10 @@ func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPa
 	_catalog_source = catalog
 	_columns = maxi(1, columns)
 	_rows = maxi(1, rows)
+
+
+func attach_forestry(forestry: PhysicalTimber) -> void:
+	_forestry = forestry
 
 
 func _ready() -> void:
@@ -130,7 +137,12 @@ func _input(event: InputEvent) -> void:
 				and (_calibration == null or not _calibration.is_open()):
 			get_viewport().set_input_as_handled()
 			# The world field owns the request; the panel only mirrors the result.
-			if _world.call("pickup_aimed", _bag) == WorldField.PickupResult.ACCEPTED:
+			var result := WorldField.PickupResult.NONE
+			if _forestry != null:
+				result = _forestry.pickup_aimed(_bag)
+			if result == WorldField.PickupResult.NONE:
+				result = _world.call("pickup_aimed", _bag)
+			if result == WorldField.PickupResult.ACCEPTED:
 				_refresh()
 		return
 	if not _overlay.visible and (not _controls.is_captured() or _pause.is_open() \
@@ -195,6 +207,7 @@ func _build_tool_view() -> void:
 	_view.name = "ToolView"
 	_weapon.camera.add_child(_view)
 	_view.setup(_weapon.player)
+	_view.impact.connect(func() -> void: _impact_pending = true)
 
 
 # 0 frees the hands. The firearm half stays owned by GunplayWeaponInput, so the
@@ -210,17 +223,35 @@ func _hands_free_key(event: InputEvent) -> void:
 # weapon is stowed at that moment, so the trigger is refused by the weapon
 # itself and no shot can leave the barrel.
 func _tool_strike(event: InputEvent) -> void:
-	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped():
+	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped() or not _can_strike():
 		return
+	get_viewport().set_input_as_handled()
 	if _swing_cooldown > 0.0 or _view == null:
 		return
+	var contact := {}
+	if _forestry != null and _equipment.matches_tool(PhysicalTimber.REQUIRED_TOOL):
+		contact = _forestry.preview_contact()
+	if not _view.swing(contact):
+		return
+	_strike_instance = _equipment.active_tool()["instance_id"]
 	_swing_cooldown = SWING_INTERVAL
-	_view.swing()
 
 
-func _process(delta: float) -> void:
-	if _swing_cooldown > 0.0:
-		_swing_cooldown = maxf(0.0, _swing_cooldown - delta)
+func _can_strike() -> bool:
+	return _initialized and not _overlay.visible and _controls.is_captured() \
+		and not _pause.is_open() and (_calibration == null or not _calibration.is_open())
+
+
+func _physics_process(delta: float) -> void:
+	_swing_cooldown = maxf(0.0, _swing_cooldown - delta)
+	if not _impact_pending:
+		return
+	_impact_pending = false
+	if _forestry != null and _can_strike() \
+			and _equipment.active_tool().get("instance_id", 0) == _strike_instance:
+		var contact := _forestry.strike(_equipment)
+		if not contact.is_empty():
+			_view.confirm_contact(contact["point"])
 
 
 func _tool_equipped() -> bool:

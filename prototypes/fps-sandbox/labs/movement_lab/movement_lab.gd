@@ -51,3 +51,14 @@ func _ready() -> void:
 	inventory.setup(_local_input, pause, get_node_or_null("FpsSettingsPanel") as FpsSettingsPanel,
 		hud.weapon, world, catalog)
 	add_child(inventory)
+	var forestry := PhysicalTimber.new()
+	forestry.name = "PhysicalTimber"
+	forestry.position = Vector3(_spawn.position.x + $Zones/Spawn.position.x + 3.9, 0.0,
+		$Zones/Spawn.position.z - 5.2)
+	forestry.rotation.y = -2.2
+	if forestry.setup(world, catalog, _player.get_rid()) != OK:
+		push_error("Forestry deposit failed to configure")
+		forestry.free()
+		return
+	add_child(forestry)
+	inventory.attach_forestry(forestry)
