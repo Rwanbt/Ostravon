@@ -652,6 +652,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Hybride · cartes + fibres protégées (exp.)",4)
 	fiber_lod_menu.add_item("Multicouche · mèches intérieures + fibres (exp.)",5)
 	fiber_lod_menu.add_item("Multicouche adaptatif · sous-mèches (exp.)",6)
+	fiber_lod_menu.add_item("Multicouche · couverture conservatrice (exp.)",7)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
@@ -963,6 +964,8 @@ func _update_fiber_info() -> void:
 						fiber_info.text += "\nAucune mèche intérieure compatible : fibres conservées."
 					if stats.has("layered_rescued_parents"):
 						fiber_info.text += "\n%d groupes récupérés · %d fibres projetées supplémentaires"%[stats.layered_rescued_parents,stats.get("layered_rescued_consumed",0)]
+					if stats.has("layered_inner_sources"):
+						fiber_info.text += "\nNoyau : %d · intermédiaire : %d · projections refusées : %d"%[stats.layered_inner_sources,stats.layered_middle_sources,stats.layered_coverage_rejected_fits]
 					if stats.get("surface_front_volume",0.0)>0.0:
 						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
 				elif stats.has("lod_level"):

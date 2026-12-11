@@ -197,6 +197,35 @@ func _adaptive() -> void:
 	expect(not reserved.is_empty() and reserved.metrics.card_count==1 and reserved.metrics.rescued_cards==0 and reserved.consumed_ids.size()==16 and reserved.consumed_ids[0]>=32,"Baseline cards reserved before rescue")
 	expect(_build(fixture,{"adaptive":1}).is_empty(),"Reject nonboolean adaptive option")
 
+func _coverage() -> void:
+	var fixture: Dictionary = _fixture(32,3)
+	for id: int in fixture.strands.curves:
+		var line: PackedVector3Array = fixture.strands.curves[id]
+		var parent: int = fixture.strands.parents[id]
+		for row: int in line.size():
+			var f: float = float(row)/(line.size()-1)
+			line[row] = Vector3(parent*0.03+(id%32)*0.00015+f*0.06,1.66+f*0.07+(id%32)*0.00006*f,0.07+f*0.06)
+		fixture.strands.curves[id] = line
+	fixture.labels[1] = 768
+	fixture.strands.pin_fractions[64] = [0.5]
+	var before: PackedByteArray = var_to_bytes(fixture)
+	var result: Dictionary = _build(fixture,{"adaptive":true,"coverage":true})
+	if _verify_partition(result,fixture,"coverage tiers"):
+		expect(result.metrics.inner_sources>0 and result.metrics.middle_sources>0,"Both depth tiers represented")
+		expect(result.metrics.inner_sources+result.metrics.middle_sources==result.metrics.consumed,"Tier accounting exhaustive")
+		expect(result.metrics.inner_cards+result.metrics.middle_cards==result.metrics.card_count,"Card tier accounting")
+		if result.mesh!=null:
+			_verify_atlas(result)
+		var repeat: Dictionary = _build(fixture,{"adaptive":true,"coverage":true})
+		expect(repeat.consumed_ids==result.consumed_ids and _atlas_bytes(repeat)==_atlas_bytes(result),"Coverage mode deterministic")
+	var planar: Dictionary = _fixture(16,1)
+	var old: Dictionary = _build(planar,{"adaptive":true})
+	var guarded: Dictionary = _build(planar,{"adaptive":true,"coverage":true})
+	expect(old.metrics.consumed>0 and guarded.metrics.consumed==0 and guarded.metrics.coverage_rejected_fits>0,"Edge-on planar group remains tubes")
+	expect(is_equal_approx(Core._physical_taper(0.0),0.8) and is_equal_approx(Core._physical_taper(0.5),1.0) and is_equal_approx(Core._physical_taper(1.0),0.12),"Tube radius taper matched")
+	expect(_build(fixture,{"coverage":true}).is_empty() and _build(fixture,{"adaptive":true,"coverage":1}).is_empty(),"Reject invalid coverage mode")
+	expect(before==var_to_bytes(fixture),"Coverage source unchanged")
+
 func _canonical() -> void:
 	var model: Node3D = MODEL.instantiate()
 	root.add_child(model)
@@ -250,11 +279,17 @@ func _canonical() -> void:
 			expect(adapted.metrics.card_count==result.metrics.card_count+adapted.metrics.rescued_cards and adapted.metrics.card_count<=adapted.metrics.atlas_card_cap and adapted.metrics.max_split_depth<=Core.ADAPTIVE_MAX_DEPTH and adapted.metrics.adaptive_fit_attempts<=result.metrics.rejected*6,"Bounded depth, fit attempts and atlas")
 			if adapted.mesh!=null:
 				_verify_atlas(adapted)
+	var covered: Dictionary = _build(fixture,{"adaptive":true,"coverage":true})
+	if _verify_partition(covered,fixture,"canonical coverage"):
+		expect(covered.metrics.inner_sources+covered.metrics.middle_sources==covered.metrics.consumed,"Canonical coverage tier accounting")
+		expect(covered.metrics.coverage_rejected_fits>0,"Canonical edge-on fits rejected")
+		expect(covered.metrics.card_count<=covered.metrics.atlas_card_cap,"Coverage atlas bounded")
 	model.free()
 
 func _run() -> void:
 	_synthetic()
 	_adaptive()
+	_coverage()
 	_canonical()
 	print("Human groom scalp core: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

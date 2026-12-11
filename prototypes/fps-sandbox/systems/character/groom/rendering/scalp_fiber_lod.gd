@@ -10,14 +10,15 @@ const CARDS: int = 3
 const HYBRID: int = 4
 const LAYERED: int = 5
 const LAYERED_ADAPTIVE: int = 6
+const LAYERED_COVERAGE: int = 7
 
 
 static func valid_level(level: int) -> bool:
-	return level >= REFERENCE and level <= LAYERED_ADAPTIVE
+	return level >= REFERENCE and level <= LAYERED_COVERAGE
 
 
 static func is_layered(level: int) -> bool:
-	return level==LAYERED or level==LAYERED_ADAPTIVE
+	return level in [LAYERED,LAYERED_ADAPTIVE,LAYERED_COVERAGE]
 
 
 static func select(strands: Dictionary, level: int, max_samples: int) -> Dictionary:

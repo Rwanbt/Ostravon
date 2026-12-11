@@ -28,6 +28,10 @@ func _adaptive_mode() -> bool:
 	return false
 
 
+func _coverage_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	if "--front-only" in OS.get_cmdline_user_args():
@@ -118,8 +122,9 @@ func _run() -> void:
 	var baseline_layered: Dictionary = stats.duplicate()
 	var adaptive_stats: Dictionary = {}
 	var adaptive_mode: bool = _adaptive_mode()
+	var coverage_mode: bool = _coverage_mode()
 	if adaptive_mode:
-		if capture:
+		if capture and not coverage_mode:
 			await _capture("layered",masks,skin)
 		var old_binding: PackedByteArray = lab.backend._scalp_preview._sampler_state.duplicate()
 		lab.fiber_lod_menu.select(6)
@@ -135,18 +140,35 @@ func _run() -> void:
 		print("ADAPTIVE METRICS ",JSON.stringify(stats))
 		if capture:
 			await _capture("adaptive",masks,skin)
-		lab.front_volume_menu.select(2)
-		lab.front_volume_menu.item_selected.emit(2)
-		stats = lab.backend.fiber_stats.duplicate()
-		if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_core_fibers",0)>0,"Frontal adaptive mesh published"):
-			quit(1)
-			return
-		expect(stats.surface_front_volume==1.0 and stats.surface_front_dense_count>adaptive_stats.surface_front_dense_count and stats.surface_samples==reference.surface_samples,"Frontal density increased at fixed count")
-		expect(not stats.surface_sample_cache_hit and lab.backend._scalp_preview._sampler_state!=old_binding,"Front option invalidates root cache")
-		expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0 and stats.surface_omitted==0,"Redistributed sources preserved")
-		expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Backing rebaked for front distribution")
-		expect(lab.identity.groom.to_dictionary()==before,"Adaptive and front options remain preview-only")
-		print("FRONT METRICS ",JSON.stringify(stats))
+		if coverage_mode:
+			lab.fiber_lod_menu.select(7)
+			lab.fiber_lod_menu.item_selected.emit(7)
+			stats = lab.backend.fiber_stats.duplicate()
+			if not expect(lab.fiber_lod_menu.get_selected_id()==7 and stats.get("layered_core_fibers",0)>0,"Coverage mode published"):
+				quit(1)
+				return
+			expect(stats.layered_inner_sources>0 and stats.layered_middle_sources>0,"Interior and intermediate layers present")
+			expect(stats.layered_inner_sources+stats.layered_middle_sources==stats.layered_core_fibers,"Tier source accounting")
+			expect(stats.layered_inner_cards+stats.layered_middle_cards==stats.layered_card_count,"Tier card accounting")
+			expect(stats.layered_core_fibers+stats.layered_tube_fibers==reference.fibers and stats.skipped_roots==0,"Coverage partition exhaustive")
+			expect(stats.layered_coverage_rejected_fits>0 and stats.triangles<reference.triangles,"Poor projections rejected within budget")
+			expect(stats.surface_front_volume==0.0 and lab.backend._scalp_preview._sampler_state==old_binding and stats.surface_sample_cache_hit and stats.surface_expand_cache_hit,"Identical source distribution, cache reuse")
+			expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Full source backing preserved")
+			expect(lab.identity.groom.to_dictionary()==before,"Coverage remains preview-only")
+			print("COVERAGE METRICS ",JSON.stringify(stats))
+		else:
+			lab.front_volume_menu.select(2)
+			lab.front_volume_menu.item_selected.emit(2)
+			stats = lab.backend.fiber_stats.duplicate()
+			if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_core_fibers",0)>0,"Frontal adaptive mesh published"):
+				quit(1)
+				return
+			expect(stats.surface_front_volume==1.0 and stats.surface_front_dense_count>adaptive_stats.surface_front_dense_count and stats.surface_samples==reference.surface_samples,"Frontal density increased at fixed count")
+			expect(not stats.surface_sample_cache_hit and lab.backend._scalp_preview._sampler_state!=old_binding,"Front option invalidates root cache")
+			expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0 and stats.surface_omitted==0,"Redistributed sources preserved")
+			expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Backing rebaked for front distribution")
+			expect(lab.identity.groom.to_dictionary()==before,"Adaptive and front options remain preview-only")
+			print("FRONT METRICS ",JSON.stringify(stats))
 		mesh = lab.backend.fiber_node.mesh
 		surface = stats.layered_core_surface
 	# Snapshot cache state around diagnostic-only material overrides. Do not
@@ -158,7 +180,7 @@ func _run() -> void:
 	var labels: Dictionary = lab.backend._flow_labels(prepared.curves)
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
-		await _capture("front-adaptive" if adaptive_mode else "layered",masks,skin)
+		await _capture("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered"),masks,skin)
 		var file := FileAccess.open(output.path_join("layered-review.json"),FileAccess.WRITE)
 		if file!=null:
 			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"final":stats,"captures":records},"\t"))
@@ -194,7 +216,7 @@ func _run() -> void:
 				lab.fiber_toggle.button_pressed = true
 				var tied_reference: Dictionary = lab.backend.fiber_stats.duplicate()
 				var tied_doc: Dictionary = lab.identity.groom.to_dictionary()
-				var target: int = 6 if adaptive_mode else 5
+				var target: int = 7 if coverage_mode else (6 if adaptive_mode else 5)
 				lab.fiber_lod_menu.select(target)
 				lab.fiber_lod_menu.item_selected.emit(target)
 				var result: Dictionary = lab.backend.fiber_stats

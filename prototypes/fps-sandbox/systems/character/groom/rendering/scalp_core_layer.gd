@@ -47,19 +47,33 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 		var selected: Array = _interior(ids,strands)
 		if selected.size()<MIN_GROUP/2:
 			continue
-		var card: Dictionary = _fit(selected,strands,normals,config)
-		if card.is_empty():
-			metrics.rejected += 1
-			if config.adaptive and selected.size()>=2*ADAPTIVE_MIN_CHILD:
-				rejected_groups.append(selected)
-			continue
-		cards.append(card)
-		for id: int in selected:
-			consumed.append(id)
-		metrics.max_width_m = maxf(metrics.max_width_m,card.max_width)
-		metrics.max_depth_m = maxf(metrics.max_depth_m,card.depth)
+		var layers: Array = _depth_layers(selected,strands,normals) if config.coverage else [selected]
+		for layer: int in layers.size():
+			var group: Array = layers[layer]
+			if (cards.size()+1)*config.samples*2>config.budget:
+				break
+			if config.coverage:
+				for id: int in group:
+					config.layers[id] = layer
+			var card: Dictionary = _fit(group,strands,normals,config)
+			if card.is_empty():
+				metrics.rejected += 1
+				if config.adaptive and group.size()>=2*ADAPTIVE_MIN_CHILD:
+					rejected_groups.append(group)
+				continue
+			cards.append(card)
+			for id: int in group:
+				consumed.append(id)
+			metrics.max_width_m = maxf(metrics.max_width_m,card.max_width)
+			metrics.max_depth_m = maxf(metrics.max_depth_m,card.depth)
 	if config.adaptive:
 		_rescue(rejected_groups,strands,normals,config,cards,consumed,metrics)
+	if config.coverage:
+		metrics.merge({"coverage_rejected_fits":config.coverage_rejected,"inner_cards":0,"inner_sources":0,"middle_cards":0,"middle_sources":0})
+		for card: Dictionary in cards:
+			var prefix: String = "inner_" if config.layers[card.ids[0]]==0 else "middle_"
+			metrics[prefix+"cards"] += 1
+			metrics[prefix+"sources"] += card.ids.size()
 	consumed.sort()
 	metrics.card_count = cards.size()
 	metrics.consumed = consumed.size()
@@ -77,7 +91,7 @@ static func _range(value: Variant, lower: float, upper: float) -> bool:
 
 static func _config(radius: float, options: Dictionary) -> Dictionary:
 	for key: Variant in options:
-		if key not in ["max_samples","max_vertices","visual_scale","max_width_m","max_depth_m","correction","adaptive"]:
+		if key not in ["max_samples","max_vertices","visual_scale","max_width_m","max_depth_m","correction","adaptive","coverage"]:
 			return {}
 	var samples: Variant = options.get("max_samples",12)
 	var budget: Variant = options.get("max_vertices",36864)
@@ -86,13 +100,14 @@ static func _config(radius: float, options: Dictionary) -> Dictionary:
 	var depth: Variant = options.get("max_depth_m",0.004)
 	var correction: Variant = options.get("correction",2.0)
 	var adaptive: Variant = options.get("adaptive",false)
-	if not adaptive is bool:
+	var coverage: Variant = options.get("coverage",false)
+	if not adaptive is bool or not coverage is bool or (coverage and not adaptive):
 		return {}
 	if not samples is int or samples<4 or samples>24 or not budget is int or budget<0 or budget>Limits.MASTER_VERTICES:
 		return {}
 	if not _range(radius,0.00001,0.00015) or not _range(scale,1.0,4.0) or not _range(width,0.001,0.012) or not _range(depth,0.0005,0.004) or not _range(correction,1.0,3.0):
 		return {}
-	return {"samples":samples,"budget":budget,"radius":radius*float(scale),"max_width":float(width),"max_depth":float(depth),"correction":float(correction),"adaptive":adaptive}
+	return {"samples":samples,"budget":budget,"radius":radius*float(scale),"max_width":float(width),"max_depth":float(depth),"correction":float(correction),"adaptive":adaptive,"coverage":coverage,"layers":{},"coverage_rejected":0}
 
 static func _validate(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary) -> Dictionary:
 	for key: String in ["curves","parents","width_scales","pin_fractions"]:
@@ -181,12 +196,45 @@ static func _interior(ids: Array, strands: Dictionary) -> Array:
 	result.sort()
 	return result
 
+## Relative outward depth within the original conservative interior subset.
+## This is a local anatomical ordering heuristic, not a collision-free shell.
+## The outer half of each parent is still excluded from ribbon conversion.
+static func _depth_layers(ids: Array, strands: Dictionary, normals: PackedVector3Array) -> Array:
+	if ids.size()<2*ADAPTIVE_MIN_CHILD:
+		return [ids]
+	var normal := Vector3.ZERO
+	for id: int in ids:
+		normal += normals[id]
+	normal = normal.normalized()
+	var ranked: Array = []
+	for id: int in ids:
+		var line: PackedVector3Array = strands.curves[id]
+		ranked.append({"id":id,"depth":(line[line.size()/2]+line[-1]).dot(normal)*0.5})
+	ranked.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.depth<b.depth or (a.depth==b.depth and a.id<b.id))
+	var middle: int = ranked.size()/2
+	# Coincident depth is not a meaningful physical partition.
+	if absf(ranked[middle].depth-ranked[middle-1].depth)<EPS:
+		return [ids]
+	var lower: Array = []
+	var upper: Array = []
+	for i: int in ranked.size():
+		if i<middle:
+			lower.append(ranked[i].id)
+		else:
+			upper.append(ranked[i].id)
+	lower.sort()
+	upper.sort()
+	return [lower,upper]
+
 ## Fit the original accepted cards first. Rescue cannot evict them even
 ## when the vertex or atlas budget is exhausted. Only the original interior
 ## candidate IDs can be subdivided; rejected leaves remain individual hairs.
 static func _rescue(groups: Array[Array], strands: Dictionary, normals: PackedVector3Array, config: Dictionary, cards: Array[Dictionary], consumed: PackedInt32Array, metrics: Dictionary) -> void:
 	var cap: int = mini(ADAPTIVE_CARD_CAP,config.budget/(config.samples*2))
 	metrics.merge({"rescued_parents":0,"rescued_consumed":0,"rescued_cards":0,"split_attempts":0,"adaptive_fit_attempts":0,"max_split_depth":0,"atlas_card_cap":cap})
+	var rescued: Dictionary = {}
+	if config.coverage:
+		metrics["rescued_groups"] = 0
 	for ids: Array in groups:
 		if cards.size()>=cap:
 			break
@@ -202,7 +250,14 @@ static func _rescue(groups: Array[Array], strands: Dictionary, normals: PackedVe
 		var children: Array[Dictionary] = _split_rejected(ids,features,strands,normals,config,metrics,0,cap-cards.size())
 		if children.is_empty():
 			continue
-		metrics.rescued_parents += 1
+		if config.coverage:
+			metrics.rescued_groups += 1
+			var parent: int = strands.parents[ids[0]]
+			if not rescued.has(parent):
+				rescued[parent] = true
+				metrics.rescued_parents += 1
+		else:
+			metrics.rescued_parents += 1
 		for card: Dictionary in children:
 			cards.append(card)
 			metrics.rescued_cards += 1
@@ -316,8 +371,40 @@ static func _fit(ids: Array, strands: Dictionary, normals: PackedVector3Array, c
 	var fit: Dictionary = _bounds(lines,centers,frames,radii,config)
 	if fit.is_empty():
 		return {}
+	if config.coverage and not _projection_ok(centers,frames,fit.half_widths,radii,config):
+		config.coverage_rejected += 1
+		return {}
 	fit.merge({"ids":ids,"lines":lines,"centers":centers,"frames":frames,"radii":radii})
 	return fit
+
+## Optimistic local screen-area proxy, not a rigorous bound on rendered coverage.
+## The body-local front, side and top view axes are evaluated independently.
+## Reject a fit when its optimistic alpha-weighted projected width
+## cannot reach the required fraction of the summed source diameters.
+static func _projection_ok(centers: PackedVector3Array, frames: Array[Basis], widths: PackedFloat32Array, radii: PackedFloat32Array, config: Dictionary) -> bool:
+	var diameter: float = 0.0
+	for radius: float in radii:
+		diameter += radius*2.0
+	for view: Vector3 in [Vector3.BACK,Vector3.RIGHT,Vector3.UP]:
+		var source_area: float = 0.0
+		var upper_area: float = 0.0
+		for row: int in range(1,centers.size()):
+			var f: float = (float(row)-0.5)/(centers.size()-1)
+			var thickness: float = _physical_taper(f)
+			var segment: float = centers[row].distance_to(centers[row-1])
+			var frame: Basis = frames[row]
+			var tangent_projection: float = sqrt(maxf(0.0,1.0-pow(frame.y.dot(view),2.0)))
+			var normal_projection: float = absf(frame.z.dot(view))
+			source_area += diameter*thickness*segment*tangent_projection
+			var area_width: float = minf(widths[row]*2.0,diameter*thickness*config.correction)
+			upper_area += MAX_ALPHA*area_width*segment*normal_projection
+		var limit: float = 0.50 if view==Vector3.BACK else 0.25
+		if source_area>diameter*0.001 and upper_area<source_area*limit:
+			return false
+	return true
+
+static func _physical_taper(fraction: float) -> float:
+	return lerpf(0.8,1.0,smoothstep(0.0,0.08,fraction))*lerpf(1.0,0.12,smoothstep(0.7,1.0,fraction))
 
 static func _spread_axis(lines: Array[PackedVector3Array], center: Vector3, axis: Vector3) -> Vector3:
 	var side := Vector3.ZERO
@@ -437,13 +524,17 @@ static func _raster(card: Dictionary, config: Dictionary, atlas_w: int, x0: int,
 		for i: int in lines.size():
 			var delta: Vector3 = lines[i][lo].lerp(lines[i][lo+1],t)-center
 			var x: float = (0.5+delta.dot(side)/(2.0*half_width))*(TILE_W-1)+0.5
-			var r: float = card.radii[i]*config.correction*lerpf(1.0,0.72,fraction)/(2.0*half_width)*(TILE_W-1)
+			var r: float = card.radii[i]*config.correction*(_physical_taper(fraction) if config.coverage else lerpf(1.0,0.72,fraction))/(2.0*half_width)*(TILE_W-1)
 			var pigment: float = 0.65+0.35*float((int(card.ids[i])*173+37)%101)/100.0
 			for pixel: int in range(maxi(0,floori(x-r)),mini(TILE_W,ceili(x+r))):
 				var weight: float = maxf(0.0,minf(float(pixel+1),x+r)-maxf(float(pixel),x-r))
 				mass[pixel] += weight
 				tone[pixel] += weight*pigment
 		var fade: float = smoothstep(0.0,0.12,fraction)*(1.0-smoothstep(0.78,1.0,fraction))
+		if config.coverage:
+			# Preserve the actual shaft taper instead of fading 34% of its arc.
+			var border: float = 1.0/(TILE_H-1)
+			fade = smoothstep(0.0,border,fraction)*(1.0-smoothstep(1.0-border,1.0,fraction))
 		for x: int in TILE_W:
 			var index: int = ((y0+y)*atlas_w+x0+x)*4
 			var edge_fade: float = smoothstep(0.0,2.0,float(mini(x,TILE_W-1-x)))
