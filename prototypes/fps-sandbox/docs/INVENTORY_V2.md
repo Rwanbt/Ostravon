@@ -17,7 +17,9 @@ et une lecture fondée sur les formes plutôt que sur les libellés.
   catégorie, poids unitaire, quantité et poids total de la pile. Les valeurs
   suivent le survol, puis la sélection, sans rien ajouter dans les cases.
 - Les descriptions d'objets, les titres de sections et le bouton « Fermer »
-  disparaissent. `Tab` reste la seule ouverture/fermeture.
+  disparaissent. `Tab` ouvre et ferme l’inventaire au clavier ; la croix
+  directionnelle bas remplit ce rôle à la manette par défaut. Select/View
+  reste réservé au changement de caméra.
 - Les raccourcis affichent la touche configurée, une icône et une quantité. Les touches 4–9 sélectionnent les six cellules par défaut ; 1–3 restent dédiées aux commandes d’armes (pistolet, secondaire, sniper). Les deux groupes sont reconfigurables dans les paramètres. Le sniper n’est pas représenté par une cellule de la barre. Le rôle
   (`ARME I`, `OUTIL`…) n'apparaît plus qu'en infobulle, et seulement si
   l'emplacement est vide.
@@ -118,6 +120,17 @@ Intégration ultérieure, sans toucher au conteneur : rendre le bouton conscient
 du bouton pressé dans `inventory_item_slot.gd`, puis ajouter une action de
 division vers le premier emplacement libre en réutilisant `transfer_to`. La
 variante avec montant viendra après.
+
+## Commandes manette
+
+Les actions caméra et inventaire sont distinctes et reconfigurables dans les
+paramètres. Les anciens profils qui attribuaient les deux actions à Select
+conservent la caméra sur ce bouton ; l’inventaire retrouve la croix bas si
+elle est libre. Une assignation volontaire sans conflit ou une désassignation
+explicite est conservée. Si une commande de jeu existante occupe le nouveau
+bouton, elle reste prioritaire et l’inventaire doit être réassigné.
+Dans le menu pause, la croix bas reste disponible pour la navigation ;
+elle ne déclenche pas l’inventaire ni la caméra.
 
 ## Limites connues
 

@@ -292,13 +292,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		print("Jump animation: ", "Standard" if ninja else "Ninja")
 		get_viewport().set_input_as_handled()
 		return
-	if not event is InputEventKey or not event.is_action_pressed(&"toggle_character_view"):
+	if not (event is InputEventKey or event is InputEventJoypadButton) \
+			or not event.is_action_pressed(&"toggle_character_view") or not _local_input_ready():
 		return
-	if _network_local:
-		var controls := _body.get_node_or_null("LocalInput") as LocalFpsInput
-		if event.shift_pressed or controls == null or not controls.is_captured():
-			return
-	if event.shift_pressed:
+	var alternate: bool = event is InputEventKey and (event as InputEventKey).shift_pressed
+	if _network_local and (alternate or _body.get_node_or_null("LocalInput") == null):
+		return
+	if alternate:
 		set_camera_view(CameraView.FIRST_PERSON if _camera_view == CameraView.TRUE_FIRST_PERSON
 			else CameraView.TRUE_FIRST_PERSON)
 	else:

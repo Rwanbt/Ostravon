@@ -11,6 +11,7 @@ extends RefCounted
 enum Device { ANY = -1, KEYBOARD_MOUSE = 0, GAMEPAD = 1 }
 
 const DEVICE_KEYS := {Device.KEYBOARD_MOUSE: "keyboard_mouse", Device.GAMEPAD: "gamepad"}
+const INVENTORY_ACTIONS: Array[StringName] = [&"toggle_inventory", &"interact"]
 const QUICKBAR_ACTIONS: Array[StringName] = [
 	&"inventory_quickbar_1", &"inventory_quickbar_2", &"inventory_quickbar_3",
 	&"inventory_quickbar_4", &"inventory_quickbar_5", &"inventory_quickbar_6",
@@ -330,28 +331,41 @@ static func apply_custom(custom: Variant) -> void:
 			var events := _decode_device(stored, device)
 			if stored.is_empty() or not events.is_empty():
 				_replace_device_events(action, device, events)
-		_remove_quickbar_conflicts(overrides, device)
+		_remove_inventory_conflicts(overrides, device)
 
 
-# Existing preferences predate the quickbar defaults. Preserve every existing
-# gameplay binding; explicitly saved quickbar keys precede newly added defaults.
-static func _remove_quickbar_conflicts(overrides: Dictionary, device: Device) -> void:
+# Existing preferences predate inventory defaults. Preserve gameplay bindings;
+# explicit inventory shortcuts precede new defaults, without duplicating inputs.
+static func _remove_inventory_conflicts(overrides: Dictionary, device: Device) -> void:
+	var inventory_actions: Array[StringName] = INVENTORY_ACTIONS + QUICKBAR_ACTIONS
 	var claimed: Array[InputEvent] = []
 	for action in remappable_actions():
-		if action not in QUICKBAR_ACTIONS:
+		if action not in inventory_actions:
 			claimed.append_array(action_events(action, device))
 	var ordered: Array[StringName] = []
-	for action in QUICKBAR_ACTIONS:
+	for action in inventory_actions:
 		if overrides.has(String(action)):
 			ordered.append(action)
-	for action in QUICKBAR_ACTIONS:
+	for action in inventory_actions:
 		if action not in ordered:
 			ordered.append(action)
 	for action in ordered:
 		var events := action_events(action, device)
 		var remaining := events.filter(func(candidate: InputEvent) -> bool:
 			return not claimed.any(func(event: InputEvent) -> bool: return same_input(event, candidate)))
-		if remaining.size() != events.size():
+		# Recover the shipped V2 duplicate only when the old Select binding
+		# actually conflicts. A deliberate custom swap or unbind stays intact.
+		if action == &"toggle_inventory" and device == Device.GAMEPAD \
+				and remaining.is_empty() and events.size() == 1 \
+				and events[0] is InputEventJoypadButton \
+				and events[0].button_index == JOY_BUTTON_BACK:
+			var replacement := InputEventJoypadButton.new()
+			replacement.device = -1
+			replacement.button_index = JOY_BUTTON_DPAD_DOWN
+			if not claimed.any(func(event: InputEvent) -> bool: return same_input(event, replacement)) \
+					and find_owner(replacement, action) == &"":
+				remaining.append(replacement)
+		if remaining != events:
 			_replace_device_events(action, device, remaining)
 		claimed.append_array(remaining)
 
