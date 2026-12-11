@@ -1,0 +1,2441 @@
+{
+  "schema_version": 2,
+  "mpfb_version": "2.0.18",
+  "blender_version": "5.3.0",
+  "rig": "game_engine",
+  "bones": 53,
+  "vertices": 13380,
+  "triangles": 26756,
+  "morph_names": [
+    "gender_min",
+    "gender_max",
+    "weight_min",
+    "weight_max",
+    "muscle_min",
+    "muscle_max",
+    "height_min",
+    "height_max",
+    "proportions_min",
+    "proportions_max",
+    "shoulders_min",
+    "shoulders_max",
+    "neck_width_min",
+    "neck_width_max",
+    "head_width_min",
+    "head_width_max",
+    "head_height_min",
+    "head_height_max",
+    "head_depth_min",
+    "head_depth_max",
+    "skull_back_min",
+    "skull_back_max",
+    "face_age_min",
+    "face_age_max",
+    "face_fat_min",
+    "face_fat_max",
+    "head_angle_min",
+    "head_angle_max",
+    "head_shape_diamond_max",
+    "head_shape_invertedtriangular_max",
+    "head_shape_oval_max",
+    "head_shape_rectangular_max",
+    "head_shape_round_max",
+    "head_shape_square_max",
+    "head_shape_triangular_max",
+    "forehead_height_min",
+    "forehead_height_max",
+    "forehead_depth_min",
+    "forehead_depth_max",
+    "temple_width_min",
+    "temple_width_max",
+    "forehead_shape_min",
+    "forehead_shape_max",
+    "brow_angle_min",
+    "brow_angle_max",
+    "brow_height_min",
+    "brow_height_max",
+    "brow_depth_min",
+    "brow_depth_max",
+    "nose_width_min",
+    "nose_width_max",
+    "nose_depth_min",
+    "nose_depth_max",
+    "nose_height_min",
+    "nose_height_max",
+    "nose_position_min",
+    "nose_position_max",
+    "nose_projection_min",
+    "nose_projection_max",
+    "nose_base_min",
+    "nose_base_max",
+    "nose_compression_min",
+    "nose_compression_max",
+    "nose_curve_min",
+    "nose_curve_max",
+    "nose_flare_min",
+    "nose_flare_max",
+    "nose_bridge_min",
+    "nose_bridge_max",
+    "nose_hump_min",
+    "nose_hump_max",
+    "nostril_angle_min",
+    "nostril_angle_max",
+    "nostril_width_min",
+    "nostril_width_max",
+    "nose_tip_angle_min",
+    "nose_tip_angle_max",
+    "nose_tip_width_min",
+    "nose_tip_width_max",
+    "nose_septum_min",
+    "nose_septum_max",
+    "nose_volume_min",
+    "nose_volume_max",
+    "nose_upper_width_min",
+    "nose_upper_width_max",
+    "nose_middle_width_min",
+    "nose_middle_width_max",
+    "nose_lower_width_min",
+    "nose_lower_width_max",
+    "mouth_width_min",
+    "mouth_width_max",
+    "mouth_height_min",
+    "mouth_height_max",
+    "mouth_depth_min",
+    "mouth_depth_max",
+    "mouth_position_min",
+    "mouth_position_max",
+    "mouth_projection_min",
+    "mouth_projection_max",
+    "mouth_corners_min",
+    "mouth_corners_max",
+    "cupids_bow_min",
+    "cupids_bow_max",
+    "cupids_width_min",
+    "cupids_width_max",
+    "dimples_min",
+    "dimples_max",
+    "laugh_lines_min",
+    "laugh_lines_max",
+    "philtrum_min",
+    "philtrum_max",
+    "upper_lip_height_min",
+    "upper_lip_height_max",
+    "upper_lip_width_min",
+    "upper_lip_width_max",
+    "upper_lip_volume_min",
+    "upper_lip_volume_max",
+    "upper_lip_outer_min",
+    "upper_lip_outer_max",
+    "upper_lip_middle_min",
+    "upper_lip_middle_max",
+    "lower_lip_height_min",
+    "lower_lip_height_max",
+    "lower_lip_width_min",
+    "lower_lip_width_max",
+    "lower_lip_volume_min",
+    "lower_lip_volume_max",
+    "lower_lip_outer_min",
+    "lower_lip_outer_max",
+    "lower_lip_middle_min",
+    "lower_lip_middle_max",
+    "chin_width_min",
+    "chin_width_max",
+    "jaw_width_min",
+    "jaw_width_max",
+    "chin_cleft_min",
+    "chin_cleft_max",
+    "chin_height_min",
+    "chin_height_max",
+    "jaw_drop_min",
+    "jaw_drop_max",
+    "jaw_projection_min",
+    "jaw_projection_max",
+    "chin_projection_min",
+    "chin_projection_max",
+    "chin_triangle_max",
+    "eye_size_l_min",
+    "eye_size_l_max",
+    "eye_height_l_min",
+    "eye_height_l_max",
+    "eye_spacing_l_min",
+    "eye_spacing_l_max",
+    "eye_inner_corner_l_min",
+    "eye_inner_corner_l_max",
+    "eye_outer_corner_l_min",
+    "eye_outer_corner_l_max",
+    "eye_epicanthus_l_min",
+    "eye_epicanthus_l_max",
+    "eye_fold_angle_l_min",
+    "eye_fold_angle_l_max",
+    "eye_fold_curve_l_min",
+    "eye_fold_curve_l_max",
+    "eye_fold_height_l_min",
+    "eye_fold_height_l_max",
+    "eye_opening_inner_l_min",
+    "eye_opening_inner_l_max",
+    "eye_opening_middle_l_min",
+    "eye_opening_middle_l_max",
+    "eye_opening_outer_l_min",
+    "eye_opening_outer_l_max",
+    "eye_upper_depth_l_min",
+    "eye_upper_depth_l_max",
+    "eye_lower_depth_l_min",
+    "eye_lower_depth_l_max",
+    "eye_bag_volume_l_min",
+    "eye_bag_volume_l_max",
+    "eye_bag_height_l_min",
+    "eye_bag_height_l_max",
+    "eye_bag_depth_l_min",
+    "eye_bag_depth_l_max",
+    "cheek_bone_l_min",
+    "cheek_bone_l_max",
+    "cheek_inner_l_min",
+    "cheek_inner_l_max",
+    "cheek_height_l_min",
+    "cheek_height_l_max",
+    "cheek_volume_l_min",
+    "cheek_volume_l_max",
+    "ear_size_l_min",
+    "ear_size_l_max",
+    "ear_depth_l_min",
+    "ear_depth_l_max",
+    "ear_height_l_min",
+    "ear_height_l_max",
+    "ear_position_l_min",
+    "ear_position_l_max",
+    "ear_projection_l_min",
+    "ear_projection_l_max",
+    "ear_rotation_l_min",
+    "ear_rotation_l_max",
+    "ear_flap_l_min",
+    "ear_flap_l_max",
+    "ear_lobe_l_min",
+    "ear_lobe_l_max",
+    "ear_wing_l_min",
+    "ear_wing_l_max",
+    "ear_shape_pointed_l_max",
+    "ear_shape_round_l_max",
+    "ear_shape_square_l_max",
+    "ear_shape_triangle_l_max",
+    "eye_size_r_min",
+    "eye_size_r_max",
+    "eye_height_r_min",
+    "eye_height_r_max",
+    "eye_spacing_r_min",
+    "eye_spacing_r_max",
+    "eye_inner_corner_r_min",
+    "eye_inner_corner_r_max",
+    "eye_outer_corner_r_min",
+    "eye_outer_corner_r_max",
+    "eye_epicanthus_r_min",
+    "eye_epicanthus_r_max",
+    "eye_fold_angle_r_min",
+    "eye_fold_angle_r_max",
+    "eye_fold_curve_r_min",
+    "eye_fold_curve_r_max",
+    "eye_fold_height_r_min",
+    "eye_fold_height_r_max",
+    "eye_opening_inner_r_min",
+    "eye_opening_inner_r_max",
+    "eye_opening_middle_r_min",
+    "eye_opening_middle_r_max",
+    "eye_opening_outer_r_min",
+    "eye_opening_outer_r_max",
+    "eye_upper_depth_r_min",
+    "eye_upper_depth_r_max",
+    "eye_lower_depth_r_min",
+    "eye_lower_depth_r_max",
+    "eye_bag_volume_r_min",
+    "eye_bag_volume_r_max",
+    "eye_bag_height_r_min",
+    "eye_bag_height_r_max",
+    "eye_bag_depth_r_min",
+    "eye_bag_depth_r_max",
+    "cheek_bone_r_min",
+    "cheek_bone_r_max",
+    "cheek_inner_r_min",
+    "cheek_inner_r_max",
+    "cheek_height_r_min",
+    "cheek_height_r_max",
+    "cheek_volume_r_min",
+    "cheek_volume_r_max",
+    "ear_size_r_min",
+    "ear_size_r_max",
+    "ear_depth_r_min",
+    "ear_depth_r_max",
+    "ear_height_r_min",
+    "ear_height_r_max",
+    "ear_position_r_min",
+    "ear_position_r_max",
+    "ear_projection_r_min",
+    "ear_projection_r_max",
+    "ear_rotation_r_min",
+    "ear_rotation_r_max",
+    "ear_flap_r_min",
+    "ear_flap_r_max",
+    "ear_lobe_r_min",
+    "ear_lobe_r_max",
+    "ear_wing_r_min",
+    "ear_wing_r_max",
+    "ear_shape_pointed_r_max",
+    "ear_shape_round_r_max",
+    "ear_shape_square_r_max",
+    "ear_shape_triangle_r_max",
+    "asym_brow_height_min",
+    "asym_brow_height_max",
+    "asym_brow_spacing_min",
+    "asym_brow_spacing_max",
+    "asym_nose_tip_min",
+    "asym_nose_tip_max",
+    "asym_nose_lower_min",
+    "asym_nose_lower_max",
+    "asym_nose_bridge_min",
+    "asym_nose_bridge_max",
+    "asym_mouth_shift_min",
+    "asym_mouth_shift_max",
+    "asym_jaw_balance_min",
+    "asym_jaw_balance_max",
+    "asym_chin_shift_min",
+    "asym_chin_shift_max",
+    "asym_temple_shift_min",
+    "asym_temple_shift_max",
+    "asym_skull_top_min",
+    "asym_skull_top_max"
+  ],
+  "parameters": [
+    "gender",
+    "weight",
+    "muscle",
+    "height",
+    "proportions",
+    "shoulders",
+    "neck_width",
+    "head_width",
+    "head_height",
+    "head_depth",
+    "skull_back",
+    "face_age",
+    "face_fat",
+    "head_angle",
+    "head_shape_diamond",
+    "head_shape_invertedtriangular",
+    "head_shape_oval",
+    "head_shape_rectangular",
+    "head_shape_round",
+    "head_shape_square",
+    "head_shape_triangular",
+    "forehead_height",
+    "forehead_depth",
+    "temple_width",
+    "forehead_shape",
+    "brow_angle",
+    "brow_height",
+    "brow_depth",
+    "nose_width",
+    "nose_depth",
+    "nose_height",
+    "nose_position",
+    "nose_projection",
+    "nose_base",
+    "nose_compression",
+    "nose_curve",
+    "nose_flare",
+    "nose_bridge",
+    "nose_hump",
+    "nostril_angle",
+    "nostril_width",
+    "nose_tip_angle",
+    "nose_tip_width",
+    "nose_septum",
+    "nose_volume",
+    "nose_upper_width",
+    "nose_middle_width",
+    "nose_lower_width",
+    "mouth_width",
+    "mouth_height",
+    "mouth_depth",
+    "mouth_position",
+    "mouth_projection",
+    "mouth_corners",
+    "cupids_bow",
+    "cupids_width",
+    "dimples",
+    "laugh_lines",
+    "philtrum",
+    "upper_lip_height",
+    "upper_lip_width",
+    "upper_lip_volume",
+    "upper_lip_outer",
+    "upper_lip_middle",
+    "lower_lip_height",
+    "lower_lip_width",
+    "lower_lip_volume",
+    "lower_lip_outer",
+    "lower_lip_middle",
+    "chin_width",
+    "jaw_width",
+    "chin_cleft",
+    "chin_height",
+    "jaw_drop",
+    "jaw_projection",
+    "chin_projection",
+    "chin_triangle",
+    "eye_size_l",
+    "eye_height_l",
+    "eye_spacing_l",
+    "eye_inner_corner_l",
+    "eye_outer_corner_l",
+    "eye_epicanthus_l",
+    "eye_fold_angle_l",
+    "eye_fold_curve_l",
+    "eye_fold_height_l",
+    "eye_opening_inner_l",
+    "eye_opening_middle_l",
+    "eye_opening_outer_l",
+    "eye_upper_depth_l",
+    "eye_lower_depth_l",
+    "eye_bag_volume_l",
+    "eye_bag_height_l",
+    "eye_bag_depth_l",
+    "cheek_bone_l",
+    "cheek_inner_l",
+    "cheek_height_l",
+    "cheek_volume_l",
+    "ear_size_l",
+    "ear_depth_l",
+    "ear_height_l",
+    "ear_position_l",
+    "ear_projection_l",
+    "ear_rotation_l",
+    "ear_flap_l",
+    "ear_lobe_l",
+    "ear_wing_l",
+    "ear_shape_pointed_l",
+    "ear_shape_round_l",
+    "ear_shape_square_l",
+    "ear_shape_triangle_l",
+    "eye_size_r",
+    "eye_height_r",
+    "eye_spacing_r",
+    "eye_inner_corner_r",
+    "eye_outer_corner_r",
+    "eye_epicanthus_r",
+    "eye_fold_angle_r",
+    "eye_fold_curve_r",
+    "eye_fold_height_r",
+    "eye_opening_inner_r",
+    "eye_opening_middle_r",
+    "eye_opening_outer_r",
+    "eye_upper_depth_r",
+    "eye_lower_depth_r",
+    "eye_bag_volume_r",
+    "eye_bag_height_r",
+    "eye_bag_depth_r",
+    "cheek_bone_r",
+    "cheek_inner_r",
+    "cheek_height_r",
+    "cheek_volume_r",
+    "ear_size_r",
+    "ear_depth_r",
+    "ear_height_r",
+    "ear_position_r",
+    "ear_projection_r",
+    "ear_rotation_r",
+    "ear_flap_r",
+    "ear_lobe_r",
+    "ear_wing_r",
+    "ear_shape_pointed_r",
+    "ear_shape_round_r",
+    "ear_shape_square_r",
+    "ear_shape_triangle_r",
+    "asym_brow_height",
+    "asym_brow_spacing",
+    "asym_nose_tip",
+    "asym_nose_lower",
+    "asym_nose_bridge",
+    "asym_mouth_shift",
+    "asym_jaw_balance",
+    "asym_chin_shift",
+    "asym_temple_shift",
+    "asym_skull_top"
+  ],
+  "catalog": [
+    {
+      "id": "gender",
+      "group": "Body",
+      "label": "Feminine / masculine shape",
+      "paths": [],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "weight",
+      "group": "Body",
+      "label": "Body mass",
+      "paths": [],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "muscle",
+      "group": "Body",
+      "label": "Muscle",
+      "paths": [],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "height",
+      "group": "Body",
+      "label": "Height",
+      "paths": [],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "proportions",
+      "group": "Body",
+      "label": "Body proportions",
+      "paths": [],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "shoulders",
+      "group": "Body",
+      "label": "Shoulder width",
+      "paths": [
+        "torso/measure-shoulder-dist-decr",
+        "torso/measure-shoulder-dist-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "neck_width",
+      "group": "Body",
+      "label": "Neck width",
+      "paths": [
+        "neck/neck-scale-horiz-decr",
+        "neck/neck-scale-horiz-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "head_width",
+      "group": "Head",
+      "label": "Head width",
+      "paths": [
+        "head/head-scale-horiz-decr",
+        "head/head-scale-horiz-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "head_height",
+      "group": "Head",
+      "label": "Head height",
+      "paths": [
+        "head/head-scale-vert-decr",
+        "head/head-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "head_depth",
+      "group": "Head",
+      "label": "Head depth",
+      "paths": [
+        "head/head-scale-depth-decr",
+        "head/head-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "skull_back",
+      "group": "Head",
+      "label": "Back of skull",
+      "paths": [
+        "head/head-back-scale-depth-decr",
+        "head/head-back-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "face_age",
+      "group": "Head",
+      "label": "Apparent facial age",
+      "paths": [
+        "head/head-age-decr",
+        "head/head-age-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "face_fat",
+      "group": "Head",
+      "label": "Facial fullness",
+      "paths": [
+        "head/head-fat-decr",
+        "head/head-fat-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "head_angle",
+      "group": "Head",
+      "label": "Head angle",
+      "paths": [
+        "head/head-angle-in",
+        "head/head-angle-out"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "head_shape_diamond",
+      "group": "Head",
+      "label": "Diamond",
+      "paths": [
+        "",
+        "head/head-diamond"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_invertedtriangular",
+      "group": "Head",
+      "label": "Inverted triangle",
+      "paths": [
+        "",
+        "head/head-invertedtriangular"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_oval",
+      "group": "Head",
+      "label": "Oval",
+      "paths": [
+        "",
+        "head/head-oval"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_rectangular",
+      "group": "Head",
+      "label": "Rectangular",
+      "paths": [
+        "",
+        "head/head-rectangular"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_round",
+      "group": "Head",
+      "label": "Round",
+      "paths": [
+        "",
+        "head/head-round"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_square",
+      "group": "Head",
+      "label": "Square",
+      "paths": [
+        "",
+        "head/head-square"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "head_shape_triangular",
+      "group": "Head",
+      "label": "Triangular",
+      "paths": [
+        "",
+        "head/head-triangular"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "forehead_height",
+      "group": "Forehead & brows",
+      "label": "Forehead height",
+      "paths": [
+        "forehead/forehead-scale-vert-decr",
+        "forehead/forehead-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "forehead_depth",
+      "group": "Forehead & brows",
+      "label": "Forehead projection",
+      "paths": [
+        "forehead/forehead-trans-backward",
+        "forehead/forehead-trans-forward"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "temple_width",
+      "group": "Forehead & brows",
+      "label": "Temple width",
+      "paths": [
+        "forehead/forehead-temple-decr",
+        "forehead/forehead-temple-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "forehead_shape",
+      "group": "Forehead & brows",
+      "label": "Forehead contour",
+      "paths": [
+        "forehead/forehead-nubian-decr",
+        "forehead/forehead-nubian-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "brow_angle",
+      "group": "Forehead & brows",
+      "label": "Brow angle",
+      "paths": [
+        "eyebrows/eyebrows-angle-down",
+        "eyebrows/eyebrows-angle-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "brow_height",
+      "group": "Forehead & brows",
+      "label": "Brow height",
+      "paths": [
+        "eyebrows/eyebrows-trans-down",
+        "eyebrows/eyebrows-trans-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "brow_depth",
+      "group": "Forehead & brows",
+      "label": "Brow depth",
+      "paths": [
+        "eyebrows/eyebrows-trans-backward",
+        "eyebrows/eyebrows-trans-forward"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_width",
+      "group": "Nose",
+      "label": "Nose width",
+      "paths": [
+        "nose/nose-scale-horiz-decr",
+        "nose/nose-scale-horiz-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_depth",
+      "group": "Nose",
+      "label": "Nose depth",
+      "paths": [
+        "nose/nose-scale-depth-decr",
+        "nose/nose-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_height",
+      "group": "Nose",
+      "label": "Nose length",
+      "paths": [
+        "nose/nose-scale-vert-decr",
+        "nose/nose-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_position",
+      "group": "Nose",
+      "label": "Vertical position",
+      "paths": [
+        "nose/nose-trans-down",
+        "nose/nose-trans-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_projection",
+      "group": "Nose",
+      "label": "Projection",
+      "paths": [
+        "nose/nose-trans-backward",
+        "nose/nose-trans-forward"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_base",
+      "group": "Nose",
+      "label": "Base height",
+      "paths": [
+        "nose/nose-base-down",
+        "nose/nose-base-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_compression",
+      "group": "Nose",
+      "label": "Bridge compression",
+      "paths": [
+        "nose/nose-compression-compress",
+        "nose/nose-compression-uncompress"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_curve",
+      "group": "Nose",
+      "label": "Bridge curvature",
+      "paths": [
+        "nose/nose-curve-concave",
+        "nose/nose-curve-convex"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_flare",
+      "group": "Nose",
+      "label": "Nasal flare",
+      "paths": [
+        "nose/nose-flaring-decr",
+        "nose/nose-flaring-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_bridge",
+      "group": "Nose",
+      "label": "Bridge profile",
+      "paths": [
+        "nose/nose-greek-decr",
+        "nose/nose-greek-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_hump",
+      "group": "Nose",
+      "label": "Bridge hump",
+      "paths": [
+        "nose/nose-hump-decr",
+        "nose/nose-hump-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nostril_angle",
+      "group": "Nose",
+      "label": "Nostril angle",
+      "paths": [
+        "nose/nose-nostrils-angle-down",
+        "nose/nose-nostrils-angle-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nostril_width",
+      "group": "Nose",
+      "label": "Nostril width",
+      "paths": [
+        "nose/nose-nostrils-width-decr",
+        "nose/nose-nostrils-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_tip_angle",
+      "group": "Nose",
+      "label": "Tip angle",
+      "paths": [
+        "nose/nose-point-down",
+        "nose/nose-point-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_tip_width",
+      "group": "Nose",
+      "label": "Tip width",
+      "paths": [
+        "nose/nose-point-width-decr",
+        "nose/nose-point-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_septum",
+      "group": "Nose",
+      "label": "Septum angle",
+      "paths": [
+        "nose/nose-septumangle-decr",
+        "nose/nose-septumangle-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_volume",
+      "group": "Nose",
+      "label": "Nose volume",
+      "paths": [
+        "nose/nose-volume-decr",
+        "nose/nose-volume-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_upper_width",
+      "group": "Nose",
+      "label": "Upper bridge width",
+      "paths": [
+        "nose/nose-width1-decr",
+        "nose/nose-width1-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_middle_width",
+      "group": "Nose",
+      "label": "Middle bridge width",
+      "paths": [
+        "nose/nose-width2-decr",
+        "nose/nose-width2-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "nose_lower_width",
+      "group": "Nose",
+      "label": "Lower bridge width",
+      "paths": [
+        "nose/nose-width3-decr",
+        "nose/nose-width3-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_width",
+      "group": "Mouth",
+      "label": "Mouth width",
+      "paths": [
+        "mouth/mouth-scale-horiz-decr",
+        "mouth/mouth-scale-horiz-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_height",
+      "group": "Mouth",
+      "label": "Mouth height",
+      "paths": [
+        "mouth/mouth-scale-vert-decr",
+        "mouth/mouth-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_depth",
+      "group": "Mouth",
+      "label": "Mouth depth",
+      "paths": [
+        "mouth/mouth-scale-depth-decr",
+        "mouth/mouth-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_position",
+      "group": "Mouth",
+      "label": "Vertical position",
+      "paths": [
+        "mouth/mouth-trans-down",
+        "mouth/mouth-trans-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_projection",
+      "group": "Mouth",
+      "label": "Projection",
+      "paths": [
+        "mouth/mouth-trans-backward",
+        "mouth/mouth-trans-forward"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "mouth_corners",
+      "group": "Mouth",
+      "label": "Corner angle",
+      "paths": [
+        "mouth/mouth-angles-down",
+        "mouth/mouth-angles-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "cupids_bow",
+      "group": "Mouth",
+      "label": "Cupid's bow",
+      "paths": [
+        "mouth/mouth-cupidsbow-decr",
+        "mouth/mouth-cupidsbow-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "cupids_width",
+      "group": "Mouth",
+      "label": "Cupid's bow width",
+      "paths": [
+        "mouth/mouth-cupidsbow-width-decr",
+        "mouth/mouth-cupidsbow-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "dimples",
+      "group": "Mouth",
+      "label": "Dimples",
+      "paths": [
+        "mouth/mouth-dimples-out",
+        "mouth/mouth-dimples-in"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "laugh_lines",
+      "group": "Mouth",
+      "label": "Smile lines",
+      "paths": [
+        "mouth/mouth-laugh-lines-out",
+        "mouth/mouth-laugh-lines-in"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "philtrum",
+      "group": "Mouth",
+      "label": "Philtrum volume",
+      "paths": [
+        "mouth/mouth-philtrum-volume-decr",
+        "mouth/mouth-philtrum-volume-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "upper_lip_height",
+      "group": "Mouth",
+      "label": "Upper lip \u00b7 Height",
+      "paths": [
+        "mouth/mouth-upperlip-height-decr",
+        "mouth/mouth-upperlip-height-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "upper_lip_width",
+      "group": "Mouth",
+      "label": "Upper lip \u00b7 Width",
+      "paths": [
+        "mouth/mouth-upperlip-width-decr",
+        "mouth/mouth-upperlip-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "upper_lip_volume",
+      "group": "Mouth",
+      "label": "Upper lip \u00b7 Volume",
+      "paths": [
+        "mouth/mouth-upperlip-volume-decr",
+        "mouth/mouth-upperlip-volume-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "upper_lip_outer",
+      "group": "Mouth",
+      "label": "Upper lip \u00b7 Outer contour",
+      "paths": [
+        "mouth/mouth-upperlip-ext-down",
+        "mouth/mouth-upperlip-ext-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "upper_lip_middle",
+      "group": "Mouth",
+      "label": "Upper lip \u00b7 Middle contour",
+      "paths": [
+        "mouth/mouth-upperlip-middle-down",
+        "mouth/mouth-upperlip-middle-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "lower_lip_height",
+      "group": "Mouth",
+      "label": "Lower lip \u00b7 Height",
+      "paths": [
+        "mouth/mouth-lowerlip-height-decr",
+        "mouth/mouth-lowerlip-height-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "lower_lip_width",
+      "group": "Mouth",
+      "label": "Lower lip \u00b7 Width",
+      "paths": [
+        "mouth/mouth-lowerlip-width-decr",
+        "mouth/mouth-lowerlip-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "lower_lip_volume",
+      "group": "Mouth",
+      "label": "Lower lip \u00b7 Volume",
+      "paths": [
+        "mouth/mouth-lowerlip-volume-decr",
+        "mouth/mouth-lowerlip-volume-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "lower_lip_outer",
+      "group": "Mouth",
+      "label": "Lower lip \u00b7 Outer contour",
+      "paths": [
+        "mouth/mouth-lowerlip-ext-down",
+        "mouth/mouth-lowerlip-ext-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "lower_lip_middle",
+      "group": "Mouth",
+      "label": "Lower lip \u00b7 Middle contour",
+      "paths": [
+        "mouth/mouth-lowerlip-middle-down",
+        "mouth/mouth-lowerlip-middle-up"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "chin_width",
+      "group": "Jaw & chin",
+      "label": "Chin width",
+      "paths": [
+        "chin/chin-width-decr",
+        "chin/chin-width-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "jaw_width",
+      "group": "Jaw & chin",
+      "label": "Jaw bone width",
+      "paths": [
+        "chin/chin-bones-decr",
+        "chin/chin-bones-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "chin_cleft",
+      "group": "Jaw & chin",
+      "label": "Chin cleft",
+      "paths": [
+        "chin/chin-cleft-decr",
+        "chin/chin-cleft-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "chin_height",
+      "group": "Jaw & chin",
+      "label": "Chin height",
+      "paths": [
+        "chin/chin-height-decr",
+        "chin/chin-height-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "jaw_drop",
+      "group": "Jaw & chin",
+      "label": "Jaw height",
+      "paths": [
+        "chin/chin-jaw-drop-decr",
+        "chin/chin-jaw-drop-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "jaw_projection",
+      "group": "Jaw & chin",
+      "label": "Jaw projection",
+      "paths": [
+        "chin/chin-prognathism-decr",
+        "chin/chin-prognathism-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "chin_projection",
+      "group": "Jaw & chin",
+      "label": "Chin prominence",
+      "paths": [
+        "chin/chin-prominent-decr",
+        "chin/chin-prominent-incr"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "chin_triangle",
+      "group": "Jaw & chin",
+      "label": "Triangular chin",
+      "paths": [
+        "",
+        "chin/chin-triangle"
+      ],
+      "one_sided": true,
+      "side": ""
+    },
+    {
+      "id": "eye_size_l",
+      "group": "Eyes",
+      "label": "Eye size",
+      "paths": [
+        "eyes/l-eye-scale-decr",
+        "eyes/l-eye-scale-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_height_l",
+      "group": "Eyes",
+      "label": "Eye height",
+      "paths": [
+        "eyes/l-eye-trans-down",
+        "eyes/l-eye-trans-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_spacing_l",
+      "group": "Eyes",
+      "label": "Eye spacing",
+      "paths": [
+        "eyes/l-eye-trans-in",
+        "eyes/l-eye-trans-out"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_inner_corner_l",
+      "group": "Eyes",
+      "label": "Inner corner",
+      "paths": [
+        "eyes/l-eye-corner1-down",
+        "eyes/l-eye-corner1-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_outer_corner_l",
+      "group": "Eyes",
+      "label": "Outer corner",
+      "paths": [
+        "eyes/l-eye-corner2-down",
+        "eyes/l-eye-corner2-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_epicanthus_l",
+      "group": "Eyes",
+      "label": "Epicanthic fold",
+      "paths": [
+        "eyes/l-eye-epicanthus-out",
+        "eyes/l-eye-epicanthus-in"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_fold_angle_l",
+      "group": "Eyes",
+      "label": "Lid fold angle",
+      "paths": [
+        "eyes/l-eye-eyefold-angle-down",
+        "eyes/l-eye-eyefold-angle-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_fold_curve_l",
+      "group": "Eyes",
+      "label": "Lid fold curvature",
+      "paths": [
+        "eyes/l-eye-eyefold-concave",
+        "eyes/l-eye-eyefold-convex"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_fold_height_l",
+      "group": "Eyes",
+      "label": "Lid fold height",
+      "paths": [
+        "eyes/l-eye-eyefold-down",
+        "eyes/l-eye-eyefold-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_opening_inner_l",
+      "group": "Eyes",
+      "label": "Inner lid opening",
+      "paths": [
+        "eyes/l-eye-height1-decr",
+        "eyes/l-eye-height1-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_opening_middle_l",
+      "group": "Eyes",
+      "label": "Middle lid opening",
+      "paths": [
+        "eyes/l-eye-height2-decr",
+        "eyes/l-eye-height2-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_opening_outer_l",
+      "group": "Eyes",
+      "label": "Outer lid opening",
+      "paths": [
+        "eyes/l-eye-height3-decr",
+        "eyes/l-eye-height3-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_upper_depth_l",
+      "group": "Eyes",
+      "label": "Upper lid depth",
+      "paths": [
+        "eyes/l-eye-push1-in",
+        "eyes/l-eye-push1-out"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_lower_depth_l",
+      "group": "Eyes",
+      "label": "Lower lid depth",
+      "paths": [
+        "eyes/l-eye-push2-in",
+        "eyes/l-eye-push2-out"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_bag_volume_l",
+      "group": "Eyes",
+      "label": "Under-eye volume",
+      "paths": [
+        "eyes/l-eye-bag-decr",
+        "eyes/l-eye-bag-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_bag_height_l",
+      "group": "Eyes",
+      "label": "Under-eye height",
+      "paths": [
+        "eyes/l-eye-bag-height-decr",
+        "eyes/l-eye-bag-height-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "eye_bag_depth_l",
+      "group": "Eyes",
+      "label": "Under-eye depth",
+      "paths": [
+        "eyes/l-eye-bag-in",
+        "eyes/l-eye-bag-out"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "cheek_bone_l",
+      "group": "Cheeks",
+      "label": "Cheekbone",
+      "paths": [
+        "cheek/l-cheek-bones-decr",
+        "cheek/l-cheek-bones-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "cheek_inner_l",
+      "group": "Cheeks",
+      "label": "Inner cheek",
+      "paths": [
+        "cheek/l-cheek-inner-decr",
+        "cheek/l-cheek-inner-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "cheek_height_l",
+      "group": "Cheeks",
+      "label": "Cheek height",
+      "paths": [
+        "cheek/l-cheek-trans-down",
+        "cheek/l-cheek-trans-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "cheek_volume_l",
+      "group": "Cheeks",
+      "label": "Cheek volume",
+      "paths": [
+        "cheek/l-cheek-volume-decr",
+        "cheek/l-cheek-volume-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_size_l",
+      "group": "Ears",
+      "label": "Ear size",
+      "paths": [
+        "ears/l-ear-scale-decr",
+        "ears/l-ear-scale-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_depth_l",
+      "group": "Ears",
+      "label": "Ear depth",
+      "paths": [
+        "ears/l-ear-scale-depth-decr",
+        "ears/l-ear-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_height_l",
+      "group": "Ears",
+      "label": "Ear height",
+      "paths": [
+        "ears/l-ear-scale-vert-decr",
+        "ears/l-ear-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_position_l",
+      "group": "Ears",
+      "label": "Vertical position",
+      "paths": [
+        "ears/l-ear-trans-down",
+        "ears/l-ear-trans-up"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_projection_l",
+      "group": "Ears",
+      "label": "Forward position",
+      "paths": [
+        "ears/l-ear-trans-backward",
+        "ears/l-ear-trans-forward"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_rotation_l",
+      "group": "Ears",
+      "label": "Ear rotation",
+      "paths": [
+        "ears/l-ear-rot-backward",
+        "ears/l-ear-rot-forward"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_flap_l",
+      "group": "Ears",
+      "label": "Ear flap",
+      "paths": [
+        "ears/l-ear-flap-decr",
+        "ears/l-ear-flap-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_lobe_l",
+      "group": "Ears",
+      "label": "Earlobe",
+      "paths": [
+        "ears/l-ear-lobe-decr",
+        "ears/l-ear-lobe-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_wing_l",
+      "group": "Ears",
+      "label": "Ear wing",
+      "paths": [
+        "ears/l-ear-wing-decr",
+        "ears/l-ear-wing-incr"
+      ],
+      "one_sided": false,
+      "side": "l"
+    },
+    {
+      "id": "ear_shape_pointed_l",
+      "group": "Ears",
+      "label": "Pointed ear",
+      "paths": [
+        "",
+        "ears/l-ear-shape-pointed"
+      ],
+      "one_sided": true,
+      "side": "l"
+    },
+    {
+      "id": "ear_shape_round_l",
+      "group": "Ears",
+      "label": "Round ear",
+      "paths": [
+        "",
+        "ears/l-ear-shape-round"
+      ],
+      "one_sided": true,
+      "side": "l"
+    },
+    {
+      "id": "ear_shape_square_l",
+      "group": "Ears",
+      "label": "Square ear",
+      "paths": [
+        "",
+        "ears/l-ear-shape-square"
+      ],
+      "one_sided": true,
+      "side": "l"
+    },
+    {
+      "id": "ear_shape_triangle_l",
+      "group": "Ears",
+      "label": "Triangle ear",
+      "paths": [
+        "",
+        "ears/l-ear-shape-triangle"
+      ],
+      "one_sided": true,
+      "side": "l"
+    },
+    {
+      "id": "eye_size_r",
+      "group": "Eyes",
+      "label": "Eye size",
+      "paths": [
+        "eyes/r-eye-scale-decr",
+        "eyes/r-eye-scale-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_height_r",
+      "group": "Eyes",
+      "label": "Eye height",
+      "paths": [
+        "eyes/r-eye-trans-down",
+        "eyes/r-eye-trans-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_spacing_r",
+      "group": "Eyes",
+      "label": "Eye spacing",
+      "paths": [
+        "eyes/r-eye-trans-in",
+        "eyes/r-eye-trans-out"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_inner_corner_r",
+      "group": "Eyes",
+      "label": "Inner corner",
+      "paths": [
+        "eyes/r-eye-corner1-down",
+        "eyes/r-eye-corner1-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_outer_corner_r",
+      "group": "Eyes",
+      "label": "Outer corner",
+      "paths": [
+        "eyes/r-eye-corner2-down",
+        "eyes/r-eye-corner2-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_epicanthus_r",
+      "group": "Eyes",
+      "label": "Epicanthic fold",
+      "paths": [
+        "eyes/r-eye-epicanthus-out",
+        "eyes/r-eye-epicanthus-in"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_fold_angle_r",
+      "group": "Eyes",
+      "label": "Lid fold angle",
+      "paths": [
+        "eyes/r-eye-eyefold-angle-down",
+        "eyes/r-eye-eyefold-angle-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_fold_curve_r",
+      "group": "Eyes",
+      "label": "Lid fold curvature",
+      "paths": [
+        "eyes/r-eye-eyefold-concave",
+        "eyes/r-eye-eyefold-convex"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_fold_height_r",
+      "group": "Eyes",
+      "label": "Lid fold height",
+      "paths": [
+        "eyes/r-eye-eyefold-down",
+        "eyes/r-eye-eyefold-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_opening_inner_r",
+      "group": "Eyes",
+      "label": "Inner lid opening",
+      "paths": [
+        "eyes/r-eye-height1-decr",
+        "eyes/r-eye-height1-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_opening_middle_r",
+      "group": "Eyes",
+      "label": "Middle lid opening",
+      "paths": [
+        "eyes/r-eye-height2-decr",
+        "eyes/r-eye-height2-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_opening_outer_r",
+      "group": "Eyes",
+      "label": "Outer lid opening",
+      "paths": [
+        "eyes/r-eye-height3-decr",
+        "eyes/r-eye-height3-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_upper_depth_r",
+      "group": "Eyes",
+      "label": "Upper lid depth",
+      "paths": [
+        "eyes/r-eye-push1-in",
+        "eyes/r-eye-push1-out"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_lower_depth_r",
+      "group": "Eyes",
+      "label": "Lower lid depth",
+      "paths": [
+        "eyes/r-eye-push2-in",
+        "eyes/r-eye-push2-out"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_bag_volume_r",
+      "group": "Eyes",
+      "label": "Under-eye volume",
+      "paths": [
+        "eyes/r-eye-bag-decr",
+        "eyes/r-eye-bag-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_bag_height_r",
+      "group": "Eyes",
+      "label": "Under-eye height",
+      "paths": [
+        "eyes/r-eye-bag-height-decr",
+        "eyes/r-eye-bag-height-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "eye_bag_depth_r",
+      "group": "Eyes",
+      "label": "Under-eye depth",
+      "paths": [
+        "eyes/r-eye-bag-in",
+        "eyes/r-eye-bag-out"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "cheek_bone_r",
+      "group": "Cheeks",
+      "label": "Cheekbone",
+      "paths": [
+        "cheek/r-cheek-bones-decr",
+        "cheek/r-cheek-bones-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "cheek_inner_r",
+      "group": "Cheeks",
+      "label": "Inner cheek",
+      "paths": [
+        "cheek/r-cheek-inner-decr",
+        "cheek/r-cheek-inner-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "cheek_height_r",
+      "group": "Cheeks",
+      "label": "Cheek height",
+      "paths": [
+        "cheek/r-cheek-trans-down",
+        "cheek/r-cheek-trans-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "cheek_volume_r",
+      "group": "Cheeks",
+      "label": "Cheek volume",
+      "paths": [
+        "cheek/r-cheek-volume-decr",
+        "cheek/r-cheek-volume-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_size_r",
+      "group": "Ears",
+      "label": "Ear size",
+      "paths": [
+        "ears/r-ear-scale-decr",
+        "ears/r-ear-scale-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_depth_r",
+      "group": "Ears",
+      "label": "Ear depth",
+      "paths": [
+        "ears/r-ear-scale-depth-decr",
+        "ears/r-ear-scale-depth-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_height_r",
+      "group": "Ears",
+      "label": "Ear height",
+      "paths": [
+        "ears/r-ear-scale-vert-decr",
+        "ears/r-ear-scale-vert-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_position_r",
+      "group": "Ears",
+      "label": "Vertical position",
+      "paths": [
+        "ears/r-ear-trans-down",
+        "ears/r-ear-trans-up"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_projection_r",
+      "group": "Ears",
+      "label": "Forward position",
+      "paths": [
+        "ears/r-ear-trans-backward",
+        "ears/r-ear-trans-forward"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_rotation_r",
+      "group": "Ears",
+      "label": "Ear rotation",
+      "paths": [
+        "ears/r-ear-rot-backward",
+        "ears/r-ear-rot-forward"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_flap_r",
+      "group": "Ears",
+      "label": "Ear flap",
+      "paths": [
+        "ears/r-ear-flap-decr",
+        "ears/r-ear-flap-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_lobe_r",
+      "group": "Ears",
+      "label": "Earlobe",
+      "paths": [
+        "ears/r-ear-lobe-decr",
+        "ears/r-ear-lobe-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_wing_r",
+      "group": "Ears",
+      "label": "Ear wing",
+      "paths": [
+        "ears/r-ear-wing-decr",
+        "ears/r-ear-wing-incr"
+      ],
+      "one_sided": false,
+      "side": "r"
+    },
+    {
+      "id": "ear_shape_pointed_r",
+      "group": "Ears",
+      "label": "Pointed ear",
+      "paths": [
+        "",
+        "ears/r-ear-shape-pointed"
+      ],
+      "one_sided": true,
+      "side": "r"
+    },
+    {
+      "id": "ear_shape_round_r",
+      "group": "Ears",
+      "label": "Round ear",
+      "paths": [
+        "",
+        "ears/r-ear-shape-round"
+      ],
+      "one_sided": true,
+      "side": "r"
+    },
+    {
+      "id": "ear_shape_square_r",
+      "group": "Ears",
+      "label": "Square ear",
+      "paths": [
+        "",
+        "ears/r-ear-shape-square"
+      ],
+      "one_sided": true,
+      "side": "r"
+    },
+    {
+      "id": "ear_shape_triangle_r",
+      "group": "Ears",
+      "label": "Triangle ear",
+      "paths": [
+        "",
+        "ears/r-ear-shape-triangle"
+      ],
+      "one_sided": true,
+      "side": "r"
+    },
+    {
+      "id": "asym_brow_height",
+      "group": "Asymmetry",
+      "label": "Brow height balance",
+      "paths": [
+        "asym/asym-brown-1-l",
+        "asym/asym-brown-1-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_brow_spacing",
+      "group": "Asymmetry",
+      "label": "Brow lateral balance",
+      "paths": [
+        "asym/asym-brown-2-l",
+        "asym/asym-brown-2-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_nose_tip",
+      "group": "Asymmetry",
+      "label": "Nose tip offset",
+      "paths": [
+        "asym/asym-nose-1-l",
+        "asym/asym-nose-1-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_nose_lower",
+      "group": "Asymmetry",
+      "label": "Lower nose offset",
+      "paths": [
+        "asym/asym-nose-3-l",
+        "asym/asym-nose-3-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_nose_bridge",
+      "group": "Asymmetry",
+      "label": "Nose bridge offset",
+      "paths": [
+        "asym/asym-nose-4-l",
+        "asym/asym-nose-4-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_mouth_shift",
+      "group": "Asymmetry",
+      "label": "Mouth lateral offset",
+      "paths": [
+        "asym/asym-mouth-2-l",
+        "asym/asym-mouth-2-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_jaw_balance",
+      "group": "Asymmetry",
+      "label": "Jaw balance",
+      "paths": [
+        "asym/asym-jaw-1-l",
+        "asym/asym-jaw-1-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_chin_shift",
+      "group": "Asymmetry",
+      "label": "Chin lateral offset",
+      "paths": [
+        "asym/asym-jaw-3-l",
+        "asym/asym-jaw-3-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_temple_shift",
+      "group": "Asymmetry",
+      "label": "Temple lateral balance",
+      "paths": [
+        "asym/asym-temple-1-l",
+        "asym/asym-temple-1-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    },
+    {
+      "id": "asym_skull_top",
+      "group": "Asymmetry",
+      "label": "Upper skull balance",
+      "paths": [
+        "asym/asym-top-1-l",
+        "asym/asym-top-1-r"
+      ],
+      "one_sided": false,
+      "side": ""
+    }
+  ],
+  "face_parts": {
+    "HumanEyes": {
+      "source": "eyes/high-poly/high-poly.mhclo",
+      "morph_names": [
+        "gender_min",
+        "gender_max",
+        "muscle_min",
+        "height_min",
+        "height_max",
+        "proportions_min",
+        "proportions_max",
+        "head_width_min",
+        "head_width_max",
+        "head_height_min",
+        "head_height_max",
+        "head_depth_min",
+        "head_depth_max",
+        "skull_back_min",
+        "skull_back_max",
+        "face_age_min",
+        "face_fat_max",
+        "head_angle_min",
+        "head_angle_max",
+        "head_shape_diamond_max",
+        "head_shape_invertedtriangular_max",
+        "head_shape_oval_max",
+        "head_shape_rectangular_max",
+        "head_shape_round_max",
+        "head_shape_square_max",
+        "head_shape_triangular_max",
+        "forehead_height_min",
+        "forehead_height_max",
+        "forehead_depth_min",
+        "forehead_depth_max",
+        "temple_width_max",
+        "forehead_shape_min",
+        "forehead_shape_max",
+        "brow_depth_min",
+        "brow_depth_max",
+        "chin_height_max",
+        "eye_height_l_min",
+        "eye_height_l_max",
+        "eye_spacing_l_min",
+        "eye_spacing_l_max",
+        "eye_bag_volume_l_min",
+        "eye_height_r_min",
+        "eye_height_r_max",
+        "eye_spacing_r_min",
+        "eye_spacing_r_max",
+        "eye_bag_volume_r_min"
+      ],
+      "vertices": 1064,
+      "triangles": 2040,
+      "fit_reference_max_error_m": 0.0,
+      "texture": "eyes/materials/grey_eye.png"
+    },
+    "HumanBrows": {
+      "source": "eyebrows/eyebrow004/eyebrow004.mhclo",
+      "morph_names": [
+        "gender_min",
+        "gender_max",
+        "muscle_min",
+        "height_min",
+        "height_max",
+        "proportions_min",
+        "proportions_max",
+        "head_width_min",
+        "head_width_max",
+        "head_height_min",
+        "head_height_max",
+        "head_depth_min",
+        "head_depth_max",
+        "skull_back_min",
+        "skull_back_max",
+        "face_age_min",
+        "face_age_max",
+        "face_fat_min",
+        "face_fat_max",
+        "head_angle_min",
+        "head_angle_max",
+        "head_shape_diamond_max",
+        "head_shape_invertedtriangular_max",
+        "head_shape_oval_max",
+        "head_shape_rectangular_max",
+        "head_shape_round_max",
+        "head_shape_square_max",
+        "head_shape_triangular_max",
+        "forehead_height_min",
+        "forehead_height_max",
+        "forehead_depth_min",
+        "forehead_depth_max",
+        "temple_width_max",
+        "forehead_shape_min",
+        "forehead_shape_max",
+        "brow_angle_min",
+        "brow_angle_max",
+        "brow_height_min",
+        "brow_height_max",
+        "brow_depth_min",
+        "brow_depth_max",
+        "nose_width_max",
+        "nose_depth_min",
+        "nose_position_min",
+        "nose_position_max",
+        "nose_projection_min",
+        "nose_projection_max",
+        "nose_bridge_max",
+        "nose_hump_max",
+        "nose_upper_width_min",
+        "nose_upper_width_max",
+        "chin_height_min",
+        "chin_height_max",
+        "eye_size_l_min",
+        "eye_size_l_max",
+        "eye_height_l_min",
+        "eye_height_l_max",
+        "eye_spacing_l_min",
+        "eye_spacing_l_max",
+        "eye_outer_corner_l_min",
+        "eye_outer_corner_l_max",
+        "eye_epicanthus_l_min",
+        "eye_epicanthus_l_max",
+        "eye_fold_angle_l_min",
+        "eye_fold_angle_l_max",
+        "eye_fold_curve_l_max",
+        "eye_fold_height_l_min",
+        "eye_fold_height_l_max",
+        "eye_opening_inner_l_max",
+        "eye_opening_middle_l_min",
+        "eye_opening_middle_l_max",
+        "eye_opening_outer_l_min",
+        "eye_opening_outer_l_max",
+        "eye_upper_depth_l_min",
+        "eye_upper_depth_l_max",
+        "eye_lower_depth_l_min",
+        "eye_lower_depth_l_max",
+        "eye_size_r_min",
+        "eye_size_r_max",
+        "eye_height_r_min",
+        "eye_height_r_max",
+        "eye_spacing_r_min",
+        "eye_spacing_r_max",
+        "eye_outer_corner_r_min",
+        "eye_outer_corner_r_max",
+        "eye_epicanthus_r_min",
+        "eye_epicanthus_r_max",
+        "eye_fold_angle_r_min",
+        "eye_fold_angle_r_max",
+        "eye_fold_curve_r_max",
+        "eye_fold_height_r_min",
+        "eye_fold_height_r_max",
+        "eye_opening_inner_r_max",
+        "eye_opening_middle_r_min",
+        "eye_opening_middle_r_max",
+        "eye_opening_outer_r_min",
+        "eye_opening_outer_r_max",
+        "eye_upper_depth_r_min",
+        "eye_upper_depth_r_max",
+        "eye_lower_depth_r_min",
+        "eye_lower_depth_r_max",
+        "asym_brow_height_min",
+        "asym_brow_height_max",
+        "asym_brow_spacing_min",
+        "asym_brow_spacing_max",
+        "asym_nose_bridge_min",
+        "asym_nose_bridge_max",
+        "asym_skull_top_min",
+        "asym_skull_top_max"
+      ],
+      "vertices": 124,
+      "triangles": 192,
+      "fit_reference_max_error_m": 0.0,
+      "texture": "eyebrows/eyebrow004/eyebrow004.png"
+    },
+    "HumanLashes": {
+      "source": "eyelashes/eyelashes01/eyelashes01.mhclo",
+      "morph_names": [
+        "gender_min",
+        "gender_max",
+        "height_min",
+        "height_max",
+        "proportions_min",
+        "proportions_max",
+        "head_width_min",
+        "head_width_max",
+        "head_height_min",
+        "head_height_max",
+        "head_depth_min",
+        "head_depth_max",
+        "face_age_min",
+        "face_age_max",
+        "head_angle_min",
+        "head_angle_max",
+        "eye_size_l_min",
+        "eye_size_l_max",
+        "eye_height_l_min",
+        "eye_height_l_max",
+        "eye_spacing_l_min",
+        "eye_spacing_l_max",
+        "eye_inner_corner_l_min",
+        "eye_inner_corner_l_max",
+        "eye_outer_corner_l_min",
+        "eye_outer_corner_l_max",
+        "eye_opening_inner_l_min",
+        "eye_opening_inner_l_max",
+        "eye_opening_middle_l_min",
+        "eye_opening_middle_l_max",
+        "eye_opening_outer_l_min",
+        "eye_opening_outer_l_max",
+        "eye_upper_depth_l_min",
+        "eye_upper_depth_l_max",
+        "eye_lower_depth_l_min",
+        "eye_lower_depth_l_max",
+        "eye_size_r_min",
+        "eye_size_r_max",
+        "eye_height_r_min",
+        "eye_height_r_max",
+        "eye_spacing_r_min",
+        "eye_spacing_r_max",
+        "eye_inner_corner_r_min",
+        "eye_inner_corner_r_max",
+        "eye_outer_corner_r_min",
+        "eye_outer_corner_r_max",
+        "eye_opening_inner_r_min",
+        "eye_opening_inner_r_max",
+        "eye_opening_middle_r_min",
+        "eye_opening_middle_r_max",
+        "eye_opening_outer_r_min",
+        "eye_opening_outer_r_max",
+        "eye_upper_depth_r_min",
+        "eye_upper_depth_r_max",
+        "eye_lower_depth_r_min",
+        "eye_lower_depth_r_max"
+      ],
+      "vertices": 250,
+      "triangles": 368,
+      "fit_reference_max_error_m": 0.0,
+      "texture": "eyelashes/eyelashes01/eyelashes01.png"
+    },
+    "HumanTeeth": {
+      "source": "teeth/teeth_shape01/teeth_shape01.mhclo",
+      "morph_names": [
+        "gender_min",
+        "gender_max",
+        "height_min",
+        "height_max",
+        "proportions_min",
+        "proportions_max",
+        "head_width_min",
+        "head_width_max",
+        "head_height_min",
+        "head_height_max",
+        "head_depth_min",
+        "head_depth_max",
+        "face_age_min",
+        "face_age_max",
+        "head_angle_min",
+        "head_angle_max",
+        "nose_projection_min",
+        "mouth_width_min",
+        "mouth_width_max",
+        "mouth_height_max",
+        "mouth_position_min",
+        "mouth_position_max",
+        "mouth_projection_min",
+        "mouth_projection_max",
+        "jaw_projection_min",
+        "jaw_projection_max",
+        "chin_projection_min"
+      ],
+      "vertices": 3868,
+      "triangles": 7120,
+      "fit_reference_max_error_m": 5.960464477539063e-08,
+      "texture": "teeth/teeth_shape01/teeth.png"
+    }
+  },
+  "skin_texture": "skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+  "glb_sha256": "fc95638180aeb6d92ea6c6c847373f3e12a480c6754f1a4507e9dd613d231fb7",
+  "asset_license": "CC0-1.0",
+  "source": "https://github.com/makehumancommunity/mpfb2",
+  "license_reference": "https://static.makehumancommunity.org/about/license.html",
+  "extension_archive_sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+  "limitations": [
+    "Linear macro endpoints; combined macros and joint adaptation unqualified.",
+    "CC0 diffuse skin; facial parts use head bone, no gaze/jaw animation.",
+    "Clipping across arbitrary combined extremes remains unqualified."
+  ]
+}

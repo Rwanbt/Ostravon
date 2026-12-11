@@ -74,6 +74,11 @@ suite|diagnostics_layout_test|60
 suite|player_hud_test|60
 suite|hud_customization_test|60
 suite|settings_menu_test|60
+suite|human_foundation_test|60
+suite|human_adaptive_rig_test|60
+suite|human_groom_test|60
+suite|human_groom_texture_test|60
+suite|human_module_contract_test|60
 suite|slide_rearm_test|60
 suite|stamina_test|60
 suite|vaulting_test|60
