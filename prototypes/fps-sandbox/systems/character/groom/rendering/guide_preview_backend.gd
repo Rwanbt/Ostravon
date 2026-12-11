@@ -296,7 +296,7 @@ func set_hair_shader(enabled: bool) -> bool:
 	if not is_instance_valid(fiber_node) or hair_material==null:
 		return false
 	_hair_shader = enabled
-	fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if enabled else fiber_material
+	_sync_fiber_material()
 	_sync_hair_occlusion()
 	return true
 
@@ -306,6 +306,19 @@ func set_advanced_hair(enabled: bool) -> bool:
 		return false
 	_advanced_hair = enabled
 	return set_hair_shader(_hair_shader)
+
+
+func _sync_fiber_material() -> void:
+	if _anatomical_preview and _lod_level==FiberLod.CARDS and fiber_node.mesh!=null and fiber_node.mesh.get_surface_count()>0:
+		var material: ShaderMaterial = fiber_node.mesh.surface_get_material(0) as ShaderMaterial
+		if material!=null:
+			material.set_shader_parameter("color",fiber_material.albedo_color)
+			for key: String in ["melanin","redness"]:
+				material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
+			material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
+		fiber_node.material_override = null
+	else:
+		fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material
 
 
 ## Material-only strength update. First use lazily bakes a small volume from
@@ -324,7 +337,7 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("occlusion_strength",_occlusion_strength)
 	advanced_hair_material.set_shader_parameter("density_volume",null)
 	_optical_status = {}
-	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
+	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
 		return true
 	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
 	if volume.is_empty() or volume.get("texture")==null:
@@ -362,6 +375,7 @@ func set_hair_settings(settings: Dictionary) -> bool:
 	if settings.has("color"):
 		var color: Color = settings.color
 		fiber_material.albedo_color = Color(color.r,color.g,color.b,1.0)
+	_sync_fiber_material()
 	return true
 
 
@@ -409,10 +423,11 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_"):
+				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
+		_sync_fiber_material()
 		_sync_hair_occlusion()
 	fiber_node.visible = fiber_node.mesh!=null
 

@@ -7,6 +7,7 @@ const FlowField = preload("res://systems/character/groom/rendering/scalp_flow_fi
 const FlowExpansion = preload("res://systems/character/groom/rendering/scalp_flow_expansion.gd")
 const MicroClump = preload("res://systems/character/groom/rendering/scalp_micro_clump.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
+const HairCards = preload("res://systems/character/groom/rendering/scalp_hair_cards.gd")
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
 var _flow_weights: Dictionary = {}
 var _flow_labels: Dictionary = {}
@@ -102,7 +103,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms","card_build_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -172,7 +173,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var selection_at: int = Time.get_ticks_usec()
 	var render_strands: Dictionary = strands
 	var options: Dictionary = volume_options.duplicate(true)
-	if lod_level != FiberLod.REFERENCE:
+	if lod_level != FiberLod.REFERENCE and lod_level != FiberLod.CARDS:
 		if not options.get("max_samples",32) is int:
 			return {}
 		render_strands = FiberLod.select(strands,lod_level,options.get("max_samples",32))
@@ -186,10 +187,19 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	options.spread_m = 0.0
 	var selection_ms: float = (Time.get_ticks_usec()-selection_at)/1000.0
 	var mesh_at: int = Time.get_ticks_usec()
-	var result: Dictionary = Volume.build(render_strands.curves,1,radius,visual_scale,options)
+	var result: Dictionary
+	if lod_level==FiberLod.CARDS:
+		if not options.get("max_samples",32) is int or not options.get("max_vertices",1200000) is int:
+			return {}
+		result = HairCards.build(strands,radius,visual_scale,options.get("max_samples",32),options.get("max_vertices",1200000))
+		result.erase("atlas_image")
+	else:
+		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
 	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
 		return {}
-	if lod_level != FiberLod.REFERENCE:
+	if lod_level == FiberLod.CARDS:
+		result.lod_level = lod_level
+	elif lod_level != FiberLod.REFERENCE:
 		result.lod_level = lod_level
 		result.lod_source_fibers = render_strands.source_fibers
 		result.lod_budget = render_strands.budget
@@ -268,7 +278,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	_clump_key = clump_key
 	_clumped_strands = strands if clumping and not clump_key.is_empty() else {}
 	_clear_result()
-	if result.mesh!=null and result.fibers>0:
+	if result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS:
 		_optical_mesh = weakref(result.mesh)
 		_optical_mesh_state = _surface_state(result.mesh)
 		# LODs retain full-source optical density as a look-development

@@ -6,14 +6,15 @@ const MAX_PARENTS: int = 768
 const REFERENCE: int = 0
 const NEAR: int = 1
 const MID: int = 2
+const CARDS: int = 3
 
 
 static func valid_level(level: int) -> bool:
-	return level >= REFERENCE and level <= MID
+	return level >= REFERENCE and level <= CARDS
 
 
 static func select(strands: Dictionary, level: int, max_samples: int) -> Dictionary:
-	if not valid_level(level) or level == REFERENCE or max_samples < 4 or max_samples > 64:
+	if level < NEAR or level > MID or max_samples < 4 or max_samples > 64:
 		return {}
 	var curves: Variant = strands.get("curves")
 	var parents: Variant = strands.get("parents")

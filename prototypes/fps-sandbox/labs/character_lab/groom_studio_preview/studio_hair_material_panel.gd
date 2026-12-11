@@ -15,6 +15,9 @@ var model_fields: VBoxContainer
 var extra_fields: Dictionary = {}
 var occlusion: SpinBox
 var occlusion_feedback: Label
+var card_label: Label
+var _card_mode: bool = false
+const CARD_FIELDS: Array[String] = ["melanin","redness","primary_roughness"]
 
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
 const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
@@ -37,6 +40,11 @@ func build() -> void:
 	enabled.tooltip_text = "Matériau expérimental original; désactiver pour comparer avec le matériau standard."
 	enabled.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(enabled)
+	card_label = Label.new()
+	card_label.text = "Shader des cartes · automatique"
+	card_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(card_label)
+	card_label.hide()
 	advanced = Button.new()
 	advanced.text = "Réglages"
 	advanced.toggle_mode = true
@@ -90,7 +98,7 @@ func build() -> void:
 	feedback.add_theme_font_size_override("font_size",12)
 	controls.add_child(feedback)
 	controls.hide()
-	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and enabled.button_pressed)
+	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and (_card_mode or enabled.button_pressed))
 	enabled.toggled.connect(_toggle)
 
 
@@ -131,17 +139,36 @@ func _add_extra_field(key: String) -> void:
 
 
 func _toggle(active: bool) -> void:
-	advanced.disabled = not active
-	controls.visible = active and advanced.button_pressed
+	advanced.disabled = not active and not _card_mode
+	controls.visible = (active or _card_mode) and advanced.button_pressed
 	shader_requested.emit(active)
+
+
+func set_card_mode(active: bool) -> void:
+	if _card_mode==active:
+		return
+	_card_mode = active
+	card_label.visible = active
+	enabled.visible = not active
+	advanced.disabled = not active and not enabled.button_pressed
+	controls.visible = advanced.button_pressed and (active or enabled.button_pressed)
+	model_menu.visible = not active
+	model_fields.visible = not active and model_menu.selected==1
+	for key: String in fields:
+		fields[key].get_parent().visible = not active or key in CARD_FIELDS
+	feedback.text = "Atlas procédural · pigment et rugosité ajustables." if active else "Aperçu de matériau uniquement, non enregistré."
 
 
 func _reset() -> void:
 	var defaults: Dictionary = {}
 	for key: String in LABELS:
+		if _card_mode and key not in CARD_FIELDS:
+			continue
 		fields[key].set_value_no_signal(HairMaterial.DEFAULTS[key])
 		defaults[key] = HairMaterial.DEFAULTS[key]
 	settings_requested.emit(defaults)
+	if _card_mode:
+		return
 	var extra: Dictionary = {}
 	for key: String in EXTRA_LABELS:
 		extra_fields[key].set_value_no_signal(HairAdvanced.DEFAULTS[key])

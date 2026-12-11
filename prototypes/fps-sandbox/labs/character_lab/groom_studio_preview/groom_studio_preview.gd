@@ -626,7 +626,8 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("LOD 0 · fibres de référence",0)
 	fiber_lod_menu.add_item("LOD 1 · 50 % des fibres / 14 points max",1)
 	fiber_lod_menu.add_item("LOD 2 · 25 % des fibres / 10 points max (exp.)",2)
-	fiber_lod_menu.tooltip_text = "Réduction expérimentale des fibres anatomiques. Les attaches et chaque parent doivent rester représentés. La densité source reste inchangée."
+	fiber_lod_menu.add_item("Cartes capillaires · prototype (sans attaches)",3)
+	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans, incompatible avec les attaches. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
 	fiber_lod_menu.hide()
@@ -850,10 +851,11 @@ func _toggle_fibers(enabled: bool) -> void:
 		micro_flyaway.value*0.01 if anatomical_toggle.button_pressed else 0.0,
 		fiber_lod_menu.get_selected_id() if anatomical_toggle.button_pressed else 0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
+			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
 			fiber_lod_menu.select(0)
 			_toggle_fibers(true)
 			if fiber_toggle.button_pressed:
-				_set_status("Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée.")
+				_set_status("Cartes incompatibles avec la géométrie ou les attaches. Référence conservée." if rejected_cards else "Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée.")
 			return
 		fiber_toggle.set_pressed_no_signal(false)
 		backend.set_fiber_preview(false)
@@ -875,6 +877,8 @@ func _change_fiber_filter(index: int) -> void:
 	_set_status("Filtrage de l'aperçu modifié · géométrie inchangée.")
 
 func _update_fiber_info() -> void:
+	if hair_panel!=null:
+		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
 	_update_occlusion_feedback()
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
@@ -884,12 +888,17 @@ func _update_fiber_info() -> void:
 	elif not backend.fiber_node.visible:
 		fiber_info.text = "Aperçu indisponible : budget ou géométrie invalide."
 	else:
-		fiber_info.text = "%d fibres · %d triangles · %.0f ms CPU · %d racines omises"%[stats.fibers,stats.triangles,stats.build_ms,stats.skipped_roots]
+		if stats.has("card_count"):
+			fiber_info.text = "%d cartes · %d triangles · %.0f ms CPU · %d fibres source"%[stats.card_count,stats.triangles,stats.build_ms,stats.fibers]
+		else:
+			fiber_info.text = "%d fibres · %d triangles · %.0f ms CPU · %d racines omises"%[stats.fibers,stats.triangles,stats.build_ms,stats.skipped_roots]
 		if volume_toggle.button_pressed:
 			fiber_info.text += "\n%d sommets · %d enfants attachés · %d omis"%[stats.vertices,stats.get("attached_corrected",0),stats.get("attached_omitted",0)]
 			if stats.has("surface_samples"):
 				fiber_info.text += "\n%d racines individuelles · %d omises · %d attachées"%[stats.surface_samples,stats.surface_omitted,stats.surface_attached]
-				if stats.has("lod_level"):
+				if stats.has("card_count"):
+					fiber_info.text += "\nAtlas %d × %d · projection max %.1f mm · aperçu expérimental"%[stats.card_atlas_width,stats.card_atlas_height,stats.card_max_projection_depth_m*1000.0]
+				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):
 					fiber_info.text += "\nCache : maillage réutilisé"
