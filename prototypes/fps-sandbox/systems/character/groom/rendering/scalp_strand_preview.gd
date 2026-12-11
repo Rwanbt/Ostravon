@@ -5,6 +5,7 @@ const Strands = preload("res://systems/character/groom/rendering/scalp_strand_ex
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const FlowField = preload("res://systems/character/groom/rendering/scalp_flow_field.gd")
 const FlowExpansion = preload("res://systems/character/groom/rendering/scalp_flow_expansion.gd")
+const FrontalLength = preload("res://systems/character/groom/rendering/scalp_frontal_length.gd")
 const Drape = preload("res://systems/character/groom/rendering/scalp_drape_relaxation.gd")
 const MicroClump = preload("res://systems/character/groom/rendering/scalp_micro_clump.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
@@ -113,7 +114,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -185,6 +186,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = Drape.apply(pre_drape_strands,base_strands,labels,head)
 		if strands.is_empty():
 			return {}
+	if lod_level==FiberLod.LAYERED_FRONTAL_LENGTH:
+		strands = FrontalLength.apply(pre_drape_strands,samples,prepared.curves,labels,regional_taper)
+		if strands.is_empty():
+			return {}
 	var selection_at: int = Time.get_ticks_usec()
 	var render_strands: Dictionary = strands
 	var options: Dictionary = volume_options.duplicate(true)
@@ -204,7 +209,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
 	if FiberLod.is_layered(lod_level):
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE],lod_level==FiberLod.LAYERED_UPPER)
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE,FiberLod.LAYERED_FRONTAL_LENGTH],lod_level==FiberLod.LAYERED_UPPER)
 	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")
@@ -274,6 +279,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	if lod_level==FiberLod.LAYERED_DRAPE:
 		for metric: Variant in strands:
 			if str(metric).begins_with("drape_"):
+				result[metric] = strands[metric]
+	if lod_level==FiberLod.LAYERED_FRONTAL_LENGTH:
+		for metric: Variant in strands:
+			if str(metric).begins_with("frontal_length_"):
 				result[metric] = strands[metric]
 	# Publish only after every stage succeeds. A rejected build leaves
 	# the previous successful sampling, stencils and result intact.

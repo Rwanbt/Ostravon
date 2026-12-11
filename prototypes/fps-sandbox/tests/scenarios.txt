@@ -165,6 +165,8 @@ suite|human_groom_coverage_layers_studio_test|240
 suite|human_groom_upper_studio_test|240
 suite|human_groom_drape_test|60
 suite|human_groom_drape_studio_test|300
+suite|human_groom_frontal_length_test|60
+suite|human_groom_frontal_length_studio_test|300
 suite|human_groom_group_ux_test|60
 suite|human_groom_workspace_test|60
 network|basic|

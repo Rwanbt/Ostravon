@@ -340,6 +340,13 @@ func _capture(name: String, masks: Dictionary, skin: ShaderMaterial) -> void:
 				total += tile.pixels
 			expect(total==metrics.scalp_pixels,"Regional diagnostic accounts for all scalp pixels")
 			record.regions = regional
+		if masks[view].has("bands"):
+			var bands: Dictionary = Coverage.measure_bands(geometry,combined,masks[view])
+			var total: int = 0
+			for band: Dictionary in bands.values():
+				total += band.get("scalp_pixels",0)
+			expect(total==metrics.scalp_pixels,"Anatomical diagnostic accounts for all scalp pixels")
+			record.bands = bands
 		records.append(record)
 		print("H2 CAPTURE ",stem," ",metrics)
 		if surface>=0:

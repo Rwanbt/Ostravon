@@ -158,3 +158,56 @@ static func regions(fibers: Image, layered: Image, mask: Dictionary) -> Dictiona
 				minimum = minf(minimum,m.fiber_fraction)
 		cells.append(cell)
 	return {"bounds":[lo.x,lo.y,extent.x,extent.y],"cells":cells,"min_fraction_100px":minimum}
+
+## Neutral anatomy-only band diagnostic, separate from the image-relative grid.
+## The source mask has a lateral cutoff as well as a vertical hairline.
+## Do not count the lateral cutoff as a frontal hairline defect.
+const BAND_NAMES: Array[String] = ["edge_0_3mm","transition_3_7mm","dense_7_18mm","upper_18mm_plus","lateral_cutoff","other_scalp","unclassified"]
+static func band_material() -> ShaderMaterial:
+	var result: ShaderMaterial = material()
+	result.shader.code = result.shader.code.replace(
+		"ALBEDO = margin>=0.0 ? vec3(0.0,0.0,1.0) : (face ? vec3(1.0,0.0,0.0) : vec3(0.0));",
+		"""float vertical = p.y-boundary;
+		float lateral = 0.075-abs(p.x);
+		if (margin<0.0) { ALBEDO=vec3(0.0); }
+		else if (azimuth>65.0) { ALBEDO=vec3(1.0,0.0,1.0); }
+		else if (lateral<0.007 && lateral<vertical) { ALBEDO=vec3(0.0,1.0,1.0); }
+		else if (vertical<0.003) { ALBEDO=vec3(1.0,0.0,0.0); }
+		else if (vertical<0.007) { ALBEDO=vec3(0.0,1.0,0.0); }
+		else if (vertical<0.018) { ALBEDO=vec3(0.0,0.0,1.0); }
+		else { ALBEDO=vec3(1.0,1.0,0.0); }""")
+	return result
+
+static func band_masks(image: Image, mask: Dictionary) -> Dictionary:
+	if image==null or image.get_size()!=mask.get("size") or mask.get("scalp",PackedInt32Array()).is_empty():
+		return {}
+	var copy: Image = image.duplicate()
+	copy.convert(Image.FORMAT_RGBA8)
+	var pixels: PackedByteArray = copy.get_data()
+	var result: Dictionary = {}
+	for name: String in BAND_NAMES:
+		result[name] = PackedInt32Array()
+	var palette: Dictionary = {4:0,2:1,1:2,6:3,3:4,5:5}
+	for index: int in mask.scalp:
+		if index<0 or index+2>=pixels.size():
+			return {}
+		var code: int = 0
+		var ambiguous: bool = false
+		for channel: int in 3:
+			var value: int = pixels[index+channel]
+			if value>140:
+				code |= 1<<(2-channel)
+			elif value>60:
+				ambiguous = true
+		var name: String = BAND_NAMES[6 if ambiguous else palette.get(code,6)]
+		result[name].append(index)
+	return result
+
+static func measure_bands(fibers: Image, layered: Image, mask: Dictionary) -> Dictionary:
+	if not mask.get("bands") is Dictionary:
+		return {}
+	var result: Dictionary = {}
+	for name: String in BAND_NAMES:
+		var pixels: PackedInt32Array = mask.bands.get(name,PackedInt32Array())
+		result[name] = {"scalp_pixels":0} if pixels.is_empty() else measure_layers(fibers,layered,{"size":mask.size,"scalp":pixels})
+	return result

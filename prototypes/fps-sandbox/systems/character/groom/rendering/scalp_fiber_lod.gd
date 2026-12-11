@@ -13,14 +13,15 @@ const LAYERED_ADAPTIVE: int = 6
 const LAYERED_COVERAGE: int = 7
 const LAYERED_UPPER: int = 8
 const LAYERED_DRAPE: int = 9
+const LAYERED_FRONTAL_LENGTH: int = 10
 
 
 static func valid_level(level: int) -> bool:
-	return level >= REFERENCE and level <= LAYERED_DRAPE
+	return level >= REFERENCE and level <= LAYERED_FRONTAL_LENGTH
 
 
 static func is_layered(level: int) -> bool:
-	return level in [LAYERED,LAYERED_ADAPTIVE,LAYERED_COVERAGE,LAYERED_UPPER,LAYERED_DRAPE]
+	return level in [LAYERED,LAYERED_ADAPTIVE,LAYERED_COVERAGE,LAYERED_UPPER,LAYERED_DRAPE,LAYERED_FRONTAL_LENGTH]
 
 
 static func select(strands: Dictionary, level: int, max_samples: int) -> Dictionary:
