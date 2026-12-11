@@ -35,6 +35,15 @@ func _run() -> void:
 	gallery.density.select(2)
 	gallery._rebuild()
 	_expect(gallery.hybrid != null and gallery.hybrid.segments==0 and gallery.hybrid.triangle_count()<131072,"Adaptive profile uses actual triangle count")
+	gallery.detail.select(4)
+	gallery.distance.value=1.8
+	gallery._position_cameras()
+	_expect(gallery.hybrid.progressive_active and gallery.hybrid.geometry_node.visible,"Progressive option uses geomorph shader")
+	gallery.distance.value=13.0
+	_expect(gallery.hybrid.progressive_active and gallery.hybrid.triangle_count()==2,"Progressive far mode")
+	gallery.detail.select(1)
+	gallery._position_cameras()
+	_expect(not gallery.hybrid.progressive_active and gallery.hybrid.geometry_node.material_override==gallery.hybrid.native_material,"Forced mode leaves progressive shader")
 	gallery.material_select.select(1)
 	gallery._refresh_revisions()
 	_expect(gallery.hybrid!=null and is_equal_approx(gallery.patches[1].rotation_degrees.x,90.0),"Brick wall shares floor geometry frame")

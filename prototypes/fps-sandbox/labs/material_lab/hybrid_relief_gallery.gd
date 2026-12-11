@@ -35,7 +35,7 @@ func _ready() -> void:
 	revision_select = _options(toolbar,[])
 	density = _options(toolbar,["128 subdivisions","256 subdivisions","Adaptatif 256 (1,2 mm)"])
 	density.select(0)
-	detail = _options(toolbar,["Auto","Géométrie","POM","Normales"])
+	detail = _options(toolbar,["Auto (seuils)","Géométrie","POM","Normales","Auto progressif"])
 	var lights := _options(toolbar,MaterialLabStage.LIGHTS)
 	lights.item_selected.connect(func(i: int):
 		for stage: MaterialLabStage in stages:
@@ -170,7 +170,9 @@ func _position_cameras() -> void:
 		stage._camera.fov = 48.0
 		stage._camera.position = target+offset*distance.value
 		stage._camera.look_at(target)
-	if detail.selected == 0:
+	if detail.selected == 4:
+		hybrid.update_progressive(stages[1]._camera.global_position)
+	elif detail.selected == 0:
 		hybrid.update_distance(distance.value)
 	else:
 		match detail.selected:
@@ -178,6 +180,6 @@ func _position_cameras() -> void:
 			2: hybrid.set_detail(HybridReliefPatch.Detail.PARALLAX)
 			3: hybrid.set_detail(HybridReliefPatch.Detail.NORMAL)
 	var names := ["GÉOMÉTRIE","POM","NORMALES"]
-	captions[1].text = "B / "+names[hybrid.current_detail]
-	status.text = "%.1f m • %.0f° • A : 2 triangles • B : %d triangles • Tuile 1,6 m • Relief visuel expérimental ; transitions non fondues." % [
-		distance.value,angle.value,hybrid.triangle_count()]
+	captions[1].text = "B / "+names[hybrid.current_detail]+(" PROGRESSIF" if hybrid.progressive_active else "")
+	status.text = "%.1f m • %.0f° • A : 2 triangles • B : %d triangles • Tuile 1,6 m • Relief expérimental • %s." % [
+		distance.value,angle.value,hybrid.triangle_count(),"morph spatial + POM résiduel" if hybrid.progressive_active else "transitions instantanées"]
