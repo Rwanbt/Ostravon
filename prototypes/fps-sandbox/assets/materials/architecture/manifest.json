@@ -1,0 +1,26 @@
+{
+  "atlas": {
+    "max_shader_lod": 4,
+    "padding": 64,
+    "row_height": 256,
+    "rows": [
+      "sill",
+      "lintel"
+    ],
+    "size": [
+      1024,
+      512
+    ],
+    "u_repeat_m": 1
+  },
+  "files": {
+    "runoff_albedo.png": "860b5fb66372e10c61a4670e0f258ed2b1b04d563d220ddc55ca48350d075bd8",
+    "trim_albedo.png": "ef1f5c466fb65afb2fbc4b9c2eb1943008b86847681e21053714442e5a83de14",
+    "trim_normal.png": "30d15f2e9267eb419a888fa79595a1fd1935903b21fc35e66c33456d231cdbe8",
+    "trim_orm.png": "38bdc7fd451ccfd108872e35e4b5f6939c27f9d2ec6489c2b995e13f0ad24cdf"
+  },
+  "origin": "original analytic CPU recipe, no external image",
+  "schema": 1,
+  "seed": 68104,
+  "status": "technical candidate"
+}

@@ -1,0 +1,31 @@
+{
+  "fixture": "synthetic Python-staged candidate, not generated plaster art",
+  "renderer": "Forward+ Vulkan llvmpipe LLVM 21.1.8",
+  "resolution": [
+    320,
+    240
+  ],
+  "mean_absolute_rgb_difference": {
+    "candidate_native": [
+      13.514674479166667,
+      12.605885416666666,
+      11.870377604166666
+    ],
+    "candidate_macro": [
+      4.090885416666667,
+      4.1115494791666665,
+      4.1381640625
+    ],
+    "candidate_stochastic": [
+      4.113958333333334,
+      4.125989583333333,
+      4.154817708333334
+    ]
+  },
+  "sha256": {
+    "master": "28d8fe65783d45a2c0b530b67fc731ddf8778598bef5a2fdd2a15660b1512bfe",
+    "candidate_native": "71420f8e267e8802fe5ab6673f4d7480ffdfb90aa96f9677b79223a5a13de90e",
+    "candidate_macro": "6c3f4c648ef1577afdca00791a6958032b7b59e49e8c3f14510f887d0d3dd08c",
+    "candidate_stochastic": "685829de9746a801d813014ded141a02c2b1bad27044d07c18384c5e05b7e9ee"
+  }
+}

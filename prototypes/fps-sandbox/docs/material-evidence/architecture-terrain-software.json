@@ -1,0 +1,43 @@
+{
+  "renderer": "Godot 4.7.2 Forward+ Vulkan software llvmpipe LLVM 21.1.8",
+  "resolution": [
+    640,
+    360
+  ],
+  "scenes": {
+    "facade": {
+      "mean_absolute_rgb_difference": [
+        2.478854166666667,
+        3.7682508680555555,
+        4.032660590277778
+      ],
+      "sha256": {
+        "0": "98c5503b522b31e0005f6ad67c8af5b9070a8280bfd719d8b85429ba56fba5d9",
+        "1": "d9ca6a173a19798e5c36ade90a85b0fcd87bf5aab08916da924007bcb875d56c"
+      }
+    },
+    "terrain": {
+      "mean_absolute_rgb_difference": [
+        2.3156640625,
+        2.106605902777778,
+        1.5603776041666666
+      ],
+      "sha256": {
+        "0": "08fbf35af8d50a3a54e3d884f36907238ee0bad7670f42c0f47aecca1aeb0b6f",
+        "1": "5aeaf649767b28adc2ca6492a2f08f70d750e9321537dddec4e09dd02cfc8711"
+      }
+    },
+    "terrain_pbr": {
+      "mean_absolute_rgb_difference": [
+        2.3290494791666667,
+        2.135533854166667,
+        1.6327083333333334
+      ],
+      "sha256": {
+        "0": "978dfcb7a8514f936972bf23548147a5772fe6ccdfe726c8ddd448b184d26e83",
+        "1": "47ce02994589c12f93a0810b999eb204b30fee0e7da8b1c41e0839536e1aed09"
+      }
+    }
+  },
+  "qualification": "render smoke, original procedural masters, not hardware performance"
+}

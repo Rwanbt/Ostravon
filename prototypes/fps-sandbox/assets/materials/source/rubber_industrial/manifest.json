@@ -1,0 +1,124 @@
+{
+  "height_convention": "0 low, 1 high; depth runtime inverted and quantized to 8 bits",
+  "id": "rubber_industrial",
+  "normal_convention": "OpenGL +Y; image v down, tangent Y up",
+  "origin": "ostravon_procedural",
+  "pattern": "structured",
+  "provisional_seam_gate": true,
+  "qualification": "candidate",
+  "recipe": "rubber_industrial_v1",
+  "recipe_hashes": {
+    "build_final_materials.py": "ca8032bcedee80855f2b9a8523500a15ede69fc303e1ca39e6ba352a28f2748c",
+    "build_originals.py": "222033875a0aeb67fec0731dc7d3a43194f4debdf256042aecc788d9129cfa6d",
+    "final_material_recipes.py": "617fc15ef5637356db1ff0adafeedfb2c4b48b1844f1b91ca5f8b91c37d26b51",
+    "original_pbr.py": "f3bc6f0e06c510999381c8177ca32b37594f12a194039fb31e5c2b5449de641a",
+    "original_recipes.py": "d584ac8cfd7e3c4a0f51469fa51062e7bf8590ead52ae060602e1ef2cd43f905"
+  },
+  "recipe_version": 1,
+  "relief_m": 0.006,
+  "resolution": [
+    1024,
+    1024
+  ],
+  "revision": 1,
+  "runtime_files": {
+    "albedo.png": "6b81f20c66b74dff200c56aa7889d463c442db3b860aba12e0ccdcdcefc9613b",
+    "depth.png": "ccd59ed1cf05e170847fbfdaad2e30687e408c7445521168735271778cd493f1",
+    "material.tres": "833a2d020707f4205b4b3cabc6114917fe9db3786108f679993f7d525a7c4483",
+    "normal.png": "97b1039ec53896a35714094898511c32f76657446366315e8566a295ddd7c008",
+    "orm.png": "8156673cd538a59d1ba235feb91a625ec6300969c339779a339ffe500683696d"
+  },
+  "schema_version": 1,
+  "seam_metrics": {
+    "albedo.png": {
+      "x": {
+        "edge_p95": 0.003921568393707275,
+        "gradient_edge_p95": 0.0156862735748291,
+        "gradient_interior_p95": 0.0156862735748291,
+        "gradient_ratio": 1.0,
+        "interior_p95": 0.0156862735748291,
+        "ratio": 0.25
+      },
+      "y": {
+        "edge_p95": 0.003921568393707275,
+        "gradient_edge_p95": 0.0156862735748291,
+        "gradient_interior_p95": 0.0156862735748291,
+        "gradient_ratio": 1.0,
+        "interior_p95": 0.0156862735748291,
+        "ratio": 0.25
+      }
+    },
+    "depth.png": {
+      "x": {
+        "edge_p95": 0.003921568393707275,
+        "gradient_edge_p95": 0.00784313678741455,
+        "gradient_interior_p95": 0.047058820724487305,
+        "gradient_ratio": 0.16666666666666666,
+        "interior_p95": 0.11372548341751099,
+        "ratio": 0.034482758620689655
+      },
+      "y": {
+        "edge_p95": 0.003921568393707275,
+        "gradient_edge_p95": 0.00784313678741455,
+        "gradient_interior_p95": 0.047058820724487305,
+        "gradient_ratio": 0.16666666666666666,
+        "interior_p95": 0.11372548341751099,
+        "ratio": 0.034482758620689655
+      }
+    },
+    "normal.png": {
+      "x": {
+        "edge_p95": 0.007843166589736938,
+        "gradient_edge_p95": 0.035294175148010254,
+        "gradient_interior_p95": 0.031372517347335815,
+        "gradient_ratio": 1.1250029685937035,
+        "interior_p95": 0.03529411554336548,
+        "ratio": 0.22222306662140687
+      },
+      "y": {
+        "edge_p95": 0.007843166589736938,
+        "gradient_edge_p95": 0.003921598196029663,
+        "gradient_interior_p95": 0.027451008558273315,
+        "gradient_ratio": 0.14285807341849935,
+        "interior_p95": 0.0313725471496582,
+        "ratio": 0.25000094994908273
+      }
+    },
+    "orm.png": {
+      "x": {
+        "edge_p95": 0.0,
+        "gradient_edge_p95": 0.0,
+        "gradient_interior_p95": 0.011764705181121826,
+        "gradient_ratio": 0.0,
+        "interior_p95": 0.023529410362243652,
+        "ratio": 0.0
+      },
+      "y": {
+        "edge_p95": 0.0,
+        "gradient_edge_p95": 0.0,
+        "gradient_interior_p95": 0.011764705181121826,
+        "gradient_ratio": 0.0,
+        "interior_p95": 0.023529410362243652,
+        "ratio": 0.0
+      }
+    }
+  },
+  "seed": 51523,
+  "source_files": {
+    "albedo.png": "6b81f20c66b74dff200c56aa7889d463c442db3b860aba12e0ccdcdcefc9613b",
+    "ao.png": "1f6992ea174c4715f10c48e13801df41069583dfb024903aca607a8e0d45d4eb",
+    "height16.png": "4e7bf277309c1854cf123333c0b3c8169978762ba049cc7bea80b29b957c9b6f",
+    "mask.png": "0fd14e4dfedd3c31e328e280e372a61968096c2b693e833d518fd3a3e7890ec8",
+    "metallic.png": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+    "roughness.png": "1b2671488ee74022cbe8008782afcd11657b07fb9f1f4e4ac238f734319445d9"
+  },
+  "source_license": "project-authored; distribution license pending maintainer review",
+  "tile_meters": [
+    2.0,
+    2.0
+  ],
+  "tool_versions": {
+    "numpy": "2.5.4",
+    "pillow": "13.0.0"
+  }
+}

@@ -1,0 +1,1129 @@
+{
+  "materials": {
+    "asphalt_road": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.010290155187249184,
+          "adjacent_rms_y": 0.010270152240991592,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 2.9296875,
+          "p95_abs_laplacian": 0.034526631236076355,
+          "removed_detail_rms": 0.007115569896996021,
+          "rms_contrast": 0.025067202746868134,
+          "texels_per_m": 341.3333333333333
+        },
+        {
+          "adjacent_rms_x": 0.016194770112633705,
+          "adjacent_rms_y": 0.01613299921154976,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 5.859375,
+          "p95_abs_laplacian": 0.06895517557859421,
+          "removed_detail_rms": 0.010989317670464516,
+          "rms_contrast": 0.02403608337044716,
+          "texels_per_m": 170.66666666666666
+        },
+        {
+          "adjacent_rms_x": 0.021767806261777878,
+          "adjacent_rms_y": 0.02163737826049328,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 11.71875,
+          "p95_abs_laplacian": 0.11359389126300812,
+          "removed_detail_rms": 0.014481350779533386,
+          "rms_contrast": 0.02137681469321251,
+          "texels_per_m": 85.33333333333333
+        },
+        {
+          "adjacent_rms_x": 0.019921952858567238,
+          "adjacent_rms_y": 0.01995175890624523,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 23.4375,
+          "p95_abs_laplacian": 0.12176623940467834,
+          "rms_contrast": 0.015724461525678635,
+          "texels_per_m": 42.666666666666664
+        }
+      ],
+      "crop_extent_m": 0.75,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "e14e472d63f3bde6464aa8d15c632f41be704894111088c3f2576be3e099b643",
+      "tile_meters": 3.0
+    },
+    "brick_red": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.007693267893046141,
+          "adjacent_rms_y": 0.008631269447505474,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.5625,
+          "p95_abs_laplacian": 0.03291521221399307,
+          "removed_detail_rms": 0.005591592751443386,
+          "rms_contrast": 0.023551424965262413,
+          "texels_per_m": 640.0
+        },
+        {
+          "adjacent_rms_x": 0.009975137189030647,
+          "adjacent_rms_y": 0.01160250511020422,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 3.125,
+          "p95_abs_laplacian": 0.05111182481050491,
+          "removed_detail_rms": 0.007060070522129536,
+          "rms_contrast": 0.022878019139170647,
+          "texels_per_m": 320.0
+        },
+        {
+          "adjacent_rms_x": 0.010859718546271324,
+          "adjacent_rms_y": 0.013540494255721569,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 6.25,
+          "p95_abs_laplacian": 0.05704197287559509,
+          "removed_detail_rms": 0.008982254192233086,
+          "rms_contrast": 0.021761413663625717,
+          "texels_per_m": 160.0
+        },
+        {
+          "adjacent_rms_x": 0.01114391814917326,
+          "adjacent_rms_y": 0.015692193061113358,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 12.5,
+          "p95_abs_laplacian": 0.06312548369169235,
+          "rms_contrast": 0.019821155816316605,
+          "texels_per_m": 80.0
+        }
+      ],
+      "crop_extent_m": 0.4,
+      "pattern": "structured",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "edcbc3ede8fd5a8a6e47ea55dc812af7ca571f6f88faf0557899ec40a5445690",
+      "tile_meters": 1.6
+    },
+    "cobble_stone": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.008299671113491058,
+          "adjacent_rms_y": 0.008306222036480904,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.5625,
+          "p95_abs_laplacian": 0.032246075570583344,
+          "removed_detail_rms": 0.005746981129050255,
+          "rms_contrast": 0.0337209589779377,
+          "texels_per_m": 640.0
+        },
+        {
+          "adjacent_rms_x": 0.011933783069252968,
+          "adjacent_rms_y": 0.011954558081924915,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 3.125,
+          "p95_abs_laplacian": 0.05099736154079437,
+          "removed_detail_rms": 0.008294163271784782,
+          "rms_contrast": 0.03322762995958328,
+          "texels_per_m": 320.0
+        },
+        {
+          "adjacent_rms_x": 0.016115352511405945,
+          "adjacent_rms_y": 0.016234826296567917,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 6.25,
+          "p95_abs_laplacian": 0.06728876382112503,
+          "removed_detail_rms": 0.011044304817914963,
+          "rms_contrast": 0.03217580169439316,
+          "texels_per_m": 160.0
+        },
+        {
+          "adjacent_rms_x": 0.021683475002646446,
+          "adjacent_rms_y": 0.02174360491335392,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 12.5,
+          "p95_abs_laplacian": 0.10291153937578201,
+          "rms_contrast": 0.03022094815969467,
+          "texels_per_m": 80.0
+        }
+      ],
+      "crop_extent_m": 0.4,
+      "pattern": "structured",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "2074bb823968f83e78eb7b8fe1430467d8607f91706f20765891a33c7f8a53d0",
+      "tile_meters": 1.6
+    },
+    "concrete_rough": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.02137441374361515,
+          "adjacent_rms_y": 0.021334277465939522,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.201171875,
+          "p95_abs_laplacian": 0.0881967544555664,
+          "removed_detail_rms": 0.014562397263944149,
+          "rms_contrast": 0.048121508210897446,
+          "texels_per_m": 832.520325203252
+        },
+        {
+          "adjacent_rms_x": 0.02730129472911358,
+          "adjacent_rms_y": 0.02725249156355858,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 2.40234375,
+          "p95_abs_laplacian": 0.14098231494426727,
+          "removed_detail_rms": 0.01789362169802189,
+          "rms_contrast": 0.045865196734666824,
+          "texels_per_m": 416.260162601626
+        },
+        {
+          "adjacent_rms_x": 0.023914294317364693,
+          "adjacent_rms_y": 0.02379222959280014,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 4.8046875,
+          "p95_abs_laplacian": 0.14002425968647003,
+          "removed_detail_rms": 0.015134111046791077,
+          "rms_contrast": 0.04223072901368141,
+          "texels_per_m": 208.130081300813
+        },
+        {
+          "adjacent_rms_x": 0.01697421818971634,
+          "adjacent_rms_y": 0.016929378733038902,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 9.609375,
+          "p95_abs_laplacian": 0.09643455594778061,
+          "rms_contrast": 0.039425794035196304,
+          "texels_per_m": 104.0650406504065
+        }
+      ],
+      "crop_extent_m": 0.3075,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "9b22d5c36b78175b1ebb8e93abe4db6d7fe4cdf28794d6dda14474020fd3a61d",
+      "tile_meters": 1.23
+    },
+    "concrete_smooth": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.017418894916772842,
+          "adjacent_rms_y": 0.01744464971125126,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 2.03125,
+          "p95_abs_laplacian": 0.07202613353729248,
+          "removed_detail_rms": 0.01186584122478962,
+          "rms_contrast": 0.05055944249033928,
+          "texels_per_m": 492.30769230769226
+        },
+        {
+          "adjacent_rms_x": 0.022087493911385536,
+          "adjacent_rms_y": 0.02209973894059658,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 4.0625,
+          "p95_abs_laplacian": 0.11720214784145355,
+          "removed_detail_rms": 0.014381780289113522,
+          "rms_contrast": 0.04914731904864311,
+          "texels_per_m": 246.15384615384613
+        },
+        {
+          "adjacent_rms_x": 0.01831681840121746,
+          "adjacent_rms_y": 0.018274514004588127,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 8.125,
+          "p95_abs_laplacian": 0.10666587948799133,
+          "removed_detail_rms": 0.011561141349375248,
+          "rms_contrast": 0.046995993703603745,
+          "texels_per_m": 123.07692307692307
+        },
+        {
+          "adjacent_rms_x": 0.013259519822895527,
+          "adjacent_rms_y": 0.013136832974851131,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 16.25,
+          "p95_abs_laplacian": 0.07043203711509705,
+          "rms_contrast": 0.04555176571011543,
+          "texels_per_m": 61.53846153846153
+        }
+      ],
+      "crop_extent_m": 0.52,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "a1a2fb1e0be639820bf28c6e89237532cd5e5c5835281308ff219206784f18ea",
+      "tile_meters": 2.08
+    },
+    "fabric_denim": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.03453761339187622,
+          "adjacent_rms_y": 0.034581508487463,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 0.09765625,
+          "p95_abs_laplacian": 0.12585419416427612,
+          "removed_detail_rms": 0.023985641077160835,
+          "rms_contrast": 0.09808118641376495,
+          "texels_per_m": 10240.0
+        },
+        {
+          "adjacent_rms_x": 0.05482206493616104,
+          "adjacent_rms_y": 0.054895829409360886,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 0.1953125,
+          "p95_abs_laplacian": 0.2399335354566574,
+          "removed_detail_rms": 0.03807905316352844,
+          "rms_contrast": 0.09510314464569092,
+          "texels_per_m": 5120.0
+        },
+        {
+          "adjacent_rms_x": 0.07629159837961197,
+          "adjacent_rms_y": 0.07638715952634811,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 0.390625,
+          "p95_abs_laplacian": 0.3024631142616272,
+          "removed_detail_rms": 0.050339680165052414,
+          "rms_contrast": 0.08714696764945984,
+          "texels_per_m": 2560.0
+        },
+        {
+          "adjacent_rms_x": 0.10102758556604385,
+          "adjacent_rms_y": 0.10106411576271057,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 0.78125,
+          "p95_abs_laplacian": 0.5335676670074463,
+          "rms_contrast": 0.07113725692033768,
+          "texels_per_m": 1280.0
+        }
+      ],
+      "crop_extent_m": 0.025,
+      "pattern": "directional",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "7c2beac396313e871f9c931829c637e26139eed180ed3bb2c3789ee1cb5459a9",
+      "tile_meters": 0.1
+    },
+    "grass_ground": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.007129879202693701,
+          "adjacent_rms_y": 0.007125817704945803,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 2.451171875,
+          "p95_abs_laplacian": 0.026278816163539886,
+          "removed_detail_rms": 0.0048947446048259735,
+          "rms_contrast": 0.030809516087174416,
+          "texels_per_m": 407.9681274900399
+        },
+        {
+          "adjacent_rms_x": 0.010478142648935318,
+          "adjacent_rms_y": 0.010485408827662468,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 4.90234375,
+          "p95_abs_laplacian": 0.04697329178452492,
+          "removed_detail_rms": 0.007039379328489304,
+          "rms_contrast": 0.030418215319514275,
+          "texels_per_m": 203.98406374501994
+        },
+        {
+          "adjacent_rms_x": 0.01381141971796751,
+          "adjacent_rms_y": 0.013832359574735165,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 9.8046875,
+          "p95_abs_laplacian": 0.05802571028470993,
+          "removed_detail_rms": 0.00937479455024004,
+          "rms_contrast": 0.0295924823731184,
+          "texels_per_m": 101.99203187250997
+        },
+        {
+          "adjacent_rms_x": 0.01913575828075409,
+          "adjacent_rms_y": 0.01924344152212143,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 19.609375,
+          "p95_abs_laplacian": 0.08996665477752686,
+          "rms_contrast": 0.02806827798485756,
+          "texels_per_m": 50.996015936254985
+        }
+      ],
+      "crop_extent_m": 0.6275,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "737d79f60f5c2cffa6154871efac4fc7a136c9bb5f96823c6a4cd153727ad1fe",
+      "tile_meters": 2.51
+    },
+    "gravel_ground": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.019338643178343773,
+          "adjacent_rms_y": 0.019390057772397995,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 2.197265625,
+          "p95_abs_laplacian": 0.057258471846580505,
+          "removed_detail_rms": 0.013450032100081444,
+          "rms_contrast": 0.0692395567893982,
+          "texels_per_m": 455.1111111111111
+        },
+        {
+          "adjacent_rms_x": 0.03189995884895325,
+          "adjacent_rms_y": 0.03196169435977936,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 4.39453125,
+          "p95_abs_laplacian": 0.1226399838924408,
+          "removed_detail_rms": 0.02186417579650879,
+          "rms_contrast": 0.06792063266038895,
+          "texels_per_m": 227.55555555555554
+        },
+        {
+          "adjacent_rms_x": 0.047743383795022964,
+          "adjacent_rms_y": 0.047828737646341324,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 8.7890625,
+          "p95_abs_laplacian": 0.20769920945167542,
+          "removed_detail_rms": 0.03252844884991646,
+          "rms_contrast": 0.06430529803037643,
+          "texels_per_m": 113.77777777777777
+        },
+        {
+          "adjacent_rms_x": 0.061335932463407516,
+          "adjacent_rms_y": 0.06198042631149292,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 17.578125,
+          "p95_abs_laplacian": 0.34616819024086,
+          "rms_contrast": 0.05547134950757027,
+          "texels_per_m": 56.888888888888886
+        }
+      ],
+      "crop_extent_m": 0.5625,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "7c1f068e8b250363dddf69ac8d0dcbf156bfe92b0e9bd4f41dcd52104c18978c",
+      "tile_meters": 2.25
+    },
+    "plaster_aged": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.012955726124346256,
+          "adjacent_rms_y": 0.012890813872218132,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.953125,
+          "p95_abs_laplacian": 0.053646624088287354,
+          "removed_detail_rms": 0.008823202922940254,
+          "rms_contrast": 0.11515309661626816,
+          "texels_per_m": 512.0
+        },
+        {
+          "adjacent_rms_x": 0.017718398943543434,
+          "adjacent_rms_y": 0.01757674291729927,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 3.90625,
+          "p95_abs_laplacian": 0.07422621548175812,
+          "removed_detail_rms": 0.011954247020184994,
+          "rms_contrast": 0.11481457203626633,
+          "texels_per_m": 256.0
+        },
+        {
+          "adjacent_rms_x": 0.025306357070803642,
+          "adjacent_rms_y": 0.024997908622026443,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 7.8125,
+          "p95_abs_laplacian": 0.08654218912124634,
+          "removed_detail_rms": 0.017295384779572487,
+          "rms_contrast": 0.11419055610895157,
+          "texels_per_m": 128.0
+        },
+        {
+          "adjacent_rms_x": 0.041108086705207825,
+          "adjacent_rms_y": 0.04052472859621048,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 15.625,
+          "p95_abs_laplacian": 0.13760216534137726,
+          "rms_contrast": 0.11287316679954529,
+          "texels_per_m": 64.0
+        }
+      ],
+      "crop_extent_m": 0.5,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "0add986a12eeb054245c0b17eabeeda6f3a77a69c4e0ba33c8a006628e4f63d6",
+      "tile_meters": 2.0
+    },
+    "rock_natural": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.013003860600292683,
+          "adjacent_rms_y": 0.013310441747307777,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 2.32421875,
+          "p95_abs_laplacian": 0.052836522459983826,
+          "removed_detail_rms": 0.008972421288490295,
+          "rms_contrast": 0.032181885093450546,
+          "texels_per_m": 430.25210084033614
+        },
+        {
+          "adjacent_rms_x": 0.01691218838095665,
+          "adjacent_rms_y": 0.017680514603853226,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 4.6484375,
+          "p95_abs_laplacian": 0.08648446202278137,
+          "removed_detail_rms": 0.01131314318627119,
+          "rms_contrast": 0.030905814841389656,
+          "texels_per_m": 215.12605042016807
+        },
+        {
+          "adjacent_rms_x": 0.01617705076932907,
+          "adjacent_rms_y": 0.018313342705368996,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 9.296875,
+          "p95_abs_laplacian": 0.08237555623054504,
+          "removed_detail_rms": 0.01136726327240467,
+          "rms_contrast": 0.028760777786374092,
+          "texels_per_m": 107.56302521008404
+        },
+        {
+          "adjacent_rms_x": 0.0176564808934927,
+          "adjacent_rms_y": 0.021107183769345284,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 18.59375,
+          "p95_abs_laplacian": 0.09384240955114365,
+          "rms_contrast": 0.026419077068567276,
+          "texels_per_m": 53.78151260504202
+        }
+      ],
+      "crop_extent_m": 0.595,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "c8b1520ccb50b28757750037bdb8a32ab32bb76a7cc92e15a1c265a5d0008f85",
+      "tile_meters": 2.38
+    },
+    "rubber_industrial": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.0013429190730676055,
+          "adjacent_rms_y": 0.001340998336672783,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.953125,
+          "p95_abs_laplacian": 0.005178418941795826,
+          "removed_detail_rms": 0.0009184172376990318,
+          "rms_contrast": 0.004150111228227615,
+          "texels_per_m": 512.0
+        },
+        {
+          "adjacent_rms_x": 0.0018461360596120358,
+          "adjacent_rms_y": 0.001840695971623063,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 3.90625,
+          "p95_abs_laplacian": 0.008657139725983143,
+          "removed_detail_rms": 0.0012349985772743821,
+          "rms_contrast": 0.004047212656587362,
+          "texels_per_m": 256.0
+        },
+        {
+          "adjacent_rms_x": 0.0020945377182215452,
+          "adjacent_rms_y": 0.0020745808724313974,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 7.8125,
+          "p95_abs_laplacian": 0.008900598622858524,
+          "removed_detail_rms": 0.001418237341567874,
+          "rms_contrast": 0.003854180919006467,
+          "texels_per_m": 128.0
+        },
+        {
+          "adjacent_rms_x": 0.002629652852192521,
+          "adjacent_rms_y": 0.0025786731857806444,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 15.625,
+          "p95_abs_laplacian": 0.010204138234257698,
+          "rms_contrast": 0.0035837567411363125,
+          "texels_per_m": 64.0
+        }
+      ],
+      "crop_extent_m": 0.5,
+      "pattern": "structured",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "6b81f20c66b74dff200c56aa7889d463c442db3b860aba12e0ccdcdcefc9613b",
+      "tile_meters": 2.0
+    },
+    "sand_dry": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.020762767642736435,
+          "adjacent_rms_y": 0.02077620103955269,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.46484375,
+          "p95_abs_laplacian": 0.08613407611846924,
+          "removed_detail_rms": 0.01411397848278284,
+          "rms_contrast": 0.04838389530777931,
+          "texels_per_m": 682.6666666666666
+        },
+        {
+          "adjacent_rms_x": 0.026118002831935883,
+          "adjacent_rms_y": 0.02617018297314644,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 2.9296875,
+          "p95_abs_laplacian": 0.1400570273399353,
+          "removed_detail_rms": 0.01691262051463127,
+          "rms_contrast": 0.046279553323984146,
+          "texels_per_m": 341.3333333333333
+        },
+        {
+          "adjacent_rms_x": 0.020302435383200645,
+          "adjacent_rms_y": 0.020283179357647896,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 5.859375,
+          "p95_abs_laplacian": 0.11792382597923279,
+          "removed_detail_rms": 0.01275902334600687,
+          "rms_contrast": 0.04307853430509567,
+          "texels_per_m": 170.66666666666666
+        },
+        {
+          "adjacent_rms_x": 0.013534706085920334,
+          "adjacent_rms_y": 0.013324049301445484,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 11.71875,
+          "p95_abs_laplacian": 0.07422594726085663,
+          "rms_contrast": 0.0411456897854805,
+          "texels_per_m": 85.33333333333333
+        }
+      ],
+      "crop_extent_m": 0.375,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "682f924518f849fea75ce4a210cb736f7dbed4da0a1447d7427f03a5ce4b4e91",
+      "tile_meters": 1.5
+    },
+    "soil_dry": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.004151351749897003,
+          "adjacent_rms_y": 0.004162787459790707,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 3.90625,
+          "p95_abs_laplacian": 0.017219681292772293,
+          "removed_detail_rms": 0.0028280604165047407,
+          "rms_contrast": 0.011195892468094826,
+          "texels_per_m": 256.0
+        },
+        {
+          "adjacent_rms_x": 0.005267772823572159,
+          "adjacent_rms_y": 0.005282214377075434,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 7.8125,
+          "p95_abs_laplacian": 0.027427366003394127,
+          "removed_detail_rms": 0.0034438238944858313,
+          "rms_contrast": 0.010832823812961578,
+          "texels_per_m": 128.0
+        },
+        {
+          "adjacent_rms_x": 0.004722213372588158,
+          "adjacent_rms_y": 0.004729866981506348,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 15.625,
+          "p95_abs_laplacian": 0.025291386991739273,
+          "removed_detail_rms": 0.003044303273782134,
+          "rms_contrast": 0.010270839557051659,
+          "texels_per_m": 64.0
+        },
+        {
+          "adjacent_rms_x": 0.0045533678494393826,
+          "adjacent_rms_y": 0.004562054760754108,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 31.25,
+          "p95_abs_laplacian": 0.021779276430606842,
+          "rms_contrast": 0.009809300303459167,
+          "texels_per_m": 32.0
+        }
+      ],
+      "crop_extent_m": 1.0,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "4d530def37e55ab6e5f4a3e0694b56565ec2213c209469ef32edb570f238832a",
+      "tile_meters": 4.0
+    },
+    "steel_corroded": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.004388923291116953,
+          "adjacent_rms_y": 0.011906731873750687,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.953125,
+          "p95_abs_laplacian": 0.02090591937303543,
+          "removed_detail_rms": 0.006304432172328234,
+          "rms_contrast": 0.05043807998299599,
+          "texels_per_m": 512.0
+        },
+        {
+          "adjacent_rms_x": 0.0068292818032205105,
+          "adjacent_rms_y": 0.019661400467157364,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 3.90625,
+          "p95_abs_laplacian": 0.055675238370895386,
+          "removed_detail_rms": 0.01030169241130352,
+          "rms_contrast": 0.050042521208524704,
+          "texels_per_m": 256.0
+        },
+        {
+          "adjacent_rms_x": 0.009945889934897423,
+          "adjacent_rms_y": 0.0192588958889246,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 7.8125,
+          "p95_abs_laplacian": 0.07278372347354889,
+          "removed_detail_rms": 0.010666746646165848,
+          "rms_contrast": 0.048970695585012436,
+          "texels_per_m": 128.0
+        },
+        {
+          "adjacent_rms_x": 0.014754264615476131,
+          "adjacent_rms_y": 0.014998949132859707,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 15.625,
+          "p95_abs_laplacian": 0.06449119746685028,
+          "rms_contrast": 0.04779486730694771,
+          "texels_per_m": 64.0
+        }
+      ],
+      "crop_extent_m": 0.5,
+      "pattern": "organic",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "f58ed64508ddc6c4a37878b16554fdfca022744ef70bc36bd97f8c46740849b6",
+      "tile_meters": 2.0
+    },
+    "steel_plate": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.0030987823847681284,
+          "adjacent_rms_y": 0.01732660084962845,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 0.48828125,
+          "p95_abs_laplacian": 0.02443671226501465,
+          "removed_detail_rms": 0.008787604048848152,
+          "rms_contrast": 0.034896064549684525,
+          "texels_per_m": 2048.0
+        },
+        {
+          "adjacent_rms_x": 0.00515491608530283,
+          "adjacent_rms_y": 0.028878914192318916,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 0.9765625,
+          "p95_abs_laplacian": 0.07034614682197571,
+          "removed_detail_rms": 0.014654381200671196,
+          "rms_contrast": 0.033771488815546036,
+          "texels_per_m": 1024.0
+        },
+        {
+          "adjacent_rms_x": 0.0069173118099570274,
+          "adjacent_rms_y": 0.026169244199991226,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 1.953125,
+          "p95_abs_laplacian": 0.09096395969390869,
+          "removed_detail_rms": 0.013453521765768528,
+          "rms_contrast": 0.030426345765590668,
+          "texels_per_m": 512.0
+        },
+        {
+          "adjacent_rms_x": 0.006614955607801676,
+          "adjacent_rms_y": 0.0066842748783528805,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 3.90625,
+          "p95_abs_laplacian": 0.03166068717837334,
+          "rms_contrast": 0.027290385216474533,
+          "texels_per_m": 256.0
+        }
+      ],
+      "crop_extent_m": 0.125,
+      "pattern": "directional",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "11ac3514db639ac929c523b7e877a0441737171ac7e552522885e7bed50593e3",
+      "tile_meters": 0.5
+    },
+    "wood_oak": {
+      "albedo_pyramid": [
+        {
+          "adjacent_rms_x": 0.012716268189251423,
+          "adjacent_rms_y": 0.009738327004015446,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "level": 0,
+          "mm_per_texel": 1.171875,
+          "p95_abs_laplacian": 0.041932374238967896,
+          "removed_detail_rms": 0.007759897969663143,
+          "rms_contrast": 0.04265723377466202,
+          "texels_per_m": 853.3333333333334
+        },
+        {
+          "adjacent_rms_x": 0.019839849323034286,
+          "adjacent_rms_y": 0.01240768376737833,
+          "dimensions": [
+            512,
+            512
+          ],
+          "level": 1,
+          "mm_per_texel": 2.34375,
+          "p95_abs_laplacian": 0.07135836780071259,
+          "removed_detail_rms": 0.01113513670861721,
+          "rms_contrast": 0.04194548353552818,
+          "texels_per_m": 426.6666666666667
+        },
+        {
+          "adjacent_rms_x": 0.030189353972673416,
+          "adjacent_rms_y": 0.010464671067893505,
+          "dimensions": [
+            256,
+            256
+          ],
+          "level": 2,
+          "mm_per_texel": 4.6875,
+          "p95_abs_laplacian": 0.0759224146604538,
+          "removed_detail_rms": 0.0156827662140131,
+          "rms_contrast": 0.040440477430820465,
+          "texels_per_m": 213.33333333333334
+        },
+        {
+          "adjacent_rms_x": 0.04640023782849312,
+          "adjacent_rms_y": 0.009223133325576782,
+          "dimensions": [
+            128,
+            128
+          ],
+          "level": 3,
+          "mm_per_texel": 9.375,
+          "p95_abs_laplacian": 0.11790536344051361,
+          "rms_contrast": 0.0372757725417614,
+          "texels_per_m": 106.66666666666667
+        }
+      ],
+      "crop_extent_m": 0.3,
+      "pattern": "directional",
+      "source_crop_pixels": [
+        256,
+        256
+      ],
+      "source_sha256": "008355ca1ebc7cb650dbe44c80c2cadb1e7d8406cdb2eb1408af5520bbb6e0fe",
+      "tile_meters": 1.2
+    }
+  },
+  "native_2k_experiments": {
+    "brick_red": {
+      "comparison": "same physical window; explicitly enlarged 1K crop vs native 2K crop",
+      "enlarged_1k_crop_stats": {
+        "adjacent_rms_x": 0.003563754027709365,
+        "adjacent_rms_y": 0.004069219343364239,
+        "p95_abs_laplacian": 0.008434247225522995,
+        "rms_contrast": 0.020244644954800606
+      },
+      "linear_luma_difference_rms": 0.0019454939756542444,
+      "method": "same original procedural recipe evaluated at native 2048; no added source frequencies or external pixels",
+      "native_crop_stats": {
+        "adjacent_rms_x": 0.004276675172150135,
+        "adjacent_rms_y": 0.00485595827922225,
+        "p95_abs_laplacian": 0.011518220417201519,
+        "rms_contrast": 0.020786190405488014
+      },
+      "native_resolution": [
+        2048,
+        2048
+      ],
+      "runtime_promoted": false,
+      "source_sha256": "67274c5e5451affbf5699cbc71b12da5f2261b240d666ecb64d84257f6c10d15",
+      "texels_per_m": 1280.0
+    },
+    "plaster_aged": {
+      "comparison": "same physical window; explicitly enlarged 1K crop vs native 2K crop",
+      "enlarged_1k_crop_stats": {
+        "adjacent_rms_x": 0.009766292758286,
+        "adjacent_rms_y": 0.009408985264599323,
+        "p95_abs_laplacian": 0.017174243927001953,
+        "rms_contrast": 0.10896342247724533
+      },
+      "linear_luma_difference_rms": 0.004371135029941797,
+      "method": "same original procedural recipe evaluated at native 2048; no added source frequencies or external pixels",
+      "native_crop_stats": {
+        "adjacent_rms_x": 0.010913298465311527,
+        "adjacent_rms_y": 0.010652835480868816,
+        "p95_abs_laplacian": 0.025965353474020958,
+        "rms_contrast": 0.1090477854013443
+      },
+      "native_resolution": [
+        2048,
+        2048
+      ],
+      "runtime_promoted": false,
+      "source_sha256": "6ca41ff3d082cc6e254117b47169c0271a151982c8d42ae50eeca0d212a3f730",
+      "texels_per_m": 1024.0
+    }
+  },
+  "qualification": "diagnostic_only",
+  "schema_version": 1,
+  "warning": "Source detail and simulated box reduction are not proof of realism or actual GPU filtering. Noise and sharp edges can raise every metric."
+}

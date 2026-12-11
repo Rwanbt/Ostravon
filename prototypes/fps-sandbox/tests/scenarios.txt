@@ -1,6 +1,16 @@
 # Shared by run_all.sh and run_all.ps1. Format: kind|name|arguments
 # suite: headless script res://tests/<name>.gd, arguments = fixed FPS
 # network: probe flags for run_arena_network_probe.{sh,ps1}
+suite|material_catalog_test|60
+suite|material_visuals_test|60
+suite|material_lab_test|60
+suite|material_map_inspector_test|60
+suite|material_weathering_test|60
+suite|material_terrain_test|60
+suite|material_architectural_details_test|60
+suite|material_architecture_test|60
+suite|material_foundation_gallery_test|60
+suite|material_generated_review_test|60
 suite|advanced_movement_test|60
 suite|animation_transition_test|60
 suite|animation_tuning_test|60

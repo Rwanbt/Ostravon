@@ -6,6 +6,7 @@ extends Control
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
+const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
 const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
@@ -75,6 +76,8 @@ func _ready() -> void:
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
+	if not OS.has_feature("dedicated_server"):
+		_button("Material & Shader Lab", func(): _open(MATERIAL_LAB))
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
 	_button("Paramètres", _show_settings)
 	_button("Quitter", func(): get_tree().quit())
@@ -112,7 +115,9 @@ func _notification(what: int) -> void:
 
 
 func _update_title_size() -> void:
-	var font_size := TITLE_SIZE_COMPACT if size.y < COMPACT_HEIGHT else TITLE_SIZE_LARGE
+	var compact := size.y < COMPACT_HEIGHT
+	_menu_column.offset_top = 82.0 if compact else 132.0
+	var font_size := TITLE_SIZE_COMPACT if compact else TITLE_SIZE_LARGE
 	_headline.add_theme_font_size_override("font_size", font_size)
 
 

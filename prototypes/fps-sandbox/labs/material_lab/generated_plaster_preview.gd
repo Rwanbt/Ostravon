@@ -1,0 +1,249 @@
+class_name GeneratedPlasterPreview
+extends RefCounted
+## Editor-only, hash-checked review of staged candidates. Not a production loader.
+
+const ROOT := "res://assets/materials/source/candidates/plaster_aged"
+const RECIPE_SHA := "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6"
+const STRUCTURED := {
+	"brick_red": ["f930c580727fd25b8b42b46ad85c20505cc817c0137b11e8c4501b1330298bf4", "3aec6f20ff04d98a7d590d59b25161aa7f5e597335c0d3257c20263315db1027", "aged_brick_v1", 0.012],
+	"cobble_stone": ["a257e4009e25df148c1be82c98acaca7a703b269e4bbaf3f9ac57e3bbb32c0d1", "d423c33383a0a0368f68512e5e84eabe9b88170e16ff498ebd57c44830f49f44", "cobble_v2", 0.018],
+}
+const MICRO_RECIPE_SHA := "c93177f5ac70fcb5c61638a629bfecf68d272a7e7621ccd4ef25a90c1a812fe7"
+const SOURCE_ROOT := "res://assets/materials/source/candidates"
+const MAPS := ["albedo.png", "normal.png", "orm.png", "depth.png", "height16.png"]
+const ORIGINALS := ["original.png", "original.jpg", "original.jpeg", "original.webp"]
+const MAX_BYTES := 64 * 1024 * 1024
+var last_error := ""
+var revision := ""
+var source_sha := ""
+var material: ORMMaterial3D
+var depth: ImageTexture
+var material_id := &"plaster_aged"
+var has_microdetail := false
+
+
+static func available(root: String = ROOT) -> PackedStringArray:
+	var result := PackedStringArray()
+	if not OS.has_feature("editor"):
+		return result
+	var dir := DirAccess.open(root)
+	if dir == null:
+		return result
+	var pattern := RegEx.create_from_string("^(generated|micro)_[0-9a-f]{12}$")
+	for name: String in dir.get_directories():
+		if pattern.search(name) != null and not dir.is_link(name):
+			result.append(name)
+	result.sort()
+	return result
+
+
+func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaster_aged") -> Error:
+	# Fail closed; do not retain a previous material under a failed revision.
+	material = null
+	depth = null
+	revision = ""
+	source_sha = ""
+	last_error = ""
+	material_id = &"plaster_aged"
+	has_microdetail = false
+	var structured := STRUCTURED.has(str(id))
+	if id != &"plaster_aged" and not structured:
+		return _reject("Matériau non pris en charge.")
+	var contract: Array = STRUCTURED.get(str(id), [])
+	var recipe_sha: String = contract[0] if structured else RECIPE_SHA
+	var tile_m := 1.6 if structured else 2.0
+	var relief: float = contract[3] if structured else 0.004
+	var maps := MAPS.duplicate()
+	if structured:
+		maps.append("mask.png")
+	if name not in available(root):
+		return _reject("Candidat absent ou non autorisé.")
+	var path := root.path_join(name)
+	var dir := DirAccess.open(path)
+	if dir == null or dir.is_link("manifest.json"):
+		return _reject("Dossier ou manifeste invalide.")
+	var file := FileAccess.open(path.path_join("manifest.json"), FileAccess.READ)
+	if file == null or file.get_length() > 262144:
+		return _reject("Manifeste absent ou trop volumineux.")
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	if not data is Dictionary:
+		return _reject("Manifeste JSON invalide.")
+	var micro: bool = data.get("schema_version") == 2
+	if micro:
+		var detail: Variant = data.get("microdetail")
+		if not structured or not detail is Dictionary or detail.get("recipe_sha256") != MICRO_RECIPE_SHA \
+				or not _number_matches(detail.get("amplitude_m"), 0.0003 if id == &"brick_red" else 0.00045):
+			return _reject("Contrat microrelief non reconnu.")
+		maps.append("micro_height16.png")
+	if data.get("schema_version") != (2 if micro else 1) or data.get("id") != str(id) \
+			or data.get("status") != "candidate" or data.get("pattern") != ("structured" if structured else "organic") \
+			or data.get("recipe_sha256") != recipe_sha or data.get("provisional_seam_gate") != true \
+			or not _pair_matches(data.get("runtime_size"), 1024.0) or not _pair_matches(data.get("tile_meters"), tile_m) \
+			or not _number_matches(data.get("relief_m"), relief):
+		return _reject("Contrat de préparation non reconnu.")
+	if structured:
+		if data.get("base_manifest_sha256") != contract[1] or data.get("base_recipe") != contract[2]:
+			return _reject("Géométrie canonique incompatible.")
+	var digest: Variant = data.get("source_sha256")
+	var sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
+	if not digest is String or sha_pattern.search(digest) == null or name != ("micro_" if micro else "generated_") + digest.substr(0, 12):
+		return _reject("Identité de révision invalide.")
+	for field: String in ["origin_declared", "rights_declared"]:
+		if not data.get(field) is String or data[field].strip_edges().is_empty():
+			return _reject("Provenance manquante.")
+	var hashes: Variant = data.get("files")
+	if not hashes is Dictionary or hashes.size() != maps.size() + 1:
+		return _reject("Liste des cartes invalide.")
+	var originals := 0
+	for key: String in hashes:
+		if key in ORIGINALS:
+			originals += 1
+			if hashes[key] != digest:
+				return _reject("Empreinte source incohérente.")
+		elif key not in maps:
+			return _reject("Fichier inattendu.")
+	if originals != 1 or dir.get_files().size() != maps.size() + 2 or not dir.get_directories().is_empty():
+		return _reject("Contenu du dossier inattendu.")
+	if structured:
+		var base_path := "res://assets/materials/source/%s/manifest.json" % id
+		if FileAccess.get_sha256(base_path) != contract[1]:
+			return _reject("Manifeste canonique modifié.")
+		var base: Variant = JSON.parse_string(FileAccess.get_file_as_string(base_path))
+		if not base is Dictionary:
+			return _reject("Manifeste canonique invalide.")
+		for key: String in ["normal.png", "orm.png", "depth.png"]:
+			if key == "normal.png" and micro:
+				var base_files: Variant = data.get("base_files")
+				if not base_files is Dictionary or base_files.get(key) != base["runtime_files"].get(key):
+					return _reject("Normale canonique non reconnue.")
+				continue
+			if hashes.get(key) != base["runtime_files"].get(key):
+				return _reject("Carte de relief modifiée : " + key)
+		for key: String in ["height16.png", "mask.png"]:
+			if hashes.get(key) != base["source_files"].get(key):
+				return _reject("Masque ou hauteur modifié : " + key)
+	# Read once, hash the exact bytes that will be decoded (no re-open race).
+	var textures: Dictionary[String, ImageTexture] = {}
+	for key: String in hashes:
+		var expected: Variant = hashes[key]
+		if not expected is String or sha_pattern.search(expected) == null or dir.is_link(key):
+			return _reject("Empreinte ou lien invalide.")
+		var input := FileAccess.open(path.path_join(key), FileAccess.READ)
+		if input == null or input.get_length() <= 0 or input.get_length() > MAX_BYTES:
+			return _reject("Fichier absent ou taille invalide : " + key)
+		var bytes := input.get_buffer(input.get_length())
+		var hash := HashingContext.new()
+		hash.start(HashingContext.HASH_SHA256)
+		hash.update(bytes)
+		if hash.finish().hex_encode() != expected:
+			return _reject("Empreinte incorrecte : " + key)
+		if key not in MAPS or key == "height16.png":
+			continue
+		# Validate PNG dimensions before allocating the decoded image.
+		if bytes.size() < 33 or bytes.slice(0, 8).hex_encode() != "89504e470d0a1a0a" \
+				or bytes.slice(12, 16).get_string_from_ascii() != "IHDR" \
+				or bytes.slice(16, 24).hex_encode() != "0000040000000400" \
+				or bytes[24] != 8 or bytes[25] not in [0, 2] \
+				or (key != "depth.png" and bytes[25] != 2):
+			return _reject("En-tête PNG invalide : " + key)
+		var image := Image.new()
+		if image.load_png_from_buffer(bytes) != OK or image.get_size() != Vector2i(1024, 1024):
+			return _reject("Carte illisible : " + key)
+		# Match data-map convention; normal mipmaps are renormalized by Godot.
+		if image.generate_mipmaps(key == "normal.png") != OK:
+			return _reject("Mipmaps impossibles : " + key)
+		textures[key] = ImageTexture.create_from_image(image)
+	if textures.size() != 4:
+		return _reject("Cartes runtime incomplètes.")
+	var result := ORMMaterial3D.new()
+	result.resource_name = name
+	result.albedo_texture = textures["albedo.png"]
+	result.normal_texture = textures["normal.png"]
+	result.orm_texture = textures["orm.png"]
+	result.normal_enabled = true
+	result.ao_enabled = true
+	result.roughness = 1.0
+	result.metallic = 1.0
+	result.uv1_scale = Vector3.ONE / tile_m
+	result.uv1_triplanar = not structured
+	result.uv1_world_triplanar = not structured
+	material = result
+	depth = textures["depth.png"]
+	revision = name
+	source_sha = digest
+	material_id = id
+	has_microdetail = micro
+	return OK
+
+
+static func _number_matches(value: Variant, expected: float) -> bool:
+	return (value is float or value is int) and is_equal_approx(float(value), expected)
+
+
+static func _pair_matches(value: Variant, expected: float) -> bool:
+	return value is Array and value.size() == 2 and _number_matches(value[0], expected) \
+		and _number_matches(value[1], expected)
+
+
+func _reject(message: String) -> Error:
+	last_error = message
+	return ERR_INVALID_DATA
+
+
+func variation(candidate: ORMMaterial3D, mode: int, wetness: float, macro_strength: float, stone_strength: float = 0.10) -> ShaderMaterial:
+	# Only our exact loaded image textures may use the lab-only path.
+	# MaterialVisuals.variation keeps its strict production path checks.
+	if material == null or candidate == null or candidate.uv1_triplanar or mode not in [1, 2] \
+			or candidate.albedo_texture != material.albedo_texture \
+			or candidate.normal_texture != material.normal_texture \
+			or candidate.orm_texture != material.orm_texture or not is_finite(macro_strength) \
+			or not is_finite(stone_strength) or (mode == 2 and material_id != &"plaster_aged"):
+		return null
+	if not candidate.uv1_scale.is_finite() or candidate.uv1_scale.x <= 0.0 \
+			or not is_equal_approx(candidate.uv1_scale.x, candidate.uv1_scale.y) or not candidate.uv1_offset.is_zero_approx():
+		return null
+	var result := MaterialVisuals.wet_variant(candidate, wetness)
+	if result == null:
+		return null
+	result.shader = MaterialVisuals.MACRO_SHADER if mode == 1 else MaterialVisuals.STOCHASTIC_SHADER
+	result.set_shader_parameter("base_color_map", candidate.albedo_texture)
+	result.set_shader_parameter("normal_map", candidate.normal_texture)
+	result.set_shader_parameter("orm_map", candidate.orm_texture)
+	result.set_shader_parameter("tile_scale", candidate.uv1_scale.x)
+	result.set_shader_parameter("normal_strength", candidate.normal_scale)
+	result.set_shader_parameter("wetness", clampf(wetness, 0.0, 1.0))
+	result.set_shader_parameter("macro_strength", clampf(macro_strength, 0.0, 0.35))
+	result.set_shader_parameter("tint", candidate.albedo_color)
+	result.set_shader_parameter("ao_enabled", candidate.ao_enabled)
+	if mode == 1:
+		var paving := material_id == &"cobble_stone"
+		result.set_shader_parameter("stone_variation_strength", clampf(stone_strength, 0.0, 0.2) if paving else 0.0)
+		if paving:
+			result.set_shader_parameter("stone_grid", Vector2(10, 10))
+			result.set_shader_parameter("stone_phase_cells", Vector2(0.25, 0.5))
+	return result
+
+func parallax(candidate: ORMMaterial3D, repeat_factor: float, strength: float, layers: int,
+		wetness: float, macro_strength: float, stone_strength: float) -> ShaderMaterial:
+	if not STRUCTURED.has(str(material_id)) or depth == null or not is_finite(repeat_factor) \
+			or repeat_factor < 0.25 or repeat_factor > 4.0 or not is_finite(strength) \
+			or strength < 0.0 or strength > 1.5 or layers < 8 or layers > 32:
+		return null
+	var result := variation(candidate, 1, wetness, macro_strength, stone_strength)
+	if result == null:
+		return null
+	var params := {}
+	for key: StringName in [&"base_color_map", &"normal_map", &"orm_map", &"tile_scale",
+		&"normal_strength", &"wetness", &"macro_strength", &"tint", &"ao_enabled",
+		&"stone_variation_strength"]:
+		params[key] = result.get_shader_parameter(key)
+	result.shader = MaterialVisuals.PARALLAX_SHADER
+	for key: StringName in params:
+		result.set_shader_parameter(key, params[key])
+	if material_id == &"cobble_stone":
+		result.set_shader_parameter("stone_grid", Vector2(10, 10))
+		result.set_shader_parameter("stone_phase_cells", Vector2(0.25, 0.5))
+	result.set_shader_parameter("depth_map", depth)
+	result.set_shader_parameter("relief_uv", minf(float(STRUCTURED[str(material_id)][3]) * strength * repeat_factor / 1.6, 0.125))
+	result.set_shader_parameter("max_steps", layers)
+	return result

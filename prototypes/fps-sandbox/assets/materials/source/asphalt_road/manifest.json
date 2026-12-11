@@ -1,0 +1,124 @@
+{
+  "height_convention": "0 low, 1 high; depth runtime inverted and quantized to 8 bits",
+  "id": "asphalt_road",
+  "normal_convention": "OpenGL +Y; image v down, tangent Y up",
+  "origin": "ostravon_procedural",
+  "pattern": "organic",
+  "provisional_seam_gate": true,
+  "qualification": "candidate",
+  "recipe": "asphalt_road_v1",
+  "recipe_hashes": {
+    "build_extended_materials.py": "e5481f657ce1cc493d5d5c84f0ee2f88974834e7c76c5cceba33b47dd9d83c5b",
+    "build_originals.py": "222033875a0aeb67fec0731dc7d3a43194f4debdf256042aecc788d9129cfa6d",
+    "extended_material_recipes.py": "a12026b8ae66603e7770037df9a3d0867acbc5c71ded317165587e57749c5299",
+    "original_pbr.py": "f3bc6f0e06c510999381c8177ca32b37594f12a194039fb31e5c2b5449de641a",
+    "original_recipes.py": "d584ac8cfd7e3c4a0f51469fa51062e7bf8590ead52ae060602e1ef2cd43f905"
+  },
+  "recipe_version": 1,
+  "relief_m": 0.008,
+  "resolution": [
+    1024,
+    1024
+  ],
+  "revision": 1,
+  "runtime_files": {
+    "albedo.png": "e14e472d63f3bde6464aa8d15c632f41be704894111088c3f2576be3e099b643",
+    "depth.png": "ef608b725af0e1221b391c40e7c87f2047fcb88c281ba43e3c9889c3d6797154",
+    "material.tres": "3a700011e45778b26b10037740d84945e7b087769e51e7ca55641cca99f78d66",
+    "normal.png": "8abb2277909ac81e06ef2f0a2162b4e49cb9d052493a99730c1bb17d84239036",
+    "orm.png": "715aee7a28e7a3dfc45564ec1dfe8d57d0e0180da9eb7815942dd5dc87253540"
+  },
+  "schema_version": 1,
+  "seam_metrics": {
+    "albedo.png": {
+      "x": {
+        "edge_p95": 0.05098038911819458,
+        "gradient_edge_p95": 0.050980404019355774,
+        "gradient_interior_p95": 0.0470588356256485,
+        "gradient_ratio": 1.0833333069458673,
+        "interior_p95": 0.05490197241306305,
+        "ratio": 0.9285711765441893
+      },
+      "y": {
+        "edge_p95": 0.058823540806770325,
+        "gradient_edge_p95": 0.05490197241306305,
+        "gradient_interior_p95": 0.0470588356256485,
+        "gradient_ratio": 1.1666666138917343,
+        "interior_p95": 0.05490197241306305,
+        "ratio": 1.0714285520418607
+      }
+    },
+    "depth.png": {
+      "x": {
+        "edge_p95": 0.1837255090475079,
+        "gradient_edge_p95": 0.15294119715690613,
+        "gradient_interior_p95": 0.1450980305671692,
+        "gradient_ratio": 1.0540542594484503,
+        "interior_p95": 0.18039217591285706,
+        "ratio": 1.0184782578167975
+      },
+      "y": {
+        "edge_p95": 0.19215688109397888,
+        "gradient_edge_p95": 0.16470587253570557,
+        "gradient_interior_p95": 0.1450980305671692,
+        "gradient_ratio": 1.135135135135135,
+        "interior_p95": 0.18039217591285706,
+        "ratio": 1.06521738052988
+      }
+    },
+    "normal.png": {
+      "x": {
+        "edge_p95": 0.11372548341751099,
+        "gradient_edge_p95": 0.10980391502380371,
+        "gradient_interior_p95": 0.09803923964500427,
+        "gradient_ratio": 1.1199996595383523,
+        "interior_p95": 0.10196077823638916,
+        "ratio": 1.1153846153846154
+      },
+      "y": {
+        "edge_p95": 0.12156862020492554,
+        "gradient_edge_p95": 0.13333332538604736,
+        "gradient_interior_p95": 0.09803923964500427,
+        "gradient_ratio": 1.359999586582285,
+        "interior_p95": 0.10196077823638916,
+        "ratio": 1.1923076923076923
+      }
+    },
+    "orm.png": {
+      "x": {
+        "edge_p95": 0.06666666269302368,
+        "gradient_edge_p95": 0.05882352590560913,
+        "gradient_interior_p95": 0.05098038911819458,
+        "gradient_ratio": 1.1538461538461537,
+        "interior_p95": 0.06666666269302368,
+        "ratio": 1.0
+      },
+      "y": {
+        "edge_p95": 0.07843136787414551,
+        "gradient_edge_p95": 0.06666666269302368,
+        "gradient_interior_p95": 0.05098038911819458,
+        "gradient_ratio": 1.3076923076923077,
+        "interior_p95": 0.06666666269302368,
+        "ratio": 1.1764705882352942
+      }
+    }
+  },
+  "seed": 51513,
+  "source_files": {
+    "albedo.png": "e14e472d63f3bde6464aa8d15c632f41be704894111088c3f2576be3e099b643",
+    "ao.png": "162d8d1225418aee651fd7d1ae1172ceae540b6a4d97988fbbe108d5c1724465",
+    "height16.png": "350d70b11834bf3c3eeff3d6710b2b848b72e57b5ab1c83020575441e8b4eeac",
+    "mask.png": "cd3f41cc1d67f4a5f473bce6bbccb2d95b51a40c709acee886dce83dc5b189db",
+    "metallic.png": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+    "roughness.png": "43d1f617dd9dfe5988c2015a4ef921a8c487fe72823b982bcbdaf964c928d8ba"
+  },
+  "source_license": "project-authored; distribution license pending maintainer review",
+  "tile_meters": [
+    3.0,
+    3.0
+  ],
+  "tool_versions": {
+    "numpy": "2.5.4",
+    "pillow": "13.0.0"
+  }
+}

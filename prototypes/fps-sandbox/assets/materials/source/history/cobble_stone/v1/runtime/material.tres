@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/library/cobble_stone/albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/library/cobble_stone/normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/library/cobble_stone/orm.png" id="3"]
+
+[resource]
+resource_name = "cobble_stone"
+albedo_texture = ExtResource("1")
+orm_texture = ExtResource("3")
+roughness = 1.0
+metallic = 1.0
+ao_enabled = true
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(0.62500000, 0.62500000, 0.62500000)
+uv1_triplanar = false
+uv1_world_triplanar = false

@@ -1,0 +1,49 @@
+{
+  "renderer": "Forward+ Vulkan llvmpipe LLVM 21.1.8",
+  "resolution": [
+    320,
+    240
+  ],
+  "masters": "original procedural, not artistic qualification",
+  "results": {
+    "brick_red": {
+      "reset_exact": true,
+      "mean_absolute_rgb_difference": [
+        3.7466015625,
+        1.68484375,
+        1.1586979166666667
+      ],
+      "sha256": {
+        "dry": "59261c0bb9f90702b8a4a73f2a618fd58f7b51f59f71d3d547446b99f18e4edc",
+        "weathered": "f08d152467eb9ce6c97ca623d0bf468d9154704834474d0dbd3f1bd1dfd924d7",
+        "reset": "59261c0bb9f90702b8a4a73f2a618fd58f7b51f59f71d3d547446b99f18e4edc"
+      }
+    },
+    "cobble_stone": {
+      "reset_exact": true,
+      "mean_absolute_rgb_difference": [
+        6.314375,
+        4.951041666666667,
+        6.470598958333333
+      ],
+      "sha256": {
+        "dry": "bbcdcde77f05b60ef03574a86821cee29186b3dee3b462f408d397dabe92ebd8",
+        "weathered": "bd6474fba714793548cb03fbd9df4e5f0429733f7024afce3a9b425d7e6ae081",
+        "reset": "bbcdcde77f05b60ef03574a86821cee29186b3dee3b462f408d397dabe92ebd8"
+      }
+    },
+    "plaster_aged": {
+      "reset_exact": true,
+      "mean_absolute_rgb_difference": [
+        4.453411458333333,
+        4.346666666666667,
+        4.734544270833333
+      ],
+      "sha256": {
+        "dry": "8590741a3f6839c72f540e7ecace3407a436bced5c72c898ec09bd2f4030e4da",
+        "weathered": "4ed3b732852f58a98e20570a3845dd5242845853ffbdc0e717af1185e2f48416",
+        "reset": "8590741a3f6839c72f540e7ecace3407a436bced5c72c898ec09bd2f4030e4da"
+      }
+    }
+  }
+}

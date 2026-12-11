@@ -1,0 +1,1130 @@
+{
+  "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "cases": [
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_import_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.006923227570950985,
+        "gradient_y_rms": 0.008260371163487434,
+        "mean_luma": 0.07482025027275085,
+        "rms_luma": 0.024470048025250435
+      },
+      "sha256": "8b8b8c1b7cb3ff735a030623c8142ec7c80a5d964b58a2b11ce9e890e08c914a",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_import_trilinear",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.00698047922924161,
+        "gradient_y_rms": 0.008318894542753696,
+        "mean_luma": 0.0748230442404747,
+        "rms_luma": 0.024489134550094604
+      },
+      "sha256": "cf82853b51d4ccceb1e7ee2300b9c62185e0093413b5d32eb1ed3cadd2524106",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_import_no_mip",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008282210677862167,
+        "gradient_y_rms": 0.009636975824832916,
+        "mean_luma": 0.07480441778898239,
+        "rms_luma": 0.024941734969615936
+      },
+      "sha256": "2ac41ad24fcfe3bb68a4adccb250162bbb1e7a9a1f8ff38ff9bd345cae668e7b",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_raw_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.007064489182084799,
+        "gradient_y_rms": 0.00840593222528696,
+        "mean_luma": 0.07527798414230347,
+        "rms_luma": 0.02471098303794861
+      },
+      "sha256": "70b9db6fc40a92759932455405de652430079fb3d18265ccb048ce7a19c379da",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_mid_import_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.00865120068192482,
+        "gradient_y_rms": 0.011541299521923065,
+        "mean_luma": 0.07469408959150314,
+        "rms_luma": 0.02039347216486931
+      },
+      "sha256": "f00edbef76d1bca138e30bcfa823a2dd0ecc5e50cbe61b36bd0ecc194abc5461",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_mid_import_trilinear",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008754067122936249,
+        "gradient_y_rms": 0.01170813012868166,
+        "mean_luma": 0.07471702992916107,
+        "rms_luma": 0.02046336606144905
+      },
+      "sha256": "36d3da314f63dd8257471ee6ec184fc3af097c0154eb3ced0996e660bac8a92f",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_mid_import_no_mip",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.01611291617155075,
+        "gradient_y_rms": 0.019704440608620644,
+        "mean_luma": 0.0750296339392662,
+        "rms_luma": 0.024072464555501938
+      },
+      "sha256": "96cb78944f8d834871f0579c7f313e9b8427d9a0f981ef6d6db350d158d3c3ec",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_mid_raw_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008810488507151604,
+        "gradient_y_rms": 0.011701221577823162,
+        "mean_luma": 0.07522078603506088,
+        "rms_luma": 0.02061762660741806
+      },
+      "sha256": "2c151724e706a97117dddf7a3270771b47587c28973e63a2403e4534290d05c6",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "brick_red_far_import_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008603767491877079,
+        "gradient_y_rms": 0.01172229740768671,
+        "mean_luma": 0.0742672011256218,
+        "rms_luma": 0.014324222691357136
+      },
+      "sha256": "e03eecd2d8f0a16e3fdc2dfd903d3628116a8545fb7e025f20e4c351000e1938",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "brick_red_far_import_trilinear",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.00875185802578926,
+        "gradient_y_rms": 0.011923368088901043,
+        "mean_luma": 0.07427933812141418,
+        "rms_luma": 0.014422832988202572
+      },
+      "sha256": "fc86579ec0038d7e42ca1bf928a8d9468584122319774e90b14abcc113bd146e",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "brick_red_far_import_no_mip",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.02436671033501625,
+        "gradient_y_rms": 0.029082320630550385,
+        "mean_luma": 0.07591190934181213,
+        "rms_luma": 0.023830842226743698
+      },
+      "sha256": "a509a9477348fba657da15a62df82137007c03bb190c40565e90ec31bd59c3ce",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "brick_red_far_raw_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.00884295254945755,
+        "gradient_y_rms": 0.011833982542157173,
+        "mean_luma": 0.07485781610012054,
+        "rms_luma": 0.01454624067991972
+      },
+      "sha256": "c458bd3acb6f96e684bfcefc6812c862f7d93ad6bea7fcf594746c7cbdaef080",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_import_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.013391554355621338,
+        "gradient_y_rms": 0.010374347679316998,
+        "mean_luma": 0.07528547197580338,
+        "rms_luma": 0.018861060962080956
+      },
+      "sha256": "2a410df9777227ae9be295480cbbf68294a2f53dcaba8d550944c510aa8bd248",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_import_trilinear",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008465840481221676,
+        "gradient_y_rms": 0.005978568457067013,
+        "mean_luma": 0.07465627789497375,
+        "rms_luma": 0.015990035608410835
+      },
+      "sha256": "071357bdd789f642191ac1fffe66bd7342219c6dcf3fc2fb355267f2e53d9626",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_import_no_mip",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.023253504186868668,
+        "gradient_y_rms": 0.020598310977220535,
+        "mean_luma": 0.07574355602264404,
+        "rms_luma": 0.023717597126960754
+      },
+      "sha256": "a0ec169d02dc173f7cf60e5593297d9c7c528b2ad543dcee0c40dae5fa8a01fd",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_raw_aniso",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.013641309924423695,
+        "gradient_y_rms": 0.010510211810469627,
+        "mean_luma": 0.0758197158575058,
+        "rms_luma": 0.019073622301220894
+      },
+      "sha256": "7d281a067c677e508f4a841a4960c4e9cfd99aca599c1b8ce0e0d022c15af1df",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_pbr_lit_0",
+      "light_index": 0,
+      "material": "brick_red",
+      "mode": "pbr_lit_0",
+      "roi_metrics": {
+        "gradient_x_rms": 0.011551734991371632,
+        "gradient_y_rms": 0.017070414498448372,
+        "mean_luma": 0.0984298512339592,
+        "rms_luma": 0.0361146442592144
+      },
+      "sha256": "7ccc9f16d89860f9acfcfdb761b3042f979b2dd0089b781acb0b44723ddd4a71",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_pbr_lit_1",
+      "light_index": 1,
+      "material": "brick_red",
+      "mode": "pbr_lit_1",
+      "roi_metrics": {
+        "gradient_x_rms": 0.004246918484568596,
+        "gradient_y_rms": 0.005401349626481533,
+        "mean_luma": 0.045899346470832825,
+        "rms_luma": 0.01400470919907093
+      },
+      "sha256": "fa3d7cf2e774e04532312a9063e3c633c618159f0c3e801a6c15ad19dfd358d2",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "brick_red_near_pbr_lit_2",
+      "light_index": 2,
+      "material": "brick_red",
+      "mode": "pbr_lit_2",
+      "roi_metrics": {
+        "gradient_x_rms": 0.0006940848543308675,
+        "gradient_y_rms": 0.0008013237966224551,
+        "mean_luma": 0.008881905116140842,
+        "rms_luma": 0.0022491144482046366
+      },
+      "sha256": "3e19550a6c57910e8cb1865d252fcbd60141e75e05d85b16359ae683dceb75e0",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.005,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_import_aniso_shift",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_aniso_shift",
+      "roi_metrics": {
+        "gradient_x_rms": 0.013531355187296867,
+        "gradient_y_rms": 0.010392820462584496,
+        "mean_luma": 0.07530246675014496,
+        "rms_luma": 0.01891065202653408
+      },
+      "sha256": "b5b3a066122dd7ff89d268688b298428caacdb50ff75e34bd0317120b8d3f41f",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.005,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "brick_red_grazing_import_no_mip_shift",
+      "light_index": -1,
+      "material": "brick_red",
+      "mode": "import_no_mip_shift",
+      "roi_metrics": {
+        "gradient_x_rms": 0.023168791085481644,
+        "gradient_y_rms": 0.02052169479429722,
+        "mean_luma": 0.07573015987873077,
+        "rms_luma": 0.023737335577607155
+      },
+      "sha256": "7c0aa2fe28ab148eeb7cd4530094d7a2724b8feea0e2ccbb9b090b53df445ab4",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_import_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.007999247871339321,
+        "gradient_y_rms": 0.006918000523000956,
+        "mean_luma": 0.12273529917001724,
+        "rms_luma": 0.02902778424322605
+      },
+      "sha256": "fe47c37a331aebdbfb7885d9ebfc85d9036a3e2f91557dfc0fe210a2ea57058b",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_import_trilinear",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.008046170696616173,
+        "gradient_y_rms": 0.006955255288630724,
+        "mean_luma": 0.1227426528930664,
+        "rms_luma": 0.029040910303592682
+      },
+      "sha256": "10d276735483e217d65c45843843931600b754fd0becdf0807af69401b98b83f",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_import_no_mip",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.009080176241695881,
+        "gradient_y_rms": 0.007880227640271187,
+        "mean_luma": 0.12264280766248703,
+        "rms_luma": 0.02937205880880356
+      },
+      "sha256": "4fb4594b5c335850c361138ea3aba0189379dbf6416de5d07a38ce88dc5ac9fe",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_raw_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.00806292425841093,
+        "gradient_y_rms": 0.006965945940464735,
+        "mean_luma": 0.12376397103071213,
+        "rms_luma": 0.029200254008173943
+      },
+      "sha256": "7f315a3ba9fa2b233ce73fa16c4be4a0ec0454876a64d22ee2305037e3d70301",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_mid_import_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.014741390012204647,
+        "gradient_y_rms": 0.014586776494979858,
+        "mean_luma": 0.117063008248806,
+        "rms_luma": 0.030572859570384026
+      },
+      "sha256": "211ff2596f82a17ebaae48b62e2a039fa5c63d31c3e9ad25bf8ab85369647062",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_mid_import_trilinear",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.014859313145279884,
+        "gradient_y_rms": 0.014692471362650394,
+        "mean_luma": 0.11703557521104813,
+        "rms_luma": 0.030648401007056236
+      },
+      "sha256": "6ebbf76b03fc56f513e7e6cfc63928a97ebc749f4075ab5decf896275537ff76",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_mid_import_no_mip",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.021688349545001984,
+        "gradient_y_rms": 0.021925080567598343,
+        "mean_luma": 0.1166505515575409,
+        "rms_luma": 0.03398268297314644
+      },
+      "sha256": "6df4f3ec60954e9e4c7cd2cca875b64d3abf329cb22788abbcb12502f1a2c649",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 4.973948353653318,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_mid_raw_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.014872751198709011,
+        "gradient_y_rms": 0.014715246856212616,
+        "mean_luma": 0.11803523451089859,
+        "rms_luma": 0.030806299299001694
+      },
+      "sha256": "fbedaa3fb2629a07e62d3abb5d632f916ae16b8ee83314273d946f3226d6ceeb",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "mid"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "cobble_stone_far_import_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.016983360052108765,
+        "gradient_y_rms": 0.01787598244845867,
+        "mean_luma": 0.120135098695755,
+        "rms_luma": 0.02202037163078785
+      },
+      "sha256": "982884ce19b244cfccbea52103e6f80f0c9c6790aff917ffc068785fb363bde0",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "cobble_stone_far_import_trilinear",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.017280125990509987,
+        "gradient_y_rms": 0.018316419795155525,
+        "mean_luma": 0.12007907032966614,
+        "rms_luma": 0.022252462804317474
+      },
+      "sha256": "4349e43dfbfaeda7fa2a457f7cad2055626f6de65c03bdee74fcee8e718d4736",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "cobble_stone_far_import_no_mip",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.03723910078406334,
+        "gradient_y_rms": 0.03758486360311508,
+        "mean_luma": 0.12047737091779709,
+        "rms_luma": 0.03518928587436676
+      },
+      "sha256": "a07e2fed67a87a535fdb37ecd2c5eb37a0854e540e8f8b81df4291f3de9a8672",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 12,
+      "estimated_center_texels_per_pixel_x": 19.895793414613273,
+      "estimated_center_texels_per_pixel_y": 19.895793414613273,
+      "id": "cobble_stone_far_raw_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.01703525148332119,
+        "gradient_y_rms": 0.018030745908617973,
+        "mean_luma": 0.12115807086229324,
+        "rms_luma": 0.022189566865563393
+      },
+      "sha256": "aa8a555ef4b6a5a6c6678d5df3e13bc270f92f53ba4b132410ff1082e6b9b772",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "far"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_grazing_import_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.02252287045121193,
+        "gradient_y_rms": 0.01437726803123951,
+        "mean_luma": 0.11868788301944733,
+        "rms_luma": 0.02886863984167576
+      },
+      "sha256": "b0fa8d0ee2a626c513046ff83e9c070f755ff91a4083395e9217506a65a543c7",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_grazing_import_trilinear",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_trilinear",
+      "roi_metrics": {
+        "gradient_x_rms": 0.015410509891808033,
+        "gradient_y_rms": 0.008374566212296486,
+        "mean_luma": 0.11861744523048401,
+        "rms_luma": 0.024745985865592957
+      },
+      "sha256": "b17b04a329449744040f440a814044f2f140002e83a138e9389b2d5c16d82419",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_grazing_import_no_mip",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "import_no_mip",
+      "roi_metrics": {
+        "gradient_x_rms": 0.034387681633234024,
+        "gradient_y_rms": 0.02509441412985325,
+        "mean_luma": 0.11854897439479828,
+        "rms_luma": 0.03476189076900482
+      },
+      "sha256": "038fd593076c10030617150bff300172d99bb1d5e5b734881fc048597f8e8e0b",
+      "source": "godot_import",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 65,
+      "camera_shift_m": 0.0,
+      "distance_m": 3,
+      "estimated_center_texels_per_pixel_x": 11.769364468933246,
+      "estimated_center_texels_per_pixel_y": 4.973948353653318,
+      "id": "cobble_stone_grazing_raw_aniso",
+      "light_index": -1,
+      "material": "cobble_stone",
+      "mode": "raw_aniso",
+      "roi_metrics": {
+        "gradient_x_rms": 0.02270173653960228,
+        "gradient_y_rms": 0.014497443102300167,
+        "mean_luma": 0.11968040466308594,
+        "rms_luma": 0.029071180149912834
+      },
+      "sha256": "1b54ecb0cd14865c38c4723d1572254334bc34df983fb6401a938e48046369b9",
+      "source": "uncompressed_with_generated_mips",
+      "unshaded": true,
+      "view": "grazing"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_pbr_lit_0",
+      "light_index": 0,
+      "material": "cobble_stone",
+      "mode": "pbr_lit_0",
+      "roi_metrics": {
+        "gradient_x_rms": 0.013673247769474983,
+        "gradient_y_rms": 0.01467204000800848,
+        "mean_luma": 0.14974427223205566,
+        "rms_luma": 0.04626651108264923
+      },
+      "sha256": "7e0ec484890dc1b35e962a4f7113d3d81a98a8e6ed101a2422fdc6e2ef46bf1d",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_pbr_lit_1",
+      "light_index": 1,
+      "material": "cobble_stone",
+      "mode": "pbr_lit_1",
+      "roi_metrics": {
+        "gradient_x_rms": 0.005383552983403206,
+        "gradient_y_rms": 0.005086706019937992,
+        "mean_luma": 0.08209870010614395,
+        "rms_luma": 0.023281337693333626
+      },
+      "sha256": "168c273112db79e71ff4e820adefb12a07c5cb1228d22d7e9a7c1df4d84f25b5",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    },
+    {
+      "angle_deg": 0,
+      "camera_shift_m": 0.0,
+      "distance_m": 0.8,
+      "estimated_center_texels_per_pixel_x": 1.3263862276408849,
+      "estimated_center_texels_per_pixel_y": 1.3263862276408849,
+      "id": "cobble_stone_near_pbr_lit_2",
+      "light_index": 2,
+      "material": "cobble_stone",
+      "mode": "pbr_lit_2",
+      "roi_metrics": {
+        "gradient_x_rms": 0.0009854095987975597,
+        "gradient_y_rms": 0.0008646621718071401,
+        "mean_luma": 0.015253166668117046,
+        "rms_luma": 0.004182243254035711
+      },
+      "sha256": "51f24aae7ae82e7e08485b0ab806cc4f90bf8ebaeb73f374e6e6d763a5b00c38",
+      "source": "godot_import",
+      "unshaded": false,
+      "view": "near"
+    }
+  ],
+  "comparisons": {
+    "brick_red_far_import_no_mip": {
+      "linear_luma_rmse": 0.016695499420166016,
+      "mean_abs_rgb_8bit": [
+        8.847710609436035,
+        9.25377082824707,
+        14.702880859375
+      ]
+    },
+    "brick_red_far_import_trilinear": {
+      "linear_luma_rmse": 0.0005190448137000203,
+      "mean_abs_rgb_8bit": [
+        0.1094292551279068,
+        0.1265733540058136,
+        0.1816948801279068
+      ]
+    },
+    "brick_red_far_raw_aniso": {
+      "linear_luma_rmse": 0.001664496841840446,
+      "mean_abs_rgb_8bit": [
+        1.4517686367034912,
+        0.4681260883808136,
+        1.6998155117034912
+      ]
+    },
+    "brick_red_grazing_import_aniso_shift": {
+      "linear_luma_rmse": 0.005087471101433039,
+      "mean_abs_rgb_8bit": [
+        1.8803168535232544,
+        1.9141981601715088,
+        2.3500704765319824
+      ]
+    },
+    "brick_red_grazing_import_no_mip": {
+      "linear_luma_rmse": 0.011283240281045437,
+      "mean_abs_rgb_8bit": [
+        5.870551109313965,
+        5.25401496887207,
+        7.64463996887207
+      ]
+    },
+    "brick_red_grazing_import_no_mip_shift": {
+      "linear_luma_rmse": 0.013401045463979244,
+      "mean_abs_rgb_8bit": [
+        6.76087760925293,
+        5.139594078063965,
+        5.13682746887207
+      ]
+    },
+    "brick_red_grazing_import_trilinear": {
+      "linear_luma_rmse": 0.006729867774993181,
+      "mean_abs_rgb_8bit": [
+        3.5073513984680176,
+        3.6011555194854736,
+        5.796196937561035
+      ]
+    },
+    "brick_red_grazing_raw_aniso": {
+      "linear_luma_rmse": 0.0012853152584284544,
+      "mean_abs_rgb_8bit": [
+        1.0166015625,
+        0.3162163496017456,
+        1.206298828125
+      ]
+    },
+    "brick_red_light_1": {
+      "linear_luma_rmse": 0.05801871418952942,
+      "mean_abs_rgb_8bit": [
+        39.93893814086914,
+        23.19240951538086,
+        11.55650520324707
+      ]
+    },
+    "brick_red_light_2": {
+      "linear_luma_rmse": 0.0960114523768425,
+      "mean_abs_rgb_8bit": [
+        90.18983459472656,
+        53.38462829589844,
+        31.56838607788086
+      ]
+    },
+    "brick_red_mid_import_no_mip": {
+      "linear_luma_rmse": 0.008624988608062267,
+      "mean_abs_rgb_8bit": [
+        4.870062828063965,
+        3.997667074203491,
+        5.57188606262207
+      ]
+    },
+    "brick_red_mid_import_trilinear": {
+      "linear_luma_rmse": 0.00046275262138806283,
+      "mean_abs_rgb_8bit": [
+        0.0905490443110466,
+        0.0826822891831398,
+        0.1172688826918602
+      ]
+    },
+    "brick_red_mid_raw_aniso": {
+      "linear_luma_rmse": 0.0013431678526103497,
+      "mean_abs_rgb_8bit": [
+        1.0852864980697632,
+        0.3287489116191864,
+        1.1756455898284912
+      ]
+    },
+    "brick_red_near_import_no_mip": {
+      "linear_luma_rmse": 0.0017433310858905315,
+      "mean_abs_rgb_8bit": [
+        0.9382053017616272,
+        0.6179470419883728,
+        0.8895399570465088
+      ]
+    },
+    "brick_red_near_import_trilinear": {
+      "linear_luma_rmse": 0.0002763376687653363,
+      "mean_abs_rgb_8bit": [
+        0.0461154505610466,
+        0.03125,
+        0.03466796875
+      ]
+    },
+    "brick_red_near_raw_aniso": {
+      "linear_luma_rmse": 0.000989916268736124,
+      "mean_abs_rgb_8bit": [
+        0.6773545742034912,
+        0.2262369841337204,
+        0.79736328125
+      ]
+    },
+    "cobble_stone_far_import_no_mip": {
+      "linear_luma_rmse": 0.02254713699221611,
+      "mean_abs_rgb_8bit": [
+        6.760091304779053,
+        7.227864742279053,
+        7.657009601593018
+      ]
+    },
+    "cobble_stone_far_import_trilinear": {
+      "linear_luma_rmse": 0.0010920983040705323,
+      "mean_abs_rgb_8bit": [
+        0.1156684011220932,
+        0.1266818642616272,
+        0.1369357705116272
+      ]
+    },
+    "cobble_stone_far_raw_aniso": {
+      "linear_luma_rmse": 0.0015901800943538547,
+      "mean_abs_rgb_8bit": [
+        0.7923176884651184,
+        0.384765625,
+        0.8573676347732544
+      ]
+    },
+    "cobble_stone_grazing_import_no_mip": {
+      "linear_luma_rmse": 0.01438656821846962,
+      "mean_abs_rgb_8bit": [
+        3.7997233867645264,
+        3.9725749492645264,
+        4.180989742279053
+      ]
+    },
+    "cobble_stone_grazing_import_trilinear": {
+      "linear_luma_rmse": 0.010002413764595985,
+      "mean_abs_rgb_8bit": [
+        2.586290121078491,
+        2.733262777328491,
+        2.925347328186035
+      ]
+    },
+    "cobble_stone_grazing_raw_aniso": {
+      "linear_luma_rmse": 0.0014428304275497794,
+      "mean_abs_rgb_8bit": [
+        0.6656358242034912,
+        0.3509385883808136,
+        0.7756890058517456
+      ]
+    },
+    "cobble_stone_light_1": {
+      "linear_luma_rmse": 0.07291499525308609,
+      "mean_abs_rgb_8bit": [
+        35.85175323486328,
+        25.69693946838379,
+        12.991862297058105
+      ]
+    },
+    "cobble_stone_light_2": {
+      "linear_luma_rmse": 0.14125192165374756,
+      "mean_abs_rgb_8bit": [
+        79.99588012695312,
+        72.90218353271484,
+        61.70513153076172
+      ]
+    },
+    "cobble_stone_mid_import_no_mip": {
+      "linear_luma_rmse": 0.009081682190299034,
+      "mean_abs_rgb_8bit": [
+        2.6508517265319824,
+        2.7367892265319824,
+        2.926215171813965
+      ]
+    },
+    "cobble_stone_mid_import_trilinear": {
+      "linear_luma_rmse": 0.000491590762976557,
+      "mean_abs_rgb_8bit": [
+        0.0541449636220932,
+        0.0541720911860466,
+        0.0569932721555233
+      ]
+    },
+    "cobble_stone_mid_raw_aniso": {
+      "linear_luma_rmse": 0.0014416879275813699,
+      "mean_abs_rgb_8bit": [
+        0.6739909052848816,
+        0.3568522036075592,
+        0.7979872226715088
+      ]
+    },
+    "cobble_stone_near_import_no_mip": {
+      "linear_luma_rmse": 0.0016010208055377007,
+      "mean_abs_rgb_8bit": [
+        0.4155815839767456,
+        0.394287109375,
+        0.4779459536075592
+      ]
+    },
+    "cobble_stone_near_import_trilinear": {
+      "linear_luma_rmse": 0.00028539204504340887,
+      "mean_abs_rgb_8bit": [
+        0.018798828125,
+        0.0196668840944767,
+        0.019775390625
+      ]
+    },
+    "cobble_stone_near_raw_aniso": {
+      "linear_luma_rmse": 0.0014165830798447132,
+      "mean_abs_rgb_8bit": [
+        0.669921875,
+        0.3331705629825592,
+        0.6198459267616272
+      ]
+    }
+  },
+  "complete": false,
+  "fov_vertical_deg": 50.0,
+  "missing_cases": [
+    "cobble_stone_grazing_import_aniso_shift",
+    "cobble_stone_grazing_import_no_mip_shift",
+    "plaster_aged_far_import_aniso",
+    "plaster_aged_far_import_no_mip",
+    "plaster_aged_far_import_trilinear",
+    "plaster_aged_far_raw_aniso",
+    "plaster_aged_grazing_import_aniso",
+    "plaster_aged_grazing_import_aniso_shift",
+    "plaster_aged_grazing_import_no_mip",
+    "plaster_aged_grazing_import_no_mip_shift",
+    "plaster_aged_grazing_import_trilinear",
+    "plaster_aged_grazing_raw_aniso",
+    "plaster_aged_mid_import_aniso",
+    "plaster_aged_mid_import_no_mip",
+    "plaster_aged_mid_import_trilinear",
+    "plaster_aged_mid_raw_aniso",
+    "plaster_aged_near_import_aniso",
+    "plaster_aged_near_import_no_mip",
+    "plaster_aged_near_import_trilinear",
+    "plaster_aged_near_pbr_lit_0",
+    "plaster_aged_near_pbr_lit_1",
+    "plaster_aged_near_pbr_lit_2",
+    "plaster_aged_near_raw_aniso"
+  ],
+  "msaa": 0,
+  "original_probe_sha256": "e0a377d8e3b016c0025815c6d6858576f353c51e420535b2f163f50ebaf3bb63",
+  "provenance": "Retrospective manifest reconstructed from original probe and exact CAPTURE log after timeout 124; no final engine manifest existed",
+  "qualification": "diagnostic_only",
+  "render_log_sha256": "12850a10dc806a21417aa8636f21a0efe5f48f244defb847efb46e7abbaa9157",
+  "renderer": "forward_plus",
+  "resolution": [
+    640,
+    360
+  ],
+  "roi": "central 40% of image, 256 x 144 px; excludes plane silhouettes",
+  "schema_version": 1,
+  "selected_material": "",
+  "taa": false,
+  "viewport_scale": 1.0,
+  "warning": "Matched images, not a realism or aliasing score. No-mip bypass is a diagnostic only. Raw/import contrast includes mip generation differences. Shift comparisons include genuine scene motion. Software rendering does not establish hardware performance."
+}

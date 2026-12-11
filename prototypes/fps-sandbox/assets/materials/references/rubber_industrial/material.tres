@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/references/rubber_industrial/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/references/rubber_industrial/normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/references/rubber_industrial/orm.png" id="3"]
+
+[resource]
+resource_name = "rubber_industrial"
+albedo_texture = ExtResource("1")
+orm_texture = ExtResource("3")
+roughness = 1.0
+metallic = 1.0
+ao_enabled = true
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(0.50000000, 0.50000000, 0.50000000)
+uv1_triplanar = true
+uv1_world_triplanar = true

@@ -1,0 +1,257 @@
+{
+  "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "maps": {
+    "brick_red_albedo": {
+      "comparison": {
+        "imported_detail": {
+          "adjacent_rms_x": 0.007669990882277489,
+          "adjacent_rms_y": 0.008621660992503166,
+          "p95_abs_laplacian": 0.03332643210887909,
+          "rms_contrast": 0.023499328643083572
+        },
+        "linear_luma_rmse": 0.0011592479422688484,
+        "mean_abs_channel_error_8bit": [
+          0.9572429656982422,
+          0.1493520736694336,
+          0.9383869171142578
+        ],
+        "rmse_channel_8bit": [
+          1.3977806568145752,
+          0.39781108498573303,
+          1.3063223361968994
+        ],
+        "source_detail": {
+          "adjacent_rms_x": 0.007693267893046141,
+          "adjacent_rms_y": 0.008631269447505474,
+          "p95_abs_laplacian": 0.03291521221399307,
+          "rms_contrast": 0.023551424965262413
+        }
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "576576234cfd6947c6269279d6aaf1d1ea9f29d5671750cbd0f13c7e1e906e42",
+      "source_sha256": "edcbc3ede8fd5a8a6e47ea55dc812af7ca571f6f88faf0557899ec40a5445690",
+      "status": "ok",
+      "width": 1024
+    },
+    "brick_red_normal": {
+      "comparison": {
+        "mean_abs_xy_error_8bit": [
+          1.3878812789916992,
+          1.6403436660766602
+        ],
+        "normal_angle_deg": {
+          "max": 28.537657130634102,
+          "mean": 1.2632675822512414,
+          "p95": 3.4615259304635213
+        },
+        "normal_convention": "positive Z reconstructed from XY for both; RGB error not meaningful for RGTC B",
+        "rmse_xy_8bit": [
+          2.05938458442688,
+          2.476363182067871
+        ]
+      },
+      "compressed": true,
+      "format_before": 21,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "cffcffb91a3efeb6e719ddcf6c5e5848236a7ff8f3a5630a9fb736c7b86c5e70",
+      "source_sha256": "549d14dd4070d1820041966a898b66087bc19039f88d2c517d38eaf9197e7cb6",
+      "status": "ok",
+      "width": 1024
+    },
+    "brick_red_orm": {
+      "comparison": {
+        "mean_abs_channel_error_8bit": [
+          0.8518218994140625,
+          0.11215782165527344,
+          0.5698680877685547
+        ],
+        "rmse_channel_8bit": [
+          1.1373143196105957,
+          0.35213983058929443,
+          1.055276870727539
+        ]
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "c2157ae82e875df8fc084be3a09f4d6efc7975f16468b5c4bc1f27e39c9b5f1b",
+      "source_sha256": "14a520abbb4123dd87e54d3aaee41777801afe2da7442a85b85c4f745f6ea666",
+      "status": "ok",
+      "width": 1024
+    },
+    "cobble_stone_albedo": {
+      "comparison": {
+        "imported_detail": {
+          "adjacent_rms_x": 0.008292886428534985,
+          "adjacent_rms_y": 0.008300318382680416,
+          "p95_abs_laplacian": 0.032193250954151154,
+          "rms_contrast": 0.03362957760691643
+        },
+        "linear_luma_rmse": 0.0007374449050985277,
+        "mean_abs_channel_error_8bit": [
+          0.5501346588134766,
+          0.06472206115722656,
+          0.759709358215332
+        ],
+        "rmse_channel_8bit": [
+          0.8005477786064148,
+          0.25595253705978394,
+          1.0328075885772705
+        ],
+        "source_detail": {
+          "adjacent_rms_x": 0.008299671113491058,
+          "adjacent_rms_y": 0.008306222036480904,
+          "p95_abs_laplacian": 0.032246075570583344,
+          "rms_contrast": 0.0337209589779377
+        }
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "1f414a74fbf3aac4ea4068c172ca3eb46d56d0eb7fb3f6f2a06bad19b2e09808",
+      "source_sha256": "2074bb823968f83e78eb7b8fe1430467d8607f91706f20765891a33c7f8a53d0",
+      "status": "ok",
+      "width": 1024
+    },
+    "cobble_stone_normal": {
+      "comparison": {
+        "mean_abs_xy_error_8bit": [
+          1.3631362915039062,
+          1.35736083984375
+        ],
+        "normal_angle_deg": {
+          "max": 27.455806991546616,
+          "mean": 1.1512440868670366,
+          "p95": 3.148472016354888
+        },
+        "normal_convention": "positive Z reconstructed from XY for both; RGB error not meaningful for RGTC B",
+        "rmse_xy_8bit": [
+          2.1128435134887695,
+          2.098358154296875
+        ]
+      },
+      "compressed": true,
+      "format_before": 21,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "bf03149f3eb756d4434ebacd0bc3703be753183adeb7a21397b983156e316c2f",
+      "source_sha256": "68d05bcabc9acf1cae0f86f7caa60ac568a4ce77733a4b569c62b8a6fc6e244a",
+      "status": "ok",
+      "width": 1024
+    },
+    "cobble_stone_orm": {
+      "comparison": {
+        "mean_abs_channel_error_8bit": [
+          0.9873189926147461,
+          0.11557865142822266,
+          0.5800962448120117
+        ],
+        "rmse_channel_8bit": [
+          1.2005352973937988,
+          0.350634902715683,
+          1.067584753036499
+        ]
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "f7774a1a4fe7825f325a2162411217e4dd1f66163e200210136ad6b8222546f7",
+      "source_sha256": "3e87b6b5fe0132844fa51c50600ec6371154e0e4f175f744ed3f047c6b287f2b",
+      "status": "ok",
+      "width": 1024
+    },
+    "plaster_aged_albedo": {
+      "comparison": {
+        "imported_detail": {
+          "adjacent_rms_x": 0.013004916720092297,
+          "adjacent_rms_y": 0.012945756316184998,
+          "p95_abs_laplacian": 0.05397553741931915,
+          "rms_contrast": 0.11543405055999756
+        },
+        "linear_luma_rmse": 0.0013880191836506128,
+        "mean_abs_channel_error_8bit": [
+          0.7064294815063477,
+          0.08135318756103516,
+          0.7978420257568359
+        ],
+        "rmse_channel_8bit": [
+          0.9385802149772644,
+          0.28548213839530945,
+          1.0761240720748901
+        ],
+        "source_detail": {
+          "adjacent_rms_x": 0.012955726124346256,
+          "adjacent_rms_y": 0.012890813872218132,
+          "p95_abs_laplacian": 0.053646624088287354,
+          "rms_contrast": 0.11515309661626816
+        }
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "bc8beebc3f006dba81cc3ea065d4fc2f27832a333f727c7822914982cf8d0b2e",
+      "source_sha256": "0add986a12eeb054245c0b17eabeeda6f3a77a69c4e0ba33c8a006628e4f63d6",
+      "status": "ok",
+      "width": 1024
+    },
+    "plaster_aged_normal": {
+      "comparison": {
+        "mean_abs_xy_error_8bit": [
+          1.0210943222045898,
+          1.0187578201293945
+        ],
+        "normal_angle_deg": {
+          "max": 2.273528102707311,
+          "mean": 0.7261004705488701,
+          "p95": 1.2712368756624748
+        },
+        "normal_convention": "positive Z reconstructed from XY for both; RGB error not meaningful for RGTC B",
+        "rmse_xy_8bit": [
+          1.2645715475082397,
+          1.2621899843215942
+        ]
+      },
+      "compressed": true,
+      "format_before": 21,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "a29d64ab88f27f0f351feb471aad2e2c474aee6800800cb0d5a2d75d27ec8dbe",
+      "source_sha256": "3e4f3c86a40f079e3632cc43f5342ec8e0d222a47bed0df1388dbc00ec228ceb",
+      "status": "ok",
+      "width": 1024
+    },
+    "plaster_aged_orm": {
+      "comparison": {
+        "mean_abs_channel_error_8bit": [
+          0.3844785690307617,
+          0.14763450622558594,
+          1.4443902969360352
+        ],
+        "rmse_channel_8bit": [
+          0.9108208417892456,
+          0.3881832957267761,
+          1.6881229877471924
+        ]
+      },
+      "compressed": true,
+      "format_before": 22,
+      "height": 1024,
+      "mipmaps": 10,
+      "readback_sha256": "cee80bddbeb7bc47c9bc8ec3043f98a964234b363c2b6567f126779ac0f698b9",
+      "source_sha256": "805b746ffbc877fbfe4f06aba60f7e9d9f9baa71c48adf9622b43033a99e30af",
+      "status": "ok",
+      "width": 1024
+    }
+  },
+  "qualification": "diagnostic_only",
+  "renderer": "forward_plus",
+  "warning": "Imported base mip readback only, software Vulkan; not proof of actual screen sharpness, realism or RTX performance."
+}

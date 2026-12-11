@@ -1,0 +1,211 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "concrete_smooth",
+      "label": "Béton lisse",
+      "family": "architecture",
+      "surface": "concrete",
+      "tile_meters": 2.08,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "concrete_smooth_v1",
+      "relief_m": 0.002
+    },
+    {
+      "id": "concrete_rough",
+      "label": "Béton brut",
+      "family": "architecture",
+      "surface": "concrete",
+      "tile_meters": 1.23,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "concrete_rough_v1",
+      "relief_m": 0.007
+    },
+    {
+      "id": "brick_red",
+      "label": "Brique vieillie",
+      "family": "architecture",
+      "surface": "brick",
+      "tile_meters": 1.6,
+      "visual_kind": "original",
+      "pattern": "structured",
+      "recipe": "aged_brick_v1",
+      "relief_m": 0.012
+    },
+    {
+      "id": "asphalt_road",
+      "label": "Asphalte",
+      "family": "architecture",
+      "surface": "asphalt",
+      "tile_meters": 3.0,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "asphalt_road_v1",
+      "relief_m": 0.008
+    },
+    {
+      "id": "steel_plate",
+      "label": "Tôle d'acier",
+      "family": "metal",
+      "surface": "metal",
+      "tile_meters": 0.5,
+      "visual_kind": "original",
+      "pattern": "directional",
+      "recipe": "steel_plate_v1",
+      "relief_m": 0.0005
+    },
+    {
+      "id": "steel_corroded",
+      "label": "Métal oxydé",
+      "family": "metal",
+      "surface": "metal",
+      "tile_meters": 2.0,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "steel_corroded_v1",
+      "relief_m": 0.003
+    },
+    {
+      "id": "wood_oak",
+      "label": "Chêne",
+      "family": "organic",
+      "surface": "wood",
+      "tile_meters": 1.2,
+      "visual_kind": "original",
+      "pattern": "directional",
+      "recipe": "wood_oak_v1",
+      "relief_m": 0.0015
+    },
+    {
+      "id": "fabric_denim",
+      "label": "Tissu denim",
+      "family": "organic",
+      "surface": "fabric",
+      "tile_meters": 0.1,
+      "visual_kind": "original",
+      "pattern": "directional",
+      "recipe": "fabric_denim_v1",
+      "relief_m": 0.00055
+    },
+    {
+      "id": "rubber_industrial",
+      "label": "Caoutchouc industriel",
+      "family": "organic",
+      "surface": "rubber",
+      "tile_meters": 2.0,
+      "visual_kind": "original",
+      "pattern": "structured",
+      "recipe": "rubber_industrial_v1",
+      "relief_m": 0.006
+    },
+    {
+      "id": "soil_dry",
+      "label": "Terre sèche",
+      "family": "terrain",
+      "surface": "soil",
+      "tile_meters": 4.0,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "soil_dry_v1",
+      "relief_m": 0.025
+    },
+    {
+      "id": "gravel_ground",
+      "label": "Gravier",
+      "family": "terrain",
+      "surface": "gravel",
+      "tile_meters": 2.25,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "gravel_ground_v1",
+      "relief_m": 0.035
+    },
+    {
+      "id": "rock_natural",
+      "label": "Roche",
+      "family": "terrain",
+      "surface": "stone",
+      "tile_meters": 2.38,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "rock_natural_v1",
+      "relief_m": 0.035
+    },
+    {
+      "id": "sand_dry",
+      "label": "Sable",
+      "family": "terrain",
+      "surface": "sand",
+      "tile_meters": 1.5,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "sand_dry_v1",
+      "relief_m": 0.012
+    },
+    {
+      "id": "grass_ground",
+      "label": "Sol herbeux",
+      "family": "terrain",
+      "surface": "grass",
+      "tile_meters": 2.51,
+      "visual_kind": "original",
+      "pattern": "organic",
+      "recipe": "grass_ground_v1",
+      "relief_m": 0.018
+    },
+    {
+      "id": "technical_polymer",
+      "label": "Polymère technique",
+      "family": "futuristic",
+      "surface": "plastic",
+      "native": "polymer",
+      "tile_meters": 1.0,
+      "visual_kind": "native",
+      "pattern": "organic"
+    },
+    {
+      "id": "technical_glass",
+      "label": "Verre technique",
+      "family": "futuristic",
+      "surface": "glass",
+      "native": "glass",
+      "tile_meters": 1.0,
+      "visual_kind": "native",
+      "pattern": "organic"
+    },
+    {
+      "id": "technical_emissive",
+      "label": "Panneau émissif",
+      "family": "futuristic",
+      "surface": "composite",
+      "native": "emissive",
+      "tile_meters": 1.0,
+      "visual_kind": "native",
+      "pattern": "organic"
+    },
+    {
+      "id": "cobble_stone",
+      "label": "Pavés de pierre",
+      "family": "architecture",
+      "surface": "stone",
+      "visual_kind": "original",
+      "recipe": "cobble_v2",
+      "tile_meters": 1.6,
+      "relief_m": 0.018,
+      "pattern": "structured"
+    },
+    {
+      "id": "plaster_aged",
+      "label": "Enduit vieilli",
+      "family": "architecture",
+      "surface": "concrete",
+      "visual_kind": "original",
+      "recipe": "plaster_v1",
+      "tile_meters": 2.0,
+      "relief_m": 0.004,
+      "pattern": "organic"
+    }
+  ]
+}

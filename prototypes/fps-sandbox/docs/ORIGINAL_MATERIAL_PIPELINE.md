@@ -1,0 +1,237 @@
+# Original Material Pipeline — M0/M1 and first M2/M3 slice
+
+Status: technical prototype, not artistic or runtime qualification. Issue #68.
+Originality requirement updated 2026-12-11. No third-party image is used by the original recipes.
+
+## Migration M0
+- Schema 2 retains the 17 legacy IDs and adds cobble_stone and plaster_aged (19 logical entries, not 19 qualified masters).
+- 13 entries pending, 3 original candidates, 3 native provisional masters. Legacy schema 1 downloaded assets migrate to pending, never automatically to a production visual.
+- 14 historical CC0 sets moved to assets/materials/references; their original hashes and sizes are checked by sync_materials.py, which now writes only to the reference directory. The old catalogue remains tools/materials/reference_catalog.json. Explicit lab-only A comparison. No references or source authoring assets in client/server export filters.
+- Original sources in assets/materials/source (ignored by Godot, not Git); runtime derivatives in assets/materials/library. Visuals are not needed by logical catalog, and pending entries return null.
+
+## M1 — original recipes and preparation
+The local model folders inspected (ComfyUI checkpoints and diffusion_models) contained no image models. Existing NumPy/Pillow in the ComfyUI Python environment are used on CPU; no dependency installed and no GPU workload initiated. These are authored procedural candidates, not diffusion-generated photographs. Licence of project-authored outputs remains to be ratified before publication (no license file identified at repo root).
+
+Three 1K candidates:
+- brick_red: 1.6 m square, 8 × 20 bricks (200 × 80 mm module), staggered even row count, 12 mm maximum height amplitude, periodic chipping and mortar.
+- cobble_stone: 1.6 m square, jittered periodic cells, 18 mm amplitude, independently derived stone and joint masks.
+- plaster_aged: 2 m square, 4 mm amplitude, periodic mineral grain, flakes and patches.
+
+Each source has albedo, 16-bit height, AO, roughness, metallic and mask. The source manifest records actual seed, algorithm, tool versions, SHA256 for source/runtime and recipe files, physical scale, seam metrics and candidate status. Runtime: lossless albedo, OpenGL normal from periodic metric differences of saved 16-bit height, ORM, inverted 8-bit depth; the depth is for preview only, not enabled on the native master. No luminance-to-height shortcut. Generated resources retain UV for structured masters and native world triplanar for organic master. Physical/acoustic rules unchanged. This first implementation supports square sources only.
+
+### Commands (from prototypes/fps-sandbox)
+Use Python with NumPy and Pillow (already available in the local ComfyUI environment):
+```sh
+python tools/materials/build_originals.py --generate
+python tools/materials/build_originals.py --reproduce
+python tools/materials/test_original_pipeline.py
+python tools/materials/sync_materials.py
+godot --headless --path . --editor --import
+python3 tools/materials/configure_imports.py --apply
+godot --headless --path . --editor --import
+python3 tools/materials/configure_imports.py
+```
+Generation is absent-only, verification refuses changed files; reproduce builds in a temporary directory and compares exact output hashes. All three reproduce bit-for-bit on this machine. Do not overwrite or silently regenerate an accepted source: version the recipe and archive the previous source.
+
+An experimental organic-only preparation CLI accepts a declared original RGB square sRGB image and a NEW output directory:
+```sh
+python tools/materials/prepare_original_albedo.py own_image.png output_candidate \
+  --origin "authoring workflow and model/version/seed if known" \
+  --rights "verified source/model/output terms" --confirm-original
+```
+It preserves input bytes, applies conservative linear-colour illumination correction and symmetric edge crossfade, exports metrics before/after and hashes. The provenance declaration is not legal verification. It does not derive PBR from RGB or solve arbitrary structured images. No generative model was used in this lot. Image quilting/minimum-cut, pattern-aware joint detection/warp on AI images and a full external-input PBR assembly remain unimplemented.
+
+### Seam diagnostics (quantized runtime maps)
+P95 wrap difference / P95 interior difference, and gradient ratio. Provisional target <=1.5, not a ratified production threshold. Max across axes/maps:
+| Candidate | Value ratio max | Gradient ratio max | Diagnostic |
+|---|---:|---:|---|
+| brick_red | 0.273 | 0.818 | below provisional target |
+| cobble_stone | 2.895 | 3.000 | fails; revise before qualification |
+| plaster_aged | 1.000 | 1.000 | below provisional target |
+
+A periodic construction can still show concentrated wrap gradients and repetition; never equate periodic topology or a statistical pass with invisible seams. All masters remain candidates. A visual inspection of offline albedo/depth contact sheet shows clear procedural appearance, not yet the requested photorealism. No GPU proof in this session.
+
+## M2 — first shader slice
+- structured_macro.gdshader: smooth world-space macro modulation with unchanged metric UV/joints, one sample per PBR map, wetness and normal controls.
+- organic_stochastic.gdshader: original triangular lattice blending, translated (not rotated) samples, consistent weights and offsets on all channels, explicit gradients computed before discontinuous coordinates, decoded/renormalized normals, macro modulation. Three samples per map. Not a complete hex-tiling implementation and not yet GPU cost/visual qualified. Restrict to organic texture and metric UV; rejects triplanar, structured pattern, foreign/mixed source maps.
+- Native triplanar remains reference for organic geometry. POM is deferred until GPU proof; no silhouette clip or fake depth as collision. No stochastic triplanar combination. No new megashader.
+- These are lab candidates, not applied to existing maps. Runtime shaders not actually compiled/rendered on Forward+ during this session; headless verifies resource and API wiring only. Need inspect Godot graphical compilation, normal convention, derivative stability, wetness, mip shimmer and cost.
+
+## M3 — lab additions
+Original candidates by default (brick initial). Pending visual has no fake fallback sphere; explicit CC0 reference optional on side A only. UV plane and 20 m wall, original native vs macro/stochastic modes, macro amount, wetness/tint/AO/normal, depth and 1/2/4/8× mosaic map preview. Stochastic disabled for structured materials. On normalized UV planes the adapter multiplies tile scale by actual plane size. Sphere and cube are artistic previews, not guarantees of metric UV scale. Reference materials retain their own historical tile size; A/B comparison is illustrative. Export JSON records active variation mode. The full distance/adjacent modules/terrain proof and GPU benchmarks remain open.
+
+## Handoff
+Keep issue #68 open. Before using these materials in game scenes: correct cobbles, obtain truly photorealistic original source images and correlated maps, validate real render under several lights, measure dedicated GPU baselines and get artistic review. Then POM, architectural masks/trims/decals, terrain layers/chunks and extension to 12–18 qualified masters. No code commit or push without human review; no automatic merge. Historical evidence in MATERIAL_FOUNDATION.md and material-evidence relates to the old CC0 prototype, not the new originals.
+
+## Verification performed in this session
+- Five offline Python tests (deterministic source, metric normals and orientation, positive/negative seam fixture, organic corrector, immutable source/CLI).
+- Three candidates reproduced bit-for-bit; 14 reference sets verified against original lock; 54 Godot import sidecars verified.
+- Godot 4.7.2 import, catalog 102/102, visuals 153/153, lab 32/32, settings 188/188, World Physics 60/60, acoustic materials 16/16: 551 assertions, zero failures.
+- Both Linux packs built and loaded from outside the source tree. Logical catalog 19 entries in both. CC0 references and authoring sources absent in both. Original resources and all three variation shader resources present in client and absent in server. Client 27 MiB, server 14 MiB (rounded on disk).
+- No full regression rerun, network probes, Windows, Mobile or GPU render executed for this revision. GPU was shared with other active processes; do not reuse historical CC0 GPU numbers.
+
+## Structured paving revision 2 — 2026-12-11
+
+User feedback: the first paving image lacked a regular, controllable repeatable layout. The Voronoi version was periodic mathematically but had concentrated edge gradients and an irregular topology. The replacement is an original metric running-bond grid, 10 columns × 10 rows (100 stones), 160 mm pitch, half-stone row stagger, phases 0.25/0.5 in cell units. The even row count preserves the stagger across tiles. Continuous periodic warp is bounded, with per-stone dimensions, bevel, chips, mineral grain and relief. All maps derive from that common layout. No border crossfade. The previous revision, manifest, exact source/runtime files and hashed authoring tools are archived under assets/materials/source/history/cobble_stone/v1 (outside Godot import/export). ID and metric tile size preserved. V2 manifest records revision and layout.
+
+| Runtime map | V1 max edge ratio | V2 max edge ratio |
+|---|---:|---:|
+| Albedo | 1.889 | 0.167 |
+| Normal | 1.556 | 0.628 |
+| Depth | 2.895 | 0.071 |
+| ORM | 2.250 | 0.200 |
+
+Max gradient ratio improves from 3.000 to 1.000. All V2 quantized runtime maps pass the unchanged provisional 1.5 value/gradient gate. Offline contact sheet (V1/V2 and 6x2 tiled V2) was inspected: regular pose is legible; remaining aesthetic limitation is a procedural appearance. Statistical pass is not equivalent to photographic or visual runtime qualification.
+
+The structured macro shader has an optional grid-aware colour factor for cobble_v2 only. It uses unwrapped cell IDs (not IDs modulo the source tile), a conservative joint fade and derivative-based distant fade. No texture-coordinate displacement and no additional texture fetch. Its real GPU cost and visual output remain unmeasured. Module UVs must remain phase-continuous; this is not a world-space projection. Other recipes receive zero grid variation.
+
+Lab: horizontal 2 m and 20 m samples; angle above ground 15–80 degrees, matched A/B cameras; per-stone strength 0–0.20 active only in compatible macro mode, export effective settings. Probe includes native / macro / macro+grid 20 m floor comparisons; not run on the shared GPU. POM is still deferred.
+
+Verification: seven Python tests including signed tile translations, stagger, exact V1 hashes and per-map V2 ratios; all three masters reproduced byte-for-byte; 54 import sidecars; Godot catalog 102/102, visuals 160/160, lab 39/39 (301 assertions). Render probe check-only. No full regression or GPU render executed. No new dependencies, no existing scene changes, no code commit/push.
+
+## Structured POM revision — 2026-12-11
+
+Implemented an original bounded UV parallax occlusion shader for structured masters only. Depth convention 0 top / 1 bottom, physical relief divided by effective tile size (12 mm brick / 18 mm paving at 1.6 m reference repeat). 8–32 maximum steps, adaptive to view angle, last-bracket interpolation, explicit pre-displacement texture gradients. All PBR channels and stone colour grid share the displaced coordinate. Fade between 6 and 12 m, fade near tangency and large screen footprints, maximum UV ray length 0.12. No silhouette/depth buffer/collision changes or self-shadow approximation. Requires square isotropic authored UVs with no offset and phase continuity between modules; refuses triplanar, organic, nonfinite parameters and mismatched maps. Separate macro shader shares grid and sampling gradients; at zero POM relief its image is identical in the tested scenes.
+
+Lab: fourth variation mode Macro + relief POM; strength 0–1.5, maximum steps 8/16/24/32, effective settings in export; unsupported modes disabled. Art-directed repeat multiplier changes relief UV scale; normalized mesh extent does not. No new texture source or changes to V2 paving maps in this lot.
+
+Actual render smoke: Godot 4.7.2 Forward+ Vulkan software llvmpipe LLVM 21.1.8, 480x360, eight captures (brick/paving macro, zero and full POM, plaster macro/stochastic). Zero strength pixel-identical to macro for both structured masters; nonzero POM differs. Mean absolute RGB differences (8-bit, whole frame) paving 1.58/1.64/1.63 and brick 2.40/1.95/1.83. Visual review of comparison shows stable structured pose but still procedural material appearance. This is compilation/render proof, not a hardware performance benchmark or full artistic qualification. No RTX timing claimed. Capture hashes in docs/material-evidence/pom-software-render.json; local captures in .godot/parallax-render-proof. Probe tests/material_parallax_render_probe.gd.
+
+Validation: 332 Godot assertions (catalogue 102, visuals 183, lab 47), all passed. Linux client/server packs built and loaded outside source tree; POM shader, grid include and depth map client only, all 19 logical IDs retained on server, CC0 reference library and source masters excluded from both. No full regression rerun. Next: photographic original sources with controlled topology, artistic qualification, hardware budgets, module phase continuity and contextual masks.
+
+## Generated plaster image candidate — 2026-12-11
+
+An original 1254x1254 RGB aged mineral plaster image was generated in ChatGPT (generation id 296f1238-4f14-41c2-b55a-f6144cdd0b22; seed unavailable). No library pixels or local diffusion weights used. The exact source is preserved in the transfer candidate. A new review-only preparation tool, tools/materials/prepare_generated_plaster.py, consumes source overscan and makes a 1024x1024 tile by contiguous-neighbourhood overlap along both axes in linear colour; no reflected border. Conservative broad planar detrend, not a physical de-lighting claim. 230 px overscan per axis for this source. Estimated bounded high-frequency relief, roughness and AO from the prepared signal; 16-bit height, normal from metric periodic gradients, inverted 8-bit depth and ORM with zero metal. These are artistic estimates, not measured PBR or independently recovered geometry. The authoring scale remains 2 m and relief amplitude reference 4 mm.
+
+Actual candidate was built and checked in the ChatGPT execution environment (NumPy 2.3.5, Pillow 12.3.0). Maximum wrap value/gradient ratios: albedo 1.037/1.059, height16 1.092/1.054, normal 1.000/1.026, ORM 1.000/1.077, depth 1.077/1.059. All below the unchanged provisional 1.5 gate. The 4x4 mosaic was inspected; large-scale repeated features remain perceptible, so stochastic variation remains appropriate. A statistical pass does not imply absence of visible seams or artistic qualification.
+
+New tools/materials/stage_generated_plaster.py verifies identity, exact recipe and file hashes, dimensions, channel modes, normals/depth reconstructed from saved height, ORM bounds and recalculated seam gates; --stage copies to source/candidates/plaster_aged/generated_<hash> without replacing production assets. Six preparation tests, three staging tests, seven existing original-pipeline tests passed on the worktree. Actual candidate verified by the identical staging script in ChatGPT environment. Both script hashes match between environments. No Godot runtime changes in this lot.
+
+Transfer blocker: Chat On Steroids save_image attempted twice, both failed because the tool could not associate this chat with its browser tab. A verified ZIP (Ostravon_Enduit_Original_PBR_Candidat.zip) containing exact original, five derived maps, manifest, two scripts and mosaic has been prepared in ChatGPT. It is not yet on the local worktree. The current plaster_v1 stays unchanged. After the candidate folder is available locally, run from prototypes/fps-sandbox:
+```sh
+~/ComfyUI-Installs/ComfyUI/standalone-env/bin/python tools/materials/stage_generated_plaster.py /path/to/candidate --stage
+```
+This stages only for review; a separate lab preview/promotion path and GPU/artist review are still required. No code commit/push/merge, no third-party assets, no new model installation. Distribution rights remain subject to project review.
+
+## Local generated-material review — 2026-12-11
+
+Added editor-only candidate discovery and preview for plaster_aged. The staged folder names carry the original SHA256 prefix. The loader checks identity, recipe digest, declared provenance, manifest/map hashes, file sizes, PNG headers and 1K dimensions before decoding; exact validated bytes become memory-only ImageTextures with mipmaps (renormalized normals). It does not replace the offline Python semantic and seam checks, certify rights, or confer artistic qualification. Raw preview textures are uncompressed; do not infer production texture memory or performance.
+
+The lab shows the current master on A and the selected generated candidate on B; the CC0 comparison is disabled while reviewing. The existing controls and macro/stochastic modes work on the exact loaded review textures through a lab-only adapter; the production adapter still rejects them. Depth preview and separate hash-identified review JSON export included. Reload revalidates the bytes; missing or changed candidates revert to the master with an explicit status. The other catalog IDs remain unchanged. No promotion button or implicit import.
+
+New ZIP importer extracts only allowlisted candidate maps and manifest, rejects unexpected entries within candidate/, enforces size bounds and invokes the full existing Python validator; bundled code is not extracted or executed. From prototypes/fps-sandbox:
+```sh
+~/ComfyUI-Installs/ComfyUI/standalone-env/bin/python tools/materials/import_generated_plaster_zip.py /path/to/Ostravon_Enduit_Original_PBR_Candidat.zip
+```
+Then open Material & Shader Lab in editor build, select Enduit vieilli, Actualiser les candidats and select the generated revision. The source folder stays outside Godot's imported assets and exports. The loader intentionally supports only the current plaster recipe; other generated material families need separate contracts.
+
+Verification: targeted Godot 539 assertions (catalog 102, visuals 183, lab 47, generated review 19, settings 188), all passed. Review test is registered in the normal scenario list and uses disposable user data; rerun also passed all 19 assertions with an actual Python-staged synthetic fixture copied into isolated test data. Three new ZIP tests passed. Real generated archive independently revalidated in ChatGPT environment, source SHA256 539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61, but not present in the local worktree. save_image retry again failed (chat/browser association).
+Linux client/server packs built and independently loaded, source files absent in both; review script present only client (editor feature guard prevents access in released builds). Four software Vulkan Forward+ captures at 320x240 (synthetic fixture master/native/macro/stochastic) and JSON evidence in docs/material-evidence/generated-review-software.json; distinct pixels confirmed. No hardware performance or actual generated material render qualified. No code commit/push/merge.
+
+## Structured generated-surface review — 2026-12-11
+
+The existing prepare_generated_pavers.py maps a stone swatch into the verified cobble_v2 grid. Added prepare_generated_bricks.py for the original aged_brick_v1 running bond (8 columns, 20 rows, 200 × 80 mm pitch). Deterministic independent swatch patches per cell, 180-degree rotations only for clay grain, periodic cell IDs, linear-colour composition using the exact canonical mask. Both recipes preserve pure mortar pixels and copy normal, ORM, depth, mask and height16 files byte-for-byte. This is a colour-only experiment: photographic micro-relief is not independently reconstructed.
+
+stage_generated_structured.py checks the exact recipe, canonical manifest and geometry hashes, source provenance declarations, dimensions, and recomposes the albedo from the original swatch and seed; recalculates both seam ratios. It refuses altered geometry even with a rewritten candidate manifest. Staging is non-destructive and limited to the source/candidates tree.
+
+The existing editor-only review loader now supports brick_red, cobble_stone and plaster_aged, preserving the previous plaster interface. The structured contracts pin the base-manifest digest, enforce canonical map hashes, and use the exact memory-only textures in macro and POM modes. POM retains calibrated metric relief (12/18 mm), paving retains its grid-aware variation. Stochastic mode remains forbidden on structured candidates. Production MaterialVisuals guards are unchanged. Switching catalogue IDs clears the selected candidate.
+
+Commands (project directory, Python environment with NumPy/Pillow):
+```sh
+python tools/materials/prepare_generated_bricks.py clay.png /tmp/clay_candidate --origin "original authoring provenance" --rights "verified terms" --confirm-original
+python tools/materials/stage_generated_structured.py /tmp/clay_candidate --stage
+```
+For stone, substitute prepare_generated_pavers.py. Select the corresponding material and refresh candidates in the lab. Only stage after the offline validator succeeds.
+
+Verification: existing three paver tests and two structured tests passed; the latter includes both families, periodic signed coordinates, exact mortar pixels and forged-geometry rejection. Actual Python-prepared synthetic candidates passed both value and gradient seam gates (max value ratio brick 0.837, paving 0.930; threshold 1.5). Godot targeted 373 assertions passed (102 catalogue, 183 visuals, 47 lab, 19 plaster review, 22 structured integration probe). The integration probe takes a root with material-ID subdirectories containing validated staged fixtures. Both Linux packs built and loaded, source files excluded and server has no review script. No new GPU render or timings. No photographic brick/stone source transferred; tests use synthetic swatches, not artistic candidates. Existing masters unmodified; no code commit/push/merge.
+
+## Structured microdetail candidates — 2026-12-11
+
+Added structured_microdetail.py, a separate review-only schema 2 revision. Derive a bounded signed microheight estimate from a bandpass of log luminance of the validated colour candidate, restricted to fully solid faces with a three-texel joint guard and inside-only taper. Maximum absolute amplitude 0.30 mm brick / 0.45 mm paving. Quantize the combined height to a separate micro_height16.png and derive metric OpenGL tangent normals from it. Canonical mask, height16, POM depth, ORM and candidate albedo remain byte-identical; normals outside the affected derivative support remain byte-identical. This is a colour-derived artistic approximation, not measured microgeometry. No extra runtime texture sample, shader branch or POM displacement. The extra height map is authoring-only.
+
+Preparation and validation require the original colour candidate; the new validator reconstructs the canonical colour-only revision in a temporary directory, invokes its full validator, then reproduces microheight and normals exactly and recalculates seam gates. Staging uses micro_<source hash prefix> alongside generated_<source hash prefix>. Existing schema 1 remains supported. The editor lab checks the pinned recipe and canonical geometry hashes, displays microdetail candidate status, uses the revised normal in native/macro/POM and exports review metadata. Offline semantic validation is required before staging; runtime loader is not a cryptographic signature or independent PBR solver.
+
+```sh
+python tools/materials/structured_microdetail.py prepare /tmp/validated_colour /tmp/micro_candidate
+python tools/materials/structured_microdetail.py validate /tmp/micro_candidate
+python tools/materials/structured_microdetail.py stage /tmp/micro_candidate
+```
+
+Measured on synthetic swatches: brick max absolute microheight 0.29993 mm, 61.48% height pixels changed, 65.29% normal pixels changed, max seam value/gradient ratios 0.837/0.845; paving 0.44990 mm, 64.99% height and 67.79% normal pixels changed, ratios 0.930/1.000. All below the same provisional threshold 1.5. Two new Python tests cover constant-signal identity, both materials, unchanged mortar/geometry, amplitude bounds, exact reproduction and rewritten-manifest normal tampering. Godot 395 targeted assertions passed (102 catalogue, 183 visuals, 47 lab, 19 plaster review, 22 each for colour and microdetail structured review). Four real Forward+ software Vulkan captures 320x240 with same POM settings show nonzero but small pixel differences; no artistic or hardware performance qualification. Evidence docs/material-evidence/structured-microdetail-software.json. Probe tests/material_microdetail_render_probe.gd.
+
+No photographic stone/clay input found in the local incoming folder, no new image transfer, no production master mutation or code commit/push/merge. Next: transfer original swatches and verify their artistic appearance; do not extend speculative procedural detail in lieu of actual source qualification.
+
+## Contextual weathering — 2026-12-11
+
+Added a common opt-in context_weathering.gdshaderinc to macro, POM and stochastic UV variants. Four independent 0..1 effects: damp ground contact, dirt, moss patches and runoff from an authored world-space point. Ground height, damp height (0.1–3 m), runoff width and length are explicit metric parameters; oriented using geometric surface normal. Runoff is localized below the source and suppressed on horizontal faces. No extra texture fetch, UV displacement, normal/height modification or gameplay impact; procedural world-space noise is not free and must be profiled. Effective local/global wetness combined once. Defaults zero; branch exits before contextual noise. This is a material colour/roughness effect, not water simulation, geometry-aware growth or physical weather history. No edge wear inferred from arbitrary noise: authored geometry masks and trim/decal placement remain separate subsequent work.
+
+MaterialWeathering.apply validates supported material IDs/shaders, finite world coordinates, intensity and size bounds before binding uniforms. The lab exposes a collapsible opt-in panel on supported UV shapes/modes; runoff slider disabled on floors; authored preview source and ground plane are exported together with effective amounts. Same path works for review-only candidates because the adapter operates on their already validated shader variants. No source asset or master changed.
+
+Validation: 420 targeted Godot assertions passed (102 catalog, 183 visuals, 47 lab, 19 generated review, 25 new weathering, 22+22 structured colour/microdetail). Nine actual 320x240 Forward+ software Vulkan llvmpipe captures: dry/weathered/reset of brick POM, paving macro and plaster stochastic. Weathered differs from dry for all three; reset byte-identical to dry in each scene. Contact sheet inspected: wall base damp/moss, local runoff and patchy floor coverage visible; appearance remains procedural. Raw evidence docs/material-evidence/context-weathering-software.json; captures in .godot/weathering-proof. Linux client/server exports built and independently loaded; adapter and include present only client. No RTX timing, full regression, actual generated source qualification or production scene integration. No code commit/push/merge.
+
+## Parcours technique M4–M6 — 11 décembre 2026
+
+Retour utilisateur : les aperçus des trois pilotes sont trop flous et insuffisamment réalistes. Demande explicite de poursuivre le plan de bout en bout malgré ce défaut de réalisme. Les nouvelles ressources sont donc des candidats techniques, non des masters dont le réalisme est validé. La clarification utilisateur distingue explicitement le réalisme de la direction artistique. Aucun seuil de raccord modifié. Pas de pixels tiers.
+
+### M4 : architecture
+
+Façade de référence de 8 × 3 m, deux modules adjacents de 4 m, deux fenêtres 1,2 × 1,2 m et une porte 0,8 × 2,2 m effectivement ouvertes. UV métriques et masque UV2 partagé à l'échelle de la façade. Masque d'usure R8 512 × 192 avec mipmaps dérivé des bords et ouvertures réels : le raccord central n'est pas une arête exposée. Shader dédié enduit/brique, normales mélangées dans le même repère, usure et contexte optionnels. Ce n'est pas une géométrie de bâtiment de production : revers/révélations simplifiés, aucune collision ou simulation ajoutée, pas de POM dans ce shader de mélange.
+
+Trim sheet original 1024 × 512 : deux rangées, 128 px actifs + 64 px de marge extrudée par côté, répétition U de 1 m, LOD limité et fondu vers moyenne à distance pour éviter le mélange des rangées. Trois cartes PBR + decal albédo RGBA original (générateur build_architectural_details.py). Quatre profils extrudés d'appui/linteau, deux Decal natifs de ruissellement sous les appuis, projection peu profonde. Decal Forward+/Mobile uniquement, Compatibility non qualifié ; couches de réception à isoler dans les scènes réelles. Rapports source U valeur/gradient albédo 1,084/0,958, normal 0,934/0,935, ORM 1,084/0,909. Reconstruction exacte vérifiée. Le rendu demeure procédural et les bords d'usure trop réguliers.
+
+### M5 : terrain
+
+Deux variantes sur les mêmes quatre chunks 8 × 8 m, soit 16 × 16 m : référence procédurale sans lecture texture, référence texturée PBR terre/roche/sable/herbe (12 lectures textureGrad au maximum fixe par fragment, 4 × albédo/normal/ORM). Poids pente/altitude/peinture normalisés, phase world XZ métrique continue, macro variation et humidité locale. 4356 sommets, 8192 triangles, 4225 positions uniques ; 131 échantillons partagés ont des erreurs position/normale/peinture/poids égales à zéro. XZ étire sur les fortes pentes ; triplanaire sélectif, LOD/streaming, collisions et végétation géométrique ne sont pas livrés. Les variantes sont isolées du gameplay et la variante PBR refuse toute carte originale manquante, sans fallback CC0. Macro coloration ne garantit pas l'absence de répétition visible.
+
+### M6 : catalogue et qualification
+
+Dix nouveaux candidats 1K : béton lisse/brut, asphalte, acier nu/oxydé, terre sèche, gravier, roche, sable et sol herbeux. Au total 13 texturés + 3 natifs, 19 IDs stables (bois, denim, caoutchouc en attente). Aucune modification des propriétés physiques/acoustiques. Toutes les nouvelles cartes passent le seuil provisoire de raccord 1,5, acier à la limite du gradient. La première terre sèche échouait (ratio ORM 1,75), recette de mottes continues corrigée et conforme. Les huit sorties déjà générées ont été reconstruites à l'identique après la correction avant actualisation de leur provenance ; les 13 masters reproduits octet pour octet. Sources 16 bits, ORM sémantique (acier nu métallique, corrosion mixte, autres diélectriques), import 1K ; 94 sidecars catalogue/références vérifiés, quatre imports architecture séparés. Pas de bibliothèque de production. Les cartes restent estimées procéduralement, la netteté réelle et le photoréalisme restent à améliorer, indépendamment de la direction artistique.
+
+Nouvel accès depuis Material & Shader Lab : Architecture / Terrain, façade A/B et deux terrains sec/humide, six lumières, qualité, angle de caméra. Galerie locale .godot/material-gallery/catalogue-v2.html ouvre les PNG originaux en pleine résolution. Six captures réelles 640 × 360 Forward+ Vulkan logiciel (façade, terrain procédural, terrain PBR chacun A/B) et preuves hash/diff dans docs/material-evidence/architecture-terrain-software.json. Rendu inspecté, pas de benchmark RTX.
+
+Qualification CLI : tests/material_qualification_probe.gd, SubViewport effectif 1920 × 1080, 120 frames chauffe, 300 échantillons ×3 par cas, ordre alterné, native/macro/POM/stochastique, façade et terrains, mesures GPU/CPU/frame et P50/P95/P99, mémoire moteur/draws/pipelines. Check-only validé ; headless refusé, logiciel seulement avec --allow-software. Pas de mesure matérielle exécutée : GPU partagé et laptop indisponible. Le premier intervalle est une transition de cas, pas une preuve de cache froid ; compteurs mémoire moteur et pas VRAM système. Le banc reste à exécuter sur RTX 3060/4070 isolées.
+```sh
+godot --path . --rendering-method forward_plus --script res://tests/material_qualification_probe.gd -- --output=res://.godot/material-qualification-rtx3060
+```
+
+Validation finale ciblée : 884 assertions sur neuf suites matériaux/architecture/terrain/galerie, 264 paramètres/physique/acoustique supplémentaires (1148 au total), 2 nouveaux tests Python catalogue, 13 reproductions exactes, 2 exports Linux client/serveur vérifiés hors source. Contrôle serveur : catalogue logique présent ; shaders, trims, terrain et textures absents ; références CC0 et sources exclues des deux packs. Pas de nouvelle régression globale ni réseau. L'issue #68 reste ouverte : couverture technique M0–M6, qualification du réalisme, direction artistique, performance, intégration de production et plateformes ouvertes. Aucun commit/push/merge du code.
+
+## Catalogue complet et diagnostic du réalisme — 11 décembre 2026
+
+Correction utilisateur préalable : le manque de netteté et de photoréalisme est un défaut de réalisme, pas de direction artistique. Les axes réalisme, technique et identité visuelle sont distincts.
+
+### Derniers candidats techniques
+Trois recettes originales indépendantes (final_material_recipes.py, build_final_materials.py) : chêne longitudinal 1,2 m / 1,5 mm d'amplitude ; denim diagonal approximatif (128 fils sur 10 cm, 0,55 mm de relief de référence), caoutchouc industriel moulé 2 m / 6 mm. Ni fibres réelles, ni anatomie du bois mesurée, ni scan. Les trois sont diélectriques et préservent les IDs, surfaces physiques et échelles existantes. 1K natif, hauteur 16 bits, normales métriques, ORM et profondeur cohérents. Les premiers chêne et denim ont échoué sur des raccords de normales et/ou ORM. Une translation cyclique commune de tous les canaux (coupe y/x 28/147 pour le chêne, 105/7 pour le denim à 1K) choisie après analyse des gradients, sans flou ni modification de pixels, réduit les sauts mesurés. Ce choix optimise la position du raccord ; il ne valide ni le réalisme ni l'absence visuelle de répétition. Seuil 1,5 inchangé. Ratios valeur/gradient finaux chêne 1,000/1,000, denim 1,000/1,019, caoutchouc 0,250/1,125. Les trois sorties reproduites à l'identique, caoutchouc inchangé après mise à jour des recettes sœurs. Catalogue : 16 originaux + 3 natifs, zéro pending, aucune promotion au statut qualifié. Les 13 masters précédents n'ont pas été réécrits.
+
+### Diagnostic de netteté
+Outil audit_material_detail.py : contrôle des empreintes des cartes, densité métrique, contrastes/gradients en luminance linéaire et pyramide simulée par réduction 2×2. Recadrages natifs 256×256 sans interpolation. Aucun score de réalisme, bruit et contours artificiels peuvent augmenter ces mesures. Pyramide diagnostique et non chaîne réelle des mipmaps Godot. Densité au niveau 1K : brique et pavés 640 texels/m (1,5625 mm/texel), enduit 512 (1,953 mm), terre 256 (3,906 mm), denim 10240 (0,0977 mm). Deux expériences albédo natif 2K, brique et enduit, calculées directement avec la même recette et le même seed, sans nouvelles fréquences ni upscale ; comparaison avec recadrage 1K agrandi 2× sur la même surface physique. Différence RMS luminance linéaire 0,00195 et 0,00437 respectivement. Inspection visuelle : contours un peu mieux définis, matière encore synthétique, détails photographiques absents. Aucune modification runtime des trois pilotes, les 2K sont des expériences albédo seulement.
+
+Probe material_import_detail_probe.gd et compare_import_detail.py : lecture réelle des trois cartes de chacun des trois pilotes via Godot Forward+ Vulkan logiciel llvmpipe. Les neuf textures compressées sont lisibles, résolution 1024×1024, 10 mipmaps hors niveau de base. Comparaison mip principal décompressé, pas de filtrage caméra. RMSE albédo maximale par canal 1,40 sur 255 ; erreur RMS luminance linéaire brique/pavés/enduit 0,00116/0,00074/0,00139 ; p95 erreur angulaire des normales 3,46°/3,15°/1,27° (reconstruction Z depuis XY, pas de comparaison du canal B non stocké). La compression au niveau de base n'explique pas à elle seule l'aspect flou des trois masters. Le manque de détails sources est directement observable ; l'effet du filtrage, des mipmaps réelles à distance et de l'éclairage reste à isoler dans un rendu contrôlé. Pas de conclusion sur les autres matériaux ni RTX.
+
+Preuves : docs/material-evidence/source-detail-report.json et import-detail-software.json ; galerie .godot/material-detail-proof/index.html, comparaison native-2k-comparison.jpg, catalogue complet .godot/material-gallery/catalogue-v3.html. Six suites Godot ciblées 539 assertions réussies (102 catalogue, 274 visuels, 47 lab, 25 vieillissement, 78 terrain, 13 galerie), huit tests Python (2 derniers matériaux, 2 catalogue étendu, 4 détail), 106 sidecars vérifiés ; deux packs Linux chargés hors projet, 19 IDs des deux côtés et 19 masters uniquement client. Aucune régression globale ni benchmark RTX. Aucun commit/push/merge du code. Les véritables sources photographiques et leur transfert restent ouverts, de même que qualification du réalisme, direction artistique, performances et intégration de production.
+
+## Diagnostic du filtrage à l'écran — 11 décembre 2026
+
+Nouvelle sonde tests/material_screen_detail_probe.gd : quad UV métrique 20 m, trois pilotes, viewport 640×360 à échelle 1, FOV vertical 50°, MSAA/TAA/AA écran désactivés, quatre positions (0,8/3/12 m de face et 3 m à 65°), albédo non éclairé avec import anisotrope, import trilinéaire, import sans mipmaps (diagnostic seulement), PNG non compressé avec mipmaps générées par ImageTexture. Même géométrie/caméra entre variantes. Trois éclairages PBR comparés à 0,8 m (direct, couvert, intérieur). Deux prises avec déplacement latéral 5 mm à 65° par matériau pour diagnostic de changement spatial, pas un score de scintillement. Aucune modification des réglages joueur, ni benchmark RTX. La référence PNG non compressée inclut une différence potentielle de construction des mipmaps ; la lecture mip principal précédente isole mieux la compression.
+
+Premier lot interrompu à timeout 170 s, 40 captures réelles (21 brique, 19 pavés) ; manifeste rétrospectif reconstruit depuis le script exact et les lignes CAPTURE du log, empreintes sauvegardées. Il ne s'agit pas d'un manifeste émis par le moteur. Sonde améliorée : --material=<id> et --output=res://.godot/<nouveau dossier>, manifeste atomique avec hash après chaque capture, protection contre écrasement. Second lot enduit terminé 21/21 avec manifeste moteur. Total 61/63 captures, 46 comparaisons, toutes les comparaisons principales complètes ; deux déplacements pavés manquants. Comparateur compare_screen_detail.py contrôle dimensions, empreintes, matrice et statut partiel ; ROI centrale 256×144, luminance linéarisée et gradients. Les écarts ne sont pas un score de réalisme.
+
+Résultats RMSE luminance linéaire par rapport au mode anisotrope : à 12 m, trilinéaire brique/pavés/enduit 0,00052/0,00109/0,00117, sans mipmaps 0,01670/0,02255/0,02097, PNG non compressé 0,00166/0,00159/0,00266. À 65° : trilinéaire 0,00673/0,01000/0,01773 ; sans mipmaps 0,01128/0,01439/0,01628 ; PNG 0,00129/0,00144/0,00169. Planche inspectée : le trilinéaire lisse plus visiblement les joints en angle rasant, la désactivation des mipmaps accentue des motifs aliasés, PNG et import anisotrope proches. Les sources restent synthétiques. Les comparaisons d'éclairage PBR démontrent un changement d'apparence, non une qualification de l'éclairage physique. Résultats à 640×360 sous Vulkan logiciel llvmpipe, pas de généralisation automatique à 1080p ou RTX. Conserver mipmaps et recommander anisotropie pour inspection oblique ; budget matériel à qualifier avant adoption globale.
+
+Lab : nouvelle fenêtre d'inspection native des cartes chargées, défilement, zoom entier 1/2/4, filtre nearest, canal PBR et reconstruction Z normale. 1:1 en pixels logiques de l'interface (l'OS peut appliquer une mise à l'échelle HiDPI). Fermer/changer la carte libère la référence ; aucune copie. Nouveau filtre natif A/B local sur duplicatas (anisotrope par défaut, trilinéaire et sans mipmaps diagnostic), modes shader gardent leurs samplers fixes, choix exporté en JSON. Aucune carte ni master de production modifié. Tests : 16 inspector/filtre + 47 lab + 19 review + 25 weathering = 107 assertions réussies, 2 tests Python, 106 sidecars vérifiés, parse/import/UID OK. Pas de nouvel export pack ni régression globale dans cette passe.
+
+Preuves : docs/material-evidence/screen-detail-brick-paving-software.json et screen-detail-plaster-software.json. Galeries .godot/material-screen-detail-proof/index.html, .godot/material-screen-detail-plaster/index.html, planche grazing-comparison.jpg dans le premier dossier. Le transfert des véritables sources photographiques reste non résolu (incoming vide). La prochaine priorité est de produire et intégrer les sources originales plus riches en microdétails réellement présents, sans bruit artificiel, upscale trompeur ou augmentation systématique de résolution. Réalisme, technique et direction artistique distincts. Aucun commit/push/merge du code.
+
+## Sources originales plus détaillées et import groupé — 11 décembre 2026
+
+Nouvelle source minérale générée originale 1254² (gen_id 7202d98a-ac09-4b92-989b-19155ad9168c), source photographique synthétique, pas scan ni albédo physiquement mesuré. Étendue provisoire déclarée 0,4 m (3135 texels/m source estimés), à confirmer selon grain réel souhaité. Les deux tentatives suivantes de génération de terre cuite ont produit des tableaux de bord inexacts ; ils sont rejetés, aucun de leurs chiffres ou visuels n'est une preuve. La terre cuite reste à générer. Paquet Ostravon_Sources_Originales_20261211.zip contient les deux PNG originaux non modifiés pierre/enduit et bundle.json (empreintes, dimensions, provenance et droits à vérifier), aucun code. Archive SHA256 c0a3ff98f33910328cfe50ea9525253d034e7d36aab6128470659f3fe7454b45, 8247105 octets. Vérification des deux PNG et CRC dans environnement ChatGPT. Pas d'upload extérieur.
+
+Outil import_original_sources.py : archive allowlist stricte, SHA, bornes tailles/dimensions, absence de liens et scripts, préparation avec les recettes locales existantes, validation indépendante et staging atomique de chaque révision acceptée, pas de réécriture ni promotion, nouvelle tentative identique idempotente. Couleur et microrelief structurés sont distincts et les refus explicites. Par défaut dry-run, --stage nécessaire pour écrire les candidats. Tests synthétiques 3/3 (pipeline complet pierre/enduit, réimport identique, chemins/scripts/hash invalides, dry-run). 63 assertions Godot de régression de revue (19+22+22) sur fixtures existantes. Les masters pilotes vérifiés inchangés.
+
+Reconstruction diagnostique séparée dans l'environnement ChatGPT à partir de la recette cobble_v2 du worktree : cinq cartes canoniques (normal, ORM, depth, mask, height16) ont des pixels strictement identiques aux empreintes relevées sur la machine, albédo canonique local non identique ; donc le comparatif utilise une référence reconstruite, pas la copie exacte du master. Composition réelle de la nouvelle source : albédo 1K, max ratio valeur/gradient 1,028/1,020, joints purs identiques à cette référence locale. Microrelief normal estimé ±0,45 mm, max mesuré 0,449897 mm, ratios normales 0,769/0,611 ; normales hors faces solides inchangées. Nouveau calcul albédo 2K natif à partir de la même source, même échelle 1,6 m, max raccord valeur/gradient 1,026/1,040 ; détails plus visibles sur fenêtre physique 40 cm. Pas d'upscale ni sharpen pour le 2K, aucune garantie de géométrie 2K pixel-identique au worktree 1K. Le 2K demeure un essai d'albédo uniquement, pas de contrat runtime. Preuve docs/material-evidence/generated-stone-local-diagnostic.json ; aperçus livrés dans la conversation. Aucun rendu Godot de ces vrais candidats, aucun benchmark RTX.
+
+Transfert save_image réessayé mais association chat/extension toujours en échec. Archive réelle non présente dans le worktree ; seule action manuelle restante pour ce paquet : la placer localement, par exemple dans Téléchargements. Depuis prototypes/fps-sandbox :
+```sh
+~/ComfyUI-Installs/ComfyUI/standalone-env/bin/python tools/materials/import_original_sources.py ~/Téléchargements/Ostravon_Sources_Originales_20261211.zip --stage
+```
+Puis actualiser les candidats de pavés/enduit dans le lab. Tous les contrôles s'exécutent localement avant staging. Le code est sur feat/material-shader-foundation sans commit/push/merge. Le gain de netteté est une amélioration du réalisme de la source, pas une validation complète du photoréalisme ; relief mesuré, éclairage, performance et DA restent distincts.

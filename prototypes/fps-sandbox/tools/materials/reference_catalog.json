@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "materials": [
+    {
+      "id": "concrete_smooth",
+      "label": "Béton lisse",
+      "family": "architecture",
+      "surface": "concrete",
+      "source": "concrete_floor",
+      "tile_meters": 2.08
+    },
+    {
+      "id": "concrete_rough",
+      "label": "Béton brut",
+      "family": "architecture",
+      "surface": "concrete",
+      "source": "rough_concrete",
+      "tile_meters": 1.23
+    },
+    {
+      "id": "brick_red",
+      "label": "Brique rouge",
+      "family": "architecture",
+      "surface": "brick",
+      "source": "red_brick_03",
+      "tile_meters": 1.0
+    },
+    {
+      "id": "asphalt_road",
+      "label": "Asphalte",
+      "family": "architecture",
+      "surface": "asphalt",
+      "source": "asphalt_02",
+      "tile_meters": 3.0
+    },
+    {
+      "id": "steel_plate",
+      "label": "Tôle d'acier",
+      "family": "metal",
+      "surface": "metal",
+      "source": "metal_plate",
+      "tile_meters": 0.5
+    },
+    {
+      "id": "steel_corroded",
+      "label": "Métal oxydé",
+      "family": "metal",
+      "surface": "metal",
+      "source": "rusty_metal_sheet",
+      "tile_meters": 2.0
+    },
+    {
+      "id": "wood_oak",
+      "label": "Chêne",
+      "family": "organic",
+      "surface": "wood",
+      "source": "oak_wood_planks",
+      "tile_meters": 1.2
+    },
+    {
+      "id": "fabric_denim",
+      "label": "Tissu denim",
+      "family": "organic",
+      "surface": "fabric",
+      "source": "denim_fabric",
+      "tile_meters": 0.1
+    },
+    {
+      "id": "rubber_industrial",
+      "label": "Caoutchouc industriel",
+      "family": "organic",
+      "surface": "rubber",
+      "source": "rubber_tiles",
+      "tile_meters": 2.0
+    },
+    {
+      "id": "soil_dry",
+      "label": "Terre sèche",
+      "family": "terrain",
+      "surface": "soil",
+      "source": "dry_ground_01",
+      "tile_meters": 4.0
+    },
+    {
+      "id": "gravel_ground",
+      "label": "Gravier",
+      "family": "terrain",
+      "surface": "gravel",
+      "source": "gravel_floor",
+      "tile_meters": 2.25
+    },
+    {
+      "id": "rock_natural",
+      "label": "Roche",
+      "family": "terrain",
+      "surface": "stone",
+      "source": "rock_face",
+      "tile_meters": 2.38
+    },
+    {
+      "id": "sand_dry",
+      "label": "Sable",
+      "family": "terrain",
+      "surface": "sand",
+      "source": "sand_01",
+      "tile_meters": 1.5
+    },
+    {
+      "id": "grass_ground",
+      "label": "Sol herbeux",
+      "family": "terrain",
+      "surface": "grass",
+      "source": "grass_ground",
+      "tile_meters": 2.51
+    }
+  ]
+}
