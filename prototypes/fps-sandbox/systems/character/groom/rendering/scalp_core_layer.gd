@@ -459,6 +459,7 @@ static func _assemble(cards: Array[Dictionary], config: Dictionary, metrics: Dic
 	var normals := PackedVector3Array()
 	var tangents := PackedFloat32Array()
 	var uvs := PackedVector2Array()
+	var arcs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for tile: int in cards.size():
 		var card: Dictionary = cards[tile]
@@ -472,6 +473,8 @@ static func _assemble(cards: Array[Dictionary], config: Dictionary, metrics: Dic
 				vertices.append(card.centers[row]+frame.x*card.half_widths[row]*sign)
 				normals.append(frame.z)
 				tangents.append_array(PackedFloat32Array([frame.y.x,frame.y.y,frame.y.z,1.0]))
+				if config.coverage:
+					arcs.append(Vector2(float(row)/(card.centers.size()-1),0.0))
 				uvs.append(Vector2((x0+0.5+(TILE_W-1)*(sign+1.0)*0.5)/atlas_w,(y0+0.5+float(row)/(card.centers.size()-1)*(TILE_H-1))/atlas_h))
 			if row>0:
 				var a: int = base+(row-1)*2
@@ -490,6 +493,8 @@ static func _assemble(cards: Array[Dictionary], config: Dictionary, metrics: Dic
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	if config.coverage:
+		arrays[Mesh.ARRAY_TEX_UV2] = arcs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

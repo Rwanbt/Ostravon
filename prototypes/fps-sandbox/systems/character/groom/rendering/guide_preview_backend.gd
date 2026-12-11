@@ -11,6 +11,8 @@ const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_sur
 const FiberMesh = preload("res://systems/character/groom/rendering/fiber_preview_mesh.gd")
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
 const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
+const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.gdshader")
+const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
@@ -60,6 +62,7 @@ var fiber_material: StandardMaterial3D
 var hair_material: ShaderMaterial
 var advanced_hair_material: ShaderMaterial
 var _advanced_hair: bool = false
+var _coherent_core: bool = false
 var _occlusion_strength: float = 0.0
 var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
@@ -325,12 +328,7 @@ func _sync_fiber_material() -> void:
 		fiber_node.material_override = null
 		for surface: int in fiber_node.mesh.get_surface_count():
 			if surface==core_surface:
-				var core_material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
-				if core_material!=null:
-					core_material.set_shader_parameter("color",fiber_material.albedo_color)
-					for key: String in ["melanin","redness"]:
-						core_material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
-					core_material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
+				_sync_coherent_core()
 				fiber_node.set_surface_override_material(surface,null)
 			else:
 				fiber_node.set_surface_override_material(surface,(advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material)
@@ -348,6 +346,42 @@ func _sync_fiber_material() -> void:
 	else:
 		fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material
 	_sync_scalp_color()
+
+
+## Preview-only material toggle. No geometry, atlas or authored changes.
+func set_coherent_core(enabled: bool) -> bool:
+	_coherent_core = enabled
+	_sync_coherent_core()
+	return true
+
+
+func _sync_coherent_core() -> void:
+	if not is_instance_valid(fiber_node) or fiber_node.mesh==null or not FiberLod.is_layered(_lod_level):
+		return
+	var surface: int = fiber_stats.get("layered_core_surface",-1)
+	if surface<0 or surface>=fiber_node.mesh.get_surface_count():
+		return
+	var material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
+	if material==null or hair_material==null or advanced_hair_material==null:
+		return
+	var active: bool = _coherent_core and _lod_level==FiberLod.LAYERED_COVERAGE and _hair_shader and _advanced_hair
+	var shader: Shader = CORE_COHERENT if active else CORE_LEGACY
+	if material.shader!=shader:
+		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
+		var debug: bool = material.get_shader_parameter("debug_coverage")
+		material.shader = shader
+		material.set_shader_parameter("strand_atlas",atlas)
+		material.set_shader_parameter("debug_coverage",debug)
+	if active:
+		for key: String in HairAdvanced.DEFAULTS:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+		for key: String in ["density_valid","density_volume","density_min","density_size","density_cell_m","density_decode","occlusion_strength"]:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+	else:
+		material.set_shader_parameter("color",fiber_material.albedo_color)
+		for key: String in ["melanin","redness"]:
+			material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
+		material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
 
 
 func _sync_scalp_color() -> void:
@@ -413,6 +447,7 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("occlusion_strength",_occlusion_strength)
 	advanced_hair_material.set_shader_parameter("density_volume",null)
 	_optical_status = {}
+	_sync_coherent_core()
 	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
 		return true
 	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
@@ -426,6 +461,7 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("density_valid",true)
 	_optical_status = volume.duplicate()
 	_optical_status.erase("texture")
+	_sync_coherent_core()
 	return true
 
 
@@ -434,7 +470,10 @@ func set_advanced_hair_settings(settings: Dictionary) -> bool:
 	for key: Variant in settings:
 		if key not in ["root_darkening","tip_lightening","ambient_fill"]:
 			return false
-	return HairAdvanced.configure(advanced_hair_material,settings)
+	if not HairAdvanced.configure(advanced_hair_material,settings):
+		return false
+	_sync_coherent_core()
+	return true
 
 
 func set_hair_settings(settings: Dictionary) -> bool:

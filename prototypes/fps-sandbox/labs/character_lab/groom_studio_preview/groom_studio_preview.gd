@@ -71,6 +71,7 @@ var fiber_filter_menu: OptionButton
 var fiber_color_picker: ColorPickerButton
 const HairPanel = preload("res://labs/character_lab/groom_studio_preview/studio_hair_material_panel.gd")
 var hair_panel: HairPanel
+var coherent_core_toggle: CheckBox
 const HairLighting = preload("res://labs/character_lab/groom_studio_preview/studio_hair_lighting.gd")
 var hair_lighting: HairLighting = HairLighting.new()
 var lighting_panel: VBoxContainer
@@ -656,6 +657,12 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
+	coherent_core_toggle = CheckBox.new()
+	coherent_core_toggle.text = "Mèches · matériau cohérent (exp.)"
+	coherent_core_toggle.tooltip_text = "Mode couverture 7 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
+	coherent_core_toggle.toggled.connect(func(active: bool) -> void: backend.set_coherent_core(active))
+	controls.add_child(coherent_core_toggle)
+	coherent_core_toggle.hide()
 	fiber_lod_menu.hide()
 	micro_controls = VBoxContainer.new()
 	controls.add_child(micro_controls)
@@ -931,6 +938,8 @@ func _change_scalp_coverage(_index: int) -> void:
 
 
 func _update_fiber_info() -> void:
+	if coherent_core_toggle!=null:
+		coherent_core_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()==7
 	if scalp_coverage_menu!=null:
 		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id() in [3,4] or backend.simulating() or backend._expansion_suspended
 		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()

@@ -181,6 +181,10 @@ func _run() -> void:
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
 		await _capture("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered"),masks,skin)
+		if coverage_mode and "--coherent" in OS.get_cmdline_user_args():
+			lab.coherent_core_toggle.button_pressed = true
+			await _capture("coverage-coherent",masks,skin)
+			lab.coherent_core_toggle.button_pressed = false
 		var file := FileAccess.open(output.path_join("layered-review.json"),FileAccess.WRITE)
 		if file!=null:
 			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"final":stats,"captures":records},"\t"))
@@ -188,6 +192,24 @@ func _run() -> void:
 		else:
 			expect(false,"Manifest")
 	var material: ShaderMaterial = mesh.surface_get_material(surface) as ShaderMaterial
+	if coverage_mode:
+		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
+		var arcs: PackedVector2Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_TEX_UV2]
+		expect(arcs.size()==mesh.surface_get_array_len(surface) and is_equal_approx(arcs[0].x,0.0) and is_equal_approx(arcs[-1].x,1.0),"Independent normalized arc coordinate")
+		expect(lab.coherent_core_toggle.visible and not lab.coherent_core_toggle.button_pressed,"Coherent shading opt-in")
+		lab.coherent_core_toggle.button_pressed = true
+		expect(material.shader==lab.backend.CORE_COHERENT and material.get_shader_parameter("strand_atlas")==atlas and lab.backend.fiber_node.mesh==mesh,"Material-only switch retains atlas and mesh")
+		expect(lab.backend.set_advanced_hair_settings({"root_darkening":0.31,"ambient_fill":0.025}) and is_equal_approx(material.get_shader_parameter("root_darkening"),0.31) and is_equal_approx(material.get_shader_parameter("ambient_fill"),0.025),"Advanced optical settings mirrored")
+		expect(lab.backend.set_hair_settings({"melanin":0.6,"primary_roughness":0.4}) and is_equal_approx(material.get_shader_parameter("melanin"),0.6) and is_equal_approx(material.get_shader_parameter("primary_roughness"),0.4),"Common optics mirrored")
+		expect(lab.backend.set_hair_occlusion(0.5) and material.get_shader_parameter("density_valid")==true and material.get_shader_parameter("density_volume")==lab.backend.advanced_hair_material.get_shader_parameter("density_volume"),"Shared source density volume")
+		expect(lab.backend.set_hair_occlusion(0.0) and material.get_shader_parameter("density_valid")==false,"Density clear mirrored")
+		lab.backend.set_advanced_hair(false)
+		expect(material.shader==lab.backend.CORE_LEGACY and material.get_shader_parameter("strand_atlas")==atlas,"Basic shader uses legacy core")
+		lab.backend.set_advanced_hair(true)
+		expect(material.shader==lab.backend.CORE_COHERENT and material.get_shader_parameter("strand_atlas")==atlas,"Advanced shader restores coherent core")
+		lab.coherent_core_toggle.button_pressed = false
+		expect(material.shader==lab.backend.CORE_LEGACY and material.get_shader_parameter("strand_atlas")==atlas and lab.backend.fiber_node.mesh==mesh,"Reversible material switch")
+		expect(lab.identity.groom.to_dictionary()==before,"Optics leave authored groom unchanged")
 	lab.backend.set_fiber_color(Color("#20150f"))
 	expect(material.get_shader_parameter("color")==Color("#20150f") and lab.backend.fiber_node.mesh==mesh,"Material-only color")
 	lab._toggle_fibers(true)
