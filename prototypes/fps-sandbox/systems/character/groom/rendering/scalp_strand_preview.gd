@@ -5,6 +5,7 @@ const Strands = preload("res://systems/character/groom/rendering/scalp_strand_ex
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const FlowField = preload("res://systems/character/groom/rendering/scalp_flow_field.gd")
 const FlowExpansion = preload("res://systems/character/groom/rendering/scalp_flow_expansion.gd")
+const Drape = preload("res://systems/character/groom/rendering/scalp_drape_relaxation.gd")
 const MicroClump = preload("res://systems/character/groom/rendering/scalp_micro_clump.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const HairCards = preload("res://systems/character/groom/rendering/scalp_hair_cards.gd")
@@ -112,7 +113,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -179,6 +180,11 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if strands.is_empty():
 			return {}
 	var expansion_ms: float = 0.0 if expand_hit and (not clumping or clump_hit) else (Time.get_ticks_usec()-expanded_at)/1000.0
+	var pre_drape_strands: Dictionary = strands
+	if lod_level==FiberLod.LAYERED_DRAPE:
+		strands = Drape.apply(pre_drape_strands,base_strands,labels,head)
+		if strands.is_empty():
+			return {}
 	var selection_at: int = Time.get_ticks_usec()
 	var render_strands: Dictionary = strands
 	var options: Dictionary = volume_options.duplicate(true)
@@ -198,7 +204,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
 	if FiberLod.is_layered(lod_level):
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER],lod_level==FiberLod.LAYERED_UPPER)
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE],lod_level==FiberLod.LAYERED_UPPER)
 	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")
@@ -265,6 +271,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 				result[metric] = strands[metric]
 		if clump_hit:
 			result.clump_ms = 0.0
+	if lod_level==FiberLod.LAYERED_DRAPE:
+		for metric: Variant in strands:
+			if str(metric).begins_with("drape_"):
+				result[metric] = strands[metric]
 	# Publish only after every stage succeeds. A rejected build leaves
 	# the previous successful sampling, stencils and result intact.
 	if not sample_hit:
@@ -295,7 +305,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	_expand_key = expand_key
 	_expanded_strands = base_strands if not expand_key.is_empty() else {}
 	_clump_key = clump_key
-	_clumped_strands = strands if clumping and not clump_key.is_empty() else {}
+	_clumped_strands = pre_drape_strands if clumping and not clump_key.is_empty() else {}
 	_clear_result()
 	if result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS and lod_level!=FiberLod.HYBRID:
 		_optical_mesh = weakref(result.mesh)

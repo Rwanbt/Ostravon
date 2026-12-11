@@ -655,12 +655,13 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Multicouche adaptatif · sous-mèches (exp.)",6)
 	fiber_lod_menu.add_item("Multicouche · couverture conservatrice (exp.)",7)
 	fiber_lod_menu.add_item("Multicouche · fibres supérieures 6 faces (exp.)",8)
+	fiber_lod_menu.add_item("Multicouche · drapé anti-regroupement (exp.)",9)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
 	coherent_core_toggle = CheckBox.new()
 	coherent_core_toggle.text = "Mèches · matériau cohérent (exp.)"
-	coherent_core_toggle.tooltip_text = "Modes 7–8 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
+	coherent_core_toggle.tooltip_text = "Modes 7–9 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
 	coherent_core_toggle.toggled.connect(func(active: bool) -> void: backend.set_coherent_core(active))
 	controls.add_child(coherent_core_toggle)
 	coherent_core_toggle.hide()
@@ -940,7 +941,7 @@ func _change_scalp_coverage(_index: int) -> void:
 
 func _update_fiber_info() -> void:
 	if coherent_core_toggle!=null:
-		coherent_core_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [7,8]
+		coherent_core_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [7,8,9]
 	if scalp_coverage_menu!=null:
 		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id() in [3,4] or backend.simulating() or backend._expansion_suspended
 		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()
@@ -994,6 +995,8 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nFond racines indisponible : bake UV refusé."
 				if stats.get("surface_density_bias",0.0)>0.0:
 					fiber_info.text += "\n%d racines dans la bande front / tempes"%stats.get("surface_anterior_samples",0)
+				if stats.has("drape_changed"):
+					fiber_info.text += "\nDrapé : %d / %d courbes relaxées · projection frontale approximative"%[stats.drape_changed,stats.drape_candidates]
 				if stats.has("clump_changed"):
 					fiber_info.text += "\n%s%d fibres regroupées · %d protégées · %d refusées"%["Source : " if stats.has("lod_level") else "",stats.clump_changed,stats.get("clump_skipped_protected",0)+stats.get("clump_skipped_pins",0),stats.get("clump_rejected",0)]
 			if stats.has("flow_blended"):

@@ -36,10 +36,16 @@ func _upper_mode() -> bool:
 	return false
 
 
+func _drape_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	if "--front-only" in OS.get_cmdline_user_args():
 		capture_views = ["Front"]
+	elif "--front-side" in OS.get_cmdline_user_args():
+		capture_views = ["Front","Left"]
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if capture and (DisplayServer.get_name()=="headless" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
 		quit(1)
@@ -107,7 +113,8 @@ func _run() -> void:
 			masks[view] = Coverage.mask_pixels(await _image())
 			lab.backend.fiber_node.show()
 		lab.backend.body.material_override = skin
-		await _capture("reference",masks,skin)
+		if not _drape_mode():
+			await _capture("reference",masks,skin)
 	lab.fiber_lod_menu.select(5)
 	lab.fiber_lod_menu.item_selected.emit(5)
 	var stats: Dictionary = lab.backend.fiber_stats.duplicate()
@@ -128,6 +135,7 @@ func _run() -> void:
 	var adaptive_mode: bool = _adaptive_mode()
 	var coverage_mode: bool = _coverage_mode()
 	var upper_mode: bool = _upper_mode()
+	var drape_mode: bool = _drape_mode()
 	var coverage_stats: Dictionary = {}
 	if adaptive_mode:
 		if capture and not coverage_mode:
@@ -144,7 +152,7 @@ func _run() -> void:
 		expect(lab.backend._scalp_preview._sampler_state==old_binding and stats.surface_sample_cache_hit and stats.surface_expand_cache_hit,"Adaptive reuses source stages")
 		adaptive_stats = stats.duplicate()
 		print("ADAPTIVE METRICS ",JSON.stringify(stats))
-		if capture:
+		if capture and not drape_mode:
 			await _capture("adaptive",masks,skin)
 		if coverage_mode:
 			lab.fiber_lod_menu.select(7)
@@ -179,6 +187,25 @@ func _run() -> void:
 				expect(stats.effective_samples_min==coverage_stats.effective_samples_min and stats.effective_samples_max==coverage_stats.effective_samples_max,"Same longitudinal detail")
 				expect(stats.surface_sample_cache_hit and stats.surface_expand_cache_hit and lab.identity.groom.to_dictionary()==before,"Upper mode reuses unchanged source geometry")
 				print("UPPER METRICS ",JSON.stringify(stats))
+			if drape_mode:
+				var clump_before: Dictionary = lab.backend._scalp_preview._clumped_strands.curves
+				if capture:
+					lab.coherent_core_toggle.button_pressed = true
+					await _capture("coverage-coherent",masks,skin)
+				lab.fiber_lod_menu.select(9)
+				lab.fiber_lod_menu.item_selected.emit(9)
+				stats = lab.backend.fiber_stats.duplicate()
+				if not expect(lab.fiber_lod_menu.get_selected_id()==9 and stats.has("drape_changed"),"Drape mode published"):
+					quit(1)
+					return
+				expect(stats.drape_candidates>0 and stats.drape_energy_after<=stats.drape_energy_before,"Projected overlap objective nonincreasing")
+				expect(stats.drape_changed>0 and stats.drape_max_displacement_m<=0.003002,"Bounded selective relaxation")
+				expect(absf(stats.drape_mass_after-stats.drape_mass_before)<=stats.drape_mass_before*0.005,"Projection mass retained")
+				expect(stats.fibers==reference.fibers and stats.skipped_roots==0 and stats.layered_core_fibers+stats.layered_tube_fibers==reference.fibers,"Full source partition")
+				expect(stats.vertices<=stats.max_vertices and stats.surface_clump_cache_hit and stats.surface_expand_cache_hit,"Budget and pre-drape caches")
+				expect(lab.backend._scalp_preview._clumped_strands.curves==clump_before,"Original clump cache retained")
+				expect(lab.identity.groom.to_dictionary()==before and lab.backend.scalp_coverage_stats.active_roots==reference.fibers,"Authored groom and backing preserved")
+				print("DRAPE METRICS ",JSON.stringify(stats))
 		else:
 			lab.front_volume_menu.select(2)
 			lab.front_volume_menu.item_selected.emit(2)
@@ -203,10 +230,10 @@ func _run() -> void:
 	var labels: Dictionary = lab.backend._flow_labels(prepared.curves)
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
-		await _capture("upper-coherent" if upper_mode else ("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered")),masks,skin)
-		if upper_mode:
+		await _capture("drape-coherent" if drape_mode else ("upper-coherent" if upper_mode else ("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered"))),masks,skin)
+		if upper_mode or drape_mode:
 			lab.coherent_core_toggle.button_pressed = false
-		if coverage_mode and not upper_mode and "--coherent" in OS.get_cmdline_user_args():
+		if coverage_mode and not upper_mode and not drape_mode and "--coherent" in OS.get_cmdline_user_args():
 			lab.coherent_core_toggle.button_pressed = true
 			await _capture("coverage-coherent",masks,skin)
 			lab.coherent_core_toggle.button_pressed = false
@@ -263,7 +290,7 @@ func _run() -> void:
 				lab.fiber_toggle.button_pressed = true
 				var tied_reference: Dictionary = lab.backend.fiber_stats.duplicate()
 				var tied_doc: Dictionary = lab.identity.groom.to_dictionary()
-				var target: int = 8 if upper_mode else (7 if coverage_mode else (6 if adaptive_mode else 5))
+				var target: int = 9 if drape_mode else (8 if upper_mode else (7 if coverage_mode else (6 if adaptive_mode else 5)))
 				lab.fiber_lod_menu.select(target)
 				lab.fiber_lod_menu.item_selected.emit(target)
 				var result: Dictionary = lab.backend.fiber_stats
@@ -305,7 +332,15 @@ func _capture(name: String, masks: Dictionary, skin: ShaderMaterial) -> void:
 		var metrics: Dictionary = Coverage.measure_layers(geometry,combined,masks[view])
 		expect(not metrics.is_empty(),"Diagnostic "+stem)
 		expect(geometry.save_png(output.path_join(stem+"-geometry.png"))==OK and combined.save_png(output.path_join(stem+"-layers.png"))==OK,"Save diagnostic "+stem)
-		records.append({"mode":name,"view":view,"size":[color.get_width(),color.get_height()],"metrics":metrics})
+		var record: Dictionary = {"mode":name,"view":view,"size":[color.get_width(),color.get_height()],"metrics":metrics}
+		if _drape_mode():
+			var regional: Dictionary = Coverage.regions(geometry,combined,masks[view])
+			var total: int = 0
+			for tile: Dictionary in regional.get("cells",[]):
+				total += tile.pixels
+			expect(total==metrics.scalp_pixels,"Regional diagnostic accounts for all scalp pixels")
+			record.regions = regional
+		records.append(record)
 		print("H2 CAPTURE ",stem," ",metrics)
 		if surface>=0:
 			mesh.surface_get_material(surface).set_shader_parameter("debug_coverage",false)

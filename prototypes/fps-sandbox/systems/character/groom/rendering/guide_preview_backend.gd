@@ -364,7 +364,7 @@ func _sync_coherent_core() -> void:
 	var material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
 	if material==null or hair_material==null or advanced_hair_material==null:
 		return
-	var active: bool = _coherent_core and _lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER] and _hair_shader and _advanced_hair
+	var active: bool = _coherent_core and _lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE] and _hair_shader and _advanced_hair
 	var shader: Shader = CORE_COHERENT if active else CORE_LEGACY
 	if material.shader!=shader:
 		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
@@ -543,7 +543,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_"):
+				if str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false

@@ -126,3 +126,35 @@ static func _green(pixels: PackedByteArray, indices: PackedInt32Array) -> int:
 		if pixels[i+1]>100 and pixels[i+1]>pixels[i]+30 and pixels[i+1]>pixels[i+2]+30:
 			count += 1
 	return count
+
+## Fixed 4x4 grid over the bare scalp mask bounding rectangle. The mask and
+## camera remain identical across compared modes. This is diagnostic only.
+static func regions(fibers: Image, layered: Image, mask: Dictionary) -> Dictionary:
+	if fibers==null or layered==null or mask.get("scalp",PackedInt32Array()).is_empty() or fibers.get_size()!=mask.get("size") or layered.get_size()!=mask.get("size"):
+		return {}
+	var w: int = fibers.get_width()
+	var lo := Vector2i(w,fibers.get_height())
+	var hi := Vector2i.ZERO
+	for index: int in mask.scalp:
+		var pixel := Vector2i((index/4)%w,index/4/w)
+		lo = Vector2i(mini(lo.x,pixel.x),mini(lo.y,pixel.y))
+		hi = Vector2i(maxi(hi.x,pixel.x),maxi(hi.y,pixel.y))
+	var tile_masks: Array[PackedInt32Array] = []
+	for i: int in 16:
+		tile_masks.append(PackedInt32Array())
+	var extent := hi-lo+Vector2i.ONE
+	for index: int in mask.scalp:
+		var pixel := Vector2i((index/4)%w,index/4/w)-lo
+		var cell := Vector2i(mini(3,pixel.x*4/extent.x),mini(3,pixel.y*4/extent.y))
+		tile_masks[cell.y*4+cell.x].append(index)
+	var cells: Array[Dictionary] = []
+	var minimum: float = 1.0
+	for i: int in 16:
+		var cell: Dictionary = {"row":i/4,"column":i%4,"pixels":tile_masks[i].size()}
+		if not tile_masks[i].is_empty():
+			var m: Dictionary = measure_layers(fibers,layered,{"size":mask.size,"scalp":tile_masks[i]})
+			cell.merge(m)
+			if tile_masks[i].size()>=100:
+				minimum = minf(minimum,m.fiber_fraction)
+		cells.append(cell)
+	return {"bounds":[lo.x,lo.y,extent.x,extent.y],"cells":cells,"min_fraction_100px":minimum}
