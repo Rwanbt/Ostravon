@@ -62,6 +62,9 @@ var _advanced_hair: bool = false
 var _occlusion_strength: float = 0.0
 var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
+var _skin_surface: ShaderMaterial
+var _scalp_strength: float = 0.0
+var scalp_coverage_stats: Dictionary = {}
 var fiber_stats: Dictionary = {}
 var accessory_preview: AccessoryPreview = AccessoryPreview.new()
 var _fiber_preview: bool = false
@@ -74,6 +77,7 @@ func bind(new_body: MeshInstance3D, _surface: ShaderMaterial) -> bool:
 	if new_body == null or FileAccess.get_sha256(Roots.CANONICAL_PATH)!=Set.TABLE_SHA256 or not root_set.load_canonical(new_body.mesh):
 		return false
 	body = new_body
+	_skin_surface = _surface
 	var neutral: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	_neutral_roots = SkinSurface.evaluate_roots(neutral,root_set.triangles,root_set.weights)
 	if _neutral_roots.is_empty():
@@ -319,10 +323,46 @@ func _sync_fiber_material() -> void:
 				material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
 			material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
 		fiber_node.material_override = null
-		if _lod_level==FiberLod.HYBRID and fiber_node.mesh.get_surface_count()==2:
-			fiber_node.set_surface_override_material(1,(advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material)
+		if _lod_level==FiberLod.HYBRID:
+			for surface: int in range(1,fiber_node.mesh.get_surface_count()):
+				fiber_node.set_surface_override_material(surface,(advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material)
 	else:
 		fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material
+	_sync_scalp_color()
+
+
+func _sync_scalp_color() -> void:
+	if _skin_surface==null or fiber_material==null or hair_material==null:
+		return
+	_skin_surface.set_shader_parameter("studio_scalp_color",fiber_material.albedo_color)
+	_skin_surface.set_shader_parameter("studio_scalp_melanin",hair_material.get_shader_parameter("melanin"))
+	_skin_surface.set_shader_parameter("studio_scalp_redness",hair_material.get_shader_parameter("redness"))
+
+
+func set_scalp_coverage(strength: float) -> bool:
+	if not is_finite(strength) or strength<0.0 or strength>1.0 or _skin_surface==null:
+		return false
+	_scalp_strength = strength
+	return _sync_scalp_coverage()
+
+
+func _sync_scalp_coverage() -> bool:
+	scalp_coverage_stats = {}
+	if _skin_surface==null:
+		return false
+	_skin_surface.set_shader_parameter("studio_scalp_strength",0.0)
+	_skin_surface.set_shader_parameter("studio_scalp_coverage",null)
+	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or _simulation or _expansion_suspended:
+		return true
+	var baked: Dictionary = _scalp_preview.coverage_map(fiber_node.mesh)
+	if baked.is_empty():
+		return false
+	_sync_scalp_color()
+	_skin_surface.set_shader_parameter("studio_scalp_coverage",baked.texture)
+	_skin_surface.set_shader_parameter("studio_scalp_strength",_scalp_strength)
+	scalp_coverage_stats = baked.metrics.duplicate()
+	scalp_coverage_stats.cache_hit = baked.cache_hit
+	return true
 
 
 ## Material-only strength update. First use lazily bakes a small volume from
@@ -389,6 +429,7 @@ func _update_fiber_mesh() -> void:
 	if not _fiber_preview or _simulation or _expansion_suspended:
 		fiber_node.hide()
 		_sync_hair_occlusion()
+		_sync_scalp_coverage()
 		return
 	if _fiber_dirty:
 		var curves: Dictionary[int,PackedVector3Array] = posed_curves.duplicate()
@@ -414,13 +455,15 @@ func _update_fiber_mesh() -> void:
 					"attachment_max_error_m":prepared.max_handle_error_m}
 
 		fiber_stats = {}
-		if fiber_node.mesh!=null and fiber_node.mesh.get_surface_count()==2:
-			fiber_node.set_surface_override_material(1,null)
+		if fiber_node.mesh!=null:
+			for surface: int in range(1,fiber_node.mesh.get_surface_count()):
+				fiber_node.set_surface_override_material(surface,null)
 		if result.is_empty():
 			fiber_node.mesh = null
 			fiber_node.hide()
 			_fiber_dirty = false
 			_sync_hair_occlusion()
+			_sync_scalp_coverage()
 			return
 		fiber_node.mesh = result.mesh if result.fibers>0 else null
 		fiber_stats = {"fibers":result.fibers,"vertices":result.vertices,"triangles":result.triangles,"skipped_roots":result.skipped_roots,"build_ms":(Time.get_ticks_usec()-started)/1000.0}
@@ -429,12 +472,13 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_"):
+				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
 		_sync_fiber_material()
 		_sync_hair_occlusion()
+		_sync_scalp_coverage()
 	fiber_node.visible = fiber_node.mesh!=null
 
 func _prepare_volume_curves() -> Dictionary:

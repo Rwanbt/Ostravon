@@ -25,6 +25,13 @@ uniform float moustache_width = 1.0;
 uniform float moustache_center_gap = 0.0;
 uniform float scalp_length = 0.045;
 uniform float scalp_texture_type = 0.0;
+// Optional experimental groom-derived root shading, disabled outside the studio.
+// No mipmap sampling until conservative per-chart mipmaps are qualified.
+uniform sampler2D studio_scalp_coverage : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 studio_scalp_color : source_color;
+uniform float studio_scalp_strength = 0.0;
+uniform float studio_scalp_melanin = 0.45;
+uniform float studio_scalp_redness = 0.2;
 
 vec3 apply_groom_overlay(vec3 base, vec2 uv, float detail) {
 	// Hair-root shadow derived from the same anatomical region and thresholds
@@ -37,6 +44,13 @@ vec3 apply_groom_overlay(vec3 base, vec2 uv, float detail) {
 	coverage *= mix(1.0,strip,scalp_strip);
 	float short_hair = 1.0-smoothstep(0.005,0.025,scalp_length);
 	base = mix(base, scalp_color.rgb * (0.65 + detail * 0.35), coverage * mix(mix(0.72,0.94,smoothstep(3.0,9.0,scalp_texture_type)),0.48,short_hair));
+	if (studio_scalp_strength > 0.0) {
+		float support = texture(studio_scalp_coverage, uv).r;
+		vec3 selected = -log(clamp(studio_scalp_color.rgb, vec3(0.012), vec3(1.0)));
+		vec3 intrinsic = mix(vec3(0.52,0.80,1.17),vec3(0.20,0.68,1.10),studio_scalp_redness);
+		vec3 root_pigment = exp(-clamp((selected+intrinsic*studio_scalp_melanin*0.75)*1.18,vec3(0.0),vec3(8.0))*0.78);
+		base = mix(base, root_pigment*(0.78+detail*0.22), clamp(support*studio_scalp_strength,0.0,0.88));
+	}
 	// Stable anatomical root shading; the two masks use the same region
 	// thresholds as the groom builder. Especially useful for fine stubble.
 	vec4 face_hair = texture(facial_coverage,uv);

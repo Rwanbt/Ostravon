@@ -18,7 +18,7 @@ const EPS: float = 0.000001
 
 static func build(strands: Dictionary, radius: float, visual_scale: float = 1.0, max_samples: int = 12, max_vertices: int = 1200000) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
-	if not is_finite(radius) or radius<0.00001 or radius>0.00015 or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0 or max_samples<4 or max_samples>64 or max_vertices<12 or max_vertices>Limits.HIGH_DENSITY_VERTICES:
+	if not is_finite(radius) or radius<0.00001 or radius>0.00015 or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0 or max_samples<4 or max_samples>64 or max_vertices<12 or max_vertices>Limits.MASTER_VERTICES:
 		return {}
 	var curves: Variant = strands.get("curves")
 	var parents: Variant = strands.get("parents")

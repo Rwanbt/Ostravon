@@ -52,6 +52,7 @@ var groom_hairline_flow: SpinBox
 var hairline_render_row: VBoxContainer
 var hairline_density_menu: OptionButton
 var hairline_taper_menu: OptionButton
+var scalp_coverage_menu: OptionButton
 var micro_controls: VBoxContainer
 var micro_strength: SpinBox
 var micro_radius: SpinBox
@@ -587,6 +588,12 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	for menu: OptionButton in [hairline_density_menu,hairline_taper_menu]:
 		hairline_render_row.add_child(menu)
 		menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	scalp_coverage_menu = OptionButton.new()
+	for strength: int in [0,25,50,75,100]:
+		scalp_coverage_menu.add_item("Fond racines · %d %%"%strength,strength)
+	scalp_coverage_menu.tooltip_text = "Prototype H1 : ombre de racines dérivée du groom actif, distincte des fibres. Ne change ni le calibre ni le maillage. Désactivée en simulation et en mode cartes."
+	hairline_render_row.add_child(scalp_coverage_menu)
+	scalp_coverage_menu.item_selected.connect(_change_scalp_coverage)
 
 	fiber_count_menu = OptionButton.new()
 	for count: int in [1,2,4,8]:
@@ -805,13 +812,18 @@ func _update_volume_count_labels() -> void:
 	# Only anatomical preview can request the extra authoring density.
 	if independent and fiber_count_menu.item_count==5:
 		fiber_count_menu.add_item("49 152 racines individuelles · haute densité",64)
-	elif not independent and fiber_count_menu.item_count==6:
+		fiber_count_menu.add_item("98 304 racines · master (atelier)",128)
+	elif not independent and fiber_count_menu.item_count==7:
+		fiber_count_menu.remove_item(6)
 		fiber_count_menu.remove_item(5)
-		if selected_id==64:
+		if selected_id>=64:
 			fiber_count_menu.select(4)
 	for index: int in fiber_count_menu.item_count:
 		var count: int = fiber_count_menu.get_item_id(index)
-		fiber_count_menu.set_item_text(index,"49 152 racines individuelles · haute densité" if count==64 else ("%d racines individuelles"%(count*768) if independent else "%d fibres / follicule"%count))
+		if count==128:
+			fiber_count_menu.set_item_text(index,"98 304 racines · master (atelier)")
+		else:
+			fiber_count_menu.set_item_text(index,"49 152 racines individuelles · haute densité" if count==64 else ("%d racines individuelles"%(count*768) if independent else "%d fibres / follicule"%count))
 
 
 func _volume_mode_changed(enabled: bool) -> void:
@@ -834,8 +846,8 @@ func _volume_options() -> Dictionary:
 		return {}
 	var options: Dictionary = {"spread_m":volume_spread.value*0.001,"clump":volume_clump.value*0.01,
 		"variation":volume_variation.value*0.01}
-	if anatomical_toggle.button_pressed and fiber_count_menu.get_selected_id()==64:
-		options.max_vertices = ScalpLimits.HIGH_DENSITY_VERTICES
+	if anatomical_toggle.button_pressed and fiber_count_menu.get_selected_id()>=64:
+		options.max_vertices = ScalpLimits.MASTER_VERTICES if fiber_count_menu.get_selected_id()==128 else ScalpLimits.HIGH_DENSITY_VERTICES
 		options.max_samples = 16
 	return options
 
@@ -890,7 +902,19 @@ func _change_fiber_filter(index: int) -> void:
 		return
 	_set_status("Filtrage de l'aperçu modifié · géométrie inchangée.")
 
+func _change_scalp_coverage(_index: int) -> void:
+	if not backend.set_scalp_coverage(float(scalp_coverage_menu.get_selected_id())*0.01):
+		scalp_coverage_menu.select(0)
+		backend.set_scalp_coverage(0.0)
+		_set_status("Fond racines indisponible : bake UV refusé.")
+	else:
+		_set_status("Fond racines modifié · maillage inchangé.")
+	_update_fiber_info()
+
+
 func _update_fiber_info() -> void:
+	if scalp_coverage_menu!=null:
+		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id()>=3 or backend.simulating() or backend._expansion_suspended
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
 		hair_panel.card_label.text = "Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique"
@@ -923,6 +947,10 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nCache : expansion réutilisée"
 				elif stats.get("surface_evaluate_cache_hit",false):
 					fiber_info.text += "\nCache : racines évaluées réutilisées"
+				if not backend.scalp_coverage_stats.is_empty():
+					fiber_info.text += "\nFond racines : %d² · %.0f ms CPU"%[backend.scalp_coverage_stats.resolution,backend.scalp_coverage_stats.bake_ms]
+				elif not scalp_coverage_menu.disabled and scalp_coverage_menu.get_selected_id()>0:
+					fiber_info.text += "\nFond racines indisponible : bake UV refusé."
 				if stats.get("surface_density_bias",0.0)>0.0:
 					fiber_info.text += "\n%d racines dans la bande front / tempes"%stats.get("surface_anterior_samples",0)
 				if stats.has("clump_changed"):

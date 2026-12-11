@@ -24,8 +24,13 @@ func expect(ok: bool, message: String) -> bool:
 	return ok
 
 
+func _master_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
+	var master: bool = _master_mode()
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if capture and (DisplayServer.get_name()=="headless" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
 		quit(1)
@@ -50,7 +55,7 @@ func _run() -> void:
 	lab.volume_toggle.button_pressed = true
 	expect(lab.fiber_count_menu.item_count==5,"Bundled budget unchanged")
 	lab.anatomical_toggle.button_pressed = true
-	expect(lab.fiber_count_menu.item_count==6 and lab.fiber_count_menu.get_item_id(5)==64,"High density available only on individual roots")
+	expect(lab.fiber_count_menu.item_count==7 and lab.fiber_count_menu.get_item_id(5)==64 and lab.fiber_count_menu.get_item_id(6)==128,"High density and master available only on individual roots")
 	lab.flow_toggle.button_pressed = true
 	lab.hairline_density_menu.select(2)
 	lab.hairline_taper_menu.select(2)
@@ -84,9 +89,12 @@ func _run() -> void:
 	var baseline_triangles_binding := PackedInt32Array()
 	var baseline_parents := PackedInt32Array()
 	var baseline_widths: Dictionary = {}
-	for index: int in [4,5]:
+	var first_index: int = 5 if master else 4
+	var old_count: int = Limits.HIGH_DENSITY_ROOTS if master else Limits.LEGACY_ROOTS
+	var new_count: int = Limits.MAX_ROOTS if master else Limits.HIGH_DENSITY_ROOTS
+	for index: int in [first_index,first_index+1]:
 		lab.fiber_count_menu.select(index)
-		if index==4:
+		if index==first_index:
 			lab.fiber_toggle.button_pressed = true
 			lab.backend.set_hair_shader(true)
 			lab.backend.set_advanced_hair(true)
@@ -97,7 +105,7 @@ func _run() -> void:
 		else:
 			lab.fiber_lod_menu.item_selected.emit(0)
 		var stats: Dictionary = lab.backend.fiber_stats.duplicate(true)
-		var count: int = Limits.LEGACY_ROOTS if index==4 else Limits.MAX_ROOTS
+		var count: int = old_count if index==first_index else new_count
 		if not expect(lab.backend.fiber_node.visible and stats.get("fibers",0)==count and stats.get("surface_samples",0)==count,"All %d unique fibres rendered"%count):
 			quit(1)
 			return
@@ -105,15 +113,17 @@ func _run() -> void:
 		expect(lab.backend._fiber_visual_scale==1.0 and stats.effective_samples_max==16,"Physical calibre and 16 samples retained")
 		expect(lab.identity.groom.to_dictionary()==before,"Authored document unchanged")
 		var sampler: RefCounted = lab.backend._scalp_preview.sampler
-		if index==4:
+		if index==first_index:
 			baseline_triangles = stats.triangles
 			baseline_weights = sampler.weights.duplicate()
 			baseline_triangles_binding = sampler.triangles.duplicate()
 			baseline_parents = sampler.parents.duplicate()
 			baseline_widths = lab.backend._scalp_preview._optical_widths.duplicate()
 		else:
-			expect(stats.vertices<=Limits.HIGH_DENSITY_VERTICES and stats.triangles==baseline_triangles*2,"Bounded doubled geometry")
-			expect(sampler.weights.slice(0,Limits.LEGACY_ROOTS)==baseline_weights and sampler.triangles.slice(0,Limits.LEGACY_ROOTS*3)==baseline_triangles_binding and sampler.parents.slice(0,Limits.LEGACY_ROOTS)==baseline_parents,"Exact previous root prefix preserved")
+			expect(stats.vertices<=(Limits.MASTER_VERTICES if master else Limits.HIGH_DENSITY_VERTICES) and stats.triangles==baseline_triangles*2,"Bounded doubled geometry")
+			expect(sampler.weights.slice(0,old_count)==baseline_weights and sampler.triangles.slice(0,old_count*3)==baseline_triangles_binding and sampler.parents.slice(0,old_count)==baseline_parents,"Exact previous root prefix preserved")
+			if master:
+				expect(lab.backend.fiber_node.mesh.get_surface_count()==4 and stats.get("master_batches",0)==4,"Four bounded master batches")
 			var widths: Dictionary = lab.backend._scalp_preview._optical_widths
 			var same: bool = true
 			for id: int in baseline_widths:
@@ -148,15 +158,15 @@ func _run() -> void:
 		lab.fiber_lod_menu.select(1)
 		lab.fiber_lod_menu.item_selected.emit(1)
 		var near: Dictionary = lab.backend.fiber_stats.duplicate()
-		expect(near.get("fibers",0)==Limits.LEGACY_ROOTS and near.get("lod_source_fibers",0)==Limits.MAX_ROOTS and near.get("skipped_roots",-1)==0,"High-density source supports fibre LOD")
+		expect(near.get("fibers",0)==old_count and near.get("lod_source_fibers",0)==new_count and near.get("skipped_roots",-1)==0,"High-density source supports fibre LOD")
 		lab.fiber_lod_menu.select(3)
 		lab.fiber_lod_menu.item_selected.emit(3)
 		var cards: Dictionary = lab.backend.fiber_stats.duplicate()
-		expect(cards.get("fibers",0)==Limits.MAX_ROOTS and cards.get("card_count",0)==768 and cards.get("skipped_roots",-1)==0,"High-density source supports original cards")
+		expect(cards.get("fibers",0)==new_count and cards.get("card_count",0)==768 and cards.get("skipped_roots",-1)==0,"High-density source supports original cards")
 		lab.fiber_lod_menu.select(4)
 		lab.fiber_lod_menu.item_selected.emit(4)
 		var hybrid: Dictionary = lab.backend.fiber_stats.duplicate()
-		expect(hybrid.get("hybrid_card_source_fibers",0)==Limits.MAX_ROOTS and hybrid.get("hybrid_tube_fibers",-1)==0,"Unprotected high-density source supports hybrid")
+		expect(hybrid.get("hybrid_card_source_fibers",0)==new_count and hybrid.get("hybrid_tube_fibers",-1)==0,"Unprotected high-density source supports hybrid")
 		expect(lab.identity.groom.to_dictionary()==before,"LOD conversions leave authored groom unchanged")
 	lab.fiber_toggle.button_pressed = false
 	lab.anatomical_toggle.button_pressed = false

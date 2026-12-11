@@ -24,6 +24,64 @@ static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: i
 	var config: Dictionary = _config(curves,options)
 	if config.is_empty() or (config.independent and fibers_per_root!=1):
 		return {}
+	if config.independent and curves.size()>Limits.HIGH_DENSITY_ROOTS:
+		return _build_master_batches(curves,radius,visual_scale,config,profile,started)
+	return _build_surface(curves,fibers_per_root,radius,visual_scale,config,profile,ArrayMesh.new(),started)
+
+
+## Master-only: emit bounded surfaces directly into one unpublished mesh.
+## Reserve the same conservative cap for every strand (including pins).
+## Existing profiles keep the exact original single-surface path.
+static func _build_master_batches(curves: Dictionary[int,PackedVector3Array], radius: float, visual_scale: float, config: Dictionary, profile: Dictionary, started: int) -> Dictionary:
+	var cap: int = mini(config.max_samples,config.max_vertices/(curves.size()*SIDES))
+	if cap<4:
+		return {}
+	var ids: Array[int] = []
+	ids.assign(curves.keys())
+	ids.sort()
+	var mesh := ArrayMesh.new()
+	var result: Dictionary = {"mesh":mesh,"fibers":0,"vertices":0,"triangles":0,"skipped_roots":0,
+		"effective_fibers_per_root":1,"effective_samples_max":0,"effective_samples_min":64,
+		"sample_cap":cap,"requested_samples_max":config.max_samples,"resampled_roots":0,
+		"max_offset_m":0.0,"max_pin_offset_m":0.0,"max_pin_radius_m":0.0,
+		"max_vertices":config.max_vertices,"pin_samples":0,"master_batches":0}
+	var timings: Dictionary = {}
+	for begin: int in range(0,ids.size(),Limits.MASTER_BATCH_ROOTS):
+		var end: int = mini(begin+Limits.MASTER_BATCH_ROOTS,ids.size())
+		var batch: Dictionary[int,PackedVector3Array] = {}
+		var local: Dictionary = config.duplicate()
+		local.pins = {}
+		local.widths = {}
+		local.max_samples = cap
+		local.max_vertices = (end-begin)*cap*SIDES
+		for i: int in range(begin,end):
+			var id: int = ids[i]
+			batch[id] = curves[id]
+			if config.pins.has(id):
+				local.pins[id] = config.pins[id]
+			if config.widths.has(id):
+				local.widths[id] = config.widths[id]
+		var batch_profile: Dictionary = {}
+		var part: Dictionary = _build_surface(batch,1,radius,visual_scale,local,batch_profile,mesh,Time.get_ticks_usec())
+		if part.is_empty() or part.skipped_roots!=0 or part.fibers!=batch.size():
+			return {}
+		for key: String in ["fibers","vertices","triangles","pin_samples","resampled_roots"]:
+			result[key] += part[key]
+		for key: String in ["max_offset_m","max_pin_offset_m","max_pin_radius_m"]:
+			result[key] = maxf(result[key],part[key])
+		result.effective_samples_min = mini(result.effective_samples_min,part.effective_samples_min)
+		result.effective_samples_max = maxi(result.effective_samples_max,part.effective_samples_max)
+		result.master_batches += 1
+		for key: String in batch_profile:
+			timings[key] = timings.get(key,0.0)+batch_profile[key]
+	if result.vertices>config.max_vertices or result.fibers!=curves.size():
+		return {}
+	profile.merge(timings,true)
+	profile.total_ms = (Time.get_ticks_usec()-started)/1000.0
+	return result
+
+
+static func _build_surface(curves: Dictionary[int,PackedVector3Array], fibers_per_root: int, radius: float, visual_scale: float, config: Dictionary, profile: Dictionary, mesh: ArrayMesh, started: int) -> Dictionary:
 	var root_result: Dictionary = _prepare(curves,config.pins,config.root_limit)
 	if root_result.is_empty():
 		return {}
@@ -51,7 +109,6 @@ static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: i
 		if not _emit_root(prepared[id],id,fibers_per_root,radius*visual_scale*config.widths.get(id,1.0),config,buffers,offsets):
 			return {}
 	var emitted_at: int = Time.get_ticks_usec()
-	var mesh := ArrayMesh.new()
 	if sizes.vertices>0:
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
@@ -93,7 +150,7 @@ static func _config(curves: Dictionary, options: Dictionary) -> Dictionary:
 		return {}
 	if not config.independent is bool or not config.widths is Dictionary:
 		return {}
-	var limit: int = Limits.HIGH_DENSITY_VERTICES if config.independent else MAX_VERTICES
+	var limit: int = Limits.MASTER_VERTICES if config.independent and curves.size()>Limits.HIGH_DENSITY_ROOTS else (Limits.HIGH_DENSITY_VERTICES if config.independent else MAX_VERTICES)
 	if not config.max_vertices is int or config.max_vertices<12 or config.max_vertices>limit or not config.max_samples is int or config.max_samples<4 or config.max_samples>64:
 		return {}
 	config.root_limit = MAX_INDEPENDENT_ROOTS if config.independent else MAX_ROOTS
@@ -160,7 +217,7 @@ static func _required(roots: Dictionary, cap: int, fibers: int) -> int:
 	var samples: int = 0
 	for entry: Dictionary in roots.values():
 		if entry.required.size()>cap:
-			return Limits.HIGH_DENSITY_VERTICES+1
+			return Limits.MASTER_VERTICES+1
 		samples += mini(cap,entry.all_fractions.size())
 	return samples*SIDES*fibers
 

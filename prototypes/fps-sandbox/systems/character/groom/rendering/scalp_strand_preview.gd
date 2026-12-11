@@ -48,6 +48,8 @@ var _optical_radius: float = 0.0
 var _optical_scale: float = 1.0
 var _optical_result: Dictionary = {}
 const OpticalDensity = preload("res://systems/character/groom/rendering/scalp_optical_density.gd")
+const CoverageBake = preload("res://systems/character/groom/rendering/scalp_coverage_bake.gd")
+var _coverage_result: Dictionary = {}
 
 
 func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE) -> Dictionary:
@@ -198,6 +200,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		result = HairCards.build(strands,radius,visual_scale,options.get("max_samples",32),options.get("max_vertices",1200000))
 		result.erase("atlas_image")
 	else:
+		if count>Volume.Limits.HIGH_DENSITY_ROOTS and render_strands.curves.size()<=Volume.Limits.HIGH_DENSITY_ROOTS and options.get("max_vertices",0) is int and options.get("max_vertices",0)==Volume.Limits.MASTER_VERTICES:
+			options.max_vertices = Volume.Limits.HIGH_DENSITY_VERTICES
 		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
 	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
 		return {}
@@ -352,6 +356,27 @@ func optical_volume(mesh: Mesh) -> Dictionary:
 	return baked.duplicate()
 
 
+## Root coverage uses neutral UV bindings, not the current screen projection.
+## Restrict this first prototype to the fibre representations with a valid source.
+func coverage_map(mesh: Mesh) -> Dictionary:
+	if mesh==null or _optical_mesh==null or _optical_mesh.get_ref()!=mesh or not mesh is ArrayMesh or _surface_state(mesh)!=_optical_mesh_state or _optical_curves.is_empty() or sampler==null or _mesh==null:
+		return {}
+	if _binding_state(sampler)!=_sampler_state:
+		return {}
+	if not _coverage_result.is_empty():
+		var reused: Dictionary = _coverage_result.duplicate()
+		reused.cache_hit = true
+		return reused
+	var baked: Dictionary = CoverageBake.bake(_mesh,sampler.triangles,sampler.weights,_optical_curves,_optical_widths,{"resolution":1024})
+	if baked.is_empty() or baked.get("texture")==null:
+		return {}
+	baked.erase("coverage")
+	baked.erase("mask")
+	baked.cache_hit = false
+	_coverage_result = baked
+	return baked.duplicate()
+
+
 func _clear_result() -> void:
 	if _last_mesh!=null:
 		var mesh: ArrayMesh = _last_mesh
@@ -366,6 +391,7 @@ func _clear_result() -> void:
 	_optical_curves.clear()
 	_optical_widths.clear()
 	_optical_result.clear()
+	_coverage_result.clear()
 
 func _on_output_mesh_changed() -> void:
 	_clear_result()

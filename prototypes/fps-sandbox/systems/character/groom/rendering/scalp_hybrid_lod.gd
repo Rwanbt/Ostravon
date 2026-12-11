@@ -17,7 +17,7 @@ static func build(strands: Dictionary, labels: Dictionary, radius: float, visual
 		return {}
 	var samples: Variant = options.get("max_samples",32)
 	var budget: Variant = options.get("max_vertices",Volume.DEFAULT_VERTICES)
-	if not samples is int or samples<4 or samples>64 or not budget is int or budget<12 or budget>Volume.Limits.HIGH_DENSITY_VERTICES:
+	if not samples is int or samples<4 or samples>64 or not budget is int or budget<12 or budget>Volume.Limits.MASTER_VERTICES:
 		return {}
 	for parent: Variant in labels:
 		if not parent is int or parent<0 or parent>=Volume.MAX_ROOTS or not labels[parent] is int:
@@ -82,6 +82,8 @@ static func build(strands: Dictionary, labels: Dictionary, radius: float, visual
 		tube_options.pin_fractions = tube_pins
 		tube_options.width_scales = tube_widths
 		tube_options.max_vertices = tube_budget
+		if tube_curves.size()<=Volume.Limits.HIGH_DENSITY_ROOTS:
+			tube_options.max_vertices = mini(tube_budget,Volume.Limits.HIGH_DENSITY_VERTICES)
 		tubes = Volume.build(tube_curves,1,radius,visual_scale,tube_options)
 		if tubes.is_empty() or tubes.skipped_roots!=0 or tubes.fibers!=tube_curves.size():
 			return {}
@@ -94,7 +96,8 @@ static func build(strands: Dictionary, labels: Dictionary, radius: float, visual
 	result.hybrid_tube_surface = -1
 	if not tubes.is_empty():
 		# Card material remains on surface 0. Caller binds its fibre material to 1.
-		result.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,tubes.mesh.surface_get_arrays(0))
+		for surface: int in tubes.mesh.get_surface_count():
+			result.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,tubes.mesh.surface_get_arrays(surface))
 		result.hybrid_tube_surface = 1
 		result.vertices += tubes.vertices
 		result.triangles += tubes.triangles
