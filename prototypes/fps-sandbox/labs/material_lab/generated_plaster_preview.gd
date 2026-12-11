@@ -9,6 +9,8 @@ const STRUCTURED := {
 	"cobble_stone": ["a257e4009e25df148c1be82c98acaca7a703b269e4bbaf3f9ac57e3bbb32c0d1", "d423c33383a0a0368f68512e5e84eabe9b88170e16ff498ebd57c44830f49f44", "cobble_v2", 0.018],
 }
 const NATIVE_2K_RECIPE_SHA := "13d4fa9dba609321cffe19191a6d5444d41b609017f4aad8a4ccf502f053ab4a"
+const RELIEF_BUILDER_SHA := "16cf6e46a3f23ea04990eccc500d7cfe5eccde7a212c064ea3d832eb59dd315d"
+const RELIEF_RECIPE_SHA := "5f3282dadca4a7c8229dad8ec711f11b080e17134d485f807f787d61dc9c7282"
 const MICRO_RECIPE_SHA := "c93177f5ac70fcb5c61638a629bfecf68d272a7e7621ccd4ef25a90c1a812fe7"
 const SOURCE_ROOT := "res://assets/materials/source/candidates"
 const MAPS := ["albedo.png", "normal.png", "orm.png", "depth.png", "height16.png"]
@@ -21,6 +23,8 @@ var material: ORMMaterial3D
 var depth: ImageTexture
 var material_id := &"plaster_aged"
 var has_microdetail := false
+var is_relief_study := false
+var candidate_manifest_sha := ""
 var runtime_size := 1024
 
 
@@ -31,7 +35,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro|native2k)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -48,6 +52,8 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	last_error = ""
 	material_id = &"plaster_aged"
 	has_microdetail = false
+	is_relief_study = false
+	candidate_manifest_sha = ""
 	runtime_size = 1024
 	var structured := STRUCTURED.has(str(id))
 	if id != &"plaster_aged" and not structured:
@@ -68,9 +74,12 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var file := FileAccess.open(path.path_join("manifest.json"), FileAccess.READ)
 	if file == null or file.get_length() > 262144:
 		return _reject("Manifeste absent ou trop volumineux.")
-	var data: Variant = JSON.parse_string(file.get_as_text())
+	var manifest_bytes := file.get_buffer(file.get_length())
+	var data: Variant = JSON.parse_string(manifest_bytes.get_string_from_utf8())
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
+	if name.begins_with("relief_"):
+		return _load_relief_study(name, id, path, dir, data, manifest_bytes)
 	var micro: bool = data.get("schema_version") == 2
 	var native_2k: bool = data.get("schema_version") == 3
 	var expected_size := 2048 if native_2k else 1024
@@ -183,6 +192,80 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	material_id = id
 	has_microdetail = micro
 	runtime_size = expected_size
+	return OK
+
+
+
+func _load_relief_study(name: String, id: StringName, path: String, dir: DirAccess,
+		data: Dictionary, manifest_bytes: PackedByteArray) -> Error:
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(manifest_bytes)
+	var digest := hash.finish().hex_encode()
+	var contract: Array = STRUCTURED.get(str(id), [])
+	if contract.is_empty() or name != "relief_" + digest.substr(0, 12) \
+			or data.get("schema_version") != 1 or data.get("contract") != "structured-relief-study-v1" \
+			or data.get("status") != "offline_candidate" or data.get("id") != str(id) \
+			or data.get("provisional_seam_gate") != true or not _pair_matches(data.get("tile_meters"), 1.6) \
+			or not _number_matches(data.get("relief_m"), float(contract[3])) \
+			or data.get("base_manifest_sha256") != contract[1] \
+			or FileAccess.get_sha256("res://assets/materials/source/%s/manifest.json" % id) != contract[1]:
+		return _reject("Contrat de relief local invalide.")
+	var tools: Variant = data.get("tool_hashes")
+	if not tools is Dictionary or tools.get("build_structured_relief.py") != RELIEF_BUILDER_SHA \
+			or tools.get("structured_relief.py") != RELIEF_RECIPE_SHA:
+		return _reject("Recette de relief non reconnue.")
+	var size := 2048 if _pair_matches(data.get("size"), 2048.0) else 1024
+	if not _pair_matches(data.get("size"), float(size)):
+		return _reject("Résolution de relief invalide.")
+	var hashes: Variant = data.get("files")
+	var expected_names := ["albedo.png", "normal.png", "orm.png", "depth.png", "height16.png", "mask.png"]
+	if not hashes is Dictionary or hashes.size() != expected_names.size() \
+			or dir.get_files().size() != expected_names.size() + 1 or not dir.get_directories().is_empty():
+		return _reject("Contenu de relief inattendu.")
+	var textures: Dictionary[String, ImageTexture] = {}
+	var sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
+	for key: String in expected_names:
+		var expected: Variant = hashes.get(key)
+		if not expected is String or sha_pattern.search(expected) == null or dir.is_link(key):
+			return _reject("Empreinte de relief invalide.")
+		var input := FileAccess.open(path.path_join(key), FileAccess.READ)
+		if input == null or input.get_length() <= 0 or input.get_length() > MAX_BYTES:
+			return _reject("Fichier de relief invalide.")
+		var bytes := input.get_buffer(input.get_length())
+		hash.start(HashingContext.HASH_SHA256)
+		hash.update(bytes)
+		if hash.finish().hex_encode() != expected:
+			return _reject("Empreinte de relief incorrecte.")
+		if key in ["height16.png", "mask.png"]:
+			continue
+		if bytes.size() < 33 or bytes.slice(0, 8).hex_encode() != "89504e470d0a1a0a" \
+				or bytes.slice(12, 16).get_string_from_ascii() != "IHDR" \
+				or bytes.slice(16, 24).hex_encode() != ("0000080000000800" if size == 2048 else "0000040000000400") \
+				or bytes[24] != 8 or bytes[25] not in [0, 2] or (key != "depth.png" and bytes[25] != 2):
+			return _reject("En-tête de relief invalide.")
+		var image := Image.new()
+		if image.load_png_from_buffer(bytes) != OK or image.get_size() != Vector2i(size, size) \
+				or image.generate_mipmaps(key == "normal.png") != OK:
+			return _reject("Carte de relief illisible.")
+		textures[key] = ImageTexture.create_from_image(image)
+	var result := ORMMaterial3D.new()
+	result.resource_name = name
+	result.albedo_texture = textures["albedo.png"]
+	result.normal_texture = textures["normal.png"]
+	result.orm_texture = textures["orm.png"]
+	result.normal_enabled = true
+	result.ao_enabled = true
+	result.roughness = 1.0
+	result.metallic = 1.0
+	result.uv1_scale = Vector3.ONE / 1.6
+	material = result
+	depth = textures["depth.png"]
+	revision = name
+	material_id = id
+	runtime_size = size
+	is_relief_study = true
+	candidate_manifest_sha = digest
 	return OK
 
 
