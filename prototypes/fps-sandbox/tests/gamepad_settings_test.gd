@@ -34,6 +34,7 @@ func _run() -> void:
 	_check_persistence()
 	_check_gamepad_rebinding()
 	_check_multi_event_survives_a_save()
+	_check_inventory_binding_migration()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PREFERENCES_PATH))
 	print("Gamepad settings: %d passed, %d failed." % [_passes, _failures])
@@ -190,6 +191,52 @@ func _check_multi_event_survives_a_save() -> void:
 		if event is InputEventJoypadMotion:
 			has_pad = true
 	_expect(has_pad, "The gamepad trigger of fire survives a save and restore")
+	InputBindings.restore_defaults()
+
+
+func _check_inventory_binding_migration() -> void:
+	var device := InputBindings.Device.GAMEPAD
+	InputBindings.restore_defaults()
+	var camera := InputBindings.primary_event(&"toggle_character_view", device)
+	var inventory := InputBindings.primary_event(&"toggle_inventory", device)
+	_expect(camera.button_index == JOY_BUTTON_BACK and inventory.button_index == JOY_BUTTON_DPAD_DOWN,
+		"Camera retains Select; inventory uses D-pad down")
+	_expect(InputBindings.find_owner(inventory, &"toggle_inventory") == &"",
+		"Inventory default has no other action owner")
+	_expect(InputBindings.find_owner(camera, &"toggle_character_view") == &"",
+		"Camera default has no other action owner")
+	var old := {"gamepad": {"toggle_inventory": [{"pad_button": int(JOY_BUTTON_BACK)}]}}
+	InputBindings.apply_custom(old)
+	_expect(InputBindings.same_input(inventory, InputBindings.primary_event(&"toggle_inventory", device)),
+		"Legacy duplicate inventory binding recovers to D-pad down")
+	_expect(InputBindings.same_input(camera, InputBindings.primary_event(&"toggle_character_view", device)),
+		"Legacy duplicate preserves camera")
+	InputBindings.restore_defaults()
+	InputBindings.apply_custom({"gamepad": {"toggle_inventory": [{"pad_button": int(JOY_BUTTON_BACK)}],
+		"toggle_character_view": [{"pad_button": int(JOY_BUTTON_DPAD_DOWN)}]}})
+	_expect(InputBindings.same_input(camera, InputBindings.primary_event(&"toggle_inventory", device))
+		and InputBindings.same_input(inventory, InputBindings.primary_event(&"toggle_character_view", device)),
+		"Intentional custom swap is preserved")
+	InputBindings.restore_defaults()
+	InputBindings.apply_custom({"gamepad": {"toggle_inventory": [],
+		"reload": [{"pad_button": int(JOY_BUTTON_DPAD_DOWN)}]}})
+	_expect(InputBindings.primary_event(&"toggle_inventory", device) == null,
+		"Explicitly unbound inventory stays unbound")
+	InputBindings.restore_defaults()
+	InputBindings.apply_custom({"gamepad": {"reload": [{"pad_button": int(JOY_BUTTON_DPAD_DOWN)}]}})
+	_expect(InputBindings.primary_event(&"toggle_inventory", device) == null
+		and InputBindings.same_input(inventory, InputBindings.primary_event(&"reload", device)),
+		"Existing custom gameplay binding wins over new inventory default")
+	InputBindings.restore_defaults()
+	InputBindings.apply_custom({"gamepad": {"toggle_inventory": [{"pad_button": int(JOY_BUTTON_BACK)}],
+		"reload": [{"pad_button": int(JOY_BUTTON_DPAD_DOWN)}]}})
+	_expect(InputBindings.primary_event(&"toggle_inventory", device) == null,
+		"Legacy duplicate cannot steal an occupied recovery button")
+	InputBindings.restore_defaults()
+	InputBindings.apply_custom({"keyboard_mouse": {"reload": [{"key": int(KEY_E)}]}})
+	_expect(InputBindings.primary_event(&"interact") == null
+		and InputBindings.primary_event(&"reload").physical_keycode == KEY_E,
+		"Existing keyboard gameplay binding wins over new interact default")
 	InputBindings.restore_defaults()
 
 

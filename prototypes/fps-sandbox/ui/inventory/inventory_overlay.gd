@@ -116,12 +116,14 @@ func _input(event: InputEvent) -> void:
 	if not _initialized:
 		return
 	if event.is_action_pressed(ACTION, false, true):
-		get_viewport().set_input_as_handled()
 		if _overlay.visible:
+			get_viewport().set_input_as_handled()
 			_close()
 		elif _controls.is_captured() and not _pause.is_open() \
 				and (_calibration == null or not _calibration.is_open()):
+			get_viewport().set_input_as_handled()
 			_open()
+		# D-pad down is also UI navigation: leave it to the active menu.
 		return
 	if not _overlay.visible and _world != null and event.is_action_pressed(INTERACT, false, true):
 		if _controls.is_captured() and not _pause.is_open() \

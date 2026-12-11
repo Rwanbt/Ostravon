@@ -116,8 +116,58 @@ func _run() -> void:
 	_expect(not weapon.equipped, "0 stows the firearm")
 	_expect(overlay.call("_active_highlight") == -1, "Free hands light no cell")
 
+	await _check_gamepad_camera(overlay, weapon)
 	_check_model_sizes()
 	_finish()
+
+
+func _check_gamepad_camera(overlay: Node, weapon: Node) -> void:
+	var presentation := weapon.get_parent().get_node("Presentation") as FpsPresentation
+	var panel := overlay.get("_overlay") as Control
+	var pause := overlay.get("_pause") as PauseMenu
+	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	_press_pad(JOY_BUTTON_BACK)
+	await process_frame
+	_expect(presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON and not panel.visible,
+		"Select changes the actual camera without opening inventory")
+	_press_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(panel.visible and presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON,
+		"D-pad down opens inventory without changing the camera")
+	_press_pad(JOY_BUTTON_BACK)
+	await process_frame
+	_expect(panel.visible and presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON,
+		"Camera action is blocked while inventory is open")
+	_press_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(not panel.visible, "D-pad down closes inventory")
+	_press_pad(JOY_BUTTON_BACK)
+	await process_frame
+	_expect(presentation.get_camera_view() == FpsPresentation.CameraView.FIRST_PERSON,
+		"Select switches back to first person after closing inventory")
+	pause.open()
+	await process_frame
+	var resume_button := pause.get("_resume_button") as Button
+	_expect(root.gui_get_focus_owner() == resume_button, "Pause starts with Resume focused")
+	_press_pad(JOY_BUTTON_BACK)
+	_press_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(not panel.visible and presentation.get_camera_view() == FpsPresentation.CameraView.FIRST_PERSON,
+		"Neither action activates while the pause menu is open")
+	var focused := root.gui_get_focus_owner() as Button
+	_expect(focused != null and focused.text == "Paramètres",
+		"D-pad down remains available for pause-menu focus navigation")
+	pause.resume()
+
+
+func _press_pad(button: JoyButton) -> void:
+	var down := InputEventJoypadButton.new()
+	down.button_index = button
+	down.pressed = true
+	root.push_input(down)
+	var up := InputEventJoypadButton.new()
+	up.button_index = button
+	root.push_input(up)
 
 
 # The authored GLB heights, so the hand never carries a rescaled tool.
