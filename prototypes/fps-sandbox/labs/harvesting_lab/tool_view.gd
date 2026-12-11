@@ -1,5 +1,7 @@
 extends Node3D
 
+signal impact
+
 # What the player carries. In first person this node rides the eye; in third
 # person it rides the right hand, so the tool never floats at head height. The
 # GLB keeps its authored size (axe 72 cm, pickaxe 82 cm): only the pivot moves,
@@ -15,6 +17,8 @@ var _handle: MeshInstance3D
 var _head: MeshInstance3D
 var _models: Dictionary[String, Node3D] = {}
 var _swing: Tween
+var _swing_offset := Vector3.ZERO
+var _shown_item := ""
 var _rest_rotation := Vector3(0.1, 0.0, -0.3)
 var _skeleton: Skeleton3D
 var _wrist_bone := -1
@@ -51,7 +55,7 @@ func _process(_delta: float) -> void:
 	if first_person:
 		if not _first_person:
 			position = HAND_POSITION
-			rotation = _rest_rotation
+		rotation = _rest_rotation + _swing_offset
 		_first_person = true
 		return
 	_first_person = false
@@ -62,7 +66,7 @@ func _follow_wrist() -> void:
 	if _skeleton == null or _wrist_bone < 0 or not _skeleton.is_inside_tree():
 		return
 	var wrist := _skeleton.global_transform * _skeleton.get_bone_global_pose(_wrist_bone)
-	global_transform = Transform3D(wrist.basis.orthonormalized(), wrist.origin)
+	global_transform = Transform3D(wrist.basis.orthonormalized() * Basis.from_euler(_swing_offset), wrist.origin)
 
 
 func _load_models() -> void:
@@ -91,8 +95,12 @@ func _fit(model: Node3D) -> void:
 
 
 func present(item_id: String) -> void:
+	if item_id == _shown_item:
+		return
+	_shown_item = item_id
 	if _swing != null and _swing.is_running():
 		_swing.kill()
+	_swing_offset = Vector3.ZERO
 	rotation = _rest_rotation
 	var model := _models.get(item_id) as Node3D
 	for id: String in _models:
@@ -119,10 +127,11 @@ func present(item_id: String) -> void:
 func swing() -> bool:
 	if not visible or (_swing != null and _swing.is_running()):
 		return false
-	_swing = create_tween()
-	_swing.tween_property(self, "rotation", _rest_rotation + Vector3(-0.65, 0, 0.15), 0.18)
-	_swing.tween_property(self, "rotation", _rest_rotation + Vector3(0.8, 0, -0.15), 0.15)
-	_swing.tween_property(self, "rotation", _rest_rotation, 0.27)
+	_swing = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_swing.tween_property(self, "_swing_offset", Vector3(-0.65, 0, 0.15), 0.18)
+	_swing.tween_property(self, "_swing_offset", Vector3(0.8, 0, -0.15), 0.15)
+	_swing.tween_callback(func() -> void: impact.emit())
+	_swing.tween_property(self, "_swing_offset", Vector3.ZERO, 0.27)
 	return true
 
 

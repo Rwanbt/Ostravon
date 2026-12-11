@@ -127,6 +127,41 @@ func drop_snapshot(drop_id: int) -> Dictionary:
 	return _drops.snapshot(drop_id) if _drops != null else {}
 
 
+# Reuses the active crosshair, plus line of sight and reach from the actor's eye.
+func tool_hit(reach: float) -> Dictionary:
+	var camera := _aim_camera()
+	if camera == null or _camera == null:
+		return {}
+	var origin := _aim_origin(camera)
+	var hit := _ray(origin, origin - camera.global_basis.z * reach)
+	if hit.is_empty():
+		return {}
+	var point: Vector3 = hit["position"]
+	var eye := _camera.global_position
+	var distance := eye.distance_to(point)
+	if distance > reach:
+		return {}
+	var sight := _ray(eye, point.lerp(eye, -0.02))
+	if sight.get("collider") != hit["collider"]:
+		return {}
+	hit["distance"] = distance
+	return hit
+
+
+# Read-only snapshot of the current sight line. Systems that need the raw aim
+# (the trunk felling probe catches a near miss) get the same origin, eye and
+# forward that tool_hit() resolves, so both paths stay consistent.
+func aim_sight() -> Dictionary:
+	var camera := _aim_camera()
+	if camera == null or _camera == null:
+		return {}
+	return {
+		"origin": _aim_origin(camera),
+		"forward": -camera.global_basis.z,
+		"eye": _camera.global_position,
+	}
+
+
 func aimed_drop_id() -> int:
 	var camera := _aim_camera()
 	if camera == null:
