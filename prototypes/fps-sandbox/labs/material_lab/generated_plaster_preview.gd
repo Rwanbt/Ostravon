@@ -21,6 +21,7 @@ var revision := ""
 var source_sha := ""
 var material: ORMMaterial3D
 var depth: ImageTexture
+var relief_depth_image: Image
 var material_id := &"plaster_aged"
 var has_microdetail := false
 var is_relief_study := false
@@ -47,6 +48,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	# Fail closed; do not retain a previous material under a failed revision.
 	material = null
 	depth = null
+	relief_depth_image = null
 	revision = ""
 	source_sha = ""
 	last_error = ""
@@ -224,6 +226,7 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 			or dir.get_files().size() != expected_names.size() + 1 or not dir.get_directories().is_empty():
 		return _reject("Contenu de relief inattendu.")
 	var textures: Dictionary[String, ImageTexture] = {}
+	var cpu_depth: Image
 	var sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
 	for key: String in expected_names:
 		var expected: Variant = hashes.get(key)
@@ -249,6 +252,8 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 				or image.generate_mipmaps(key == "normal.png") != OK:
 			return _reject("Carte de relief illisible.")
 		textures[key] = ImageTexture.create_from_image(image)
+		if key == "depth.png":
+			cpu_depth = image
 	var result := ORMMaterial3D.new()
 	result.resource_name = name
 	result.albedo_texture = textures["albedo.png"]
@@ -261,6 +266,7 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 	result.uv1_scale = Vector3.ONE / 1.6
 	material = result
 	depth = textures["depth.png"]
+	relief_depth_image = cpu_depth
 	revision = name
 	material_id = id
 	runtime_size = size

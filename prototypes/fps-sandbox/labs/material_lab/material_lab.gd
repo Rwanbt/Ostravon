@@ -121,6 +121,13 @@ func _build_header(parent: VBoxContainer) -> void:
 	gallery.pressed.connect(func():
 		get_tree().change_scene_to_file("res://labs/material_lab/material_foundation_gallery.tscn"))
 	header.add_child(gallery)
+	if OS.has_feature("editor"):
+		var relief := Button.new()
+		relief.text = "Relief hybride"
+		relief.pressed.connect(func():
+			get_tree().change_scene_to_file("res://labs/material_lab/hybrid_relief_gallery.tscn"))
+		header.add_child(relief)
+
 	var button := Button.new()
 	button.text = "Retour au menu"
 	button.pressed.connect(_return_to_menu)

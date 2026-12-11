@@ -11,6 +11,7 @@ suite|material_architectural_details_test|60
 suite|material_architecture_test|60
 suite|material_foundation_gallery_test|60
 suite|material_generated_review_test|60
+suite|material_hybrid_mesh_test|60
 suite|advanced_movement_test|60
 suite|animation_transition_test|60
 suite|animation_tuning_test|60

@@ -1,0 +1,142 @@
+class_name HybridReliefPatch
+extends Node3D
+## Single bounded tile, visual-only. The full tangent-space normal map
+## supplies the shading slope once; displaced vertices retain a planar frame.
+## No collision, no geometry+POM double displacement, no claim of smooth LOD.
+
+const TILE_M := 1.6
+const NEAR_ENTER := 1.4
+const NEAR_EXIT := 1.8
+const FAR_ENTER := 12.5
+const FAR_EXIT := 11.5
+enum Detail { GEOMETRY, PARALLAX, NORMAL }
+var current_detail := Detail.PARALLAX
+var geometry_node: MeshInstance3D
+var flat_node: MeshInstance3D
+var native_material: ORMMaterial3D
+var parallax_material: ShaderMaterial
+var segments := 0
+
+
+static func sample_depth(image: Image, u: float, v: float) -> float:
+	# Pixel-centre texture convention, periodic bilinear sampling.
+	var w := image.get_width()
+	var h := image.get_height()
+	var x := u * w - 0.5
+	var y := v * h - 0.5
+	var ix := floori(x)
+	var iy := floori(y)
+	var fx := x - ix
+	var fy := y - iy
+	var a := lerpf(image.get_pixel(posmod(ix,w),posmod(iy,h)).r,
+		image.get_pixel(posmod(ix+1,w),posmod(iy,h)).r,fx)
+	var b := lerpf(image.get_pixel(posmod(ix,w),posmod(iy+1,h)).r,
+		image.get_pixel(posmod(ix+1,w),posmod(iy+1,h)).r,fx)
+	return lerpf(a,b,fy)
+
+
+static func mesh_from_depth(image: Image, relief_m: float, count: int) -> ArrayMesh:
+	if image == null or image.is_empty() or image.is_compressed() \
+			or image.get_width() != image.get_height() or image.get_width() not in [1024,2048] \
+			or not is_finite(relief_m) or relief_m <= 0.0 or relief_m > 0.025 or count not in [128,256]:
+		return null
+	var stride := count + 1
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var uv := PackedVector2Array()
+	var indices := PackedInt32Array()
+	vertices.resize(stride*stride)
+	normals.resize(vertices.size())
+	tangents.resize(vertices.size()*4)
+	uv.resize(vertices.size())
+	indices.resize(count*count*6)
+	for y in stride:
+		for x in stride:
+			var i := y*stride+x
+			var u := float(x)/count
+			var v := float(y)/count
+			var d := sample_depth(image,u,v)
+			vertices[i] = Vector3((u-0.5)*TILE_M,-d*relief_m,(v-0.5)*TILE_M)
+			normals[i] = Vector3.UP
+			tangents[i*4] = 1.0
+			tangents[i*4+3] = 1.0
+			uv[i] = Vector2(u,v)
+	for y in count:
+		for x in count:
+			var i := y*stride+x
+			var k := (y*count+x)*6
+			indices[k] = i
+			indices[k+1] = i+1
+			indices[k+2] = i+stride
+			indices[k+3] = i+1
+			indices[k+4] = i+stride+1
+			indices[k+5] = i+stride
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+
+static func build(review: GeneratedPlasterPreview, count: int = 256) -> HybridReliefPatch:
+	if review == null or not review.is_relief_study or review.material == null:
+		return null
+	var contract: Array = GeneratedPlasterPreview.STRUCTURED.get(str(review.material_id),[])
+	if contract.is_empty():
+		return null
+	var mesh := mesh_from_depth(review.relief_depth_image,float(contract[3]),count)
+	if mesh == null:
+		return null
+	var native := MaterialVisuals.variant(review.material,TILE_M,1.0) as ORMMaterial3D
+	native.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	# All modes share the identical UVs and normal data; disable colour variation
+	# here to make the geometric comparison meaningful.
+	var pom := review.parallax(native,1.0,1.0,24,0.0,0.0,0.0)
+	if pom == null:
+		return null
+	var patch := HybridReliefPatch.new()
+	patch.segments = count
+	patch.native_material = native
+	patch.parallax_material = pom
+	patch.geometry_node = MeshInstance3D.new()
+	patch.geometry_node.mesh = mesh
+	patch.geometry_node.material_override = native
+	patch.add_child(patch.geometry_node)
+	# Same UV frame and winding as the displaced tile, at the POM top datum.
+	var flat := PlaneMesh.new()
+	flat.size = Vector2(TILE_M,TILE_M)
+	patch.flat_node = MeshInstance3D.new()
+	patch.flat_node.mesh = flat
+	patch.add_child(patch.flat_node)
+	patch.set_detail(Detail.PARALLAX)
+	return patch
+
+
+func set_detail(detail: Detail) -> void:
+	current_detail = detail
+	geometry_node.visible = detail == Detail.GEOMETRY
+	flat_node.visible = detail != Detail.GEOMETRY
+	flat_node.material_override = parallax_material if detail == Detail.PARALLAX else native_material
+
+
+func update_distance(distance_m: float) -> void:
+	if not is_finite(distance_m) or distance_m < 0.0:
+		return
+	if distance_m >= FAR_ENTER:
+		set_detail(Detail.NORMAL)
+	elif distance_m <= NEAR_ENTER:
+		set_detail(Detail.GEOMETRY)
+	elif current_detail == Detail.GEOMETRY and distance_m >= NEAR_EXIT:
+		set_detail(Detail.PARALLAX)
+	elif current_detail == Detail.NORMAL and distance_m <= FAR_EXIT:
+		set_detail(Detail.PARALLAX)
+
+
+func triangle_count() -> int:
+	return segments*segments*2 if current_detail == Detail.GEOMETRY else 2

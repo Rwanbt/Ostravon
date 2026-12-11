@@ -1,0 +1,94 @@
+{
+  "assertions_godot": 239,
+  "camera_distance_m": 1.1,
+  "camera_elevation_deg": 20,
+  "cases": {
+    "brick_red_geometry256": {
+      "sha256": "c282af8e5426b34797489db07e6656a66de0f62f9ac566cfa391362fe2d6ff0b"
+    },
+    "brick_red_normal": {
+      "mean_absolute_rgb_difference_vs_geometry": [
+        7.688077256944444,
+        5.2351171875,
+        5.131436631944444
+      ],
+      "sha256": "48f2246a176673cc6e5e3dee8ae50a6ecb279d1001bc6e653d9e72f179a5dc5a"
+    },
+    "brick_red_pom": {
+      "mean_absolute_rgb_difference_vs_geometry": [
+        2.174066840277778,
+        1.6506163194444445,
+        1.6586241319444444
+      ],
+      "sha256": "a83ac81f31ea22607773838461b4061c1ae7fed457219a17f2d836f835ebcda4"
+    },
+    "cobble_stone_geometry256": {
+      "sha256": "36ce9d5487659ebb69affddcb73707d5fccd0d2c770a6eb2c4b02a6f9c4038f8"
+    },
+    "cobble_stone_normal": {
+      "mean_absolute_rgb_difference_vs_geometry": [
+        7.638072916666666,
+        7.644027777777778,
+        7.309900173611111
+      ],
+      "sha256": "5b1b392609c12fd887ce70ac202c39e96f23f914a2cbd62ede8a18cd28eff614"
+    },
+    "cobble_stone_pom": {
+      "mean_absolute_rgb_difference_vs_geometry": [
+        1.9852083333333332,
+        1.9456770833333332,
+        1.8220182291666667
+      ],
+      "sha256": "85ab7339073958028c901b88352d7163169d8daf5d98a1058da27ddc4fb54ec2"
+    }
+  },
+  "ci_fixture_assertions": 14,
+  "geometry_metrics": [
+    {
+      "height_range_mm": 9.57647059112787,
+      "material": "brick_red",
+      "max_mm": 7.48529427405447,
+      "rms_mm": 1.18157734422726,
+      "samples": 262144,
+      "segments": 128,
+      "triangles": 32768,
+      "vertices": 16641
+    },
+    {
+      "height_range_mm": 9.61176492273808,
+      "material": "brick_red",
+      "max_mm": 4.29705882631242,
+      "rms_mm": 0.59406694229986,
+      "samples": 262144,
+      "segments": 256,
+      "triangles": 131072,
+      "vertices": 66049
+    },
+    {
+      "height_range_mm": 14.3647054210305,
+      "material": "cobble_stone",
+      "max_mm": 7.97426513489336,
+      "rms_mm": 1.26688076389113,
+      "samples": 262144,
+      "segments": 128,
+      "triangles": 32768,
+      "vertices": 16641
+    },
+    {
+      "height_range_mm": 14.3647054210305,
+      "material": "cobble_stone",
+      "max_mm": 4.67647049017251,
+      "rms_mm": 0.61005438881526,
+      "samples": 262144,
+      "segments": 256,
+      "triangles": 131072,
+      "vertices": 66049
+    }
+  ],
+  "qualification": "visual-only prototype, identical maps across modes; not a realism or GPU benchmark",
+  "renderer": "Godot 4.7.2 Forward+ software Vulkan llvmpipe LLVM 21.1.8",
+  "resolution": [
+    640,
+    360
+  ]
+}

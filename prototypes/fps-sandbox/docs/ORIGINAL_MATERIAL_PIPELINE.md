@@ -276,3 +276,25 @@ python tools/materials/build_structured_relief.py stage /tmp/paving-relief
 ```
 
 Remplacer l'ID par brick_red pour l'autre famille. Staging local sans écrasement sous source/candidates/<id>/relief_<hash12 du manifeste>. Sources incoming et candidats désormais ignorés par Git ; partager les recettes et preuves, pas les caches. Loader éditeur vérifie identité, SHA des fichiers, empreintes des recettes principales et base canonique, taille PNG ; validation Python indépendante obligatoire, le loader ne reproduit pas les cartes. A/B avec master, POM lié à depth de la révision, export JSON du hash du manifeste (aucune fausse provenance photo). Deux candidats effectivement stagés localement. 174 assertions Godot ciblées (22 nouvelles), huit captures comparatives 320×240 Forward+ logiciel, natives et POM avec paramètres identiques entre master et candidat, différences mesurées. Le changement de recette affecte aussi l'albédo : ce n'est pas une ablation du seul relief. Visuellement les éléments sont plus variables, mais l'aspect reste procédural ; aucun photoréalisme validé. Preuve docs/material-evidence/structured-relief-software.json, planche locale .godot/structured-relief-render-proof/comparison.jpg. Aucun remplacement de master ni benchmark RTX. Sources détaillées et 4K revue moteur toujours à traiter.
+
+## Relief hybride géométrie / POM / normales — 12 décembre 2026
+
+Prototype local au lab, une seule tuile 1,6 × 1,6 m. HybridReliefPatch construit un ArrayMesh depuis les pixels de profondeur 8 bits vérifiés du candidat relief (même image décodée, pas de réouverture non vérifiée). Échantillonnage bilinéaire périodique aux centres de texels, déplacement métrique négatif depuis le plan supérieur, UV identiques au PlaneMesh. Normales et tangentes du maillage dans le repère plan volontairement : la normal map intégrale porte les pentes et les microdétails une seule fois ; le maillage porte les silhouettes et les ombres géométriques. Pas de POM sur le maillage déplacé. AO précalculée conservée, son cumul avec les ombres reste à évaluer. Géométrie visuelle 2,5D, pas de volumes de pierres séparés, pas de collisions ni de changements de gameplay.
+
+Modes automatiques : géométrie à <=1,4 m, sortie à >=1,8 m ; POM intermédiaire (fondu existant 6–12 m), normales seules à >=12,5 m, retour POM à <=11,5 m. Distance mesurée au centre de la tuile. Hystérésis, mais changement de mesh instantané sans fondu ; aucune garantie de continuité temporelle ni de raccord entre tuiles de LOD différents. Deux densités 128 et 256, respectivement 16641/66049 sommets et 32768/131072 triangles ; plan 2 triangles. Maillage généré et conservé en mémoire même quand masqué. Grille 128 par défaut dans la galerie ; aucune sélection globale de production ni streaming.
+
+Mesures sur 262144 points par configuration, écart d'interpolation triangulaire par rapport à la profondeur échantillonnée :
+- brique 128 : RMS 1,18158 mm, max 7,48529 mm ; 256 : RMS 0,59407 mm, max 4,29706 mm.
+- pavé 128 : RMS 1,26688 mm, max 7,97427 mm ; 256 : RMS 0,61005 mm, max 4,67647 mm.
+- bords périodiques identiques dans chaque densité ; repère tangent vérifié avec tolérance de quantification Godot 0,00003. Erreurs maximales encore importantes aux joints. Aucun seuil de précision de production ratifié.
+
+UI éditeur bouton Relief hybride : A POM et B hybride avec mêmes cartes, caméra, lumière, UV et variation macro désactivée. Choix du candidat local, densité, distance, angle, six éclairages, mode forcé ou auto. Absence de candidat gérée sans substitution. Les six captures 640×360 sont faites à 1,1 m/20° avec les mêmes cartes dans les trois modes, Forward+ logiciel llvmpipe. Les silhouettes varient effectivement avec le mesh ; réalisme des matières toujours insuffisant. Pas de benchmark GPU. Preuves docs/material-evidence/hybrid-relief-software.json, planche locale .godot/hybrid-relief-render-proof/comparison.jpg.
+
+Tests : 71 assertions géométrie/LOD, 11 galerie, 143 régression ciblée (225), plus 14 fixture synthétique indépendante enregistrée dans scenarios.txt (239 au total), 106 sidecars vérifiés. Probes d'intégration nécessitent les études relief stagées localement (voir section précédente) ; CI mesh autonome sans fichiers locaux :
+```sh
+godot --headless --path . --script res://tests/material_hybrid_mesh_test.gd
+godot --headless --path . --script res://tests/material_hybrid_relief_probe.gd
+godot --headless --path . --script res://tests/material_hybrid_gallery_probe.gd
+godot --path . --rendering-method forward_plus --script res://tests/material_hybrid_render_probe.gd
+```
+Ne pas déployer cette grille uniforme sur une grande surface : priorité à une topologie adaptative concentrée sur les joints et chanfreins, budget par surface visible, puis transitions et raccords de LOD, mesures RTX. Aucun export pack ni régression globale dans cette passe, masters intacts.
