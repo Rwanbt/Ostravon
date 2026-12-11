@@ -53,7 +53,7 @@ func bind(body: MeshInstance3D, surface: ShaderMaterial) -> bool:
 
 
 func apply(document: GroomDocument, morphs: Dictionary) -> bool:
-	if _nodes.size() != 3 or document == null:
+	if _nodes.size() != 3 or document == null or document.uses_curves():
 		return false
 	var started: int = Time.get_ticks_usec()
 	var style: RefCounted = document.legacy_style

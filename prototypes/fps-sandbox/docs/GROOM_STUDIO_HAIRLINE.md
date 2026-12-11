@@ -1,0 +1,32 @@
+# Groom Studio — pousse régionale, front et tempes
+
+## Utilisation
+Dans Départ > Anatomique · Coiffé naturel, Pousse front / tempes (0–100 %) agit à la prochaine génération explicite; elle ne modifie pas les courbes déjà éditées. Dans Rendu > Volume > Racines individuelles, Densité front / tempes et Transition front / tempes (0/50/100 %) agissent uniquement sur les fibres d'aperçu. Tous les réglages sont optionnels et valent zéro par défaut. La recette de génération et les options de rendu ne sont pas persistées, les courbes produites restent au schéma 5. Aucun changement de la table canonique, du masque provisoire, de la simulation XPBD, des animations ou du gameplay.
+
+## Implémentation
+- `anatomical_groom.gd` : option hairline_flow [0,1] avec zéro strictement identique à la génération antérieure. Raie douce décalée suivant le balayage, composante latérale et correction tangentielle ascendante près des tempes, transition spatiale continue vers le sommet et la nuque. Passage obligatoire du correcteur de trajectoires anatomique existant dans l'atelier. Sur 192 guides lisses réels, composante latérale proximale moyenne |x| 0,308→0,586, étendue horizontale 10,65→20,05 mm; 23/23 directions frontales respectent le proxy de dégagement du visage, 100/100 guides arrière identiques, dot moyen de 83 paires voisines 0,956→0,886. Morph largeur +0,6/hauteur -0,45 également testé. Ce proxy n'est pas une mesure de couverture.
+- `scalp_hairline_region.gd` et `scalp_surface_samples.gd` : poids neutre issu de l'azimut et de la marge anatomique. Fade angulaire 65–115°, bande 12–40 mm; densité relative interpolée de 1-0,68*bias à 1. Le fondu existant de 6 mm à la frontière reste intact. Échantillonnage barycentrique à budget fixe, espacement recalculé par aire pondérée. Préfixes stables pour un même bias; changer le bias reconfigure les identités des fibres d'aperçu, pas les guides canoniques. À 24 576 racines, poids>=0,5 : 4639→6410 (+38,2 %), transition : 4596→4647, autres : 15341→13519 (-11,9 %). Minimum mesuré 0,678954 mm pour un seuil 0,678921 mm. Poids et parents stables sous morph.
+- `scalp_strand_expansion.gd` : transition de longueur et calibre interpolée de 18 vers 7 mm selon le poids régional. La marge zéro est inchangée; les fibres proches du bord retrouvent leur calibre/longueur nominaux plus tôt, sans dépasser le calibre de base. Les fibres attachées restent strictement identiques à bindings égaux; la redistribution peut changer leur population et leurs identités d'aperçu. Les courbes auteurs sont immuables pour ces deux options de rendu.
+- `scalp_strand_preview.gd` : cache d'échantillonnage et stencils invalidé à changement de bias; la transition seule ne reconfigure pas les racines. API backend optionnelle, statistiques de redistribution exposées.
+
+## Qualification
+Quatre nouvelles suites : hairline flow 18 276, regional sampling 49 163, regional taper 12, hairline studio 24, soit 67 475 assertions. Dix régressions : scalp surface 148 817, scalp strand 29, scalp flow expansion 26, anatomical generator 3628, natural studio 140, anatomical studio 43, flow studio 34, direction studio 121, volumetric studio 43, workspace 222, soit 153 103. Total 14 suites ciblées, 220 578 assertions, zéro échec. Les grands chiffres comptent les assertions élémentaires de géométrie, pas autant de scénarios indépendants. Import Godot 4.7.2 réussi. Une première exécution de la nouvelle suite de sampling a utilisé une mauvaise méthode DNA (set_value au lieu de set_morph); corrigée et relancée avec succès. Test d'atelier : 3072 fibres, 71 attachées sur fixture à neuf guides, résidu centreline de pin 0, omission 0, document inchangé.
+
+Contrôle de contacts sur guides 192 à 12 cm, flow=100 %, profil lisse et 3A : zéro pénétration fiable >2 mm, zéro croisement libre entrant/sortant/incertain détecté dans 2688 tests par fixture. Lisse 5668 signes fiables/5760, 92 hors bande; bouclé 5121 fiables, 17 signes proches incertains, 622 hors bande. Max erreur arc 0,01175 µm, segment 0,01956 µm. Les points hors bande et signes inconnus restent non qualifiés. Pas de garantie pour les fibres interpolées, les collisions de volume, les poses animées ou les autres configurations.
+
+## Comparaisons graphiques
+`tools/human/groom/demo_hairline_review.gd`, 28 captures de rendu et 28 masques associés, 7 scénarios x 4 vues, Forward+ RTX 3060, 192 guides lisses 12 cm, 24576 fibres, rayon nominal 40 µm échelle x1, flux continu 100 %, mêmes caméras/dimensions, 1 179 648 sommets/2 211 840 triangles, aucune omission. Données `build/human/groom-hairline/captures/hairline-review.json`. La transition change le calibre effectif local, contrairement à un simple test de densité. Mesure projetée par masque coloré, pas densité physique.
+
+| Scénario | Pousse % | Densité % | Transition % | Dessus | Face | Profil | Dos |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Référence | 0 | 0 | 0 | 81,45 | 25,55 | 73,31 | 95,86 |
+| Pousse 50 | 50 | 0 | 0 | 79,45 | 28,15 | 74,94 | 95,86 |
+| Pousse 100 | 100 | 0 | 0 | 74,86 | 30,19 | 77,05 | 95,88 |
+| Densité 100 | 0 | 100 | 0 | 83,01 | 36,08 | 77,07 | 93,83 |
+| Transition 100 | 0 | 0 | 100 | 82,48 | 29,18 | 75,54 | 95,86 |
+| Combiné 50 | 50 | 100 | 100 | 80,79 | 41,50 | 80,41 | 93,86 |
+| Combiné 100 | 100 | 100 | 100 | 75,03 | 44,00 | 82,07 | 93,90 |
+
+Valeurs en %. Combiné 50 conseillé comme compromis expérimental, non imposé par défaut. Gain frontal +15,95 points, profil +7,10 points, dessus -0,66 point, dos -2,00 points. Aucun pixel majoritairement fibre sur le masque rouge frontal de 71253 pixels pour tous les scénarios; la petite zone rouge visible d'en haut (1478 pixels) est davantage recouverte (34,8→71,3 % en combiné 50). Les captures montrent encore du grain, une bordure clairsemée et quelques mèches irrégulières; pas de validation artistique photoréaliste. Les temps de reconstruction 6,2–12,3 s sur le banc mélangent caches chauds et froids, ne permettent pas de conclure à un gain de performance. Budget triangles toujours élevé, pas de qualification frame-time/VRAM, LOD, multi-personnages ou mobile.
+
+Prochain lot proposé : filtrage subpixel/anti-scintillement mesuré en mouvement et réduction du coût de reconstruction, puis réévaluation du matériau et de la couverture frontale. Le socle local 793b0e2 et les lots précédents restent non poussés; nouveau code non committé, aucune CI générale ou fusion. Issues #65/#69 restent ouvertes.

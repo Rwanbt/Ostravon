@@ -1,0 +1,13 @@
+# Groom Studio — accessoires persistants
+
+## Fonctionnement
+Dans Groupes > Attacher, choix du type (élastique, chouchou, pince) et de la couleur. L’aperçu reste non destructif. Appliquer enregistre la géométrie et les accessoires dans une transaction unique. Dans Groupes > Liens, liste des accessoires, modification du nom/type/couleur, sélection des guides liés et retrait sans modification des courbes. Pour déplacer un lien ou changer son rayon, retirer puis recréer l’attache. Un guide ne peut appartenir qu’à un accessoire dans cette première version.
+
+## Contrat de données
+GuideSet schéma 5, GroomDocument format rooted_curves_v4. Migration 2/3/4 sans accessoires, conservation des courbes, profils, paramètres et groupes selon leur schéma ; V7 historique inchangé. Maximum 64 accessoires, 2–24 guides par accessoire, membres existants et distincts, pas de recouvrement. Enregistrement strict des ID, nom, type, fraction d’arc, rayon d’ouverture, axe unitaire au repos et couleur. Les changements de géométrie, groupes et accessoires sont atomiques et annulables. Les accessoires référencent les guides, non les groupes ni une position globale.
+
+## Rendu
+guide_accessory_preview.gd utilise les handles à la fraction d’arc, leur centroïde et l’axe transformé par la pose de la tête. Élastique et chouchou représentés par des tores d’épaisseurs différentes, pince par une forme ouverte en U. Tolérance numérique additive de 2 µm, vérification radiale et axiale. Un ajustement incompatible après sculpture est signalé, le modèle est masqué mais ses données conservées. Pas de physique, collision continue ou simulation des accessoires qualifiée ; la simulation de guides masque les accessoires. L’aperçu isolé masque temporairement les modèles persistants pour éviter les doublons.
+
+## Qualification
+Godot 4.7.2, import réussi, 21 suites ciblées et 97 980 assertions, zéro échec. Nouveaux tests : 187 assertions de données/migrations/historique, 41 de rendu/pose/fit (rotation réelle de tête 0,45 rad), 64 de parcours atelier, sauvegarde/relecture, modification/suppression, reprise d’un fit devenu invalide et trois résolutions. Les anciennes suites d’attache/chignon ont été relancées après alignement du repère de l’aperçu et du rendu enregistré. Les contrôles sont inscrits dans scenarios.txt. Quatre captures Forward+ RTX 3060 dans build/human/groom-accessories/captures/. Deux liens sur les couettes, une pince cuivre et un chouchou violet. Pas de CI générale, de commit/push du code ni de modification des animations. Maillages et cheveux restent schématiques ; les accessoires ne sont pas encore des assets artistiques finaux. Prochaine priorité : densification volumétrique et shader capillaire.
