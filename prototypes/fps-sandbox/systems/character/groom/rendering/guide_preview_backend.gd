@@ -10,8 +10,10 @@ const Expansion = preload("res://systems/character/groom/rendering/follicle_expa
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
 const FiberMesh = preload("res://systems/character/groom/rendering/fiber_preview_mesh.gd")
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
+const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
 const AccessoryPreview = preload("res://systems/character/groom/rendering/guide_accessory_preview.gd")
 var body: MeshInstance3D
@@ -35,7 +37,13 @@ var _groups: Dictionary = {}
 var _accessories: Dictionary = {}
 var _volume_options: Dictionary = {}
 var _anatomical_preview: bool = false
+var _lod_level: int = FiberLod.REFERENCE
 var _flow_strength: float = 0.0
+var _hairline_density_bias: float = 0.0
+var _hairline_taper: float = 0.0
+var _micro_clump: float = 0.0
+var _micro_radius_m: float = 0.006
+var _micro_flyaway: float = 0.0
 var _scalp_preview: ScalpPreview = ScalpPreview.new()
 var _rest_curves: Dictionary[int, PackedVector3Array] = {}
 var _parameters: Dictionary = {}
@@ -49,6 +57,10 @@ var _material: StandardMaterial3D
 var fiber_node: MeshInstance3D
 var fiber_material: StandardMaterial3D
 var hair_material: ShaderMaterial
+var advanced_hair_material: ShaderMaterial
+var _advanced_hair: bool = false
+var _occlusion_strength: float = 0.0
+var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
 var fiber_stats: Dictionary = {}
 var accessory_preview: AccessoryPreview = AccessoryPreview.new()
@@ -83,12 +95,17 @@ func bind(new_body: MeshInstance3D, _surface: ShaderMaterial) -> bool:
 	fiber_material.anisotropy_enabled = true
 	fiber_material.anisotropy = 0.65
 	hair_material = HairMaterial.create(fiber_material.albedo_color)
+	advanced_hair_material = HairAdvanced.create(fiber_material.albedo_color)
 	fiber_node.material_override = fiber_material
 	fiber_node.hide()
 	body.add_child(fiber_node)
 	accessory_preview.bind(body)
 	_needs_refit = true
 	return true
+
+## Immutable neutral canonical positions for deterministic author-guide sampling.
+func canonical_neutral_positions() -> PackedVector3Array:
+	return _neutral_roots.get("positions",PackedVector3Array()).duplicate()
 
 func apply(document: GroomDocument, morphs: Dictionary) -> bool:
 	if not is_instance_valid(body) or document == null or not document.uses_curves():
@@ -227,7 +244,13 @@ func set_blend_preview(enabled: bool) -> bool:
 	_rebuild()
 	return true
 
-func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0) -> bool:
+func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE) -> bool:
+	if not FiberLod.valid_level(lod_level) or (lod_level != FiberLod.REFERENCE and not anatomical):
+		return false
+	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0 or (not anatomical and (clump_strength>0.0 or flyaway>0.0)):
+		return false
+	if not is_finite(density_bias) or density_bias<0.0 or density_bias>1.0 or not is_finite(regional_taper) or regional_taper<0.0 or regional_taper>1.0 or (not anatomical and (density_bias>0.0 or regional_taper>0.0)):
+		return false
 	if not is_finite(flow_strength) or flow_strength<0.0 or flow_strength>1.0 or (flow_strength>0.0 and not anatomical):
 		return false
 	if anatomical and volume_options.is_empty():
@@ -242,9 +265,17 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 			_volume_options = previous
 			return false
 		_update_expansion()
+	if enabled and not anatomical:
+		_scalp_preview.invalidate_cache()
 	_fiber_preview = enabled
 	_anatomical_preview = enabled and anatomical
+	_lod_level = lod_level if _anatomical_preview else FiberLod.REFERENCE
 	_flow_strength = flow_strength if _anatomical_preview else 0.0
+	_hairline_density_bias = density_bias if _anatomical_preview else 0.0
+	_hairline_taper = regional_taper if _anatomical_preview else 0.0
+	_micro_clump = clump_strength if _anatomical_preview else 0.0
+	_micro_radius_m = clump_radius_m
+	_micro_flyaway = flyaway if _anatomical_preview else 0.0
 	if not enabled and is_instance_valid(fiber_node):
 		fiber_node.mesh = null
 		fiber_stats.clear()
@@ -257,8 +288,7 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 func set_fiber_color(color: Color) -> void:
 	if fiber_material==null or hair_material==null:
 		return
-	if HairMaterial.configure(hair_material,{"color":color}):
-		fiber_material.albedo_color = Color(color.r,color.g,color.b,1.0)
+	set_hair_settings({"color":color})
 
 
 ## Material-only operations: no mesh rebuild, document change or pose update.
@@ -266,12 +296,68 @@ func set_hair_shader(enabled: bool) -> bool:
 	if not is_instance_valid(fiber_node) or hair_material==null:
 		return false
 	_hair_shader = enabled
-	fiber_node.material_override = hair_material if enabled else fiber_material
+	fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if enabled else fiber_material
+	_sync_hair_occlusion()
 	return true
 
 
+func set_advanced_hair(enabled: bool) -> bool:
+	if not is_instance_valid(fiber_node) or advanced_hair_material==null or hair_material==null:
+		return false
+	_advanced_hair = enabled
+	return set_hair_shader(_hair_shader)
+
+
+## Material-only strength update. First use lazily bakes a small volume from
+## the exact current independent strand mesh, never reconstructs that mesh.
+func set_hair_occlusion(strength: float) -> bool:
+	if not is_finite(strength) or strength<0.0 or strength>1.0 or advanced_hair_material==null:
+		return false
+	_occlusion_strength = strength
+	return _sync_hair_occlusion()
+
+
+func _sync_hair_occlusion() -> bool:
+	if advanced_hair_material==null:
+		return false
+	advanced_hair_material.set_shader_parameter("density_valid",false)
+	advanced_hair_material.set_shader_parameter("occlusion_strength",_occlusion_strength)
+	advanced_hair_material.set_shader_parameter("density_volume",null)
+	_optical_status = {}
+	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
+		return true
+	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
+	if volume.is_empty() or volume.get("texture")==null:
+		return false
+	advanced_hair_material.set_shader_parameter("density_volume",volume.texture)
+	advanced_hair_material.set_shader_parameter("density_min",volume.bounds_min)
+	advanced_hair_material.set_shader_parameter("density_size",volume.bounds_size)
+	advanced_hair_material.set_shader_parameter("density_cell_m",volume.cell_size_m)
+	advanced_hair_material.set_shader_parameter("density_decode",volume.density_scale)
+	advanced_hair_material.set_shader_parameter("density_valid",true)
+	_optical_status = volume.duplicate()
+	_optical_status.erase("texture")
+	return true
+
+
+func set_advanced_hair_settings(settings: Dictionary) -> bool:
+	# Separate model-only controls cannot accidentally change the reference.
+	for key: Variant in settings:
+		if key not in ["root_darkening","tip_lightening","ambient_fill"]:
+			return false
+	return HairAdvanced.configure(advanced_hair_material,settings)
+
+
 func set_hair_settings(settings: Dictionary) -> bool:
-	if hair_material==null or not HairMaterial.configure(hair_material,settings):
+	# Both models intentionally use the exact same common setting contract.
+	# Validate against a detached copy first, then apply to both materials.
+	if hair_material==null or advanced_hair_material==null:
+		return false
+	if not HairMaterial.configure(hair_material.duplicate(),settings):
+		return false
+	if not HairAdvanced.configure(advanced_hair_material,settings):
+		return false
+	if not HairMaterial.configure(hair_material,settings):
 		return false
 	if settings.has("color"):
 		var color: Color = settings.color
@@ -284,6 +370,7 @@ func _update_fiber_mesh() -> void:
 		return
 	if not _fiber_preview or _simulation or _expansion_suspended:
 		fiber_node.hide()
+		_sync_hair_occlusion()
 		return
 	if _fiber_dirty:
 		var curves: Dictionary[int,PackedVector3Array] = posed_curves.duplicate()
@@ -302,7 +389,7 @@ func _update_fiber_mesh() -> void:
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
 					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if _flow_strength>0.0 else {})
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,_lod_level)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
@@ -313,15 +400,20 @@ func _update_fiber_mesh() -> void:
 			fiber_node.mesh = null
 			fiber_node.hide()
 			_fiber_dirty = false
+			_sync_hair_occlusion()
 			return
 		fiber_node.mesh = result.mesh if result.fibers>0 else null
 		fiber_stats = {"fibers":result.fibers,"vertices":result.vertices,"triangles":result.triangles,"skipped_roots":result.skipped_roots,"build_ms":(Time.get_ticks_usec()-started)/1000.0}
 		if not _volume_options.is_empty():
-			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
+			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_density_bias","surface_regional_taper","surface_anterior_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_cache_hit","surface_sample_cache_hit","surface_flow_cache_hit","surface_evaluate_cache_hit","surface_expand_cache_hit","surface_clump_cache_hit","surface_key_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
 				if result.has(key):
 					fiber_stats[key] = result[key]
+			for metric: Variant in result:
+				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_"):
+					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
+		_sync_hair_occlusion()
 	fiber_node.visible = fiber_node.mesh!=null
 
 func _prepare_volume_curves() -> Dictionary:

@@ -8,6 +8,9 @@ const Backend = preload("res://systems/character/groom/rendering/guide_preview_b
 const Set = preload("res://systems/character/groom/data/guide_set.gd")
 const Edit = preload("res://systems/character/groom/editing/guide_edit_session.gd")
 const NaturalTexture = preload("res://systems/character/groom/curves/natural_texture.gd")
+const GuideDistribution = preload("res://systems/character/groom/anatomy/scalp_guide_distribution.gd")
+const AnatomicalGroom = preload("res://systems/character/groom/curves/anatomical_groom.gd")
+const AnatomicalClearance = preload("res://systems/character/groom/curves/anatomical_groom_clearance.gd")
 const Guide = preload("res://systems/character/groom/curves/guide_curve.gd")
 const Dynamics = preload("res://systems/character/groom/simulation/guide_dynamics.gd")
 const PickSurface = preload("res://systems/character/groom/anatomy/body_pick_surface.gd")
@@ -19,6 +22,7 @@ const GroupActions = preload("res://labs/character_lab/groom_studio_preview/stud
 const BraidView = preload("res://labs/character_lab/groom_studio_preview/studio_braid_view.gd")
 const BundlePreview = preload("res://labs/character_lab/groom_studio_preview/studio_bundle_preview.gd")
 const TiedTool = preload("res://labs/character_lab/groom_studio_preview/studio_tied_tool.gd")
+const DirectionTool = preload("res://labs/character_lab/groom_studio_preview/studio_direction_tool.gd")
 const Workspace = preload("res://labs/character_lab/groom_studio_preview/studio_workspace.gd")
 const SAVE_PATH: String = "user://groom_studio_preview.json"
 const SAMPLE_STRIDE: int = 8
@@ -36,15 +40,39 @@ var ready_for_review: bool = false
 var tool: int = Tool.COMB
 var _tool_buttons: Array[Button] = []
 var profile_menu: OptionButton
+var groom_start_menu: OptionButton
+var groom_guide_density: OptionButton
+var groom_density_row: HBoxContainer
+var groom_style_controls: VBoxContainer
+var groom_front_lift: SpinBox
+var groom_sweep: SpinBox
+var groom_crown_swirl: SpinBox
+var groom_hairline_flow: SpinBox
+var hairline_render_row: VBoxContainer
+var hairline_density_menu: OptionButton
+var hairline_taper_menu: OptionButton
+var micro_controls: VBoxContainer
+var micro_strength: SpinBox
+var micro_radius: SpinBox
+var micro_flyaway: SpinBox
 var dense_toggle: CheckButton
 var blend_toggle: CheckButton
 var fiber_toggle: CheckButton
 var fiber_count_menu: OptionButton
+var fiber_lod_menu: OptionButton
 var fiber_width_menu: OptionButton
-var _fiber_previous_msaa: int = 0
+const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
+var fiber_filter: FiberFilter = FiberFilter.new()
+var fiber_filter_menu: OptionButton
 var fiber_color_picker: ColorPickerButton
 const HairPanel = preload("res://labs/character_lab/groom_studio_preview/studio_hair_material_panel.gd")
 var hair_panel: HairPanel
+const HairLighting = preload("res://labs/character_lab/groom_studio_preview/studio_hair_lighting.gd")
+var hair_lighting: HairLighting = HairLighting.new()
+var lighting_panel: VBoxContainer
+var lighting_preset: OptionButton
+var lighting_shadows: CheckBox
+var lighting_intensity: SpinBox
 var fiber_info: Label
 var volume_toggle: CheckBox
 var anatomical_toggle: CheckBox
@@ -69,6 +97,8 @@ var braid_view: BraidView = BraidView.new()
 var bundle_preview: BundlePreview = BundlePreview.new()
 var tied_tool: TiedTool = TiedTool.new()
 var workspace_panel: Workspace
+var direction_tool: DirectionTool
+var sculpt_controls: VBoxContainer
 var _last_sculpt_tool: int = Tool.COMB
 var _gather_ids: Array[int] = []
 var _gather_fraction: float = 0.7
@@ -142,6 +172,8 @@ func _ready() -> void:
 	metrics_label = _note(workspace,"Physique désactivée.")
 	metrics_label.hide()
 	preview.build(workspace)
+	if not hair_lighting.bind(preview.stage):
+		lighting_panel.hide()
 	preview.container.focus_mode = Control.FOCUS_ALL
 	preview.container.gui_input.connect(_view_input)
 	overlay = BrushOverlay.new()
@@ -181,9 +213,54 @@ func _build_start_page() -> void:
 	for name: String in ["1 · Lisse","2A · Ondulation légère","2B · Ondulé","2C · Ondulé marqué","3A · Boucles larges","3B · Boucles","3C · Boucles serrées","4A · Frisures","4B · Crépu","4C · Très serré"]:
 		profile_menu.add_item(name)
 	controls.add_child(profile_menu)
+	groom_start_menu = OptionButton.new()
+	groom_start_menu.add_item("Référence · Retombée libre",0)
+	groom_start_menu.add_item("Anatomique · Coiffé naturel",1)
+	groom_start_menu.tooltip_text = "Génération anatomique expérimentale, sans changer les coiffures enregistrées."
+	controls.add_child(groom_start_menu)
+	groom_density_row = HBoxContainer.new()
+	controls.add_child(groom_density_row)
+	var density_label := Label.new()
+	density_label.text = "Guides éditables"
+	density_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	groom_density_row.add_child(density_label)
+	groom_guide_density = OptionButton.new()
+	for stride: int in [8,4,2,1]:
+		groom_guide_density.add_item(str(768/stride),stride)
+	groom_density_row.add_child(groom_guide_density)
+	groom_guide_density.select(1)
+	groom_density_row.hide()
+	groom_style_controls = VBoxContainer.new()
+	controls.add_child(groom_style_controls)
+	groom_front_lift = _groom_start_spin("Volume frontal",0.0,20.0,1.0,10.0," mm")
+	groom_sweep = _groom_start_spin("Balayage latéral",-100.0,100.0,5.0,55.0," %")
+	groom_crown_swirl = _groom_start_spin("Tourbillon du sommet",-100.0,100.0,5.0,45.0," %")
+	groom_hairline_flow = _groom_start_spin("Pousse front / tempes",0.0,100.0,5.0,0.0," %")
+	groom_style_controls.hide()
+	groom_start_menu.item_selected.connect(func(index: int) -> void:
+		groom_density_row.visible = index==1
+		groom_style_controls.visible = index==1
+	)
 	length_slider = _slider(controls,"Longueur",0.01,0.4,0.005,0.12,"cm",100.0)
 	_button(controls,"Nouvelle coiffure",_confirm_new_groom)
 	_note(controls,"Nouvelle coiffure remplace tous les guides. Les courbes serrées demandent une résolution suffisante.")
+
+func _groom_start_spin(label: String, low: float, high: float, step: float, initial: float, suffix: String) -> SpinBox:
+	var row := HBoxContainer.new()
+	groom_style_controls.add_child(row)
+	var title := Label.new()
+	title.text = label
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var spin := SpinBox.new()
+	spin.min_value = low
+	spin.max_value = high
+	spin.step = step
+	spin.value = initial
+	spin.suffix = suffix
+	spin.custom_minimum_size.x = 106
+	row.add_child(spin)
+	return spin
 
 func _build_render_page() -> void:
 	var controls: VBoxContainer = workspace_panel.pages[Workspace.Page.RENDER]
@@ -206,7 +283,14 @@ func _build_render_page() -> void:
 	_build_fiber_controls(controls)
 
 func _build_sculpt_page() -> void:
-	var controls: VBoxContainer = workspace_panel.pages[Workspace.Page.SCULPT]
+	var page: VBoxContainer = workspace_panel.pages[Workspace.Page.SCULPT]
+	direction_tool = DirectionTool.new()
+	_button(page,"Direction · Raie · Épi…",direction_tool.open)
+	page.add_child(direction_tool)
+	direction_tool.build(self)
+	sculpt_controls = VBoxContainer.new()
+	page.add_child(sculpt_controls)
+	var controls: VBoxContainer = sculpt_controls
 	_section(controls,"OUTILS DE COIFFAGE")
 	var tool_grid := GridContainer.new()
 	tool_grid.columns = 2
@@ -395,6 +479,7 @@ func _confirm_new_groom() -> void:
 	dialog.popup_centered(Vector2i(430,170))
 
 func generate_groom() -> bool:
+	direction_tool.cancel(true)
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
 	braid_view.ids.clear()
@@ -409,17 +494,53 @@ func generate_groom() -> bool:
 	parameters.profile = profile_menu.selected
 	if not candidate.set_parameters(parameters):
 		return false
-	for id: int in range(0,backend.fitted.positions.size(),SAMPLE_STRIDE):
-		var frame: Basis = backend.fitted.frames[id]
-		var points: PackedVector3Array = NaturalTexture.generate(length_slider.value,profile_menu.selected,frame.inverse()*Vector3.DOWN,id+31891)
-		if not candidate.replace(id,points):
-			_set_status("Ce type / cette longueur dépasse la résolution des guides. Choisir une longueur plus courte.")
+	var anatomical: bool = groom_start_menu.get_selected_id()==1
+	var stride: int = groom_guide_density.get_selected_id() if anatomical else SAMPLE_STRIDE
+	var ids: Array[int] = []
+	if anatomical:
+		ids = GuideDistribution.select(backend.canonical_neutral_positions(),Set.ROOT_COUNT/stride)
+	else:
+		for id: int in range(0,backend.fitted.positions.size(),stride):
+			ids.append(id)
+	if ids.is_empty():
+		_set_status("Implantation des guides indisponible.")
+		return false
+	var generated: Dictionary = {}
+	var corrected_count: int = 0
+	if anatomical:
+		generated = AnatomicalGroom.generate(backend.fitted,ids,length_slider.value,profile_menu.selected,{
+			"front_lift_m":groom_front_lift.value*0.001,
+			"sweep":groom_sweep.value*0.01,
+			"crown_swirl":groom_crown_swirl.value*0.01,
+			"hairline_flow":groom_hairline_flow.value*0.01
+		})
+		if generated.size()!=ids.size():
+			_set_status("Génération anatomique refusée : longueur, texture ou anatomie incompatible.")
 			return false
+		var corrected: Dictionary = AnatomicalClearance.correct(backend.fitted,generated,pick_surface)
+		if corrected.size()!=ids.size():
+			_set_status("Génération refusée : trajectoires incompatibles avec la surface au repos. Coiffure actuelle conservée.")
+			return false
+		for id: int in ids:
+			var before: PackedVector3Array = generated[id]
+			var after: PackedVector3Array = corrected[id]
+			for i: int in before.size():
+				if before[i].distance_to(after[i])>0.000002:
+					corrected_count += 1
+					break
+		generated = corrected
+	else:
+		for id: int in ids:
+			var frame: Basis = backend.fitted.frames[id]
+			generated[id] = NaturalTexture.generate(length_slider.value,profile_menu.selected,frame.inverse()*Vector3.DOWN,id+31891)
+	if generated.size()!=ids.size() or not candidate.replace_batch(generated):
+		_set_status("Génération refusée : longueur, texture ou anatomie incompatible. Coiffure actuelle conservée.")
+		return false
 	identity.groom.curves = candidate
 	editor.bind(candidate)
 	brush.selected.clear()
 	backend.set_selection(brush.selected)
-	return _refresh("Nouvelle coiffure · %d guides persistants. Aperçu de courbes, pas de rendu de fibres."%candidate.count())
+	return _refresh("Nouvelle coiffure · %d guides persistants · %s."%[candidate.count(),"anatomique expérimentale · %d trajectoires ajustées"%corrected_count if anatomical else "référence"])
 
 func _build_fiber_controls(controls: VBoxContainer) -> void:
 	var mode_row := HBoxContainer.new()
@@ -454,6 +575,18 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	flow_row.add_child(flow_strength_menu)
 	flow_toggle.toggled.connect(_flow_mode_changed)
 	flow_strength_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	hairline_render_row = VBoxContainer.new()
+	hairline_density_menu = OptionButton.new()
+	hairline_taper_menu = OptionButton.new()
+	for strength: int in [0,50,100]:
+		hairline_density_menu.add_item("Densité front / tempes : %d %%"%strength,strength)
+		hairline_taper_menu.add_item("Transition front / tempes : %d %%"%strength,strength)
+	hairline_density_menu.tooltip_text = "Redistribue les racines individuelles vers la bordure antérieure sans augmenter leur nombre; identités des fibres d'aperçu recalculées."
+	hairline_taper_menu.tooltip_text = "Raccourcit la bande de transition du calibre et de la longueur; n'élargit pas le calibre nominal."
+	for menu: OptionButton in [hairline_density_menu,hairline_taper_menu]:
+		hairline_render_row.add_child(menu)
+		menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+
 	fiber_count_menu = OptionButton.new()
 	for count: int in [1,2,4,8]:
 		fiber_count_menu.add_item("%d fibres / follicule"%count,count)
@@ -476,16 +609,127 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	hair_panel.build()
 	hair_panel.shader_requested.connect(_toggle_hair_shader)
 	hair_panel.settings_requested.connect(_update_hair_settings)
+	hair_panel.model_requested.connect(_change_hair_model)
+	hair_panel.advanced_settings_requested.connect(_update_advanced_hair_settings)
+	hair_panel.occlusion_requested.connect(_change_hair_occlusion)
+	fiber_filter_menu = OptionButton.new()
+	for label: String in ["Filtrage · MSAA 4× (référence)","Filtrage · Spatial 150 % (exp.)","Filtrage · Spatial 200 %","Filtrage · Temporel (TAA)"]:
+		fiber_filter_menu.add_item(label)
+	for index: int in fiber_filter_menu.item_count:
+		fiber_filter_menu.set_item_disabled(index,not FiberFilter.supported(index,RenderingServer.get_current_rendering_method()))
+	fiber_filter_menu.tooltip_text = "Aperçu uniquement. Spatial 200 % : détail stable, coût GPU supérieur. Temporel : plus doux, risque de traînées. 150 % expérimental : grille non entière."
+	fiber_filter_menu.item_selected.connect(_change_fiber_filter)
+	controls.add_child(fiber_filter_menu)
+	_build_hair_lighting(controls)
+	controls.add_child(hairline_render_row)
+	fiber_lod_menu = OptionButton.new()
+	fiber_lod_menu.add_item("LOD 0 · fibres de référence",0)
+	fiber_lod_menu.add_item("LOD 1 · 50 % des fibres / 14 points max",1)
+	fiber_lod_menu.add_item("LOD 2 · 25 % des fibres / 10 points max (exp.)",2)
+	fiber_lod_menu.tooltip_text = "Réduction expérimentale des fibres anatomiques. Les attaches et chaque parent doivent rester représentés. La densité source reste inchangée."
+	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	controls.add_child(fiber_lod_menu)
+	fiber_lod_menu.hide()
+	micro_controls = VBoxContainer.new()
+	controls.add_child(micro_controls)
+	var micro_header := Button.new()
+	micro_header.text = "Micro-mèches · réglages"
+	micro_header.toggle_mode = true
+	micro_controls.add_child(micro_header)
+	var micro_fields := VBoxContainer.new()
+	micro_controls.add_child(micro_fields)
+	micro_strength = _micro_spin(micro_fields,"Regroupement",0.0,100.0,5.0,0.0," %")
+	micro_radius = _micro_spin(micro_fields,"Rayon local",3.0,12.0,0.5,6.0," mm")
+	micro_flyaway = _micro_spin(micro_fields,"Mèches rebelles",0.0,100.0,5.0,0.0," %")
+	micro_flyaway.tooltip_text = "Relâche le regroupement de certaines fibres de manière déterministe. Aucun effet sans regroupement."
+	micro_strength.tooltip_text = "Attire progressivement les fibres libres compatibles, sans modifier les guides ni les attaches."
+	_button(micro_fields,"Appliquer les micro-mèches",func() -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	micro_fields.hide()
+	micro_header.toggled.connect(func(active: bool) -> void: micro_fields.visible = active)
+
 	volume_controls = VBoxContainer.new()
 	controls.add_child(volume_controls)
+	# Keep primary bundle controls above look-development sections.
+	controls.move_child(volume_controls,fiber_width_menu.get_index()+1)
 	volume_controls.add_theme_constant_override("separation",4)
 	volume_spread = _volume_spin("Volume",1.0,10.0,0.5,3.5," mm")
 	volume_clump = _volume_spin("Regroupement",0.0,100.0,5.0,55.0," %")
 	volume_variation = _volume_spin("Variation",0.0,100.0,5.0,50.0," %")
 	_button(volume_controls,"Recalculer le volume",func() -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	fiber_info = _note(controls,"Fibres triangulaires · aperçu non simulé.")
-	for control: Control in [volume_toggle,anatomical_toggle,flow_row,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,volume_controls,fiber_info]:
+	for control: Control in [volume_toggle,anatomical_toggle,flow_row,hairline_render_row,micro_controls,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_filter_menu,volume_controls,fiber_info]:
 		control.hide()
+
+
+func _build_hair_lighting(parent: Control) -> void:
+	lighting_panel = VBoxContainer.new()
+	parent.add_child(lighting_panel)
+	var header := Button.new()
+	header.text = "Éclairage de studio"
+	header.toggle_mode = true
+	lighting_panel.add_child(header)
+	var fields := VBoxContainer.new()
+	lighting_panel.add_child(fields)
+	lighting_preset = OptionButton.new()
+	for label: String in HairLighting.PRESETS:
+		lighting_preset.add_item(label)
+	fields.add_child(lighting_preset)
+	lighting_shadows = CheckBox.new()
+	lighting_shadows.text = "Ombres de la source principale"
+	lighting_shadows.tooltip_text = "Ombres opaques classiques, pas de carte d'opacité capillaire."
+	fields.add_child(lighting_shadows)
+	lighting_intensity = _micro_spin(fields,"Intensité",25.0,200.0,5.0,100.0," %")
+	lighting_preset.item_selected.connect(func(_value: int) -> void: _change_hair_lighting())
+	lighting_shadows.toggled.connect(func(_value: bool) -> void: _change_hair_lighting())
+	lighting_intensity.value_changed.connect(func(_value: float) -> void: _change_hair_lighting())
+	_button(fields,"Réinitialiser la lumière",func() -> void:
+		lighting_preset.select(0)
+		lighting_shadows.set_pressed_no_signal(false)
+		lighting_intensity.set_value_no_signal(100.0)
+		_change_hair_lighting()
+	)
+	fields.hide()
+	header.toggled.connect(func(open: bool) -> void: fields.visible = open)
+
+
+func _change_hair_lighting() -> void:
+	if not hair_lighting.apply(lighting_preset.selected,lighting_shadows.button_pressed,lighting_intensity.value*0.01):
+		_set_status("Éclairage indisponible.")
+		return
+	_set_status("Éclairage de studio · géométrie inchangée.")
+
+
+func _change_hair_model(advanced_model: bool) -> void:
+	if not backend.set_advanced_hair(advanced_model):
+		hair_panel.model_menu.select(0)
+		hair_panel.model_fields.hide()
+		_set_status("Modèle capillaire indisponible.")
+		return
+	_set_status("Diffusion capillaire avancée." if advanced_model else "Shader capillaire de référence.")
+	_update_occlusion_feedback()
+
+
+func _change_hair_occlusion(strength: float) -> void:
+	var ok: bool = backend.set_hair_occlusion(strength)
+	_update_occlusion_feedback()
+	if not ok:
+		_set_status("Volume d'occultation indisponible · matériau de référence sans auto-ombrage.")
+
+
+func _update_occlusion_feedback() -> void:
+	if hair_panel==null or hair_panel.occlusion_feedback==null:
+		return
+	var info: Dictionary = backend._optical_status
+	if not info.is_empty():
+		hair_panel.occlusion_feedback.text = "Volume %s · %.1f ms%s"%[info.get("resolution",Vector3i.ZERO),info.get("bake_ms",0.0)," · cache" if info.get("optical_cache_hit",false) else ""]
+	elif hair_panel.occlusion.value>0:
+		hair_panel.occlusion_feedback.text = "En attente de racines individuelles et du modèle avancé."
+	else:
+		hair_panel.occlusion_feedback.text = "Auto-ombrage désactivé."
+
+
+func _update_advanced_hair_settings(settings: Dictionary) -> void:
+	hair_panel.feedback.text = "Matériau actualisé · coiffure inchangée." if backend.set_advanced_hair_settings(settings) else "Paramètres refusés."
 
 
 func _toggle_hair_shader(enabled: bool) -> void:
@@ -494,6 +738,7 @@ func _toggle_hair_shader(enabled: bool) -> void:
 		_set_status("Matériau capillaire indisponible.")
 		return
 	_set_status("Shader capillaire expérimental · matériau seul." if enabled else "Matériau de référence standard.")
+	_update_occlusion_feedback()
 
 
 func _update_hair_settings(settings: Dictionary) -> void:
@@ -501,6 +746,24 @@ func _update_hair_settings(settings: Dictionary) -> void:
 		hair_panel.feedback.text = "Paramètres refusés."
 	else:
 		hair_panel.feedback.text = "Matériau actualisé · coiffure inchangée."
+
+
+func _micro_spin(parent: Control, label: String, minimum: float, maximum: float, step: float, initial: float, suffix: String) -> SpinBox:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var title := Label.new()
+	title.text = label
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var spin := SpinBox.new()
+	spin.min_value = minimum
+	spin.max_value = maximum
+	spin.step = step
+	spin.value = initial
+	spin.suffix = suffix
+	spin.custom_minimum_size.x = 106
+	row.add_child(spin)
+	return spin
 
 
 func _volume_spin(label: String, minimum: float, maximum: float, step: float, initial: float, suffix: String) -> SpinBox:
@@ -563,29 +826,56 @@ func _volume_options() -> Dictionary:
 
 
 func _toggle_fibers(enabled: bool) -> void:
-	for control: Control in [volume_toggle,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_info]:
+	for control: Control in [volume_toggle,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_filter_menu,fiber_info]:
 		control.visible = enabled
 	anatomical_toggle.visible = enabled and volume_toggle.button_pressed
 	flow_row.visible = anatomical_toggle.visible and anatomical_toggle.button_pressed
+	hairline_render_row.visible = flow_row.visible
+	micro_controls.visible = flow_row.visible
+	fiber_lod_menu.visible = flow_row.visible
 	volume_controls.visible = enabled and volume_toggle.button_pressed and not anatomical_toggle.button_pressed
 	if enabled and not dense_toggle.button_pressed:
 		dense_toggle.button_pressed = true
-	if enabled and not backend._fiber_preview:
-		_fiber_previous_msaa = preview.viewport.msaa_3d
-		preview.viewport.msaa_3d = Viewport.MSAA_4X
-	elif not enabled:
-		preview.viewport.msaa_3d = _fiber_previous_msaa
-	if not backend.set_fiber_preview(enabled,fiber_count_menu.get_selected_id(),float(fiber_width_menu.get_selected_id()),_volume_options(),anatomical_toggle.button_pressed,float(flow_strength_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed and flow_toggle.button_pressed else 0.0):
+	if enabled:
+		if not fiber_filter.enable(preview.viewport,fiber_filter_menu.selected,RenderingServer.get_current_rendering_method()):
+			fiber_filter_menu.select(FiberFilter.REFERENCE)
+			fiber_filter.enable(preview.viewport,FiberFilter.REFERENCE,RenderingServer.get_current_rendering_method())
+	else:
+		fiber_filter.restore()
+	if not backend.set_fiber_preview(enabled,fiber_count_menu.get_selected_id(),float(fiber_width_menu.get_selected_id()),_volume_options(),anatomical_toggle.button_pressed,float(flow_strength_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed and flow_toggle.button_pressed else 0.0,
+		float(hairline_density_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
+		float(hairline_taper_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
+		micro_strength.value*0.01 if anatomical_toggle.button_pressed else 0.0,
+		micro_radius.value*0.001,
+		micro_flyaway.value*0.01 if anatomical_toggle.button_pressed else 0.0,
+		fiber_lod_menu.get_selected_id() if anatomical_toggle.button_pressed else 0):
+		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
+			fiber_lod_menu.select(0)
+			_toggle_fibers(true)
+			if fiber_toggle.button_pressed:
+				_set_status("Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée.")
+			return
 		fiber_toggle.set_pressed_no_signal(false)
 		backend.set_fiber_preview(false)
-		preview.viewport.msaa_3d = _fiber_previous_msaa
-		for control: Control in [volume_toggle,anatomical_toggle,flow_row,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,volume_controls,fiber_info]:
+		fiber_filter.restore()
+		for control: Control in [volume_toggle,anatomical_toggle,flow_row,hairline_render_row,micro_controls,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_filter_menu,volume_controls,fiber_info]:
 			control.hide()
+		fiber_lod_menu.hide()
 		_set_status("Budget du maillage de fibres dépassé. Choisir moins de fibres.")
 		return
 	_update_fiber_info()
 
+func _change_fiber_filter(index: int) -> void:
+	if not fiber_toggle.button_pressed:
+		return
+	if not fiber_filter.enable(preview.viewport,index,RenderingServer.get_current_rendering_method()):
+		fiber_filter_menu.select(fiber_filter.mode)
+		_set_status("Mode de filtrage indisponible sur ce moteur.")
+		return
+	_set_status("Filtrage de l'aperçu modifié · géométrie inchangée.")
+
 func _update_fiber_info() -> void:
+	_update_occlusion_feedback()
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
 	var stats: Dictionary = backend.fiber_stats
@@ -599,8 +889,20 @@ func _update_fiber_info() -> void:
 			fiber_info.text += "\n%d sommets · %d enfants attachés · %d omis"%[stats.vertices,stats.get("attached_corrected",0),stats.get("attached_omitted",0)]
 			if stats.has("surface_samples"):
 				fiber_info.text += "\n%d racines individuelles · %d omises · %d attachées"%[stats.surface_samples,stats.surface_omitted,stats.surface_attached]
+				if stats.has("lod_level"):
+					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
+				if stats.get("surface_cache_hit",false):
+					fiber_info.text += "\nCache : maillage réutilisé"
+				elif stats.get("surface_expand_cache_hit",false):
+					fiber_info.text += "\nCache : expansion réutilisée"
+				elif stats.get("surface_evaluate_cache_hit",false):
+					fiber_info.text += "\nCache : racines évaluées réutilisées"
+				if stats.get("surface_density_bias",0.0)>0.0:
+					fiber_info.text += "\n%d racines dans la bande front / tempes"%stats.get("surface_anterior_samples",0)
+				if stats.has("clump_changed"):
+					fiber_info.text += "\n%s%d fibres regroupées · %d protégées · %d refusées"%["Source : " if stats.has("lod_level") else "",stats.clump_changed,stats.get("clump_skipped_protected",0)+stats.get("clump_skipped_pins",0),stats.get("clump_rejected",0)]
 			if stats.has("flow_blended"):
-				fiber_info.text += "\n%d fibres interpolées · %d refusées"%[stats.flow_blended,stats.flow_rejected]
+				fiber_info.text += "\n%s%d fibres interpolées · %d refusées"%["Source : " if stats.has("lod_level") else "",stats.flow_blended,stats.flow_rejected]
 			if stats.get("effective_samples_max",0)>0:
 				fiber_info.text += " · %d points max/fibre"%stats.effective_samples_max
 		if fiber_width_menu.get_selected_id()>1:
@@ -621,6 +923,7 @@ func _toggle_blend_preview(enabled: bool) -> void:
 	_set_status("Interpolation multi-guides · groupes et textures respectés. Recalcul au relâchement du pinceau." if enabled else "Expansion par guide voisin.")
 
 func _refresh(message: String = "") -> bool:
+	direction_tool.cancel()
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
 	if not appearance.apply_hair(identity) or not backend.error.is_empty():
@@ -639,6 +942,8 @@ func _refresh(message: String = "") -> bool:
 	return true
 
 func _on_workspace_page(index: int) -> void:
+	if index!=Workspace.Page.SCULPT:
+		direction_tool.close()
 	if index!=Workspace.Page.GROUPS:
 		_cancel_bundle_preview()
 		tied_tool.cancel(true)
@@ -657,6 +962,8 @@ func _on_workspace_page(index: int) -> void:
 		select_tool(_last_sculpt_tool)
 
 func select_tool(index: int) -> void:
+	if direction_tool!=null and direction_tool.visible:
+		direction_tool.close()
 	if index<0 or index>=_tool_buttons.size():
 		return
 	if brush.active:
@@ -896,6 +1203,14 @@ func _view_input(event: InputEvent) -> void:
 		overlay.hide()
 		preview.container.accept_event()
 		return
+	if direction_tool.is_visible_in_tree():
+		overlay.hide()
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				preview.container.grab_focus()
+				direction_tool.place(_view_position(event.position))
+			preview.container.accept_event()
+		return
 	# Rendering/physics/body settings must not accidentally sculpt a guide
 	# just because an old brush remained active in another workspace.
 	if workspace_panel.active not in [Workspace.Page.SCULPT,Workspace.Page.GROUPS]:
@@ -919,6 +1234,9 @@ func _hits(position: Vector2) -> Dictionary:
 	return brush.hits(position,radius_slider.value)
 
 func _start_stroke(position: Vector2) -> void:
+	if direction_tool.is_visible_in_tree():
+		direction_tool.place(position)
+		return
 	if group_panel.accessory_panel.is_visible_in_tree():
 		return
 	if group_panel.tied_panel.is_visible_in_tree():
@@ -999,6 +1317,7 @@ func _finish_stroke(commit: bool) -> void:
 		_set_status("Geste annulé.")
 
 func undo() -> void:
+	direction_tool.cancel(true)
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
 	_gather_ids.clear()
@@ -1008,6 +1327,7 @@ func undo() -> void:
 		_refresh("Modification annulée.")
 
 func redo() -> void:
+	direction_tool.cancel(true)
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
 	_gather_ids.clear()
@@ -1039,6 +1359,7 @@ func save_groom() -> bool:
 	return true
 
 func load_groom() -> bool:
+	direction_tool.cancel(true)
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
 	braid_view.ids.clear()
@@ -1070,7 +1391,9 @@ func load_groom() -> bool:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not ready_for_review or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode==KEY_ESCAPE and (tied_tool.armed_slot>=0 or not tied_tool.preview.nodes.is_empty()):
+	if event.keycode==KEY_ESCAPE and direction_tool.is_visible_in_tree():
+		direction_tool.cancel()
+	elif event.keycode==KEY_ESCAPE and (tied_tool.armed_slot>=0 or not tied_tool.preview.nodes.is_empty()):
 		tied_tool.cancel()
 		_set_status("Placement ou aperçu annulé.")
 	elif event.keycode==KEY_ESCAPE and not bundle_preview.nodes.is_empty():
@@ -1094,6 +1417,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and ready_for_review:
+		direction_tool.cancel()
 		tied_tool.armed_slot = -1
 		_gather_ids.clear()
 		_finish_stroke(false)

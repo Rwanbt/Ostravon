@@ -15,7 +15,9 @@ const GOLDEN_ANGLE: float = 2.399963229728653
 const EPS: float = 0.000001
 
 
-static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: int, radius: float, visual_scale: float = 1.0, options: Dictionary = {}) -> Dictionary:
+static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: int, radius: float, visual_scale: float = 1.0, options: Dictionary = {}, profile: Dictionary = {}) -> Dictionary:
+	profile.clear()
+	var started: int = Time.get_ticks_usec()
 	if fibers_per_root<1 or fibers_per_root>MAX_FIBERS or curves.size()>MAX_INDEPENDENT_ROOTS or not _range(radius,0.00001,0.00015) or not _range(visual_scale,1.0,4.0):
 		return {}
 	var config: Dictionary = _config(curves,options)
@@ -30,10 +32,12 @@ static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: i
 		sample_cap -= 1
 	if sample_cap<4:
 		return {}
+	var prepared_at: int = Time.get_ticks_usec()
 	var sample_result: Dictionary = _sample_roots(roots,sample_cap,config)
 	if sample_result.is_empty():
 		return {}
 	var prepared: Dictionary = sample_result.roots
+	var sampled_at: int = Time.get_ticks_usec()
 	var sizes: Dictionary = _sizes(prepared,fibers_per_root)
 	if sizes.vertices>config.max_vertices:
 		return {}
@@ -41,9 +45,11 @@ static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: i
 	if buffers.is_empty():
 		return {}
 	var offsets: Dictionary = {"vertex":0,"index":0,"maximum":0.0,"pin_max":0.0,"pin_radius":0.0}
+	var allocated_at: int = Time.get_ticks_usec()
 	for id: int in prepared:
 		if not _emit_root(prepared[id],id,fibers_per_root,radius*visual_scale*config.widths.get(id,1.0),config,buffers,offsets):
 			return {}
+	var emitted_at: int = Time.get_ticks_usec()
 	var mesh := ArrayMesh.new()
 	if sizes.vertices>0:
 		var arrays: Array = []
@@ -55,6 +61,12 @@ static func build(curves: Dictionary[int,PackedVector3Array], fibers_per_root: i
 		arrays[Mesh.ARRAY_COLOR] = buffers.colors
 		arrays[Mesh.ARRAY_INDEX] = buffers.indices
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	profile.merge({"validate_prepare_ms":(prepared_at-started)/1000.0,
+		"sample_frames_ms":(sampled_at-prepared_at)/1000.0,
+		"allocate_ms":(allocated_at-sampled_at)/1000.0,
+		"emit_ms":(emitted_at-allocated_at)/1000.0,
+		"upload_ms":(Time.get_ticks_usec()-emitted_at)/1000.0,
+		"total_ms":(Time.get_ticks_usec()-started)/1000.0})
 	return {"mesh":mesh,"fibers":prepared.size()*fibers_per_root,"vertices":sizes.vertices,
 		"triangles":sizes.indices/3,"skipped_roots":curves.size()-prepared.size(),
 		"effective_fibers_per_root":fibers_per_root,"effective_samples_max":sizes.max_samples,
@@ -198,15 +210,19 @@ static func _all_fractions(arc: PackedFloat64Array, required: Array[float]) -> A
 
 static func _interpolate(entry: Dictionary, fractions: Array[float]) -> PackedVector3Array:
 	var points := PackedVector3Array()
+	var source: PackedVector3Array = entry.points
+	var arc: PackedFloat64Array = entry.arc
+	var length: float = entry.length
+	var last: int = arc.size()-1
+	points.resize(fractions.size())
 	var cursor: int = 1
-	for fraction: float in fractions:
-		var distance: float = fraction*entry.length
-		while cursor<entry.arc.size()-1 and entry.arc[cursor]<distance:
+	for index: int in fractions.size():
+		var distance: float = fractions[index]*length
+		while cursor<last and arc[cursor]<distance:
 			cursor += 1
-		var weight: float = clampf((distance-entry.arc[cursor-1])/(entry.arc[cursor]-entry.arc[cursor-1]),0.0,1.0)
-		points.append(entry.points[cursor-1].lerp(entry.points[cursor],weight))
+		var weight: float = clampf((distance-arc[cursor-1])/(arc[cursor]-arc[cursor-1]),0.0,1.0)
+		points[index] = source[cursor-1].lerp(source[cursor],weight)
 	return points
-
 
 static func _fractions(entry: Dictionary, cap: int) -> Array[float]:
 	var full: Array[float] = entry.all_fractions
@@ -303,7 +319,14 @@ static func _emit_root(entry: Dictionary, id: int, fibers: int, width: float, co
 		var width_scale: float = 1.0+rng.randf_range(-0.2,0.2)*config.variation
 		var tone: float = 1.0-rng.randf()*0.22*config.variation
 		var shortening: float = rng.randf()*0.35*config.variation
-		_centers(entry,disk,phase,flyaway,shortening,config.spread,centers,offsets)
+		if config.spread==0.0:
+			# Preserve the RNG sequence and terminal shortening, but do not
+			# evaluate bundle offsets that are identically zero.
+			centers = entry.points.duplicate()
+			if entry.pinned[-1]==0:
+				centers[-1] = centers[-1].lerp(centers[-2],shortening)
+		else:
+			_centers(entry,disk,phase,flyaway,shortening,config.spread,centers,offsets)
 		if not _distinct(centers):
 			return false
 		var frames: Array[Basis] = Frames.transport(centers,entry.frames[0].x)
@@ -356,28 +379,57 @@ static func _emit_fiber(entry: Dictionary, centers: PackedVector3Array, frames: 
 			offsets.pin_radius = maxf(offsets.pin_radius,thickness)
 		var tangent: Vector3 = frame.y
 		var ring: int = start+index*SIDES
-		for side: int in SIDES:
-			var normal: Vector3 = frame.x if side==0 else frame.x*(-0.5)+frame.z*(0.866025403784439 if side==1 else -0.866025403784439)
-			var vertex: int = ring+side
-			vertices[vertex] = centers[index]+normal*thickness
-			normals[vertex] = normal
-			tangents[vertex*4] = tangent.x
-			tangents[vertex*4+1] = tangent.y
-			tangents[vertex*4+2] = tangent.z
-			tangents[vertex*4+3] = 1.0
-			uvs[vertex] = Vector2(fraction,float(side)/SIDES)
-			colors[vertex] = color
-			if index>0:
-				var a: int = ring-SIDES+side
-				var b: int = ring-SIDES+(side+1)%SIDES
-				var c: int = ring+side
-				var d: int = ring+(side+1)%SIDES
-				indices[index_cursor] = a
-				indices[index_cursor+1] = d
-				indices[index_cursor+2] = c
-				indices[index_cursor+3] = a
-				indices[index_cursor+4] = b
-				indices[index_cursor+5] = d
-				index_cursor += 6
+		# Three-sided tubes are an invariant of this mesh format. Emit a
+		# whole ring at once, keeping the exact original winding and order.
+		var normal_0: Vector3 = frame.x
+		var normal_1: Vector3 = frame.x*(-0.5)+frame.z*0.866025403784439
+		var normal_2: Vector3 = frame.x*(-0.5)+frame.z*(-0.866025403784439)
+		var center: Vector3 = centers[index]
+		vertices[ring] = center+normal_0*thickness
+		vertices[ring+1] = center+normal_1*thickness
+		vertices[ring+2] = center+normal_2*thickness
+		normals[ring] = normal_0
+		normals[ring+1] = normal_1
+		normals[ring+2] = normal_2
+		var t: int = ring*4
+		tangents[t] = tangent.x
+		tangents[t+1] = tangent.y
+		tangents[t+2] = tangent.z
+		tangents[t+3] = 1.0
+		tangents[t+4] = tangent.x
+		tangents[t+5] = tangent.y
+		tangents[t+6] = tangent.z
+		tangents[t+7] = 1.0
+		tangents[t+8] = tangent.x
+		tangents[t+9] = tangent.y
+		tangents[t+10] = tangent.z
+		tangents[t+11] = 1.0
+		uvs[ring] = Vector2(fraction,0.0)
+		uvs[ring+1] = Vector2(fraction,1.0/3.0)
+		uvs[ring+2] = Vector2(fraction,2.0/3.0)
+		colors[ring] = color
+		colors[ring+1] = color
+		colors[ring+2] = color
+		if index>0:
+			var prev: int = ring-3
+			indices[index_cursor] = prev
+			indices[index_cursor+1] = ring+1
+			indices[index_cursor+2] = ring
+			indices[index_cursor+3] = prev
+			indices[index_cursor+4] = prev+1
+			indices[index_cursor+5] = ring+1
+			indices[index_cursor+6] = prev+1
+			indices[index_cursor+7] = ring+2
+			indices[index_cursor+8] = ring+1
+			indices[index_cursor+9] = prev+1
+			indices[index_cursor+10] = prev+2
+			indices[index_cursor+11] = ring+2
+			indices[index_cursor+12] = prev+2
+			indices[index_cursor+13] = ring
+			indices[index_cursor+14] = ring+2
+			indices[index_cursor+15] = prev+2
+			indices[index_cursor+16] = prev
+			indices[index_cursor+17] = ring
+			index_cursor += 18
 	offsets.vertex = start+centers.size()*SIDES
 	offsets.index = index_cursor

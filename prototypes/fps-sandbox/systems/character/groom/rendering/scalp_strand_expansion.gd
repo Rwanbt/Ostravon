@@ -68,8 +68,18 @@ static func _config(samples: Dictionary, positions: PackedVector3Array, normals:
 		return {}
 	if roots.size()>MAX_STRANDS or directions.size()!=roots.size() or parents.size()!=roots.size() or margins.size()!=roots.size():
 		return {}
+	var regional: Variant = options.get("regional_taper",0.0)
+	var regional_weights: Variant = samples.get("hairline_weights",PackedFloat32Array())
+	if not _range(regional,0.0,1.0):
+		return {}
+	if regional>0.0:
+		if not regional_weights is PackedFloat32Array or regional_weights.size()!=roots.size():
+			return {}
+		for value: float in regional_weights:
+			if not _range(value,0.0,1.0):
+				return {}
 	for key: Variant in options:
-		if key not in ["hairline_width_m","hairline_min_length_scale","hairline_min_width_scale"]:
+		if key not in ["hairline_width_m","hairline_min_length_scale","hairline_min_width_scale","regional_taper"]:
 			return {}
 	var width: Variant = options.get("hairline_width_m",0.018)
 	var length_scale: Variant = options.get("hairline_min_length_scale",0.55)
@@ -77,7 +87,7 @@ static func _config(samples: Dictionary, positions: PackedVector3Array, normals:
 	if not _range(width,0.001,0.05) or not _range(length_scale,0.25,1.0) or not _range(width_scale,0.25,1.0):
 		return {}
 	return {"positions":roots,"normals":directions,"parents":parents,"margins":margins,
-		"hairline_width":float(width),"min_length":float(length_scale),"min_width":float(width_scale)}
+		"hairline_width":float(width),"min_length":float(length_scale),"min_width":float(width_scale),"regional_taper":float(regional),"regional_weights":regional_weights}
 
 static func _range(value: Variant, lower: float, upper: float) -> bool:
 	return (value is float or value is int) and is_finite(float(value)) and value>=lower and value<=upper
@@ -200,7 +210,11 @@ static func _strand(id: int, config: Dictionary, parent: Dictionary) -> Dictiona
 	var rotation := Quaternion(parent.normal,normal)
 	var points: PackedVector3Array = parent.points
 	var attached: bool = not parent.indices.is_empty()
-	var width: float = smoothstep(0.0,config.hairline_width,margin)
+	var transition: float = config.hairline_width
+	# Keep attached strands byte-identical for the same sample binding.
+	if not attached and config.regional_taper>0.0:
+		transition = lerpf(transition,minf(transition,0.007),config.regional_taper*config.regional_weights[id])
+	var width: float = smoothstep(0.0,transition,margin)
 	var variation: float = float((id*1103515245+12345)&1023)/1023.0
 	var length_scale: float = 1.0 if attached else lerpf(lerpf(config.min_length,minf(1.0,config.min_length+0.20),variation),1.0,width)
 	var width_scale: float = lerpf(lerpf(config.min_width,minf(1.0,config.min_width+0.20),variation),1.0,width)

@@ -2,13 +2,23 @@ extends VBoxContainer
 ## Transient look development, independent from the persisted guide document.
 signal shader_requested(enabled: bool)
 signal settings_requested(settings: Dictionary)
+signal model_requested(advanced_model: bool)
+signal advanced_settings_requested(settings: Dictionary)
+signal occlusion_requested(strength: float)
 var enabled: CheckBox
 var advanced: Button
 var controls: VBoxContainer
 var fields: Dictionary = {}
 var feedback: Label
+var model_menu: OptionButton
+var model_fields: VBoxContainer
+var extra_fields: Dictionary = {}
+var occlusion: SpinBox
+var occlusion_feedback: Label
 
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
+const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
+const EXTRA_LABELS: Dictionary = {"root_darkening":"Racines foncées","tip_lightening":"Pointes claires","ambient_fill":"Lumière indirecte"}
 const LABELS: Dictionary = {
 	"melanin":"Mélanine", "redness":"Pigment chaud",
 	"primary_roughness":"Rugosité primaire", "secondary_roughness":"Rugosité secondaire",
@@ -34,8 +44,42 @@ func build() -> void:
 	row.add_child(advanced)
 	controls = VBoxContainer.new()
 	add_child(controls)
+	model_menu = OptionButton.new()
+	model_menu.add_item("Modèle · Référence capillaire")
+	model_menu.add_item("Modèle · Diffusion avancée")
+	model_menu.tooltip_text = "Approximation directionnelle de réflexion et transmission dans la fibre."
+	controls.add_child(model_menu)
 	for key: String in LABELS:
 		_add_field(key)
+	model_fields = VBoxContainer.new()
+	controls.add_child(model_fields)
+	for key: String in EXTRA_LABELS:
+		_add_extra_field(key)
+	var occlusion_row := HBoxContainer.new()
+	model_fields.add_child(occlusion_row)
+	var occlusion_label := Label.new()
+	occlusion_label.text = "Auto-ombrage"
+	occlusion_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	occlusion_row.add_child(occlusion_label)
+	occlusion = SpinBox.new()
+	occlusion.min_value = 0
+	occlusion.max_value = 100
+	occlusion.step = 5
+	occlusion.suffix = " %"
+	occlusion.custom_minimum_size.x = 102
+	occlusion.tooltip_text = "Volume de densité des racines individuelles. Premier calcul à l'activation, intensité sans reconstruction."
+	occlusion_row.add_child(occlusion)
+	occlusion.value_changed.connect(func(value: float) -> void: occlusion_requested.emit(value*0.01))
+	occlusion_feedback = Label.new()
+	occlusion_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	occlusion_feedback.add_theme_font_size_override("font_size",12)
+	occlusion_feedback.text = "Option expérimentale · racines individuelles."
+	model_fields.add_child(occlusion_feedback)
+	model_fields.hide()
+	model_menu.item_selected.connect(func(index: int) -> void:
+		model_fields.visible = index==1
+		model_requested.emit(index==1)
+	)
 	var reset := Button.new()
 	reset.text = "Réinitialiser le matériau"
 	reset.pressed.connect(_reset)
@@ -68,6 +112,24 @@ func _add_field(key: String) -> void:
 	field.value_changed.connect(func(value: float) -> void: settings_requested.emit({key:value}))
 
 
+func _add_extra_field(key: String) -> void:
+	var row := HBoxContainer.new()
+	model_fields.add_child(row)
+	var title := Label.new()
+	title.text = EXTRA_LABELS[key]
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var field := SpinBox.new()
+	field.min_value = HairAdvanced.RANGES[key][0]
+	field.max_value = HairAdvanced.RANGES[key][1]
+	field.step = 0.005
+	field.value = HairAdvanced.DEFAULTS[key]
+	field.custom_minimum_size.x = 102
+	row.add_child(field)
+	extra_fields[key] = field
+	field.value_changed.connect(func(value: float) -> void: advanced_settings_requested.emit({key:value}))
+
+
 func _toggle(active: bool) -> void:
 	advanced.disabled = not active
 	controls.visible = active and advanced.button_pressed
@@ -80,6 +142,13 @@ func _reset() -> void:
 		fields[key].set_value_no_signal(HairMaterial.DEFAULTS[key])
 		defaults[key] = HairMaterial.DEFAULTS[key]
 	settings_requested.emit(defaults)
+	var extra: Dictionary = {}
+	for key: String in EXTRA_LABELS:
+		extra_fields[key].set_value_no_signal(HairAdvanced.DEFAULTS[key])
+		extra[key] = HairAdvanced.DEFAULTS[key]
+	advanced_settings_requested.emit(extra)
+	occlusion.set_value_no_signal(0.0)
+	occlusion_requested.emit(0.0)
 
 
 func reject_shader() -> void:
