@@ -19,6 +19,7 @@ import prepare_generated_plaster as plaster
 from stage_generated_plaster import validate as validate_plaster
 from stage_generated_structured import RECIPES, validate as validate_structured
 import structured_microdetail as micro
+import prepare_native_structured as native
 
 ROOT = micro.ROOT
 IDS = {"plaster_aged", *RECIPES}
@@ -105,7 +106,7 @@ def same_candidate(existing, candidate, validate):
     return True
 
 
-def import_bundle(archive, *, stage=False, root=ROOT, review_root=None):
+def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2k=False):
     """Return per-revision validation results. Never overwrite a candidate."""
     root = Path(root)
     review = Path(review_root) if review_root is not None else root / "source/candidates"
@@ -141,6 +142,16 @@ def import_bundle(archive, *, stage=False, root=ROOT, review_root=None):
                     candidates.append(("micro", detail, lambda folder: micro.validate(folder, root)))
                 except (ValueError, OSError) as exc:
                     reports.append({**base, "variant": "micro", "status": "rejected", "reason": str(exc)})
+            if native_2k and mid in RECIPES:
+                high = work / (mid + "_native2k")
+                try:
+                    m = native.prepare(mid, path, high, e["origin"], e["rights"], e["swatch_m"], root)
+                    if m.get("provisional_seam_gate") is not True:
+                        raise ValueError("Native 2K seam gate failed")
+                    native.validate(high, root)
+                    candidates.append(("native2k", high, lambda folder: native.validate(folder, root)))
+                except (ValueError, OSError) as exc:
+                    reports.append({**base, "variant": "native2k", "status": "rejected", "reason": str(exc)})
             for variant, folder, validate in candidates:
                 revision = variant + "_" + e["sha256"][:12]
                 dest = review / mid / revision
@@ -176,7 +187,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archive", type=Path)
     p.add_argument("--stage", action="store_true", help="Stage only candidates passing existing validators")
+    p.add_argument("--native-2k", action="store_true", help="Also prepare structured 2K candidates if source density suffices")
     a = p.parse_args()
-    result = import_bundle(a.archive, stage=a.stage)
+    result = import_bundle(a.archive, stage=a.stage, native_2k=a.native_2k)
     print(json.dumps(result, indent=2))
     raise SystemExit(int(any(r["status"] == "rejected" for r in result["results"])))

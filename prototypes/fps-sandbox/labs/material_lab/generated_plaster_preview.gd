@@ -8,6 +8,7 @@ const STRUCTURED := {
 	"brick_red": ["f930c580727fd25b8b42b46ad85c20505cc817c0137b11e8c4501b1330298bf4", "3aec6f20ff04d98a7d590d59b25161aa7f5e597335c0d3257c20263315db1027", "aged_brick_v1", 0.012],
 	"cobble_stone": ["a257e4009e25df148c1be82c98acaca7a703b269e4bbaf3f9ac57e3bbb32c0d1", "d423c33383a0a0368f68512e5e84eabe9b88170e16ff498ebd57c44830f49f44", "cobble_v2", 0.018],
 }
+const NATIVE_2K_RECIPE_SHA := "13d4fa9dba609321cffe19191a6d5444d41b609017f4aad8a4ccf502f053ab4a"
 const MICRO_RECIPE_SHA := "c93177f5ac70fcb5c61638a629bfecf68d272a7e7621ccd4ef25a90c1a812fe7"
 const SOURCE_ROOT := "res://assets/materials/source/candidates"
 const MAPS := ["albedo.png", "normal.png", "orm.png", "depth.png", "height16.png"]
@@ -20,6 +21,7 @@ var material: ORMMaterial3D
 var depth: ImageTexture
 var material_id := &"plaster_aged"
 var has_microdetail := false
+var runtime_size := 1024
 
 
 static func available(root: String = ROOT) -> PackedStringArray:
@@ -29,7 +31,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -46,6 +48,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	last_error = ""
 	material_id = &"plaster_aged"
 	has_microdetail = false
+	runtime_size = 1024
 	var structured := STRUCTURED.has(str(id))
 	if id != &"plaster_aged" and not structured:
 		return _reject("Matériau non pris en charge.")
@@ -69,16 +72,22 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
 	var micro: bool = data.get("schema_version") == 2
+	var native_2k: bool = data.get("schema_version") == 3
+	var expected_size := 2048 if native_2k else 1024
+	if native_2k:
+		if not structured or data.get("contract") != "native-structured-2k-v1":
+			return _reject("Contrat 2K natif non reconnu.")
+		recipe_sha = NATIVE_2K_RECIPE_SHA
 	if micro:
 		var detail: Variant = data.get("microdetail")
 		if not structured or not detail is Dictionary or detail.get("recipe_sha256") != MICRO_RECIPE_SHA \
 				or not _number_matches(detail.get("amplitude_m"), 0.0003 if id == &"brick_red" else 0.00045):
 			return _reject("Contrat microrelief non reconnu.")
 		maps.append("micro_height16.png")
-	if data.get("schema_version") != (2 if micro else 1) or data.get("id") != str(id) \
+	if data.get("schema_version") != (3 if native_2k else (2 if micro else 1)) or data.get("id") != str(id) \
 			or data.get("status") != "candidate" or data.get("pattern") != ("structured" if structured else "organic") \
 			or data.get("recipe_sha256") != recipe_sha or data.get("provisional_seam_gate") != true \
-			or not _pair_matches(data.get("runtime_size"), 1024.0) or not _pair_matches(data.get("tile_meters"), tile_m) \
+			or not _pair_matches(data.get("runtime_size"), float(expected_size)) or not _pair_matches(data.get("tile_meters"), tile_m) \
 			or not _number_matches(data.get("relief_m"), relief):
 		return _reject("Contrat de préparation non reconnu.")
 	if structured:
@@ -86,7 +95,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 			return _reject("Géométrie canonique incompatible.")
 	var digest: Variant = data.get("source_sha256")
 	var sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
-	if not digest is String or sha_pattern.search(digest) == null or name != ("micro_" if micro else "generated_") + digest.substr(0, 12):
+	if not digest is String or sha_pattern.search(digest) == null or name != ("native2k_" if native_2k else ("micro_" if micro else "generated_")) + digest.substr(0, 12):
 		return _reject("Identité de révision invalide.")
 	for field: String in ["origin_declared", "rights_declared"]:
 		if not data.get(field) is String or data[field].strip_edges().is_empty():
@@ -111,7 +120,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 		var base: Variant = JSON.parse_string(FileAccess.get_file_as_string(base_path))
 		if not base is Dictionary:
 			return _reject("Manifeste canonique invalide.")
-		for key: String in ["normal.png", "orm.png", "depth.png"]:
+		for key: String in ([] if native_2k else ["normal.png", "orm.png", "depth.png"]):
 			if key == "normal.png" and micro:
 				var base_files: Variant = data.get("base_files")
 				if not base_files is Dictionary or base_files.get(key) != base["runtime_files"].get(key):
@@ -119,7 +128,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 				continue
 			if hashes.get(key) != base["runtime_files"].get(key):
 				return _reject("Carte de relief modifiée : " + key)
-		for key: String in ["height16.png", "mask.png"]:
+		for key: String in ([] if native_2k else ["height16.png", "mask.png"]):
 			if hashes.get(key) != base["source_files"].get(key):
 				return _reject("Masque ou hauteur modifié : " + key)
 	# Read once, hash the exact bytes that will be decoded (no re-open race).
@@ -142,12 +151,12 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 		# Validate PNG dimensions before allocating the decoded image.
 		if bytes.size() < 33 or bytes.slice(0, 8).hex_encode() != "89504e470d0a1a0a" \
 				or bytes.slice(12, 16).get_string_from_ascii() != "IHDR" \
-				or bytes.slice(16, 24).hex_encode() != "0000040000000400" \
+				or bytes.slice(16, 24).hex_encode() != ("0000080000000800" if native_2k else "0000040000000400") \
 				or bytes[24] != 8 or bytes[25] not in [0, 2] \
 				or (key != "depth.png" and bytes[25] != 2):
 			return _reject("En-tête PNG invalide : " + key)
 		var image := Image.new()
-		if image.load_png_from_buffer(bytes) != OK or image.get_size() != Vector2i(1024, 1024):
+		if image.load_png_from_buffer(bytes) != OK or image.get_size() != Vector2i(expected_size, expected_size):
 			return _reject("Carte illisible : " + key)
 		# Match data-map convention; normal mipmaps are renormalized by Godot.
 		if image.generate_mipmaps(key == "normal.png") != OK:
@@ -173,6 +182,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	source_sha = digest
 	material_id = id
 	has_microdetail = micro
+	runtime_size = expected_size
 	return OK
 
 

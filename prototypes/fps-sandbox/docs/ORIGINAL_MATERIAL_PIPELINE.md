@@ -235,3 +235,30 @@ Transfert save_image réessayé mais association chat/extension toujours en éch
 ~/ComfyUI-Installs/ComfyUI/standalone-env/bin/python tools/materials/import_original_sources.py ~/Téléchargements/Ostravon_Sources_Originales_20261211.zip --stage
 ```
 Puis actualiser les candidats de pavés/enduit dans le lab. Tous les contrôles s'exécutent localement avant staging. Le code est sur feat/material-shader-foundation sans commit/push/merge. Le gain de netteté est une amélioration du réalisme de la source, pas une validation complète du photoréalisme ; relief mesuré, éclairage, performance et DA restent distincts.
+
+## Résolutions natives structurées 2K et 4K — 12 décembre 2026
+
+Branche matériaux synchronisée avec dev 0bca9a3 via merge 54d45b4, checkpoint ae99061 déjà publié. Cette tranche est indépendante de la qualification de réalisme. Les sources générées réelles n'ont toujours pas été transférées ; les essais utilisent exclusivement des fixtures synthétiques déclarées.
+
+### 2K : contrat de revue
+prepare_native_structured.py, schéma 3, contract native-structured-2k-v1 : échantillonnage direct de la source à 1280 texels/m et réévaluation de la géométrie analytique canonique (brique/pavé) sur la grille 2048². Six cartes recalculées, pas un upscale de 1K, ni une promesse de géométrie pixel-identique entre résolutions. Les cartes de données restent procédurales, sans microrelief estimé supplémentaire. Même échelle 1,6 m, amplitudes de référence 12/18 mm, ORM diélectrique, profondeur inversée une fois. Source carrée RGB PNG non taguée ; densité déclarée >=1280 texels/m ; extent estimé 0,4–1,6 m. Contrat et empreintes des dépendances, reconstruction indépendante via validate, seuil de raccord inchangé. Les révisions 1K générées et micro restent compatibles.
+```sh
+python tools/materials/prepare_native_structured.py prepare cobble_stone stone.png /tmp/stone-2k --origin "source originale; identifiant" --rights "droits à vérifier" --swatch-m 0.4 --confirm-original
+python tools/materials/prepare_native_structured.py validate /tmp/stone-2k
+python tools/materials/prepare_native_structured.py stage /tmp/stone-2k
+python tools/materials/import_original_sources.py sources.zip --native-2k
+python tools/materials/import_original_sources.py sources.zip --native-2k --stage
+```
+Le bundle peut préparer couleur/micro/2K pour les deux structurés ; enduit toujours contrat 1K. La voie 2K est opt-in, source insuffisante refusée. Dry-run synthétique testé sur les trois révisions pavés, aucune écriture de candidats réels. Dossier native2k_<hash12> détecté par le lab. Le loader éditeur contrôle contrat, SHA fichiers, base canonique et taille réelle mais ne réexécute pas la recette Python : il faut impérativement utiliser la validation/staging hors ligne de sources fiables. Quatre ImageTexture non compressées, mipmaps, même UV et profondeur 2K pour POM, titre et export JSON indiquant résolution, inspecteur 1:1, retour 1K sans mutation. Test de charge 26 assertions + 148 assertions de régression (trois probes structurées 22 chacune, enduit 19, lab 47, inspecteur 16). Six captures Godot 320×240, master 1K / candidat 2K / candidat 2K POM pour deux IDs, Vulkan logiciel. Comparatif de fonctionnement, pas A/B résolution seule puisque les couleurs sources diffèrent. Aucune mesure GPU RTX.
+```sh
+godot --headless --path . --script res://tests/material_native_detail_probe.gd -- /tmp/native-candidates
+godot --path . --rendering-method forward_plus --script res://tests/material_native_detail_render_probe.gd -- /tmp/native-candidates
+```
+Le dossier des probes contient brick_red et cobble_stone, chacun avec une seule révision native2k_<hash12> validée. Les 2K testés passent les seuils de raccord, max albedo valeur/gradient 0,763/0,714 brique et 1,000/1,024 pavé. Les 1K restent actifs en production.
+
+### 4K : génération hors moteur uniquement
+prepare_native_4k.py : 4096² à 2560 texels/m (0,390625 mm/texel), même géométrie analytique, échantillonnage source dense, bandes de 64 lignes, normales avec halo périodique et dérivées métriques. Histogrammes entiers pour percentile des sauts/gradients (équivalence numérique testée), pas de gros tableaux temporaires float64. Source insuffisante refusée. Six cartes et manifeste de provenance, contrat native-structured-4k-offline-v1, état offline_candidate. Deux générations complètes pavé synthétique 1200²/0,4 m identiques octet pour octet (y compris manifeste). 39,78 et 40,78 s CPU wall, RSS max 369672/369844 KiB, environ 361 Mio, aucun swap mesuré dans le processus. Taille du dossier 83 103 977 octets (source incluse). Seuil 1,5 : albedo 1,061/1,098 ; normal 0,750/0,571 ; depth 0/0,5 ; ORM 0/1. Deux tests Python 2K, trois 4K, 174 assertions Godot ciblées. Pas de validation complète brique 4K, pas de loader ni staging 4K, aucune intégration runtime ou mesure VRAM. La densité déclarée ne garantit pas la richesse réelle des détails. Le 4K ne sera pas un réglage général automatique.
+```sh
+python tools/materials/prepare_native_4k.py cobble_stone stone.png /tmp/stone-4k --origin "source originale; identifiant" --rights "droits à vérifier" --swatch-m 0.4 --confirm-original
+```
+Preuves docs/material-evidence/native-detail-2k-4k.json, captures locales .godot/native-detail-render-proof. Aucune qualification de réalisme : transfert des véritables sources, argile, microgéométrie crédible, intégration 4K contrôlée et qualification RTX ouvertes. Les tests de fusion précédents 39 Python et 1230 assertions ne constituent pas une régression globale de cette extension. Aucun remplacement du master ni modification de dev/main.
