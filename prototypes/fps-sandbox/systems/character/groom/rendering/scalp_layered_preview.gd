@@ -5,7 +5,9 @@ const Core = preload("res://systems/character/groom/rendering/scalp_core_layer.g
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 
 
-static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary, radius: float, visual_scale: float, options: Dictionary, adaptive: bool = false, coverage: bool = false) -> Dictionary:
+static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary, radius: float, visual_scale: float, options: Dictionary, adaptive: bool = false, coverage: bool = false, upper: bool = false) -> Dictionary:
+	if upper and not coverage:
+		return {}
 	var curves: Variant = strands.get("curves")
 	var parents: Variant = strands.get("parents")
 	var pins: Variant = strands.get("pin_fractions")
@@ -74,6 +76,11 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 	tube_options.max_vertices = budget-core_vertices
 	if remaining.size()<=Volume.Limits.HIGH_DENSITY_ROOTS:
 		tube_options.max_vertices = mini(tube_options.max_vertices,Volume.Limits.HIGH_DENSITY_VERTICES)
+	var upper_selection: Dictionary = {}
+	if upper:
+		upper_selection = _upper_selection(remaining,strands,normals,protected,tube_options)
+		tube_options.upper_ids = upper_selection.ids
+		tube_options.max_samples = upper_selection.sample_cap
 	var result: Dictionary = Volume.build(remaining,1,radius,visual_scale,tube_options)
 	if result.is_empty() or result.skipped_roots!=0 or result.fibers!=remaining.size():
 		return {}
@@ -93,9 +100,59 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 	result.layered_core_fibers = consumed.size()
 	result.layered_core_vertices = core_vertices
 	result.layered_core_triangles = core_triangles
+	if upper:
+		result.layered_upper_sources = upper_selection.ids.size()
+		result.layered_finishing_sources = remaining.size()-upper_selection.ids.size()
+		result.layered_upper_candidates = upper_selection.candidates
+		result.layered_upper_reserved_vertices = upper_selection.extra_vertices
+		result.layered_upper_sides = Volume.UPPER_SIDES
 	for key: String in core.metrics:
 		if key not in ["mesh","consumed_ids","vertices","triangles"]:
 			result["layered_"+key] = core.metrics[key]
 	# Existing UI's fibers field counts the source population for mixed modes.
 	result.fibers = curves.size()
 	return result
+
+## Allocate spare vertex capacity to the outer half of the retained strands
+## in each local parent. Never alter radius, trajectory, root or source count.
+## All protected and thin fibres keep the exact original tube representation.
+static func _upper_selection(remaining: Dictionary, strands: Dictionary, normals: PackedVector3Array, protected: Dictionary, options: Dictionary) -> Dictionary:
+	var groups: Dictionary = {}
+	var cap: int = options.get("max_samples",32)
+	var budget: int = options.max_vertices
+	var master: bool = remaining.size()>Volume.Limits.HIGH_DENSITY_ROOTS
+	var largest: int = 4
+	for id: int in remaining:
+		largest = maxi(largest,remaining[id].size()+options.pin_fractions.get(id,[]).size())
+	# The master builder uses a uniform cap. Bound its allocation pessimistically.
+	if master:
+		cap = mini(cap,mini(largest,budget/(remaining.size()*Volume.SIDES)))
+	var base: int = 0
+	for id: int in remaining:
+		var line: PackedVector3Array = remaining[id]
+		var count: int = cap if master else mini(cap,line.size()+options.pin_fractions.get(id,[]).size())
+		base += count*Volume.SIDES
+		var parent: int = strands.parents[id]
+		if protected.has(parent) or float(strands.width_scales.get(id,1.0))<Core.MIN_WIDTH_SCALE:
+			continue
+		var normal: Vector3 = normals[id]
+		var depth: float = ((line[line.size()/2]-line[0]).dot(normal)+(line[-1]-line[0]).dot(normal))*0.5
+		if not groups.has(parent):
+			groups[parent] = []
+		groups[parent].append({"id":id,"depth":depth,"cost":count*(Volume.UPPER_SIDES-Volume.SIDES)})
+	var candidates: Array = []
+	for parent: int in groups:
+		var group: Array = groups[parent]
+		group.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.depth>b.depth or (a.depth==b.depth and a.id<b.id))
+		for rank: int in range(group.size()/2):
+			candidates.append(group[rank])
+	candidates.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.depth>b.depth or (a.depth==b.depth and a.id<b.id))
+	var ids: Dictionary = {}
+	var extra: int = 0
+	var spare: int = maxi(0,budget-base)
+	for entry: Dictionary in candidates:
+		if extra+entry.cost>spare:
+			continue
+		ids[entry.id] = true
+		extra += entry.cost
+	return {"ids":ids,"sample_cap":cap,"candidates":candidates.size(),"extra_vertices":extra}

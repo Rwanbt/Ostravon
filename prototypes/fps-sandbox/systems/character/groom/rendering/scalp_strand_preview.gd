@@ -198,7 +198,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
 	if FiberLod.is_layered(lod_level):
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level==FiberLod.LAYERED_COVERAGE)
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER],lod_level==FiberLod.LAYERED_UPPER)
 	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")

@@ -32,6 +32,10 @@ func _coverage_mode() -> bool:
 	return false
 
 
+func _upper_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	if "--front-only" in OS.get_cmdline_user_args():
@@ -123,6 +127,8 @@ func _run() -> void:
 	var adaptive_stats: Dictionary = {}
 	var adaptive_mode: bool = _adaptive_mode()
 	var coverage_mode: bool = _coverage_mode()
+	var upper_mode: bool = _upper_mode()
+	var coverage_stats: Dictionary = {}
 	if adaptive_mode:
 		if capture and not coverage_mode:
 			await _capture("layered",masks,skin)
@@ -156,6 +162,23 @@ func _run() -> void:
 			expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Full source backing preserved")
 			expect(lab.identity.groom.to_dictionary()==before,"Coverage remains preview-only")
 			print("COVERAGE METRICS ",JSON.stringify(stats))
+			coverage_stats = stats.duplicate()
+			if upper_mode:
+				if capture:
+					lab.coherent_core_toggle.button_pressed = true
+					await _capture("coverage-coherent",masks,skin)
+				lab.fiber_lod_menu.select(8)
+				lab.fiber_lod_menu.item_selected.emit(8)
+				stats = lab.backend.fiber_stats.duplicate()
+				if not expect(lab.fiber_lod_menu.get_selected_id()==8 and stats.get("layered_upper_sources",0)>0,"Upper mode published"):
+					quit(1)
+					return
+				expect(stats.layered_upper_sources+stats.layered_finishing_sources==stats.layered_tube_fibers,"Upper and finishing source partition")
+				expect(stats.layered_tube_fibers==coverage_stats.layered_tube_fibers and stats.layered_core_fibers==coverage_stats.layered_core_fibers and stats.skipped_roots==0,"Identical core and full source population")
+				expect(stats.vertices<=stats.max_vertices and stats.triangles>coverage_stats.triangles,"Additional topology within joint budget")
+				expect(stats.effective_samples_min==coverage_stats.effective_samples_min and stats.effective_samples_max==coverage_stats.effective_samples_max,"Same longitudinal detail")
+				expect(stats.surface_sample_cache_hit and stats.surface_expand_cache_hit and lab.identity.groom.to_dictionary()==before,"Upper mode reuses unchanged source geometry")
+				print("UPPER METRICS ",JSON.stringify(stats))
 		else:
 			lab.front_volume_menu.select(2)
 			lab.front_volume_menu.item_selected.emit(2)
@@ -180,14 +203,16 @@ func _run() -> void:
 	var labels: Dictionary = lab.backend._flow_labels(prepared.curves)
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
-		await _capture("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered"),masks,skin)
-		if coverage_mode and "--coherent" in OS.get_cmdline_user_args():
+		await _capture("upper-coherent" if upper_mode else ("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered")),masks,skin)
+		if upper_mode:
+			lab.coherent_core_toggle.button_pressed = false
+		if coverage_mode and not upper_mode and "--coherent" in OS.get_cmdline_user_args():
 			lab.coherent_core_toggle.button_pressed = true
 			await _capture("coverage-coherent",masks,skin)
 			lab.coherent_core_toggle.button_pressed = false
 		var file := FileAccess.open(output.path_join("layered-review.json"),FileAccess.WRITE)
 		if file!=null:
-			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"final":stats,"captures":records},"\t"))
+			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"coverage":coverage_stats,"final":stats,"captures":records},"\t"))
 			file.close()
 		else:
 			expect(false,"Manifest")
@@ -238,7 +263,7 @@ func _run() -> void:
 				lab.fiber_toggle.button_pressed = true
 				var tied_reference: Dictionary = lab.backend.fiber_stats.duplicate()
 				var tied_doc: Dictionary = lab.identity.groom.to_dictionary()
-				var target: int = 7 if coverage_mode else (6 if adaptive_mode else 5)
+				var target: int = 8 if upper_mode else (7 if coverage_mode else (6 if adaptive_mode else 5))
 				lab.fiber_lod_menu.select(target)
 				lab.fiber_lod_menu.item_selected.emit(target)
 				var result: Dictionary = lab.backend.fiber_stats

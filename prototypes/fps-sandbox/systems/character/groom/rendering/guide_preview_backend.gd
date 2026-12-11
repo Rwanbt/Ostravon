@@ -364,7 +364,7 @@ func _sync_coherent_core() -> void:
 	var material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
 	if material==null or hair_material==null or advanced_hair_material==null:
 		return
-	var active: bool = _coherent_core and _lod_level==FiberLod.LAYERED_COVERAGE and _hair_shader and _advanced_hair
+	var active: bool = _coherent_core and _lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER] and _hair_shader and _advanced_hair
 	var shader: Shader = CORE_COHERENT if active else CORE_LEGACY
 	if material.shader!=shader:
 		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
