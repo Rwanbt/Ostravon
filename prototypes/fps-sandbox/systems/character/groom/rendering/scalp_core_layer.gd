@@ -17,6 +17,10 @@ const CELL_H: int = TILE_H+GUTTER*2
 const COLS: int = 16
 const EPS: float = 0.000001
 const MAX_ALPHA: float = 0.86
+const ADAPTIVE_CARD_CAP: int = 1536
+const ADAPTIVE_MAX_DEPTH: int = 2
+const ADAPTIVE_MIN_CHILD: int = 4
+const ADAPTIVE_MIN_SPREAD_M: float = 0.0005
 
 ## normals are posed body-local independent-root normals; labels are indexed
 ## by canonical parent. Pinned parents are retained in their entirety.
@@ -31,6 +35,7 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 	var cards: Array[Dictionary] = []
 	var consumed := PackedInt32Array()
 	var metrics: Dictionary = {"card_count":0,"vertices":0,"triangles":0,"consumed":0,"retained":strands.curves.size(),"rejected":0,"protected_parents":input.protected.size(),"max_width_m":0.0,"max_depth_m":0.0,"mean_alpha":0.0,"covered_texels":0}
+	var rejected_groups: Array[Array] = []
 	var parents: Array = input.groups.keys()
 	parents.sort()
 	for parent: int in parents:
@@ -45,12 +50,16 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 		var card: Dictionary = _fit(selected,strands,normals,config)
 		if card.is_empty():
 			metrics.rejected += 1
+			if config.adaptive and selected.size()>=2*ADAPTIVE_MIN_CHILD:
+				rejected_groups.append(selected)
 			continue
 		cards.append(card)
 		for id: int in selected:
 			consumed.append(id)
 		metrics.max_width_m = maxf(metrics.max_width_m,card.max_width)
 		metrics.max_depth_m = maxf(metrics.max_depth_m,card.depth)
+	if config.adaptive:
+		_rescue(rejected_groups,strands,normals,config,cards,consumed,metrics)
 	consumed.sort()
 	metrics.card_count = cards.size()
 	metrics.consumed = consumed.size()
@@ -68,7 +77,7 @@ static func _range(value: Variant, lower: float, upper: float) -> bool:
 
 static func _config(radius: float, options: Dictionary) -> Dictionary:
 	for key: Variant in options:
-		if key not in ["max_samples","max_vertices","visual_scale","max_width_m","max_depth_m","correction"]:
+		if key not in ["max_samples","max_vertices","visual_scale","max_width_m","max_depth_m","correction","adaptive"]:
 			return {}
 	var samples: Variant = options.get("max_samples",12)
 	var budget: Variant = options.get("max_vertices",36864)
@@ -76,11 +85,14 @@ static func _config(radius: float, options: Dictionary) -> Dictionary:
 	var width: Variant = options.get("max_width_m",0.012)
 	var depth: Variant = options.get("max_depth_m",0.004)
 	var correction: Variant = options.get("correction",2.0)
+	var adaptive: Variant = options.get("adaptive",false)
+	if not adaptive is bool:
+		return {}
 	if not samples is int or samples<4 or samples>24 or not budget is int or budget<0 or budget>Limits.MASTER_VERTICES:
 		return {}
 	if not _range(radius,0.00001,0.00015) or not _range(scale,1.0,4.0) or not _range(width,0.001,0.012) or not _range(depth,0.0005,0.004) or not _range(correction,1.0,3.0):
 		return {}
-	return {"samples":samples,"budget":budget,"radius":radius*float(scale),"max_width":float(width),"max_depth":float(depth),"correction":float(correction)}
+	return {"samples":samples,"budget":budget,"radius":radius*float(scale),"max_width":float(width),"max_depth":float(depth),"correction":float(correction),"adaptive":adaptive}
 
 static func _validate(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary) -> Dictionary:
 	for key: String in ["curves","parents","width_scales","pin_fractions"]:
@@ -168,6 +180,107 @@ static func _interior(ids: Array, strands: Dictionary) -> Array:
 		result.append(ranked[i].id)
 	result.sort()
 	return result
+
+## Fit the original accepted cards first. Rescue cannot evict them even
+## when the vertex or atlas budget is exhausted. Only the original interior
+## candidate IDs can be subdivided; rejected leaves remain individual hairs.
+static func _rescue(groups: Array[Array], strands: Dictionary, normals: PackedVector3Array, config: Dictionary, cards: Array[Dictionary], consumed: PackedInt32Array, metrics: Dictionary) -> void:
+	var cap: int = mini(ADAPTIVE_CARD_CAP,config.budget/(config.samples*2))
+	metrics.merge({"rescued_parents":0,"rescued_consumed":0,"rescued_cards":0,"split_attempts":0,"adaptive_fit_attempts":0,"max_split_depth":0,"atlas_card_cap":cap})
+	for ids: Array in groups:
+		if cards.size()>=cap:
+			break
+		var features: Dictionary = {}
+		for id: int in ids:
+			var line: PackedVector3Array = Cards._resample(strands.curves[id],5)
+			if line.size()!=5:
+				features.clear()
+				break
+			features[id] = PackedVector3Array([line[0],line[2],line[4]])
+		if features.is_empty():
+			continue
+		var children: Array[Dictionary] = _split_rejected(ids,features,strands,normals,config,metrics,0,cap-cards.size())
+		if children.is_empty():
+			continue
+		metrics.rescued_parents += 1
+		for card: Dictionary in children:
+			cards.append(card)
+			metrics.rescued_cards += 1
+			metrics.rescued_consumed += card.ids.size()
+			for id: int in card.ids:
+				consumed.append(id)
+			metrics.max_width_m = maxf(metrics.max_width_m,card.max_width)
+			metrics.max_depth_m = maxf(metrics.max_depth_m,card.depth)
+
+static func _split_rejected(ids: Array, features: Dictionary, strands: Dictionary, normals: PackedVector3Array, config: Dictionary, metrics: Dictionary, depth: int, slots: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if depth>=ADAPTIVE_MAX_DEPTH or ids.size()<2*ADAPTIVE_MIN_CHILD or slots<=0:
+		return result
+	metrics.split_attempts += 1
+	var groups: Array[Array] = _shape_partition(ids,features)
+	for child: Array in groups:
+		if result.size()>=slots:
+			break
+		metrics.adaptive_fit_attempts += 1
+		metrics.max_split_depth = maxi(metrics.max_split_depth,depth+1)
+		var card: Dictionary = _fit(child,strands,normals,config)
+		if not card.is_empty():
+			result.append(card)
+		else:
+			result.append_array(_split_rejected(child,features,strands,normals,config,metrics,depth+1,slots-result.size()))
+	return result
+
+## Two farthest-point sweeps approximate a principal direction in the
+## nine-dimensional root/mid/tip space, in metres. A balanced median
+## split bounds work and avoids tiny leaves; IDs break exact ties only.
+static func _shape_partition(ids: Array, features: Dictionary) -> Array[Array]:
+	var first: int = _farthest(ids,features,ids[0])
+	var last: int = _farthest(ids,features,first)
+	var origin: PackedVector3Array = features[first]
+	var end: PackedVector3Array = features[last]
+	var axis := PackedVector3Array()
+	var length_squared: float = 0.0
+	for i: int in 3:
+		axis.append(end[i]-origin[i])
+		length_squared += axis[i].length_squared()
+	if length_squared<3.0*ADAPTIVE_MIN_SPREAD_M*ADAPTIVE_MIN_SPREAD_M:
+		return []
+	var projected: Array[Dictionary] = []
+	for id: int in ids:
+		var points: PackedVector3Array = features[id]
+		var projection: float = 0.0
+		for i: int in 3:
+			projection += (points[i]-origin[i]).dot(axis[i])
+		projected.append({"id":id,"position":projection})
+	projected.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.position<b.position or (a.position==b.position and a.id<b.id))
+	var mid: int = projected.size()/2
+	if projected[mid-1].position==projected[mid].position:
+		# Do not separate coincident feature vectors by arbitrary ID.
+		return []
+	var left: Array = []
+	var right: Array = []
+	for i: int in projected.size():
+		if i<mid:
+			left.append(projected[i].id)
+		else:
+			right.append(projected[i].id)
+	left.sort()
+	right.sort()
+	return [left,right]
+
+static func _farthest(ids: Array, features: Dictionary, origin_id: int) -> int:
+	var origin: PackedVector3Array = features[origin_id]
+	var best: int = origin_id
+	var maximum: float = -1.0
+	for id: int in ids:
+		var points: PackedVector3Array = features[id]
+		var distance: float = 0.0
+		for i: int in 3:
+			distance += points[i].distance_squared_to(origin[i])
+		if distance>maximum:
+			best = id
+			maximum = distance
+	return best
 
 static func _fit(ids: Array, strands: Dictionary, normals: PackedVector3Array, config: Dictionary) -> Dictionary:
 	var samples: int = config.samples

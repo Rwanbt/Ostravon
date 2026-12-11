@@ -9,6 +9,7 @@ var checks: int = 0
 var failures: int = 0
 var output: String
 var records: Array[Dictionary] = []
+var capture_views: Array[String] = ["Front","Left","Top","Back"]
 
 
 func _initialize() -> void:
@@ -23,8 +24,14 @@ func expect(ok: bool, message: String) -> bool:
 	return ok
 
 
+func _adaptive_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
+	if "--front-only" in OS.get_cmdline_user_args():
+		capture_views = ["Front"]
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if capture and (DisplayServer.get_name()=="headless" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
 		quit(1)
@@ -85,7 +92,7 @@ func _run() -> void:
 			bounds = bounds.expand(point)
 		lab.preview.frame(lab.backend.body.to_global(bounds.get_center()-Vector3(0,0.028,0)),0.43,false)
 		lab.backend.node.hide()
-		for view: String in ["Front","Left","Top","Back"]:
+		for view: String in capture_views:
 			lab.preview.view(view)
 			lab.backend.body.material_override = bare_material
 			lab.backend.fiber_node.hide()
@@ -108,6 +115,40 @@ func _run() -> void:
 	expect(lab.backend.fiber_node.material_override==null and lab.backend.fiber_node.get_surface_override_material(0)!=null,"Tube and core materials separated")
 	expect(skin.get_shader_parameter("studio_scalp_strength")==1.0 and lab.backend.scalp_coverage_stats.active_roots==reference.fibers,"Full-source backing preserved")
 	expect(lab.identity.groom.to_dictionary()==before,"No authored changes")
+	var baseline_layered: Dictionary = stats.duplicate()
+	var adaptive_stats: Dictionary = {}
+	var adaptive_mode: bool = _adaptive_mode()
+	if adaptive_mode:
+		if capture:
+			await _capture("layered",masks,skin)
+		var old_binding: PackedByteArray = lab.backend._scalp_preview._sampler_state.duplicate()
+		lab.fiber_lod_menu.select(6)
+		lab.fiber_lod_menu.item_selected.emit(6)
+		stats = lab.backend.fiber_stats.duplicate()
+		if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_rescued_parents",0)>0,"Adaptive groups recovered"):
+			quit(1)
+			return
+		expect(stats.layered_core_fibers>baseline_layered.layered_core_fibers and stats.triangles<baseline_layered.triangles,"More source fibres represented at lower triangle count")
+		expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0,"Adaptive partition exhaustive")
+		expect(lab.backend._scalp_preview._sampler_state==old_binding and stats.surface_sample_cache_hit and stats.surface_expand_cache_hit,"Adaptive reuses source stages")
+		adaptive_stats = stats.duplicate()
+		print("ADAPTIVE METRICS ",JSON.stringify(stats))
+		if capture:
+			await _capture("adaptive",masks,skin)
+		lab.front_volume_menu.select(2)
+		lab.front_volume_menu.item_selected.emit(2)
+		stats = lab.backend.fiber_stats.duplicate()
+		if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_core_fibers",0)>0,"Frontal adaptive mesh published"):
+			quit(1)
+			return
+		expect(stats.surface_front_volume==1.0 and stats.surface_front_dense_count>adaptive_stats.surface_front_dense_count and stats.surface_samples==reference.surface_samples,"Frontal density increased at fixed count")
+		expect(not stats.surface_sample_cache_hit and lab.backend._scalp_preview._sampler_state!=old_binding,"Front option invalidates root cache")
+		expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0 and stats.surface_omitted==0,"Redistributed sources preserved")
+		expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Backing rebaked for front distribution")
+		expect(lab.identity.groom.to_dictionary()==before,"Adaptive and front options remain preview-only")
+		print("FRONT METRICS ",JSON.stringify(stats))
+		mesh = lab.backend.fiber_node.mesh
+		surface = stats.layered_core_surface
 	# Snapshot cache state around diagnostic-only material overrides. Do not
 	# assume the live graphical skeleton has an unchanged bitwise pose.
 	var key_before: PackedByteArray = lab.backend._scalp_preview._last_key.duplicate()
@@ -117,10 +158,10 @@ func _run() -> void:
 	var labels: Dictionary = lab.backend._flow_labels(prepared.curves)
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
-		await _capture("layered",masks,skin)
+		await _capture("front-adaptive" if adaptive_mode else "layered",masks,skin)
 		var file := FileAccess.open(output.path_join("layered-review.json"),FileAccess.WRITE)
 		if file!=null:
-			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":stats,"captures":records},"\t"))
+			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"final":stats,"captures":records},"\t"))
 			file.close()
 		else:
 			expect(false,"Manifest")
@@ -133,6 +174,9 @@ func _run() -> void:
 	print("H2 CACHE ",{"same_input":same_input,"same_evaluate":eval_before==preview._evaluate_key,"cache_hit":lab.backend.fiber_stats.get("surface_cache_hit",false),"same_mesh":lab.backend.fiber_node.mesh==mesh,"key_size":key_before.size()})
 	expect(lab.backend.fiber_stats.get("surface_cache_hit",false) and lab.backend.fiber_node.mesh==mesh,"Exact cache reuse")
 	if not capture:
+		if adaptive_mode:
+			lab.front_volume_menu.select(0)
+			lab.front_volume_menu.item_selected.emit(0)
 		lab.fiber_lod_menu.select(0)
 		lab.fiber_lod_menu.item_selected.emit(0)
 		expect(lab.backend.fiber_node.material_override!=null and hash(var_to_bytes(lab.backend.fiber_node.mesh.surface_get_arrays(0)))==reference_hash,"Original tube mesh restored")
@@ -150,10 +194,11 @@ func _run() -> void:
 				lab.fiber_toggle.button_pressed = true
 				var tied_reference: Dictionary = lab.backend.fiber_stats.duplicate()
 				var tied_doc: Dictionary = lab.identity.groom.to_dictionary()
-				lab.fiber_lod_menu.select(5)
-				lab.fiber_lod_menu.item_selected.emit(5)
+				var target: int = 6 if adaptive_mode else 5
+				lab.fiber_lod_menu.select(target)
+				lab.fiber_lod_menu.item_selected.emit(target)
 				var result: Dictionary = lab.backend.fiber_stats
-				expect(lab.fiber_lod_menu.get_selected_id()==5 and result.get("layered_tube_fibers",0)>=tied_reference.surface_attached,"Protected tied sources remain tubes")
+				expect(lab.fiber_lod_menu.get_selected_id()==target and result.get("layered_tube_fibers",0)>=tied_reference.surface_attached,"Protected tied sources remain tubes")
 				expect(result.get("pin_samples",-1)==tied_reference.pin_samples and result.get("max_pin_offset_m",-1.0)==0.0 and tied_reference.pin_samples>0,"All tie pins preserved")
 				expect(lab.identity.groom.to_dictionary()==tied_doc,"Tied document unchanged")
 	lab.fiber_toggle.button_pressed = false
@@ -171,7 +216,7 @@ func _capture(name: String, masks: Dictionary, skin: ShaderMaterial) -> void:
 	var diagnostic_fiber: StandardMaterial3D = Coverage.fiber_material()
 	var backing: ShaderMaterial = Coverage.root_material(skin.get_shader_parameter("studio_scalp_coverage"),1.0)
 	var bare: ShaderMaterial = Coverage.material()
-	for view: String in ["Front","Left","Top","Back"]:
+	for view: String in capture_views:
 		lab.preview.view(view)
 		var stem: String = name+"-"+view.to_lower()
 		var color: Image = await _image()

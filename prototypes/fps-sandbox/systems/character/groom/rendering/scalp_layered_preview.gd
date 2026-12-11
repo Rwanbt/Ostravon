@@ -5,7 +5,7 @@ const Core = preload("res://systems/character/groom/rendering/scalp_core_layer.g
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 
 
-static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary, radius: float, visual_scale: float, options: Dictionary) -> Dictionary:
+static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dictionary, radius: float, visual_scale: float, options: Dictionary, adaptive: bool = false) -> Dictionary:
 	var curves: Variant = strands.get("curves")
 	var parents: Variant = strands.get("parents")
 	var pins: Variant = strands.get("pin_fractions")
@@ -26,7 +26,7 @@ static func build(strands: Dictionary, normals: PackedVector3Array, labels: Dict
 	# Reserve the minimum four points per finishing fibre before allocating
 	# the small core budget. The joint vertex ceiling is never relaxed.
 	var core_budget: int = mini(36864,maxi(0,budget-curves.size()*4*Volume.SIDES))
-	var core: Dictionary = Core.build(strands,normals,labels,radius,{"max_samples":mini(samples,12),"max_vertices":core_budget,"visual_scale":visual_scale})
+	var core: Dictionary = Core.build(strands,normals,labels,radius,{"max_samples":mini(samples,12),"max_vertices":core_budget,"visual_scale":visual_scale,"adaptive":adaptive})
 	if core.is_empty() or not core.get("consumed_ids") is PackedInt32Array or not core.get("metrics") is Dictionary:
 		return {}
 	var core_mesh: Variant = core.get("mesh")

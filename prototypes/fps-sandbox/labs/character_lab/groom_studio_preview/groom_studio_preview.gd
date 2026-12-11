@@ -51,6 +51,7 @@ var groom_crown_swirl: SpinBox
 var groom_hairline_flow: SpinBox
 var hairline_render_row: VBoxContainer
 var hairline_density_menu: OptionButton
+var front_volume_menu: OptionButton
 var hairline_taper_menu: OptionButton
 var scalp_coverage_menu: OptionButton
 var scalp_detail_toggle: CheckBox
@@ -580,13 +581,16 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	flow_strength_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	hairline_render_row = VBoxContainer.new()
 	hairline_density_menu = OptionButton.new()
+	front_volume_menu = OptionButton.new()
 	hairline_taper_menu = OptionButton.new()
 	for strength: int in [0,50,100]:
 		hairline_density_menu.add_item("Densité front / tempes : %d %%"%strength,strength)
+		front_volume_menu.add_item("Densité frontale profonde : %d %% (exp.)"%strength,strength)
 		hairline_taper_menu.add_item("Transition front / tempes : %d %%"%strength,strength)
 	hairline_density_menu.tooltip_text = "Redistribue les racines individuelles vers la bordure antérieure sans augmenter leur nombre; identités des fibres d'aperçu recalculées."
 	hairline_taper_menu.tooltip_text = "Raccourcit la bande de transition du calibre et de la longueur; n'élargit pas le calibre nominal."
-	for menu: OptionButton in [hairline_density_menu,hairline_taper_menu]:
+	front_volume_menu.tooltip_text = "Redistribution expérimentale des racines vers la zone frontale dense, à population constante. Peut réduire la densité ailleurs. Comparer à 0 %."
+	for menu: OptionButton in [hairline_density_menu,front_volume_menu,hairline_taper_menu]:
 		hairline_render_row.add_child(menu)
 		menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	scalp_coverage_menu = OptionButton.new()
@@ -647,6 +651,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Cartes capillaires · prototype (sans attaches)",3)
 	fiber_lod_menu.add_item("Hybride · cartes + fibres protégées (exp.)",4)
 	fiber_lod_menu.add_item("Multicouche · mèches intérieures + fibres (exp.)",5)
+	fiber_lod_menu.add_item("Multicouche adaptatif · sous-mèches (exp.)",6)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
@@ -886,7 +891,8 @@ func _toggle_fibers(enabled: bool) -> void:
 		micro_strength.value*0.01 if anatomical_toggle.button_pressed else 0.0,
 		micro_radius.value*0.001,
 		micro_flyaway.value*0.01 if anatomical_toggle.button_pressed else 0.0,
-		fiber_lod_menu.get_selected_id() if anatomical_toggle.button_pressed else 0):
+		fiber_lod_menu.get_selected_id() if anatomical_toggle.button_pressed else 0,
+		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
 			fiber_lod_menu.select(0)
@@ -955,6 +961,10 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nMulticouche · %d fibres individuelles · %d fibres projetées dans %d mèches"%[stats.layered_tube_fibers,stats.layered_core_fibers,stats.get("layered_card_count",0)]
 					if stats.layered_core_fibers==0:
 						fiber_info.text += "\nAucune mèche intérieure compatible : fibres conservées."
+					if stats.has("layered_rescued_parents"):
+						fiber_info.text += "\n%d groupes récupérés · %d fibres projetées supplémentaires"%[stats.layered_rescued_parents,stats.get("layered_rescued_consumed",0)]
+					if stats.get("surface_front_volume",0.0)>0.0:
+						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):

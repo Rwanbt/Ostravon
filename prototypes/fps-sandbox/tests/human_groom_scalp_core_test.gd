@@ -154,6 +154,49 @@ func _synthetic() -> void:
 	invalid.strands.curves[0] = bad
 	expect(_build(invalid).is_empty(),"Reject nonfinite curve")
 
+func _atlas_bytes(result: Dictionary) -> PackedByteArray:
+	var material: ShaderMaterial = result.mesh.surface_get_material(0)
+	return material.get_shader_parameter("strand_atlas").get_image().get_data()
+
+func _adaptive() -> void:
+	var fixture: Dictionary = _fixture(32,3)
+	# Parent zero has two distinct narrow lobes. Alternate IDs between
+	# lobes to ensure a numerical ID partition cannot recover either.
+	for id: int in 32:
+		var line: PackedVector3Array = fixture.strands.curves[id]
+		var x: float = (-0.012 if id%2==0 else 0.012)+(float(id/2)-7.5)*0.00015
+		for row: int in line.size():
+			line[row].x = x
+		fixture.strands.curves[id] = line
+	fixture.labels[1] = 768
+	fixture.strands.pin_fractions[64] = [0.5]
+	fixture.strands.width_scales[14] = 0.5
+	var legacy: Dictionary = _build(fixture)
+	expect(not legacy.is_empty() and legacy.consumed_ids.is_empty() and legacy.metrics.rejected==1,"Unsplit multi-lobe candidate rejected")
+	var adapted: Dictionary = _build(fixture,{"adaptive":true})
+	if not _verify_partition(adapted,fixture,"adaptive multi-lobe"):
+		return
+	expect(adapted.metrics.rescued_parents==1 and adapted.metrics.rescued_cards==2 and adapted.consumed_ids.size()==16,"Two narrow lobes rescued without consuming exterior")
+	expect(adapted.metrics.rescued_consumed==adapted.consumed_ids.size() and adapted.metrics.max_split_depth==1 and adapted.metrics.adaptive_fit_attempts==2,"Accurate rescue accounting")
+	if adapted.mesh!=null:
+		_verify_atlas(adapted)
+		var again: Dictionary = _build(fixture,{"adaptive":true})
+		expect(not again.is_empty() and again.consumed_ids==adapted.consumed_ids and var_to_bytes(again.mesh.surface_get_arrays(0))==var_to_bytes(adapted.mesh.surface_get_arrays(0)) and _atlas_bytes(again)==_atlas_bytes(adapted),"Adaptive mesh, IDs and texture deterministic")
+	var one: Dictionary = _build(fixture,{"adaptive":true,"max_vertices":24})
+	expect(not one.is_empty() and one.metrics.card_count==1 and one.metrics.vertices==24 and one.metrics.atlas_card_cap==1 and one.consumed_ids.size()==8,"Card and vertex budget limits rescue")
+	var normal: Dictionary = _fixture(16,1)
+	var default_result: Dictionary = _build(normal)
+	var explicit: Dictionary = _build(normal,{"adaptive":false})
+	var accepted: Dictionary = _build(normal,{"adaptive":true})
+	expect(not default_result.is_empty() and not explicit.is_empty() and default_result.consumed_ids==explicit.consumed_ids and var_to_bytes(default_result.mesh.surface_get_arrays(0))==var_to_bytes(explicit.mesh.surface_get_arrays(0)) and _atlas_bytes(default_result)==_atlas_bytes(explicit) and not explicit.metrics.has("rescued_parents"),"Explicit false exactly matches default mode")
+	expect(not accepted.is_empty() and accepted.metrics.rescued_parents==0 and accepted.consumed_ids==default_result.consumed_ids and _atlas_bytes(accepted)==_atlas_bytes(default_result),"Compatible original card unchanged in adaptive mode")
+	# A later compatible parent must keep its original card when only one
+	# card fits the total budget, even if an earlier parent can be rescued.
+	fixture.labels[1] = 0
+	var reserved: Dictionary = _build(fixture,{"adaptive":true,"max_vertices":24})
+	expect(not reserved.is_empty() and reserved.metrics.card_count==1 and reserved.metrics.rescued_cards==0 and reserved.consumed_ids.size()==16 and reserved.consumed_ids[0]>=32,"Baseline cards reserved before rescue")
+	expect(_build(fixture,{"adaptive":1}).is_empty(),"Reject nonboolean adaptive option")
+
 func _canonical() -> void:
 	var model: Node3D = MODEL.instantiate()
 	root.add_child(model)
@@ -195,10 +238,23 @@ func _canonical() -> void:
 		expect(result.consumed_ids.size()>count/20 and result.metrics.covered_texels>0,"Real groom has eligible meaningful core")
 		if result.mesh!=null:
 			_verify_atlas(result)
+		var adapted: Dictionary = _build(fixture,{"adaptive":true})
+		if _verify_partition(adapted,fixture,"canonical adaptive"):
+			var baseline_ids: Dictionary = {}
+			for id: int in result.consumed_ids:
+				baseline_ids[id] = true
+			for id: int in adapted.consumed_ids:
+				baseline_ids.erase(id)
+			expect(baseline_ids.is_empty(),"Adaptive retains every original consumed source")
+			expect(adapted.metrics.rescued_parents>0 and adapted.metrics.rescued_consumed>0 and adapted.metrics.consumed==result.metrics.consumed+adapted.metrics.rescued_consumed,"Master rescue increases represented sources exactly")
+			expect(adapted.metrics.card_count==result.metrics.card_count+adapted.metrics.rescued_cards and adapted.metrics.card_count<=adapted.metrics.atlas_card_cap and adapted.metrics.max_split_depth<=Core.ADAPTIVE_MAX_DEPTH and adapted.metrics.adaptive_fit_attempts<=result.metrics.rejected*6,"Bounded depth, fit attempts and atlas")
+			if adapted.mesh!=null:
+				_verify_atlas(adapted)
 	model.free()
 
 func _run() -> void:
 	_synthetic()
+	_adaptive()
 	_canonical()
 	print("Human groom scalp core: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

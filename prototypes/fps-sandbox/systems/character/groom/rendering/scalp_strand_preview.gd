@@ -19,6 +19,7 @@ var sampler: Samples = Samples.new()
 var _mesh: ArrayMesh
 var _count: int = 0
 var _density_bias: float = 0.0
+var _front_volume: float = 0.0
 var _neutral_positions := PackedVector3Array()
 var _sampler_id: int = 0
 var _sampler_state := PackedByteArray()
@@ -55,8 +56,10 @@ var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE) -> Dictionary:
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> Dictionary:
 	if not FiberLod.valid_level(lod_level):
+		return {}
+	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0:
 		return {}
 	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0:
 		return {}
@@ -81,7 +84,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh: ArrayMesh = body.mesh
 	var mesh_state: Array = _surface_state(mesh)
 	var morphs: PackedFloat32Array = SkinSurface.morph_weights(body)
-	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
+	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
 	# Exact typed bytes, not a hash or approximate vector equality. No
 	# object references in the key: only inputs consumed by the pipeline.
 	var evaluate_key := PackedByteArray()
@@ -89,7 +92,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var clump_key := PackedByteArray()
 	var key := PackedByteArray()
 	if _key_eligible(neutral,fitted,prepared,labels,volume_options):
-		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level])
+		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume])
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -118,7 +121,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var candidate_sampler: Samples = sampler
 	if not sample_hit:
 		candidate_sampler = Samples.new()
-		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias):
+		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume):
 			return {}
 	var sample_ms: float = 0.0 if sample_hit else (Time.get_ticks_usec()-sample_at)/1000.0
 	var evaluated_at: int = Time.get_ticks_usec()
@@ -194,8 +197,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var selection_ms: float = (Time.get_ticks_usec()-selection_at)/1000.0
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
-	if lod_level==FiberLod.LAYERED:
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options)
+	if FiberLod.is_layered(lod_level):
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level==FiberLod.LAYERED_ADAPTIVE)
 	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")
@@ -210,7 +213,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
 	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
 		return {}
-	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID or lod_level == FiberLod.LAYERED:
+	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID or FiberLod.is_layered(lod_level):
 		result.lod_level = lod_level
 	elif lod_level != FiberLod.REFERENCE:
 		result.lod_level = lod_level
@@ -224,6 +227,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		result.lod_anterior_fibers = anterior_fibers
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
+	result.surface_front_volume = front_volume
+	result.surface_front_dense_count = samples.front_dense_count
 	result.surface_regional_taper = regional_taper
 	var anterior_count: int = 0
 	for weight: float in samples.hairline_weights:
@@ -271,6 +276,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_mesh_dirty = false
 		_count = count
 		_density_bias = density_bias
+		_front_volume = front_volume
 		_neutral_positions = neutral.positions.duplicate()
 		sampler = candidate_sampler
 		_sampler_id = sampler.get_instance_id()
@@ -314,7 +320,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 
 ## Guard the public sampler's exposed binding arrays against external edits.
 static func _binding_state(value: Samples) -> PackedByteArray:
-	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._spacing_m])
+	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._front_volume,value._front_dense_count,value._spacing_m])
 
 static func _surface_state(mesh: ArrayMesh) -> Array:
 	var state: Array = [mesh.get_surface_count(),mesh.get_blend_shape_count(),mesh.get_blend_shape_mode()]
