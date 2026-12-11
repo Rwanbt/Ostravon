@@ -18,10 +18,13 @@ static func shoulder_offset(aim: float, stance: GunplayHandling.Stance, armed: b
 		side: float = 1.0) -> Vector3:
 	var prone := float(stance == GunplayHandling.Stance.PRONE)
 	var sliding := float(stance == GunplayHandling.Stance.SLIDE)
+	var lateral := lerpf(0.62, 0.48, aim) + 0.25 * prone
 	if not armed:
-		return Vector3(0, 0.38, 0)
-	return Vector3((lerpf(0.62, 0.48, aim) + 0.25 * prone) * side,
-		0.38 + 0.45 * prone + 0.17 * sliding, 0)
+		# Unarmed keeps the shoulder too: centred, the third person reticle would
+		# sit on the character's back. Ballistics never take this branch, they
+		# always ask for the armed offset.
+		return Vector3(lateral * side, 0.38, 0)
+	return Vector3(lateral * side, 0.38 + 0.45 * prone + 0.17 * sliding, 0)
 
 
 static func shoulder_distance(aim: float) -> float:
