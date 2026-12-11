@@ -94,5 +94,5 @@ static func _terminal(state: LabProjectileState, kind: StringName) -> Dictionary
 
 static func _impact(state: LabProjectileState, hit: Dictionary) -> Dictionary:
 	var result := _terminal(state, &"impact")
-	result.merge(CombatDamageResolver.resolve(hit, state.config, state.distance), true)
+	result.merge(CombatDamageResolver.resolve(hit, state.config, state.distance, true, state.damage_policy), true)
 	return result

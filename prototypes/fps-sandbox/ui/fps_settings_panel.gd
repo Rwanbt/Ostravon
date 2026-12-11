@@ -148,6 +148,8 @@ var _projectile_scroll: ScrollContainer
 var _projectile_parameters: VBoxContainer
 var _projectile_category: Button
 var _audio_mix_panel: LabAudioMixPanel
+var _arena_ai_panel: ArenaAiTuningPanel
+var _arena_session: ArenaTrainingSession
 var _projectile_inputs: Dictionary[StringName, SpinBox] = {}
 var _gunplay: GunplayConfig
 var _weapon: GunplayWeapon
@@ -338,10 +340,21 @@ func neutralise_immersion() -> void:
 	_profile_label.text = "Immersion neutre (effets visuels désactivés)"
 
 
+func install_arena_ai_panel(session: ArenaTrainingSession) -> void:
+	_arena_session = session
+	_arena_ai_panel = ArenaAiTuningPanel.new()
+	_arena_ai_panel.setup(session)
+	_rows_box.add_child(_arena_ai_panel)
+	_arena_ai_panel.hide()
+	_category_rail.add_child(_category_button(&"arena_ai", "IA & Combat"))
+
+
 func category_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for category in CATEGORIES:
 		ids.append(category["id"])
+	if _arena_ai_panel != null:
+		ids.append(&"arena_ai")
 	return ids
 
 
@@ -351,6 +364,10 @@ func active_category() -> StringName:
 
 func set_category_filter(category: StringName) -> void:
 	_active_category = category
+	if _arena_ai_panel != null:
+		_arena_ai_panel.visible = category == &"arena_ai"
+		if _arena_ai_panel.visible:
+			_arena_ai_panel.refresh()
 	for category_id in _category_buttons:
 		_category_buttons[category_id].set_pressed_no_signal(category_id == category)
 	for spec in ROW_SPECS:
@@ -471,6 +488,8 @@ func toggle() -> void:
 	visible = _open
 	if _open:
 		_sync_lab_toggle()
+		if _arena_ai_panel != null:
+			_arena_ai_panel.refresh()
 		if _audio_mix_panel != null:
 			_audio_mix_panel.refresh()
 	elif _audio_mix_panel != null:
@@ -709,7 +728,10 @@ func _build_projectile_toggles() -> void:
 	_projectile_toggle.text = "Projectiles simulés (solo)"
 	_projectile_toggle.toggled.connect(func(value: bool):
 		if is_instance_valid(_weapon) and is_instance_valid(_weapon.projectile_manager):
-			_weapon.projectile_manager.enabled = value
+			if is_instance_valid(_arena_session):
+				_arena_session.set_projectiles(value)
+			else:
+				_weapon.projectile_manager.enabled = value
 			if value:
 				set_category_filter(&"projectiles")
 			else:

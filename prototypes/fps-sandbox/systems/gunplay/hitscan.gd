@@ -74,7 +74,7 @@ func obstructed(space: PhysicsDirectSpaceState3D, eye: Vector3, muzzle: Vector3,
 
 func resolve(space: PhysicsDirectSpaceState3D, eye: Vector3, direction: Vector3,
 		muzzle: Vector3, excluded: RID, config: GunplayConfig, extra_excluded: Array[RID] = [],
-		apply_damage: bool = true) -> Dictionary:
+		apply_damage: bool = true, damage_policy: Callable = Callable()) -> Dictionary:
 	var exclusions := extra_excluded.duplicate()
 	exclusions.append(excluded)
 	var end := eye + direction * (config.weapon_range + eye.distance_to(muzzle))
@@ -83,13 +83,13 @@ func resolve(space: PhysicsDirectSpaceState3D, eye: Vector3, direction: Vector3,
 	# Near cover can hide a target from the weapon even when the camera sees it.
 	var obstruction := _cast(space, eye, muzzle, exclusions)
 	if not obstruction.is_empty():
-		return _impact(obstruction, muzzle, config, apply_damage)
+		return _impact(obstruction, muzzle, config, apply_damage, damage_policy)
 	var bearing := muzzle.direction_to(point)
 	if bearing.dot(direction) <= 0.0:
 		return {"position": point}
 	var distance := minf(muzzle.distance_to(point) + 0.025, config.weapon_range)
 	var hit := _cast(space, muzzle, muzzle + bearing * distance, exclusions)
-	return _impact(hit, muzzle, config, apply_damage) if not hit.is_empty() else {"position": muzzle + bearing * distance}
+	return _impact(hit, muzzle, config, apply_damage, damage_policy) if not hit.is_empty() else {"position": muzzle + bearing * distance}
 
 
 func _cast(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, excluded: Array[RID]) -> Dictionary:
@@ -99,6 +99,7 @@ func _cast(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude
 	return space.intersect_ray(query)
 
 
-func _impact(hit: Dictionary, muzzle: Vector3, config: GunplayConfig, apply_damage: bool) -> Dictionary:
+func _impact(hit: Dictionary, muzzle: Vector3, config: GunplayConfig, apply_damage: bool,
+		damage_policy: Callable) -> Dictionary:
 	var point: Vector3 = hit["position"]
-	return CombatDamageResolver.resolve(hit, config, muzzle.distance_to(point), apply_damage)
+	return CombatDamageResolver.resolve(hit, config, muzzle.distance_to(point), apply_damage, damage_policy)

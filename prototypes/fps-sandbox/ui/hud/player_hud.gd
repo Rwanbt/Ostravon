@@ -22,6 +22,8 @@ var player: FpsController
 var observer_mode := false
 var preview_mode := false
 var map_world: Node
+## Optional training-only text in the existing customizable notice element.
+var training_notice := ""
 
 var _hud_theme: Theme
 var _root: Control
@@ -337,6 +339,8 @@ func _present_vitals() -> void:
 		_health.max_value = LAB_HEALTH_REFERENCE
 		_health.value = LAB_HEALTH_REFERENCE
 		_health_label.text = "100 PV · LAB"
+	if not training_notice.is_empty():
+		_notice.text = training_notice if _notice.text.is_empty() else training_notice + "\n" + _notice.text
 	_health.modulate = WARNING if in_duel and _health.value <= _health.max_value * 0.25 else Color.WHITE
 
 

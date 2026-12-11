@@ -39,6 +39,7 @@ shape = SubResource("CameraProbe")
 spring_length = 3.2
 
 [node name="Camera" type="Camera3D" parent="ViewPivot/ThirdPersonRig"]
+physics_interpolation_mode = 2
 rotation_degrees = Vector3(-11, 0, 0)
 fov = 70.0
 near = 0.07

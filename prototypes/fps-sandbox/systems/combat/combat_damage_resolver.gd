@@ -4,7 +4,7 @@ extends RefCounted
 ## Receivers implement receive_hit(amount), through GunplayHitbox.deliver.
 
 static func resolve(hit: Dictionary, config: GunplayConfig, distance: float,
-		apply_damage: bool = true) -> Dictionary:
+		apply_damage: bool = true, damage_policy: Callable = Callable()) -> Dictionary:
 	var collider: Object = null
 	var candidate: Variant = hit.get("collider")
 	if is_instance_valid(candidate):
@@ -27,6 +27,9 @@ static func resolve(hit: Dictionary, config: GunplayConfig, distance: float,
 		return result
 	result["zone"] = box.zone
 	if apply_damage:
+		if damage_policy.is_valid() and not damage_policy.call(box):
+			result["blocked"] = true
+			return result
 		result.merge(box.deliver(maxf(0.0, config.damage_at(distance, box.zone))))
 		if float(result.get("damage", 0.0)) > 0.0:
 			result["impact_kind"] = &"plate" if box.zone == &"plate" else &"body"

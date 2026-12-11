@@ -23,11 +23,13 @@ var _probe: CameraProbe
 class CameraProbe extends Node:
 	var camera: Camera3D
 	var position := Vector3.ZERO
+	var local_position := Vector3.ZERO
 	var forward := Vector3.FORWARD
 	var frame_done := false
 
 	func _process(_delta: float) -> void:
 		position = camera.global_position
+		local_position = camera.position
 		forward = -camera.global_basis.z
 		frame_done = true
 
@@ -60,6 +62,7 @@ func _run() -> void:
 	await _check_stair_descent_never_bounces()
 	await _check_look_has_no_render_latency()
 	await _check_respawn_does_not_streak()
+	await _check_shoulder_camera()
 
 	print("Frame pacing: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -133,6 +136,46 @@ func _check_respawn_does_not_streak() -> void:
 	await _rendered_frame()
 	var distance := _probe.position.distance_to(_player.first_person_camera.get_parent().global_position)
 	_expect(distance < 0.3, "A teleport is not interpolated across the map (%.2f m)" % distance)
+
+
+func _check_shoulder_camera() -> void:
+	_player.set_spawn_transform(OPEN_GROUND)
+	var presentation := _player.get_node("Presentation") as FpsPresentation
+	var boom := _player.get_node("ViewPivot/ThirdPersonRig") as SpringArm3D
+	var camera := boom.get_node("Camera") as Camera3D
+	presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	_probe.camera = camera
+	await _frames(60)
+	_expect(_player.is_physics_interpolated_and_enabled()
+		and not camera.is_physics_interpolated(), "Only the render-driven shoulder camera uses manual interpolation")
+	await _check_walk_is_evenly_paced()
+	_player.set_spawn_transform(OPEN_GROUND)
+	var weapon := _player.get_node("GunplayWeapon") as GunplayWeapon
+	weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
+	weapon.set_equipped(true)
+	await _frames(90)
+	weapon.aim_requested = true
+	var zoom_steps := 0
+	var stalled_steps := 0
+	var previous_length := _probe.local_position.z
+	for frame in 60:
+		await _rendered_frame()
+		var length := _probe.local_position.z
+		if weapon.handling.aim_fraction > 0.2 and weapon.handling.aim_fraction < 0.8:
+			zoom_steps += 1
+			stalled_steps += int(previous_length - length < 0.0005)
+		previous_length = length
+	_expect(zoom_steps >= 5 and stalled_steps <= 1,
+		"Shoulder ADS travel interpolates across rendered frames (%d steps, %d stalls)" % [zoom_steps, stalled_steps])
+	weapon.aim_requested = false
+	await _frames(60)
+	await _check_look_has_no_render_latency()
+	_player.set_spawn_transform(Transform3D(Basis.IDENTITY, _player.global_position + Vector3(6, 0, 0)))
+	await _rendered_frame()
+	var raw := boom.to_global(Vector3(0, 0, boom.get_hit_length()))
+	_expect(_probe.position.distance_to(raw) < 0.03, "Shoulder teleport discards stale interpolation samples")
+	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
+	_probe.camera = _camera
 
 
 func _rendered_frame() -> void:

@@ -16,13 +16,14 @@ var profile: ProjectileProfile
 var collision_queries := 0
 var exclusions: Array[RID] = []
 var pending_obstruction: Dictionary = {}
+var damage_policy: Callable
 var history: PackedVector3Array = PackedVector3Array()
 var history_times := PackedFloat32Array()
 var finished := false
 
 
 func setup(ordinal: int, origin: Vector3, direction: Vector3, definition: GunplayConfig,
-		ignored: Array[RID]) -> void:
+		ignored: Array[RID], policy: Callable = Callable()) -> void:
 	id = ordinal
 	position = origin
 	age = 0.0
@@ -43,5 +44,6 @@ func setup(ordinal: int, origin: Vector3, direction: Vector3, definition: Gunpla
 	maximum_distance = profile.maximum_distance
 	maximum_age = profile.maximum_age
 	exclusions.assign(ignored)
+	damage_policy = policy
 	history.append(origin)
 	history_times.append(0.0)

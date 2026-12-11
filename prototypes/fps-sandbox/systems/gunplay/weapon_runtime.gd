@@ -38,6 +38,8 @@ var _automatic_stream := false
 var server_ballistics := false
 # Assigned only by the combined local Movement/Gunplay Lab.
 var projectile_manager: LabProjectileManager
+var damage_policy: Callable
+var projectile_damage_policy_factory: Callable
 var third_person_aim := false
 ## +1 (right) or -1 (left). Pushed by FpsPresentation, which owns the camera
 ## side: the barrel, the shoulder line and the obstruction test all follow the
@@ -88,9 +90,15 @@ func _ready() -> void:
 
 
 func attach_lab_projectiles(manager: LabProjectileManager) -> void:
+	if projectile_manager == manager:
+		return
+	if is_instance_valid(projectile_manager):
+		projectile_manager.resolved.disconnect(_on_projectile_resolved)
+		player.respawned.disconnect(projectile_manager.clear)
 	projectile_manager = manager
-	manager.resolved.connect(_on_projectile_resolved)
-	player.respawned.connect(manager.clear)
+	if is_instance_valid(manager):
+		manager.resolved.connect(_on_projectile_resolved)
+		player.respawned.connect(manager.clear)
 
 
 ## Called by the presenting visual, which alone knows which mount is drawn.
@@ -314,7 +322,7 @@ func request_melee() -> bool:
 	var exclusions := hit_exclusions.duplicate()
 	exclusions.append(player.get_rid())
 	var result := GunplayMelee.resolve(player.get_world_3d().direct_space_state, aim.origin,
-		_intended_direction(aim), exclusions)
+		_intended_direction(aim), exclusions, damage_policy)
 	# The strike always reports, so the viewmodel can swing on a miss as well;
 	# only the returned value says whether something was actually in reach.
 	var landed := not result.is_empty()
@@ -415,10 +423,12 @@ func _fire() -> void:
 	if _uses_lab_projectiles():
 		var exclusions := hit_exclusions.duplicate()
 		exclusions.append(player.get_rid())
-		result = projectile_manager.launch(eye, visible_muzzle, sampled, config, exclusions)
+		var policy: Callable = projectile_damage_policy_factory.call() if projectile_damage_policy_factory.is_valid() \
+			else damage_policy
+		result = projectile_manager.launch(eye, visible_muzzle, sampled, config, exclusions, policy)
 	else:
 		result = resolver.resolve(player.get_world_3d().direct_space_state,
-			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions)
+			eye, sampled, muzzle, player.get_rid(), config, hit_exclusions, true, damage_policy)
 		# Render only along the verified segment; do not draw through close cover.
 		if (result["position"] as Vector3 - muzzle).dot(sampled) > 0.0:
 			result["tracer_origin"] = visible_muzzle

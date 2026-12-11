@@ -4,7 +4,7 @@ extends Control
 ## the settings are reachable without the Godot editor.
 
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
-const ARENA_LAB := "res://labs/arena_lab/arena_lab.tscn"
+const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"

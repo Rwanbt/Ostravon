@@ -53,7 +53,7 @@ func has_capacity() -> bool:
 
 
 func launch(eye: Vector3, muzzle: Vector3, direction: Vector3, config: GunplayConfig,
-		exclusions: Array[RID]) -> Dictionary:
+		exclusions: Array[RID], damage_policy: Callable = Callable()) -> Dictionary:
 	_next_id += 1
 	var id := _next_id
 	if active.size() >= MAX_ACTIVE:
@@ -67,7 +67,7 @@ func launch(eye: Vector3, muzzle: Vector3, direction: Vector3, config: GunplayCo
 	if bearing.dot(direction) <= 0.0:
 		bearing = direction
 	var state := LabProjectileState.new()
-	state.setup(id, muzzle, bearing, config, exclusions)
+	state.setup(id, muzzle, bearing, config, exclusions, damage_policy)
 	_update_gravity(state, get_tree().get_nodes_in_group(LabGravityVolume.GROUP))
 	state.pending_obstruction = LabProjectileSimulator.cast(space, eye, muzzle, exclusions)
 	active.append(state)

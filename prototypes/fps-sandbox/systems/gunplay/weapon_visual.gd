@@ -395,6 +395,8 @@ func _update_cameras(delta: float, cfg: GunplayConfig, third: bool) -> void:
 		2.0 * atan(tan(deg_to_rad(_camera.base_fov) * 0.5) / cfg.scope_zoom))
 	_camera.weapon_kick = _camera_kick
 	_camera.weapon_aim_recoil = _weapon.aim_recoil if _weapon.equipped else Vector2.ZERO
+	if observer:
+		return
 	_third_camera.fov = lerpf(70.0, cfg.aim_fov, _aim)
 	var shoulder := GunplayHitscan.shoulder_offset(_aim, _weapon.handling.stance, third and _weapon.equipped)
 	var camera_blend := 1.0 - exp(-12.0 * delta)
