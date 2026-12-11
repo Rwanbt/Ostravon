@@ -226,7 +226,12 @@ func _tool_strike(event: InputEvent) -> void:
 	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped() or not _can_strike():
 		return
 	get_viewport().set_input_as_handled()
-	if _swing_cooldown > 0.0 or _view == null or not _view.swing():
+	if _swing_cooldown > 0.0 or _view == null:
+		return
+	var contact := {}
+	if _forestry != null and _equipment.matches_tool(PhysicalTimber.REQUIRED_TOOL):
+		contact = _forestry.preview_contact()
+	if not _view.swing(contact):
 		return
 	_strike_instance = _equipment.active_tool()["instance_id"]
 	_swing_cooldown = SWING_INTERVAL
@@ -244,7 +249,9 @@ func _physics_process(delta: float) -> void:
 	_impact_pending = false
 	if _forestry != null and _can_strike() \
 			and _equipment.active_tool().get("instance_id", 0) == _strike_instance:
-		_forestry.strike(_equipment)
+		var contact := _forestry.strike(_equipment)
+		if not contact.is_empty():
+			_view.confirm_contact(contact["point"])
 
 
 func _tool_equipped() -> bool:

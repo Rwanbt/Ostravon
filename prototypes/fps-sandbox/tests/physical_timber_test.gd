@@ -128,9 +128,13 @@ func _run() -> void:
 	var flank := Vector3.UP.cross(body.global_basis.y).normalized()
 	_pose(Vector3(cut_point.x, 0.04, cut_point.z) + flank * 1.32, cut_point)
 	await _swing()
-	var log_body := _timber.get_node_or_null("CutLog") as StaticBody3D
+	var log_body := _timber.get_node_or_null("CutLog") as RigidBody3D
 	_check(_timber.state == PhysicalTimber.State.LOG_READY and log_body != null,
-		"One axe hit on the stopped trunk places a separate log")
+		"One axe hit separates a dynamic log from the stopped trunk")
+	_check(is_instance_valid(body) and body.freeze, "The upper trunk stays in its settled pose")
+	if log_body != null:
+		_check(log_body.global_position.distance_to(cut_point) < 0.9,
+			"The recoverable wood comes from the struck section")
 	_check(_wood() == initial_wood, "Cut stock stays in the world before recovery")
 	if log_body == null:
 		_finish()
@@ -154,9 +158,36 @@ func _run() -> void:
 	await process_frame
 	_check(_timber.has_node("Stump") and not _timber.has_node("CutLog"),
 		"Pickup removes only the recoverable log")
+	_check(is_instance_valid(body), "Recovery preserves the rest of the original trunk")
 	_verify_active_drop()
-	await physics_frame
+	await _verify_obstacle_arrests_trunk(foot + Vector3(14, 0, 9))
 	_finish()
+
+
+func _verify_obstacle_arrests_trunk(foot: Vector3) -> void:
+	var obstacle := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.75, 1.4, 2.8)
+	shape.shape = box
+	obstacle.add_child(shape)
+	current_scene.add_child(obstacle)
+	obstacle.global_position = foot + Vector3(2.7, 0.7, 0)
+	var tree := PhysicalTimber.new()
+	current_scene.add_child(tree)
+	tree.global_position = foot
+	await physics_frame
+	for hit in PhysicalTimber.CHOPS_TO_FELL:
+		tree.call("_chop", foot + Vector3(-0.15, 0.52, 0), Vector3.LEFT)
+	var body := tree.get_node("FallingTrunk") as RigidBody3D
+	for frame in range(600):
+		if tree.state == PhysicalTimber.State.FALLEN:
+			break
+		await physics_frame
+	_check(tree.state == PhysicalTimber.State.FALLEN and body.freeze,
+		"The trunk can settle against an obstacle")
+	_check(body.global_basis.y.dot(Vector3.UP) > 0.15,
+		"The obstacle supports the trunk above a flat floor pose")
 
 
 func _points_unchanged(before: Dictionary) -> bool:
@@ -219,9 +250,7 @@ func _check_localisation(first_cells: Dictionary) -> void:
 		var angle := atan2(point.z, point.x)
 		sectors[int(floor((angle + PI) / TAU * grid.sectors)) % grid.sectors] = true
 		bands[int(point.y / TrunkDamageGrid.TRUNK_TOP * grid.bands)] = true
-		var mark := _timber.mark(cell)
-		_check(mark != null and mark.global_position.distance_to(_timber.to_global(point)) < 0.12,
-			"The notch sits on its recorded impact")
+		_check(_cut_recedes_from(point), "The bark collider recedes at the recorded impact")
 		if grid.group_damage(cell) > grid.damage(cell) + 0.001:
 			adjacent = true
 		if is_equal_approx(grid.group_damage(cell), grid.damage(cell)):
@@ -245,6 +274,16 @@ func _check_localisation(first_cells: Dictionary) -> void:
 		_timber.mesh_update_count, _timber.mesh_update_usec, _timber.mesh_update_max_usec])
 	var bias := grid.damage_bias()
 	_check(bias.length() > 0.9, "The damaged zone carries a direction")
+
+
+func _cut_recedes_from(point: Vector3) -> bool:
+	var radial := Vector3(point.x, 0.0, point.z).normalized()
+	var start := _timber.to_global(point + radial * 0.25)
+	var end := _timber.to_global(point - radial * 0.20)
+	var test := PhysicsRayQueryParameters3D.create(start, end, 1, [_player.get_rid()])
+	var contact := _timber.get_world_3d().direct_space_state.intersect_ray(test)
+	return contact.get("collider") == _timber.get_node("StandingTrunk") \
+		and Vector3(contact["position"]).distance_to(start) > 0.26
 
 
 func _verify_active_drop() -> void:
