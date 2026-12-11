@@ -1,0 +1,499 @@
+extends "res://systems/character/groom/groom_backend.gd"
+## Diagnostic consumer of the common GroomBackend contract. Guide lines are
+## deliberately not production hair cards, nor a skin coverage overlay.
+const Roots = preload("res://systems/character/groom/anatomy/scalp_root_set.gd")
+const Set = preload("res://systems/character/groom/data/guide_set.gd")
+const Colliders = preload("res://systems/character/groom/anatomy/body_colliders.gd")
+const Dynamics = preload("res://systems/character/groom/simulation/guide_dynamics.gd")
+const PickSurface = preload("res://systems/character/groom/anatomy/body_pick_surface.gd")
+const Expansion = preload("res://systems/character/groom/rendering/follicle_expansion.gd")
+const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
+const FiberMesh = preload("res://systems/character/groom/rendering/fiber_preview_mesh.gd")
+const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
+const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
+const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
+const AccessoryPreview = preload("res://systems/character/groom/rendering/guide_accessory_preview.gd")
+var body: MeshInstance3D
+var node: MeshInstance3D
+var root_set: Roots = Roots.new()
+var fitted: Dictionary = {}
+var body_colliders: Colliders = Colliders.new()
+var dynamics: Dynamics = Dynamics.new()
+var colliders: Array[Dictionary] = []
+var posed_curves: Dictionary[int, PackedVector3Array] = {}
+var expanded_curves: Dictionary[int,PackedVector3Array] = {}
+var _expansion: Expansion = Expansion.new()
+var _neutral_roots: Dictionary = {}
+var _expansion_ids: Array[int] = []
+var _dense_preview: bool = false
+var _blend_preview: bool = false
+var _expansion_suspended: bool = false
+var _expansion_dirty: bool = false
+var _profiles: Dictionary = {}
+var _groups: Dictionary = {}
+var _accessories: Dictionary = {}
+var _volume_options: Dictionary = {}
+var _anatomical_preview: bool = false
+var _flow_strength: float = 0.0
+var _scalp_preview: ScalpPreview = ScalpPreview.new()
+var _rest_curves: Dictionary[int, PackedVector3Array] = {}
+var _parameters: Dictionary = {}
+var _morphs: Dictionary = {}
+var _frame: PoseFrame
+var _needs_refit: bool = true
+var _simulation: bool = false
+var _selection: Array[int] = []
+var _group_preview: bool = false
+var _material: StandardMaterial3D
+var fiber_node: MeshInstance3D
+var fiber_material: StandardMaterial3D
+var hair_material: ShaderMaterial
+var _hair_shader: bool = false
+var fiber_stats: Dictionary = {}
+var accessory_preview: AccessoryPreview = AccessoryPreview.new()
+var _fiber_preview: bool = false
+var _fibers_per_root: int = 4
+var _fiber_visual_scale: float = 1.0
+var _fiber_dirty: bool = true
+var error: String = ""
+
+func bind(new_body: MeshInstance3D, _surface: ShaderMaterial) -> bool:
+	if new_body == null or FileAccess.get_sha256(Roots.CANONICAL_PATH)!=Set.TABLE_SHA256 or not root_set.load_canonical(new_body.mesh):
+		return false
+	body = new_body
+	var neutral: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_neutral_roots = SkinSurface.evaluate_roots(neutral,root_set.triangles,root_set.weights)
+	if _neutral_roots.is_empty():
+		return false
+	node = MeshInstance3D.new()
+	node.name = "GroomGuidePreview"
+	_material = StandardMaterial3D.new()
+	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_material.vertex_color_use_as_albedo = true
+	node.material_override = _material
+	body.add_child(node)
+	fiber_node = MeshInstance3D.new()
+	fiber_node.name = "GroomFiberPreview"
+	fiber_material = StandardMaterial3D.new()
+	fiber_material.albedo_color = Color("#39251b")
+	fiber_material.vertex_color_use_as_albedo = true
+	fiber_material.roughness = 0.58
+	fiber_material.metallic_specular = 0.25
+	fiber_material.anisotropy_enabled = true
+	fiber_material.anisotropy = 0.65
+	hair_material = HairMaterial.create(fiber_material.albedo_color)
+	fiber_node.material_override = fiber_material
+	fiber_node.hide()
+	body.add_child(fiber_node)
+	accessory_preview.bind(body)
+	_needs_refit = true
+	return true
+
+func apply(document: GroomDocument, morphs: Dictionary) -> bool:
+	if not is_instance_valid(body) or document == null or not document.uses_curves():
+		return false
+	if fitted.is_empty() or morphs!=_morphs:
+		var candidate: Dictionary = root_set.evaluate(body)
+		if candidate.is_empty():
+			return false
+		fitted = candidate
+		_morphs = morphs.duplicate()
+		_needs_refit = true
+	_rest_curves.clear()
+	for id: int in document.curves.ids():
+		_rest_curves[id] = document.curves.points(id)
+	var ids: Array[int] = document.curves.ids()
+	var profiles: Dictionary = {}
+	var groups: Dictionary = {}
+	for id: int in ids:
+		profiles[id] = document.curves.profile_for(id)
+		groups[id] = document.curves.group_of(id)
+	var accessories: Dictionary = document.curves.accessories()
+	var changed: bool = ids!=_expansion_ids or (_blend_preview and (profiles!=_profiles or groups!=_groups or (not _volume_options.is_empty() and accessories!=_accessories)))
+	_accessories = accessories
+	_expansion_ids = ids
+	_profiles = profiles
+	_groups = groups
+	_expansion_dirty = _expansion_dirty or changed
+	if not _expansion_suspended and _expansion_dirty and not _configure_expansion():
+		return false
+	_parameters = document.curves.parameters()
+	accessory_preview.set_records(_accessories)
+	_simulation = false
+	error = ""
+	return true
+
+func enable_simulation(document: GroomDocument, selected: Array[int], surface: PickSurface = null, attachment: Dictionary = {}) -> bool:
+	if _frame == null or colliders.is_empty() or document == null or not document.uses_curves() or not dynamics.configure(document.curves,fitted,selected):
+		return false
+	if surface!=null and not dynamics.enable_static_surface(surface):
+		return false
+	if not attachment.is_empty() and not dynamics.enable_attachment(attachment):
+		return false
+	if not dynamics.reset(_frame):
+		dynamics.disable_static_surface()
+		dynamics.disable_attachment()
+		return false
+	_simulation = true
+	_update_simulated_curves()
+	_rebuild()
+	return true
+
+## Use an independent BVH: brush picking remains attached to the rest mesh.
+func enable_posed_simulation(document: GroomDocument, selected: Array[int], attachment: Dictionary = {}) -> bool:
+	if _frame==null or document==null or not document.uses_curves():
+		return false
+	var surface := PickSurface.new()
+	if not surface.fit(body) or not surface.prepare_skin(body,_frame):
+		return false
+	if not dynamics.configure(document.curves,fitted,selected):
+		return false
+	if not attachment.is_empty() and not dynamics.enable_attachment(attachment):
+		return false
+	if not dynamics.enable_posed_surface(surface,root_set.triangles,root_set.weights):
+		return false
+	if not dynamics.reset(_frame):
+		dynamics.disable_posed_surface()
+		dynamics.disable_attachment()
+		return false
+	_simulation = true
+	_update_simulated_curves()
+	_rebuild()
+	return true
+
+func stop_simulation() -> void:
+	_simulation = false
+	dynamics.disable_static_surface()
+	dynamics.disable_posed_surface()
+	dynamics.disable_attachment()
+	if _frame != null:
+		_update_rest_curves(_frame)
+		_rebuild()
+
+func simulating() -> bool:
+	return _simulation
+
+func _configure_expansion() -> bool:
+	if _expansion_ids.is_empty():
+		_expansion_dirty = false
+		return true
+	var ok: bool
+	if _blend_preview:
+		ok = _expansion.configure_blend(_neutral_roots.positions,_neutral_roots.normals,_expansion_ids,_profiles,_blend_labels())
+	else:
+		ok = _expansion.configure(_neutral_roots.positions,_neutral_roots.normals,_expansion_ids)
+	_expansion_dirty = not ok
+	return ok
+
+## Accessory membership is an independent partition of the authored groups.
+func _blend_labels() -> Dictionary:
+	if _volume_options.is_empty() or _accessories.is_empty():
+		return _groups
+	var memberships: Dictionary = {}
+	for id: int in _accessories:
+		for member: int in _accessories[id].members:
+			memberships[member] = id
+	var partitions: Dictionary = {}
+	var labels: Dictionary = {}
+	for id: int in _expansion_ids:
+		var key := Vector2i(_groups.get(id,-1),memberships.get(id,-1))
+		if not partitions.has(key):
+			partitions[key] = partitions.size()
+		labels[id] = partitions[key]
+	return labels
+
+
+## Dense interpolation is an authoring preview, not a per-pointer-event job.
+## Defer its rebuild until the edit transaction closes.
+func suspend_blend_preview(suspended: bool) -> bool:
+	if (not _blend_preview and not _fiber_preview) or _expansion_suspended==suspended:
+		return true
+	_expansion_suspended = suspended
+	if not suspended and _expansion_dirty and not _configure_expansion():
+		return false
+	_update_expansion()
+	_rebuild()
+	return true
+
+func set_blend_preview(enabled: bool) -> bool:
+	var previous: bool = _blend_preview
+	_blend_preview = enabled
+	_expansion_suspended = false
+	if not _configure_expansion():
+		_blend_preview = previous
+		return false
+	_update_expansion()
+	_rebuild()
+	return true
+
+func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0) -> bool:
+	if not is_finite(flow_strength) or flow_strength<0.0 or flow_strength>1.0 or (flow_strength>0.0 and not anatomical):
+		return false
+	if anatomical and volume_options.is_empty():
+		return false
+	var maximum: int = FiberMesh.MAX_FIBERS if volume_options.is_empty() else VolumeMesh.MAX_FIBERS
+	if fibers_per_root<1 or fibers_per_root>maximum or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0:
+		return false
+	var previous: Dictionary = _volume_options
+	_volume_options = volume_options.duplicate(true) if enabled else {}
+	if _blend_preview and previous.is_empty()!=_volume_options.is_empty():
+		if not _configure_expansion():
+			_volume_options = previous
+			return false
+		_update_expansion()
+	_fiber_preview = enabled
+	_anatomical_preview = enabled and anatomical
+	_flow_strength = flow_strength if _anatomical_preview else 0.0
+	if not enabled and is_instance_valid(fiber_node):
+		fiber_node.mesh = null
+		fiber_stats.clear()
+	_fibers_per_root = fibers_per_root
+	_fiber_visual_scale = visual_scale
+	_fiber_dirty = true
+	_rebuild()
+	return not enabled or _simulation or not fiber_stats.is_empty()
+
+func set_fiber_color(color: Color) -> void:
+	if fiber_material==null or hair_material==null:
+		return
+	if HairMaterial.configure(hair_material,{"color":color}):
+		fiber_material.albedo_color = Color(color.r,color.g,color.b,1.0)
+
+
+## Material-only operations: no mesh rebuild, document change or pose update.
+func set_hair_shader(enabled: bool) -> bool:
+	if not is_instance_valid(fiber_node) or hair_material==null:
+		return false
+	_hair_shader = enabled
+	fiber_node.material_override = hair_material if enabled else fiber_material
+	return true
+
+
+func set_hair_settings(settings: Dictionary) -> bool:
+	if hair_material==null or not HairMaterial.configure(hair_material,settings):
+		return false
+	if settings.has("color"):
+		var color: Color = settings.color
+		fiber_material.albedo_color = Color(color.r,color.g,color.b,1.0)
+	return true
+
+
+func _update_fiber_mesh() -> void:
+	if not is_instance_valid(fiber_node):
+		return
+	if not _fiber_preview or _simulation or _expansion_suspended:
+		fiber_node.hide()
+		return
+	if _fiber_dirty:
+		var curves: Dictionary[int,PackedVector3Array] = posed_curves.duplicate()
+		curves.merge(expanded_curves)
+		var started: int = Time.get_ticks_usec()
+		var result: Dictionary
+		var attachment_stats: Dictionary = {}
+		if _volume_options.is_empty():
+			result = FiberMesh.build(curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale)
+		else:
+			var prepared: Dictionary = _prepare_volume_curves()
+			if prepared.is_empty():
+				result = {}
+			else:
+				var options: Dictionary = _volume_options.duplicate(true)
+				options.pin_fractions = prepared.pin_fractions
+				if _anatomical_preview:
+					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if _flow_strength>0.0 else {})
+				else:
+					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
+				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
+					"attachment_max_error_m":prepared.max_handle_error_m}
+
+		fiber_stats = {}
+		if result.is_empty():
+			fiber_node.mesh = null
+			fiber_node.hide()
+			_fiber_dirty = false
+			return
+		fiber_node.mesh = result.mesh if result.fibers>0 else null
+		fiber_stats = {"fibers":result.fibers,"vertices":result.vertices,"triangles":result.triangles,"skipped_roots":result.skipped_roots,"build_ms":(Time.get_ticks_usec()-started)/1000.0}
+		if not _volume_options.is_empty():
+			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
+				if result.has(key):
+					fiber_stats[key] = result[key]
+			fiber_stats.merge(attachment_stats)
+		_fiber_dirty = false
+	fiber_node.visible = fiber_node.mesh!=null
+
+func _prepare_volume_curves() -> Dictionary:
+	var parents: Dictionary = {}
+	var sources: Dictionary = {}
+	for id: int in expanded_curves:
+		parents[id] = _expansion.parent_of(id)
+		sources[id] = _expansion.blend_sources(id)
+	var prepared: Dictionary = AttachedExpansion.correct(expanded_curves,posed_curves,parents,_accessories,accessory_preview.fit_status,sources)
+	if prepared.is_empty():
+		return {}
+	var curves: Dictionary[int,PackedVector3Array] = posed_curves.duplicate()
+	curves.merge(prepared.curves)
+	prepared.curves = curves
+	return prepared
+
+
+## Groups are deliberately protected in this first flow pass: a sculpted
+## braid has no persistent procedural recipe from which to infer safe blends.
+func _flow_labels(curves: Dictionary) -> Dictionary:
+	var memberships: Dictionary = {}
+	for record: Dictionary in _accessories.values():
+		for member: int in record.members:
+			memberships[member] = true
+	var labels: Dictionary = {}
+	var partitions: Dictionary = {}
+	for id: int in Roots.CANONICAL_COUNT:
+		var parent: int = id if posed_curves.has(id) else _expansion.parent_of(id)
+		if not curves.has(id) or parent<0 or _groups.get(parent,-1)>=0 or memberships.has(parent):
+			labels[id] = id+Roots.CANONICAL_COUNT
+			continue
+		var profile: int = _profiles.get(parent,-1)
+		if not partitions.has(profile):
+			partitions[profile] = partitions.size()
+		labels[id] = partitions[profile]
+	return labels
+
+
+func set_dense_preview(enabled: bool) -> void:
+	_dense_preview = enabled
+	_update_expansion()
+	_rebuild()
+
+func _update_expansion() -> void:
+	_fiber_dirty = true
+	expanded_curves.clear()
+	# Children are a rest-authoring preview only. A partial solver sample
+	# cannot legitimately be expanded into a fully simulated coiffure.
+	if not _dense_preview or _expansion_suspended or _simulation or _frame==null or fitted.is_empty() or _expansion_ids.is_empty():
+		return
+	var head: Transform3D = _frame.skin_transform(&"head").orthonormalized()
+	var positions: PackedVector3Array = head*fitted.positions
+	var normals := PackedVector3Array()
+	for normal: Vector3 in fitted.normals:
+		normals.append((head.basis*normal).normalized())
+	expanded_curves = _expansion.expand(positions,normals,posed_curves)
+
+func set_group_preview(enabled: bool) -> void:
+	if _group_preview==enabled:
+		return
+	_group_preview = enabled
+	_rebuild()
+
+static func group_color(group: int) -> Color:
+	return Color.from_hsv(fposmod(0.58+group*0.381966,1.0),0.60,1.0)
+
+func guide_color(id: int) -> Color:
+	if _selection.has(id):
+		return Color("#58f1ce")
+	var group: int = _groups.get(id,-1)
+	if _group_preview and group>=0:
+		# Distinguish saved membership from the temporary mint selection.
+		return group_color(group)
+	return Color("#e0ab72")
+
+func set_selection(selection: Array[int]) -> void:
+	if _selection==selection:
+		return
+	_selection = selection.duplicate()
+	_rebuild()
+
+func publish_pose(frame: PoseFrame) -> void:
+	if frame == null or not frame.rest.has(&"head") or not frame.pose.has(&"head"):
+		error = "Head pose unavailable"
+		accessory_preview.invalidate("head_pose_unavailable")
+		return
+	_frame = frame
+	if _needs_refit:
+		if not body_colliders.fit(body,frame):
+			error = "Anatomical collision fit failed"
+			accessory_preview.invalidate("anatomical_fit_failed")
+			return
+		_needs_refit = false
+	colliders = body_colliders.posed(frame)
+	if colliders.is_empty():
+		error = "Stale anatomical collision fit"
+		accessory_preview.invalidate("anatomical_fit_stale")
+		return
+	if _simulation:
+		var active_colliders: Array[Dictionary] = []
+		if not dynamics.static_surface_enabled() and not dynamics.posed_surface_enabled():
+			active_colliders = colliders
+		if not dynamics.advance(frame,active_colliders):
+			var attachment: Dictionary = dynamics.attachment_metrics()
+			error = "CPU diagnostic step rejected" if attachment.is_empty() else "Attache non convergée · "+str(attachment.get("last_attempt",{}))
+			stop_simulation()
+			return
+		_update_simulated_curves()
+	else:
+		_update_rest_curves(frame)
+	_rebuild()
+
+func follicle_frame(id: int) -> Transform3D:
+	if _frame == null or fitted.is_empty() or id<0 or id>=fitted.positions.size():
+		return Transform3D.IDENTITY
+	return (_frame.skin_transform(&"head")*Transform3D(fitted.frames[id],fitted.positions[id])).orthonormalized()
+
+func accessory_rest_axis(posed_axis: Vector3) -> Vector3:
+	if _frame==null or not posed_axis.is_finite() or posed_axis.is_zero_approx():
+		return Vector3.ZERO
+	var head_basis: Basis = _frame.skin_transform(&"head").basis
+	if not head_basis.is_finite() or absf(head_basis.determinant()-1.0)>0.001:
+		return Vector3.ZERO
+	return (head_basis.orthonormalized().inverse()*posed_axis).normalized()
+
+func set_accessories_suppressed(suppressed: bool) -> void:
+	accessory_preview.set_suppressed(suppressed)
+
+func _update_rest_curves(frame: PoseFrame) -> void:
+	posed_curves.clear()
+	var head: Transform3D = frame.skin_transform(&"head")
+	for id: int in _rest_curves:
+		var anchor: Transform3D = (head*Transform3D(fitted.frames[id],fitted.positions[id])).orthonormalized()
+		posed_curves[id] = anchor*_rest_curves[id]
+	accessory_preview.refresh(_rest_curves,posed_curves,head.basis)
+	_update_expansion()
+
+func _update_simulated_curves() -> void:
+	accessory_preview.invalidate("simulation_not_qualified")
+	expanded_curves.clear()
+	posed_curves.clear()
+	for id: int in dynamics.ids():
+		posed_curves[id] = dynamics.points(id)
+
+func _rebuild() -> void:
+	if not is_instance_valid(node):
+		return
+	_update_fiber_mesh()
+	var mesh := ImmediateMesh.new()
+	var show_guides: bool = not fiber_node.visible or _group_preview
+	if fiber_node.visible:
+		for id: int in _selection:
+			if posed_curves.has(id):
+				show_guides = true
+				break
+	if not posed_curves.is_empty() and show_guides:
+		mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+		if not fiber_node.visible:
+			for id: int in expanded_curves:
+				_append_lines(mesh,expanded_curves[id],Color("#806d59"))
+		for id: int in posed_curves:
+			if fiber_node.visible and not _group_preview and not _selection.has(id):
+				continue
+			var points: PackedVector3Array = posed_curves[id]
+			var color: Color = guide_color(id)
+			_append_lines(mesh,points,color)
+		mesh.surface_end()
+	node.mesh = mesh
+
+func _append_lines(mesh: ImmediateMesh, points: PackedVector3Array, color: Color) -> void:
+	for i: int in range(1,points.size()):
+		mesh.surface_set_color(color)
+		mesh.surface_add_vertex(points[i-1])
+		mesh.surface_set_color(color)
+		mesh.surface_add_vertex(points[i])
