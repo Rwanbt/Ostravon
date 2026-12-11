@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "seed": 73191,
+  "uv_atlas": "MPFB HM08",
+  "maps": {
+    "skin_regions.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "631b93f0ee6b7b2f66acb46fbf01b1a3650455bb8feae5a93ba8c24024ce74c1"
+    },
+    "skin_details.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "fdfbfefe474a54686d8612de6b5ef596913fd92dd4fb79bac60584888c38b833"
+    },
+    "skin_pore_normal.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "295c348257cb9a99d462746d1d7eb58b311cee4aa1180abac78c1b17c143b4a8"
+    },
+    "skin_wrinkle_normal.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "1b20337b8a39dcfca324f0cc00db88c2c250f362cd6a0ef1a264759923c39fed"
+    }
+  },
+  "source_masks": {
+    "mpfb_face.jpg": "6f2d7abee30d63378b7b4214cf43a47d4cae65d967c12b34e365e058448b96df",
+    "mpfb_lips.jpg": "572630c2b4bb061dfd3b5bb75228615527442296b0db40feffffb0d439e8c203",
+    "mpfb_eyelids.jpg": "2b6f41d6c51f1a991f715025f87a0c8626c889201c8fe9c12514fcc579710532"
+  },
+  "license": "CC0-1.0",
+  "limitations": "Procedural detail approximations, not measured PBR scans."
+}
