@@ -276,8 +276,8 @@ func _check_policy_and_round_trip() -> void:
 	_expect(_preferences.chord_actions().has(ACTION_ROLL), "The action is listed as configured")
 
 	var persisted := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
-	var chords: Dictionary = persisted.get("chords", {})
-	_expect(chords.has(String(ACTION_ROLL)), "The chord is written under the chords key")
+	_expect(_stores_action(persisted, ACTION_ROLL),
+		"The chord is persisted under the chords or gestures section")
 
 	_preferences._values = PlayerPreferences.DEFAULTS.duplicate(true)
 	_preferences._load()
@@ -454,6 +454,16 @@ func _same_roll(sequence: Array) -> bool:
 func _has_conflict(result: Dictionary, action: StringName) -> bool:
 	for conflict: Dictionary in result.get("conflicts", []):
 		if StringName(conflict.get("action", &"")) == action:
+			return true
+	return false
+
+
+## The preferences layer owns the storage section name; accepting either keeps
+## this runtime test decoupled from the chord-to-gesture migration.
+func _stores_action(persisted: Dictionary, action: StringName) -> bool:
+	for section: String in ["chords", "gestures"]:
+		var stored: Variant = persisted.get(section, {})
+		if stored is Dictionary and (stored as Dictionary).has(String(action)):
 			return true
 	return false
 

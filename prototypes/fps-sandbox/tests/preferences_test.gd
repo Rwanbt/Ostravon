@@ -28,6 +28,7 @@ func _run() -> void:
 	await _check_applies_to_network_avatar()
 	_check_mobility_preferences()
 	_check_rejects_invalid_values()
+	_check_gesture_persistence_and_migration()
 	await _check_display_is_transactional()
 	await _check_slider_saves_are_debounced()
 	await _check_every_setting_has_an_effect()
@@ -143,6 +144,104 @@ func _check_rejects_invalid_values() -> void:
 	_expect(is_equal_approx(_preferences.gamepad.get_value(&"curve"), GamepadSettings.DEFAULTS[&"curve"])
 		and _preferences.gamepad.get_value(&"invert_x") == GamepadSettings.DEFAULTS[&"invert_x"],
 		"Gamepad values with wrong types fall back to their defaults")
+	_clean()
+	_reload()
+
+
+## Gestures are the v5 replacement of the chord arrays: the legacy section
+## migrates to combo gestures, timed kinds persist, and a hand-edited file keeps
+## every entry it can still validate.
+func _check_gesture_persistence_and_migration() -> void:
+	var chord := [
+		{"pad_button": int(JOY_BUTTON_LEFT_SHOULDER)},
+		{"pad_button": int(JOY_BUTTON_A)},
+	]
+	_write_json(PREFERENCES_PATH, {"version": 4, "chords": {
+		"jump": chord, "reload": [{"pad_button": int(JOY_BUTTON_Y)}]}})
+	_reload()
+	var migrated := _preferences.gesture_for(&"jump")
+	_expect(String(migrated.get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO
+		and GamepadChords.sequence_equal(migrated.get("sequence", []), chord),
+		"A legacy chords array migrates to a combo gesture")
+	_expect(_preferences.chord_for(&"jump").size() == 2
+		and _preferences.chord_actions().has(&"jump"),
+		"The legacy chord accessors still read the migrated combo")
+
+	var long_gesture := {"kind": PlayerPreferences.GESTURE_KIND_LONG,
+		"source": {"pad_button": int(JOY_BUTTON_X)}, "hold": PlayerPreferences.GESTURE_LONG_HOLD}
+	_expect(bool(_preferences.set_gesture(&"interact", long_gesture).get("ok", false)),
+		"A long press gesture is accepted")
+	var stored_long := _preferences.gesture_for(&"interact")
+	_expect(String(stored_long.get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG
+		and is_equal_approx(float(stored_long.get("hold", 0.0)), PlayerPreferences.GESTURE_LONG_HOLD)
+		and GamepadChords.primitive_equal(stored_long.get("source", {}), long_gesture["source"]),
+		"The long press keeps its source and hold duration")
+
+	var double_gesture := {"kind": PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"source": {"pad_button": int(JOY_BUTTON_Y)}, "window": PlayerPreferences.GESTURE_DOUBLE_WINDOW}
+	_expect(bool(_preferences.set_gesture(&"reload", double_gesture).get("ok", false)),
+		"A double press gesture replaces the migrated combo of the same action")
+	var stored_double := _preferences.gesture_for(&"reload")
+	_expect(String(stored_double.get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE
+		and is_equal_approx(float(stored_double.get("window", 0.0)), PlayerPreferences.GESTURE_DOUBLE_WINDOW),
+		"The double press keeps its source and window")
+	_expect(_preferences.chord_for(&"reload").is_empty(),
+		"A timed gesture is invisible to the legacy chord accessor")
+
+	for invalid: Dictionary in [{}, {"kind": "teleport", "source": {"pad_button": int(JOY_BUTTON_A)}},
+			{"kind": PlayerPreferences.GESTURE_KIND_COMBO, "sequence": []},
+			{"kind": PlayerPreferences.GESTURE_KIND_COMBO, "sequence": [{"pad_button": 999}]},
+			{"kind": PlayerPreferences.GESTURE_KIND_LONG, "source": {}}]:
+		_expect(not bool(_preferences.set_gesture(&"jump", invalid).get("ok", false)),
+			"An invalid gesture is refused: %s" % var_to_str(invalid))
+	_expect(GamepadChords.gesture_equal(_preferences.gesture_for(&"jump"), migrated),
+		"A refused gesture never replaces the stored one")
+
+	var duplicate := _preferences.set_gesture(&"jump", long_gesture)
+	_expect(not bool(duplicate.get("ok", false))
+		and bool(duplicate.get("errors", []).size() > 0),
+		"A gesture already owned by another action is refused")
+	_expect(String(_preferences.gesture_for(&"interact").get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG,
+		"The refused duplicate does not displace the first action")
+
+	_preferences.save()
+	var saved := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "test")
+	_expect(int(saved.get("version", 0)) == PlayerPreferences.FORMAT_VERSION
+		and saved.has("gestures") and not saved.has("chords"),
+		"Format 5 writes the gestures section and drops the legacy chords key")
+	var saved_gestures: Dictionary = saved.get("gestures", {})
+	_expect(String(saved_gestures.get("jump", {}).get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO
+		and String(saved_gestures.get("interact", {}).get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG
+		and String(saved_gestures.get("reload", {}).get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"The saved gestures keep their kind through a JSON round-trip")
+	_reload()
+	_expect(GamepadChords.gesture_equal(_preferences.gesture_for(&"interact"), long_gesture)
+		and String(_preferences.gesture_for(&"reload").get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"The gestures survive a restart")
+
+	_write_json(PREFERENCES_PATH, {"version": PlayerPreferences.FORMAT_VERSION, "gestures": {
+		"jump": {"kind": PlayerPreferences.GESTURE_KIND_LONG,
+			"source": {"pad_button": int(JOY_BUTTON_X)}, "hold": PlayerPreferences.GESTURE_LONG_HOLD},
+		"reload": {"kind": "teleport", "source": {"pad_button": int(JOY_BUTTON_Y)}},
+		"interact": {"kind": PlayerPreferences.GESTURE_KIND_COMBO, "sequence": []},
+		"not_an_action": {"pad_button": int(JOY_BUTTON_A)},
+	}})
+	_reload()
+	_expect(String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG
+		and _preferences.gesture_for(&"reload").is_empty()
+		and _preferences.gesture_for(&"interact").is_empty(),
+		"A hand-edited file keeps every gesture it can validate and drops the others")
+	_expect(not _preferences.gesture_actions().has(&"not_an_action"),
+		"A stored gesture for an unknown action is dropped")
+
+	_expect(bool(_preferences.reset_gestures().get("ok", false))
+		and _preferences.gesture_actions().is_empty(),
+		"Resetting the gestures clears every action")
+	_expect(bool(_preferences.set_gesture(&"jump", long_gesture).get("ok", false)),
+		"A gesture is assigned before the gamepad reset")
+	_preferences.reset_gamepad()
+	_expect(_preferences.gesture_actions().is_empty(),
+		"Resetting the gamepad clears the gestures with the tuning and bindings")
 	_clean()
 	_reload()
 

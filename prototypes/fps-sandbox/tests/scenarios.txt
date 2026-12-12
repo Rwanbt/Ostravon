@@ -29,6 +29,7 @@ suite|fps_feel_test|60
 suite|frame_pacing_test|144
 suite|gamepad_chord_runtime_test|60
 suite|gamepad_chords_test|60
+suite|gamepad_gestures_test|60
 suite|gamepad_settings_test|60
 suite|gamepad_tuning_panel_test|60
 suite|gamepad_tilt_test|60

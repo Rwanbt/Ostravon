@@ -1,24 +1,37 @@
 class_name GamepadChords
 extends RefCounted
 
-## Pure resolver for configurable gamepad chords.
+## Pure resolver for configurable gamepad chords and gestures.
 ##
-## A chord is an ordered array of raw gamepad primitives: zero or more held
-## modifiers followed by exactly one final trigger. Every primitive is observed
-## on one physical pad, so a modifier held on pad 0 can never complete a chord
-## with a trigger pressed on pad 1.
+## A gesture is the configurable activation attached to one InputMap action:
+##   - combo: an ordered array of raw primitives, zero or more held modifiers
+##     followed by exactly one final trigger.
+##   - long: one source primitive activated after being held `hold` seconds.
+##   - double: one source primitive pressed twice within `window` seconds.
+## Every primitive is observed on one physical pad, so a modifier held on pad 0
+## can never complete a gesture with a trigger pressed on pad 1.
 ##
 ## The resolver consumes raw InputEvents, keeps one state per (pad, action) and
 ## returns explicit transitions. It never reads InputMap, never writes global
 ## Input state and owns no node, timer or autoload: the caller decides how to
-## inject `pressed` and `released`.
+## inject `pressed` and `released`. Time-based kinds are driven by an explicit
+## `advance(delta)`, never by the engine clock, so headless runs stay
+## deterministic.
 ##
 ## Config format (JSON-safe, same primitive keys as InputBindings.to_data):
 ##   {
 ##     "dodge_roll": [{"pad_button": 4}, {"pad_button": 0}],
-##     "inspect": [{"pad_axis": 4, "pad_value": 1.0}, {"pad_button": 11}],
+##     "inspect": {"kind": "long", "source": {"pad_button": 11}, "hold": 0.45},
+##     "sprint": {"kind": "double", "source": {"pad_button": 2}, "window": 0.3},
 ##   }
-## The last primitive is the trigger; `pad_value` is normalised to -1.0/1.0.
+## A bare Array is a combo, which keeps every legacy file readable. The last
+## combo primitive is the trigger; `pad_value` is normalised to -1.0/1.0.
+## `to_data()` writes a bare Array for combos and the dictionary form for the
+## time-based kinds, so both shapes round-trip through JSON.
+##
+## Combo semantics are unchanged. Long and double report no trigger conflict
+## against a simple InputMap binding on purpose: their source is expected to sit
+## on a button whose short press keeps the plain binding.
 
 ## Same threshold as InputBindings capture: a trigger below it is not held.
 const AXIS_PRESS_THRESHOLD: float = 0.6
@@ -29,12 +42,30 @@ const PHASE_PRESSED: StringName = &"pressed"
 const PHASE_RELEASED: StringName = &"released"
 const PHASE_CANCELLED: StringName = &"cancelled"
 
+const KIND_COMBO: String = "combo"
+const KIND_LONG: String = "long"
+const KIND_DOUBLE: String = "double"
+
+## A combo stays under five primitives; the settings UI offers two to four.
+const MAX_COMBO_LENGTH: int = 4
+const DEFAULT_HOLD: float = 0.45
+const DEFAULT_WINDOW: float = 0.3
+## Accumulated deltas can land a hair under the threshold; activation must not
+## depend on float summation order. One nanosecond is far below any frame while
+## staying too small to fire the gesture early by any measurable margin.
+const TIMING_EPSILON: float = 0.000000001
+
 const _KIND_BUTTON: StringName = &"button"
 const _KIND_AXIS: StringName = &"axis"
 
-## action -> Array of normalised primitives, insertion order preserved.
-var _combos: Dictionary = {}
-## pad -> action -> matched step (0 = idle, size = pressed).
+## action -> canonical gesture, insertion order preserved. Canonical gestures:
+##   {"kind": "combo", "sequence": Array[Dictionary]}
+##   {"kind": "long", "source": Dictionary, "hold": float}
+##   {"kind": "double", "source": Dictionary, "window": float}
+var _gestures: Dictionary = {}
+## pad -> action -> state Dictionary:
+##   {"step": int, "elapsed": float, "active": bool, "presses": int}
+## `step` is the matched combo count; time-based kinds keep 1 while engaged.
 var _states: Dictionary = {}
 ## pad -> primitive key -> current sign (0 released, +/-1 held axis or button).
 var _held: Dictionary = {}
@@ -42,12 +73,12 @@ var _held: Dictionary = {}
 
 # --- Configuration -----------------------------------------------------------
 
-## Replaces every chord at once. The call is atomic: any error keeps the
+## Replaces every gesture at once. The call is atomic: any error keeps the
 ## previous configuration and returns the complete error list.
-func configure(combos: Dictionary) -> Array[String]:
+func configure(config: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var next: Dictionary = {}
-	for raw_action: Variant in combos:
+	for raw_action: Variant in config:
 		if not (raw_action is String or raw_action is StringName):
 			errors.append("Action names must be String or StringName.")
 			continue
@@ -58,78 +89,112 @@ func configure(combos: Dictionary) -> Array[String]:
 		if next.has(action):
 			errors.append("Action %s is defined more than once." % action)
 			continue
-		var primitives := _validated_sequence(combos[raw_action], action, errors)
-		if primitives.is_empty():
+		var gesture := normalise_gesture(config[raw_action])
+		if gesture.is_empty():
+			errors.append(_gesture_error(config[raw_action], action))
 			continue
-		var duplicate := find_action(primitives, action, next)
+		var duplicate := _find_duplicate(gesture, action, next)
 		if duplicate != &"":
-			errors.append("Action %s duplicates the sequence of %s." % [action, duplicate])
+			errors.append("Action %s duplicates the gesture of %s." % [action, duplicate])
 			continue
-		next[action] = primitives
+		next[action] = gesture
 	if not errors.is_empty():
 		return errors
-	_combos = next
+	_gestures = next
 	_states.clear()
 	_held.clear()
 	return errors
 
 
-## Adds or replaces one chord. Returns "" on success or a validation error.
-func set_combo(action: StringName, primitives: Array) -> String:
+## Adds or replaces the gesture of one action. `gesture` is either a bare Array
+## (combo) or one of the three gesture dictionaries. Returns "" on success.
+func set_gesture(action: StringName, gesture: Variant) -> String:
 	if String(action).is_empty():
 		return "Action names must not be empty."
-	var errors: Array[String] = []
-	var sequence := _validated_sequence(primitives, action, errors)
-	if not errors.is_empty():
-		return errors[0]
-	var duplicate := find_action(sequence, action)
+	var normalised := normalise_gesture(gesture)
+	if normalised.is_empty():
+		return _gesture_error(gesture, action)
+	var duplicate := _find_duplicate(normalised, action)
 	if duplicate != &"":
-		return "Action %s duplicates the sequence of %s." % [action, duplicate]
-	_combos[action] = sequence
+		return "Action %s duplicates the gesture of %s." % [action, duplicate]
+	_gestures[action] = normalised
 	_clear_action_state(action)
 	return ""
 
 
-func erase_combo(action: StringName) -> void:
-	_combos.erase(action)
+## Legacy entry point: assigns a combo from a bare sequence.
+func set_combo(action: StringName, primitives: Array) -> String:
+	return set_gesture(action, primitives)
+
+
+func erase_gesture(action: StringName) -> void:
+	_gestures.erase(action)
 	_clear_action_state(action)
 
 
-## Action whose sequence equals this one, ignoring `ignored`. "" when free.
+func erase_combo(action: StringName) -> void:
+	erase_gesture(action)
+
+
+## Canonical gesture of one action, {} when unconfigured.
+func gesture_of(action: StringName) -> Dictionary:
+	var gesture: Variant = _gestures.get(action)
+	return (gesture as Dictionary).duplicate(true) if gesture is Dictionary else {}
+
+
+## Sequence of a combo gesture; [] for a time-based gesture or an unknown action.
+func combo_of(action: StringName) -> Array:
+	var gesture: Dictionary = _gestures.get(action, {})
+	if String(gesture.get("kind", "")) != KIND_COMBO:
+		return []
+	return (gesture["sequence"] as Array).duplicate(true)
+
+
+## Every primitive this action observes: the combo modifiers and trigger, or
+## the single source of a time-based gesture. Used for release reconciliation.
+func primitives_of(action: StringName) -> Array:
+	var primitives: Array = []
+	var gesture: Dictionary = _gestures.get(action, {})
+	if gesture.is_empty():
+		return primitives
+	if String(gesture["kind"]) == KIND_COMBO:
+		for primitive: Dictionary in gesture["sequence"]:
+			primitives.append(primitive.duplicate(true))
+	else:
+		primitives.append((gesture["source"] as Dictionary).duplicate(true))
+	return primitives
+
+
+## Action whose combo equals this sequence, ignoring `ignored`. "" when free.
 ## `source` is an optional alternative configuration (used by configure).
 func find_action(primitives: Array, ignored: StringName = &"", source: Variant = null) -> StringName:
-	var pool: Dictionary = _combos
+	var wanted := normalise_gesture(primitives)
+	if wanted.is_empty():
+		return &""
+	var pool: Dictionary = _gestures
 	if source is Dictionary:
 		pool = source
 	for action: StringName in pool:
 		if action == ignored:
 			continue
-		if sequence_equal(pool[action], primitives):
+		if gesture_equal(pool[action], wanted):
 			return action
 	return &""
 
 
 func configured_actions() -> Array[StringName]:
 	var actions: Array[StringName] = []
-	for action: StringName in _combos:
+	for action: StringName in _gestures:
 		actions.append(action)
 	return actions
 
 
-func combo_of(action: StringName) -> Array:
-	if not _combos.has(action):
-		return []
-	return (_combos[action] as Array).duplicate(true)
-
-
-## JSON-safe copy, keyed by String so it survives JSON.stringify.
+## JSON-safe copy of the configured actions only, keyed by String so it survives
+## JSON.stringify. Combos keep the legacy bare Array shape.
 func to_data() -> Dictionary:
 	var data := {}
-	for action: StringName in _combos:
-		var sequence: Array = []
-		for primitive: Dictionary in _combos[action]:
-			sequence.append(primitive.duplicate(true))
-		data[String(action)] = sequence
+	for action: StringName in _gestures:
+		data[String(action)] = _gesture_data(_gestures[action])
 	return data
 
 
@@ -153,41 +218,34 @@ func feed(event: InputEvent) -> Array[Dictionary]:
 	held[key] = current
 	_held[pad] = held
 
-	for action: StringName in _combos:
-		var step := _step_of(pad, action)
-		if step <= 0:
-			continue
-		var sequence: Array = _combos[action]
-		if not _releases_match(update, sequence, step):
-			continue
-		if step == sequence.size():
-			transitions.append(_transition(action, pad, PHASE_RELEASED, step))
-		else:
-			transitions.append(_transition(action, pad, PHASE_CANCELLED, step))
-		_set_step(pad, action, 0)
-
+	_release_gestures(update, pad, transitions)
 	if current == 0:
 		return transitions
-	for action: StringName in _combos:
-		var sequence: Array = _combos[action]
-		var step := _step_of(pad, action)
-		if step >= sequence.size():
-			continue
-		if not _primitive_matches(sequence[step], update):
-			continue
-		step += 1
-		_set_step(pad, action, step)
-		if step == sequence.size():
-			transitions.append(_transition(action, pad, PHASE_PRESSED, step))
-		elif step == 1:
-			transitions.append(_transition(action, pad, PHASE_STARTED, step))
-		else:
-			transitions.append(_transition(action, pad, PHASE_PROGRESSED, step))
+	_press_gestures(update, pad, transitions)
+	return transitions
+
+
+## Advances the time-based gestures by an explicit delta and returns the
+## transitions they produced. Long activates once the hold is reached; an
+## expired double window drops the lone press. Combo ignores time.
+func advance(delta: float) -> Array[Dictionary]:
+	var transitions: Array[Dictionary] = []
+	if not is_finite(delta) or delta < 0.0:
+		return transitions
+	for pad: int in _states.keys():
+		var by_action: Dictionary = _states[pad]
+		for action: StringName in by_action.keys():
+			var gesture: Dictionary = _gestures.get(action, {})
+			match String(gesture.get("kind", "")):
+				KIND_LONG:
+					_advance_long(action, pad, gesture, delta, transitions)
+				KIND_DOUBLE:
+					_advance_double(action, pad, gesture, delta, transitions)
 	return transitions
 
 
 ## Forgets progress for one pad (or all pads when device is -1) and clears its
-## raw held state. In-progress chords are cancelled, pressed chords are
+## raw held state. In-progress gestures are cancelled, pressed gestures are
 ## released, so a caller can forward the result and stay neutral on focus loss.
 func reset(device: int = -1) -> Array[Dictionary]:
 	var transitions: Array[Dictionary] = []
@@ -196,11 +254,9 @@ func reset(device: int = -1) -> Array[Dictionary]:
 			continue
 		var by_action: Dictionary = _states[pad]
 		for action: StringName in by_action.keys():
-			var step := int(by_action[action])
-			if step <= 0:
-				continue
-			var size := (_combos.get(action, []) as Array).size()
-			if size > 0 and step == size:
+			var state: Dictionary = by_action[action]
+			var step := int(state.get("step", 0))
+			if _state_is_pressed(action, state):
 				transitions.append(_transition(action, pad, PHASE_RELEASED, step))
 			else:
 				transitions.append(_transition(action, pad, PHASE_CANCELLED, step))
@@ -210,30 +266,46 @@ func reset(device: int = -1) -> Array[Dictionary]:
 		_states.clear()
 		_held.clear()
 	else:
-		# A pad may hold primitives without any chord having started.
+		# A pad may hold primitives without any gesture having started.
 		_held.erase(device)
 	return transitions
 
 
 func is_pressed(action: StringName, device: int) -> bool:
-	var sequence: Array = _combos.get(action, [])
-	return not sequence.is_empty() and _step_of(device, action) == sequence.size()
+	return _state_is_pressed(action, _state_of(device, action))
 
 
 func is_pending(action: StringName, device: int) -> bool:
-	var sequence: Array = _combos.get(action, [])
-	var step := _step_of(device, action)
-	return step > 0 and step < sequence.size()
+	var gesture: Dictionary = _gestures.get(action, {})
+	if gesture.is_empty():
+		return false
+	var state := _state_of(device, action)
+	if state.is_empty():
+		return false
+	match String(gesture["kind"]):
+		KIND_COMBO:
+			var step := int(state.get("step", 0))
+			return step > 0 and step < (gesture["sequence"] as Array).size()
+		KIND_LONG:
+			return not bool(state.get("active", false))
+	return true
 
 
-## Matched primitive count: 0 idle, size pressed.
+## Matched primitive count: 0 idle, size pressed for a combo; 1 once a long
+## press activated, 0 otherwise. A double press reports 0: its pulse is emitted
+## as a whole and never stays matched.
 func progress(action: StringName, device: int) -> int:
-	return _step_of(device, action)
+	var gesture: Dictionary = _gestures.get(action, {})
+	if gesture.is_empty():
+		return 0
+	if String(gesture["kind"]) == KIND_COMBO:
+		return _step_of(device, action)
+	return 1 if is_pressed(action, device) else 0
 
 
 func pressed_actions(device: int) -> Array[StringName]:
 	var actions: Array[StringName] = []
-	for action: StringName in _combos:
+	for action: StringName in _gestures:
 		if is_pressed(action, device):
 			actions.append(action)
 	return actions
@@ -241,7 +313,7 @@ func pressed_actions(device: int) -> Array[StringName]:
 
 func pending_actions(device: int) -> Array[StringName]:
 	var actions: Array[StringName] = []
-	for action: StringName in _combos:
+	for action: StringName in _gestures:
 		if is_pending(action, device):
 			actions.append(action)
 	return actions
@@ -297,6 +369,19 @@ static func normalise_primitive(value: Variant) -> Dictionary:
 	return {"pad_axis": axis_index, "pad_value": signf(number)}
 
 
+## Validates and normalises one gesture: a bare Array is a combo, a Dictionary
+## is one of the three kinds. Returns {} for anything malformed.
+static func normalise_gesture(value: Variant) -> Dictionary:
+	if value is Array:
+		var sequence := _normalised_sequence(value)
+		if sequence.is_empty():
+			return {}
+		return {"kind": KIND_COMBO, "sequence": sequence}
+	if value is Dictionary:
+		return _normalised_timed(value)
+	return {}
+
+
 static func primitive_equal(first: Variant, second: Variant) -> bool:
 	var a := normalise_primitive(first)
 	var b := normalise_primitive(second)
@@ -321,6 +406,21 @@ static func sequence_equal(first: Variant, second: Variant) -> bool:
 	return true
 
 
+## Two gestures are equal when they normalise to the same kind and payload. A
+## legacy Array and its combo dictionary compare equal.
+static func gesture_equal(first: Variant, second: Variant) -> bool:
+	var a := normalise_gesture(first)
+	var b := normalise_gesture(second)
+	if a.is_empty() or b.is_empty() or String(a["kind"]) != String(b["kind"]):
+		return false
+	if String(a["kind"]) == KIND_COMBO:
+		return sequence_equal(a["sequence"], b["sequence"])
+	if not primitive_equal(a["source"], b["source"]):
+		return false
+	var field := "hold" if String(a["kind"]) == KIND_LONG else "window"
+	return is_equal_approx(float(a[field]), float(b[field]))
+
+
 static func format_primitive(value: Variant) -> String:
 	var primitive := normalise_primitive(value)
 	if primitive.is_empty():
@@ -333,33 +433,87 @@ static func format_primitive(value: Variant) -> String:
 
 # --- Validation --------------------------------------------------------------
 
-func _validated_sequence(value: Variant, action: StringName, errors: Array[String]) -> Array:
+static func _normalised_sequence(value: Variant) -> Array:
 	var empty: Array = []
 	if not value is Array:
-		errors.append("Action %s must map to an Array of primitives." % action)
 		return empty
 	var source: Array = value
-	if source.is_empty():
-		errors.append("Action %s has an empty sequence." % action)
+	if source.is_empty() or source.size() > MAX_COMBO_LENGTH:
 		return empty
-	var before := errors.size()
 	var sequence: Array = []
-	for index in source.size():
-		var primitive := normalise_primitive(source[index])
+	for entry: Variant in source:
+		var primitive := normalise_primitive(entry)
 		if primitive.is_empty():
-			errors.append("Action %s primitive %d is not a valid pad button or signed pad axis."
-				% [action, index])
-			continue
-		var repeated := false
+			return empty
 		for existing: Dictionary in sequence:
 			if _same_binding(existing, primitive):
-				errors.append("Action %s repeats %s in its sequence."
-					% [action, format_primitive(primitive)])
-				repeated = true
-				break
-		if not repeated:
-			sequence.append(primitive)
-	return sequence if errors.size() == before else empty
+				return empty
+		sequence.append(primitive)
+	return sequence
+
+
+static func _normalised_timed(value: Dictionary) -> Dictionary:
+	var raw_kind: Variant = value.get("kind")
+	if not (raw_kind is String or raw_kind is StringName):
+		return {}
+	var kind := String(raw_kind)
+	if kind == KIND_COMBO:
+		var sequence := _normalised_sequence(value.get("sequence"))
+		if sequence.is_empty():
+			return {}
+		return {"kind": KIND_COMBO, "sequence": sequence}
+	if kind != KIND_LONG and kind != KIND_DOUBLE:
+		return {}
+	var source := normalise_primitive(value.get("source"))
+	if source.is_empty():
+		return {}
+	if kind == KIND_LONG:
+		var hold := _duration(value.get("hold"), DEFAULT_HOLD)
+		if is_nan(hold):
+			return {}
+		return {"kind": KIND_LONG, "source": source, "hold": hold}
+	var window := _duration(value.get("window"), DEFAULT_WINDOW)
+	if is_nan(window):
+		return {}
+	return {"kind": KIND_DOUBLE, "source": source, "window": window}
+
+
+## Positive finite duration, `fallback` when the field is absent, NAN when the
+## stored value cannot be a duration.
+static func _duration(value: Variant, fallback: float) -> float:
+	if value == null:
+		return fallback
+	if not _is_number(value):
+		return NAN
+	var number := float(value)
+	if not is_finite(number) or number <= 0.0:
+		return NAN
+	return number
+
+
+static func _gesture_data(gesture: Dictionary) -> Variant:
+	if String(gesture["kind"]) == KIND_COMBO:
+		var sequence: Array = []
+		for primitive: Dictionary in gesture["sequence"]:
+			sequence.append(primitive.duplicate(true))
+		return sequence
+	var data := {
+		"kind": String(gesture["kind"]),
+		"source": (gesture["source"] as Dictionary).duplicate(true),
+	}
+	if String(gesture["kind"]) == KIND_LONG:
+		data["hold"] = float(gesture["hold"])
+	else:
+		data["window"] = float(gesture["window"])
+	return data
+
+
+static func _gesture_error(value: Variant, action: StringName) -> String:
+	if value is Dictionary:
+		var kind: Variant = value.get("kind")
+		if (kind is String or kind is StringName) and not String(kind).is_empty():
+			return "Action %s does not map to a valid %s gesture." % [action, String(kind)]
+	return "Action %s does not map to a valid chord or gesture." % action
 
 
 static func _same_binding(first: Dictionary, second: Dictionary) -> bool:
@@ -412,7 +566,7 @@ static func _binding_released(update: Dictionary, primitive: Dictionary) -> bool
 	return false
 
 
-## A completed chord only ends when its final trigger is released; modifiers
+## A completed combo only ends when its final trigger is released; modifiers
 ## released after completion leave the pressed state intact.
 static func _releases_match(update: Dictionary, sequence: Array, step: int) -> bool:
 	if step == sequence.size():
@@ -438,23 +592,171 @@ static func _transition(action: StringName, device: int, phase: StringName, step
 	return {"action": action, "device": device, "phase": phase, "step": step}
 
 
+# --- Gesture flow ------------------------------------------------------------
+
+func _release_gestures(update: Dictionary, pad: int, transitions: Array[Dictionary]) -> void:
+	for action: StringName in _gestures:
+		if not _has_state(pad, action):
+			continue
+		var gesture: Dictionary = _gestures[action]
+		match String(gesture["kind"]):
+			KIND_COMBO:
+				_release_combo(action, pad, gesture, update, transitions)
+			KIND_LONG:
+				_release_long(action, pad, gesture, update, transitions)
+			KIND_DOUBLE:
+				# A double press needs no release: its pulse fires on the press.
+				continue
+
+
+func _press_gestures(update: Dictionary, pad: int, transitions: Array[Dictionary]) -> void:
+	for action: StringName in _gestures:
+		var gesture: Dictionary = _gestures[action]
+		match String(gesture["kind"]):
+			KIND_COMBO:
+				_press_combo(action, pad, gesture, update, transitions)
+			KIND_LONG:
+				if _has_state(pad, action) or not _primitive_matches(gesture["source"], update):
+					continue
+				_put_state(pad, action, {"step": 1, "elapsed": 0.0, "active": false})
+			KIND_DOUBLE:
+				_press_double(action, pad, gesture, update, transitions)
+
+
+func _release_combo(action: StringName, pad: int, gesture: Dictionary,
+		update: Dictionary, transitions: Array[Dictionary]) -> void:
+	var sequence: Array = gesture["sequence"]
+	var step := _step_of(pad, action)
+	if step <= 0 or not _releases_match(update, sequence, step):
+		return
+	var phase := PHASE_RELEASED if step == sequence.size() else PHASE_CANCELLED
+	transitions.append(_transition(action, pad, phase, step))
+	_clear_state(pad, action)
+
+
+func _release_long(action: StringName, pad: int, gesture: Dictionary,
+		update: Dictionary, transitions: Array[Dictionary]) -> void:
+	if not _binding_released(update, gesture["source"]):
+		return
+	var active := bool(_state_of(pad, action).get("active", false))
+	# Releasing before the hold reached the threshold injects nothing.
+	if active:
+		transitions.append(_transition(action, pad, PHASE_RELEASED, 1))
+	_clear_state(pad, action)
+
+
+func _press_combo(action: StringName, pad: int, gesture: Dictionary,
+		update: Dictionary, transitions: Array[Dictionary]) -> void:
+	var sequence: Array = gesture["sequence"]
+	var step := _step_of(pad, action)
+	if step >= sequence.size() or not _primitive_matches(sequence[step], update):
+		return
+	step += 1
+	_set_step(pad, action, step)
+	if step == sequence.size():
+		transitions.append(_transition(action, pad, PHASE_PRESSED, step))
+	elif step == 1:
+		transitions.append(_transition(action, pad, PHASE_STARTED, step))
+	else:
+		transitions.append(_transition(action, pad, PHASE_PROGRESSED, step))
+
+
+func _press_double(action: StringName, pad: int, gesture: Dictionary,
+		update: Dictionary, transitions: Array[Dictionary]) -> void:
+	if not _primitive_matches(gesture["source"], update):
+		return
+	var state := _state_of(pad, action)
+	var window := float(gesture["window"])
+	if state.is_empty() or float(state.get("elapsed", 0.0)) >= window:
+		_put_state(pad, action, {"step": 1, "elapsed": 0.0, "presses": 1})
+		return
+	# Second press inside the window: one pressed+released pair, then a clean
+	# slate so the following release or a third press starts over.
+	_clear_state(pad, action)
+	transitions.append(_transition(action, pad, PHASE_PRESSED, 1))
+	transitions.append(_transition(action, pad, PHASE_RELEASED, 1))
+
+
+func _advance_long(action: StringName, pad: int, gesture: Dictionary, delta: float,
+		transitions: Array[Dictionary]) -> void:
+	var state := _state_of(pad, action)
+	if state.is_empty() or bool(state.get("active", false)):
+		return
+	var elapsed := float(state.get("elapsed", 0.0)) + delta
+	if elapsed + TIMING_EPSILON < float(gesture["hold"]):
+		state["elapsed"] = elapsed
+		return
+	state["elapsed"] = elapsed
+	state["active"] = true
+	state["step"] = 1
+	transitions.append(_transition(action, pad, PHASE_PRESSED, 1))
+
+
+func _advance_double(action: StringName, pad: int, gesture: Dictionary, delta: float,
+		_transitions: Array[Dictionary]) -> void:
+	var state := _state_of(pad, action)
+	if state.is_empty():
+		return
+	var elapsed := float(state.get("elapsed", 0.0)) + delta
+	if elapsed + TIMING_EPSILON < float(gesture["window"]):
+		state["elapsed"] = elapsed
+		return
+	# A lone press injects nothing; the next press starts a fresh pair.
+	_clear_state(pad, action)
+
+
 # --- State helpers -----------------------------------------------------------
 
-func _step_of(device: int, action: StringName) -> int:
+func _state_is_pressed(action: StringName, state: Dictionary) -> bool:
+	if state.is_empty():
+		return false
+	var gesture: Dictionary = _gestures.get(action, {})
+	if gesture.is_empty():
+		return false
+	match String(gesture["kind"]):
+		KIND_COMBO:
+			return int(state.get("step", 0)) == (gesture["sequence"] as Array).size()
+		KIND_LONG:
+			return bool(state.get("active", false))
+	return false
+
+
+## Live state dictionary of one (pad, action); {} when idle.
+func _state_of(device: int, action: StringName) -> Dictionary:
 	var by_action: Dictionary = _states.get(device, {})
-	return int(by_action.get(action, 0))
+	return by_action.get(action, {})
+
+
+func _has_state(device: int, action: StringName) -> bool:
+	return (_states.get(device, {}) as Dictionary).has(action)
+
+
+func _put_state(device: int, action: StringName, state: Dictionary) -> void:
+	var by_action: Dictionary = _states.get(device, {})
+	by_action[action] = state
+	_states[device] = by_action
+
+
+func _clear_state(device: int, action: StringName) -> void:
+	if not _states.has(device):
+		return
+	var by_action: Dictionary = _states[device]
+	by_action.erase(action)
+	if by_action.is_empty():
+		_states.erase(device)
+
+
+func _step_of(device: int, action: StringName) -> int:
+	return int(_state_of(device, action).get("step", 0))
 
 
 func _set_step(device: int, action: StringName, step: int) -> void:
-	var by_action: Dictionary = _states.get(device, {})
 	if step <= 0:
-		by_action.erase(action)
-	else:
-		by_action[action] = step
-	if by_action.is_empty():
-		_states.erase(device)
-	else:
-		_states[device] = by_action
+		_clear_state(device, action)
+		return
+	var state := _state_of(device, action)
+	state["step"] = step
+	_put_state(device, action, state)
 
 
 func _clear_action_state(action: StringName) -> void:
@@ -463,6 +765,16 @@ func _clear_action_state(action: StringName) -> void:
 		by_action.erase(action)
 		if by_action.is_empty():
 			_states.erase(device)
+
+
+func _find_duplicate(gesture: Dictionary, ignored: StringName, pool: Variant = null) -> StringName:
+	var candidate: Dictionary = _gestures if pool == null else pool
+	for action: StringName in candidate:
+		if action == ignored:
+			continue
+		if gesture_equal(candidate[action], gesture):
+			return action
+	return &""
 
 
 static func _is_number(value: Variant) -> bool:

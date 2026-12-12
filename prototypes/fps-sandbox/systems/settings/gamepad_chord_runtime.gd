@@ -9,6 +9,10 @@ extends RefCounted
 ## duplicate action transition, and releases everything it synthesized when the
 ## player loses focus, a pad disconnects or the configuration is rewritten.
 ##
+## `feed()` handles press/release tracking for every gesture kind; `advance(delta)`
+## drives the time-based long and double presses. The caller owns the clock, so
+## the same code path runs identically in game and in headless tests.
+##
 ## A synthesized action press uses a private device id. Godot keeps InputMap
 ## action state per device, so releasing a chord never releases a key or pad
 ## source the player still physically holds (verified with device 63 and
@@ -44,14 +48,17 @@ func configure(combos: Dictionary) -> Array[String]:
 
 
 ## Builds and validates the complete configuration where `action` maps to
-## `primitives`. Returns {ok, errors, conflicts, chords, saved}; `chords` is the
-## normalized candidate only when the structure itself is valid. Nothing is
-## applied here: the caller owns persistence and can roll back.
+## `config` (a bare combo Array or a gesture Dictionary). Returns
+## {ok, errors, conflicts, chords, saved}; `chords` is the normalized candidate
+## only when the structure itself is valid. Nothing is applied here: the caller
+## owns persistence and can roll back.
 ##
 ## Only the final trigger is checked against simple bindings, because holding a
-## modifier is not what activates an unrelated action. UI focus actions are
-## skipped: they are consumed by menus, not by gameplay.
-static func validate(action: StringName, chords: Dictionary, primitives: Array,
+## modifier is not what activates an unrelated action. A long or double source
+## is expected to share its button with a plain short-press binding, so a
+## time-based gesture reports no conflict. UI focus actions are skipped: they
+## are consumed by menus, not by gameplay.
+static func validate(action: StringName, chords: Dictionary, config: Variant,
 		allow_trigger_overlap := false) -> Dictionary:
 	var result := empty_edit()
 	if String(action).is_empty():
@@ -61,12 +68,14 @@ static func validate(action: StringName, chords: Dictionary, primitives: Array,
 		result.errors.append("Action %s is not an InputMap action." % action)
 		return result
 	var candidate := chords.duplicate(true)
-	candidate[String(action)] = primitives
+	candidate[String(action)] = config
 	var engine := GamepadChords.new()
 	result.errors = engine.configure(candidate)
 	if not result.errors.is_empty():
 		return result
 	result.chords = engine.to_data()
+	# combo_of() is empty for a time-based gesture, which is exactly the "no
+	# conflict" policy documented above.
 	result.conflicts = trigger_conflicts(action, engine.combo_of(action))
 	result.ok = bool(result.conflicts.is_empty()) or allow_trigger_overlap
 	return result
@@ -106,9 +115,10 @@ static func trigger_conflicts(action: StringName, sequence: Array) -> Array[Dict
 	return conflicts
 
 
-## Drops unknown actions, malformed sequences and duplicate chords from a stored
-## dictionary. A hand-edited or outdated file keeps every entry it can validate
-## instead of silently losing the whole configuration.
+## Drops unknown actions, malformed sequences and duplicate gestures from a
+## stored dictionary. A hand-edited or outdated file keeps every entry it can
+## validate instead of silently losing the whole configuration. Both the legacy
+## Array (combo) and the gesture dictionary form are accepted.
 static func sanitise(stored: Variant) -> Dictionary:
 	var engine := GamepadChords.new()
 	if not stored is Dictionary:
@@ -120,7 +130,7 @@ static func sanitise(stored: Variant) -> Dictionary:
 		if not InputMap.has_action(action):
 			push_warning("Stored chord for unknown action %s is ignored." % action)
 			continue
-		var error := engine.set_combo(action, stored[raw_action])
+		var error := engine.set_gesture(action, stored[raw_action])
 		if not error.is_empty():
 			push_warning("Stored chord for %s is ignored: %s" % [action, error])
 	return engine.to_data()
@@ -144,14 +154,29 @@ func set_capture_active(active: bool) -> void:
 
 ## Consumes one raw event and returns the transitions that changed the global
 ## action state: completed presses and final releases, deduplicated across pads.
-## Started/progressed/cancelled phases of a chord that never completed do not
+## Started/progressed/cancelled phases of a gesture that never completed do not
 ## change an InputMap action and are not reported.
 func feed(event: InputEvent) -> Array[Dictionary]:
 	var effective: Array[Dictionary] = []
 	if _capture_active:
 		return effective
 	_track_physical_event(event)
-	for transition: Dictionary in _engine.feed(event):
+	return _apply(_engine.feed(event))
+
+
+## Advances the time-based gestures (long, double) by an explicit delta and
+## injects what they produce under the same holder rules as feed(). The caller
+## owns the clock: a paused or headless run never fires a gesture by itself.
+func advance(delta: float) -> Array[Dictionary]:
+	var effective: Array[Dictionary] = []
+	if _capture_active:
+		return effective
+	return _apply(_engine.advance(delta))
+
+
+func _apply(transitions: Array[Dictionary]) -> Array[Dictionary]:
+	var effective: Array[Dictionary] = []
+	for transition: Dictionary in transitions:
 		match transition.phase:
 			GamepadChords.PHASE_PRESSED:
 				if _add_holder(transition.action, int(transition.device)):
@@ -242,7 +267,7 @@ func _inject(action: StringName, pressed: bool) -> void:
 func _rebuild_primitive_index() -> void:
 	_configured_primitives.clear()
 	for action: StringName in _engine.configured_actions():
-		for primitive: Dictionary in _engine.combo_of(action):
+		for primitive: Dictionary in _engine.primitives_of(action):
 			var normalised := GamepadChords.normalise_primitive(primitive)
 			if not normalised.is_empty():
 				_configured_primitives[_primitive_key(normalised)] = true

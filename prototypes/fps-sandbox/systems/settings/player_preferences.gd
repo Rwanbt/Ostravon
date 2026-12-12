@@ -17,11 +17,21 @@ const DEFAULT_PATH: String = "user://preferences.json"
 const PATH_SETTING: String = "preferences/path"
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 ## v3 moved sensitivity and field of view out of the F1 calibration file.
-const FORMAT_VERSION: int = 4
+## v5 replaced the "chords" arrays with per-action gesture dictionaries.
+const FORMAT_VERSION: int = 5
 const CROSSHAIR_SECTION: StringName = &"crosshair"
 const HUD_SECTION: StringName = &"hud"
+## Legacy section read once, on load, to migrate a v4 file.
 const CHORDS_SECTION: StringName = &"chords"
+const GESTURES_SECTION: StringName = &"gestures"
 const TILT_SECTION: StringName = &"tilt"
+const GESTURE_KIND_COMBO: String = "combo"
+const GESTURE_KIND_LONG: String = "long"
+const GESTURE_KIND_DOUBLE: String = "double"
+## Fixed timings of an assigned long or double press; the runtime reads them
+## back from the stored gesture instead of holding its own defaults.
+const GESTURE_LONG_HOLD: float = 0.45
+const GESTURE_DOUBLE_WINDOW: float = 0.3
 const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
 const LEAN_MODES: Array[StringName] = [&"manual", &"context", &"shared"]
@@ -75,7 +85,9 @@ var _hud_profile: Dictionary = HUD_MODEL.defaults()
 var _hud_profiles: Dictionary = {}
 var _crosshair_profile: Dictionary = {}
 var _crosshair_profiles: Dictionary = {}
-var _chord_data: Dictionary = {}
+## action (String) -> canonical gesture Dictionary: the single source of truth
+## for the alternate gamepad activations of every action.
+var _gesture_data: Dictionary = {}
 var _chord_runtime := GamepadChordRuntime.new()
 var _tilt_data: Dictionary = {}
 var _tilt_runtime := GamepadTiltRuntime.new()
@@ -113,8 +125,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## A modal can consume a raw gamepad release before it reaches _unhandled_input;
 ## reconciling against the device state keeps a synthesized chord from sticking.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_chord_runtime.poll_physical_state()
+	_chord_runtime.advance(delta)
 	_tilt_runtime.poll()
 
 
@@ -228,62 +241,126 @@ func set_gamepad_value(key: StringName, value: Variant, debounced := false) -> v
 func reset_gamepad() -> void:
 	gamepad.load_data(GamepadSettings.DEFAULTS)
 	InputBindings.restore_device_defaults(_default_bindings, InputBindings.Device.GAMEPAD)
-	_chord_data = {}
-	_chord_runtime.configure(_chord_data)
+	_gesture_data = {}
+	_chord_runtime.configure(_gesture_data)
 	_tilt_data = GamepadTilt.defaults()
 	_tilt_runtime.configure(_tilt_data)
 	save()
 	changed.emit(&"gamepad", &"")
-	changed.emit(CHORDS_SECTION, &"")
+	changed.emit(GESTURES_SECTION, &"")
 	changed.emit(TILT_SECTION, &"")
 
 
-## Gamepad chords are an alternate activation on an existing InputMap action.
-## They are stored apart from the simple bindings: configuring one never
-## rewrites InputBindings and never changes project InputMap defaults.
+## Gamepad gestures are an alternate activation on an existing InputMap action.
+## They are stored apart from the simple bindings: assigning one never rewrites
+## InputBindings and never changes project InputMap defaults. The gesture shapes
+## are owned by GamepadChords:
+##   {"kind": "combo", "sequence": [primitive, ...]}
+##   {"kind": "long", "source": primitive, "hold": seconds}
+##   {"kind": "double", "source": primitive, "window": seconds}
 
-func chord_for(action: StringName) -> Array:
-	var sequence: Variant = _chord_data.get(String(action))
-	return (sequence as Array).duplicate(true) if sequence is Array else []
+func gesture_for(action: StringName) -> Dictionary:
+	return _canonical_gesture(_gesture_data.get(String(action)))
 
 
-func chord_actions() -> Array[StringName]:
+func gesture_actions() -> Array[StringName]:
 	var actions: Array[StringName] = []
-	for key: String in _chord_data:
+	for key: String in _gesture_data:
 		actions.append(StringName(key))
 	return actions
 
 
-func chords() -> Dictionary:
-	return _chord_data.duplicate(true)
+func gestures() -> Dictionary:
+	return _gesture_data.duplicate(true)
 
 
-## Saves a chord for one action. Returns {ok, errors, conflicts, saved}:
-## `ok == false` means nothing was applied or written; conflicts are trigger
-## overlaps with unrelated simple bindings and only pass when the caller accepts
-## them explicitly with `allow_trigger_overlap`.
-func set_chord(action: StringName, primitives: Array, allow_trigger_overlap := false) -> Dictionary:
-	var validation := GamepadChordRuntime.validate(
-		action, _chord_data, primitives, allow_trigger_overlap)
-	if not validation.ok:
-		return validation
-	var candidate: Dictionary = validation.chords
-	return _apply_chords(candidate, action)
+## Assigns one gesture to one action. Returns {ok, errors, conflicts, chords,
+## saved, gesture}: `ok == false` means nothing was applied or written.
+func set_gesture(action: StringName, gesture: Dictionary) -> Dictionary:
+	var result := GamepadChordRuntime.empty_edit()
+	if String(action).is_empty():
+		result.errors.append("Action names must not be empty.")
+		return result
+	if not InputMap.has_action(action):
+		result.errors.append("Action %s is not an InputMap action." % action)
+		return result
+	var normalised := _canonical_gesture(gesture)
+	if normalised.is_empty():
+		result.errors.append("Gesture for %s is not a valid combo, long press or double press."
+			% action)
+		return result
+	var duplicate := _gesture_owner(normalised, action)
+	if duplicate != &"":
+		result.errors.append("Action %s duplicates the gesture of %s." % [action, duplicate])
+		return result
+	var candidate := _gesture_data.duplicate(true)
+	candidate[String(action)] = normalised
+	return _apply_gestures(candidate, action)
 
 
-func clear_chord(action: StringName) -> Dictionary:
-	if not _chord_data.has(String(action)):
+func clear_gesture(action: StringName) -> Dictionary:
+	if not _gesture_data.has(String(action)):
 		var unchanged := GamepadChordRuntime.empty_edit()
 		unchanged.ok = true
 		unchanged.saved = true
 		return unchanged
-	var candidate := _chord_data.duplicate(true)
+	var candidate := _gesture_data.duplicate(true)
 	candidate.erase(String(action))
-	return _apply_chords(candidate, action)
+	return _apply_gestures(candidate, action)
+
+
+func reset_gestures() -> Dictionary:
+	return _apply_gestures({}, &"")
+
+
+## Chord access kept for callers written against the v4 API: a chord is a combo
+## gesture, so it never sees nor rewrites the long and double press assignments.
+
+func chord_for(action: StringName) -> Array:
+	var gesture := gesture_for(action)
+	if String(gesture.get("kind", "")) != GESTURE_KIND_COMBO:
+		return []
+	return (gesture.get("sequence", []) as Array).duplicate(true)
+
+
+func chord_actions() -> Array[StringName]:
+	var actions: Array[StringName] = []
+	for key: String in _gesture_data:
+		if String(_canonical_gesture(_gesture_data[key]).get("kind", "")) == GESTURE_KIND_COMBO:
+			actions.append(StringName(key))
+	return actions
+
+
+func chords() -> Dictionary:
+	var data := {}
+	for key: String in _gesture_data:
+		var gesture := _canonical_gesture(_gesture_data[key])
+		if String(gesture.get("kind", "")) == GESTURE_KIND_COMBO:
+			data[key] = (gesture["sequence"] as Array).duplicate(true)
+	return data
+
+
+## A chord edit is a combo gesture edit. Trigger overlaps with unrelated simple
+## bindings keep their v4 policy: the caller must accept them explicitly.
+func set_chord(action: StringName, primitives: Array, allow_trigger_overlap := false) -> Dictionary:
+	var validation := GamepadChordRuntime.validate(action, _gesture_data,
+		{"kind": GESTURE_KIND_COMBO, "sequence": primitives}, allow_trigger_overlap)
+	if not bool(validation.get("ok", false)):
+		return validation
+	var candidate := _canonical_gestures(validation.get("chords", {}))
+	if not candidate.has(String(action)):
+		var refused := GamepadChordRuntime.empty_edit()
+		refused.errors.append("Chord for %s is not a valid combo." % action)
+		return refused
+	return _apply_gestures(candidate, action)
+
+
+func clear_chord(action: StringName) -> Dictionary:
+	return clear_gesture(action)
 
 
 func reset_chords() -> Dictionary:
-	return _apply_chords({}, &"")
+	return reset_gestures()
 
 
 func begin_chord_capture() -> void:
@@ -302,33 +379,85 @@ func is_chord_capture_active() -> bool:
 	return _chord_runtime.is_capture_active()
 
 
-func _apply_chords(candidate: Dictionary, action: StringName) -> Dictionary:
-	var previous := _chord_data
-	_chord_data = candidate
-	_chord_runtime.configure(_chord_data)
+func _apply_gestures(candidate: Dictionary, action: StringName) -> Dictionary:
+	var previous := _gesture_data
+	_gesture_data = candidate
+	_chord_runtime.configure(_gesture_data)
 	var error := save()
 	if error != OK:
-		_chord_data = previous
-		_chord_runtime.configure(_chord_data)
+		_gesture_data = previous
+		_chord_runtime.configure(_gesture_data)
 		var failed := GamepadChordRuntime.empty_edit()
 		failed.errors.append("Cannot save preferences (error %d)." % error)
 		return failed
 	var saved := GamepadChordRuntime.empty_edit()
 	saved.ok = true
 	saved.saved = true
-	changed.emit(CHORDS_SECTION, action)
+	saved.gesture = gesture_for(action)
+	changed.emit(GESTURES_SECTION, action)
 	return saved
 
 
-func _load_chords(stored: Variant) -> void:
-	_chord_data = GamepadChordRuntime.sanitise(stored)
-	_chord_runtime.configure(_chord_data)
+func _load_gestures(stored: Variant, legacy: Variant) -> void:
+	_gesture_data = _canonical_gestures(stored)
+	var migrated := _canonical_gestures(legacy)
+	for key: String in migrated:
+		if not _gesture_data.has(key):
+			_gesture_data[key] = migrated[key]
+	_chord_runtime.configure(_gesture_data)
+
+
+## Drops unknown actions, malformed gestures and duplicate assignments from a
+## stored dictionary: a hand-edited or outdated file keeps every entry it can
+## validate instead of silently losing the whole configuration.
+func _canonical_gestures(stored: Variant) -> Dictionary:
+	var data := {}
+	if not stored is Dictionary:
+		return data
+	for raw_action: Variant in stored:
+		if not (raw_action is String or raw_action is StringName):
+			continue
+		var action := StringName(raw_action)
+		if not InputMap.has_action(action):
+			push_warning("Stored gesture for unknown action %s is ignored." % action)
+			continue
+		var gesture := _canonical_gesture(stored[raw_action])
+		if gesture.is_empty():
+			push_warning("Stored gesture for %s is invalid; it is ignored." % action)
+			continue
+		var duplicate := _gesture_owner(gesture, action, data)
+		if duplicate != &"":
+			push_warning("Stored gesture for %s duplicates %s; it is ignored." % [action, duplicate])
+			continue
+		data[String(action)] = gesture
+	return data
+
+
+## One gesture from a file or a caller is untrusted: the model normaliser owns
+## the payload, and only the three known kinds are persisted.
+static func _canonical_gesture(value: Variant) -> Dictionary:
+	var gesture := GamepadChords.normalise_gesture(value)
+	return gesture if String(gesture.get("kind", "")) in [
+		GESTURE_KIND_COMBO, GESTURE_KIND_LONG, GESTURE_KIND_DOUBLE] else {}
+
+
+## Action already owning this exact gesture, ignoring `ignored` and looking in
+## `source` when the candidate configuration is not the live one yet.
+func _gesture_owner(gesture: Dictionary, ignored: StringName = &"",
+		source: Variant = null) -> StringName:
+	var pool: Dictionary = _gesture_data if source == null else (source as Dictionary)
+	for key: String in pool:
+		if StringName(key) == ignored:
+			continue
+		if GamepadChords.gesture_equal(pool[key], gesture):
+			return StringName(key)
+	return &""
 
 
 ## Controller tilt is an alternate activation: the assigned action is held while
 ## the pad is rolled past the threshold and released once it is back at neutral.
-## It never rewrites the simple bindings or the chords, so the same action can be
-## reached by any of the three paths.
+## It never rewrites the simple bindings or the gestures, so the same action can
+## be reached by any of the three paths.
 
 func tilt() -> Dictionary:
 	return _tilt_data.duplicate(true)
@@ -478,7 +607,7 @@ func save() -> Error:
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
-	stored[String(CHORDS_SECTION)] = _chord_data.duplicate(true)
+	stored[String(GESTURES_SECTION)] = _gesture_data.duplicate(true)
 	stored[String(TILT_SECTION)] = _tilt_data.duplicate(true)
 	var profiles := {}
 	for profile_name: String in _crosshair_profiles:
@@ -515,7 +644,7 @@ func _load() -> void:
 		bindings = InputBindings.migrate_v1(bindings)
 	InputBindings.apply_custom(bindings)
 	gamepad.load_data(parsed.get("gamepad", {}))
-	_load_chords(parsed.get(String(CHORDS_SECTION)))
+	_load_gestures(parsed.get(String(GESTURES_SECTION)), parsed.get(String(CHORDS_SECTION)))
 	_load_tilt(parsed.get(String(TILT_SECTION)))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()

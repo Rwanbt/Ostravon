@@ -33,7 +33,7 @@ func _run() -> void:
 	_check_corrupt_file_falls_back()
 	_check_legacy_binding_migration()
 	await _check_device_capture_and_reset()
-	await _check_chords_and_glyphs()
+	await _check_gestures_and_glyphs()
 	await _check_main_menu_navigation()
 	await _check_settings_menu_writes_owners()
 	await _check_invert_look()
@@ -226,10 +226,10 @@ func _check_device_capture_and_reset() -> void:
 	_preferences.reset_controls()
 
 
-## Glyphs and chords live on the same page: the glyph family must restyle the
-## binding prompts, and a chord capture must stay scoped to one pad without
-## touching the simple bindings it complements.
-func _check_chords_and_glyphs() -> void:
+## Glyphs and per-row gestures live on the same page: the glyph family must
+## restyle the binding prompts and the gesture chips, and every gamepad row must
+## expose its own gesture button instead of the removed standalone combo section.
+func _check_gestures_and_glyphs() -> void:
 	var menu := SettingsMenu.new()
 	root.add_child(menu)
 	await process_frame
@@ -238,7 +238,18 @@ func _check_chords_and_glyphs() -> void:
 	await process_frame
 	var gamepad := InputBindings.Device.GAMEPAD
 	var jump_button: Button = menu._binding_buttons[gamepad][&"jump"]
+	var jump_gesture: Button = menu._gesture_buttons[gamepad][&"jump"]
+	var page := tabs.get_tab_control(3)
+	var capture := menu._gesture_capture as GamepadGestureCapture
 	_expect(jump_button.icon != null, "Gamepad bindings show a rasterised glyph")
+	_expect(page.find_child("ChordEditor", true, false) == null
+		and _find_label(page, "Combos manette") == null,
+		"The standalone combo section is gone from the Manette page")
+	_expect(jump_gesture != null and jump_gesture.text == "—"
+		and jump_gesture.get_index() == jump_button.get_index() + 1,
+		"Every gamepad binding row ends with a compact gesture button")
+	_expect(capture != null and not capture.is_open() and not capture.is_capturing(),
+		"The capture panel is built once and stays hidden until a row asks for it")
 	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
 		"A gamepad profile starts with Automatic glyphs")
 	menu._glyph_family.select(1)
@@ -288,104 +299,162 @@ func _check_chords_and_glyphs() -> void:
 	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
 		and jump_button.icon != null, "Automatic glyphs keep a fallback without a detected pad")
 
-	var editor := menu._chord_editor as GamepadChordEditor
-	if not _expect(editor != null, "The Manette page exposes a chord editor"):
-		menu.queue_free()
-		return
-	_select_chord_action(editor, &"jump")
-	await _activate_button(editor._capture_button)
-	_expect(editor.is_capturing() and _preferences.is_chord_capture_active(),
-		"Starting a chord capture gates the chord runtime")
+	await _activate_button(jump_gesture)
+	await process_frame
+	_expect(capture.is_open() and capture.action() == &"jump"
+		and root.gui_get_focus_owner() != null,
+		"Pressing the row gesture button opens the capture panel for that action")
+	_expect(capture._mode_buttons.size() == 4
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_COMBO)
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_LONG)
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_DOUBLE)
+		and capture._mode_buttons.has(GamepadGestureCapture.REMOVE_MODE),
+		"The panel offers Combo, Appui long, Double appui and Retirer")
+
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO])
+	await process_frame
+	_expect(capture.is_capturing() and _preferences.is_chord_capture_active(),
+		"Starting a combo capture gates the chord runtime")
 	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
-	_expect(editor._steps.size() == 1, "Holding a modifier records the first step")
+	_expect(capture._steps.size() == 1, "Holding the first entry records the combo start")
 	_press_pad(JOY_BUTTON_A, 3)
-	_expect(editor._steps.size() == 1 and editor._status.text.contains("Même manette"),
-		"A second pad cannot join the chord being captured")
+	_expect(capture._steps.size() == 1 and capture._status.text.contains("Même manette"),
+		"A second pad cannot join the combo being captured")
 	_press_pad(JOY_BUTTON_A, 2)
-	_expect(editor._steps.size() == 2, "The trigger from the pinned pad completes the sequence")
+	_expect(capture._steps.size() == 2 and capture._status.text.contains("Start"),
+		"The trigger from the pinned pad completes the two-entry combo")
+	_expect(_preferences.gesture_for(&"jump").is_empty(),
+		"The combo is not written before Start")
 	_press_pad(JOY_BUTTON_START, 2)
-	var chord := _preferences.chord_for(&"jump")
-	_expect(not editor.is_capturing() and not _preferences.is_chord_capture_active()
-		and chord.size() == 2, "Start confirms and writes the chord")
-	_expect(editor._status.text.contains("enregistré"), "The editor reports the saved chord")
-	_expect(_send_pad(JOY_BUTTON_A, &"jump"), "A chord never replaces the simple binding")
-	_expect(jump_button.tooltip_text.contains("Combo"), "The binding row advertises its chord")
+	await process_frame
+	var combo := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(combo.get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO
+		and (combo.get("sequence", []) as Array).size() == 2,
+		"Start confirms and writes the two-entry combo")
+	_expect(not capture.is_open() and jump_gesture.text == "Combo",
+		"Saving closes the panel and the row shows the Combo summary")
+	_expect(jump_button.tooltip_text.contains("Geste")
+		and jump_button.tooltip_text.contains("Combo"),
+		"The binding row tooltip advertises its gesture")
+	_expect(jump_gesture.accessibility_name.contains("Combo"),
+		"The gesture button exposes its summary to accessibility")
+	_expect(_send_pad(JOY_BUTTON_A, &"jump"), "A gesture never replaces the simple binding")
 	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
-	var stored_chords: Dictionary = stored.get("chords", {})
-	_expect(stored_chords.has("jump"), "The chord is persisted with the preferences")
-	var automatic_chip := editor._combo_row.get_child(0) as TextureRect
+	_expect((stored.get("gestures", {}) as Dictionary).has("jump") and not stored.has("chords"),
+		"The gesture is persisted in the gestures section")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_LONG])
+	_press_pad(JOY_BUTTON_X, 2)
+	await process_frame
+	var long_gesture := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(long_gesture.get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG
+		and GamepadChords.primitive_equal(long_gesture.get("source", {}),
+			{"pad_button": int(JOY_BUTTON_X)})
+		and is_equal_approx(float(long_gesture.get("hold", 0.0)), PlayerPreferences.GESTURE_LONG_HOLD)
+		and jump_gesture.text == "Long",
+		"A long press captures one entry and saves it immediately")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE])
+	_press_pad(JOY_BUTTON_Y, 2)
+	await process_frame
+	var double_gesture := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(double_gesture.get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE
+		and GamepadChords.primitive_equal(double_gesture.get("source", {}),
+			{"pad_button": int(JOY_BUTTON_Y)})
+		and is_equal_approx(float(double_gesture.get("window", 0.0)), PlayerPreferences.GESTURE_DOUBLE_WINDOW)
+		and jump_gesture.text == "Double",
+		"A double press captures one entry and saves it immediately")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO])
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_send_key(KEY_ESCAPE, &"ui_cancel")
+	await process_frame
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and capture._status.text.contains("annulée")
+		and String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"Escape cancels a capture without writing anything")
+	_expect(capture.is_open() and root.gui_get_focus_owner() != null,
+		"Cancelling keeps the panel open with a focus owner")
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO])
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_B, 2)
+	await process_frame
+	_expect(not capture.is_capturing() and capture._status.text.contains("annulée")
+		and String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"Pad B cancels a capture without writing anything")
+	_press_pad(JOY_BUTTON_B, 2)
+	await process_frame
+	_expect(not capture.is_open() and root.gui_get_focus_owner() == jump_gesture,
+		"Pad B closes the idle panel and returns the focus to the row button")
+
+	_preferences.set_gesture(&"jump", {"kind": PlayerPreferences.GESTURE_KIND_COMBO,
+		"sequence": [{"pad_button": int(JOY_BUTTON_LEFT_SHOULDER)},
+			{"pad_button": int(JOY_BUTTON_A)}]})
+	await _activate_button(jump_gesture)
+	await process_frame
+	var automatic_chip := capture._chips.get_child(0) as TextureRect
 	menu._glyph_family.select(2)
 	menu._glyph_family.item_selected.emit(2)
-	var playstation_chip := editor._combo_row.get_child(0) as TextureRect
+	var playstation_chip := capture._chips.get_child(0) as TextureRect
 	_expect(automatic_chip != null and playstation_chip != null
 		and playstation_chip.texture != automatic_chip.texture,
-		"The chord chips follow the selected glyph family")
+		"The gesture chips follow the selected glyph family")
 	menu._glyph_family.select(0)
 	menu._glyph_family.item_selected.emit(0)
 
-	_select_chord_action(editor, &"interact")
-	await _activate_button(editor._capture_button)
+	menu._open_gesture_capture(&"interact")
+	await process_frame
+	await _activate_button(capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO])
 	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
 	_press_pad(JOY_BUTTON_A, 2)
 	_press_pad(JOY_BUTTON_START, 2)
-	_expect(_preferences.chord_for(&"interact").is_empty()
-		and editor._status.text.contains("refusé"),
-		"A duplicate sequence is refused without displacing the first chord")
+	await process_frame
+	_expect(_preferences.gesture_for(&"interact").is_empty()
+		and capture._status.text.contains("refusé") and capture.is_open(),
+		"A duplicate gesture is refused without displacing the first one")
+	_send_key(KEY_ESCAPE, &"ui_cancel")
+	await process_frame
 
-	_select_chord_action(editor, &"jump")
-	await _activate_button(editor._capture_button)
-	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
-	_press_pad(JOY_BUTTON_Y, 2)
-	_press_pad(JOY_BUTTON_START, 2)
-	_expect(editor._retry_button.visible and editor._status.text.contains("Conflit")
-		and editor._status.text.contains(SettingsMenu._label_for(editor._conflict_action)),
-		"A trigger already owned by another action is reported as a named conflict")
-	_expect(GamepadChords.sequence_equal(_preferences.chord_for(&"jump"), chord),
-		"The conflicting chord is not written before the player decides")
-	await _activate_button(editor._retry_button)
-	_expect(_preferences.chord_for(&"jump").size() == 2 and not editor._retry_button.visible,
-		"The player can accept the trigger overlap explicitly")
-	await _activate_button(editor._clear_button)
-	_expect(_preferences.chord_for(&"jump").is_empty() and editor._status.text.contains("effacé"),
-		"Effacer le combo removes the chord")
+	await _activate_button(jump_gesture)
+	await process_frame
+	await _activate_button(capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE])
+	await process_frame
+	_expect(_preferences.gesture_for(&"jump").is_empty() and not capture.is_open()
+		and jump_gesture.text == "—",
+		"Retirer removes the gesture and restores the empty summary")
 
-	_select_chord_action(editor, &"reload")
-	await _activate_button(editor._capture_button)
-	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
-	_press_pad(JOY_BUTTON_BACK, 2)
-	_expect(not editor.is_capturing() and not _preferences.is_chord_capture_active()
-		and _preferences.chord_for(&"reload").is_empty()
-		and editor._status.text.contains("annulée"),
-		"Select cancels a chord capture without writing anything")
-
-	_select_chord_action(editor, &"jump")
-	await _activate_button(editor._capture_button)
-	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
-	_press_pad(JOY_BUTTON_GUIDE, 2)
-	_press_pad(JOY_BUTTON_START, 2)
-	_expect(_preferences.chord_for(&"jump").size() == 2, "A fresh chord is stored before the reset")
+	_preferences.set_gesture(&"reload", {"kind": PlayerPreferences.GESTURE_KIND_LONG,
+		"source": {"pad_button": int(JOY_BUTTON_Y)}, "hold": PlayerPreferences.GESTURE_LONG_HOLD})
+	_expect(not _preferences.gesture_actions().is_empty(), "A gesture is stored before the reset")
 	menu._glyph_family.select(2)
 	menu._glyph_family.item_selected.emit(2)
 	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
 		"A forced glyph family is stored before the gamepad reset")
-	var page := tabs.get_tab_control(3)
 	await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
-	_expect(_preferences.chord_for(&"jump").is_empty() and menu._chord_editor != null
+	await process_frame
+	_expect(_preferences.gesture_actions().is_empty() and menu._gesture_capture != null
 		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
 		and menu._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_AUTO,
-		"Resetting the gamepad clears chords and returns the glyphs to Automatic")
+		"Resetting the gamepad clears the gestures and returns the glyphs to Automatic")
 	menu.queue_free()
 	await process_frame
 	_preferences.reset_controls()
 
 
-func _select_chord_action(editor: GamepadChordEditor, action: StringName) -> void:
-	var index := editor._actions.find(action)
-	if index < 0:
-		_expect(false, "The chord editor lists %s" % action)
-		return
-	editor._action_choice.select(index)
-	editor._action_choice.item_selected.emit(index)
+func _find_label(root_node: Node, text: String) -> Label:
+	for node: Node in root_node.find_children("*", "Label", true, false):
+		if (node as Label).text == text:
+			return node as Label
+	return null
 
 
 ## One raw press/release: the capture only reads the press, and the release

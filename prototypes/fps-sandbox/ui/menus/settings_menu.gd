@@ -56,10 +56,12 @@ var _context_panel: VBoxContainer
 var _context_title: Label
 var _context_description: Label
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
+## Gamepad rows only: one compact gesture button at the right of each binding.
+var _gesture_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
 var _glyphs: GamepadGlyphs = null
 var _glyph_family: OptionButton = null
-var _chord_editor: GamepadChordEditor = null
+var _gesture_capture: GamepadGestureCapture = null
 var _tilt_panel: GamepadTiltPanel = null
 var _waiting_device: InputBindings.Device
 var _invert_mouse: CheckButton
@@ -308,21 +310,15 @@ func is_capturing() -> bool:
 	return _waiting_action != &""
 
 
-## True while the chord editor owns the pad, which also gates the chord runtime.
-func is_chord_capturing() -> bool:
-	return _chord_editor != null and _chord_editor.is_capturing()
-
-
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	if is_chord_capturing():
-		# The chord is pad-only, but mouse stays available so its cancel button
-		# can be clicked; the editor ignores every non-gamepad event.
-		if not event is InputEventMouse:
-			_chord_editor.handle_input(event)
+	if _gesture_capture != null and _gesture_capture.is_open():
+		# A capture is pad-only, but mouse stays available so the panel buttons
+		# stay clickable; the panel ignores every event it does not own.
+		if _gesture_capture.handle_input(event):
 			get_viewport().set_input_as_handled()
-		return
+			return
 	if is_capturing():
 		_capture_binding(event)
 		get_viewport().set_input_as_handled()
@@ -524,8 +520,10 @@ func _build_audio_tab() -> void:
 ## bounds stay in GamepadSettings.RANGES, so the screen can neither offer a
 ## value the model clamps nor hide part of the range it accepts.
 const GAMEPAD_TUNING := preload("res://ui/menus/gamepad_tuning_panel.gd")
-const GAMEPAD_CHORDS := preload("res://ui/menus/gamepad_chord_editor.gd")
+const GAMEPAD_GESTURES := preload("res://ui/menus/gamepad_gesture_capture.gd")
 const GAMEPAD_TILT := preload("res://ui/menus/gamepad_tilt_panel.gd")
+## Wide enough for the longest gesture summary ("Double") next to a glyph row.
+const GESTURE_BUTTON_WIDTH := 92.0
 
 
 func _build_gamepad_tab() -> void:
@@ -538,20 +536,20 @@ func _build_gamepad_tab() -> void:
 	for section in GAMEPAD_TUNING.SECTIONS:
 		_build_tuning_section(rows, section)
 	_build_bindings(rows, device)
-	_build_chord_editor(rows)
+	_build_gesture_capture(rows)
 	_build_tilt_panel(rows)
 
 
-func _build_chord_editor(rows: VBoxContainer) -> void:
-	_chord_editor = GAMEPAD_CHORDS.new() as GamepadChordEditor
-	_chord_editor.name = "ChordEditor"
-	rows.add_child(_chord_editor)
-	_chord_editor.setup(_preferences, _glyphs,
+func _build_gesture_capture(rows: VBoxContainer) -> void:
+	_gesture_capture = GAMEPAD_GESTURES.new() as GamepadGestureCapture
+	_gesture_capture.name = "GestureCapture"
+	rows.add_child(_gesture_capture)
+	_gesture_capture.setup(_preferences, _glyphs,
 		func(action: StringName) -> String: return _label_for(action))
-	_chord_editor.changed.connect(_on_chords_changed)
+	_gesture_capture.changed.connect(_on_gesture_changed)
 
 
-func _on_chords_changed() -> void:
+func _on_gesture_changed(_action: StringName) -> void:
 	_refresh_bindings(InputBindings.Device.GAMEPAD)
 
 
@@ -600,8 +598,8 @@ func _apply_glyph_family() -> void:
 			_glyphs.follow_device()
 	if _binding_buttons.has(InputBindings.Device.GAMEPAD):
 		_refresh_bindings(InputBindings.Device.GAMEPAD)
-	if _chord_editor != null:
-		_chord_editor.refresh_glyphs()
+	if _gesture_capture != null:
+		_gesture_capture.refresh_glyphs()
 
 
 func _build_tuning_section(rows: VBoxContainer, section: Dictionary) -> void:
@@ -699,6 +697,7 @@ func _reset_device(device: InputBindings.Device) -> void:
 
 func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 	_binding_buttons[device] = {}
+	_gesture_buttons[device] = {}
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.theme_type_variation = &"AccentLabel"
@@ -711,14 +710,37 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 		if entry.group != group:
 			group = entry.group
 			_heading(rows, "Commandes · %s" % group)
+		var row := _row(rows, entry.label)
 		var button := Button.new()
 		button.custom_minimum_size.y = 36
 		button.theme_type_variation = &"CompactButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_begin_capture.bind(entry.action, device))
-		_row(rows, entry.label).add_child(button)
+		row.add_child(button)
 		_binding_buttons[device][entry.action] = button
+		if device == InputBindings.Device.GAMEPAD:
+			row.add_child(_build_gesture_button(entry.action))
 	_refresh_bindings(device)
+
+
+## The gesture button sits at the right of the assignment button: it shows the
+## current gesture summary and opens the capture panel for this single action.
+func _build_gesture_button(action: StringName) -> Button:
+	var button := Button.new()
+	button.name = "Gesture_%s" % action
+	button.custom_minimum_size = Vector2(GESTURE_BUTTON_WIDTH, 36)
+	button.theme_type_variation = &"CompactButton"
+	button.pressed.connect(_open_gesture_capture.bind(action))
+	_gesture_buttons[InputBindings.Device.GAMEPAD][action] = button
+	return button
+
+
+func _open_gesture_capture(action: StringName) -> void:
+	_cancel_capture()
+	if _gesture_capture == null:
+		return
+	var origin: Control = _gesture_buttons[InputBindings.Device.GAMEPAD].get(action)
+	_gesture_capture.open(action, origin)
 
 
 func _refresh_bindings(device: InputBindings.Device) -> void:
@@ -732,20 +754,24 @@ func _refresh_bindings(device: InputBindings.Device) -> void:
 		button.tooltip_text = " · ".join(labels)
 		if device == InputBindings.Device.GAMEPAD:
 			_style_binding_glyph(button, events)
-			_append_chord_tooltip(button, action)
+			_refresh_gesture_row(action, button)
 
 
-## A chord is an alternate activation, so the simple binding row advertises it
-## without changing its own label.
-func _append_chord_tooltip(button: Button, action: StringName) -> void:
-	var sequence := _preferences.chord_for(action) if _preferences else []
-	var parts := PackedStringArray()
-	for primitive: Dictionary in sequence:
-		var event := InputBindings.from_data(primitive)
-		parts.append(InputBindings.describe(event) if event != null
-			else GamepadChords.format_primitive(primitive))
-	if not parts.is_empty():
-		button.tooltip_text = ("%s\nCombo : %s" % [button.tooltip_text, " → ".join(parts)]).strip_edges()
+## A gesture is an alternate activation, so the simple binding row advertises it
+## without changing its own label. The gesture button carries the same summary
+## for the pointer, while its accessibility name keeps the row readable.
+func _refresh_gesture_row(action: StringName, binding_button: Button) -> void:
+	var gesture: Dictionary = _preferences.gesture_for(action) if _preferences else {}
+	var detail := GamepadGestureCapture.detail(gesture)
+	if not detail.is_empty():
+		binding_button.tooltip_text = ("%s\nGeste : %s" % [binding_button.tooltip_text, detail]).strip_edges()
+	var gesture_button: Button = _gesture_buttons[InputBindings.Device.GAMEPAD][action]
+	gesture_button.text = GamepadGestureCapture.summary(gesture)
+	if detail.is_empty():
+		gesture_button.tooltip_text = "Aucun geste assigné : Combo, Appui long ou Double appui."
+	else:
+		gesture_button.tooltip_text = "Geste : %s" % detail
+	gesture_button.accessibility_name = gesture_button.tooltip_text
 
 
 func _style_binding_glyph(button: Button, events: Array[InputEvent]) -> void:
@@ -793,8 +819,9 @@ func _capture_binding(event: InputEvent) -> void:
 
 
 func _cancel_capture() -> void:
-	if _chord_editor != null:
-		_chord_editor.cancel_capture()
+	if _gesture_capture != null and _gesture_capture.is_open():
+		_gesture_capture.cancel_capture()
+		_gesture_capture.close()
 	if not is_capturing():
 		return
 	_waiting_action = &""
