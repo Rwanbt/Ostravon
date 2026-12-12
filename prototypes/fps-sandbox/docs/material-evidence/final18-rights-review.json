@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-12",
+  "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+  "qualification": "Documentary review only, not a legal certification or authorization to redistribute. No model weights included in asset packages.",
+  "release_status": "blocked_pending_owner_review",
+  "sources": {
+    "openai_eu_terms": "https://openai.com/fr-FR/policies/eu-terms-of-use/",
+    "flux_comfy_model_card": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/blob/main/README.md",
+    "flux_comfy_license": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/blob/main/LICENSE.md",
+    "flux_license_revision": "bfec4ea"
+  },
+  "findings": {
+    "openai": "Ownership assignment between user and OpenAI to extent permitted by law; not guarantee of uniqueness or third-party rights.",
+    "flux": "Kommunity License v1.0 sections 1e, 2a, 2d-e: commercial output exception for qualifying users below USD 5M combined annualized revenue; BFL claims no ownership of outputs; compliance, filtering or review, applicable disclosures required. Weight license separate from asset license.",
+    "text_encoder": "Official model card specifies Apache-2.0 for Qwen3-VL-4B-Instruct. Exact local files not matched to official remote hashes.",
+    "local_model_identity": "Current local checkpoints hashed, file names match official model card except local subfolders; remote hash comparison unavailable and historical generation cannot be retroactively cryptographically attested."
+  },
+  "checkpoints": [
+    {
+      "local_relative_name": "diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "bytes": 5827874779,
+      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    {
+      "local_relative_name": "text_encoders/flux3/qwen3vl_4b_int8_convrot.safetensors",
+      "bytes": 4858559240,
+      "sha256": "32de113cbf8282b02cbff0794b637b9d6676da09314a1db5a30bcea9bf4ee01c"
+    },
+    {
+      "local_relative_name": "vae/klein4b/flux2-vae.safetensors",
+      "bytes": 336211292,
+      "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3"
+    }
+  ],
+  "owner_review_required": [
+    "Confirm the license applicable to the actual downloaded checkpoints and eligibility at time of use.",
+    "Review outputs for unlawful or infringing content and keep the record; verify disclosure requirements.",
+    "Decide an explicit asset distribution license distinct from model weights and code; assess third-party rights.",
+    "Confirm contributor permissions and public release decision."
+  ],
+  "materials": [
+    {
+      "id": "brick_red",
+      "revision": "artisticrgb_e5aa3e4a1985",
+      "manifest_sha256": "e5aa3e4a198579706a9343db017b4fe4c3dfddeb7281a141a121dce02dcab31c",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "provider": "ChatGPT",
+      "origin_declared": "ChatGPT image generation gen_id 481b6578-c46c-46be-bf32-f68470d3e4b9; seed unavailable; original front-facing fired clay swatch, generated for Ostravon",
+      "rights_declared": "Generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": null
+    },
+    {
+      "id": "cobble_stone",
+      "revision": "artisticrgb_07ce29d93189",
+      "manifest_sha256": "07ce29d93189f7a74724b04f2b9f64cdcc3a4c32a8e67e7057ba924c96d0ff94",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "provider": "ChatGPT",
+      "origin_declared": "ChatGPT image generation gen_id 7202d98a-ac09-4b92-989b-19155ad9168c; seed unavailable; original front-facing granite-like mineral swatch",
+      "rights_declared": "Generated for Ostravon; distribution terms pending verification; not a measured material",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": null
+    },
+    {
+      "id": "plaster_aged",
+      "revision": "artisticrgb_56fe6e8bb066",
+      "manifest_sha256": "56fe6e8bb066be6c4c1e123936f93e72c21db2af5cb510c229ccb3700b9492ad",
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+      "provider": "ChatGPT",
+      "origin_declared": "ChatGPT image generation, gen_id 296f1238-4f14-41c2-b55a-f6144cdd0b22; seed unavailable; original front-facing aged mineral plaster",
+      "rights_declared": "Original generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": null
+    },
+    {
+      "id": "concrete_smooth",
+      "revision": "refinedrgb_9baad8b39641",
+      "manifest_sha256": "9baad8b39641f66b385f541a6c1f404ce8a9b5ee8bbb34f4d1ceabc519912de7",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b",
+      "provider": "ChatGPT",
+      "origin_declared": "ChatGPT generated RGB 2026-12-12 gen b2298d71-e03b-43b3-959c-184c15f469e3",
+      "rights_declared": "Original generated output; redistribution review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": null
+    },
+    {
+      "id": "concrete_rough",
+      "revision": "refinedrgb_9b12db3a99fe",
+      "manifest_sha256": "9b12db3a99feb198dde4a7c9f2bce37dc2b7a0c168851f0f4a05156eb4f5642f",
+      "source_sha256": "d94856ca92018dcdc7948cd39e4a4cc60dee97175e156c861c41d87bc70b819e",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=9cd2ced23b4eb0b3c6eb584fdf785eb9ff2022f35e135eca4f766b074c2c3f62; seed=20261212; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Weathered rough cast concrete with exposed angular pale gray limestone and granite aggregate, sand-filled interstices, coarse pores, irregular small cavities, gray mineral cement matrix. Aggregate particles clearly distinct from smooth concrete. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "9cd2ced23b4eb0b3c6eb584fdf785eb9ff2022f35e135eca4f766b074c2c3f62"
+    },
+    {
+      "id": "asphalt_road",
+      "revision": "refinedrgb_185db754d8d1",
+      "manifest_sha256": "185db754d8d1d7895fa3caf05615d1e57faf6ea794cf4e2343fca9d445593381",
+      "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=4a41b7c488f5d047115f76d83d5bf7a0da15566d64e0c1590b458a76e1c88a5c; seed=20261313; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. A square crop of ordinary dense fine-grained asphalt wearing course, seen vertically from above. Thousands of tightly packed tiny angular crushed mineral particles in a continuous charcoal-black bitumen matrix. Mineral chips measure 2 to 6 millimeters within a 3 meter wide swatch. Small low-contrast gray speckles, uniformly compacted matte blacktop, no cobbles, no large pebbles, no outlines around stones, no cracks. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "4a41b7c488f5d047115f76d83d5bf7a0da15566d64e0c1590b458a76e1c88a5c"
+    },
+    {
+      "id": "soil_dry",
+      "revision": "refinedrgb_d53df69a0a77",
+      "manifest_sha256": "d53df69a0a77397adc2fa036a86eea21959dbb2dffabe9f82627bc69da75aa49",
+      "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=5204d50c84f2354e51efcdaa9b654b44045c1e3f620682b73468dfaca138f2d8; seed=20261214; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dry natural brown earth, crumbly clay and silt, small stones, fine dust and tiny irregular clods. No vegetation or large objects. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "5204d50c84f2354e51efcdaa9b654b44045c1e3f620682b73468dfaca138f2d8"
+    },
+    {
+      "id": "rock_natural",
+      "revision": "refinedrgb_2daed114ecc1",
+      "manifest_sha256": "2daed114ecc1ec07a2aa13635008612c4d58bc7c3a70c56b6385932d0ff3fff1",
+      "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=41a5e8306112f0a3a4a949d7aae8d5026fcdbbec3ba0d8ec2e423efc4c917645; seed=20261215; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Flat exposed natural gray granite rock surface, fractured irregular mineral grains, subtle veins and fine erosion, muted gray and brown tones, no moss. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "41a5e8306112f0a3a4a949d7aae8d5026fcdbbec3ba0d8ec2e423efc4c917645"
+    },
+    {
+      "id": "sand_dry",
+      "revision": "refinedrgb_a97b580c85a5",
+      "manifest_sha256": "a97b580c85a535c604f84944dc11e3cc6a20840c8e75ecbde8deff15bc2803f7",
+      "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=c41d5a36bba7c7b1e36d700f8e4c4fb6a37da2842521cfe522898f6fba784bae; seed=20261216; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dry fine warm beige quartz sand surface, evenly sized visible grains and subtle natural variation, flat packed sand without dunes or ripples. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "c41d5a36bba7c7b1e36d700f8e4c4fb6a37da2842521cfe522898f6fba784bae"
+    },
+    {
+      "id": "grass_ground",
+      "revision": "refinedrgb_cd0941866906",
+      "manifest_sha256": "cd0941866906f26402903db85d6f133b7a04f47837cbd5b0fae3e98b28879480",
+      "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=5ef13101adcfa4fdfc8ee92c48302ee6ed204b3e673842e6fbe5f8abfda8c5a8; seed=20261217; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Ground covered by sparse very short green and dry olive grasses among earth and tiny pebbles, overhead flat terrain surface, no tall vegetation. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "5ef13101adcfa4fdfc8ee92c48302ee6ed204b3e673842e6fbe5f8abfda8c5a8"
+    },
+    {
+      "id": "steel_plate",
+      "revision": "refinedrgb_330a544fec26",
+      "manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+      "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "provider": "ChatGPT",
+      "origin_declared": "ChatGPT generated RGB 2026-12-12 gen d08b8c84-1b7d-43c1-a0f4-55241617174b",
+      "rights_declared": "Original generated output; redistribution review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": null
+    },
+    {
+      "id": "steel_corroded",
+      "revision": "refinedrgb_4bc2eb515672",
+      "manifest_sha256": "4bc2eb51567236e0402f06bc97a940cfe98c6b69492851c9c7946026bce1583a",
+      "source_sha256": "df6941182de4ee3d218b4a4454b85ab86b411fea8368c6141dc9492918962f12",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=6a1f526a59241d3bf7f0b372583611da428e4a41125ac883f9ab60ccca46831b; seed=20261218; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Bare gray steel with irregular red-brown and dark ochre iron oxide patches, patchy corrosion with exposed clean gray steel between them, small pits, no bolts or fabricated seams. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "6a1f526a59241d3bf7f0b372583611da428e4a41125ac883f9ab60ccca46831b"
+    },
+    {
+      "id": "aluminum_painted",
+      "revision": "refinedrgb_732b3276fa53",
+      "manifest_sha256": "732b3276fa538d8dd0950b0526bc566bb9b4b3c649ca1f41758fe2e40424e517",
+      "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=fba625bb72264a858575f7baed07275e380036e1ca1045669f9d35734368e6f9; seed=20261319; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Flat opaque light cool gray industrial powder-coated aluminum, clean satin finish, extremely subtle orange-peel microtexture, near uniform light neutral gray pigment. No metallic flakes, exposed metal, panel edges or broad stains. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "fba625bb72264a858575f7baed07275e380036e1ca1045669f9d35734368e6f9"
+    },
+    {
+      "id": "carbon_composite",
+      "revision": "artisticrgb_d3879b63df1d",
+      "manifest_sha256": "d3879b63df1d8f87fd9c7566a80377cf909c4fd3b909f0b73a916dbf86785735",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=8c4a95dd1c2b1a95adcc9d585669a80ec2cf4a8bbe56514ddb1de3af0a77bb12; seed=20261220; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Black carbon fiber composite surface, consistent tiny diagonal twill weave under satin cured resin, visible interlaced fibers, uniform scale, subtle charcoal tones. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "8c4a95dd1c2b1a95adcc9d585669a80ec2cf4a8bbe56514ddb1de3af0a77bb12"
+    },
+    {
+      "id": "technical_polymer",
+      "revision": "refinedrgb_ff12f3e14aca",
+      "manifest_sha256": "ff12f3e14aca19e6d31603c68c0d7a627482785b405abb23b12380ee14b786ab",
+      "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=bbd3501e9bce1e44a5cab5a5d6fa8ceb0b2b75f07812c9ad061b58e9138a6232; seed=20261321; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dark charcoal-black injection molded engineering plastic, fine isotropic matte stippled micrograin, very small irregular pores, a few subtle minute scuffs. Clearly darker and more diffuse than painted aluminum. No woven pattern, panel seams, bands or gradients. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "bbd3501e9bce1e44a5cab5a5d6fa8ceb0b2b75f07812c9ad061b58e9138a6232"
+    },
+    {
+      "id": "wood_oak",
+      "revision": "refinedrgb_95103eb98858",
+      "manifest_sha256": "95103eb988584686c88c4537be434bbb96499946130c9038259d688c60da8b45",
+      "source_sha256": "3f60fb1eef661c2e4904cdd98b91fbb37036dc7db12197735565f61d4b8e927b",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=b830d90ccef2d04bb1c90c688cefd8b9e371058e80de9dc8b7598bbfd1ad2eef; seed=20261222; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Unfinished natural oak wood surface, long parallel directional horizontal warm brown grain, fine pores and occasional subtle small knots, no planks or seams. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "b830d90ccef2d04bb1c90c688cefd8b9e371058e80de9dc8b7598bbfd1ad2eef"
+    },
+    {
+      "id": "leather",
+      "revision": "refinedrgb_c25a48b61b27",
+      "manifest_sha256": "c25a48b61b27f401d8af1b0886cd208b8669973ee244afcc5f1ade940b5ca704",
+      "source_sha256": "bd7950ec4b246a349fdaa1544820009845eaf1a98a43c771b9930e6a88a7301b",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=eff42771f6d0ac1797ebbdb8adc01fbd282ccb3db66bdfd4d166063ae4408e36; seed=20261223; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dark brown natural full-grain leather, fine irregular pores and subtle grain wrinkles, matte slightly worn surface, no stitching, seams or folds. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "eff42771f6d0ac1797ebbdb8adc01fbd282ccb3db66bdfd4d166063ae4408e36"
+    },
+    {
+      "id": "fabric_technical",
+      "revision": "artisticrgb_92490837c5e9",
+      "manifest_sha256": "92490837c5e9c93a3acbc5b4fbc8dbdede30c042c8645f8953cb401da73902dd",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "provider": "FLUX.3 Image Klein",
+      "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=5678c41982ee5b913cfd6a404d1332aa95612b1ad3cf4d7e3b8456100f5eecbd; seed=20261224; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dark graphite technical woven nylon fabric, tight regular fine basket weave, distinct crossing fibers, matte, no stitching, logos or folds. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "rights_declared": "Local generated output; redistribution and physical realism review pending",
+      "release_status": "pending_owner_review",
+      "sidecar_sha256": "5678c41982ee5b913cfd6a404d1332aa95612b1ad3cf4d7e3b8456100f5eecbd"
+    }
+  ]
+}

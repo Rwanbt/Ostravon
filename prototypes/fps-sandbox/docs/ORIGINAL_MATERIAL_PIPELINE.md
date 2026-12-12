@@ -675,3 +675,13 @@ Sélection explicite des 18 candidats (y compris les trois alternatives affinée
 Terrain macro breakup : deux bandes continues en coordonnées monde, amplitude bornée et atténuation selon empreinte pixel, aucun fetch supplémentaire, aucune modification des poids/UV/normales. Opt-in, défaut 0, intensité 0..1, échelle 2..64 m. 107 assertions terrain réussies. Sonde 64×64 m, 64 chunks, quatre matériaux réels, contrôle A/B/A exact (0/0,8/0, échelle 8 m). Différence moyenne RGB 2,427/255 sur l'image entière ; variation visible mais géométrie de test répétitive, pas de benchmark temporel. Les comportements par défaut restent inchangés.
 
 Rapports : `docs/material-evidence/{artistic-rgb-staging,final18-compressed-export-rtx3060,terrain-breakup-64m-rtx3060}.json`. Les fichiers de création et les candidats restent locaux ; droits de redistribution et transfert des assets restent à traiter. Aucune promotion de maître ni merge dev.
+
+## P5 — Traçabilité, transfert local et Arena Lab
+
+Revue documentaire de 18 sources (5 ChatGPT, 13 FLUX.3 Image Klein), conditions officielles et empreintes des trois poids locaux actuels dans `docs/material-evidence/final18-rights-review.json`. Les droits sur les sorties ne constituent pas une licence de redistribution automatique. Correspondance avec les poids officiels et décision de licence des assets encore ouvertes.
+
+L'outil `build_candidate_transfer.py` produit une archive locale de la sélection, parents et originaux, avec contrôle d'intégrité et extraction dans une quarantaine neuve. Archive réelle de 495 633 784 octets, 18 sélectionnés, 38 révisions avec parents, 302 fichiers, 13 sidecars de provenance. Trois tests passent, extraction réelle vérifiée. Aucun poids de modèle ni publication. Rapport `docs/material-evidence/final18-local-transfer.json`.
+
+`material_gameplay_candidate_probe.gd` extrait la géométrie statique de l'Arena Lab réel, sans scripts de jeu ni simulation. 34 des 56 surfaces remappées à six candidats, marquages conservés. Quatre passages 1080p RTX3060, 180 mesures chacun. Payload 24/72 Mio compressé/brut ; GPU p95 1,151/1,139 contre 1,274/1,258 ms ; frame p95 1,650/1,677 contre 1,739/1,694 ms. Trois poses alignées : écart RGB moyen 0,455–0,683/255. Pose zéro mal alignée malgré stabilisation supplémentaire, exclue. Triplanaire métrique, pas de qualification UV directionnelle, gameplay, POM, réseau ni mobile. Rapport `docs/material-evidence/final18-arena-geometry-rtx3060.json`.
+
+Suite : décision des droits, transfert effectif et contrôle destinataire, tests RTX4070/mobile et véritable intégration gameplay. Aucun maître promu ni merge dev.

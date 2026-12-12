@@ -1,0 +1,12 @@
+{
+  "qualification": "Local archive and fresh quarantine extraction verified; not distributed",
+  "selected": 18,
+  "closure": 38,
+  "files": 302,
+  "matching_provenance_sidecars": 13,
+  "archive_bytes": 495633784,
+  "archive_sha256": "3cd1de9927b197ce8073fe7d1d912c599ff2802798163a869da7407bca619e41",
+  "manifest_sha256": "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c",
+  "rights": "Rights and provenance pending verification; quarantine only; no redistribution or promotion.",
+  "tests_passed": 3
+}
