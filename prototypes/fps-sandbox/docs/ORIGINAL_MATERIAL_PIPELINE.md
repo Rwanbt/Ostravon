@@ -483,3 +483,25 @@ python tools/materials/compare_original_light.py .godot/original-brick-filter-2k
 ```
 
 Le probe intégration attend deux révisions micro par famille (1K/2K). Sans --fixture, la sonde de rendu exige les empreintes des véritables sources, résolution 720p. Le filtre reste expérimental ; la priorité de production n'est pas d'accentuer arbitrairement la rugosité des matières déjà mates, mais de qualifier leur réponse physique et la stabilité en mouvement, puis comparer le mécanisme natif d'import avant promotion.
+
+## Diagnostic temporel du préfiltrage spéculaire — 12 décembre 2026
+
+Sonde matérielle material_specular_motion_probe.gd, séparée des mesures statiques précédentes. Même candidat micro-normal 2K, matériau ORM natif sans déplacement POM (isoler l'effet du filtre), surface plane 20 m, caméra orthographique frontale (hauteur de vue 1,8 m), orientation fixe et translation latérale de 0,25 pixel à chaque pose 640×360. 24 poses (déplacement total 28,75 mm), 48 frames de stabilisation par passe, trois frames à chaque pose, aucune mesure de vitesse temps réel. Éclairage direct fixe sans ombres, ciel fixe, AA/TAA désactivés, échelle 1 ; interpolation caméra désactivée localement. Passes A (ORM standard), B (ORM filtrée), A contrôle, A à résolution 2× (1280×720) ; 96 captures/cas. Le comparateur vérifie les empreintes des fichiers, la matrice, les poses, la taille et l'identité des sources, et refuse les fixtures sans option explicite. Le contrôle A/A doit être exact dans le recadrage fixe de 16 pixels (aucune interprétation si échec). La référence 2× non filtrée est réduite par moyenne 2×2 en espace linéaire d'affichage, reconvertie en sRGB ; ce n'est pas une référence physique de BRDF ou un rendu convergé. Calcul des RMSE RGB sur 255 niveaux, et des variations du résidu par rapport à cette référence entre poses successives, sans compensation de flux optique. Ce dernier indicateur n'est pas une mesure absolue du scintillement perceptuel.
+
+Trois cas réalisés sur RTX3060, Forward+ Vulkan : brique/pavé fixtures micro-normales 2K à rugosité de recette ~0,82 et stress pavé sur la même fixture avec roughness uniformément forcée à 64/255 (~0,25). Le stress n'est pas un matériau original mesuré, ni une proposition de transformer la pierre en surface brillante. Il vérifie la sensibilité du protocole à une BRDF plus étroite. 288 captures vérifiées SHA256, contrôles exacts 72/72 dans le recadrage, 4 tests Python, 133 assertions Godot de régression ciblées, 106 sidecars. Aucun timing GPU dans cette campagne (readback séparé de toute future mesure de performance).
+
+| Cas | RMSE référence A/B | Variation RMSE résidu A/B | Réduction variation |
+|---|---:|---:|---:|
+| Brique mate | 3,48875 / 3,44135 | 1,30762 / 1,30417 | 0,264 % |
+| Pavé mat | 3,02279 / 2,98374 | 1,53428 / 1,52755 | 0,438 % |
+| Stress pavé brillant | 12,43977 / 11,30222 | 7,65997 / 6,98456 | 8,817 % |
+
+Les écarts sont exprimés en niveaux RGB sur 255. Gain face à la référence 2× de 1,36 %, 1,29 %, 9,14 % respectivement. Effet négligeable sur les deux matières mates dans cette scène ; intérêt possible pour les matériaux plus spéculaires, à vérifier avec le filtre natif d'import et des scènes réelles (perspective, déplacement, éclairage, compression, TAA, GPU cible). Ne pas généraliser à la rugosité des autres familles à partir d'une fixture stress. Conserver l'option locale par défaut désactivée, pas de changement des masters. Les véritables sources générées ne sont pas présentes sur le poste, incoming toujours vide. Pas de qualification originale, nouvelle exportation, régression globale ni mesure RTX4070. Décision provisoire : arrêter l'optimisation itérative de ce filtre sur les deux matières mates, avancer sur les sources originales et les autres familles de matériaux, puis qualifier les cas brillants lorsque les matériaux correspondants seront disponibles.
+
+```sh
+godot --path . --rendering-method forward_plus --script res://tests/material_specular_motion_probe.gd -- --material=brick_red --output=res://.godot/specular-motion-real-brick
+python tools/materials/compare_specular_motion.py .godot/specular-motion-real-brick /tmp/specular-motion-real-brick-summary.json
+python tools/materials/test_specular_motion.py
+```
+
+Le probe exige les révisions micro 2K et un dossier neuf, RTX Forward+ réel ; --fixture --root=... permet le test séparé, --stress uniquement avec --fixture. --allow-fixture requis côté comparateur. Preuves docs/material-evidence/specular-motion-rtx3060.json, captures locales .godot/specular-motion-brick_red, -cobble_stone et -stress.
