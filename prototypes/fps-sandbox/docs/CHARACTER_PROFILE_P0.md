@@ -29,3 +29,7 @@ Godot 4.7.2, RTX3060 Forward+ real render. Profile CPU 37, avatar CPU 29, worksh
 - End-to-end restart of exported client with shared profile and production asset budgets; integration with ongoing animation work via explicit API, not replacing current rig defaults.
 
 P0 remains open. See #75. No merge to dev or changes to existing gameplay defaults.
+
+## Prepared source cache and exported restart
+
+See [CHARACTER_PREPARED_SOURCE_CACHE.md](CHARACTER_PREPARED_SOURCE_CACHE.md). Animated and playable profile avatars share a bounded single-slot binary source cache; cache hits skip sampling and expansion, still build GPU buffers. Linux PCK two-process restart with matching profile/cache/curve hashes passed. P0 remains open for asynchronous preparation, full resource packages and runtime LOD, FPV and sockets.

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Render-only independent scalp sampling. Never replaces canonical guide IDs.
+const PreparedStore = preload("res://systems/character/groom/rendering/scalp_prepared_source_store.gd")
 const Samples = preload("res://systems/character/groom/anatomy/scalp_surface_samples.gd")
 const Strands = preload("res://systems/character/groom/rendering/scalp_strand_expansion.gd")
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
@@ -57,6 +58,7 @@ const CoverageBake = preload("res://systems/character/groom/rendering/scalp_cove
 var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
+var prepared_cache_path: String = ""
 var _source_revision: int = 0
 var _source_token: int = 0
 var _source_data: Dictionary = {}
@@ -130,6 +132,21 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
 			return reused
+	# Avatar-only cache: full, independent, unpinned reference source. No
+	# cached authoring diagnostics or mesh are accepted from disk.
+	var disk_key := PackedByteArray()
+	var disk_at: int = Time.get_ticks_usec()
+	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0:
+		disk_key = PreparedStore.key_for(mesh,morphs,key)
+		var loaded: Dictionary = PreparedStore.load_slot(prepared_cache_path,disk_key)
+		if not loaded.is_empty() and loaded.source.curves.size()==count and loaded.source.radius==radius and loaded.source.visual_scale==visual_scale:
+			var source: Dictionary = loaded.source
+			_clear_result()
+			_publish_source(source,{"normals":source.root_normals,"positions":source.root_positions},radius,visual_scale,head)
+			var restored: Dictionary = loaded.meta
+			restored.merge({"mesh":null,"fibers":count,"source_fibers":count,"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true,"surface_density_bias":0.0,"surface_front_volume":0.0,"surface_regional_taper":0.0,"source_token":_source_token,"surface_cache_hit":false,"surface_disk_cache_hit":true,"surface_disk_cache_ms":(Time.get_ticks_usec()-disk_at)/1000.0,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0,"surface_key_ms":key_ms})
+			restored.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
+			return restored
 	var sample_at: int = Time.get_ticks_usec()
 	var candidate_sampler: Samples = sampler
 	if not sample_hit:
@@ -316,6 +333,11 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_optical_scale = visual_scale
 		_coverage_normals = samples.normals
 		_coverage_head_inverse = head.basis.inverse()
+	if not disk_key.is_empty() and source_only:
+		var write_at: int = Time.get_ticks_usec()
+		result.surface_disk_cache_hit = false
+		result.surface_disk_cache_saved = PreparedStore.save_slot(prepared_cache_path,disk_key,_source_data,result)
+		result.surface_disk_cache_ms = (Time.get_ticks_usec()-write_at)/1000.0
 	result.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
 	if not key.is_empty():
 		_last_key = key

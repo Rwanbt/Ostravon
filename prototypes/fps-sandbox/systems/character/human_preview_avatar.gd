@@ -2,6 +2,7 @@ extends Node3D
 ## P0 shared preview avatar. Owns the foundation model and retarget donor.
 ## Prepare hair once at rest; rigid head-following is intentionally not
 ## hair simulation or a collision solution for long/attached hairstyles.
+const DEFAULT_PREPARED_CACHE: String = "user://ostravon_avatar_prepared_source_v1.bin"
 const MODEL: PackedScene = preload("res://assets/characters/human/human_foundation.glb")
 const DNA = preload("res://systems/character/human_dna.gd")
 const Appearance = preload("res://systems/character/human_appearance.gd")
@@ -32,11 +33,11 @@ var _frame: PoseFrame
 
 ## Entry point for the shared character profile. This preview deliberately
 ## uses a bounded physical-scale representation, not the Studio master.
-func initialize_profile(profile: RefCounted, fibers_per_root: int = 4, use_gpu: bool = true, allow_anatomy_fallback: bool = true) -> bool:
+func initialize_profile(profile: RefCounted, fibers_per_root: int = 4, use_gpu: bool = true, allow_anatomy_fallback: bool = true, cache_path: String = DEFAULT_PREPARED_CACHE) -> bool:
 	if profile==null or not profile.has_method("identity_for_groom"):
 		return false
 	var snapshot: RefCounted = profile.snapshot()
-	if snapshot==null or not initialize(snapshot.identity_for_groom(),fibers_per_root,use_gpu,allow_anatomy_fallback):
+	if snapshot==null or not initialize(snapshot.identity_for_groom(),fibers_per_root,use_gpu,allow_anatomy_fallback,cache_path):
 		return false
 	if groom_backend is GuideBackend:
 		var common: Dictionary = snapshot.material_settings()
@@ -55,7 +56,7 @@ func initialize_profile(profile: RefCounted, fibers_per_root: int = 4, use_gpu: 
 
 ## Must be in the tree. Reinitialization is explicit and may rebuild the
 ## model; no automatic per-frame work. Clone DNA to avoid authoring edits.
-func initialize(dna: RefCounted, fibers_per_root: int = 4, use_gpu: bool = true, allow_anatomy_fallback: bool = true) -> bool:
+func initialize(dna: RefCounted, fibers_per_root: int = 4, use_gpu: bool = true, allow_anatomy_fallback: bool = true, cache_path: String = "") -> bool:
 	if not is_inside_tree() or dna==null or fibers_per_root<1 or fibers_per_root>8:
 		return false
 	var snapshot: RefCounted = DNA.from_dictionary(dna.to_dictionary())
@@ -91,6 +92,7 @@ func initialize(dna: RefCounted, fibers_per_root: int = 4, use_gpu: bool = true,
 	if groom_backend!=null:
 		var applied: bool = appearance.apply_hair(identity)
 		if applied and groom_backend is GuideBackend:
+			groom_backend._scalp_preview.prepared_cache_path = cache_path
 			applied = _prepare_curves(fibers_per_root,use_gpu)
 		elif applied:
 			hair_mode = "legacy"
