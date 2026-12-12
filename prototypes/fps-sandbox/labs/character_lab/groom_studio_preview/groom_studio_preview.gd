@@ -68,6 +68,7 @@ var ribbon_prewarm_button: Button
 var ribbon_coverage_toggle: CheckBox
 var ribbon_shadow_toggle: CheckBox
 var ribbon_motion_toggle: CheckBox
+var macro_motion_toggle: CheckBox
 var fiber_width_menu: OptionButton
 const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
 var fiber_filter: FiberFilter = FiberFilter.new()
@@ -380,6 +381,20 @@ func _build_physics_page() -> void:
 	ribbon_motion_toggle.tooltip_text = "Interpole les guides CPU sur les fibres résidentes. Capsules uniquement, attaches et collisions individuelles non qualifiées."
 	controls.add_child(ribbon_motion_toggle)
 	ribbon_motion_toggle.toggled.connect(func(active: bool) -> void: backend.ribbon_motion_requested = active)
+	macro_motion_toggle = CheckBox.new()
+	macro_motion_toggle.text = "Mouvement secondaire GPU · boucles préservées"
+	macro_motion_toggle.tooltip_text = "Mouvement inertiel borné, longueurs et attaches racinaires conservées. Pas de collision individuelle ni solveur XPBD."
+	controls.add_child(macro_motion_toggle)
+	macro_motion_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			ribbon_motion_toggle.set_pressed_no_signal(false)
+			backend.ribbon_motion_requested = false
+			surface_toggle.button_pressed = false
+	)
+	ribbon_motion_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			macro_motion_toggle.set_pressed_no_signal(false)
+	)
 	sim_toggle = CheckButton.new()
 	sim_toggle.text = "Simuler l'échantillon"
 	controls.add_child(sim_toggle)
@@ -1018,7 +1033,9 @@ func _update_fiber_info() -> void:
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
 	var stats: Dictionary = backend.fiber_stats
-	if backend.simulating() and backend.ribbon_motion_active():
+	if backend.simulating() and backend.macro_motion_active():
+		fiber_info.text = "Rubans GPU · mouvement secondaire · %d fibres"%stats.get("fibers",0)
+	elif backend.simulating() and backend.ribbon_motion_active():
 		fiber_info.text = "Rubans GPU · interpolation expérimentale des guides CPU · %d fibres"%stats.get("fibers",0)
 	elif backend.simulating() or backend._expansion_suspended:
 		fiber_info.text = "Aperçu de fibres suspendu."
@@ -1207,15 +1224,32 @@ func _toggle_simulation(enabled: bool) -> void:
 	var ids: Array[int] = _simulation_ids()
 	var posed: bool = surface_toggle.button_pressed and surface_pose_toggle.button_pressed
 	var started: bool
-	if posed:
+	if macro_motion_toggle.button_pressed:
+		started = backend.enable_macro_motion()
+	elif posed:
 		started = backend.enable_posed_simulation(identity.groom,ids)
 	else:
 		started = backend.enable_simulation(identity.groom,ids,pick_surface if surface_toggle.button_pressed else null)
 	if not started:
 		sim_toggle.set_pressed_no_signal(false)
-		_set_status("Échec de démarrage du solveur de référence.")
+		_set_status("Mouvement secondaire indisponible : sélectionner des rubans GPU sans attaches." if macro_motion_toggle.button_pressed else "Échec de démarrage du solveur de référence.")
 		return
 	ribbon_motion_toggle.disabled = true
+	macro_motion_toggle.disabled = true
+	if backend.macro_motion_active():
+		motion_toggle.disabled = false
+		surface_toggle.disabled = true
+		surface_pose_toggle.disabled = true
+		sim_count.disabled = true
+		surface_step_button.disabled = true
+		_motion_time = 0.0
+		_metrics_time = 0.25
+		metrics_label.text = "GPU · mouvement secondaire borné"
+		metrics_label.show()
+		motion_toggle.set_pressed_no_signal(true)
+		set_process(true)
+		_set_status("Mouvement secondaire GPU · boucles rigides · collisions non simulées.")
+		return
 	var static_surface: bool = backend.dynamics.static_surface_enabled()
 	var mesh_mode: bool = static_surface or posed
 	motion_toggle.disabled = static_surface
@@ -1241,6 +1275,8 @@ func _stop_physics() -> void:
 		sim_toggle.set_pressed_no_signal(false)
 	if ribbon_motion_toggle!=null:
 		ribbon_motion_toggle.disabled = false
+	if macro_motion_toggle!=null:
+		macro_motion_toggle.disabled = false
 	if sim_count!=null:
 		sim_count.disabled = surface_toggle!=null and surface_toggle.button_pressed
 	if surface_toggle!=null:
@@ -1264,6 +1300,8 @@ func _stop_physics() -> void:
 		metrics_label.hide()
 
 func _toggle_surface_mode(enabled: bool) -> void:
+	if enabled and macro_motion_toggle!=null:
+		macro_motion_toggle.set_pressed_no_signal(false)
 	if not ready_for_review or backend.simulating():
 		return
 	if enabled:
@@ -1330,6 +1368,9 @@ func _process(delta: float) -> void:
 	_metrics_time += delta
 	if _metrics_time>=0.25 and backend.simulating():
 		_metrics_time = 0.0
+		if backend.macro_motion_active():
+			metrics_label.text = "GPU · %d fibres · rotation %.2f° · longueurs conservées (pas de collision)"%[backend.fiber_stats.get("fibers",0),rad_to_deg(backend._macro_motion.angle())]
+			return
 		var m: Dictionary = backend.dynamics.metrics(backend.colliders)
 		if not m.is_empty():
 			_show_physics_metrics(m)

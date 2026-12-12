@@ -15,6 +15,7 @@ const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.
 const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const MacroMotion = preload("res://systems/character/groom/rendering/scalp_ribbon_macro_motion.gd")
 const GuideMotion = preload("res://systems/character/groom/rendering/scalp_ribbon_guide_motion.gd")
 const RibbonCache = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_cache.gd")
 const LodVolume = preload("res://systems/character/groom/rendering/scalp_lod_volume_preview.gd")
@@ -67,6 +68,9 @@ var _ribbon_source_token: int = 0
 var _ribbon_metrics: Dictionary = {}
 var _ribbon_cache: RibbonCache = RibbonCache.new()
 var _guide_motion: GuideMotion
+var _macro_motion: MacroMotion
+var macro_motion_metrics: Dictionary = {}
+var _macro_guide_visible: bool = true
 var ribbon_motion_requested: bool = false
 var ribbon_motion_metrics: Dictionary = {}
 var _ribbon_coverage_enabled: bool = false
@@ -255,6 +259,8 @@ func _blend_labels() -> Dictionary:
 ## Dense interpolation is an authoring preview, not a per-pointer-event job.
 ## Defer its rebuild until the edit transaction closes.
 func suspend_blend_preview(suspended: bool) -> bool:
+	if macro_motion_active():
+		stop_simulation()
 	if (not _blend_preview and not _fiber_preview) or _expansion_suspended==suspended:
 		return true
 	_expansion_suspended = suspended
@@ -293,6 +299,8 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 		maximum = VolumeMesh.MAX_INDEPENDENT_ROOTS/Roots.CANONICAL_COUNT
 	if fibers_per_root<1 or fibers_per_root>maximum or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0:
 		return false
+	if macro_motion_active():
+		stop_simulation()
 	_release_ribbon_motion()
 	var previous: Dictionary = _volume_options
 	_volume_options = volume_options.duplicate(true) if enabled else {}
@@ -345,6 +353,71 @@ func set_advanced_hair(enabled: bool) -> bool:
 	_advanced_hair = enabled
 	return set_hair_shader(_hair_shader)
 
+
+## Bounded secondary motion, independent of the diagnostic XPBD solver.
+## A rigid rotation around each source first edge preserves every segment.
+func macro_motion_active() -> bool:
+	return _macro_motion!=null and is_instance_valid(_ribbon_node)
+
+func enable_macro_motion() -> bool:
+	if _simulation or _frame==null or _fiber_dirty or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or not FiberLod.is_gpu(_lod_level) or not _accessories.is_empty() or RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	for group: Variant in _groups.values():
+		if int(group)>=0:
+			return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty() or not source.pin_fractions.is_empty():
+		return false
+	var motion := MacroMotion.new()
+	if not motion.configure(_frame.skin_transform(&"head").orthonormalized()):
+		return false
+	_macro_motion = motion
+	_simulation = true
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_enabled",true)
+		material.set_shader_parameter("macro_motion_angle",0.0)
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			# Source lengths <=1 m and angle <=0.12 rad.
+			child.multimesh.custom_aabb = _ribbon_metrics.bounds.grow(0.121)
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.hide()
+	_sync_hair_occlusion()
+	# Root coverage is a skin-UV bake. Roots remain rigidly anchored;
+	# unlike the 3D rest density, that texture is still valid.
+	_macro_guide_visible = node.visible
+	node.hide()
+	macro_motion_metrics = motion.metrics()
+	return true
+
+func _advance_macro_motion(frame: PoseFrame) -> bool:
+	if not macro_motion_active() or _fiber_dirty or _expansion_suspended or not _fiber_preview or _scalp_preview.source_data(_ribbon_source_token).is_empty():
+		return false
+	if not _macro_motion.update(frame.skin_transform(&"head").orthonormalized(),frame.delta_seconds):
+		return false
+	_ribbon_node.transform = _macro_motion.rigid_transform()
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_angle",_macro_motion.angle())
+	macro_motion_metrics = _macro_motion.metrics()
+	return true
+
+func _release_macro_motion() -> void:
+	if _macro_motion==null:
+		return
+	if is_instance_valid(_ribbon_node):
+		_ribbon_node.transform = Transform3D.IDENTITY
+		for child: Node in _ribbon_node.get_children():
+			if child is MultiMeshInstance3D:
+				child.multimesh.custom_aabb = _ribbon_metrics.bounds
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_enabled",false)
+		material.set_shader_parameter("macro_motion_angle",0.0)
+	_macro_motion = null
+	_simulation = false
+	macro_motion_metrics = {}
+	node.visible = _macro_guide_visible
+	_sync_ribbon_shadows()
 
 ## Experimental capsule-mode motion only. All source knots and GPU buffers
 ## remain resident; a sparse guide residual texture changes each pose.
@@ -405,6 +478,7 @@ func _advance_ribbon_motion() -> bool:
 	return true
 
 func _release_ribbon_motion() -> void:
+	_release_macro_motion()
 	if _guide_motion==null:
 		return
 	if is_instance_valid(_ribbon_node):
@@ -512,7 +586,7 @@ func set_ribbon_shadows(enabled: bool) -> bool:
 	return true
 
 func _sync_ribbon_shadows() -> void:
-	if ribbon_motion_active():
+	if ribbon_motion_active() or macro_motion_active():
 		return
 	if not is_instance_valid(_ribbon_node):
 		return
@@ -663,7 +737,7 @@ func _sync_scalp_coverage() -> bool:
 	_skin_surface.set_shader_parameter("studio_scalp_coverage",null)
 	_skin_surface.set_shader_parameter("studio_scalp_detail",null)
 	_skin_surface.set_shader_parameter("studio_scalp_detail_strength",0.0)
-	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or _simulation or _expansion_suspended:
+	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or (_simulation and not macro_motion_active()) or _expansion_suspended:
 		return true
 	var baked: Dictionary = _scalp_preview.coverage_map_for_source(_ribbon_source_token) if is_instance_valid(_ribbon_node) else _scalp_preview.coverage_map(fiber_node.mesh)
 	if baked.is_empty():
@@ -747,7 +821,7 @@ func set_hair_settings(settings: Dictionary) -> bool:
 func _update_fiber_mesh() -> void:
 	if not is_instance_valid(fiber_node):
 		return
-	if _simulation and ribbon_motion_active() and _fiber_preview and not _expansion_suspended and not _fiber_dirty:
+	if _simulation and (ribbon_motion_active() or macro_motion_active()) and _fiber_preview and not _expansion_suspended and not _fiber_dirty:
 		fiber_node.show()
 		return
 	if not _fiber_preview or _simulation or _expansion_suspended:
@@ -933,6 +1007,13 @@ func publish_pose(frame: PoseFrame) -> void:
 		accessory_preview.invalidate("head_pose_unavailable")
 		return
 	_frame = frame
+	# Do not fit/update collision geometry or run the XPBD solver every frame
+	# in the rigid secondary-motion preview. No contact claim is made.
+	if macro_motion_active():
+		if not _advance_macro_motion(frame):
+			error = "Mouvement secondaire GPU interrompu."
+			stop_simulation()
+		return
 	if _needs_refit:
 		if not body_colliders.fit(body,frame):
 			error = "Anatomical collision fit failed"

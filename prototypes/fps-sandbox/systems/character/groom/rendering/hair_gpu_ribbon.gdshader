@@ -7,6 +7,8 @@ render_mode cull_disabled, depth_draw_opaque;
 uniform sampler2D curve_data : filter_nearest, repeat_disable;
 uniform int knot_count = 2;
 uniform bool guide_motion_enabled = false;
+uniform bool macro_motion_enabled = false;
+uniform float macro_motion_angle = 0.0;
 uniform sampler2D guide_motion_map : filter_nearest, repeat_disable;
 uniform sampler2D guide_motion_delta : filter_nearest, repeat_disable;
 varying float strand_tone;
@@ -29,7 +31,16 @@ vec3 guide_delta(int row, float f) {
 
 vec4 moving_knot(int base, int i, int source_id) {
 	vec4 knot = curve_knot(base+i);
-	if (guide_motion_enabled && i>1) {
+	if (macro_motion_enabled && i>1) {
+		// One rigid rotation per strand about its pinned first edge.
+		// All pairwise distances remain invariant, including the curl radius.
+		vec3 root = curve_knot(base).xyz;
+		vec3 axis = normalize(curve_knot(base+1).xyz-root);
+		vec3 r = knot.xyz-root;
+		float c = cos(macro_motion_angle);
+		float s = sin(macro_motion_angle);
+		knot.xyz = root+r*c+cross(axis,r)*s+axis*dot(axis,r)*(1.0-c);
+	} else if (guide_motion_enabled && i>1) {
 		int id = source_id*2;
 		vec4 binding = motion_binding(id);
 		vec4 weights = motion_binding(id+1);
@@ -81,6 +92,7 @@ void vertex() {
 	density_view_z = normalize(MODELVIEW_MATRIX[2].xyz);
 }
 uniform bool debug_coverage = false;
+uniform bool impostor_bake_mask = false;
 varying vec3 fiber_axis;
 varying vec3 optical_depth;
 varying float footprint;
@@ -111,7 +123,13 @@ void fragment() {
 	// Use a representative view-facing radial direction for the environment.
 	vec3 radial = VIEW - t * dot(t, VIEW);
 	NORMAL = dot(radial, radial) > 0.000001 ? safe_unit(radial) : n;
-	if (debug_coverage) {
+	if (impostor_bake_mask) {
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(1.0);
+		SPECULAR = 0.0;
+		ROUGHNESS = 1.0;
+		AO = 1.0;
+	} else if (debug_coverage) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.0, 1.0, 0.0);
 		AO = 1.0;
@@ -119,7 +137,7 @@ void fragment() {
 }
 
 void light() {
-	if (!debug_coverage) {
+	if (!debug_coverage && !impostor_bake_mask) {
 	vec3 t = safe_unit(fiber_axis);
 	vec3 l = safe_unit(LIGHT);
 	vec3 v = safe_unit(VIEW);

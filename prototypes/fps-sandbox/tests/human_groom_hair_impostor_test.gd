@@ -21,6 +21,7 @@ func _run() -> void:
 		_check_views(bounds,plan)
 		_check_atlas(plan)
 	expect(Impostor.view_plan(bounds,1024).is_empty() and Impostor.view_plan(AABB()).is_empty(),"Reject oversize and empty bounds")
+	_check_matte()
 	print("Hair impostor CPU: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
@@ -64,3 +65,14 @@ func _check_atlas(plan: Dictionary) -> void:
 	expect(Impostor.compose_atlas(images,plan).is_empty(),"Reject empty view")
 	images[0].fill(Color.WHITE)
 	expect(Impostor.compose_atlas(images,plan).is_empty(),"Reject opaque background")
+
+
+func _check_matte() -> void:
+	var color := Image.create_empty(2,1,false,Image.FORMAT_RGBA8)
+	var mask := Image.create_empty(2,1,false,Image.FORMAT_RGBA8)
+	color.set_pixel(0,0,Color(0.1,0.2,0.3).linear_to_srgb())
+	mask.set_pixel(0,0,Color(0.5,0.5,0.5).linear_to_srgb())
+	var resolved: Image = Impostor.resolve_occluded_matte(color,mask)
+	var pixel: Color = resolved.get_pixel(0,0).srgb_to_linear()
+	expect(absf(pixel.a-0.5)<0.012 and Vector3(pixel.r,pixel.g,pixel.b).distance_to(Vector3(0.2,0.4,0.6))<0.025,"Resolve straight-alpha black matte")
+	expect(resolved.get_pixel(1,0).a==0.0,"Empty matte remains transparent")

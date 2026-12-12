@@ -142,7 +142,7 @@ func _run() -> void:
 	if plan.is_empty():
 		quit(1)
 		return
-	var result: Dictionary = await _capture(lab,ribbon,plan,output)
+	var result: Dictionary = await _capture(lab,ribbon,plan,output,"--occluded" in args)
 	if result.is_empty() or backend._ribbon_source_token!=token or backend._scalp_preview.source_data(token).curves!=source.curves:
 		quit(1)
 		return
@@ -180,10 +180,28 @@ func _configure(lab: Control, args: PackedStringArray) -> bool:
 	lab.backend.set_hair_occlusion(0.5)
 	return true
 
-func _capture(lab: Control, ribbon: Node3D, plan: Dictionary, output: String) -> Dictionary:
+## Resolve straight-alpha from two black-matte captures with identical
+## depth testing: shaded hair and a white coverage mask. Approximate
+## display-linear reconstruction (8-bit quantization), not physical opacity.
+static func resolve_occluded_matte(shaded: Image, mask: Image) -> Image:
+	if shaded==null or mask==null or shaded.is_empty() or shaded.get_size()!=mask.get_size():
+		return null
+	var result := Image.create_empty(shaded.get_width(),shaded.get_height(),false,Image.FORMAT_RGBA8)
+	for y: int in shaded.get_height():
+		for x: int in shaded.get_width():
+			var m: Color = mask.get_pixel(x,y).srgb_to_linear()
+			var alpha: float = clampf((m.r+m.g+m.b)/3.0,0.0,1.0)
+			if alpha<0.5/255.0:
+				continue
+			var c: Color = shaded.get_pixel(x,y).srgb_to_linear()
+			var straight := Color(clampf(c.r/alpha,0.0,1.0),clampf(c.g/alpha,0.0,1.0),clampf(c.b/alpha,0.0,1.0),alpha)
+			result.set_pixel(x,y,straight.linear_to_srgb())
+	return result
+
+func _capture(lab: Control, ribbon: Node3D, plan: Dictionary, output: String, occluded: bool = false) -> Dictionary:
 	var viewport := SubViewport.new()
 	viewport.own_world_3d = true
-	viewport.transparent_bg = true
+	viewport.transparent_bg = not occluded
 	viewport.size = Vector2i.ONE*plan.tile_size
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
@@ -195,8 +213,36 @@ func _capture(lab: Control, ribbon: Node3D, plan: Dictionary, output: String) ->
 	viewport.add_child(scene)
 	var hair: Node = ribbon.duplicate(0)
 	scene.add_child(hair)
+	var hair_materials: Array[ShaderMaterial] = []
+	if occluded:
+		var baked: ArrayMesh = lab.backend.body.bake_mesh_from_current_skeleton_pose()
+		if baked==null or baked.get_surface_count()==0 or not baked.get_aabb().size.is_finite() or baked.get_aabb().size.length()<0.1:
+			viewport.free()
+			return {}
+		var occluder := MeshInstance3D.new()
+		occluder.mesh = baked
+		var matte := StandardMaterial3D.new()
+		matte.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		matte.albedo_color = Color.BLACK
+		occluder.material_override = matte
+		occluder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		scene.add_child(occluder)
+		for child: Node in hair.get_children():
+			if child is MultiMeshInstance3D:
+				var material: ShaderMaterial = child.material_override.duplicate()
+				child.material_override = material
+				hair_materials.append(material)
+		if hair_materials.is_empty():
+			viewport.free()
+			return {}
 	var env := WorldEnvironment.new()
 	env.environment = lab.hair_lighting._environment.duplicate()
+	if occluded:
+		env.environment.background_mode = Environment.BG_COLOR
+		env.environment.background_color = Color.BLACK
+		env.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		env.environment.tonemap_exposure = 1.0
+		env.environment.glow_enabled = false
 	scene.add_child(env)
 	for original: DirectionalLight3D in lab.hair_lighting._lights:
 		var light: DirectionalLight3D = original.duplicate(0)
@@ -213,6 +259,8 @@ func _capture(lab: Control, ribbon: Node3D, plan: Dictionary, output: String) ->
 	for view: Dictionary in plan.views:
 		camera.transform = Transform3D(view.basis,plan.center+view.direction*plan.camera_distance_m)
 		camera.force_update_transform()
+		for material: ShaderMaterial in hair_materials:
+			material.set_shader_parameter("impostor_bake_mask",false)
 		for frame: int in 8:
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -221,6 +269,24 @@ func _capture(lab: Control, ribbon: Node3D, plan: Dictionary, output: String) ->
 			viewport.free()
 			return {}
 		img.convert(Image.FORMAT_RGBA8)
+		if occluded:
+			for material: ShaderMaterial in hair_materials:
+				material.set_shader_parameter("impostor_bake_mask",true)
+			for frame: int in 4:
+				await process_frame
+				await RenderingServer.frame_post_draw
+			var mask: Image = viewport.get_texture().get_image()
+			if mask==null or mask.is_empty():
+				viewport.free()
+				return {}
+			mask.convert(Image.FORMAT_RGBA8)
+			if mask.save_png(output.path_join("hair-mask-%02d.png"%view.index))!=OK:
+				viewport.free()
+				return {}
+			img = resolve_occluded_matte(img,mask)
+			if img==null:
+				viewport.free()
+				return {}
 		if img.save_png(output.path_join("hair-view-%02d.png"%view.index))!=OK:
 			viewport.free()
 			return {}
@@ -249,8 +315,9 @@ func _write_manifest(output: String, plan: Dictionary, result: Dictionary, sourc
 		"center":_vector(plan.center),"diameter_m":plan.diameter_m,"camera_distance_m":plan.camera_distance_m,
 		"tile_size":plan.tile_size,"atlas_size":[plan.atlas_size.x,plan.atlas_size.y],"raw_bytes":result.raw_bytes,
 		"views":rows,"args":Array(args),"renderer":RenderingServer.get_current_rendering_method(),
-		"adapter":RenderingServer.get_video_adapter_name(),"alpha_contract":"native transparent SubViewport RGBA8 readback; edge RGB association not yet calibrated",
-		"scope":"fixed-light hair-only orthographic rest impostor; no body occlusion, depth, relighting, animation or runtime blending"}
+		"adapter":RenderingServer.get_video_adapter_name(),"body_occlusion":"--occluded" in args,
+		"alpha_contract":"black matte plus white coverage mask; display-linear straight alpha (approximate)" if "--occluded" in args else "native transparent SubViewport RGBA8 readback; edge RGB association not yet calibrated",
+		"scope":"fixed-light orthographic rest impostor with baked body occlusion; no exact depth, relighting, animation or runtime blending" if "--occluded" in args else "fixed-light hair-only orthographic rest impostor; no body occlusion, depth, relighting, animation or runtime blending"}
 	var file := FileAccess.open(output.path_join("hair-impostor-manifest.json"),FileAccess.WRITE)
 	if file==null:
 		return false
