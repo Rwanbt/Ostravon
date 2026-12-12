@@ -405,7 +405,9 @@ func _select_review(index: int) -> void:
 			if review.is_relief_study:
 				_status.text = "RGB original + relief procédural • non qualifié" if not review.source_sha.is_empty() else "Étude de relief procédural • non qualifiée"
 				if not review.source_sha.is_empty():
-					_candidate_title.text = "B / RGB + RELIEF %dK" % (review.runtime_size / 1024)
+					_candidate_title.text = ("B / RGB + MICRORELIEF %dK" if review.has_microdetail else "B / RGB + RELIEF %dK") % (review.runtime_size / 1024)
+					if review.has_microdetail:
+						_status.text = "RGB + microrelief estimé • profondeur POM inchangée • non qualifié"
 	else:
 		_status.text = "Maître actuel • candidat non qualifié"
 	if _review == null:

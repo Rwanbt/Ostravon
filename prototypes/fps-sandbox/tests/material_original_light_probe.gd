@@ -15,6 +15,7 @@ var id := &""
 var size := 1024
 var fixture := false
 var smoke := false
+var micro := false
 var viewport: SubViewport
 var stage: MaterialLabStage
 var report: Dictionary = {}
@@ -43,12 +44,14 @@ func _parse() -> bool:
 			fixture = true
 		elif arg == "--smoke":
 			smoke = true
+		elif arg == "--micro":
+			micro = true
 		else:
 			return false
 	return SOURCE_SHA.has(str(id)) and (id != &"plaster_aged" or size == 1024) \
 		and output.begins_with("res://.godot/") and not output.contains("..") \
 		and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(output)) \
-		and (fixture or not smoke)
+		and (fixture or not smoke) and (not micro or id != &"plaster_aged")
 
 
 func _select(folder: String, prefix: String, required_source: String) -> GeneratedPlasterPreview:
@@ -121,7 +124,8 @@ func _run() -> void:
 		return
 	var candidate_folder := source_root.path_join(str(id))
 	var structured := id != &"plaster_aged"
-	var candidate := _select(candidate_folder,"reliefrgb_" if structured else "generated_","" if fixture else SOURCE_SHA[str(id)])
+	var prefix := "reliefmicro_" if micro else ("reliefrgb_" if structured else "generated_")
+	var candidate := _select(candidate_folder,prefix,"" if fixture else SOURCE_SHA[str(id)])
 	if candidate == null or candidate.source_sha.is_empty():
 		push_error("Missing or ambiguous verified RGB candidate. No substitute.")
 		quit(1)
@@ -131,12 +135,13 @@ func _run() -> void:
 	var baseline_id := "canonical_master"
 	if structured:
 		var folder := baseline_root.path_join(str(id))
-		base_review = _select(folder,"relief_","")
-		if base_review == null or not base_review.is_relief_study or not base_review.source_sha.is_empty():
-			push_error("Missing same-resolution procedural relief baseline.")
+		base_review = _select(folder,"reliefrgb_" if micro else "relief_",candidate.source_sha if micro else "")
+		if base_review == null or not base_review.is_relief_study or (not micro and not base_review.source_sha.is_empty()):
+			push_error("Missing same-resolution matching baseline.")
 			quit(1)
 			return
-		for key: String in DATA_MAPS:
+		var unchanged := ["original.png","albedo.png","orm.png","depth.png","height16.png","mask.png"] if micro else DATA_MAPS
+		for key: String in unchanged:
 			var a := FileAccess.get_sha256(folder.path_join(base_review.revision).path_join(key))
 			var b := FileAccess.get_sha256(candidate_folder.path_join(candidate.revision).path_join(key))
 			if a.is_empty() or a != b:
@@ -174,7 +179,7 @@ func _run() -> void:
 	stage._camera.fov = 48.0
 	report = {"complete":false,"fixture":fixture,"smoke":smoke,"material":id,"size":size,
 		"source_sha256":candidate.source_sha,"candidate":candidate.revision,"candidate_manifest_sha256":candidate.candidate_manifest_sha,
-		"baseline":baseline_id,"matched_data_maps":structured,"resolution":[resolution.x,resolution.y],
+		"baseline":baseline_id,"matched_data_maps":structured and not micro,"matched_non_normal_maps":micro,"comparison_kind":"micro-normal" if micro else "rgb", "resolution":[resolution.x,resolution.y],
 		"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),
 		"mode":"matched POM (24 layers, macro disabled)" if structured else "native world triplanar; geometry and import differ",
 		"cases":[]}

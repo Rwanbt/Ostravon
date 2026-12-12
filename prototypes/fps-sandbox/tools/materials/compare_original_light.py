@@ -27,7 +27,13 @@ def compare(folder, *, allow_fixture=False):
         raise ValueError("Wrong original source identity")
     if r["resolution"] != ([320, 180] if fixture else [1280, 720]):
         raise ValueError("Unexpected effective capture size")
-    if r["matched_data_maps"] != (mid != "plaster_aged"):
+    kind = r.get("comparison_kind", "rgb")
+    if kind not in ("rgb", "micro-normal"):
+        raise ValueError("Unexpected comparison kind")
+    if kind == "micro-normal":
+        if mid == "plaster_aged" or r.get("matched_non_normal_maps") is not True or r["matched_data_maps"] is not False:
+            raise ValueError("Unexpected micro-normal comparison contract")
+    elif r["matched_data_maps"] != (mid != "plaster_aged"):
         raise ValueError("Unexpected comparison contract")
     views = ("near",) if r["smoke"] else VIEWS
     lights = range(1 if r["smoke"] else 6)
@@ -67,7 +73,7 @@ def compare(folder, *, allow_fixture=False):
             "source_report_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),
             "material":mid,"size":r["size"],"fixture":fixture,"smoke":r["smoke"],
             "adapter":r["adapter"],"resolution":r["resolution"],"source_sha256":r["source_sha256"],
-            "matched_data_maps":r["matched_data_maps"],"pairs":records}
+            "matched_data_maps":r["matched_data_maps"],"comparison_kind":kind,"pairs":records}
 
 
 if __name__ == "__main__":
