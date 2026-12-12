@@ -15,10 +15,12 @@ extends RefCounted
 ## reference is learned from the player's own grip for the first frames.
 ##
 ## Axes documented by Godot for a pad held in front of the player: +X is the
-## pad's left side, +Y is its bottom, +Z points away from the player, and gravity
-## points down (negative Y). Rolling the pad so its left edge goes down therefore
-## raises the +X part of gravity. `invert` covers a player who prefers the
-## opposite gesture, or a pad whose firmware mounts the sensor the other way.
+## pad's left side, +Y is its bottom, +Z points away from the player, and the
+## accelerometer gravity points up in the pad frame (negative Y). Rolling the pad
+## so its left edge goes down gives gravity a negative X part, so the raw
+## `atan2(gravity.x, -gravity.y)` is the opposite of the gesture; the roll below
+## negates X so a positive angle always means "left edge down". `invert` covers a
+## player who prefers the opposite gesture, or a pad mounted the other way.
 
 const DIRECTION_LEFT: StringName = &"left"
 const DIRECTION_RIGHT: StringName = &"right"
@@ -40,6 +42,18 @@ const NEUTRAL_SAMPLES: int = 30
 ## A zero or near-zero gravity vector means the sensor is disabled or has not
 ## delivered its first sample yet; it must never be used as a neutral reading.
 const GRAVITY_MIN_LENGTH: float = 0.5
+
+## The neutral is learned from still samples only. A moving pad, or one held
+## upside down or past a steep pitch, would otherwise bake a pose that is not the
+## player's grip and bias both directions.
+const CALIBRATION_GYRO_MAX: float = 0.35
+const CALIBRATION_GRAVITY_STEP_MAX: float = 0.06
+const CALIBRATION_UP_MIN: float = 0.45
+
+## Time constant of the roll low-pass filter. The accelerometer is noisy on a
+## Bluetooth DualSense; a few frames of smoothing stop the hysteresis chattering
+## without making the deliberate lean feel late.
+const ROLL_FILTER_SECONDS: float = 0.08
 
 
 static func defaults() -> Dictionary:
@@ -137,7 +151,7 @@ static func action_for(config: Dictionary, direction: StringName) -> StringName:
 static func roll_degrees(gravity: Vector3) -> float:
 	if gravity.length() < GRAVITY_MIN_LENGTH:
 		return 0.0
-	return rad_to_deg(atan2(gravity.x, -gravity.y))
+	return rad_to_deg(atan2(-gravity.x, -gravity.y))
 
 
 static func wrap_degrees(angle: float) -> float:
@@ -161,6 +175,9 @@ class State:
 	var _calibrated: bool = false
 	var _armed: bool = false
 	var _direction: StringName = &""
+	var _last_sample := Vector3.ZERO
+	var _filtered_roll := 0.0
+	var _filter_ready := false
 
 	func reset() -> void:
 		_samples.clear()
@@ -168,6 +185,8 @@ class State:
 		_calibrated = false
 		_armed = false
 		_direction = &""
+		_last_sample = Vector3.ZERO
+		_filter_ready = false
 
 	func is_calibrated() -> bool:
 		return _calibrated
@@ -182,13 +201,33 @@ class State:
 		return _armed
 
 	## Feeds one gravity reading while the neutral reference is being learned.
-	## Returns true once the reference exists.
-	func add_sample(gravity: Vector3) -> bool:
+	## Only a still, roughly upright pad contributes: a moving pad or a pad left
+	## face down would bake a pose that is not the player's grip. Returns true
+	## once the reference exists.
+	func add_sample(gravity: Vector3, gyro: Vector3 = Vector3.ZERO) -> bool:
 		if _calibrated:
 			return true
 		if gravity.length() < GRAVITY_MIN_LENGTH:
+			_samples.clear()
+			_last_sample = Vector3.ZERO
 			return false
-		_samples.append(gravity.normalized())
+		var normalized := gravity.normalized()
+		if normalized.y > -CALIBRATION_UP_MIN:
+			# The pad is upside down or pitched past a usable grip.
+			_samples.clear()
+			_last_sample = Vector3.ZERO
+			return false
+		if gyro.length() > CALIBRATION_GYRO_MAX:
+			_samples.clear()
+			_last_sample = normalized
+			return false
+		if _last_sample != Vector3.ZERO \
+				and (normalized - _last_sample).length() > CALIBRATION_GRAVITY_STEP_MAX:
+			_samples.clear()
+			_last_sample = normalized
+			return false
+		_last_sample = normalized
+		_samples.append(normalized)
 		if _samples.size() < NEUTRAL_SAMPLES:
 			return false
 		var sum := Vector3.ZERO
@@ -208,12 +247,24 @@ class State:
 	func suspend() -> void:
 		_direction = &""
 		_armed = false
+		_filter_ready = false
 
 	## Returns the direction that must be held for this frame ("" = none).
-	func update(roll_degrees: float) -> StringName:
+	## A positive delta enables the roll low-pass filter; tests pass none so a
+	## scripted frame stays exact.
+	func update(roll_degrees: float, delta: float = 0.0) -> StringName:
 		if not _calibrated:
 			return &""
-		var angle := GamepadTilt.wrap_degrees(roll_degrees - _neutral_degrees)
+		var roll := roll_degrees
+		if delta > 0.0:
+			if not _filter_ready:
+				_filtered_roll = roll_degrees
+				_filter_ready = true
+			else:
+				var alpha := 1.0 - exp(-delta / ROLL_FILTER_SECONDS)
+				_filtered_roll += GamepadTilt.wrap_degrees(roll_degrees - _filtered_roll) * alpha
+			roll = _filtered_roll
+		var angle := GamepadTilt.wrap_degrees(roll - _neutral_degrees)
 		if not _armed:
 			if absf(angle) > RELEASE_DEGREES:
 				_direction = &""

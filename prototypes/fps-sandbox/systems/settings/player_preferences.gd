@@ -128,7 +128,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_chord_runtime.poll_physical_state()
 	_chord_runtime.advance(delta)
-	_tilt_runtime.poll()
+	_tilt_runtime.poll(delta)
 
 
 func get_value(section: StringName, key: StringName) -> Variant:
@@ -592,6 +592,13 @@ func set_tilt_invert(invert: bool) -> Dictionary:
 
 func reset_tilt() -> Dictionary:
 	return _apply_tilt(GamepadTilt.defaults(), &"")
+
+
+## Forgets the learned neutral without touching the sensors. Gameplay calls it
+## when the local avatar spawns: the neutral learned while the main menu was open
+## is not the player's in-game grip.
+func recenter_tilt() -> void:
+	_tilt_runtime.recenter()
 
 
 ## Best sensor-capable pad, for the settings status line. Play-time ownership of

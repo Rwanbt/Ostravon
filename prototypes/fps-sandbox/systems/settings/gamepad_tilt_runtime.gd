@@ -15,6 +15,9 @@ extends RefCounted
 
 const SYNTHETIC_DEVICE: int = 64
 const PRESS_STRENGTH: float = 1.0
+## A Bluetooth sensor can miss a sample or two without meaning the pad is gone;
+## releasing on the first empty frame would make a held tilt flicker.
+const DROPOUT_GRACE_SECONDS: float = 0.15
 
 var _source: GamepadTiltSource
 var _config: Dictionary = GamepadTilt.defaults()
@@ -25,6 +28,7 @@ var _target_pad: int = -1
 var _held_action: StringName = &""
 var _suspended := false
 var _capture_active := false
+var _invalid_seconds := 0.0
 
 
 func _init(source: GamepadTiltSource = null) -> void:
@@ -67,6 +71,7 @@ func set_suspended(suspended: bool) -> void:
 		return
 	_suspended = suspended
 	_release_held()
+	_invalid_seconds = 0.0
 	# The learned neutral reference survives a pause: on resume the latch only
 	# re-arms once the pad is back inside the neutral zone, so a pad still held
 	# tilted during the pause cannot re-engage an action by itself.
@@ -81,6 +86,7 @@ func set_capture_active(active: bool) -> void:
 	if active == _capture_active:
 		return
 	_capture_active = active
+	_invalid_seconds = 0.0
 	if active:
 		_release_held()
 		_state.suspend()
@@ -91,6 +97,7 @@ func reset() -> void:
 	_disable_all()
 	_state.reset()
 	_target_pad = -1
+	_invalid_seconds = 0.0
 
 
 ## Forgets the neutral reference without touching the sensors. The next samples
@@ -98,6 +105,7 @@ func reset() -> void:
 func recenter() -> void:
 	_release_held()
 	_state.reset()
+	_invalid_seconds = 0.0
 
 
 func device_disconnected(device: int) -> void:
@@ -109,6 +117,7 @@ func device_disconnected(device: int) -> void:
 		_enabled_pads.erase(device)
 	_state.reset()
 	_target_pad = -1
+	_invalid_seconds = 0.0
 
 
 # --- Polling -----------------------------------------------------------------
@@ -116,7 +125,7 @@ func device_disconnected(device: int) -> void:
 ## Reads the sensor pad once per frame and returns the action transitions it
 ## injected: [{action, direction, pressed}]. The caller ignores the result in
 ## normal play; the tests assert on it.
-func poll() -> Array[Dictionary]:
+func poll(delta: float = 0.0) -> Array[Dictionary]:
 	var transitions: Array[Dictionary] = []
 	if _suspended or _capture_active or not has_assignment():
 		return transitions
@@ -134,15 +143,20 @@ func poll() -> Array[Dictionary]:
 	var gravity := _source.gravity(pad)
 	if gravity.length() < GamepadTilt.GRAVITY_MIN_LENGTH:
 		# The sensor has not delivered a first sample yet; never read it as level.
-		_release_held()
+		# A short Bluetooth dropout keeps the held action, a long one releases it.
+		_invalid_seconds += delta if delta > 0.0 else 1.0 / 60.0
+		if _invalid_seconds >= DROPOUT_GRACE_SECONDS:
+			_release_held()
 		return transitions
+	_invalid_seconds = 0.0
+	var gyro := _source.gyroscope(pad)
 	if not _state.is_calibrated():
-		_state.add_sample(gravity)
+		_state.add_sample(gravity, gyro)
 		return transitions
 	var roll := GamepadTilt.roll_degrees(gravity)
 	if bool(_config.get(GamepadTilt.KEY_INVERT, false)):
 		roll = -roll
-	var direction := _state.update(roll)
+	var direction := _state.update(roll, delta)
 	var action := GamepadTilt.action_for(_config, direction)
 	if action == _held_action:
 		return transitions

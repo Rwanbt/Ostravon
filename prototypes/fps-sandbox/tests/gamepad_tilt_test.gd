@@ -54,6 +54,8 @@ func _run() -> void:
 	_check_validation()
 	_check_state_hysteresis()
 	_check_state_rearm()
+	_check_calibration_gates()
+	_check_roll_filter()
 	_check_runtime_transitions()
 	_check_invert_and_switch()
 	_check_suspend_and_capture_rearm()
@@ -134,6 +136,46 @@ func _check_state_hysteresis() -> void:
 	state.update(GamepadTilt.ENTER_DEGREES + 3.0)
 	_expect(state.update(-GamepadTilt.ENTER_DEGREES - 3.0) == GamepadTilt.DIRECTION_RIGHT,
 		"A direct switch reaches the opposite direction")
+
+
+## The neutral reference is the player's grip, not any pose the pad happens to
+## have while sensors are starting: motion, an upside-down pad or a swinging pad
+## must never become the reference.
+func _check_calibration_gates() -> void:
+	var moving := GamepadTilt.State.new()
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		moving.add_sample(_gravity_for(0.0), Vector3(1.0, 0.0, 0.0))
+	_expect(not moving.is_calibrated(), "A moving pad never becomes the neutral reference")
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		moving.add_sample(_gravity_for(0.0))
+	_expect(moving.is_calibrated(), "The pad calibrates once it is still")
+
+	var upside_down := GamepadTilt.State.new()
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		upside_down.add_sample(Vector3(0.0, GRAVITY, 0.0))
+	_expect(not upside_down.is_calibrated(),
+		"A pad held upside down never becomes the neutral reference")
+
+	var swinging := GamepadTilt.State.new()
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		swinging.add_sample(_gravity_for(0.0) if sample % 2 == 0 else _gravity_for(45.0))
+	_expect(not swinging.is_calibrated(),
+		"A pad swinging during calibration never becomes the neutral reference")
+
+
+## The roll is low-pass filtered with the real frame delta: a single noisy frame
+## must not cross the entry angle, while a sustained lean still does.
+func _check_roll_filter() -> void:
+	var state := GamepadTilt.State.new()
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		state.add_sample(_gravity_for(0.0))
+	state.update(0.0, 1.0 / 60.0)
+	var direction := state.update(40.0, 1.0 / 60.0)
+	_expect(direction.is_empty(), "A single noisy roll frame stays below the entry angle")
+	for frame in 20:
+		direction = state.update(40.0, 1.0 / 60.0)
+	_expect(direction == GamepadTilt.DIRECTION_LEFT,
+		"A sustained left roll reaches the entry angle through the filter")
 
 
 func _check_state_rearm() -> void:
@@ -357,9 +399,12 @@ func _calibrate(runtime: GamepadTiltRuntime) -> void:
 	_pump(runtime, GamepadTilt.NEUTRAL_SAMPLES + 1)
 
 
+## Gravity in the pad frame for a left-edge-down roll of [param degrees].
+## Godot documents +X as the pad's left side and the accelerometer gravity as
+## pointing up (negative Y), so a left-edge-down roll puts gravity on -X.
 func _gravity_for(degrees: float) -> Vector3:
 	var radians := deg_to_rad(degrees)
-	return Vector3(sin(radians), -cos(radians), 0.0) * GRAVITY
+	return Vector3(-sin(radians), -cos(radians), 0.0) * GRAVITY
 
 
 func _has_transition(transitions: Array, action: StringName, pressed: bool) -> bool:

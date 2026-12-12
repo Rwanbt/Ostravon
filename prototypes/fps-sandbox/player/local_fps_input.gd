@@ -55,6 +55,9 @@ var _look_boost_time := 0.0
 func _ready() -> void:
 	if _preferences == null:
 		return
+	# The tilt neutral learned while the main menu was open is not the grip the
+	# player holds when the avatar spawns; learn it again from this scene.
+	_preferences.recenter_tilt()
 	_apply_view_preferences(&"view", &"")
 	_preferences.changed.connect(_apply_view_preferences)
 
