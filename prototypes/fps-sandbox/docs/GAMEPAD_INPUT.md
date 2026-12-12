@@ -16,6 +16,8 @@ Les valeurs ajoutées sont neutres par défaut : un ancien profil conserve ses r
 
 Dans **Paramètres → Manette**, le style des glyphes peut suivre la manette détectée ou être forcé sur Xbox ou PlayStation. Les noms accessibles restent disponibles à côté des symboles.
 
+Les glyphes sont des fichiers SVG dans `ui/glyphs`, lus par le jeu puis rasterisés à la taille physique de la fenêtre : ils restent nets quand le canevas est étiré. Pour les modifier, éditer le fichier SVG concerné ; aucun code ne contient leur dessin. Un export doit inclure ce dossier comme fichiers non-ressource.
+
 Pour ajouter un combo, choisir son action dans l’éditeur et lancer la capture. Sur une seule manette, maintenir les modificateurs dans l’ordre souhaité, puis appuyer sur le déclencheur final. **Start** enregistre ; **Select** ou **Échap** annule. Le combo s’ajoute à l’assignation simple sans la remplacer. Si le déclencheur appartient déjà à une autre action, l’éditeur nomme le conflit avant de demander une confirmation : en l’acceptant, les deux actions peuvent se déclencher.
 
 ## Inclinaisons de la manette

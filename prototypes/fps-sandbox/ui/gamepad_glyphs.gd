@@ -3,9 +3,10 @@ extends RefCounted
 
 ## Textures de glyphes de manette pour les interfaces du prototype.
 ##
-## Le module ne dépend d'aucun asset importé : chaque glyphe est un SVG minimal
-## original, rasterisé à la demande par Image.load_svg_from_string puis mis en
-## cache par famille et par taille physique. Aucun singleton, aucun autoload.
+## Le module ne construit aucun tracé : chaque glyphe est un fichier SVG versionné
+## sous ui/glyphs, lu une fois puis rasterisé à la demande par
+## Image.load_svg_from_string et mis en cache par fichier et par taille physique.
+## Aucun singleton, aucun autoload.
 ##
 ## La taille demandée reste une taille logique d'interface ; la texture produite
 ## suit l'échelle de la fenêtre pour rester nette quand le canevas est étiré.
@@ -42,6 +43,62 @@ const MAX_RASTER_SIZE: int = 512
 const MAX_DISPLAY_SCALE: float = 4.0
 const VIEWBOX_SIZE: float = 64.0
 
+## Les glyphes sont des fichiers SVG versionnés, source unique de chaque icône.
+const GLYPH_ROOT: String = "res://ui/glyphs"
+
+const _SHARED_BUTTONS: Dictionary[int, String] = {
+	JOY_BUTTON_BACK: "shared/view.svg",
+	JOY_BUTTON_GUIDE: "shared/guide.svg",
+	JOY_BUTTON_START: "shared/menu.svg",
+	JOY_BUTTON_LEFT_STICK: "shared/stick_click_l.svg",
+	JOY_BUTTON_RIGHT_STICK: "shared/stick_click_r.svg",
+	JOY_BUTTON_TOUCHPAD: "shared/touchpad.svg",
+}
+
+const _DPAD_FILES: Dictionary[int, String] = {
+	JOY_BUTTON_DPAD_UP: "shared/dpad_up.svg",
+	JOY_BUTTON_DPAD_DOWN: "shared/dpad_down.svg",
+	JOY_BUTTON_DPAD_LEFT: "shared/dpad_left.svg",
+	JOY_BUTTON_DPAD_RIGHT: "shared/dpad_right.svg",
+}
+
+const _FAMILY_FACE: Dictionary[int, Dictionary] = {
+	Family.XBOX: {
+		JOY_BUTTON_A: "xbox/a.svg",
+		JOY_BUTTON_B: "xbox/b.svg",
+		JOY_BUTTON_X: "xbox/x.svg",
+		JOY_BUTTON_Y: "xbox/y.svg",
+	},
+	Family.PLAYSTATION: {
+		JOY_BUTTON_A: "playstation/cross.svg",
+		JOY_BUTTON_B: "playstation/circle.svg",
+		JOY_BUTTON_X: "playstation/square.svg",
+		JOY_BUTTON_Y: "playstation/triangle.svg",
+	},
+}
+
+const _FAMILY_SHOULDER: Dictionary[int, Dictionary] = {
+	Family.XBOX: {
+		JOY_BUTTON_LEFT_SHOULDER: "xbox/lb.svg",
+		JOY_BUTTON_RIGHT_SHOULDER: "xbox/rb.svg",
+	},
+	Family.PLAYSTATION: {
+		JOY_BUTTON_LEFT_SHOULDER: "playstation/l1.svg",
+		JOY_BUTTON_RIGHT_SHOULDER: "playstation/r1.svg",
+	},
+}
+
+const _FAMILY_TRIGGER: Dictionary[int, Dictionary] = {
+	Family.XBOX: {
+		JOY_AXIS_TRIGGER_LEFT: "xbox/lt.svg",
+		JOY_AXIS_TRIGGER_RIGHT: "xbox/rt.svg",
+	},
+	Family.PLAYSTATION: {
+		JOY_AXIS_TRIGGER_LEFT: "playstation/l2.svg",
+		JOY_AXIS_TRIGGER_RIGHT: "playstation/r2.svg",
+	},
+}
+
 const MICROSOFT_VENDOR: int = 0x045E
 const SONY_VENDOR: int = 0x054C
 
@@ -55,6 +112,7 @@ const PLAYSTATION_NAME_TOKENS: PackedStringArray = [
 var family: Family = Family.UNKNOWN
 
 var _cache: Dictionary[String, Texture2D] = {}
+var _sources: Dictionary[String, String] = {}
 
 
 func _init(device: int = -1) -> void:
@@ -115,10 +173,7 @@ func select_family(value: Family) -> void:
 ## size est la taille d'affichage souhaitée en pixels, bornée pour éviter les
 ## rasterisations abusives.
 func texture_for_button(button: JoyButton, size: int = DEFAULT_TEXTURE_SIZE) -> Texture2D:
-	var body := _button_body(int(button))
-	if body.is_empty():
-		return null
-	return _render(body, size, "button/%d/%d" % [int(_family_visual()), int(button)])
+	return _render_file(_button_file(int(button)), size)
 
 
 ## Texture d'un axe sans direction : gâchette, ou stick au repos. Pour un stick
@@ -132,12 +187,7 @@ func texture_for_axis(axis: JoyAxis, size: int = DEFAULT_TEXTURE_SIZE) -> Textur
 ## une gâchette, la direction est ignorée.
 func texture_for_motion(axis: JoyAxis, direction: float = 0.0,
 		size: int = DEFAULT_TEXTURE_SIZE) -> Texture2D:
-	var body := _motion_body(axis, direction)
-	if body.is_empty():
-		return null
-	var axis_id := int(axis)
-	var bucket := _direction_bucket(axis, direction)
-	return _render(body, size, "motion/%d/%d/%d" % [int(_family_visual()), axis_id, bucket])
+	return _render_file(_motion_file(int(axis), direction), size)
 
 
 ## Texture correspondant à un événement manette, pour les invites de commandes.
@@ -190,23 +240,42 @@ func _family_visual() -> Family:
 	return Family.PLAYSTATION if family == Family.PLAYSTATION else Family.XBOX
 
 
-## Rasterises the SVG at the physical pixel count the interface will draw, so the
-## glyph is never upscaled by the canvas stretch. size stays the logical size the
-## caller asks for; the texture may be larger on a stretched or high-DPI window.
-func _render(body: String, size: int, key: String) -> Texture2D:
+## Rasterises the SVG file at the physical pixel count the interface will draw,
+## so the glyph is never upscaled by the canvas stretch. size stays the logical
+## size the caller asks for; the texture may be larger on a stretched window.
+func _render_file(relative: String, size: int) -> Texture2D:
+	if relative.is_empty():
+		return null
+	var source := _source(relative)
+	if source.is_empty():
+		return null
 	var raster := _raster_size(size)
-	var cache_key := "%s/%d" % [key, raster]
+	var cache_key := "%s/%d" % [relative, raster]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
 	var image := Image.new()
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">%s</svg>' % body
-	var error := image.load_svg_from_string(svg, float(raster) / VIEWBOX_SIZE)
+	var error := image.load_svg_from_string(source, float(raster) / VIEWBOX_SIZE)
 	if error != OK:
-		push_warning("GamepadGlyphs: SVG rasterization failed (%s, error %d)." % [cache_key, error])
+		push_warning("GamepadGlyphs: cannot rasterise %s (error %d)." % [relative, error])
 		return null
 	var texture := ImageTexture.create_from_image(image)
 	_cache[cache_key] = texture
 	return texture
+
+
+## SVG source read once per file: the assets stay the single source of truth and
+## a family switch never re-reads the disk.
+func _source(relative: String) -> String:
+	if _sources.has(relative):
+		return _sources[relative]
+	var path := "%s/%s" % [GLYPH_ROOT, relative]
+	if not FileAccess.file_exists(path):
+		push_warning("GamepadGlyphs: missing glyph %s." % path)
+		_sources[relative] = ""
+		return ""
+	var text := FileAccess.get_file_as_string(path)
+	_sources[relative] = text
+	return text
 
 
 ## Display size in physical pixels: the project stretches the canvas to the
@@ -233,80 +302,41 @@ static func _display_scale() -> float:
 	return clampf(window_width / logical_width, 1.0, MAX_DISPLAY_SCALE)
 
 
-func _button_body(button: int) -> String:
-	var visual := _family_visual()
+## Fichier SVG du bouton demandé, relatif à GLYPH_ROOT. Vide quand le bouton
+## n'a pas de glyphe dédié.
+func _button_file(button: int) -> String:
 	match button:
 		JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y:
-			var faces := _PLAYSTATION_FACE if visual == Family.PLAYSTATION else _XBOX_FACE
-
-			return '<circle cx="32" cy="32" r="26" fill="%s"/>' % _CAP_COLOR + _mark_path(faces[button])
-		JOY_BUTTON_BACK:
-			return _BACK_BODY
-		JOY_BUTTON_GUIDE:
-			return _GUIDE_BODY
-		JOY_BUTTON_START:
-			return _START_BODY
-		JOY_BUTTON_LEFT_STICK:
-			return _stick_click_body("left")
-		JOY_BUTTON_RIGHT_STICK:
-			return _stick_click_body("right")
+			return _FAMILY_FACE[_family_visual()].get(button, "")
 		JOY_BUTTON_LEFT_SHOULDER:
-			return _shoulder_body("left", visual)
+			return _FAMILY_SHOULDER[_family_visual()].get(button, "")
 		JOY_BUTTON_RIGHT_SHOULDER:
-			return _shoulder_body("right", visual)
+			return _FAMILY_SHOULDER[_family_visual()].get(button, "")
 		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
-			return _DPAD_SHAPE + _DPAD_HIGHLIGHTS.get(button, "")
-		JOY_BUTTON_TOUCHPAD:
-			return _TOUCHPAD_BODY
+			return _DPAD_FILES.get(button, "")
+	return _SHARED_BUTTONS.get(button, "")
+
+
+## Fichier SVG d'un axe : gâchette de la famille, ou stick avec sa flèche.
+func _motion_file(axis: int, direction: float) -> String:
+	match axis:
+		JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT:
+			return _FAMILY_TRIGGER[_family_visual()].get(axis, "")
+		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y:
+			var side := "l" if axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] else "r"
+			var suffix := _direction_suffix(axis, direction)
+			return "shared/stick_%s%s.svg" % [side, suffix]
 	return ""
 
 
-func _motion_body(axis: JoyAxis, direction: float) -> String:
-	match int(axis):
-		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y:
-			return _stick_motion_body("left", int(axis), direction)
-		JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y:
-			return _stick_motion_body("right", int(axis), direction)
-		JOY_AXIS_TRIGGER_LEFT:
-			return _trigger_body("left", _family_visual())
-		JOY_AXIS_TRIGGER_RIGHT:
-			return _trigger_body("right", _family_visual())
-	return ""
-
-
-func _direction_bucket(axis: JoyAxis, direction: float) -> int:
-	if int(axis) in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] or is_zero_approx(direction):
-		return 0
-	return 1 if direction > 0.0 else -1
-
-
-func _stick_motion_body(side: String, axis: int, direction: float) -> String:
-	var letter := _STICK_LETTER_L if side == "left" else _STICK_LETTER_R
-	var arrow := ""
-	if not is_zero_approx(direction):
-		var horizontal := axis == JOY_AXIS_LEFT_X or axis == JOY_AXIS_RIGHT_X
-		if horizontal:
-			arrow = _ARROW_LEFT if direction < 0.0 else _ARROW_RIGHT
-		else:
-			arrow = _ARROW_UP if direction < 0.0 else _ARROW_DOWN
-	return _STICK_SHAPE + _mark_path(letter, 3.8) + arrow
-
-
-func _stick_click_body(side: String) -> String:
-	var letter := _STICK_LETTER_L if side == "left" else _STICK_LETTER_R
-	return _STICK_CLICK_SHAPE + '<g transform="translate(0 6)">%s</g>' % _mark_path(letter, 3.8)
-
-
-func _shoulder_body(side: String, visual: Family) -> String:
-	var letter := _LETTER_L if side == "left" else _LETTER_R
-	var mark := _MARK_B if visual == Family.XBOX else _MARK_1
-	return _SHOULDER_SHAPE + _mark_path(letter + mark, 4.0)
-
-
-func _trigger_body(side: String, visual: Family) -> String:
-	var letter := _TRIGGER_LETTER_L if side == "left" else _TRIGGER_LETTER_R
-	var mark := _TRIGGER_MARK_T if visual == Family.XBOX else _TRIGGER_MARK_2
-	return _TRIGGER_SHAPE + _mark_path(letter + mark, 4.0)
+## Direction d'un stick dans le vocabulaire des fichiers : vide au repos.
+static func _direction_suffix(axis: int, direction: float) -> String:
+	if is_zero_approx(direction):
+		return ""
+	var horizontal := axis == JOY_AXIS_LEFT_X or axis == JOY_AXIS_RIGHT_X
+	if horizontal:
+		return "_left" if direction < 0.0 else "_right"
+	return "_up" if direction < 0.0 else "_down"
 
 
 # --- Textes d'accessibilité --------------------------------------------------
@@ -350,76 +380,6 @@ static func _guid_vendor(joy_guid: String) -> int:
 		return 0
 	return hex.substr(8, 2).hex_to_int() | (hex.substr(10, 2).hex_to_int() << 8)
 
-
-# --- Art original ------------------------------------------------------------
-
-const _CAP_COLOR := "#F4F7FA"
-const _INK_COLOR := "#16202A"
-
-const _XBOX_FACE: Dictionary[int, String] = {
-	JOY_BUTTON_A: "M21 45L32 19L43 45M25 36H39",
-	JOY_BUTTON_B: "M23 19H33C46 19 46 32 33 32H23M33 32C47 32 47 45 33 45H23V19",
-	JOY_BUTTON_X: "M22 19L42 45M42 19L22 45",
-	JOY_BUTTON_Y: "M21 19L32 33L43 19M32 33V45",
-}
-
-const _PLAYSTATION_FACE: Dictionary[int, String] = {
-	JOY_BUTTON_A: "M22 22L42 42M42 22L22 42",
-	JOY_BUTTON_B: "M32 20A12 12 0 1 1 32 44A12 12 0 1 1 32 20Z",
-	JOY_BUTTON_X: "M21 21H43V43H21Z",
-	JOY_BUTTON_Y: "M32 19L45 42H19Z",
-}
-
-
-static func _mark_path(path: String, width: float = 4.5) -> String:
-	return '<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % [path, _INK_COLOR, width]
-
-
-const _BACK_BODY := '<circle cx="32" cy="32" r="26" fill="%s"/><path d="M22 33V24H34V28M30 30H43V40H30Z" fill="none" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % [_CAP_COLOR, _INK_COLOR]
-
-const _START_BODY := '<rect x="9" y="17" width="46" height="30" rx="8" fill="%s"/><path d="M23 24H41M23 32H41M23 40H41" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % [_CAP_COLOR, _INK_COLOR]
-
-const _GUIDE_BODY := '<circle cx="32" cy="32" r="24" fill="%s"/><path d="M21 31L32 21L43 31M24 29V42H40V29" fill="none" stroke="%s" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' % [_CAP_COLOR, _INK_COLOR]
-
-const _TOUCHPAD_BODY := '<rect x="6" y="19" width="52" height="26" rx="6" fill="%s"/><path d="M15 38H49" stroke="%s" stroke-width="2.5" stroke-linecap="round"/>' % [_CAP_COLOR, _INK_COLOR]
-
-const _DPAD_SHAPE := '<path d="M24 8H40V24H56V40H40V56H24V40H8V24H24Z" fill="none" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % _CAP_COLOR
-
-const _DPAD_HIGHLIGHTS: Dictionary[int, String] = {
-	JOY_BUTTON_DPAD_UP: '<path d="M24 8H40V24H24Z" fill="%s"/>' % _CAP_COLOR,
-	JOY_BUTTON_DPAD_DOWN: '<path d="M24 40H40V56H24Z" fill="%s"/>' % _CAP_COLOR,
-	JOY_BUTTON_DPAD_LEFT: '<path d="M8 24H24V40H8Z" fill="%s"/>' % _CAP_COLOR,
-	JOY_BUTTON_DPAD_RIGHT: '<path d="M40 24H56V40H40Z" fill="%s"/>' % _CAP_COLOR,
-}
-
-const _STICK_SHAPE := '<circle cx="32" cy="32" r="16" fill="%s"/><circle cx="32" cy="32" r="19" fill="none" stroke="%s" stroke-width="2.6"/>' % [_CAP_COLOR, _CAP_COLOR]
-
-const _STICK_CLICK_SHAPE := '<path d="M11 26H53Q55 26 55 28V37H44V50H20V37H9V28Q9 26 11 26ZM23 11H41L32 21Z" fill="%s"/>' % _CAP_COLOR
-
-const _SHOULDER_SHAPE := '<path d="M5 45V28Q5 17 17 17H47Q59 17 59 28V45Z" fill="%s"/>' % _CAP_COLOR
-
-const _TRIGGER_SHAPE := '<path d="M10 7H54V42Q54 55 42 55H22Q10 55 10 42Z" fill="%s"/>' % _CAP_COLOR
-
-
-const _LETTER_L := "M18 26V38H26"
-const _LETTER_R := "M16 39V25H22Q27 25 27 29Q27 33 22 33H16M22 33L27 39"
-
-const _MARK_B := "M33 26V38M33 26H37Q41 26 41 29Q41 32 37 32H33M33 32H37Q41 32 41 35Q41 38 37 38H33"
-const _MARK_1 := "M36 26L38 24V38"
-
-const _TRIGGER_LETTER_L := "M20 29V41H27"
-const _TRIGGER_LETTER_R := "M18 41V28H24Q29 28 29 32Q29 36 24 36H18M24 36L29 41"
-const _TRIGGER_MARK_T := "M34 29H42M38 29V41"
-const _TRIGGER_MARK_2 := "M34 32Q34 29 38 29Q42 29 42 32Q42 34 38 37L34 41H42"
-
-const _STICK_LETTER_L := "M26 24V40H38"
-const _STICK_LETTER_R := "M25 40V24H32Q39 24 39 28.5Q39 33 32 33H25M32 33L39 40"
-
-
-const _ARROW_LEFT := '<path d="M2 32L9 23V41Z" fill="%s"/>' % _CAP_COLOR
-const _ARROW_RIGHT := '<path d="M62 32L55 23V41Z" fill="%s"/>' % _CAP_COLOR
-const _ARROW_UP := '<path d="M32 2L23 9H41Z" fill="%s"/>' % _CAP_COLOR
-const _ARROW_DOWN := '<path d="M32 62L23 55H41Z" fill="%s"/>' % _CAP_COLOR
 
 # --- Dictionnaires de textes -------------------------------------------------
 
