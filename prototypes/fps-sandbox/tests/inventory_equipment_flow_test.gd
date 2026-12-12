@@ -134,13 +134,20 @@ func _check_gamepad_camera(overlay: Node, weapon: Node) -> void:
 	await process_frame
 	_expect(panel.visible and presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON,
 		"D-pad down opens inventory without changing the camera")
+	var slots: Array = overlay.get("_slots")
+	_expect(root.gui_get_focus_owner() == slots[0],
+		"Opening inventory seeds focus on the first bag slot")
 	_press_pad(JOY_BUTTON_BACK)
 	await process_frame
 	_expect(panel.visible and presentation.get_camera_view() == FpsPresentation.CameraView.THIRD_PERSON,
 		"Camera action is blocked while inventory is open")
 	_press_pad(JOY_BUTTON_DPAD_DOWN)
 	await process_frame
-	_expect(not panel.visible, "D-pad down closes inventory")
+	_expect(panel.visible and root.gui_get_focus_owner() == slots[5],
+		"D-pad down navigates the open grid instead of closing it")
+	_press_pad(JOY_BUTTON_B)
+	await process_frame
+	_expect(not panel.visible, "B returns from the inventory")
 	_press_pad(JOY_BUTTON_BACK)
 	await process_frame
 	_expect(presentation.get_camera_view() == FpsPresentation.CameraView.FIRST_PERSON,
