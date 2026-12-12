@@ -38,6 +38,7 @@ var _hud: PlayerHud
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	($Interface/Panel as Control).theme = load("res://ui/design_system/ostravon_theme.tres") as Theme
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	feedback.attach_observed_source(source)
@@ -51,6 +52,18 @@ func _ready() -> void:
 	_hud.observer_mode = true
 	_hud.map_world = geometry
 	add_child(_hud)
+	var scroll := $Interface/Panel/Margin/Scroll as ScrollContainer
+	scroll.follow_focus = true
+	_scenario.grab_focus()
+
+
+## B (or Escape) leaves the recipe. The engine popups keep their own cancel
+## handling while they are open, so this only fires on the panel itself.
+func _unhandled_input(event: InputEvent) -> void:
+	if MenuFocus.is_back_event(event):
+		# Consume before leaving so the handler never touches a detached viewport.
+		get_viewport().set_input_as_handled()
+		_return_to_menu()
 
 
 func select_scenario(index: int) -> void:

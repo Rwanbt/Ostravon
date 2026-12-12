@@ -8,6 +8,12 @@ extends CanvasLayer
 const MAIN_MENU := "res://ui/menus/main_menu.tscn"
 const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
 
+## Release owed by the back press that just changed state. The pause panel
+## resumes on that release, never on the press: B is also the gameplay crouch
+## button, so handing control back while it is held fed crouch to the player.
+## A press that closed a modal or the training screen owes a swallowed release.
+enum BackRelease { NONE, SWALLOW, RESUME }
+
 var _controls: LocalFpsInput
 var _calibration: FpsSettingsPanel
 var _panel: PanelContainer
@@ -18,6 +24,9 @@ var _training: ArenaTrainingPanel
 var _training_session: ArenaTrainingSession
 var _training_config: ArenaTrainingConfig
 var _column: VBoxContainer
+var _settings_opener: Control
+var _training_opener: Control
+var _back_release_intent := BackRelease.NONE
 
 
 func setup(local_input: LocalFpsInput, calibration: FpsSettingsPanel) -> void:
@@ -26,6 +35,7 @@ func setup(local_input: LocalFpsInput, calibration: FpsSettingsPanel) -> void:
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	layer = 20
 	_dimmer = ColorRect.new()
 	_dimmer.color = Color(0.035, 0.045, 0.05, 0.66)
@@ -81,9 +91,7 @@ func _ready() -> void:
 	column.add_child(fill)
 	_settings = SettingsMenu.new()
 	_settings.hide()
-	_settings.closed.connect(func():
-		_panel.show()
-		_focus_pause_button())
+	_settings.closed.connect(_close_settings)
 	add_child(_settings)
 	_panel.hide()
 	_dimmer.hide()
@@ -110,8 +118,47 @@ func _input(event: InputEvent) -> void:
 		resume()
 	elif _controls != null and _controls.is_captured():
 		open()
+		if event.is_action_pressed(&"ui_cancel"):
+			# Escape opened the panel; its release must not toggle it back.
+			_back_release_intent = BackRelease.SWALLOW
 	else:
 		return
+	get_viewport().set_input_as_handled()
+
+
+## B (or Escape) closes the modal, the training screen, then the pause panel.
+## The panel resumes on the release edge: B is also the gameplay crouch button,
+## so resuming on the press handed control back while the button was still held
+## and the player crouched on the next physics tick. Escape is already consumed
+## by _input while the panel is open, so this path mainly takes over the gamepad
+## back button (and B inside the training screen).
+func _unhandled_input(event: InputEvent) -> void:
+	if _calibration != null and _calibration.is_open():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		if _settings.visible:
+			return
+		if is_instance_valid(_training) and _training.visible:
+			_close_training()
+		elif _panel.visible:
+			# Arm the resume on the matching release.
+			_back_release_intent = BackRelease.RESUME
+		else:
+			_back_release_intent = BackRelease.NONE
+			return
+		get_viewport().set_input_as_handled()
+		return
+	if not event.is_action_released(&"ui_cancel"):
+		return
+	var intent := _back_release_intent
+	_back_release_intent = BackRelease.NONE
+	if intent == BackRelease.SWALLOW:
+		get_viewport().set_input_as_handled()
+		return
+	if intent != BackRelease.RESUME:
+		return
+	if not _settings.visible and _panel.visible:
+		resume()
 	get_viewport().set_input_as_handled()
 
 
@@ -122,6 +169,7 @@ func _notification(what: int) -> void:
 
 
 func open() -> void:
+	_back_release_intent = BackRelease.NONE
 	_resume_button.disabled = is_instance_valid(_training_session) and not _training_session.can_resume()
 	_controls.set_suspended(true)
 	_controls.set_capture(false)
@@ -131,6 +179,7 @@ func open() -> void:
 
 
 func resume() -> void:
+	_back_release_intent = BackRelease.NONE
 	if is_instance_valid(_training_session) and not _training_session.can_resume():
 		open_training()
 		return
@@ -145,8 +194,19 @@ func resume() -> void:
 
 
 func _show_settings() -> void:
+	_back_release_intent = BackRelease.NONE
+	_settings_opener = get_viewport().gui_get_focus_owner()
 	_panel.hide()
 	_settings.show()
+
+
+func _close_settings() -> void:
+	_panel.show()
+	MenuFocus.restore(_settings_opener, _column)
+	_settings_opener = null
+	# The modal may have been closed by the back press: swallow its release so
+	# it cannot also resume the panel behind it.
+	_back_release_intent = BackRelease.SWALLOW
 
 
 func _to_main_menu() -> void:
@@ -171,6 +231,8 @@ func configure_training(session: ArenaTrainingSession, config: ArenaTrainingConf
 
 
 func open_training() -> void:
+	if _panel.visible:
+		_training_opener = get_viewport().gui_get_focus_owner()
 	open()
 	_panel.hide()
 	var current := _training_session.config if is_instance_valid(_training_session.player_state) else _training_config
@@ -189,7 +251,11 @@ func _apply_training(config: ArenaTrainingConfig) -> void:
 func _close_training() -> void:
 	_training.hide()
 	_panel.show()
-	_focus_pause_button()
+	MenuFocus.restore(_training_opener, _column)
+	_training_opener = null
+	# Leaving training returns to the pause panel, not to the game: the release
+	# of the back press that closed it must not also resume.
+	_back_release_intent = BackRelease.SWALLOW
 
 
 func _focus_pause_button() -> void:

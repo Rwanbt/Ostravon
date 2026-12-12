@@ -516,7 +516,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle()
 		get_viewport().set_input_as_handled()
 		return
-	if _open and event.is_action_pressed(&"release_mouse"):
+	if _open and (event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause")):
 		toggle()
 		get_viewport().set_input_as_handled()
 

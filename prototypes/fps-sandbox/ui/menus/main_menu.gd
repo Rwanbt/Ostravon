@@ -20,9 +20,12 @@ var _settings: SettingsMenu
 var _status: Label
 var _menu_column: VBoxContainer
 var _headline: Label
+var _settings_opener: Control
+var _suspended_focus: Dictionary[Control, int] = {}
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	if _wants_multiplayer(OS.get_cmdline_user_args()):
 		# Release builds refuse a scene path argument: forward the session flags.
 		_open.call_deferred(MULTIPLAYER_LAB)
@@ -101,7 +104,7 @@ func _ready() -> void:
 		add_child(header)
 	_settings = SettingsMenu.new()
 	_settings.hide()
-	_settings.closed.connect(func(): _buttons.get_child(0).grab_focus())
+	_settings.closed.connect(_close_settings)
 	add_child(_settings)
 	_buttons.get_child(0).grab_focus()
 
@@ -157,7 +160,20 @@ func _button(title: String, action: Callable) -> void:
 
 
 func _show_settings() -> void:
+	if _settings.visible:
+		return
+	# The settings overlay keeps its own focus graph; the actions behind it
+	# leave the focus graph so D-pad and Tab cannot reach them.
+	_settings_opener = get_viewport().gui_get_focus_owner()
+	_suspended_focus = MenuFocus.suspend_focus(_buttons)
 	_settings.show()
+
+
+func _close_settings() -> void:
+	MenuFocus.restore_focus_modes(_suspended_focus)
+	_suspended_focus.clear()
+	MenuFocus.restore(_settings_opener, _buttons)
+	_settings_opener = null
 
 
 func _open(scene: String) -> void:

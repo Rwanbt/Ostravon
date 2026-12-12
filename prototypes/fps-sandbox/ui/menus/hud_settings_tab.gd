@@ -21,6 +21,7 @@ var _load_button: Button
 var _delete_button: Button
 var _confirmation: ConfirmationDialog
 var _pending_profile_action: Callable
+var _keyboard: OnScreenKeyboard
 var _sliders: Dictionary[String, HSlider] = {}
 var _values: Dictionary[String, Label] = {}
 var _preview: TextureRect
@@ -228,7 +229,23 @@ func _build_profiles(rows: VBoxContainer) -> void:
 	_confirmation = ConfirmationDialog.new()
 	_confirmation.confirmed.connect(func(): _pending_profile_action.call())
 	add_child(_confirmation)
+	_keyboard = OnScreenKeyboard.new()
+	_keyboard.name = "HudOnScreenKeyboard"
+	_keyboard.attach_to(self)
 	_refresh_saved_profiles()
+
+
+## A on the profile name or share code opens the pad keyboard, mounted on the
+## settings screen so it covers the whole menu. B (or Escape) cancels it before
+## the settings menu sees the event: cancelling the text entry never closes the
+## page. The physical keyboard keeps the LineEdit path.
+func _unhandled_input(event: InputEvent) -> void:
+	var field := OnScreenKeyboard.accept_field(self, event, [_profile_name, _share_code])
+	if field == null:
+		return
+	var title := "Nom du profil" if field == _profile_name else "Code de partage"
+	_keyboard.open_here(field, OnScreenKeyboard.Layout.TEXT, title)
+	get_viewport().set_input_as_handled()
 
 
 func _profile_button(parent: Container, title: String, action: Callable) -> Button:

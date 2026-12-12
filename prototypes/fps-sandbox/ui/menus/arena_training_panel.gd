@@ -5,6 +5,9 @@ signal applied(config: ArenaTrainingConfig)
 signal cancelled
 
 const MENU_THEME := preload("res://ui/design_system/ostravon_theme.tres")
+## The results view has no focusable row, so its focused scroll consumes the
+## D-pad itself; the step keeps one press readable on a 648p viewport.
+const RESULTS_SCROLL_STEP := 64.0
 
 var _fields: Dictionary[String, Control] = {}
 var _rows: VBoxContainer
@@ -26,6 +29,7 @@ var _details: VBoxContainer
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	theme = MENU_THEME
 	theme_type_variation = &"MenuPanel"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -78,6 +82,10 @@ func _ready() -> void:
 	_check("audio_perception", "Perception acoustique")
 	(_fields["exercise"] as OptionButton).item_selected.connect(_exercise_changed)
 	_exercise_changed(0)
+	# The focusable configuration scroll sits between the tab strip and the
+	# fields, so automatic Down navigation stops on it and never enters the
+	# form. Point the tab straight at the first field.
+	_config_tab.focus_neighbor_bottom = _config_tab.get_path_to(_fields["exercise"])
 	_build_results(layout)
 	var actions := HBoxContainer.new()
 	layout.add_child(actions)
@@ -138,6 +146,32 @@ func _column(parent: Container) -> VBoxContainer:
 	column.add_theme_constant_override("separation", 8)
 	parent.add_child(column)
 	return column
+
+
+## The results cards are read-only labels, so the D-pad scrolls the focused
+## results view directly. At either edge the focus returns to the active tab:
+## letting the viewport navigate would land on the action bar below instead.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not _results_active or not _results_scroll.has_focus():
+		return
+	var direction := 0
+	if event.is_action_pressed(&"ui_down"):
+		direction = 1
+	elif event.is_action_pressed(&"ui_up"):
+		direction = -1
+	if direction == 0:
+		return
+	var bar := _results_scroll.get_v_scroll_bar()
+	var limit := int(maxf(0.0, bar.max_value - bar.page))
+	var target := clampi(_results_scroll.scroll_vertical + direction * int(RESULTS_SCROLL_STEP), 0, limit)
+	if target == _results_scroll.scroll_vertical:
+		# The action bar is the geometric neighbour below the view; return to
+		# the active tab so A cannot restart the exercise by accident.
+		_results_tab.grab_focus()
+		get_viewport().set_input_as_handled()
+		return
+	_results_scroll.scroll_vertical = target
+	get_viewport().set_input_as_handled()
 
 
 func _show_results(active: bool, move_focus: bool = true) -> void:

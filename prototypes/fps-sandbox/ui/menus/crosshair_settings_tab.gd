@@ -56,6 +56,7 @@ var _share_code: LineEdit
 var _status: Label
 var _overwrite: ConfirmationDialog
 var _pending_name := ""
+var _keyboard: OnScreenKeyboard
 
 
 func _ready() -> void:
@@ -172,6 +173,22 @@ func _build_profiles(parent: Container) -> void:
 	_overwrite.title = "Remplacer le profil ?"
 	_overwrite.confirmed.connect(func(): _store_named_profile(_pending_name))
 	add_child(_overwrite)
+	_keyboard = OnScreenKeyboard.new()
+	_keyboard.name = "CrosshairOnScreenKeyboard"
+	_keyboard.attach_to(self)
+
+
+## A on the profile name or share code opens the pad keyboard, mounted on the
+## settings screen so it covers the whole menu. B (or Escape) cancels it before
+## the settings menu sees the event: cancelling the text entry never closes the
+## page. The physical keyboard keeps the LineEdit path.
+func _unhandled_input(event: InputEvent) -> void:
+	var field := OnScreenKeyboard.accept_field(self, event, [_profile_name, _share_code])
+	if field == null:
+		return
+	var title := "Nom du profil" if field == _profile_name else "Code de partage"
+	_keyboard.open_here(field, OnScreenKeyboard.Layout.TEXT, title)
+	get_viewport().set_input_as_handled()
 
 
 func _select_section(section: String) -> void:

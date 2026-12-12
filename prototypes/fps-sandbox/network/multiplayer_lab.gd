@@ -1,6 +1,7 @@
 extends Control
 
 const RTT_PRESETS := [0, 30, 60, 100, 150]
+const MAIN_MENU := "res://ui/menus/main_menu.tscn"
 const THEME_PATH := "res://ui/design_system/ostravon_theme.tres"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
 const BACKDROP := "res://ui/design_system/assets/industrial_scene.svg"
@@ -33,9 +34,12 @@ var _cards: GridContainer
 var _menu_status: Label
 var _backdrop: TextureRect
 var _dim: ColorRect
+var _menu_focus: Control
+var _keyboard: OnScreenKeyboard
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	theme = load(THEME_PATH) as Theme
 	_build_backdrop()
 	_build_session_menu()
@@ -43,6 +47,9 @@ func _ready() -> void:
 	_settings.hide()
 	_settings.closed.connect(_restore_menu)
 	add_child(_settings)
+	_keyboard = OnScreenKeyboard.new()
+	_keyboard.name = "OnScreenKeyboard"
+	add_child(_keyboard)
 	get_viewport().size_changed.connect(_resize_menu)
 	_resize_menu()
 	_session.status_changed.connect(_refresh)
@@ -99,7 +106,7 @@ func _build_session_menu() -> void:
 	_resume_button = _button("Reprendre", _resume, actions, &"PrimaryButton")
 	_leave_button = _button("Se déconnecter", func(): _session.disconnect_session(), actions)
 	_button("Paramètres", _show_settings, actions)
-	_button("Menu principal", func(): _open_solo("res://ui/menus/main_menu.tscn"), actions, &"GhostButton")
+	_button("Menu principal", func(): _open_solo(MAIN_MENU), actions, &"GhostButton")
 
 
 func _card(caption: String) -> VBoxContainer:
@@ -168,12 +175,30 @@ func _resize_menu() -> void:
 
 
 func _restore_menu() -> void:
+	var was_visible := _panel.visible
 	_panel.show()
 	_update_menu_background()
-	if _resume_button.visible:
-		_resume_button.grab_focus()
-	elif not _join_button.disabled:
-		_join_button.grab_focus()
+	# The on-screen keyboard owns the focus while it is open: a network status
+	# refresh must not close it or steal its focus.
+	if _keyboard != null and _keyboard.is_open():
+		return
+	# A status refresh while the menu is already open must not steal the focus
+	# from a text field the player is editing.
+	if was_visible and MenuFocus.owns_focus(_panel, get_viewport().gui_get_focus_owner()):
+		return
+	var target := _menu_focus
+	if not MenuFocus.is_focusable(target):
+		target = _resume_button if _resume_button.visible else _join_button
+	if MenuFocus.is_focusable(target):
+		target.grab_focus()
+	else:
+		MenuFocus.focus_first(_panel)
+
+
+func _remember_menu_focus() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null and (_panel == focus or _panel.is_ancestor_of(focus)):
+		_menu_focus = focus
 
 
 func _apply_network_options() -> void:
@@ -224,6 +249,7 @@ func _join() -> void:
 
 
 func _show_settings() -> void:
+	_remember_menu_focus()
 	_panel.hide()
 	_settings.show()
 	_update_menu_background()
@@ -231,6 +257,8 @@ func _show_settings() -> void:
 
 func _input(event: InputEvent) -> void:
 	if _settings.visible:
+		return
+	if _keyboard != null and _keyboard.is_open():
 		return
 	if event.is_action_pressed(&"gunplay_statistics"):
 		_show_network = not _show_network
@@ -252,11 +280,62 @@ func _input(event: InputEvent) -> void:
 
 func _resume() -> void:
 	if _session.players.has(_session.local_id):
+		_remember_menu_focus()
 		var controls := _session.players[_session.local_id].controls
 		controls.set_suspended(false)
 		controls.set_capture(true)
 		_panel.hide()
 		_update_menu_background()
+
+
+## A on a focused text field opens the on-screen keyboard, so a pad-only player
+## can enter the nickname and the address. Physical keyboard entry is untouched:
+## only a gamepad-originated accept opens it, and B (or Escape) closes it first.
+## B otherwise leaves the session menu: the lobby returns to the main menu, an
+## active session resumes the game. A focused text field consumes the first B so
+## a player editing the nickname or the address never leaves by accident.
+func _unhandled_input(event: InputEvent) -> void:
+	if _settings.visible or (_keyboard != null and _keyboard.is_open()):
+		return
+	if OnScreenKeyboard.is_gamepad_accept(event):
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus == _name_field or focus == _address_field:
+			_open_keyboard(focus as LineEdit)
+			get_viewport().set_input_as_handled()
+			return
+	if not MenuFocus.is_back_event(event):
+		return
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner is LineEdit and (focus_owner as LineEdit).editable:
+		_leave_text_entry(focus_owner)
+		get_viewport().set_input_as_handled()
+		return
+	if not _panel.visible:
+		return
+	# Consume before leaving so the handler never touches a detached viewport.
+	get_viewport().set_input_as_handled()
+	if _session.local_id == 0:
+		_open_solo(MAIN_MENU)
+	else:
+		_resume()
+
+
+func _open_keyboard(field: LineEdit) -> void:
+	var is_name := field == _name_field
+	_keyboard.open(field, _panel,
+		OnScreenKeyboard.Layout.TEXT if is_name else OnScreenKeyboard.Layout.ADDRESS,
+		"Pseudo" if is_name else "Adresse IP")
+
+
+func _leave_text_entry(field: Control) -> void:
+	field.release_focus()
+	var target: Control = _resume_button if _resume_button.visible else _join_button
+	if not MenuFocus.is_focusable(target):
+		target = _host_button
+	if MenuFocus.is_focusable(target):
+		target.grab_focus()
+	else:
+		MenuFocus.focus_first(_panel)
 
 
 func _open_solo(scene: String) -> void:
@@ -327,6 +406,8 @@ func _process(_delta: float) -> void:
 		_show_telemetry()
 	_menu_status.text = "%s · %s   /   ID %s   /   Joueurs %d/2" % [
 		role, _session.message, id, _session.players.size()]
+	if get_viewport().gui_get_focus_owner() in [_name_field, _address_field]:
+		_menu_status.text += "   /   A · Saisir"
 	_status.visible = _show_network and not _panel.visible and not _settings.visible
 
 
