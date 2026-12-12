@@ -46,15 +46,19 @@ def compare(bare, reference, candidates):
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--input', type=Path, required=True); p.add_argument('--sheet', type=Path, required=True); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('--input', type=Path, required=True); p.add_argument('--sheet', type=Path, required=True); p.add_argument('--selection', action='store_true', help='Compare coverage-aware selection instead of volume'); a = p.parse_args()
     rows = []
-    sheet = Image.new('RGB',(960,4*276),(24,24,24)); draw = ImageDraw.Draw(sheet)
-    for index,(distance,view) in enumerate([(95,'front'),(95,'left'),(210,'front'),(210,'left')]):
+    views = ('front','left','back','top') if a.selection else ('front','left')
+    pairs = [(distance,view) for distance in (95,210) for view in views]
+    key = 'candidate' if a.selection else 'volume'
+    label = 'LOD couverture' if a.selection else 'LOD + volume'
+    sheet = Image.new('RGB',(960,len(pairs)*276),(24,24,24)); draw = ImageDraw.Draw(sheet)
+    for index,(distance,view) in enumerate(pairs):
         def load(condition):
             with Image.open(a.input/f'{distance}-{view}-{condition}.png') as im:
                 return im.convert('RGB')
         bare, ref = load('bare'), load('reference')
-        candidates = {key:load(key) for key in ('reduced','volume')}
+        candidates = {condition:load(condition) for condition in ('reduced',key)}
         row = compare(bare,ref,candidates); row.update(distance_m=distance/100,view=view); rows.append(row)
         # Same crop for each condition. Integer nearest zoom for subpixel
         # artefacts; this is deliberately not the actual displayed size.
@@ -62,10 +66,10 @@ def main():
         crop_size=max(x1-x0,y1-y0)+16; crop_size=max(32,crop_size)
         zoom=max(1,min(4,240//crop_size)); crop_size=min(crop_size,240)
         box=(cx-crop_size//2,cy-crop_size//2,cx-crop_size//2+crop_size,cy-crop_size//2+crop_size)
-        for col,(label,im) in enumerate([('100 %',ref),('LOD nu',candidates['reduced']),('LOD + volume',candidates['volume'])]):
+        for col,(caption,im) in enumerate([('100 %',ref),('LOD nu',candidates['reduced']),(label,candidates[key])]):
             tile=im.crop(box).resize((crop_size*zoom,crop_size*zoom),Image.Resampling.NEAREST)
             x=col*320; y=index*276
-            sheet.paste(tile,(x+(320-tile.width)//2,y+26+(240-tile.height)//2)); draw.text((x+10,y+6),f'{distance/100:.2f}m {view.upper()} | {label} | x{zoom}',fill='white')
+            sheet.paste(tile,(x+(320-tile.width)//2,y+26+(240-tile.height)//2)); draw.text((x+10,y+6),f'{distance/100:.2f}m {view.upper()} | {caption} | x{zoom}',fill='white')
     a.sheet.parent.mkdir(parents=True,exist_ok=True); sheet.save(a.sheet,quality=92,optimize=True)
     report={'rows':rows,'limits':'Matched display-space RGB differences, fixed reference effect mask max channel >8. Bare includes same root backing. Crop zoom for inspection only; not optical-depth or perceptual validation.'}
     (a.input/'coverage-comparison.json').write_text(json.dumps(report,indent=2)); print(json.dumps(report))

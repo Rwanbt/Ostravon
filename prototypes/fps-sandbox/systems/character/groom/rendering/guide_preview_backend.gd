@@ -66,6 +66,7 @@ var _ribbon_source_token: int = 0
 var _ribbon_metrics: Dictionary = {}
 var _ribbon_cache: RibbonCache = RibbonCache.new()
 var _ribbon_coverage_enabled: bool = false
+var _ribbon_shadows_enabled: bool = false
 var _ribbon_coverage: Dictionary = {}
 var _ribbon_coverage_token: int = 0
 var fiber_material: StandardMaterial3D
@@ -364,6 +365,7 @@ func _publish_ribbon(built: Dictionary, token: int) -> void:
 	_ribbon_metrics = built.duplicate()
 	_ribbon_metrics.erase("node")
 	_ribbon_metrics.erase("materials")
+	_sync_ribbon_shadows()
 
 ## Fast path for a previously prepared source, without preparation, selection,
 ## optical rebake or guide mesh rebuild. A miss returns false (never builds).
@@ -409,6 +411,25 @@ func _write_ribbon_metrics(result: Dictionary, reused: bool) -> void:
 	result.ribbon_cache_bytes = _ribbon_metrics.cache_bytes
 	result.ribbon_cached_levels = _ribbon_metrics.cached_levels
 	result.ribbon_group_count = _ribbon_metrics.group_count
+	result.ribbon_shadows_enabled = _ribbon_shadows_enabled
+
+## Experimental opaque light-facing ribbon shadow pass. Does not enable
+## light shadow maps itself, change optical density or rebuild geometry.
+func set_ribbon_shadows(enabled: bool) -> bool:
+	if enabled and RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	_ribbon_shadows_enabled = enabled
+	_sync_ribbon_shadows()
+	if fiber_stats.has("ribbon_source_points"):
+		fiber_stats.ribbon_shadows_enabled = enabled
+	return true
+
+func _sync_ribbon_shadows() -> void:
+	if not is_instance_valid(_ribbon_node):
+		return
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _ribbon_shadows_enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _clear_ribbon_coverage() -> void:
 	if is_instance_valid(_ribbon_coverage.get("node")):

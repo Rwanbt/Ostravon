@@ -153,6 +153,8 @@ suite|human_groom_gpu_ribbon_studio_probe|180
 suite|human_groom_gpu_ribbon_lod_test|60
 suite|human_groom_gpu_ribbon_cache_test|60
 suite|human_groom_scalp_lod_volume_test|60
+suite|human_groom_gpu_coverage_lod_test|60
+suite|human_groom_shadow_proxy_test|60
 suite|human_groom_tressfx_export_test|60
 suite|human_groom_advanced_shader_studio_test|120
 suite|human_groom_scalp_optical_density_test|120

@@ -258,6 +258,12 @@ func _run() -> void:
 		expect(stats.get("coil_max_length_error_m",INF)<0.000002 and stats.get("coil_max_edge_error_m",INF)<0.0000005,"Regenerated physical length preserved")
 	if cpu_only:
 		if not coils:
+			var shadow_supported: bool = RenderingServer.get_current_rendering_method()=="forward_plus"
+			expect(not backend._ribbon_shadows_enabled,"Opaque ribbon shadow default off")
+			if shadow_supported:
+				expect(backend.set_ribbon_shadows(true),"Explicit shadow enable")
+				for child: Node in ribbon.get_children():
+					expect(child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON,"Shadow flag applied without rebuild")
 			expect(not backend.switch_prebuilt_ribbon_lod(2),"No build on unprepared level")
 			var prepared: Dictionary = backend.prewarm_ribbon_lods()
 			expect(not prepared.is_empty() and prepared.get("cached_levels",[]).size()==3,"Prewarm three representations in Studio")
@@ -270,6 +276,12 @@ func _run() -> void:
 				expect(backend._scalp_preview.source_data(token).curves==source.curves,"LOD source immutable")
 				expect(backend.fiber_stats.get("ribbon_cache_hit",false) and backend.fiber_stats.get("ribbon_build_ms",-1)==0,"Prebuilt node reused")
 				expect(backend.fiber_stats.get("ribbon_fast_switch",false),"Manual menu uses resident fast path")
+				if shadow_supported:
+					for child: Node in backend._ribbon_node.get_children():
+						expect(child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON,"Shadow flag follows cached activation")
+			expect(backend.set_ribbon_shadows(false),"Explicit shadow disable")
+			for child: Node in backend._ribbon_node.get_children():
+				expect(child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Shadow flag restored")
 			lab.fiber_lod_menu.select(14)
 			lab.fiber_lod_menu.item_selected.emit(14)
 			var regenerated: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)

@@ -66,6 +66,7 @@ var fiber_count_menu: OptionButton
 var fiber_lod_menu: OptionButton
 var ribbon_prewarm_button: Button
 var ribbon_coverage_toggle: CheckBox
+var ribbon_shadow_toggle: CheckBox
 var fiber_width_menu: OptionButton
 const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
 var fiber_filter: FiberFilter = FiberFilter.new()
@@ -685,6 +686,16 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 		_update_fiber_info())
 	controls.add_child(ribbon_coverage_toggle)
 	ribbon_coverage_toggle.hide()
+	ribbon_shadow_toggle = CheckBox.new()
+	ribbon_shadow_toggle.text = "Rubans GPU · ombres opaques (exp.)"
+	ribbon_shadow_toggle.tooltip_text = "Active la projection d’ombres des rubans. Activer aussi les ombres de la source principale dans Éclairage. Ombres fines sous-échantillonnées, pas de transmittance physique."
+	ribbon_shadow_toggle.toggled.connect(func(active: bool) -> void:
+		if not backend.set_ribbon_shadows(active):
+			ribbon_shadow_toggle.set_pressed_no_signal(false)
+			_set_status("Ombres de rubans disponibles uniquement en Forward+.")
+		_update_fiber_info())
+	controls.add_child(ribbon_shadow_toggle)
+	ribbon_shadow_toggle.hide()
 	coherent_core_toggle = CheckBox.new()
 	coherent_core_toggle.text = "Mèches · matériau cohérent (exp.)"
 	coherent_core_toggle.tooltip_text = "Modes 7–10 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
@@ -914,6 +925,7 @@ func _toggle_fibers(enabled: bool) -> void:
 	fiber_lod_menu.visible = flow_row.visible
 	ribbon_prewarm_button.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13]
 	ribbon_coverage_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [12,13]
+	ribbon_shadow_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13,14]
 	volume_controls.visible = enabled and volume_toggle.button_pressed and not anatomical_toggle.button_pressed
 	if enabled and not dense_toggle.button_pressed:
 		dense_toggle.button_pressed = true
@@ -976,6 +988,10 @@ func _change_scalp_coverage(_index: int) -> void:
 
 
 func _update_fiber_info() -> void:
+	if ribbon_shadow_toggle!=null:
+		ribbon_shadow_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13,14]
+		ribbon_shadow_toggle.set_pressed_no_signal(backend._ribbon_shadows_enabled)
+		ribbon_shadow_toggle.disabled = RenderingServer.get_current_rendering_method()!="forward_plus" or backend.simulating()
 	if ribbon_prewarm_button!=null:
 		ribbon_prewarm_button.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13]
 		ribbon_prewarm_button.disabled = not backend.fiber_stats.has("ribbon_source_points") or backend.simulating()
