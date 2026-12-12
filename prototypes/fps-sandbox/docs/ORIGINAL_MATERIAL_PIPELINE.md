@@ -529,3 +529,22 @@ Provenance : les conditions européennes OpenAI attribuent à l'utilisateur les 
 Campagne réelle terminée : 13 matrices (5 RGB, 4 micro, 2 macro, 2 humidité), 702 captures vérifiées, 234/234 contrôles conformes. Cette étape valide la reproductibilité du diagnostic de revue, non le statut master.
 
 Timing RTX3060 terminé : cinq variantes, 17 cas et 3 060 échantillons valides CPU/GPU. GPU p95 (ms) : brique 1K natif 1,244 / POM macro 1,562 ; 2K 1,160 / 1,625 ; pavé 1K 1,275 / 1,879 ; 2K 1,160 / 1,884 ; enduit 1K natif 1,303. Mémoire vidéo moteur ~197 Mio en 1K structuré et ~249 Mio en 2K, allocations du moteur entier dans la sonde, pas empreinte d'un matériau isolé. Le POM est plus coûteux que le natif, particulièrement sur le sol ; les différences de résolution restent modestes dans ce test unique. Pas de conclusion comparative définitive sans répétitions, matériaux compressés, scènes mixtes et second GPU. Le rapport contient également CPU/frame p50/p95/p99, mémoire, draws et temps de chargement.
+
+## Extension RGB organique et variation de la brique — 12 décembre 2026
+
+Nouveau pipeline review-only `tools/materials/prepare_organic_rgb.py` : béton lisse (2,08 m / relief maximal 2 mm / rugosité 0,58–0,80), béton brut (1,23 m / 7 mm / 0,76–0,94), asphalte (3 m / 8 mm / 0,79–0,96). Ces profils sont des hypothèses artistiques, pas des mesures de surface. Source PNG RGB 1040–1365 px, recouvrement contigu vers 1024², hauteur 16 bits, normales dérivées de cette hauteur, ORM diélectrique et profondeur inverse. Validation CPU par reproduction exacte des cartes et empreintes ; staging atomique. Seuil de raccord inchangé 1,5. Pas de génération 2K artificielle. Le loader de revue accepte le nouveau contrat et vérifie l'identité de révision et les empreintes des fichiers. Les maîtres restent inchangés.
+
+Première source réelle béton lisse (ChatGPT générée le 12/12, 1254², SHA256 `46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b`) : révision `organicrgb_44952cbeccf5` stagée localement, ratio maximum 1,1304. Le laboratoire sélectionne le candidat, active le shader stochastique sur surfaces à UV métriques et revient au maître intact. Les autres générations ressemblent également au béton lisse ; ne pas les étiqueter béton brut ou asphalte. Leurs sources distinctes restent à réaliser.
+
+La variation par élément de maçonnerie est désormais disponible pour les candidats brique à relief analytique (grille 8×20, phase nulle, rangées décalées), en mode macro/POM ; l'ancien maître et le contrat pavé restent inchangés. Le contrôle utilise une amplitude bornée à 0,20 ; effet modeste, pas de correction de teinte. Ne pas généraliser à d'autres dispositions.
+
+Revue réelle RTX3060 Forward+ 1280×720 : deux vues béton A maître procédural / B RGB et deux vues brique A variation 0 / B variation 0,20 sur le même candidat micro 2K, lumière directe, 12 captures et quatre contrôles A/A pixel-identiques. Résultats `docs/material-evidence/organic-rgb-brick-review-rtx3060.json`. Le nouveau béton est plus fin et moins artificiel ; la brique gagne légèrement en variation mais sa teinte chaude et son uniformité distante restent à améliorer. Deux tests Python, 274 assertions MaterialVisuals, 47 MaterialLab et test local béton réussis. Pas de nouveau benchmark de performances, promotion maître ou export.
+
+```sh
+python tools/materials/prepare_organic_rgb.py prepare concrete_smooth assets/materials/source/incoming/concrete_smooth_original.png /tmp/concrete-review --origin "provenance exacte" --rights "déclaration vérifiée"
+python tools/materials/prepare_organic_rgb.py stage /tmp/concrete-review
+godot --headless --path . --script res://tests/material_organic_rgb_test.gd -- organicrgb_44952cbeccf5
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_organic_brick_review_probe.gd -- res://.godot/organic-brick-review-new
+```
+
+Sources et preuves visuelles locales : `.godot/material-organic-rgb/`, `assets/materials/source/incoming/`, `assets/materials/source/candidates/`. Les captures et textures ne sont pas publiées.

@@ -2,6 +2,8 @@ class_name GeneratedPlasterPreview
 extends RefCounted
 ## Editor-only, hash-checked review of staged candidates. Not a production loader.
 
+const ORGANIC_RGB_SHA := "5d2d0483ddc7fbf30e93ada53973f6b41d02770e8857fc1c389854ea2ceb0e00"
+const ORGANIC_RGB := {"concrete_smooth": Vector2(2.08, 0.002), "concrete_rough": Vector2(1.23, 0.007), "asphalt_road": Vector2(3.0, 0.008)}
 const ROOT := "res://assets/materials/source/candidates/plaster_aged"
 const RECIPE_SHA := "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6"
 const STRUCTURED := {
@@ -41,7 +43,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro|organicrgb)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -64,12 +66,18 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	candidate_manifest_sha = ""
 	runtime_size = 1024
 	var structured := STRUCTURED.has(str(id))
-	if id != &"plaster_aged" and not structured:
+	var organic_rgb := ORGANIC_RGB.has(str(id))
+	if id != &"plaster_aged" and not structured and not organic_rgb:
 		return _reject("Matériau non pris en charge.")
 	var contract: Array = STRUCTURED.get(str(id), [])
 	var recipe_sha: String = contract[0] if structured else RECIPE_SHA
 	var tile_m := 1.6 if structured else 2.0
 	var relief: float = contract[3] if structured else 0.004
+	if organic_rgb:
+		var profile: Vector2 = ORGANIC_RGB[str(id)]
+		tile_m = profile.x
+		relief = profile.y
+		recipe_sha = ORGANIC_RGB_SHA
 	var maps := MAPS.duplicate()
 	if structured:
 		maps.append("mask.png")
@@ -86,8 +94,12 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var data: Variant = JSON.parse_string(manifest_bytes.get_string_from_utf8())
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
+	if organic_rgb and not name.begins_with("organicrgb_"):
+		return _reject("Révision organique invalide.")
 	if name.begins_with("relief_") or name.begins_with("reliefrgb_") or name.begins_with("reliefmicro_"):
 		return _load_relief_study(name, id, path, dir, data, manifest_bytes)
+	if organic_rgb and (not name.begins_with("organicrgb_") or data.get("contract") != "organic-original-rgb-v1" or data.get("schema_version") != 1):
+		return _reject("Contrat RGB organique invalide.")
 	var micro: bool = data.get("schema_version") == 2
 	var native_2k: bool = data.get("schema_version") == 3
 	var expected_size := 2048 if native_2k else 1024
@@ -112,7 +124,15 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 			return _reject("Géométrie canonique incompatible.")
 	var digest: Variant = data.get("source_sha256")
 	var sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
-	if not digest is String or sha_pattern.search(digest) == null or name != ("native2k_" if native_2k else ("micro_" if micro else "generated_")) + digest.substr(0, 12):
+	var expected_name := ""
+	if digest is String:
+		expected_name = ("native2k_" if native_2k else ("micro_" if micro else "generated_")) + digest.substr(0, 12)
+	if organic_rgb:
+		var manifest_hash := HashingContext.new()
+		manifest_hash.start(HashingContext.HASH_SHA256)
+		manifest_hash.update(manifest_bytes)
+		expected_name = "organicrgb_" + manifest_hash.finish().hex_encode().substr(0, 12)
+	if not digest is String or sha_pattern.search(digest) == null or name != expected_name:
 		return _reject("Identité de révision invalide.")
 	for field: String in ["origin_declared", "rights_declared"]:
 		if not data.get(field) is String or data[field].strip_edges().is_empty():
@@ -340,7 +360,7 @@ func variation(candidate: ORMMaterial3D, mode: int, wetness: float, macro_streng
 			or candidate.albedo_texture != material.albedo_texture \
 			or candidate.normal_texture != material.normal_texture \
 			or candidate.orm_texture != material.orm_texture or not is_finite(macro_strength) \
-			or not is_finite(stone_strength) or (mode == 2 and material_id != &"plaster_aged"):
+			or not is_finite(stone_strength) or (mode == 2 and material_id != &"plaster_aged" and not ORGANIC_RGB.has(str(material_id))):
 		return null
 	if not candidate.uv1_scale.is_finite() or candidate.uv1_scale.x <= 0.0 \
 			or not is_equal_approx(candidate.uv1_scale.x, candidate.uv1_scale.y) or not candidate.uv1_offset.is_zero_approx():
@@ -360,7 +380,11 @@ func variation(candidate: ORMMaterial3D, mode: int, wetness: float, macro_streng
 	result.set_shader_parameter("ao_enabled", candidate.ao_enabled)
 	if mode == 1:
 		var paving := material_id == &"cobble_stone"
-		result.set_shader_parameter("stone_variation_strength", clampf(stone_strength, 0.0, 0.2) if paving else 0.0)
+		var brick := material_id == &"brick_red" and is_relief_study
+		result.set_shader_parameter("stone_variation_strength", clampf(stone_strength, 0.0, 0.2) if paving or brick else 0.0)
+		if brick:
+			result.set_shader_parameter("stone_grid", Vector2(8, 20))
+			result.set_shader_parameter("stone_phase_cells", Vector2.ZERO)
 		if paving:
 			result.set_shader_parameter("stone_grid", Vector2(10, 10))
 			result.set_shader_parameter("stone_phase_cells", Vector2(0.25, 0.5))
@@ -386,6 +410,9 @@ func parallax(candidate: ORMMaterial3D, repeat_factor: float, strength: float, l
 	if material_id == &"cobble_stone":
 		result.set_shader_parameter("stone_grid", Vector2(10, 10))
 		result.set_shader_parameter("stone_phase_cells", Vector2(0.25, 0.5))
+	elif material_id == &"brick_red" and is_relief_study:
+		result.set_shader_parameter("stone_grid", Vector2(8, 20))
+		result.set_shader_parameter("stone_phase_cells", Vector2.ZERO)
 	result.set_shader_parameter("depth_map", depth)
 	result.set_shader_parameter("relief_uv", minf(float(STRUCTURED[str(material_id)][3]) * strength * repeat_factor / 1.6, 0.125))
 	result.set_shader_parameter("max_steps", layers)

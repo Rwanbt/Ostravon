@@ -180,7 +180,7 @@ func _build_controls(parent: HBoxContainer) -> void:
 	_variation_select.item_selected.connect(func(_index: int): _refresh_variant())
 	_macro_strength = _slider(controls, "Variation macro B", 0.0, 0.35, 0.01, 0.14)
 	_macro_strength.value_changed.connect(func(_value: float): _refresh_variant())
-	_stone_strength = _slider(controls, "Variation par pavé B", 0.0, 0.2, 0.01, 0.10)
+	_stone_strength = _slider(controls, "Variation par élément B", 0.0, 0.2, 0.01, 0.10)
 	_stone_strength.value_changed.connect(func(_value: float): _refresh_variant())
 	_relief_strength = _slider(controls, "Relief POM (× amplitude)", 0.0, 1.5, 0.05, 1.0)
 	_relief_strength.value_changed.connect(func(_value: float): _refresh_variant())
@@ -362,7 +362,7 @@ func _select_material(index: int) -> void:
 
 func _refresh_review_choices() -> void:
 	var supported := OS.has_feature("editor") and _material_select.selected >= 0 \
-		and _material_select.selected < _ids.size() and _ids[_material_select.selected] in [&"plaster_aged", &"brick_red", &"cobble_stone"]
+		and _material_select.selected < _ids.size() and (_ids[_material_select.selected] in [&"plaster_aged", &"brick_red", &"cobble_stone"] or GeneratedPlasterPreview.ORGANIC_RGB.has(str(_ids[_material_select.selected])))
 	var old_revision := _review.revision if _review != null else ""
 	_review_select.clear()
 	_review_select.add_item("Maître actuel")
@@ -499,7 +499,7 @@ func _refresh_variant() -> void:
 	_relief_steps.disabled = not _relief_strength.editable
 	_macro_strength.editable = supports_wet and _variation_select.selected > 0
 	_stone_strength.editable = supports_wet and _variation_select.selected in [1, 3] \
-		and entry.get("recipe") == "cobble_v2"
+		and (entry.get("recipe") == "cobble_v2" or (_review != null and _review.is_relief_study and _review.material_id == &"brick_red"))
 	_wetness.editable = supports_wet
 	var context_supported := supports_wet and _variation_select.selected > 0 \
 		and _ids[_material_select.selected] in [&"brick_red", &"cobble_stone", &"plaster_aged"]

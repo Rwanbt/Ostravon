@@ -1,0 +1,243 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "cases": [
+    {
+      "file": "concrete_smooth_near_a.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "1bc86abf724ca5a1ec9fbc4c9d8ce9b390fe85073a1fc40ee51d2039e5035cc0",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "concrete_smooth_near_b.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "06f6941cc7b7e69d40d154f4164f404272f58469e7ac9046409acc0909088679",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "concrete_smooth_near_control.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "1bc86abf724ca5a1ec9fbc4c9d8ce9b390fe85073a1fc40ee51d2039e5035cc0",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "concrete_smooth_wide_a.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "46425daf5057216eaf63798640a824129d62636266dc557b998a19ccdd1800f3",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "concrete_smooth_wide_b.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "7b80f750ae3803f374809762eee88ae22453f3f491a6d479b3dc9165e694debe",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "concrete_smooth_wide_control.png",
+      "material": "concrete_smooth",
+      "revision": "organicrgb_44952cbeccf5",
+      "sha256": "46425daf5057216eaf63798640a824129d62636266dc557b998a19ccdd1800f3",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "file": "brick_red_near_a.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "9199181ace0431f029a145a896cb729eae9cb321baf68b4b5d9187b25c0d3ac8",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "file": "brick_red_near_b.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "c86fcf84bb856f4d2248845846c8c673e801629f125fb0f01bb5ac96aaeffd7f",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "file": "brick_red_near_control.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "9199181ace0431f029a145a896cb729eae9cb321baf68b4b5d9187b25c0d3ac8",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "file": "brick_red_wide_a.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "9024d305d17d85552cfc20cc1f1c1ebe8a7c3c8676ebbe959525317cab9a3870",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "file": "brick_red_wide_b.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "cfb7765153819b07923d3466e66ad468c7fc0ffcc3af615e25c9623d56d0d02b",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "file": "brick_red_wide_control.png",
+      "material": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "sha256": "9024d305d17d85552cfc20cc1f1c1ebe8a7c3c8676ebbe959525317cab9a3870",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    }
+  ],
+  "complete": true,
+  "renderer": "forward_plus",
+  "resolution": [
+    1280,
+    720
+  ],
+  "comparisons": [
+    {
+      "id": "concrete_smooth",
+      "view": "near",
+      "mean_abs_rgb_delta": 15.261870298032408,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "id": "concrete_smooth",
+      "view": "wide",
+      "mean_abs_rgb_delta": 17.76843352141204,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "id": "brick_red",
+      "view": "near",
+      "mean_abs_rgb_delta": 2.094765625,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "id": "brick_red",
+      "view": "wide",
+      "mean_abs_rgb_delta": 2.265279224537037,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    }
+  ],
+  "concrete_manifest": {
+    "contract": "organic-original-rgb-v1",
+    "dependency_hashes": {
+      "prepare_generated_plaster.py": "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6",
+      "prepare_native_4k.py": "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1",
+      "prepare_organic_rgb.py": "5d2d0483ddc7fbf30e93ada53973f6b41d02770e8857fc1c389854ea2ceb0e00"
+    },
+    "files": {
+      "albedo.png": "81ae523990378743dcb237a032810c8b3063e1f9016c7230ca2dac31630197f3",
+      "depth.png": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c",
+      "height16.png": "7cb478775efc4c8b27db10392436b60b60bd3c195cdfaced3ce59436c48b858f",
+      "normal.png": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7",
+      "original.png": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b",
+      "orm.png": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+    },
+    "id": "concrete_smooth",
+    "metrics": {
+      "albedo.png": {
+        "x": {
+          "edge_p95": 0.06274509803921569,
+          "gradient_edge_p95": 0.09019607843137255,
+          "gradient_interior_p95": 0.08627450980392157,
+          "gradient_ratio": 1.0454545454545454,
+          "interior_p95": 0.058823529411764705,
+          "ratio": 1.0666666666666667
+        },
+        "y": {
+          "edge_p95": 0.06666666666666667,
+          "gradient_edge_p95": 0.10196078431372549,
+          "gradient_interior_p95": 0.09019607843137255,
+          "gradient_ratio": 1.1304347826086956,
+          "interior_p95": 0.06274509803921569,
+          "ratio": 1.0625
+        }
+      },
+      "depth.png": {
+        "x": {
+          "edge_p95": 0.11764705882352941,
+          "gradient_edge_p95": 0.17254901960784313,
+          "gradient_interior_p95": 0.16470588235294117,
+          "gradient_ratio": 1.0476190476190477,
+          "interior_p95": 0.11372549019607843,
+          "ratio": 1.0344827586206897
+        },
+        "y": {
+          "edge_p95": 0.11372549019607843,
+          "gradient_edge_p95": 0.1803921568627451,
+          "gradient_interior_p95": 0.16862745098039217,
+          "gradient_ratio": 1.069767441860465,
+          "interior_p95": 0.11372549019607843,
+          "ratio": 1.0
+        }
+      },
+      "normal.png": {
+        "x": {
+          "edge_p95": 0.0392156862745098,
+          "gradient_edge_p95": 0.058823529411764705,
+          "gradient_interior_p95": 0.058823529411764705,
+          "gradient_ratio": 1.0,
+          "interior_p95": 0.0392156862745098,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.043137254901960784,
+          "gradient_edge_p95": 0.06274509803921569,
+          "gradient_interior_p95": 0.058823529411764705,
+          "gradient_ratio": 1.0666666666666667,
+          "interior_p95": 0.0392156862745098,
+          "ratio": 1.1
+        }
+      },
+      "orm.png": {
+        "x": {
+          "edge_p95": 0.03137254901960784,
+          "gradient_edge_p95": 0.047058823529411764,
+          "gradient_interior_p95": 0.047058823529411764,
+          "gradient_ratio": 1.0,
+          "interior_p95": 0.03137254901960784,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.03529411764705882,
+          "gradient_edge_p95": 0.050980392156862744,
+          "gradient_interior_p95": 0.047058823529411764,
+          "gradient_ratio": 1.0833333333333333,
+          "interior_p95": 0.03137254901960784,
+          "ratio": 1.125
+        }
+      }
+    },
+    "origin_declared": "ChatGPT generated RGB 2026-12-12 gen b2298d71-e03b-43b3-959c-184c15f469e3",
+    "pattern": "organic",
+    "provisional_seam_gate": true,
+    "qualification": "RGB-derived bounded artistic PBR estimates; review only, not measured PBR",
+    "recipe_sha256": "5d2d0483ddc7fbf30e93ada53973f6b41d02770e8857fc1c389854ea2ceb0e00",
+    "relief_m": 0.002,
+    "rights_declared": "Original generated output; redistribution review pending",
+    "runtime_size": [
+      1024,
+      1024
+    ],
+    "schema_version": 1,
+    "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "status": "candidate",
+    "tile_meters": [
+      2.08,
+      2.08
+    ],
+    "tool_versions": {
+      "numpy": "2.5.4",
+      "pillow": "13.0.0"
+    }
+  },
+  "qualification": "Review-only actual original RGB, static diagnostics; not production qualification"
+}
