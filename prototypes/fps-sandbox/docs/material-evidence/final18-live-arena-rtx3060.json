@@ -1,0 +1,583 @@
+{
+  "qualification": "Actual local ArenaLab with live player physics and HUD. Optional compressed materials; no bots/network performance benchmark.",
+  "runs": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "captures": [
+        {
+          "camera": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-16.8, 1.681, -4.84)]",
+          "file": "spawn.png",
+          "player_position": "(-16.8, 0.001, -5.0)",
+          "sha256": "cca78ab396b4ba5e61ae7a637ceda03b1e8a90a520198e23789227ee739b098d"
+        },
+        {
+          "camera": "[X: (0.062776, 0.0, 0.998028), Y: (0.0, 1.0, 0.0), Z: (-0.998028, 0.0, 0.062776), O: (-11.27124, 2.414629, 0.145421)]",
+          "file": "ramp.png",
+          "player_position": "(-11.28129, 0.734629, -0.014263)",
+          "sha256": "63f1a347bfe5ed0043df34ac23ba69f7e0234afa43b4fb1d48a39937277cb06c"
+        },
+        {
+          "camera": "[X: (-0.001376, 0.0, 0.999999), Y: (0.0, 1.0, 0.0), Z: (-0.999999, 0.0, -0.001376), O: (-0.665144, 4.880016, 0.160461)]",
+          "file": "roof.png",
+          "player_position": "(-0.664923, 3.200016, 0.000461)",
+          "sha256": "c3c2ebb589e0c75afb1283d1bde233be76c83edd5837d79d3e57eb39fb65ffac"
+        }
+      ],
+      "completed": true,
+      "drawn_frames": 658,
+      "material_review": {
+        "enabled": false,
+        "error": "",
+        "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+        "mapped_surface_count": 0,
+        "material_count": 0,
+        "surfaces": [],
+        "textures": []
+      },
+      "mode": "baseline",
+      "movement_ticks": 303,
+      "physics_hz": 60,
+      "qualification": "Real solo ArenaLab, actual player, HUD and physics, scripted movement; captures after settling. Not a performance benchmark, no bots or multiplayer.",
+      "renderer": "forward_plus",
+      "resolution": [
+        1280,
+        720
+      ],
+      "routes": [
+        {
+          "end": "(-16.8, 0.001, 0.305556)",
+          "reached": true,
+          "start": "(-16.8, 0.001, -5.0)",
+          "target": [
+            -16.7999992370605,
+            0.0
+          ]
+        },
+        {
+          "end": "(-11.28129, 0.734629, -0.014263)",
+          "reached": true,
+          "start": "(-16.8, 0.001, 0.305556)",
+          "target": [
+            -11.5,
+            0.0
+          ]
+        },
+        {
+          "end": "(-0.664923, 3.200016, 0.000461)",
+          "reached": true,
+          "start": "(-11.28129, 0.734629, -0.014263)",
+          "target": [
+            -1.0,
+            0.0
+          ]
+        }
+      ],
+      "scene": "res://labs/arena_lab/arena_lab.tscn",
+      "wall_seconds": 6.117021,
+      "report_sha256": "971e2a8116d9f7e21533fa1ad7d6b138f03ce1a174d6871f3287e0b7281a8f06"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "captures": [
+        {
+          "camera": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-16.8, 1.681, -4.84)]",
+          "file": "spawn.png",
+          "player_position": "(-16.8, 0.001, -5.0)",
+          "sha256": "97c191415d0db33f7973eb5e60afa96c380876a42b228baec183fa2dad743aa2"
+        },
+        {
+          "camera": "[X: (0.062776, 0.0, 0.998028), Y: (0.0, 1.0, 0.0), Z: (-0.998028, 0.0, 0.062776), O: (-11.27124, 2.414629, 0.145421)]",
+          "file": "ramp.png",
+          "player_position": "(-11.28129, 0.734629, -0.014263)",
+          "sha256": "f582e01ddd6312fcc8f32c26d228f96fe574ea7f9f7266e61af6712e7575cd91"
+        },
+        {
+          "camera": "[X: (-0.001376, 0.0, 0.999999), Y: (0.0, 1.0, 0.0), Z: (-0.999999, 0.0, -0.001376), O: (-0.665144, 4.880016, 0.160461)]",
+          "file": "roof.png",
+          "player_position": "(-0.664923, 3.200016, 0.000461)",
+          "sha256": "9b07c708d3054fdbd7f2867111620f9790887456170f2128639512b71daac230"
+        }
+      ],
+      "completed": true,
+      "drawn_frames": 656,
+      "material_review": {
+        "enabled": true,
+        "error": "",
+        "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+        "mapped_surface_count": 34,
+        "material_count": 6,
+        "preserved_surface_count": 22,
+        "surfaces": [
+          {
+            "candidate": "asphalt_road",
+            "node": "Ground",
+            "revision": "refinedrgb_185db754d8d1",
+            "tile_meters": [
+              3.0,
+              3.0
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Perimeter/North",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Perimeter/West",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Perimeter/South",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Perimeter/East",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_smooth",
+            "node": "Warehouse/Deck",
+            "revision": "refinedrgb_9baad8b39641",
+            "tile_meters": [
+              2.08,
+              2.08
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Warehouse/NorthWestWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Warehouse/NorthEastWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/WestLintel",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/NorthRoofRail",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/WestRamp",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Warehouse/SouthWestWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Warehouse/SouthEastWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/EastLintel",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/SouthRoofRail",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Warehouse/EastRamp",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Courtyard/NorthContainer",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "wood_oak",
+            "node": "Courtyard/NorthLoadingCrate",
+            "revision": "refinedrgb_95103eb98858",
+            "tile_meters": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Courtyard/NorthVault",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Courtyard/NorthLowWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "Courtyard/SouthContainer",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "wood_oak",
+            "node": "Courtyard/SouthLoadingCrate",
+            "revision": "refinedrgb_95103eb98858",
+            "tile_meters": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Courtyard/SouthVault",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "Courtyard/SouthLowWall",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "SideLanes/NorthDivider",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "wood_oak",
+            "node": "SideLanes/NorthCrate",
+            "revision": "refinedrgb_95103eb98858",
+            "tile_meters": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "candidate": "concrete_rough",
+            "node": "SideLanes/SouthDivider",
+            "revision": "refinedrgb_9b12db3a99fe",
+            "tile_meters": [
+              1.23,
+              1.23
+            ]
+          },
+          {
+            "candidate": "wood_oak",
+            "node": "SideLanes/SouthCrate",
+            "revision": "refinedrgb_95103eb98858",
+            "tile_meters": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "candidate": "aluminum_painted",
+            "node": "PvpRoutes/WestNorthLift/Deck",
+            "revision": "refinedrgb_732b3276fa53",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "aluminum_painted",
+            "node": "PvpRoutes/WestSouthLift/Deck",
+            "revision": "refinedrgb_732b3276fa53",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "aluminum_painted",
+            "node": "PvpRoutes/EastNorthLift/Deck",
+            "revision": "refinedrgb_732b3276fa53",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "aluminum_painted",
+            "node": "PvpRoutes/EastSouthLift/Deck",
+            "revision": "refinedrgb_732b3276fa53",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "PvpRoutes/NorthUtilityChest",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "candidate": "steel_plate",
+            "node": "PvpRoutes/SouthUtilityChest",
+            "revision": "refinedrgb_330a544fec26",
+            "tile_meters": [
+              0.5,
+              0.5
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "bytes": 1398180,
+            "id": "asphalt_road",
+            "map": "albedo.png",
+            "sha256": "29daad0f46008686c26f8e87fe2fad4b0b9f6b2e2b754e841bd0d401f2c2c2bb"
+          },
+          {
+            "bytes": 1398180,
+            "id": "asphalt_road",
+            "map": "normal.png",
+            "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb"
+          },
+          {
+            "bytes": 1398180,
+            "id": "asphalt_road",
+            "map": "orm.png",
+            "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_rough",
+            "map": "albedo.png",
+            "sha256": "bd48d4fb77cd18566be907821f848728b474e36840bb005fe43078c68d28a6e4"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_rough",
+            "map": "normal.png",
+            "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_rough",
+            "map": "orm.png",
+            "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_smooth",
+            "map": "albedo.png",
+            "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_smooth",
+            "map": "normal.png",
+            "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0"
+          },
+          {
+            "bytes": 1398180,
+            "id": "concrete_smooth",
+            "map": "orm.png",
+            "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8"
+          },
+          {
+            "bytes": 1398180,
+            "id": "steel_plate",
+            "map": "albedo.png",
+            "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a"
+          },
+          {
+            "bytes": 1398180,
+            "id": "steel_plate",
+            "map": "normal.png",
+            "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c"
+          },
+          {
+            "bytes": 1398180,
+            "id": "steel_plate",
+            "map": "orm.png",
+            "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a"
+          },
+          {
+            "bytes": 1398180,
+            "id": "wood_oak",
+            "map": "albedo.png",
+            "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905"
+          },
+          {
+            "bytes": 1398180,
+            "id": "wood_oak",
+            "map": "normal.png",
+            "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3"
+          },
+          {
+            "bytes": 1398180,
+            "id": "wood_oak",
+            "map": "orm.png",
+            "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240"
+          },
+          {
+            "bytes": 1398180,
+            "id": "aluminum_painted",
+            "map": "albedo.png",
+            "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4"
+          },
+          {
+            "bytes": 1398180,
+            "id": "aluminum_painted",
+            "map": "normal.png",
+            "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453"
+          },
+          {
+            "bytes": 1398180,
+            "id": "aluminum_painted",
+            "map": "orm.png",
+            "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec"
+          }
+        ]
+      },
+      "mode": "candidate",
+      "movement_ticks": 303,
+      "physics_hz": 60,
+      "qualification": "Real solo ArenaLab, actual player, HUD and physics, scripted movement; captures after settling. Not a performance benchmark, no bots or multiplayer.",
+      "renderer": "forward_plus",
+      "resolution": [
+        1280,
+        720
+      ],
+      "routes": [
+        {
+          "end": "(-16.8, 0.001, 0.305556)",
+          "reached": true,
+          "start": "(-16.8, 0.001, -5.0)",
+          "target": [
+            -16.7999992370605,
+            0.0
+          ]
+        },
+        {
+          "end": "(-11.28129, 0.734629, -0.014263)",
+          "reached": true,
+          "start": "(-16.8, 0.001, 0.305556)",
+          "target": [
+            -11.5,
+            0.0
+          ]
+        },
+        {
+          "end": "(-0.664923, 3.200016, 0.000461)",
+          "reached": true,
+          "start": "(-11.28129, 0.734629, -0.014263)",
+          "target": [
+            -1.0,
+            0.0
+          ]
+        }
+      ],
+      "scene": "res://labs/arena_lab/arena_lab.tscn",
+      "wall_seconds": 6.634066,
+      "report_sha256": "9919c88f1580a1c1d2d5765130488ff37282baea1ddbba586f18bbb6d414958d"
+    }
+  ],
+  "tests": {
+    "activation_restore_and_physics": 16,
+    "baseline_arena_regression": 27,
+    "candidate_arena_regression": 28
+  },
+  "limitations": [
+    "Six materials mapped to 34 surfaces; other surfaces unchanged.",
+    "Three waypoints and six static captures, not a temporal image quality benchmark.",
+    "No bots or multiplayer runtime; feature disabled for network mode.",
+    "No production master replacement."
+  ]
+}

@@ -685,3 +685,19 @@ L'outil `build_candidate_transfer.py` produit une archive locale de la sélectio
 `material_gameplay_candidate_probe.gd` extrait la géométrie statique de l'Arena Lab réel, sans scripts de jeu ni simulation. 34 des 56 surfaces remappées à six candidats, marquages conservés. Quatre passages 1080p RTX3060, 180 mesures chacun. Payload 24/72 Mio compressé/brut ; GPU p95 1,151/1,139 contre 1,274/1,258 ms ; frame p95 1,650/1,677 contre 1,739/1,694 ms. Trois poses alignées : écart RGB moyen 0,455–0,683/255. Pose zéro mal alignée malgré stabilisation supplémentaire, exclue. Triplanaire métrique, pas de qualification UV directionnelle, gameplay, POM, réseau ni mobile. Rapport `docs/material-evidence/final18-arena-geometry-rtx3060.json`.
 
 Suite : décision des droits, transfert effectif et contrôle destinataire, tests RTX4070/mobile et véritable intégration gameplay. Aucun maître promu ni merge dev.
+
+## P5 — Activation dans l'Arena Lab jouable et répétition destinataire
+
+L'intégration locale optionnelle `labs/arena_lab/arena_candidate_materials.gd` remplace uniquement les matériaux des 34 surfaces revues de l'Arena Lab (6 IDs, 18 cartes compressées, 22 surfaces conservées). Vérification préalable de la sélection, des preuves versionnées, de la géométrie et des imports ; activation atomique, restauration des références originales, aucun fallback PNG. Défaut désactivé ; interdit en mode réseau et hors environnement éditeur local. Les maîtres et scènes TSCN restent inchangés.
+
+16 assertions locales réelles réussies, dont échec atomique si surface modifiée, restauration, collision et blocage réseau. Tests Arena Lab existants : 27/27 sans revue, 28/28 avec revue. Deux passages GPU réels avec joueur, HUD, collisions et physique à 60 Hz, en 1280×720 RTX3060 : même parcours de trois points, 303 ticks de déplacement et mêmes positions finales (toit à 3,200016 m), six captures vérifiées. Il ne s'agit pas d'un benchmark de performance, ni d'une qualification temporelle complète, ni d'une session avec bots ou réseau. Les affectations restent des choix artistiques de revue. Les comparaisons locales se trouvent sous `.godot/material-gameplay-review/live/`.
+
+Activation manuelle locale :
+```sh
+godot --path . res://labs/arena_lab/arena_lab.tscn -- --arena-material-review
+```
+Requiert les imports de revue run04-final18 vérifiés. Sans ces données, le mode reste désactivé. L'API est `set_candidate_materials_enabled(bool)`, `candidate_materials_report()`.
+
+`prepare_device_review.py` vérifie la quarantaine et son manifeste indépendant, reconstruit les 18 candidats exacts dans un projet isolé neuf, prépare les sondes et un plan de qualification destinataire. Quatre tests ciblés. Répétition locale réelle depuis la quarantaine final18 : 72 imports desktop produits, 72 textures chargées sur RTX3060, payload 128,001 Mio, mipmaps vérifiées. Cette répétition ne constitue pas un transfert effectif ni une qualification RTX4070. Le mode mobile prépare les imports, pas un test appareil ni un APK validé.
+
+Rapports : `docs/material-evidence/{final18-live-arena-rtx3060,final18-recipient-rehearsal-rtx3060}.json`. Suite : qualification réelle sur les autres appareils, bots et mouvement visuel approfondi, décision de licence et promotion de production. Aucun maître promu ni merge dev.

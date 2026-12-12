@@ -1,0 +1,1356 @@
+{
+  "qualification": "Local recipient rehearsal from verified transfer quarantine; no actual transfer to a second device.",
+  "transfer_manifest_sha256": "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c",
+  "selection_sha256": "9bbfee87182a3fb7b8c4fe9454f66ddf71cd9d339e5a8b2502db7b64f0993e19",
+  "selected": [
+    {
+      "id": "brick_red",
+      "manifest_sha256": "e5aa3e4a198579706a9343db017b4fe4c3dfddeb7281a141a121dce02dcab31c",
+      "revision": "artisticrgb_e5aa3e4a1985",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "id": "cobble_stone",
+      "manifest_sha256": "07ce29d93189f7a74724b04f2b9f64cdcc3a4c32a8e67e7057ba924c96d0ff94",
+      "revision": "artisticrgb_07ce29d93189",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446"
+    },
+    {
+      "id": "plaster_aged",
+      "manifest_sha256": "56fe6e8bb066be6c4c1e123936f93e72c21db2af5cb510c229ccb3700b9492ad",
+      "revision": "artisticrgb_56fe6e8bb066",
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61"
+    },
+    {
+      "id": "concrete_smooth",
+      "manifest_sha256": "9baad8b39641f66b385f541a6c1f404ce8a9b5ee8bbb34f4d1ceabc519912de7",
+      "revision": "refinedrgb_9baad8b39641",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+    },
+    {
+      "id": "concrete_rough",
+      "manifest_sha256": "9b12db3a99feb198dde4a7c9f2bce37dc2b7a0c168851f0f4a05156eb4f5642f",
+      "revision": "refinedrgb_9b12db3a99fe",
+      "source_sha256": "d94856ca92018dcdc7948cd39e4a4cc60dee97175e156c861c41d87bc70b819e"
+    },
+    {
+      "id": "asphalt_road",
+      "manifest_sha256": "185db754d8d1d7895fa3caf05615d1e57faf6ea794cf4e2343fca9d445593381",
+      "revision": "refinedrgb_185db754d8d1",
+      "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279"
+    },
+    {
+      "id": "soil_dry",
+      "manifest_sha256": "d53df69a0a77397adc2fa036a86eea21959dbb2dffabe9f82627bc69da75aa49",
+      "revision": "refinedrgb_d53df69a0a77",
+      "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7"
+    },
+    {
+      "id": "rock_natural",
+      "manifest_sha256": "2daed114ecc1ec07a2aa13635008612c4d58bc7c3a70c56b6385932d0ff3fff1",
+      "revision": "refinedrgb_2daed114ecc1",
+      "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825"
+    },
+    {
+      "id": "sand_dry",
+      "manifest_sha256": "a97b580c85a535c604f84944dc11e3cc6a20840c8e75ecbde8deff15bc2803f7",
+      "revision": "refinedrgb_a97b580c85a5",
+      "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6"
+    },
+    {
+      "id": "grass_ground",
+      "manifest_sha256": "cd0941866906f26402903db85d6f133b7a04f47837cbd5b0fae3e98b28879480",
+      "revision": "refinedrgb_cd0941866906",
+      "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb"
+    },
+    {
+      "id": "steel_plate",
+      "manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+      "revision": "refinedrgb_330a544fec26",
+      "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45"
+    },
+    {
+      "id": "steel_corroded",
+      "manifest_sha256": "4bc2eb51567236e0402f06bc97a940cfe98c6b69492851c9c7946026bce1583a",
+      "revision": "refinedrgb_4bc2eb515672",
+      "source_sha256": "df6941182de4ee3d218b4a4454b85ab86b411fea8368c6141dc9492918962f12"
+    },
+    {
+      "id": "aluminum_painted",
+      "manifest_sha256": "732b3276fa538d8dd0950b0526bc566bb9b4b3c649ca1f41758fe2e40424e517",
+      "revision": "refinedrgb_732b3276fa53",
+      "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05"
+    },
+    {
+      "id": "carbon_composite",
+      "manifest_sha256": "d3879b63df1d8f87fd9c7566a80377cf909c4fd3b909f0b73a916dbf86785735",
+      "revision": "artisticrgb_d3879b63df1d",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9"
+    },
+    {
+      "id": "technical_polymer",
+      "manifest_sha256": "ff12f3e14aca19e6d31603c68c0d7a627482785b405abb23b12380ee14b786ab",
+      "revision": "refinedrgb_ff12f3e14aca",
+      "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094"
+    },
+    {
+      "id": "wood_oak",
+      "manifest_sha256": "95103eb988584686c88c4537be434bbb96499946130c9038259d688c60da8b45",
+      "revision": "refinedrgb_95103eb98858",
+      "source_sha256": "3f60fb1eef661c2e4904cdd98b91fbb37036dc7db12197735565f61d4b8e927b"
+    },
+    {
+      "id": "leather",
+      "manifest_sha256": "c25a48b61b27f401d8af1b0886cd208b8669973ee244afcc5f1ade940b5ca704",
+      "revision": "refinedrgb_c25a48b61b27",
+      "source_sha256": "bd7950ec4b246a349fdaa1544820009845eaf1a98a43c771b9930e6a88a7301b"
+    },
+    {
+      "id": "fabric_technical",
+      "manifest_sha256": "92490837c5e9c93a3acbc5b4fbc8dbdede30c042c8645f8953cb401da73902dd",
+      "revision": "artisticrgb_92490837c5e9",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b"
+    }
+  ],
+  "imports": [
+    {
+      "path": "res://.godot/imported/albedo.png-83746e99a03af0067dff3a22cb2e9bdf.bptc.ctex",
+      "sha256": "5bbb61b1cca57870c5293de4194b0599f73a5bf0793e4955f5632b461fbf51bf",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c2109d508f2171a131e477fa5d9332a4.ctex",
+      "sha256": "e3a76f2ed052005ff9c223f2c33476274eb8b43d29ef601a11e6ab9e4c9364e8",
+      "bytes": 1525464
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7aa37dedcc139706e60417ae07557940.s3tc.ctex",
+      "sha256": "26f8edad88fe9acb3c855826ab682f52fc42bd6d4f6a63ba7766515e52e1c1c1",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d8cebe2e19b5f6b75432b2762e53066f.bptc.ctex",
+      "sha256": "7334c26d29d022740d607cd63504cbbb0fc3cfca1a90eefab50008a975bda020",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-d87abe75b2786f4cb31a0df38de95989.bptc.ctex",
+      "sha256": "4285283e12f368e64c39d5aa296f4e99c43009c2f3c87badd396cd9dc8328423",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-95fa1988af78104408ffd2d8eaf1187f.ctex",
+      "sha256": "685b171ee714f0cfea58625e2a221eddd6633dcf507415f40367ab895da39eb8",
+      "bytes": 1497732
+    },
+    {
+      "path": "res://.godot/imported/normal.png-61d11cc42311e0604210c6deb63d0663.s3tc.ctex",
+      "sha256": "52cddc2dc04ac5d2fb2f5164e8de5b4b5f1829728de04a6320458efcc79a056a",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-6387610b8fef3362b07a2ffe17bdc2ef.bptc.ctex",
+      "sha256": "4ebad1f979fa81924858a1c6f6f60f8242302ab864e4980f79fc49a7fe4027f3",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-af122c56a1f4fb2b54e0a951f79a37a8.bptc.ctex",
+      "sha256": "3a40641da71b5e8d944c3de87c083d5a7b2a0ebb77632df19dc7bac04be17792",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-ca36cdd6a3596423cee22ab6d0862cfb.ctex",
+      "sha256": "caea889bac2b68b366b76f56e082e96dd911b46f6f9982ad0276ddb1b9caf76d",
+      "bytes": 1083054
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a5439eff48c823bef22787031e4851dd.s3tc.ctex",
+      "sha256": "81310226cf8de751adb31feae076fcfd8a9a22c0fcd5227febd0d2a23bc31580",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-67ffb07cec0f0e6525d2a183e7611230.bptc.ctex",
+      "sha256": "27f17ff81543f4a710beaf6b30829838f5e1e20789e320cb287ca892ab255a7e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-40bbccb377bbe1cfc4ca77e152050a44.bptc.ctex",
+      "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-82017a85ba18f1ba29507b46e4527860.ctex",
+      "sha256": "4dcb63f731f1d25386cd8ae47ec50864b5be0ba3796ab6a506e5f15156fb3089",
+      "bytes": 997838
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4c00f7546bf67915ec4c2169a658affd.s3tc.ctex",
+      "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-326c91e771a6edefaf0e1e623103784c.bptc.ctex",
+      "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-fa5b3222273726ac31600ecdd110a194.bptc.ctex",
+      "sha256": "5940cf91d70dd219959b4572a08cbf8ddd26a57f99778c857266caa7b061ceef",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-21484f5f6247dae15628c3dab965caee.ctex",
+      "sha256": "8ecef21b6ca893a9a25ee8e4bb0919a76e5dbdd0fefe6764249d971e3a3250cf",
+      "bytes": 1070658
+    },
+    {
+      "path": "res://.godot/imported/normal.png-ab012fc79e8ad7d8fad564fa9f852e5a.s3tc.ctex",
+      "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-f7668df7439d8e00128cec961e6b6587.bptc.ctex",
+      "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-e0e7571d726376d2513dda2d93e9512c.bptc.ctex",
+      "sha256": "8f2cf7cc35bd13964ba97a81d29d23dd017815943c658bb801d7f5a030604af7",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-64653e41b6d5ce9795a73f6127c3c418.ctex",
+      "sha256": "92546396dd1abc9961eebf56e84d45f17e3203f1740044b44cf5d2347ebbda12",
+      "bytes": 1010850
+    },
+    {
+      "path": "res://.godot/imported/normal.png-f5d326e6d07c5c0bee12e34db913566d.s3tc.ctex",
+      "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-9fe79ef9a56b6bb7b91d4a3c0e51e2d4.bptc.ctex",
+      "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-34a436271c69deed2e81784d60f9f067.bptc.ctex",
+      "sha256": "2f61fe4b8f2994fbccbc7d52372e61d29b6e30af88967fc7c986add99211be33",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-80084127330f59ce6966467219b16486.ctex",
+      "sha256": "73c25847d7af35a98169b5311e7f8b03f49f3c291d76bd6ba64d6af4c598ba5e",
+      "bytes": 976466
+    },
+    {
+      "path": "res://.godot/imported/normal.png-d3fb2c32f8944875868ca38cfbb02b2c.s3tc.ctex",
+      "sha256": "4dc368b473cce94194feb76cfae1379a20d1402a235236c8361fa7b741651fa0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-efd52e2ce4cca7b4ceb629f14b088505.bptc.ctex",
+      "sha256": "3a885d5b1ce932634848396ab42f8767516a403df7fffd755bc807375f299fe5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-c43163075c830c1a23b01c1761fa67fe.bptc.ctex",
+      "sha256": "26e533dc41892d87c66a9466652c449c3cfd39dcaae1e176c06f24934858b865",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-91d3b7e9ee4ee18ccb49bf53f9de8613.ctex",
+      "sha256": "ee5179f9a38d4b7ccd0ab7c140adc655fa76b22a228cd1603a95ccd6051eaeef",
+      "bytes": 969800
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a27306fd53a0d71584ba5f75d6221b44.s3tc.ctex",
+      "sha256": "ab3f43fbc12433087c67a3b5502dfc4600d28972e5704baf22f615dac7ad464c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-b82b54e96b1e0b73c22b3876f4ad9d29.bptc.ctex",
+      "sha256": "a7c0a5e40a2c7557ed36fd04fffc1a08a7be1376454a73153fcb344f3bbab44b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6cb5cfcb890d09475335e17ded6d6582.bptc.ctex",
+      "sha256": "e0a125ada32d1b635b07401948f526f846085c3fcfc68a0b7b4e87786d0b106b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-e8ee9844e1c36226a06fb8a7a1f783f8.ctex",
+      "sha256": "34a44a0847f08def39e5918a45be2da8593241679a6bfcf4b1b4373c3b4c5ec3",
+      "bytes": 1048326
+    },
+    {
+      "path": "res://.godot/imported/normal.png-93082a7f013c1ab12181c906f13bd42e.s3tc.ctex",
+      "sha256": "ed193ee6b21012ffb6180b3c8a5adc4a5e93d612ee218aab40a87bf5f9c22e03",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-ce8ae39bfc803e49ac09b55d993ce64b.bptc.ctex",
+      "sha256": "536ef82e52bcef93e8e8b2c26c718142aa33de3ef903fe83600c130d13d39dab",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-465822d6ba735952fd9a3e26c3ae18ad.bptc.ctex",
+      "sha256": "da458c04afbd8583c6d1585a42cc8d7db6b3485fc7c06a1d62b2d8e811c29296",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-d36234f84527f89d7a0ba45b278a01bf.ctex",
+      "sha256": "933cf9ed2572d6903dce7c1ea7575c45380bfe089596ce38e0bac88e3593a9ca",
+      "bytes": 1020288
+    },
+    {
+      "path": "res://.godot/imported/normal.png-1e404433b66ed37fa87b0ac91890fb05.s3tc.ctex",
+      "sha256": "938d2156ab1626af4cac052f86e38f52bbf79985615412a045e3c47146f4bde4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a35f066e29cb7e0d58cfaef8b3290a2d.bptc.ctex",
+      "sha256": "fbfb878861211d582c2208ef422a7d6dde3767ab8f53646bc3e80eafdabb77aa",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-f6c71be221c778206343d3d9fee424ea.bptc.ctex",
+      "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c38bc92e40268067633ad975de386825.ctex",
+      "sha256": "84b5a1c01b2abef0d2a3ddca21c75b69d5933efc013f8e7c7891faef5fe19a76",
+      "bytes": 931252
+    },
+    {
+      "path": "res://.godot/imported/normal.png-32dea35cca113dcc7983f1991d8fe749.s3tc.ctex",
+      "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-1b7bd09af57fe9a80e1cf77dad98c824.bptc.ctex",
+      "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-1e8934db001285048cbfb8b06c6286ae.bptc.ctex",
+      "sha256": "8478059a23ee517609b18364f77c30b3c6943f58c0f7ca90d5c879ea5b7cec1c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9d7c269a8bb998b4f5ecce179c897347.ctex",
+      "sha256": "3979fb75c42e74e3b2189cd859626fe95e689528a7311058b8eaa7034388f11f",
+      "bytes": 1117508
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a7eb7186f9417c41f20fb228f0054b76.s3tc.ctex",
+      "sha256": "ff18f4f3487f9af3b98950bdc5b9da6d009a1234d03bb08e33af1868d25a6587",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-cc8e477aaee15b6f7af02f4859308dc6.bptc.ctex",
+      "sha256": "e3bbd37b5dcd8236bd40bdb4764d26d63600b0ed331160d520f051c7f9149822",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-b84d6ef21cda5f7b47f44f5600858fe1.bptc.ctex",
+      "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-4ed035b76c5728580e801b0b2ebbd91f.ctex",
+      "sha256": "b90581267d005543cad21d7ed1f8789d1d8d9069ecb6efc90aaed9e366b49ee6",
+      "bytes": 1079264
+    },
+    {
+      "path": "res://.godot/imported/normal.png-897ccb8e91400affcfea002a626c6bcf.s3tc.ctex",
+      "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-94c8ca681ab948981c51eee612653254.bptc.ctex",
+      "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-eac4c74f0f9670915413764e1bf16757.bptc.ctex",
+      "sha256": "e1b71f60562bbddeaa4f0ec69f72ad2acfa4f4c471da3904e85add53b1444749",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9e5b1bf1a2ef6a3f30c7dc617c04aa97.ctex",
+      "sha256": "3d0b7ab0c94f79fed39b73e1bc9fe0c808261d0ced3ff2098a249f7eba3a063a",
+      "bytes": 797530
+    },
+    {
+      "path": "res://.godot/imported/normal.png-15b948038c457c57a1851a766d564f70.s3tc.ctex",
+      "sha256": "7b6e952e40f50df810d099735051d74f8ae5592fdf25d2c9593bcbf3ccc1a6d0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-0114717cd2f83af4415ae4030022a7a3.bptc.ctex",
+      "sha256": "2341d645423087056ebd7e0193c396d43a29ec888a7b1908af7250d1bd907d35",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-9591ceb64b7244d8de91d06e1103de12.bptc.ctex",
+      "sha256": "c098dee583e21bf28fe199fd6e222c27c59b86e6d0ca69cae459bc5be90e1cd0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9f76828f05d93a788f45c8387c968cb3.ctex",
+      "sha256": "3c8c5ba5d270922ab93b2b5dde7b5b8a0ea9e2566ff1eda9c6f8a0983808367c",
+      "bytes": 1024958
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7e5fcb190d0220c44d934dfbde2ed5c9.s3tc.ctex",
+      "sha256": "7e9487a8a75044db732b8f5ba2f62c4f5abd01bc261e25f57a0779bef8877606",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a364013804d19f795df6b4e5a45385ab.bptc.ctex",
+      "sha256": "1ab2959490a487a4370db07d39da626147ceaa2cf7562053d07cc16ec5cc4db8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-7e1d6b3627d6f3f7101f5c29c21574da.bptc.ctex",
+      "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c62fb8c89abe203afffa5e405652909b.ctex",
+      "sha256": "335d1c6c5cd1a6d7e56e41b4bbc3b2712033f87bd927e6f2f80dd85e54592cb2",
+      "bytes": 887788
+    },
+    {
+      "path": "res://.godot/imported/normal.png-260572877de100ec9ff01ec48df1a1d4.s3tc.ctex",
+      "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-86e7a8a37959e852fa795ca1f108e3b9.bptc.ctex",
+      "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-de3ca837dbcde1754e42d8f849efb66f.bptc.ctex",
+      "sha256": "7e781695b2797f4e841e9745b4d881ec90f05595a31dceeaf644aea488882c6e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-5ad30d19f8e3d6bc2459ba73a5893ad3.ctex",
+      "sha256": "2f9e302c8a6146ee32ea467081215d1794c969abc6574ff5d94b23adb6530db0",
+      "bytes": 1059656
+    },
+    {
+      "path": "res://.godot/imported/normal.png-0a510fd69bc252cc5e70c8ae7fe4ff10.s3tc.ctex",
+      "sha256": "639c3dab62585f16f0a85a922a944b05577e9387ed1ddd9e761fe1349f3fd646",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-72982154a72c6bc38bd7a13d4ee3b51b.bptc.ctex",
+      "sha256": "0643539666c1659b4c4c72f8bd61b1212155fd3574af83e5ff1ec11ccb7ec35d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6e8779b80ebe8419bdd975789ea7f582.bptc.ctex",
+      "sha256": "72988202a9aea5041c66b442c47850a331777e03c4ed7c3f00f2cb9ba25da7de",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-2ec3dc76d68327ca1e36b476ad2459c2.ctex",
+      "sha256": "02dcd9b5b247679ec6d41fa0145752d8cde0ce711d123e5fc1ad8460469109b4",
+      "bytes": 987444
+    },
+    {
+      "path": "res://.godot/imported/normal.png-bf3afae507f057cd040e932bb2442a5c.s3tc.ctex",
+      "sha256": "8991bfcf1d5f1b9d4ca4655ecd778bb657c538168bd7f21ac2cb821551d27b95",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d2c5cdad5aecb525e050c44d579bebb6.bptc.ctex",
+      "sha256": "22ae67154205ca8e12a829702cfb618113d57e4138d5d6fd9bd33135a73014e5",
+      "bytes": 1398180
+    }
+  ],
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "completed": true,
+    "manifest_sha256": "9bbfee87182a3fb7b8c4fe9454f66ddf71cd9d339e5a8b2502db7b64f0993e19",
+    "qualification": "Loaded image format and mip payload; base-level decode errors; not actual total VRAM or performance",
+    "renderer": "forward_plus",
+    "textures": [
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "brick_red",
+        "map": "albedo.png",
+        "max_error_8bit": 25,
+        "mean_absolute_error_8bit": 0.977326393127441,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "rmse_8bit": 1.48544449675368
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "brick_red",
+        "map": "normal.png",
+        "max_error_8bit": 22,
+        "mean_absolute_error_8bit": 1.15502345561981,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "rmse_8bit": 1.72436960698578
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "brick_red",
+        "map": "orm.png",
+        "max_error_8bit": 14,
+        "mean_absolute_error_8bit": 0.37331215540568,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "rmse_8bit": 0.7210978983508
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "brick_red",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 12,
+        "payload_bytes": 5592405,
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "cobble_stone",
+        "map": "albedo.png",
+        "max_error_8bit": 32,
+        "mean_absolute_error_8bit": 1.53561011950175,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_07ce29d93189",
+        "rmse_8bit": 2.31531252243475
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "cobble_stone",
+        "map": "normal.png",
+        "max_error_8bit": 23,
+        "mean_absolute_error_8bit": 1.36332905292511,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_07ce29d93189",
+        "rmse_8bit": 1.99804451831369
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "cobble_stone",
+        "map": "orm.png",
+        "max_error_8bit": 8,
+        "mean_absolute_error_8bit": 0.36496901512146,
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "revision": "artisticrgb_07ce29d93189",
+        "rmse_8bit": 0.708162754687557
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "cobble_stone",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 12,
+        "payload_bytes": 5592405,
+        "revision": "artisticrgb_07ce29d93189",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "plaster_aged",
+        "map": "albedo.png",
+        "max_error_8bit": 19,
+        "mean_absolute_error_8bit": 1.35224596659342,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_56fe6e8bb066",
+        "rmse_8bit": 1.88189311815804
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "plaster_aged",
+        "map": "normal.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 1.92587089538574,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_56fe6e8bb066",
+        "rmse_8bit": 2.60938852272413
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "plaster_aged",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.526580492655436,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_56fe6e8bb066",
+        "rmse_8bit": 0.926112720579892
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "plaster_aged",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "artisticrgb_56fe6e8bb066",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "concrete_smooth",
+        "map": "albedo.png",
+        "max_error_8bit": 13,
+        "mean_absolute_error_8bit": 0.885401407877604,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9baad8b39641",
+        "rmse_8bit": 1.26175074738516
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "concrete_smooth",
+        "map": "normal.png",
+        "max_error_8bit": 3,
+        "mean_absolute_error_8bit": 0.782897472381592,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9baad8b39641",
+        "rmse_8bit": 1.07576039057879
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "concrete_smooth",
+        "map": "orm.png",
+        "max_error_8bit": 12,
+        "mean_absolute_error_8bit": 0.480734825134277,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9baad8b39641",
+        "rmse_8bit": 0.967795445217307
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "concrete_smooth",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_9baad8b39641",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "concrete_rough",
+        "map": "albedo.png",
+        "max_error_8bit": 58,
+        "mean_absolute_error_8bit": 1.82199414571126,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9b12db3a99fe",
+        "rmse_8bit": 2.59491847425325
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "concrete_rough",
+        "map": "normal.png",
+        "max_error_8bit": 24,
+        "mean_absolute_error_8bit": 4.24019956588745,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9b12db3a99fe",
+        "rmse_8bit": 5.70165557743538
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "concrete_rough",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.512167612711589,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_9b12db3a99fe",
+        "rmse_8bit": 0.952343563072514
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "concrete_rough",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_9b12db3a99fe",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "asphalt_road",
+        "map": "albedo.png",
+        "max_error_8bit": 26,
+        "mean_absolute_error_8bit": 1.53324413299561,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_185db754d8d1",
+        "rmse_8bit": 2.01802405186697
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "asphalt_road",
+        "map": "normal.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 1.88633489608765,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_185db754d8d1",
+        "rmse_8bit": 2.52897193029113
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "asphalt_road",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.478237787882487,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_185db754d8d1",
+        "rmse_8bit": 0.936741840246583
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "asphalt_road",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_185db754d8d1",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "soil_dry",
+        "map": "albedo.png",
+        "max_error_8bit": 74,
+        "mean_absolute_error_8bit": 2.14902114868164,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_d53df69a0a77",
+        "rmse_8bit": 3.12075588671784
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "soil_dry",
+        "map": "normal.png",
+        "max_error_8bit": 19,
+        "mean_absolute_error_8bit": 3.48416328430176,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_d53df69a0a77",
+        "rmse_8bit": 4.66454615553294
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "soil_dry",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.532810846964518,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_d53df69a0a77",
+        "rmse_8bit": 0.978527645156544
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "soil_dry",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_d53df69a0a77",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "rock_natural",
+        "map": "albedo.png",
+        "max_error_8bit": 48,
+        "mean_absolute_error_8bit": 1.64525095621745,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_2daed114ecc1",
+        "rmse_8bit": 2.40607996748581
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "rock_natural",
+        "map": "normal.png",
+        "max_error_8bit": 27,
+        "mean_absolute_error_8bit": 5.81968116760254,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_2daed114ecc1",
+        "rmse_8bit": 7.7107286666527
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "rock_natural",
+        "map": "orm.png",
+        "max_error_8bit": 14,
+        "mean_absolute_error_8bit": 0.523809750874837,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_2daed114ecc1",
+        "rmse_8bit": 1.05136421227287
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "rock_natural",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_2daed114ecc1",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "sand_dry",
+        "map": "albedo.png",
+        "max_error_8bit": 58,
+        "mean_absolute_error_8bit": 1.79059569040934,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_a97b580c85a5",
+        "rmse_8bit": 2.88369955114919
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "sand_dry",
+        "map": "normal.png",
+        "max_error_8bit": 25,
+        "mean_absolute_error_8bit": 5.18268871307373,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_a97b580c85a5",
+        "rmse_8bit": 6.87444934373671
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "sand_dry",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.488442420959473,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_a97b580c85a5",
+        "rmse_8bit": 0.937441845255742
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "sand_dry",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_a97b580c85a5",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "grass_ground",
+        "map": "albedo.png",
+        "max_error_8bit": 60,
+        "mean_absolute_error_8bit": 2.89508724212646,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_cd0941866906",
+        "rmse_8bit": 4.47308214317132
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "grass_ground",
+        "map": "normal.png",
+        "max_error_8bit": 22,
+        "mean_absolute_error_8bit": 4.34617900848389,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_cd0941866906",
+        "rmse_8bit": 5.78843926538305
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "grass_ground",
+        "map": "orm.png",
+        "max_error_8bit": 12,
+        "mean_absolute_error_8bit": 0.558244387308756,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_cd0941866906",
+        "rmse_8bit": 1.05631490353747
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "grass_ground",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_cd0941866906",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "steel_plate",
+        "map": "albedo.png",
+        "max_error_8bit": 8,
+        "mean_absolute_error_8bit": 0.859471321105957,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_330a544fec26",
+        "rmse_8bit": 1.20897425173299
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "steel_plate",
+        "map": "normal.png",
+        "max_error_8bit": 6,
+        "mean_absolute_error_8bit": 0.892256259918213,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_330a544fec26",
+        "rmse_8bit": 1.21524737849892
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "steel_plate",
+        "map": "orm.png",
+        "max_error_8bit": 3,
+        "mean_absolute_error_8bit": 0.0554784138997396,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_330a544fec26",
+        "rmse_8bit": 0.261385729513107
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "steel_plate",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_330a544fec26",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "steel_corroded",
+        "map": "albedo.png",
+        "max_error_8bit": 44,
+        "mean_absolute_error_8bit": 1.18918800354004,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_4bc2eb515672",
+        "rmse_8bit": 1.77781461968924
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "steel_corroded",
+        "map": "normal.png",
+        "max_error_8bit": 8,
+        "mean_absolute_error_8bit": 1.42506265640259,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_4bc2eb515672",
+        "rmse_8bit": 1.93940727125899
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "steel_corroded",
+        "map": "orm.png",
+        "max_error_8bit": 32,
+        "mean_absolute_error_8bit": 0.757686614990234,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_4bc2eb515672",
+        "rmse_8bit": 1.57527734645735
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "steel_corroded",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_4bc2eb515672",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "aluminum_painted",
+        "map": "albedo.png",
+        "max_error_8bit": 9,
+        "mean_absolute_error_8bit": 0.81446647644043,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_732b3276fa53",
+        "rmse_8bit": 1.15339266350644
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "aluminum_painted",
+        "map": "normal.png",
+        "max_error_8bit": 6,
+        "mean_absolute_error_8bit": 1.1820330619812,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_732b3276fa53",
+        "rmse_8bit": 1.60236424173079
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "aluminum_painted",
+        "map": "orm.png",
+        "max_error_8bit": 14,
+        "mean_absolute_error_8bit": 0.563690503438314,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_732b3276fa53",
+        "rmse_8bit": 1.0458309604167
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "aluminum_painted",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_732b3276fa53",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "carbon_composite",
+        "map": "albedo.png",
+        "max_error_8bit": 12,
+        "mean_absolute_error_8bit": 1.11348501841227,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_d3879b63df1d",
+        "rmse_8bit": 1.55248693897857
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "carbon_composite",
+        "map": "normal.png",
+        "max_error_8bit": 8,
+        "mean_absolute_error_8bit": 1.0624303817749,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_d3879b63df1d",
+        "rmse_8bit": 1.41598329704477
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "carbon_composite",
+        "map": "orm.png",
+        "max_error_8bit": 9,
+        "mean_absolute_error_8bit": 0.5143829981486,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_d3879b63df1d",
+        "rmse_8bit": 0.945104486787811
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "carbon_composite",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "artisticrgb_d3879b63df1d",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "technical_polymer",
+        "map": "albedo.png",
+        "max_error_8bit": 15,
+        "mean_absolute_error_8bit": 0.887931823730469,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_ff12f3e14aca",
+        "rmse_8bit": 1.26583822832465
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "technical_polymer",
+        "map": "normal.png",
+        "max_error_8bit": 5,
+        "mean_absolute_error_8bit": 0.908228874206543,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_ff12f3e14aca",
+        "rmse_8bit": 1.25045920520301
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "technical_polymer",
+        "map": "orm.png",
+        "max_error_8bit": 15,
+        "mean_absolute_error_8bit": 0.559470494588216,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_ff12f3e14aca",
+        "rmse_8bit": 1.09953912270034
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "technical_polymer",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_ff12f3e14aca",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "wood_oak",
+        "map": "albedo.png",
+        "max_error_8bit": 20,
+        "mean_absolute_error_8bit": 0.843148231506348,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_95103eb98858",
+        "rmse_8bit": 1.21236514360762
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "wood_oak",
+        "map": "normal.png",
+        "max_error_8bit": 7,
+        "mean_absolute_error_8bit": 0.98369836807251,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_95103eb98858",
+        "rmse_8bit": 1.3884065913869
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "wood_oak",
+        "map": "orm.png",
+        "max_error_8bit": 14,
+        "mean_absolute_error_8bit": 0.533435503641764,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_95103eb98858",
+        "rmse_8bit": 1.02648085023187
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "wood_oak",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_95103eb98858",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "leather",
+        "map": "albedo.png",
+        "max_error_8bit": 65,
+        "mean_absolute_error_8bit": 1.62044048309326,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_c25a48b61b27",
+        "rmse_8bit": 2.33139232102207
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "leather",
+        "map": "normal.png",
+        "max_error_8bit": 15,
+        "mean_absolute_error_8bit": 2.78875637054443,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_c25a48b61b27",
+        "rmse_8bit": 3.72445459149247
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "leather",
+        "map": "orm.png",
+        "max_error_8bit": 15,
+        "mean_absolute_error_8bit": 0.542008717854818,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "refinedrgb_c25a48b61b27",
+        "rmse_8bit": 1.09544865536962
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "leather",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "refinedrgb_c25a48b61b27",
+        "rmse_8bit": 0.0
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "fabric_technical",
+        "map": "albedo.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 1.21792411804199,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_92490837c5e9",
+        "rmse_8bit": 1.64718392241655
+      },
+      {
+        "channels_compared": 2,
+        "format": 21,
+        "id": "fabric_technical",
+        "map": "normal.png",
+        "max_error_8bit": 21,
+        "mean_absolute_error_8bit": 3.21755933761597,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_92490837c5e9",
+        "rmse_8bit": 4.44260998788844
+      },
+      {
+        "channels_compared": 3,
+        "format": 22,
+        "id": "fabric_technical",
+        "map": "orm.png",
+        "max_error_8bit": 11,
+        "mean_absolute_error_8bit": 0.520535786946615,
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "revision": "artisticrgb_92490837c5e9",
+        "rmse_8bit": 1.00774688901416
+      },
+      {
+        "channels_compared": 1,
+        "format": 0,
+        "id": "fabric_technical",
+        "map": "depth.png",
+        "max_error_8bit": 0,
+        "mean_absolute_error_8bit": 0.0,
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "revision": "artisticrgb_92490837c5e9",
+        "rmse_8bit": 0.0
+      }
+    ]
+  },
+  "tests_passed": 4,
+  "limitations": [
+    "RTX3060 only; RTX4070 not tested.",
+    "Mobile target stages import formats; mobile runtime not tested.",
+    "Raw source decoding used for local audit only."
+  ]
+}
