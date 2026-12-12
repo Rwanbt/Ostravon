@@ -77,3 +77,7 @@ See [GROOM_STUDIO_P1_COMPACT_HDR.md](GROOM_STUDIO_P1_COMPACT_HDR.md). Mode15 and
 ### P1 — raie et implantation ciblée
 
 See [GROOM_STUDIO_P1_PART_BAND.md](GROOM_STUDIO_P1_PART_BAND.md): explicit part field and separate 7–18mm sampling preference, both opt-in. Real short/long coverage improvements but crown tradeoff remains; no production defaults.
+
+### P1 — préservation du sommet et irrégularité frontale
+
+See [GROOM_STUDIO_P1_CROWN_EDGE.md](GROOM_STUDIO_P1_CROWN_EDGE.md): opt-in crown attenuation and bounded irregularity inside the scalp mask. Final crown100 recovers +4.270/+6.165 percentage points of whole-top coverage (short/long) versus part+band, but remains below the no-part baseline. Edge redistribution is measurable; frontal edge improvement is not demonstrated. Nine CPU suites (19,493 assertions) and six actual GPU probes (204 checks, including interim short50 mask) pass. Final short/long capture comparisons archived. Continue with targeted crown/edge shape and long-hair realism, not another uncontrolled density increase; no production defaults.

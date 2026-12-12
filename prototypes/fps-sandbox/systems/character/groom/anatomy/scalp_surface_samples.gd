@@ -23,6 +23,7 @@ var _hairline_weights := PackedFloat32Array()
 var _density_bias: float = 0.0
 var _front_volume: float = 0.0
 var _front_band_bias: float = 0.0
+var _hairline_irregularity: float = 0.0
 var _front_band_count: int = 0
 var _front_dense_count: int = 0
 var _bound_mesh: ArrayMesh
@@ -35,8 +36,8 @@ var _shape_deltas: Array[PackedVector3Array] = []
 var _bound_triangles := PackedInt32Array()
 
 
-func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0) -> bool:
-	if not is_finite(density_bias) or density_bias<0.0 or density_bias>1.0 or not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0:
+func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> bool:
+	if not is_finite(density_bias) or density_bias<0.0 or density_bias>1.0 or not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0:
 		return false
 	if mesh==null or mesh.get_surface_count()!=1 or count<1 or count>MAX_SAMPLES or canonical_positions.size()!=Roots.CANONICAL_COUNT:
 		return false
@@ -48,10 +49,10 @@ func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: 
 	var arrays: Array = mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var candidates: Dictionary = _candidates(vertices,indices,density_bias,front_volume,front_band_bias)
+	var candidates: Dictionary = _candidates(vertices,indices,density_bias,front_volume,front_band_bias,hairline_irregularity)
 	if candidates.is_empty():
 		return false
-	var generated: Dictionary = _generate(vertices,indices,candidates,count,density_bias,front_volume,front_band_bias)
+	var generated: Dictionary = _generate(vertices,indices,candidates,count,density_bias,front_volume,front_band_bias,hairline_irregularity)
 	if generated.is_empty():
 		return false
 	var tree: Dictionary = _parent_tree(canonical_positions)
@@ -70,6 +71,7 @@ func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: 
 	_density_bias = density_bias
 	_front_volume = front_volume
 	_front_band_bias = front_band_bias
+	_hairline_irregularity = hairline_irregularity
 	_front_band_count = generated.front_band_count
 	_front_dense_count = generated.front_dense_count
 	_spacing_m = generated.spacing
@@ -85,11 +87,12 @@ func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: 
 
 ## The mask can cross triangle interiors. Only a conservative bounding-box
 ## test rejects a face here; the actual barycentric sample is mask-tested.
-static func _candidates(vertices: PackedVector3Array, indices: PackedInt32Array, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0) -> Dictionary:
+static func _candidates(vertices: PackedVector3Array, indices: PackedInt32Array, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> Dictionary:
 	var offsets := PackedInt32Array()
 	var cumulative := PackedFloat64Array()
 	var total: float = 0.0
 	var weighted_area: float = 0.0
+	var reference_area: float = 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED+1
 	for offset: int in range(0,indices.size(),3):
@@ -108,16 +111,26 @@ static func _candidates(vertices: PackedVector3Array, indices: PackedInt32Array,
 		# Only estimates density-scaled area for progressive spacing, never
 		# decides whether this face may be sampled.
 		var probability: float = 0.0
+		var reference: float = 0.0
 		for probe: int in 8:
 			var bary: Vector3 = _random_bary(rng)
 			var point: Vector3 = a*bary.x+b*bary.y+c*bary.z
-			probability += _regional_density(point,Mask.signed_margin(point),density_bias,front_volume,front_band_bias)
+			var margin: float = Mask.signed_margin(point)
+			probability += _regional_density(point,margin,density_bias,front_volume,front_band_bias,hairline_irregularity)
+			if hairline_irregularity!=0.0:
+				reference += _regional_density(point,margin,density_bias,front_volume,front_band_bias)
 		weighted_area += area*probability/8.0
+		reference_area += area*reference/8.0
 	if total<=0.0 or weighted_area<=0.0:
 		return {}
 	# Undo only the global rejection normalization for spacing estimation;
 	# otherwise uniformly scaling probabilities would shrink the floor.
 	weighted_area *= 1.0+1.25*front_band_bias
+	if hairline_irregularity!=0.0:
+		weighted_area *= 1.0+Hairline.IRREGULARITY_AMPLITUDE*hairline_irregularity
+		# Protect the unmodulated spacing floor even if the sampled signed
+		# field has a small negative mean on this particular scalp.
+		weighted_area = maxf(weighted_area,reference_area*(1.0+1.25*front_band_bias))
 	return {"offsets":offsets,"cumulative":cumulative,"total":total,"weighted_area":weighted_area}
 
 
@@ -134,11 +147,11 @@ static func _density(margin: float) -> float:
 ## Fixed stages independent of requested count yield stable prefixes.
 ## Rebuild the spatial hash at each smaller spacing; every new point is
 ## checked only against neighboring cells, never all earlier samples.
-static func _regional_density(point: Vector3, margin: float, bias: float, front_volume: float = 0.0, front_band_bias: float = 0.0) -> float:
-	return _density(margin) if bias==0.0 and front_volume==0.0 and front_band_bias==0.0 else Hairline.density(point,margin,bias,TRANSITION_M,front_volume,front_band_bias)
+static func _regional_density(point: Vector3, margin: float, bias: float, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> float:
+	return _density(margin) if bias==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0 else Hairline.density(point,margin,bias,TRANSITION_M,front_volume,front_band_bias,hairline_irregularity)
 
 
-static func _generate(vertices: PackedVector3Array, indices: PackedInt32Array, candidates: Dictionary, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0) -> Dictionary:
+static func _generate(vertices: PackedVector3Array, indices: PackedInt32Array, candidates: Dictionary, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var positions := PackedVector3Array()
@@ -167,7 +180,7 @@ static func _generate(vertices: PackedVector3Array, indices: PackedInt32Array, c
 			var bary: Vector3 = _random_bary(rng)
 			var point: Vector3 = vertices[ia]*bary.x+vertices[ib]*bary.y+vertices[ic]*bary.z
 			var margin: float = Mask.signed_margin(point)
-			if margin<=0.0 or rng.randf()>=_regional_density(point,margin,density_bias,front_volume,front_band_bias):
+			if margin<=0.0 or rng.randf()>=_regional_density(point,margin,density_bias,front_volume,front_band_bias,hairline_irregularity):
 				continue
 			var cell: Vector3i = _cell(point,spacing)
 			if not _spaced(point,cell,spacing,positions,grid):
@@ -362,4 +375,4 @@ func evaluate(body: MeshInstance3D) -> Dictionary:
 		positions[i] = point
 		normals[i] = frame.y
 		frames[i] = frame
-	return {"positions":positions,"normals":normals,"frames":frames,"parents":parents.duplicate(),"margins":margins.duplicate(),"hairline_weights":_hairline_weights.duplicate(),"density_bias":_density_bias,"front_volume":_front_volume,"front_band_bias":_front_band_bias,"front_band_count":_front_band_count,"front_dense_count":_front_dense_count,"min_spacing_m":_spacing_m,"referenced_vertices":_vertex_ids.size(),"referenced_triangles":_faces.size()}
+	return {"positions":positions,"normals":normals,"frames":frames,"parents":parents.duplicate(),"margins":margins.duplicate(),"hairline_weights":_hairline_weights.duplicate(),"density_bias":_density_bias,"front_volume":_front_volume,"front_band_bias":_front_band_bias,"hairline_irregularity":_hairline_irregularity,"front_band_count":_front_band_count,"front_dense_count":_front_dense_count,"min_spacing_m":_spacing_m,"referenced_vertices":_vertex_ids.size(),"referenced_triangles":_faces.size()}

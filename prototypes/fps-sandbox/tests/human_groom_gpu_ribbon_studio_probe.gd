@@ -211,6 +211,8 @@ func _run() -> void:
 			lab.groom_part_position.value = float(arg.trim_prefix("--part="))*100.0
 		elif arg.begins_with("--part-strength="):
 			lab.groom_part_strength.value = float(arg.trim_prefix("--part-strength="))*100.0
+		elif arg.begins_with("--crown-preserve="):
+			lab.groom_part_crown_preserve.value = float(arg.trim_prefix("--crown-preserve="))*100.0
 		elif arg.begins_with("--hairline-flow="):
 			lab.groom_hairline_flow.value = float(arg.trim_prefix("--hairline-flow="))*100.0
 		elif arg.begins_with("--lift-mm="):
@@ -230,6 +232,8 @@ func _run() -> void:
 			lab.hairline_density_menu.select(lab.hairline_density_menu.get_item_index(roundi(float(arg.trim_prefix("--bias="))*100.0)))
 		elif arg.begins_with("--front-band="):
 			lab.front_band_menu.select(lab.front_band_menu.get_item_index(roundi(float(arg.trim_prefix("--front-band="))*100.0)))
+		elif arg.begins_with("--hairline-irregularity="):
+			lab.hairline_irregularity_menu.select(lab.hairline_irregularity_menu.get_item_index(roundi(float(arg.trim_prefix("--hairline-irregularity="))*100.0)))
 		elif arg.begins_with("--front-volume="):
 			lab.front_volume_menu.select(lab.front_volume_menu.get_item_index(roundi(float(arg.trim_prefix("--front-volume="))*100.0)))
 	lab.micro_strength.value = 50
@@ -478,7 +482,7 @@ func _p1_review(before: Dictionary,token: int,profile: int,mode: int,length_m: f
 		lab.hair_panel.hdr_tau.button_pressed = false
 		expect(not backend._optical_status.get("hdr_tau",true) and backend._optical_status.get("encoded_mass_m2",0.0)==legacy.get("encoded_mass_m2",-1.0),"Return to legacy optical encoding")
 	expect(backend._ribbon_node==original_node and backend._ribbon_source_token==token and backend._scalp_preview.source_data(token).curves==source.curves and lab.identity.groom.to_dictionary()==before,"Optics comparison preserves geometry and authored document")
-	var report: Dictionary = {"recipe":{"part_position":lab.groom_part_position.value*0.01,"part_strength":lab.groom_part_strength.value*0.01,"hairline_flow":lab.groom_hairline_flow.value*0.01,"lift_mm":lab.groom_front_lift.value,"sweep":lab.groom_sweep.value*0.01,"bias":lab.hairline_density_menu.get_selected_id()*0.01,"front_volume":lab.front_volume_menu.get_selected_id()*0.01,"front_band_bias":lab.front_band_menu.get_selected_id()*0.01},"profile":profile,"mode":mode,"length_m":length_m,"stats":stats,"cold_ms":cold_ms,"legacy":legacy,"hdr":hdr,"captures":rows,"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures}
+	var report: Dictionary = {"recipe":{"part_position":lab.groom_part_position.value*0.01,"part_strength":lab.groom_part_strength.value*0.01,"part_crown_preserve":lab.groom_part_crown_preserve.value*0.01,"hairline_flow":lab.groom_hairline_flow.value*0.01,"lift_mm":lab.groom_front_lift.value,"sweep":lab.groom_sweep.value*0.01,"bias":lab.hairline_density_menu.get_selected_id()*0.01,"front_volume":lab.front_volume_menu.get_selected_id()*0.01,"front_band_bias":lab.front_band_menu.get_selected_id()*0.01,"hairline_irregularity":lab.hairline_irregularity_menu.get_selected_id()*0.01},"profile":profile,"mode":mode,"length_m":length_m,"stats":stats,"cold_ms":cold_ms,"legacy":legacy,"hdr":hdr,"captures":rows,"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures}
 	var file := FileAccess.open(output.path_join("p1-review.json"),FileAccess.WRITE)
 	if expect(file!=null,"Write report"):
 		file.store_string(JSON.stringify(report,"\t"))

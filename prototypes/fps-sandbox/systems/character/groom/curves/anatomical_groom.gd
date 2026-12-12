@@ -8,7 +8,7 @@ const SUPPORT_RADIUS: float = 0.035
 const ROOT_EDGE: float = 0.0025
 const DEFAULT_OPTIONS: Dictionary = {
 	"seed":31891,"sweep":0.55,"crown_swirl":0.45,"clearance_m":0.003,"front_lift_m":0.010,"hairline_flow":0.0,
-	"part_position":0.0,"part_strength":0.0
+	"part_position":0.0,"part_strength":0.0,"part_crown_preserve":0.0
 }
 
 static func generate(fitted: Dictionary, ids: Array[int], length: float, profile: int, options: Dictionary = {}) -> Dictionary:
@@ -56,7 +56,7 @@ static func _settings(options: Dictionary) -> Dictionary:
 		elif key=="front_lift_m":
 			if value<0.0 or value>0.020:
 				return {}
-		elif key in ["hairline_flow","part_strength"]:
+		elif key in ["hairline_flow","part_strength","part_crown_preserve"]:
 			if value<0.0 or value>1.0:
 				return {}
 		elif value<-1.0 or value>1.0:
@@ -185,6 +185,7 @@ class ScalpField:
 	var hairline_flow: float
 	var part_position: float
 	var part_strength: float
+	var part_crown_preserve: float
 
 	func _init(source: PackedVector3Array, source_normals: PackedVector3Array, settings: Dictionary) -> void:
 		positions = source
@@ -194,6 +195,7 @@ class ScalpField:
 		hairline_flow = settings.hairline_flow
 		part_position = settings.part_position
 		part_strength = settings.part_strength
+		part_crown_preserve = settings.get("part_crown_preserve",0.0)
 		bounds = AABB(positions[0],Vector3.ZERO)
 		for id: int in positions.size():
 			bounds = bounds.expand(positions[id])
@@ -247,7 +249,15 @@ class ScalpField:
 		var target: Vector3 = fall.lerp(across,upper)
 		# The original sweep and new part are both backward-biased. Blend
 		# before tangent projection to avoid switching at a hard seam.
-		return original.lerp(target,part_strength)
+		var strength: float = part_strength
+		if part_crown_preserve>0.0:
+			# Canonical highest scalp root is near normalized z=0.086;
+			# crown swirl is centered at z=-0.25. Preserve the upper
+			# vertex while allowing the anterior temples a longer sweep.
+			var temple: float = smoothstep(0.45,0.65,absf(x))
+			var front_mask: float = smoothstep(lerpf(0.15,-0.20,temple),lerpf(0.60,0.40,temple),z)
+			strength *= lerpf(1.0,front_mask,part_crown_preserve)
+		return original.lerp(target,strength)
 
 	## Blend a shifted soft part into the frontal and temporal field. Fade
 	## through the part and toward the crown/nape, avoiding a sign discontinuity.
