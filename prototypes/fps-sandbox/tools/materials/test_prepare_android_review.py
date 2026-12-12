@@ -45,6 +45,12 @@ class AndroidPreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"exact final18"):
             a.inventory(self.source)
 
+    def test_unknown_scene_rejected_before_staging(self):
+        with patch.object(a,"PROJECT",self.project):
+            with self.assertRaisesRegex(ValueError,"Unknown Android review scene"):
+                a.prepare(self.source,self.base/"new",project=self.project,scene="../bad")
+        self.assertFalse((self.base/"new").exists())
+
     def test_preset_distinct_and_no_credentials(self):
         self.assertIn('architectures/arm64-v8a=true',a.PRESET_TEXT)
         self.assertIn('architectures/armeabi-v7a=false',a.PRESET_TEXT)

@@ -155,7 +155,7 @@ until actually executed on the intended hardware. No public upload.
 """
 
 
-def prepare(source,output,*,project=PROJECT):
+def prepare(source,output,*,project=PROJECT,scene="gallery"):
     project=Path(project).absolute()
     # Existing pack helper deliberately restricts its project root.
     require(project==PROJECT,"Use a compatible checkout containing this tool")
@@ -163,7 +163,9 @@ def prepare(source,output,*,project=PROJECT):
     output=_isolated(output,project)
     safe_path(source,directory=True)
     require(not output.exists() and source!=output,"Fresh output required")
-    probe=safe_path(project/"tests/material_android_review_probe.gd",max_bytes=1024*1024)
+    probes={"gallery":"material_android_review_probe.gd","architecture":"material_android_architecture_probe.gd"}
+    require(scene in probes,"Unknown Android review scene")
+    probe=safe_path(project/"tests"/probes[scene],max_bytes=1024*1024)
     probe_digest=sha(probe)
     data,files=inventory(source)
     output.mkdir()
@@ -199,14 +201,16 @@ def prepare(source,output,*,project=PROJECT):
         report={"schema_version":1,"contract":"local-android-review-preparation-v1",
                 "selection_sha256":SELECTION_SHA,"materials":18,"runtime_maps":72,
                 "imported_files":126,"mobile_formats":54,"package":PACKAGE,
-                "renderer":"mobile","architecture":"arm64-v8a","probe_sha256":probe_digest,
+                "renderer":"mobile","architecture":"arm64-v8a","scene":scene,"probe_sha256":probe_digest,
                 "source_artifact_hashes":files,
                 "generated_hashes":{k:sha(output/k) for k in (
                     "project.godot","pack_probe.gd","pack_probe.tscn","export_presets.cfg","runtime_selection.json")},
                 "qualification":"Prepared local review only; import/export/device validation pending; rights unverified",
                 "export_executed":False,"device_executed":False}
         (output/"android_review_plan.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
-        (output/"ANDROID_REVIEW.md").write_text(_readme())
+        (output/"ANDROID_REVIEW.md").write_text(_readme()+(
+            "\n## Architecture scene\nCapture MATERIAL_ANDROID_ARCHITECTURE_OK and its unique report directory. "
+            "The 30-second camera route is a static architectural workload, not gameplay.\n" if scene=="architecture" else ""))
         return report
     except Exception:
         shutil.rmtree(output)
@@ -217,9 +221,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",required=True,type=Path)
     parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--scene",choices=("gallery","architecture"),default="gallery")
     args=parser.parse_args()
     try:
-        result=prepare(args.source,args.out)
+        result=prepare(args.source,args.out,scene=args.scene)
         print(json.dumps({k:v for k,v in result.items() if k not in ("source_artifact_hashes","generated_hashes")},sort_keys=True))
     except (ValueError,OSError,KeyError,TypeError) as exc:
         parser.exit(1,str(exc)+"\n")

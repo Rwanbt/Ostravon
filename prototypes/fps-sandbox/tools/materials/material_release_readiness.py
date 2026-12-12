@@ -16,6 +16,8 @@ import build_candidate_transfer as transfer
 SELECTION_SHA = "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53"
 TRANSFER_SHA = "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c"
 EVIDENCE = {
+    "native_runtime": ("final18-native-runtime-library-rtx3060.json","59d134d75938a90a375cd0ee3b2559548884f427735384e7d44c94240782f760"),
+    "android_architecture": ("final18-android-architecture-mi10pro.json","fcf638cc000b92a35490d3310dd516d3c46787aeba5c25fb7c57346cfaba3c3c"),
     "android_soak": ("final18-android-soak-mi10pro.json","93477e7850a74a48fe61fe4487be38774ec9c6d8bde25e0c962bf50b7f73a3b2"),
     "training": ("final18-training-three-bots-rtx3060.json","3398286253f02b4e6d23ceb2df597806f76c607542ae3a3f448c6133fed0e96e"),
     "android": ("final18-android-mi10pro.json","c5ab110f27b639e5658232cb8bea3b6248405f87601fee25a8b1a8d2d9b13907"),
@@ -250,6 +252,52 @@ def android_soak_check(ev):
             "scope":"physical Android animated gallery, not sustained gameplay or iOS qualification"}
 
 
+def android_architecture_check(data,ev):
+    rt=ev["runtime"]
+    require(rt["completed"] is True and rt["selection_sha256"]==SELECTION_SHA
+            and rt["model"]=="Mi 10 Pro" and rt["renderer"]=="mobile"
+            and 30<=rt["wall_seconds"]<31 and rt["texture_count"]==72
+            and ev["signature_verified"] is True and is_digest(ev["apk_sha256"])
+            and is_digest(ev["runtime_sha256"]),"Invalid Android architecture evidence")
+    expected={(r["id"],k) for r in data["materials"] for k in MAPS}
+    require(len(rt["textures"])==72 and {(r["id"],r["map"]) for r in rt["textures"]}==expected
+            and set(rt["geometry_counts"])=={r["id"] for r in data["materials"]}
+            and sum(rt["geometry_counts"].values())==47,"Incorrect architecture selection")
+    require(len(rt["bins"])==6 and sum(b["frames"] for b in rt["bins"])==rt["frame_statistics"]["frames"]
+            and len(rt["captures"])==2 and all(c["saved"] and is_digest(c["sha256"]) for c in rt["captures"]),
+            "Incomplete Android architecture captures or intervals")
+    require(all(b["frames"]>0 and 0<b["p50_ms"]<=b["p95_ms"]<=b["p99_ms"]<=b["max_ms"] for b in rt["bins"]),
+            "Invalid architecture timing samples")
+    return {"objects":47,"textures":72,"seconds":rt["wall_seconds"],
+            "scope":"physical Android moving camera, static geometry, not gameplay"}
+
+
+def native_runtime_check(data,ev):
+    m=ev["manifest"];rt=ev["runtime"]
+    require(m["contract"]=="runtime-material-library-v1" and m["selection_sha256"]==SELECTION_SHA
+            and m["target"]=="desktop" and identities(m["materials"])==identities(data["materials"]),
+            "Native library selection mismatch")
+    selected={r["id"]:r for r in data["materials"]}
+    for row in m["materials"]:
+        require(row["material_path"]=="res://assets/materials/runtime_candidates/"+row["id"]+"/material.tres"
+                and is_digest(row["material_sha256"]) and set(row["maps"])==MAPS,"Invalid native material resource")
+        for k,r in row["maps"].items():
+            require(r["sha256"]==selected[row["id"]]["maps"][k]["sha256"],"Native map identity mismatch")
+    expected={(r["id"],k) for r in data["materials"] for k in MAPS}
+    require(rt["completed"] is True and rt["materials"]==18 and len(rt["textures"])==72
+            and {(r["id"],r["map"]) for r in rt["textures"]}==expected
+            and rt["raw_png_absent"] is True and rt["selection_sha256"]==SELECTION_SHA
+            and rt["renderer"]=="forward_plus" and "RTX 3060" in rt["adapter"]
+            and sum(r["bytes"] for r in rt["textures"])==rt["payload_bytes"]
+            and is_digest(ev["pack_sha256"]) and is_digest(ev["manifest_sha256"]),"Invalid native library export")
+    scalar=ev["scalar_render_control"]
+    require(scalar["scalar_storage"]=={"metallic":False,"roughness":False}
+            and scalar["scalar_toggle_identical"] is True and scalar["positive_tint_control_changed"] is True
+            and len(scalar["image_hashes"])==4 and len(set(scalar["image_hashes"][:3]))==1
+            and scalar["image_hashes"][3]!=scalar["image_hashes"][0],"Invalid ORM scalar control")
+    return {"materials":18,"textures":72,"scope":"exported desktop native resources, not production promotion"}
+
+
 def training_check(ev):
     runs=ev["runs"]
     require(len(runs)==2 and {r["mode"] for r in runs}=={"baseline","candidate"},
@@ -297,15 +345,18 @@ def assess(*,review,evidence_dir,root,quarantine,archive):
     gate("arena_lab_review",lambda:arena_check(evidence(evidence_dir,"arena")))
     if data is not None:
         gate("physical_android_smoke",lambda:android_check(data,evidence(evidence_dir,"android")))
+        gate("physical_android_architecture",lambda:android_architecture_check(data,evidence(evidence_dir,"android_architecture")))
+        gate("native_runtime_library",lambda:native_runtime_check(data,evidence(evidence_dir,"native_runtime")))
     else:
-        gates["physical_android_smoke"]={"status":"blocked","reason":"Exact final18 selection unavailable"}
+        for name in ("physical_android_smoke","physical_android_architecture","native_runtime_library"):
+            gates[name]={"status":"blocked","reason":"Exact final18 selection unavailable"}
     gate("arena_training_smoke",lambda:training_check(evidence(evidence_dir,"training")))
     gate("physical_android_gallery_60s",lambda:android_soak_check(evidence(evidence_dir,"android_soak")))
     # Current scope explicitly excludes these qualifications. Do not infer
     # device tests from import formats, or production integration from Lab tests.
     gates.update({
         "physical_rtx4070":{"status":"missing","reason":"No qualified physical RTX4070 evidence in reviewed snapshot"},
-        "physical_mobile":{"status":"missing","reason":"Android smoke and 60-second animated gallery passed separately; sustained mobile gameplay, additional device and iOS qualification are missing"},
+        "physical_mobile":{"status":"missing","reason":"Android smoke, 60-second animated gallery and moving architectural scene passed separately; sustained mobile gameplay, additional device and iOS qualification are missing"},
         "full_game_integration":{"status":"missing","reason":"Optional solo Arena Lab review is not production gameplay, streaming, multiplayer or full game export"},
         "owner_release_decision":{"status":"blocked","reason":"No explicit approved asset license and release decision in reviewed snapshot"},
     })

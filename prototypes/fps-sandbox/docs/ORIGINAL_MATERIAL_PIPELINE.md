@@ -731,3 +731,23 @@ python tools/materials/prepare_android_review.py --source .godot/material-compre
 La sonde d'entraînement libère maintenant explicitement ses connexions, restaure les matériaux, arrête les entrées, libère la scène et attend la fin de son nettoyage avant de quitter. Les premières répétitions de 12 s ont néanmoins signalé 27/7 instances/ressources côté candidat et 50/23 côté origine. La dernière paire de 10 s avec logs verbeux ne présente aucun avertissement dans les deux modes. La résolution est réappliquée après initialisation des préférences. Ce résultat ne démontre pas la cause du problème intermittent ni sa résolution définitive ; aucune modification du gameplay de production. Rapports : `docs/material-evidence/{final18-android-soak-mi10pro,arena-training-teardown-rtx3060}.json`.
 
 Le contrôle de préparation à la publication reconnaît le test Android 60 s ; promotion toujours bloquée par les droits/licence, RTX4070, iOS et intégration de production. Aucun maître promu ni merge dev.
+
+## P5 — Ressources natives runtime et architecture Android
+
+Le nouvel outil `prepare_runtime_material_library.py` produit un projet isolé avec 18 ressources ORMMaterial3D natives sous `res://assets/materials/runtime_candidates/<id>/material.tres`, 72 cartes runtime vérifiées et leurs sidecars d'import. Aucun original d'auteur, parent ou poids de modèle copié. Projection triplanaire monde pour l'organique, UV métriques pour le structuré/directionnel, anisotropie acier 0,65, mipmaps anisotropes. Profondeur séparée, non échantillonnée. Quatre tests Python. Staging desktop 72 imports ou mobile 126 imports ; la qualification effective des ressources natives est desktop uniquement.
+
+Premiers exports binaires : le chargeur a identifié que Godot ORMMaterial3D n'enregistre pas les scalaires metallic/roughness (usage 0). Le test initial attendait metallic=1, alors que le défaut exporté est 0. Le contrat natif n'écrit plus ces propriétés non stockées ; les cartes ORM restent la référence. Sonde GPU acier A/B/A à 640×480 : images identiques pour les deux scalaires modifiés (0/1), contrôle positif de teinte différent. Ce test ne couvre qu'une scène et un matériau. Le paquet final Linux a chargé les 18 ressources via ResourceLoader et les 72 cartes compressées, mipmaps complètes, PNG bruts absents, payload 134219162 octets, PCK 119922804 octets. Lancement dans dossier contenant uniquement le binaire et son PCK. Aucun master modifié.
+
+```sh
+python tools/materials/prepare_runtime_material_library.py --source .godot/material-compressed-review/run04-final18 --out .godot/material-compressed-review/runtime-fresh --target desktop
+```
+
+Importer avec Godot, copier la sonde `tests/material_runtime_library_pack_probe.gd` dans le projet isolé, créer une scène Node avec cette sonde et configurer le preset Linux incluant runtime_manifest.json. Exporter le PCK et lancer dans un dossier isolé avec le template Linux de même nom. La sonde `material_runtime_orm_scalar_probe.gd` s'exécute dans le projet isolé importé (hors PCK) pour contrôler les propriétés scalaires.
+
+Android : nouvelle option `prepare_android_review.py --scene architecture` (par défaut gallery), cinq tests ciblés. APK debug arm64 signé, Mi 10 Pro / Adreno 650 / Vulkan Mobile, 2340×1080. 18 matériaux, 47 objets, UV métriques structurés et directionnels, triplanaire organique, 72 textures résidentes et formats natifs ASTC/ETC2 contrôlés. Caméra en déplacement 30,004 s, 1347 frames, ~44,9 FPS, p95 22,410 ms, p99 22,788 ms, max 100,919 ms. Mémoire vidéo moteur 214782400 octets au pic, payload total 134219162 octets dont 100664736 échantillonnés. Batterie 30,5 °C aux observations, statut thermique 0. Deux captures réelles vérifiées par SHA, rapport récupéré depuis le stockage privé après troncature du JSON dans logcat. APK local uniquement, arrêté après test. Pas de gameplay, streaming, réseau ni benchmark GPU isolé.
+
+```sh
+python tools/materials/prepare_android_review.py --source .godot/material-compressed-review/run04-final18 --out .godot/material-compressed-review/android-architecture-fresh --scene architecture
+```
+
+Preuves : `docs/material-evidence/{final18-native-runtime-library-rtx3060,final18-android-architecture-mi10pro}.json`. Les deux nouvelles portes de qualification passent ; 13 tests Python ciblés réussis. L'intégration des ressources natives dans le jeu, leur qualification sur mobile, le gameplay mobile complet, RTX4070, iOS et les droits restent ouverts. Aucun maître promu, aucun merge dev ni publication des assets.
