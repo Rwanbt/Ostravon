@@ -61,6 +61,7 @@ var _detail_values: Array[Label] = []
 var _feedback: Label
 var _icons := Art.new()
 var _initialized := false
+var _starting_tool_id := ""
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
@@ -74,6 +75,19 @@ func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPa
 	_catalog_source = catalog
 	_columns = maxi(1, columns)
 	_rows = maxi(1, rows)
+
+
+func setup_tool_lab(view: ToolView, starting_tool_id: String) -> void:
+	_view = view
+	_starting_tool_id = starting_tool_id
+
+
+func tool_equipment() -> Equipment:
+	return _equipment if _initialized else null
+
+
+func inventory_bag() -> Bag:
+	return _bag if _initialized else null
 
 
 func attach_forestry(forestry: PhysicalTimber) -> void:
@@ -113,10 +127,11 @@ func _seed() -> bool:
 			return false
 	_quickbar = Quickbar.new(_bag)
 	_equipment = Equipment.new(_bag, _quickbar)
-	return _quickbar.bind_slot(2, 1) == Quickbar.Result.ACCEPTED \
+	var mining := _starting_tool_id == "lab_pickaxe"
+	return _quickbar.bind_slot(2, 2 if mining else 1) == Quickbar.Result.ACCEPTED \
 		and _quickbar.bind_slot(3, 3) == Quickbar.Result.ACCEPTED \
 		and _quickbar.bind_slot(4, 4) == Quickbar.Result.ACCEPTED \
-		and _quickbar.bind_slot(5, 2) == Quickbar.Result.ACCEPTED
+		and _quickbar.bind_slot(5, 1 if mining else 2) == Quickbar.Result.ACCEPTED
 
 
 func _input(event: InputEvent) -> void:
@@ -201,7 +216,7 @@ func _connect_weapon() -> void:
 
 
 func _build_tool_view() -> void:
-	if not is_instance_valid(_weapon) or _weapon.camera == null:
+	if _view != null or not is_instance_valid(_weapon) or _weapon.camera == null:
 		return
 	_view = ToolView.new()
 	_view.name = "ToolView"
@@ -223,6 +238,9 @@ func _hands_free_key(event: InputEvent) -> void:
 # weapon is stowed at that moment, so the trigger is refused by the weapon
 # itself and no shot can leave the barrel.
 func _tool_strike(event: InputEvent) -> void:
+	if _equipment != null and not _starting_tool_id.is_empty() \
+			and _equipment.matches_tool(_starting_tool_id):
+		return
 	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped() or not _can_strike():
 		return
 	get_viewport().set_input_as_handled()
@@ -601,6 +619,9 @@ func _quick_index_of(instance_id: int) -> int:
 
 
 func _show_weapon(index: int) -> void:
+	if not is_instance_valid(_weapon):
+		_shortcuts[index].present(null, ROLE_NAMES[index], "", _quickbar_caption(index), false)
+		return
 	var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
 	var name_text: String = _weapon.config_for(slot_id).display_name
 	var texture := _icons.texture("lab_pistol" if index == 0 else "smg")
@@ -666,7 +687,8 @@ func _update_hud() -> void:
 		_hud.set_caption(index, _quickbar_caption(index))
 		if index < 2:
 			# The weapon block already owns the ammo readout; never repeat it here.
-			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg"), "")
+			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg") \
+				if is_instance_valid(_weapon) else null, "")
 			continue
 		var stack := _quickbar.resolve(index)
 		if stack.is_empty():

@@ -19,6 +19,39 @@ sont versionnées.
 Les icônes `assets/ui/inventory/lab_*.png` sont des rendus de ces mêmes
 modèles. Les PNG `lab_*_Image_*.png` sont les textures embarquées dans les GLB.
 
+## Gisements physiques (Mining V0.2)
+
+| Fichier du dépôt | Production Asset Factory | SHA-256 |
+|---|---|---|
+| `ostravon-stone-deposit.glb` | `ostravon-stone-deposit` | `E982EB6DA376F477EFEF1CA74BB5556F84DFF45E99D612EB665CCF5481835D34` |
+| `ostravon-iron-deposit.glb` | `ostravon-iron-deposit` | `919C2D659886385FB340EB8890AB40DD8EAFCD132BF379E39782850768EB0C46` |
+
+Structure conforme à `docs/MINING_DEPOSIT_ASSET_CONTRACT.md` : `Base` posée au sol, puis
+`Frag_01` … `Frag_10` (pierre) et `Frag_01` … `Frag_08` (minerai de fer), pivot de chaque
+fragment au centre de sa géométrie, aucune collision sur les fragments au repos. La
+collision de la base résiduelle est définie dans les manifestes
+`ostravon-*-deposit.manifest.json`, versionnés à côté des GLB et lus par le jeu. Les PNG
+`ostravon-*-deposit_*.png` sont les textures embarquées extraites à l'import.
+
+## Gisements cellulaires (Mining V0.3+)
+
+| Fichier du dépôt | Production Asset Factory | SHA-256 |
+|---|---|---|
+| `ostravon-stone-cell-deposit.glb` | `ostravon-stone-cell-deposit` | `F3376B5AFF902A24FA19148BD5E59A1F6F54CC57FEE9448488C7C6EA1EA78CA1` |
+| `ostravon-fer-cellulaire-v01.glb` | `ostravon-fer-cellulaire-v01` | `374F15051459F6DCDE37C49A2AD63D0E3F8C77C9C8F0D6D55F587D8DDA51ECAA` |
+
+`Base` posée au sol, puis `Cell_01` … `Cell_NN`, un maillage fermé par cellule et une
+enveloppe convexe par cellule décrite dans `ostravon-*-cell*.manifest.json` et
+`ostravon-fer-cellulaire-v01.manifest.json`. Le fer cellulaire dérive du gisement de fer
+V0.2 (`ostravon-iron-deposit`) conservé ci-dessus comme source historique. Les textures
+`ostravon-fer-cellulaire-v01_*.png` sont les textures PBR embarquées extraites à
+l'import.
+
+Matériaux dérivés des V0.2 d'Ostravon. Cartes de fracture `Rock063` d'ambientCG,
+**CC0**, réutilisées depuis le kit récolte et construction V0.1. Découpe et contrôle
+locaux ; les rapports de génération, empreintes et validations sont conservés hors du
+dépôt dans `Asset-Factory/productions/ostravon-*-deposit/`.
+
 ## Chaîne de production
 
 Z-Image-Turbo (image de référence) → BiRefNet (détourage) → TRELLIS.2
