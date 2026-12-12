@@ -20,6 +20,7 @@ const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 const FORMAT_VERSION: int = 4
 const CROSSHAIR_SECTION: StringName = &"crosshair"
 const HUD_SECTION: StringName = &"hud"
+const CHORDS_SECTION: StringName = &"chords"
 const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
 const LEAN_MODES: Array[StringName] = [&"manual", &"context", &"shared"]
@@ -73,6 +74,8 @@ var _hud_profile: Dictionary = HUD_MODEL.defaults()
 var _hud_profiles: Dictionary = {}
 var _crosshair_profile: Dictionary = {}
 var _crosshair_profiles: Dictionary = {}
+var _chord_data: Dictionary = {}
+var _chord_runtime := GamepadChordRuntime.new()
 var _default_bindings: Dictionary = {}
 ## Display values applied but not yet confirmed, mapped to their saved value.
 var _unconfirmed_display: Dictionary = {}
@@ -92,9 +95,11 @@ func _ready() -> void:
 	_values = DEFAULTS.duplicate(true)
 	_load()
 	apply_all()
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	_chord_runtime.feed(event)
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		var fullscreen: bool = get_value(&"display", &"window_mode") == &"fullscreen"
 		# WHY: F11 is a session toggle; only the settings screen confirms a mode.
@@ -102,13 +107,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## A modal can consume a raw gamepad release before it reaches _unhandled_input;
+## reconciling against the device state keeps a synthesized chord from sticking.
+func _process(_delta: float) -> void:
+	_chord_runtime.poll_physical_state()
+
+
 func get_value(section: StringName, key: StringName) -> Variant:
 	return _values.get(section, {}).get(key, DEFAULTS[section][key])
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_chord_runtime.reset()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		_chord_runtime.reset()
 		flush_pending_save()
+
+
+func _on_joy_connection_changed(device: int, connected: bool) -> void:
+	if not connected:
+		_chord_runtime.reset(device)
 
 
 ## Writes a debounced change now, e.g. before quitting.
@@ -185,8 +204,94 @@ func set_gamepad_value(key: StringName, value: Variant, debounced := false) -> v
 func reset_gamepad() -> void:
 	gamepad.load_data(GamepadSettings.DEFAULTS)
 	InputBindings.restore_device_defaults(_default_bindings, InputBindings.Device.GAMEPAD)
+	_chord_data = {}
+	_chord_runtime.configure(_chord_data)
 	save()
 	changed.emit(&"gamepad", &"")
+	changed.emit(CHORDS_SECTION, &"")
+
+
+## Gamepad chords are an alternate activation on an existing InputMap action.
+## They are stored apart from the simple bindings: configuring one never
+## rewrites InputBindings and never changes project InputMap defaults.
+
+func chord_for(action: StringName) -> Array:
+	var sequence: Variant = _chord_data.get(String(action))
+	return (sequence as Array).duplicate(true) if sequence is Array else []
+
+
+func chord_actions() -> Array[StringName]:
+	var actions: Array[StringName] = []
+	for key: String in _chord_data:
+		actions.append(StringName(key))
+	return actions
+
+
+func chords() -> Dictionary:
+	return _chord_data.duplicate(true)
+
+
+## Saves a chord for one action. Returns {ok, errors, conflicts, saved}:
+## `ok == false` means nothing was applied or written; conflicts are trigger
+## overlaps with unrelated simple bindings and only pass when the caller accepts
+## them explicitly with `allow_trigger_overlap`.
+func set_chord(action: StringName, primitives: Array, allow_trigger_overlap := false) -> Dictionary:
+	var validation := GamepadChordRuntime.validate(
+		action, _chord_data, primitives, allow_trigger_overlap)
+	if not validation.ok:
+		return validation
+	var candidate: Dictionary = validation.chords
+	return _apply_chords(candidate, action)
+
+
+func clear_chord(action: StringName) -> Dictionary:
+	if not _chord_data.has(String(action)):
+		var unchanged := GamepadChordRuntime.empty_edit()
+		unchanged.ok = true
+		unchanged.saved = true
+		return unchanged
+	var candidate := _chord_data.duplicate(true)
+	candidate.erase(String(action))
+	return _apply_chords(candidate, action)
+
+
+func reset_chords() -> Dictionary:
+	return _apply_chords({}, &"")
+
+
+func begin_chord_capture() -> void:
+	_chord_runtime.set_capture_active(true)
+
+
+func end_chord_capture() -> void:
+	_chord_runtime.set_capture_active(false)
+
+
+func is_chord_capture_active() -> bool:
+	return _chord_runtime.is_capture_active()
+
+
+func _apply_chords(candidate: Dictionary, action: StringName) -> Dictionary:
+	var previous := _chord_data
+	_chord_data = candidate
+	_chord_runtime.configure(_chord_data)
+	var error := save()
+	if error != OK:
+		_chord_data = previous
+		_chord_runtime.configure(_chord_data)
+		var failed := GamepadChordRuntime.empty_edit()
+		failed.errors.append("Cannot save preferences (error %d)." % error)
+		return failed
+	var saved := GamepadChordRuntime.empty_edit()
+	saved.ok = true
+	saved.saved = true
+	changed.emit(CHORDS_SECTION, action)
+	return saved
+
+
+func _load_chords(stored: Variant) -> void:
+	_chord_data = GamepadChordRuntime.sanitise(stored)
+	_chord_runtime.configure(_chord_data)
 
 
 func rebind(action: StringName, event: InputEvent) -> StringName:
@@ -274,6 +379,7 @@ func save() -> Error:
 		stored[String(section)] = entries
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
+	stored[String(CHORDS_SECTION)] = _chord_data.duplicate(true)
 	var profiles := {}
 	for profile_name: String in _crosshair_profiles:
 		profiles[profile_name] = CrosshairPreferences.to_data(_crosshair_profiles[profile_name])
@@ -309,6 +415,7 @@ func _load() -> void:
 		bindings = InputBindings.migrate_v1(bindings)
 	InputBindings.apply_custom(bindings)
 	gamepad.load_data(parsed.get("gamepad", {}))
+	_load_chords(parsed.get(String(CHORDS_SECTION)))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()
 	_hud_profile = HUD_MODEL.sanitize(parsed.get(String(HUD_SECTION)))

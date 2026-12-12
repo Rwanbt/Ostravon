@@ -27,6 +27,8 @@ suite|dodge_roll_test|60
 suite|fps_controller_test|60
 suite|fps_feel_test|60
 suite|frame_pacing_test|144
+suite|gamepad_chord_runtime_test|60
+suite|gamepad_chords_test|60
 suite|gamepad_settings_test|60
 suite|ground_control_test|60
 suite|gunplay_aim_hotfix_test|60
