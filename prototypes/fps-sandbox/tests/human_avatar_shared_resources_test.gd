@@ -3,6 +3,7 @@ const Avatar = preload("res://systems/character/human_preview_avatar.gd")
 const Profile = preload("res://systems/character/human_character_profile.gd")
 const GuideSet = preload("res://systems/character/groom/data/guide_set.gd")
 const Pool = preload("res://systems/character/groom/rendering/avatar_shared_ribbon_pool.gd")
+const Job = preload("res://systems/character/groom/rendering/avatar_source_job.gd")
 const SourceCache = preload("res://systems/character/groom/rendering/avatar_shared_source_cache.gd")
 var checks: int = 0
 var failures: int = 0
@@ -110,6 +111,37 @@ func _run() -> void:
 	expect(retained.entries==SourceCache.MAX_ENTRIES and retained.retained_bytes<=SourceCache.MAX_BYTES and SourceCache.get_source(key).is_empty(),"Oldest source evicted under bounded retention")
 	SourceCache.clear()
 	expect(b.advance(0.1) and Pool.stats().raw_bytes==all_levels.raw_bytes,"CPU cache eviction does not invalidate live renderer")
+	# Simultaneous real source computation from one immutable captured input,
+	# independent of staging model instantiation time.
+	b.rest()
+	var backend = b.groom_backend
+	var data: Dictionary = Job.snapshot(b.body,backend._neutral_roots,backend.fitted,b._frame.skin_transform(&"head").orthonormalized(),backend._prepare_volume_curves(),3072,backend._parameters.get("fiber_radius_m",0.00004),Avatar.AVATAR_VOLUME_OPTIONS.duplicate(),"",[],true)
+	var jobs: Array[Job] = []
+	var started: int = Time.get_ticks_usec()
+	for i: int in 3:
+		var job := Job.new()
+		jobs.append(job)
+		expect(job.begin(data),"Launch actual concurrent source")
+	var results: Array[Dictionary] = []
+	var deadline: int = Time.get_ticks_msec()+15000
+	for job: Job in jobs:
+		while job.busy() and Time.get_ticks_msec()<deadline:
+			await process_frame
+		if job.busy():
+			job.cancel()
+			expect(false,"Real concurrent source deadline")
+		else:
+			results.append(job.take())
+	var all_exact: bool = results.size()==3
+	var hits: int = 0
+	for result: Dictionary in results:
+		all_exact = all_exact and not result.is_empty() and result.get("source",{})==source
+		hits += int(result.get("meta",{}).get("surface_shared_source_hit",false))
+	expect(all_exact,"All real concurrent outputs match prepared source")
+	var scheduler: Dictionary = SourceCache.status()
+	expect(scheduler.producer_starts==1 and hits==2 and scheduler.admitted_jobs==0,"One actual producer, two reused results, no leaked tickets")
+	print("REAL_CONCURRENT_SOURCE ",JSON.stringify({"elapsed_ms":(Time.get_ticks_usec()-started)/1000.0,"scheduler":scheduler}))
+	backend = null
 	_finish(a,b,c)
 
 func _finish(a: Node3D,b: Node3D,c: Node3D) -> void:

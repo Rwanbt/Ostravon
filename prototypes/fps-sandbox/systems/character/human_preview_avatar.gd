@@ -279,7 +279,7 @@ func poll_profile_async() -> String:
 	if not result.is_empty() and groom_backend is GuideBackend:
 		groom_backend._scalp_preview.async_source_candidate = result
 		if _prepare_curves(_async_fibers,true,true) and groom_backend.fiber_stats.get("surface_async_source",false) and _finish_initialization(_async_started) and _apply_profile_material(snapshot):
-			_async_metrics = {"worker_ms":result.worker_ms,"publish_ms":(Time.get_ticks_usec()-started)/1000.0,"cache_hit":result.meta.get("surface_disk_cache_hit",false),"shared_source_hit":result.meta.get("surface_shared_source_hit",false)}
+			_async_metrics = {"worker_ms":result.worker_ms,"publish_ms":(Time.get_ticks_usec()-started)/1000.0,"cache_hit":result.meta.get("surface_disk_cache_hit",false),"shared_source_hit":result.meta.get("surface_shared_source_hit",false),"coalesced":result.meta.get("surface_shared_source_coalesced",false),"shared_wait_ms":result.meta.get("surface_shared_source_wait_ms",0.0)}
 			_async_state = "ready"
 			return _async_state
 	clear()

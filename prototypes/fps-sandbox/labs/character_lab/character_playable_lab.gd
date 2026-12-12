@@ -12,6 +12,11 @@ const Bridge = preload("res://systems/character/animation/human_live_pose_bridge
 @export var use_gpu: bool = true
 @export var capture_on_enter: bool = true
 @export var prepare_source_async: bool = true
+var return_scene: String = WORKSHOP:
+	set(value):
+		return_scene = value
+		if is_instance_valid(_return_button):
+			_return_button.text = "Retour à la création" if value!=WORKSHOP else "Retour à l’atelier"
 var profile: RefCounted
 var avatar: Avatar
 var pose_bridge: RefCounted
@@ -23,6 +28,7 @@ var _return_button: Button
 var _lod_toggle: CheckBox
 var _lod_status: Label
 var _fpv_toggle: CheckBox
+var _torso_toggle: CheckBox
 var _fpv_status: Label
 var _fpv: Fpv
 var _fpv_originals: Dictionary = {}
@@ -133,6 +139,7 @@ func _install_avatar(next: Avatar) -> bool:
 		avatar.free()
 	avatar = next
 	_fpv_toggle.disabled = false
+	_torso_toggle.disabled = not _fpv_toggle.button_pressed
 	if _fpv_toggle.button_pressed and not _prepare_fpv():
 		_fpv_toggle.set_pressed_no_signal(false)
 	_lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
@@ -156,7 +163,7 @@ func _prepare_fpv() -> bool:
 	if not is_instance_valid(avatar):
 		return false
 	var candidate := Fpv.new()
-	if not candidate.prepare(avatar.body):
+	if not candidate.prepare(avatar.body,Fpv.TORSO_LEGS if _torso_toggle.button_pressed else Fpv.LEGS):
 		_fpv_status.text = "FPV refusée · "+candidate.reason
 		return false
 	_fpv = candidate
@@ -165,7 +172,7 @@ func _prepare_fpv() -> bool:
 	for node: Node in avatar.model.find_children("*","MeshInstance3D",true,false):
 		if node==avatar.body or node.name in ["HumanEyes","HumanBrows","HumanLashes","HumanTeeth"]:
 			_fpv_originals[node] = node.visible
-	_fpv_status.text = "FPV expérimentale · jambes préparées"
+	_fpv_status.text = "FPV expérimentale · torse et jambes préparés" if _torso_toggle.button_pressed else "FPV expérimentale · jambes préparées"
 	return true
 
 func _release_fpv() -> void:
@@ -182,6 +189,7 @@ func _restore_avatar_draw() -> void:
 			node.visible = _fpv_originals[node]
 
 func _toggle_fpv(enabled: bool) -> void:
+	_torso_toggle.disabled = not enabled
 	if enabled:
 		if not _prepare_fpv():
 			_fpv_toggle.set_pressed_no_signal(false)
@@ -190,7 +198,19 @@ func _toggle_fpv(enabled: bool) -> void:
 		_fpv_status.text = "FPV : mannequin standard"
 	_sync_visibility()
 
+func _toggle_torso(_enabled: bool) -> void:
+	if _fpv_toggle.button_pressed and not _prepare_fpv():
+		_torso_toggle.set_pressed_no_signal(false)
+		if not _prepare_fpv():
+			_fpv_toggle.set_pressed_no_signal(false)
+			_torso_toggle.disabled = true
+	_sync_visibility()
+
 func _eligible_fpv() -> bool:
+	if _torso_toggle.button_pressed:
+		var weapon: GunplayWeapon = player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+		if (is_instance_valid(weapon) and weapon.equipped) or player.get_movement_state() not in [FpsController.State.IDLE,FpsController.State.WALKING,FpsController.State.SPRINTING]:
+			return false
 	return _fpv!=null and is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.TRUE_FIRST_PERSON and player.get_movement_state() in [FpsController.State.IDLE,FpsController.State.WALKING,FpsController.State.SPRINTING,FpsController.State.CROUCHED,FpsController.State.AIRBORNE] and visual._lower_mesh.visible
 
 func _sync_visibility() -> void:
@@ -198,7 +218,7 @@ func _sync_visibility() -> void:
 	_fpv_active = false
 	if _fpv!=null:
 		_fpv_active = _fpv.update(get_viewport().get_camera_3d(),_eligible_fpv())
-		_fpv_status.text = "FPV : jambes personnalisées" if _fpv_active else "FPV : repli · "+_fpv.reason
+		_fpv_status.text = ("FPV : torse et jambes" if _torso_toggle.button_pressed else "FPV : jambes personnalisées") if _fpv_active else "FPV : repli · "+_fpv.reason
 	if _fpv_active:
 		for node: MeshInstance3D in _fpv_originals:
 			if is_instance_valid(node):
@@ -278,6 +298,11 @@ func _build_overlay() -> void:
 	_fpv_toggle.disabled = true
 	_fpv_toggle.toggled.connect(_toggle_fpv)
 	panel.add_child(_fpv_toggle)
+	_torso_toggle = CheckBox.new()
+	_torso_toggle.text = "Inclure le torse (sans arme, exp.)"
+	_torso_toggle.disabled = true
+	_torso_toggle.toggled.connect(_toggle_torso)
+	panel.add_child(_torso_toggle)
 	_fpv_status = Label.new()
 	_fpv_status.text = "FPV : mannequin standard"
 	panel.add_child(_fpv_status)
@@ -313,7 +338,8 @@ func return_to_workshop() -> Error:
 	var tree: SceneTree = get_tree()
 	var restore: Callable = _restore_workshop.bind(tree,profile_path)
 	tree.scene_changed.connect(restore,CONNECT_ONE_SHOT)
-	var result: Error = tree.change_scene_to_file(WORKSHOP)
+	var target: String = return_scene if return_scene=="res://labs/character_lab/player_character_creator.tscn" else WORKSHOP
+	var result: Error = tree.change_scene_to_file(target)
 	if result!=OK:
 		tree.scene_changed.disconnect(restore)
 		local_input.set_suspended(false)

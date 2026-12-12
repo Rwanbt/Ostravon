@@ -13,6 +13,7 @@ const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lo
 var _thread: Thread
 var _mutex := Mutex.new()
 var _cancelled: bool = false
+var _ticket: Dictionary = {}
 
 static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, options: Dictionary, path: String, captured_shapes: Array = [], share_source: bool = false) -> Dictionary:
 	if not is_instance_valid(body) or not body.mesh is ArrayMesh or count<1 or count>Store.MAX_ROOTS or not head.is_finite() or prepared.is_empty() or not prepared.get("pin_fractions") is Dictionary or not prepared.pin_fractions.is_empty():
@@ -50,8 +51,14 @@ func begin(data: Dictionary) -> bool:
 	if data.is_empty() or _thread!=null:
 		return false
 	_cancelled = false
+	if data.get("share_source",false):
+		_ticket = SharedSource.reserve()
+		if _ticket.is_empty():
+			return false
 	_thread = Thread.new()
-	if _thread.start(_run.bind(data))!=OK:
+	if _thread.start(_run.bind(data,_ticket))!=OK:
+		SharedSource.release(_ticket)
+		_ticket = {}
 		_thread = null
 		return false
 	return true
@@ -64,15 +71,18 @@ func take() -> Dictionary:
 		return {}
 	var result: Variant = _thread.wait_to_finish()
 	_thread = null
+	_ticket = {}
 	return result if result is Dictionary else {}
 
 func cancel() -> void:
 	_mutex.lock()
 	_cancelled = true
 	_mutex.unlock()
+	SharedSource.cancel_ticket(_ticket)
 	if _thread!=null:
 		_thread.wait_to_finish()
 		_thread = null
+	_ticket = {}
 
 func _stopped() -> bool:
 	_mutex.lock()
@@ -80,16 +90,39 @@ func _stopped() -> bool:
 	_mutex.unlock()
 	return stopped
 
-func _run(d: Dictionary) -> Dictionary:
+func _run(d: Dictionary,ticket: Dictionary) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var disk_key: PackedByteArray = Store.key_from_snapshot(d.fingerprint,d.mode,d.morphs,d.input_key,d.active) if not d.path.is_empty() or d.share_source else PackedByteArray()
-	if d.share_source:
-		var shared: Dictionary = SharedSource.get_source(disk_key)
-		if not shared.is_empty() and shared.source.curves.size()==d.count and shared.source.radius==d.radius and shared.source.visual_scale==1.0:
-			shared.meta.merge({"surface_shared_source_hit":true,"surface_disk_cache_hit":false,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0},true)
-			shared.input_key = d.input_key
-			shared.worker_ms = (Time.get_ticks_usec()-started)/1000.0
-			return shared
+	if ticket.is_empty():
+		return _produce(d,disk_key,started)
+	var wait_at: int = Time.get_ticks_usec()
+	var acquired: Dictionary = SharedSource.acquire(ticket,disk_key)
+	var wait_ms: float = (Time.get_ticks_usec()-wait_at)/1000.0
+	var result: Dictionary = {}
+	var producer: bool = acquired.get("role")=="producer"
+	if not _stopped():
+		if producer:
+			result = _produce(d,disk_key,started)
+			if not result.is_empty():
+				result.meta.surface_shared_source_coalesced = false
+				result.meta.surface_shared_source_wait_ms = wait_ms
+		elif acquired.get("role") in ["hit","coalesced"]:
+			var shared: Dictionary = acquired.value
+			if not shared.is_empty() and shared.source.curves.size()==d.count and shared.source.radius==d.radius and shared.source.visual_scale==1.0:
+				shared.meta.merge({"surface_shared_source_hit":true,"surface_shared_source_coalesced":acquired.role=="coalesced","surface_shared_source_wait_ms":wait_ms,"surface_disk_cache_hit":false,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0},true)
+				shared.meta.erase("surface_disk_cache_saved")
+				shared.meta.erase("surface_disk_cache_ms")
+				shared.input_key = d.input_key
+				shared.worker_ms = (Time.get_ticks_usec()-started)/1000.0
+				result = shared
+	if _stopped():
+		result = {}
+	SharedSource.release(ticket,result if producer else {})
+	return result
+
+func _produce(d: Dictionary,disk_key: PackedByteArray,started: int) -> Dictionary:
+	if _stopped():
+		return {}
 	var loaded: Dictionary = Store.load_slot(d.path,disk_key)
 	if not loaded.is_empty() and loaded.source.curves.size()==d.count and loaded.source.radius==d.radius and loaded.source.visual_scale==1.0:
 		loaded.meta.merge({"surface_disk_cache_hit":true,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0,"surface_disk_cache_ms":(Time.get_ticks_usec()-started)/1000.0})

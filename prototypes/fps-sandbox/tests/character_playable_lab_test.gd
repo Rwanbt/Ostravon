@@ -129,6 +129,29 @@ func _exercise(lab: Node) -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		expect(root.get_texture().get_image().save_png(directory.path_join("playable-fpv.png"))==OK,"Actual personalized FPV capture")
+	# Explicit torso candidate, unarmed upright only. Guard may reject
+	# a real camera pose; the donor must then remain visible.
+	var weapon: GunplayWeapon = lab.player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+	if is_instance_valid(weapon):
+		weapon.set_equipped(false)
+	lab._torso_toggle.button_pressed = true
+	expect(lab._fpv!=null and lab._fpv.status().torso and lab._fpv.status().retained_triangles>6459,"Torso partition prepared")
+	for i: int in 10:
+		await physics_frame
+		await process_frame
+	var torso_active: bool = lab.status().fpv_active
+	expect((torso_active and lab._fpv.node().is_visible_in_tree() and not avatar.body.visible) or (not torso_active and not avatar.visible and lab.visual._lower_mesh.layers!=0),"Torso camera guard and fallback agree")
+	print("Torso actual camera: ",JSON.stringify(lab.status().fpv))
+	if torso_active and not directory.is_empty() and DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		expect(root.get_texture().get_image().save_png(directory.path_join("playable-fpv-torso.png"))==OK,"Actual torso capture")
+	if is_instance_valid(weapon):
+		weapon.set_equipped(true)
+		await physics_frame
+		await process_frame
+		expect(not lab.status().fpv_active and not avatar.visible,"Equipped weapon forces torso fallback")
+	lab._torso_toggle.button_pressed = false
+	legs = lab._fpv.node()
 	lab.presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
 	await physics_frame
 	await process_frame

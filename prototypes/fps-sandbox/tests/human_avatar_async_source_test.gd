@@ -45,7 +45,8 @@ func _wait(a: Avatar) -> Dictionary:
 	return {"state":a.async_profile_status().state,"frames":frames,"max_pending_poll_ms":max_poll}
 
 func _run() -> void:
-	create_timer(100.0).timeout.connect(func(): printerr("FAIL: timeout"); quit(1))
+	# Fixed-FPS CI advances simulated time much faster than wall time.
+	# Worker waits below use monotonic deadlines; runner supplies wall timeout.
 	var profile: RefCounted = _profile()
 	var a := Avatar.new()
 	var b := Avatar.new()

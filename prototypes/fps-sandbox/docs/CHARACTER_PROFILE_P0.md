@@ -49,3 +49,7 @@ See [CHARACTER_ANATOMY_SOCKETS_FPV.md](CHARACTER_ANATOMY_SOCKETS_FPV.md): reused
 ## Shared avatar resources and persistent reduced LOD selections
 
 See [CHARACTER_SHARED_RESOURCES.md](CHARACTER_SHARED_RESOURCES.md). Opt-in share_prepared_hair before initialization, shared exact CPU sources and live immutable GPU geometry, independent materials/nodes/LOD. prepare_hair_lods(package_path) stores validated source knot selections. Not a global memory ceiling or persistent GPU upload cache.
+
+## Player creation and concurrent source jobs
+
+See [CHARACTER_PLAYER_CREATOR.md](CHARACTER_PLAYER_CREATOR.md): simplified player-facing creation from main menu, saved-profile playable roundtrip, shared source admission/coalescing, experimental upright unarmed torso FPV. Full FPV/gear and release qualification remain open.
