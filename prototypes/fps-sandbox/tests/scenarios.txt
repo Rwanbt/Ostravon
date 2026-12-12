@@ -100,6 +100,9 @@ suite|human_avatar_resident_hair_lod_test|60
 suite|human_avatar_shared_resources_test|90
 suite|human_avatar_source_coalescing_test|90
 suite|player_character_creator_test|60
+suite|character_advanced_library_ui_test|150
+suite|human_groom_advanced_recipes_test|240
+suite|human_groom_advanced_library_test|240
 suite|character_unified_workshop_test|120
 suite|human_avatar_shared_ribbon_pool_test|90
 suite|avatar_lod_package_store_test|90
