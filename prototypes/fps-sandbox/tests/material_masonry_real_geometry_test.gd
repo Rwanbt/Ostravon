@@ -43,11 +43,71 @@ func _run() -> void:
 	_expect(absf(mortar_mesh.mesh.get_aabb().end.z + 0.006)<0.00001
 		and brick_bounds.end.z <= mortar_mesh.mesh.get_aabb().end.z+.00701,"Shallow mortar recess")
 	_check_variation(first,735,4.8,2.4)
+	_check_aged(material,opening)
 	wall.free()
 	cut.free()
 	repeat.free()
 	print("Masonry real geometry: %d passed, %d failed." % [checks-failed,failed])
 	quit(0 if failed==0 else 1)
+
+func _check_aged(material: Material,opening: Rect2) -> void:
+	var aged := Masonry.build(4.8,2.4,material,null,opening,0.2,17322,true)
+	var again := Masonry.build(4.8,2.4,material,null,opening,0.2,17322,true)
+	_expect(aged != null and again != null,"Aged profile generated")
+	if aged == null or again == null:
+		return
+	var bricks: MeshInstance3D = aged.get_child(0)
+	var repeat: MeshInstance3D = again.get_child(0)
+	var arrays := bricks.mesh.surface_get_arrays(0)
+	_expect(arrays==repeat.mesh.surface_get_arrays(0),"Aged mesh deterministic")
+	_check_mesh(bricks,opening)
+	_check_mesh(aged.get_child(1),opening)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var counts: PackedInt32Array = aged.get_meta("aged_triangle_counts")
+	var count: int = aged.get_meta("brick_count")
+	var chips := 0
+	var valid := counts.size()==count
+	var offset := 0
+	var min_tint := INF
+	var max_tint := -INF
+	for triangles: int in counts:
+		valid = valid and triangles in [28,36,44]
+		chips += int(triangles>28)
+		var row := floori(uv[offset].y/Masonry.PITCH_Y)
+		var stagger := posmod(row,2)*0.1
+		var col := floori((uv[offset].x+stagger)/Masonry.PITCH_X)
+		var left := col*Masonry.PITCH_X-stagger
+		var right := left+Masonry.PITCH_X
+		var tint := colors[offset].r*Masonry.TINT_GAIN
+		min_tint = minf(min_tint,tint)
+		max_tint = maxf(max_tint,tint)
+		valid = valid and absf(tint-Masonry.kiln_tint(row,col,17322))<=0.005
+		for j: int in range(offset,offset+triangles*3):
+			var x := vertices[j].x+2.4
+			var v := 2.4-vertices[j].y
+			valid=valid and x>=maxf(0.0,left+0.004)-0.00001
+			valid=valid and x<=minf(4.8,right-0.004)+0.00001
+			valid=valid and v>=row*Masonry.PITCH_Y+0.004-0.00001
+			valid=valid and v<=(row+1)*Masonry.PITCH_Y-0.004+0.00001
+		offset += triangles*3
+	_expect(valid and offset==vertices.size(),"Aged blocks remain inside protected cells; maximum 44 triangles")
+	_expect(chips==aged.get_meta("chipped_count") and chips>count*0.08 and chips<count*0.30,
+		"Sparse deterministic corner damage")
+	var near := 0.0
+	var far := 0.0
+	for r: int in 20:
+		for c: int in 20:
+			var t := Masonry.kiln_tint(r,c,17322)
+			near += absf(t-Masonry.kiln_tint(r,c+1,17322))
+			far += absf(t-Masonry.kiln_tint(r,c+5,17322))
+	_expect(min_tint>=0.835 and max_tint<=1.095 and max_tint-min_tint>0.08
+		and near<far*0.75,"Bounded kiln color with spatial correlation")
+	print("Aged: %d bricks, %d chipped, %d triangles, tint %.4f–%.4f, near/far %.3f" %
+		[count,chips,offset/3,min_tint,max_tint,near/far])
+	aged.free()
+	again.free()
 
 func _check_mesh(child: MeshInstance3D,opening: Rect2) -> void:
 	_expect(child.mesh.get_surface_count()==1,"%s single surface" % child.name)

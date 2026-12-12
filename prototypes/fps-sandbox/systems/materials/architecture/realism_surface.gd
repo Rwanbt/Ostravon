@@ -4,7 +4,9 @@ extends RefCounted
 const SHADER := preload("res://systems/materials/architecture/realism_surface.gdshader")
 const DEFAULTS := {"pattern":"structured","macro_strength":0.65,"context_strength":0.45,
 	"ground_y":0.0,"contact_height_m":0.65,"contact":1.0,"drip":0.0,"drip_mask":null,
-	"relief_m":0.0,"real_geometry":false,"stochastic":false,"pom_steps":12,"vertex_color":false}
+	"relief_m":0.0,"real_geometry":false,"stochastic":false,"pom_steps":12,"vertex_color":false,
+	"mineral_strength":0.0,"mineral_grain_m":0.004,"mineral_cluster_m":0.02,
+	"base_normal_factor":1.0,"base_albedo_contrast":1.0,"base_albedo_mean":0.35}
 
 
 static func _number(value: Variant, lo: float, hi: float) -> bool:
@@ -38,6 +40,14 @@ static func create_material(master: ORMMaterial3D, depth: Texture2D = null,
 		return null
 	if cfg["stochastic"] and cfg["pattern"]!="organic":
 		return null
+	if not _number(cfg["mineral_strength"],0.0,1.0) \
+			or not _number(cfg["mineral_grain_m"],0.002,0.008) \
+			or not _number(cfg["mineral_cluster_m"],0.012,0.04) \
+			or not _number(cfg["base_normal_factor"],0.0,1.0) \
+			or not _number(cfg["base_albedo_contrast"],0.4,1.0) \
+			or not _number(cfg["base_albedo_mean"],0.0,1.0) \
+			or (cfg["mineral_strength"]>0.0 and cfg["pattern"]!="organic"):
+		return null
 	var mask: Variant = cfg["drip_mask"]
 	if mask!=null and (not mask is Texture2D or mask.get_width()<1 or mask.get_height()<1 or mask.get_width()>4096 or mask.get_height()>4096):
 		return null
@@ -50,11 +60,13 @@ static func create_material(master: ORMMaterial3D, depth: Texture2D = null,
 	result.set_shader_parameter("normal_map",master.normal_texture)
 	result.set_shader_parameter("orm_map",master.orm_texture)
 	result.set_shader_parameter("tile_scale",master.uv1_scale.x)
-	result.set_shader_parameter("normal_strength",master.normal_scale)
+	result.set_shader_parameter("normal_strength",master.normal_scale*float(cfg["base_normal_factor"]))
 	result.set_shader_parameter("tint",master.albedo_color)
 	result.set_shader_parameter("ao_enabled",master.ao_enabled)
 	result.set_shader_parameter("realism_macro_strength",cfg["macro_strength"])
 	for key: String in ["context_strength","ground_y","contact_height_m","contact","drip","stochastic","pom_steps","vertex_color"]:
+		result.set_shader_parameter(key,cfg[key])
+	for key: String in ["mineral_strength","mineral_grain_m","mineral_cluster_m","base_albedo_contrast","base_albedo_mean"]:
 		result.set_shader_parameter(key,cfg[key])
 	result.set_shader_parameter("use_context_mask",mask!=null)
 	if mask!=null:

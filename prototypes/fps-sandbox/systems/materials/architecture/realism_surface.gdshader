@@ -14,6 +14,11 @@ uniform sampler2D drip_mask : filter_linear_mipmap, repeat_disable;
 uniform bool use_context_mask = false; // UV2 R=contact, G=drip; authored coverage
 uniform bool stochastic = false; // translation only, organic surfaces only
 uniform bool vertex_color = false; // explicit authored per-brick albedo multiplier
+uniform float mineral_strength : hint_range(0.0,1.0) = 0.0;
+uniform float mineral_grain_m : hint_range(0.002,0.008) = 0.004;
+uniform float mineral_cluster_m : hint_range(0.012,0.04) = 0.02;
+uniform float base_albedo_contrast : hint_range(0.4,1.0) = 1.0;
+uniform float base_albedo_mean : hint_range(0.0,1.0) = 0.35;
 uniform sampler2D depth_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float relief_uv : hint_range(0.0,0.05) = 0.0;
 uniform int pom_steps : hint_range(8,16) = 12;
@@ -62,6 +67,39 @@ vec2 cell_offset(vec2 id) {
 	return vec2(variation_hash(vec3(id,17.0)),variation_hash(vec3(id,83.0)));
 }
 
+// Analytic value-noise gradient in its dimensionless lattice coordinates.
+// Cubic interpolation makes the field and its first derivative continuous.
+// No finite-difference texture samples and no screen-space random grain.
+vec4 mineral_field(vec3 q) {
+	vec3 i = floor(q);
+	vec3 t = fract(q);
+	vec3 f = t*t*(3.0-2.0*t);
+	vec3 df = 6.0*t*(1.0-t);
+	float a = variation_hash(i);
+	float b = variation_hash(i+vec3(1,0,0));
+	float c = variation_hash(i+vec3(0,1,0));
+	float d = variation_hash(i+vec3(1,1,0));
+	float e = variation_hash(i+vec3(0,0,1));
+	float g = variation_hash(i+vec3(1,0,1));
+	float h = variation_hash(i+vec3(0,1,1));
+	float j = variation_hash(i+vec3(1,1,1));
+	float ab = mix(a,b,f.x);
+	float cd = mix(c,d,f.x);
+	float eg = mix(e,g,f.x);
+	float hj = mix(h,j,f.x);
+	float lo = mix(ab,cd,f.y);
+	float hi = mix(eg,hj,f.y);
+	vec3 grad = vec3(
+		mix(mix(b-a,d-c,f.y),mix(g-e,j-h,f.y),f.z)*df.x,
+		mix(cd-ab,hj-eg,f.z)*df.y,
+		(hi-lo)*df.z);
+	return vec4(mix(lo,hi,f.z),grad);
+}
+
+float mineral_fade(float footprint, float scale) {
+	return 1.0-smoothstep(0.12,0.45,footprint/scale);
+}
+
 void fragment() {
 	vec2 uv = UV*tile_scale;
 	vec2 dx = dFdx(uv);
@@ -105,6 +143,51 @@ void fragment() {
 		orm = textureGrad(orm_map,uv,dx,dy).rgb;
 		n = decode_tangent_normal(textureGrad(normal_map,uv,dx,dy).rg);
 	}
+	// Explicit coarse contrast control only; preserve the tile's chroma
+	// with a bounded additive luminance adjustment before macro/weathering.
+	if (base_albedo_contrast < 1.0) {
+		float lum = dot(color,vec3(0.2126,0.7152,0.0722));
+		float delta = clamp((base_albedo_mean-lum)*(1.0-base_albedo_contrast),-0.18,0.18);
+		color = clamp(color+vec3(delta),vec3(0.0),vec3(1.0));
+	}
+	float output_normal_depth = normal_strength;
+	if (mineral_strength > 0.0) {
+		// Two nonperiodic world-space scales. A slower mineral cluster field
+		// varies grain density; use the product derivative for coherent slopes.
+		float grain_fade = mineral_fade(footprint,mineral_grain_m);
+		float cluster_fade = mineral_fade(footprint,mineral_cluster_m);
+		float amount = mineral_strength*(1.0-orm.b);
+		if (amount > 0.0001 && cluster_fade > 0.0001) {
+			vec4 cluster = mineral_field(p/mineral_cluster_m+vec3(47,19,83));
+			float density = 0.3+0.7*cluster.x;
+			float grain = 0.0;
+			vec3 gradient = vec3(0.0);
+			// Amplitudes expressed relative to scale: slopes are dimensionless.
+			// About 0.12 mm grain and 0.30 mm cluster at default sizes.
+			gradient += 0.015*cluster.yzw*cluster_fade;
+			if (grain_fade > 0.0001) {
+				vec4 sample_field = mineral_field(p/mineral_grain_m+vec3(13,71,29));
+				grain = (sample_field.x-0.5)*density*grain_fade;
+				gradient += 0.03*grain_fade*(density*sample_field.yzw
+					+0.7*(sample_field.x-0.5)*(mineral_grain_m/mineral_cluster_m)*cluster.yzw);
+			}
+			float cluster_signal = (cluster.x-0.5)*cluster_fade;
+			// Roughness and restrained mineral tint share the same structure.
+			orm.g = clamp(orm.g+amount*(0.08*cluster_signal+0.06*grain),0.0,1.0);
+			color *= 1.0+amount*(0.035*cluster_signal+0.025*grain);
+			vec3 grad_view = (VIEW_MATRIX*vec4(gradient,0.0)).xyz;
+			// Godot normal-map +Y follows BINORMAL, while texture V points
+			// opposite it (see view_tangent above). Project height slopes.
+			vec2 slope = -vec2(dot(grad_view,TANGENT),dot(grad_view,BINORMAL))*amount;
+			slope *= min(1.0,0.12/max(length(slope),0.000001));
+			// Bake the existing strength into the base normal before adding
+			// the independent mineral slope, so reducing coarse relief does
+			// not also suppress the new microstructure.
+			vec3 base = normalize(mix(vec3(0,0,1),n,normal_strength));
+			n = normalize(vec3(base.xy/max(base.z,0.05)+slope,1.0));
+			output_normal_depth = 1.0;
+		}
+	}
 	// Bounded, world-continuous material variation, not light or baked AO.
 	// Large-scale weathering, medium-scale patches, smaller substrate variation.
 	if (realism_macro_strength > 0.0) {
@@ -139,5 +222,5 @@ void fragment() {
 	METALLIC = orm.b;
 	AO = ao_enabled ? orm.r : 1.0;
 	NORMAL_MAP = n*0.5+0.5;
-	NORMAL_MAP_DEPTH = normal_strength;
+	NORMAL_MAP_DEPTH = output_normal_depth;
 }

@@ -826,3 +826,15 @@ godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/
 ```
 
 Captures : `.godot/material-compressed-review/game-runtime-linux-p5/.godot/realism-v3/` (comparisons 0 à 4 en JPEG, images PNG originales). Rapport versionné : `docs/material-evidence/architecture-realism-rtx3060.json`. Suite : formes irrégulières et ébréchures plausibles, variations de matière et de joints mieux réparties, béton multi-échelle, lumière indirecte et scènes de jeu représentatives, puis contrôle LOD/performance. Aucun maître promu ni merge dev.
+
+## R2/R3 — Ébréchures, matière minérale et éclairage de revue
+
+Le profil R1 est conservé. Le nouveau mode 3 « Matière vieillie » ajoute des ébréchures géométriques déterministes aux briques entières (coins de 5–11 mm, second coin occasionnel), sans toucher les joints, les demi-briques et ouvertures. 109 briques ébréchées sur 645, 19 012 triangles pour les briques au lieu de 18 060 (+5,27 %), deux maillages combinés, sans collision. Teintes de cuisson corrélées spatialement ; géométrie bornée et UV dans la terre cuite. Le profil ancien reste disponible.
+
+Béton : luminance linéaire moyenne des cartes sélectionnées 0,351499 (rugueux) et 0,304248 (lisse). Nouveau traitement minéral optionnel, grain 4 mm et amas 22 mm, gradients cohérents et filtrage selon empreinte écran, pas de lectures supplémentaires de texture. Pour le béton rugueux, contraste d'albédo 0,72, facteur de normales 0,52 et POM 3 mm (contre 7 mm dans R1). Ces réglages sont artistiques, pas mesurés physiquement. Joints et vis du coffret réellement modélisés, vitrage ajusté.
+
+Galerie : quatre modes et trois profils d'éclairage indépendants (référence, jour naturel, soleil rasant). Ciel atmosphérique, remplissage ambiant, SSIL et sonde de réflexion locale statique en option. Première version trop sombre ; rééquilibrage de la lumière. Aucun changement de réglage global. Pas de GI complète. Les profils supplémentaires sont expérimentaux.
+
+RTX3060 Forward+ 1280×720 : 15 captures finales vérifiées, comparaison R1/R2 sous éclairage identique et retour au profil initial pixel-identique. 44 + 33 + 18 contrôles ciblés passent. Galerie démarre sans erreur. Avertissement de 7 RIDs Texture à la fermeture de la sonde d'éclairage, persistant après nettoyage explicite et test isolé SSIL désactivé : cause non isolée, pas de garantie de mémoire stable sur une longue session. Rendu encore synthétique, notamment couleur, répétition et microstructure ; pas de benchmark FPS, pas de mobile ni de jeu. Aucun maître promu.
+
+Rapport : `docs/material-evidence/architecture-realism-r2-r3-rtx3060.json`. Captures locales : `.godot/material-compressed-review/game-runtime-linux-p5/.godot/realism-r2-final/`. Suite prioritaire : nouvelles sources artistiques et matériaux moins répétitifs, lumière indirecte et contexte plus crédibles, contrôle du changement de profil et budget LOD.

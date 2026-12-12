@@ -46,5 +46,23 @@ func _run() -> void:
 	_expect(Realism.create_material(native,null,{"pom_steps":17})==null,"step bound")
 	_expect(Realism.create_material(native,null,{"typo":1})==null,"unknown option")
 	_expect(native.uv1_scale==Vector3.ONE/1.6 and native.normal_enabled,"original unchanged")
+	var baseline := Realism.create_material(native)
+	_expect(baseline!=null and baseline.get_shader_parameter("mineral_strength")==0.0 \
+		and baseline.get_shader_parameter("base_albedo_contrast")==1.0 \
+		and baseline.get_shader_parameter("normal_strength")==native.normal_scale,"mineral default neutral")
+	var concrete := Realism.create_material(native,null,{"pattern":"organic","mineral_strength":0.65,
+		"mineral_grain_m":0.003,"mineral_cluster_m":0.024,"base_normal_factor":0.5,
+		"base_albedo_contrast":0.75,"base_albedo_mean":0.3515,"stochastic":true})
+	_expect(concrete!=null,"concrete mineral profile")
+	if concrete!=null:
+		for key: String in ["mineral_strength","mineral_grain_m","mineral_cluster_m","base_albedo_contrast","base_albedo_mean","normal_strength"]:
+			var expected: Dictionary = {"mineral_strength":0.65,"mineral_grain_m":0.003,"mineral_cluster_m":0.024,
+				"base_albedo_contrast":0.75,"base_albedo_mean":0.3515,"normal_strength":native.normal_scale*0.5}
+			_expect(is_equal_approx(float(concrete.get_shader_parameter(key)),expected[key]),"bound uniform "+key)
+		_expect(concrete.get_shader_parameter("base_color_map")==native.albedo_texture and native.normal_scale==baseline.get_shader_parameter("normal_strength"),"same maps / master normal unchanged")
+	for options: Dictionary in [{"mineral_strength":0.1},{"pattern":"organic","mineral_strength":1.01},
+		{"mineral_grain_m":0.001},{"mineral_cluster_m":0.041},{"base_normal_factor":-0.01},
+		{"base_albedo_contrast":0.39},{"base_albedo_mean":INF},{"mineral_strength":true}]:
+		_expect(Realism.create_material(native,null,options)==null,"invalid mineral control "+str(options))
 	print("REALISM SURFACE ",checks," checks, ",failures," failures")
 	quit(0 if failures==0 else 1)

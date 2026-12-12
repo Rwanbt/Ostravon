@@ -1,7 +1,7 @@
 extends RefCounted
 ## Local visual reference, not a production master or collision authoring tool.
 ## 0: flat native PBR; 1: metric relief and construction geometry;
-## 2: same geometry + contextual surface shading.
+## 2: same geometry + contextual surface shading; 3: aged geometry + mineral microstructure.
 const Metric = preload("res://labs/arena_lab/arena_metric_box_visual.gd")
 const Masonry = preload("res://systems/materials/architecture/masonry_real_geometry.gd")
 const Realism = preload("res://systems/materials/architecture/realism_surface.gd")
@@ -59,13 +59,19 @@ static func _native(lib: Dictionary,id: String) -> ORMMaterial3D:
 static func _surface(lib: Dictionary,id: String,mode: int,real_geometry: bool=false,contact: float=0.0) -> Material:
 	var row: Dictionary = lib[id]
 	var base := _native(lib,id)
-	if mode!=2:
+	if mode<2:
 		return base
 	var pattern: String = row["entry"]["pattern"]
-	var relief := 0.007 if id=="concrete_rough" and not real_geometry else 0.0
+	var relief := (0.003 if mode==3 else 0.007) if id=="concrete_rough" and not real_geometry else 0.0
 	var options := {"pattern":pattern,"macro_strength":0.65,"context_strength":0.45,
 		"ground_y":0.0,"contact":contact,"contact_height_m":0.45,"real_geometry":real_geometry,
 		"relief_m":relief,"stochastic":pattern=="organic" and not real_geometry and relief==0.0,"vertex_color":id=="brick_red" and real_geometry}
+	if mode==3 and id in ["concrete_rough","concrete_smooth"]:
+		options.merge({"mineral_strength":0.65 if id=="concrete_rough" else 0.4,
+			"mineral_grain_m":0.004,"mineral_cluster_m":0.022,
+			"base_normal_factor":0.52 if id=="concrete_rough" else 0.75,
+			"base_albedo_contrast":0.72 if id=="concrete_rough" else 0.85,
+			"base_albedo_mean":0.351499 if id=="concrete_rough" else 0.304248},true)
 	var result:=Realism.create_material(base,row["depth"],options)
 	if result!=null and id=="brick_red" and real_geometry:
 		result.set_shader_parameter("tint",Color(Masonry.TINT_GAIN,Masonry.TINT_GAIN,Masonry.TINT_GAIN))
@@ -223,7 +229,7 @@ static func _paving(parent: Node3D,lib: Dictionary,mode: int) -> bool:
 
 
 static func build(lib: Dictionary,mode: int) -> Node3D:
-	if lib.size()!=IDS.size() or mode not in [0,1,2]:
+	if lib.size()!=IDS.size() or mode not in [0,1,2,3]:
 		return null
 	var scene := Node3D.new()
 	scene.name="RealismMode%d"%mode
@@ -236,7 +242,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	mortar.uv1_scale*=4.0
 	mortar.albedo_color=Color(0.58,0.56,0.52)
 	mortar.normal_scale=0.45
-	if mode==2:
+	if mode>=2:
 		brick=_surface(lib,"brick_red",mode,true,1.0)
 	elif mode==1:
 		var tinted:=brick.duplicate(false) as ORMMaterial3D
@@ -248,7 +254,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	if mode==0:
 		_wall_flat(scene,brick,mortar)
 	else:
-		var wall:=Masonry.build(WALL_W,WALL_H,brick,mortar,WINDOW,WALL_T,17322)
+		var wall:=Masonry.build(WALL_W,WALL_H,brick,mortar,WINDOW,WALL_T,17322,mode==3)
 		if wall==null:
 			scene.free()
 			return null
@@ -265,8 +271,16 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	# Deep reveals and a recessed window, with a second layer and mullion.
 	_box(scene,"WindowInterior",Vector3(1.58,0.94,0.06),Vector3(0,1.44,-0.205),_solid(Color(0.052,0.058,0.062),0.85))
+	if mode==3:
+		glass.albedo_color=Color(0.13,0.19,0.22,0.42)
+		glass.roughness=0.075
+		glass.metallic_specular=0.5
+		# Glass plane does not cast an opaque shadow over the recessed frame.
+		for x: float in [-0.40,0.40]:
+			_box(scene,"InteriorBlind",Vector3(0.71,0.80,0.014),Vector3(x,1.44,-0.175),_solid(Color(0.11,0.115,0.11),0.92))
 	for x: float in [-0.40,0.40]:
-		_box(scene,"WindowGlass",Vector3(0.735,0.83,0.025),Vector3(x,1.44,-0.145),glass,0.002 if mode>0 else 0.0)
+		var pane:=_box(scene,"WindowGlass",Vector3(0.735,0.83,0.025),Vector3(x,1.44,-0.145),glass,0.002 if mode>0 else 0.0)
+		if mode==3: pane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x: float in [-0.775,0.0,0.775]:
 		_box(scene,"WindowFrameV",Vector3(0.05,0.96,0.07),Vector3(x,1.44,-0.11),frame,0.004 if mode>0 else 0.0)
 	for y: float in [0.985,1.895]:
@@ -278,6 +292,25 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	_box(scene,"PanelDoor",Vector3(0.58,0.80,0.045),Vector3(3.18,1.17,0.185),panel,b*0.5)
 	var steel:=_native(lib,"steel_plate")
 	_box(scene,"PanelHandle",Vector3(0.025,0.15,0.035),Vector3(3.39,1.12,0.23),steel,0.004 if mode>0 else 0.0)
+	if mode==3:
+		var gasket:=_solid(Color(0.045,0.049,0.047),0.88)
+		for y: float in [0.79,1.55]:
+			_box(scene,"PanelSeal",Vector3(0.56,0.006,0.009),Vector3(3.18,y,0.212),gasket)
+		for x: float in [2.91,3.45]:
+			for y: float in [0.83,1.51]:
+				var bolt:=MeshInstance3D.new()
+				var head:=CylinderMesh.new()
+				head.top_radius=0.009
+				head.bottom_radius=0.0105
+				head.height=0.004
+				head.radial_segments=6
+				bolt.mesh=head
+				bolt.rotation.x=PI*0.5
+				bolt.position=Vector3(x,y,0.212)
+				bolt.material_override=steel
+				scene.add_child(bolt)
+		for y: float in [0.93,1.41]:
+			_box(scene,"PanelHinge",Vector3(0.045,0.055,0.033),Vector3(2.89,y,0.19),steel,0.004)
 	var pipe:=MeshInstance3D.new()
 	pipe.name="DrainPipe"
 	var cylinder:=CylinderMesh.new()
@@ -317,7 +350,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	_box(scene,"CourtyardBoundary",Vector3(0.25,1.65,10.5),Vector3(-6.3,0.825,-0.8),background,0.012)
 	# A runoff mark is attached to the actual sill: original analytic decal,
 	# not baked shadows in the albedo; only the contextual treatment uses it.
-	if mode==2 and ResourceLoader.exists("res://assets/materials/architecture/runoff_albedo.png"):
+	if mode>=2 and ResourceLoader.exists("res://assets/materials/architecture/runoff_albedo.png"):
 		var runoff:=Decal.new()
 		runoff.texture_albedo=load("res://assets/materials/architecture/runoff_albedo.png") as Texture2D
 		runoff.size=Vector3(1.55,0.075,0.56)

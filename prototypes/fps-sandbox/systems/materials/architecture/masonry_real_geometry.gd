@@ -49,7 +49,7 @@ static func _valid(width: float, height: float, thickness: float, opening: Rect2
 ## Returns null for invalid dimensions/opening/material. Opening is in wall-local XY.
 static func build(width: float, height: float, brick_material: Material,
 		mortar_material: Material = null, opening: Rect2 = Rect2(),
-		thickness: float = 0.20, seed: int = 17322) -> Node3D:
+		thickness: float = 0.20, seed: int = 17322, aged: bool = false) -> Node3D:
 	if brick_material == null or not _valid(width, height, thickness, opening):
 		return null
 	var bricks := SurfaceTool.new()
@@ -57,6 +57,8 @@ static func build(width: float, height: float, brick_material: Material,
 	var mortar := SurfaceTool.new()
 	mortar.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
+	var aged_triangle_counts := PackedInt32Array()
+	var chipped_count := 0
 	var course_count := roundi(height / PITCH_Y)
 	var open := opening != Rect2()
 	# Coordinate conversion: u is from left edge; v is from top edge, as PNG.
@@ -88,6 +90,8 @@ static func build(width: float, height: float, brick_material: Material,
 				rng.randf_range(BEVEL_MIN, BEVEL_MAX),
 				rng.randf_range(BEVEL_MIN, BEVEL_MAX))
 			var tint := rng.randf_range(0.82, TINT_GAIN) / TINT_GAIN
+			if aged:
+				tint = kiln_tint(row, col, seed) / TINT_GAIN
 			var color := Color(tint, tint, tint, 1.0)
 			for interval: Vector2 in intervals:
 				var left := maxf(u0, interval.x)
@@ -102,8 +106,20 @@ static func build(width: float, height: float, brick_material: Material,
 				if right - left < 0.012:
 					continue
 				var bounds := Rect2(left, v0 + gap.y, right-left, PITCH_Y-gap.y-gap.w)
-				_brick(bricks, bounds, Vector2(u0+PITCH_X*0.5, v0+PITCH_Y*0.5),
-					width, height, thickness, front, bevel, color)
+				var center := Vector2(u0+PITCH_X*0.5, v0+PITCH_Y*0.5)
+				var chips := Vector4.ZERO
+				# Full blocks only: keep deliberate cut edges at wall ends
+				# and opening jambs intact. A separate seed preserves R1.
+				if aged and bounds.size.x >= 0.17:
+					chips = _corner_chips(row,col,seed)
+				if chips != Vector4.ZERO:
+					var triangles := _aged_brick(bricks,bounds,center,width,height,thickness,front,bevel,color,chips)
+					aged_triangle_counts.append(triangles)
+					chipped_count += 1
+				else:
+					_brick(bricks, bounds, center,width,height,thickness,front,bevel,color)
+					if aged:
+						aged_triangle_counts.append(28)
 				count += 1
 	# Solid mortar backing, with a true through opening. It is recessed on both faces.
 	# Recess exposed backing returns too: clipped brick and mortar faces must
@@ -150,7 +166,39 @@ static func build(width: float, height: float, brick_material: Material,
 	wall.set_meta("brick_count", count)
 	wall.set_meta("brick_tint_gain", TINT_GAIN)
 	wall.set_meta("opening", opening)
+	if aged:
+		wall.set_meta("aged_triangle_counts",aged_triangle_counts)
+		wall.set_meta("chipped_count",chipped_count)
 	return wall
+
+## Low-frequency kiln batch variation with a small independent component.
+## Smooth interpolation across groups of four courses and five bricks.
+static func _kiln_sample(row: int, col: int, seed: int) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + row*12820163 + col*486187739 + 83177
+	return rng.randf_range(-1.0,1.0)
+
+static func kiln_tint(row: int, col: int, seed: int) -> float:
+	var p := Vector2(float(col)/5.0,float(row)/4.0)
+	var ix := floori(p.x)
+	var iy := floori(p.y)
+	var f := p-Vector2(ix,iy)
+	f = f*f*(Vector2(3.0,3.0)-2.0*f)
+	var a := lerpf(_kiln_sample(iy,ix,seed),_kiln_sample(iy,ix+1,seed),f.x)
+	var b := lerpf(_kiln_sample(iy+1,ix,seed),_kiln_sample(iy+1,ix+1,seed),f.x)
+	return clampf(0.965 + 0.10*lerpf(a,b,f.y) + 0.025*_kiln_sample(row,col,seed+941),0.84,1.09)
+
+static func _corner_chips(row: int,col: int,seed: int) -> Vector4:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + row*32452843 + (col+2)*49979687 + 7151
+	var chance := rng.randf()
+	var cuts := Vector4.ZERO
+	if chance < 0.20:
+		var corner := rng.randi_range(0,3)
+		cuts[corner] = rng.randf_range(0.005,0.011)
+		if chance < 0.025:
+			cuts[(corner+2)%4] = rng.randf_range(0.004,0.008)
+	return cuts
 
 ## UV affine crop in the original cell, preserving its phase and brick identity.
 ## The selected 2K mask is solid at ±.075/.022 m for all 160 cells;
@@ -222,6 +270,74 @@ static func _quad(surface: SurfaceTool, q: Array[Vector3], uv: Array[Vector2],
 		surface.set_uv(uv[i])
 		surface.set_color(color)
 		surface.add_vertex(q[i])
+
+## Cut the same corners of nested convex rings. All cuts remove material
+## within existing bounds; corresponding edges remain parallel.
+static func _clipped_ring(bounds: Rect2,z: float,width: float,height: float,cuts: Vector4) -> Array[Vector3]:
+	var corners := _ring(bounds,z,width,height)
+	var result: Array[Vector3] = []
+	for i: int in 4:
+		var p := corners[i]
+		if cuts[i] > 0.0:
+			result.append(p+(corners[(i+3)%4]-p).normalized()*cuts[i])
+			result.append(p+(corners[(i+1)%4]-p).normalized()*cuts[i])
+		else:
+			result.append(p)
+	return result
+
+static func _cap(surface: SurfaceTool,points: Array[Vector3],uv: Array[Vector2],
+		front: bool,color: Color) -> void:
+	# Convex polygon, clockwise Godot front faces, no degenerate fan edges.
+	for i: int in range(1,points.size()-1):
+		var order := [0,i+1,i] if front else [0,i,i+1]
+		for j: int in order:
+			surface.set_normal(Vector3.BACK if front else Vector3.FORWARD)
+			surface.set_uv(uv[j])
+			surface.set_color(color)
+			surface.add_vertex(points[j])
+
+static func _aged_brick(surface: SurfaceTool,bounds: Rect2,center: Vector2,
+		width: float,height: float,thickness: float,front: float,bevel: Vector4,
+		color: Color,cuts: Vector4) -> int:
+	var inner := Rect2(bounds.position+Vector2(bevel.x,bevel.y),
+		bounds.size-Vector2(bevel.x+bevel.z,bevel.y+bevel.w))
+	var depth := (bevel.x+bevel.y+bevel.z+bevel.w)*0.25
+	var rings: Array = [_clipped_ring(inner,front,width,height,cuts),
+		_clipped_ring(bounds,front-depth,width,height,cuts),
+		_clipped_ring(bounds,-thickness+depth,width,height,cuts),
+		_clipped_ring(inner,-thickness,width,height,cuts)]
+	var uvs: Array = []
+	for ring: Array[Vector3] in rings:
+		uvs.append(_uv_ring(ring,center,width,height))
+	_cap(surface,rings[0],uvs[0],true,color)
+	_cap(surface,rings[3],uvs[3],false,color)
+	var n: int = rings[0].size()
+	var uv_center := Vector2.ZERO
+	for p: Vector2 in uvs[1]:
+		uv_center += p/float(n)
+	for i: int in n:
+		var j := (i+1)%n
+		var edge: Vector3 = rings[1][j]-rings[1][i]
+		var outward := Vector3(edge.y,-edge.x,0).normalized()
+		for k: int in 3:
+			var a: Array[Vector3] = rings[k]
+			var b: Array[Vector3] = rings[k+1]
+			var au: Array[Vector2] = uvs[k]
+			var bu: Array[Vector2] = uvs[k+1]
+			var q: Array[Vector3] = [a[i],a[j],b[j],b[i]]
+			var tex: Array[Vector2] = [au[i],au[j],bu[j],bu[i]]
+			if k == 1:
+				# Interior clay crop for side faces, including diagonal
+				# chips. Moving towards polygon interior avoids zero UV area.
+				tex[2] = bu[j].lerp(uv_center,0.75)
+				tex[3] = bu[i].lerp(uv_center,0.75)
+			var direction := outward
+			if k == 0:
+				direction += Vector3.BACK
+			elif k == 2:
+				direction += Vector3.FORWARD
+			_quad(surface,q,tex,direction,color)
+	return 8*n-4
 
 static func _backing(surface: SurfaceTool, bounds: Rect2, width: float, height: float,
 		thickness: float) -> void:
