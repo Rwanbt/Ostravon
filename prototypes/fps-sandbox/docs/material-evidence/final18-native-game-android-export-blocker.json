@@ -1,0 +1,23 @@
+{
+  "qualification": "Failed local Android game export; no APK validated, installed or executed",
+  "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "target": "android",
+  "imports_expected_and_present": 126,
+  "attempts": [
+    {
+      "log_sha256": "c104445a0e501448e271f982952691379aaa5f98a5ac6d2575815b028a0dcd24",
+      "fseeko_errors": 682,
+      "alignment_error": "Could not unzip temporary unaligned APK",
+      "alternate_disk_temp": false
+    },
+    {
+      "log_sha256": "d1756b6d2822e4dffc0f4bc584a09593148dee63d194a75993c34a7f68e7c335",
+      "fseeko_errors": 688,
+      "alignment_error": "Could not unzip temporary unaligned APK",
+      "alternate_disk_temp": true
+    }
+  ],
+  "completed": false,
+  "blocker": "Android exporter failed while aligning temporary unaligned APK; cause not isolated. Standalone gallery and architecture APKs from earlier lots remain valid."
+}

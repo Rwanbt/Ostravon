@@ -16,6 +16,7 @@ import build_candidate_transfer as transfer
 SELECTION_SHA = "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53"
 TRANSFER_SHA = "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c"
 EVIDENCE = {
+    "native_game_linux": ("final18-native-game-linux-rtx3060.json","6d31fd58b46ce2ecb56ac99ac5cb41a8366b7f215275362a9de8b046b5ed14ee"),
     "native_runtime": ("final18-native-runtime-library-rtx3060.json","59d134d75938a90a375cd0ee3b2559548884f427735384e7d44c94240782f760"),
     "android_architecture": ("final18-android-architecture-mi10pro.json","fcf638cc000b92a35490d3310dd516d3c46787aeba5c25fb7c57346cfaba3c3c"),
     "android_soak": ("final18-android-soak-mi10pro.json","93477e7850a74a48fe61fe4487be38774ec9c6d8bde25e0c962bf50b7f73a3b2"),
@@ -298,6 +299,28 @@ def native_runtime_check(data,ev):
     return {"materials":18,"textures":72,"scope":"exported desktop native resources, not production promotion"}
 
 
+def native_game_linux_check(data,ev):
+    rt=ev["runtime"]; review=rt["material_review"]
+    require(rt["completed"] is True and rt["restored"] is True
+            and rt["weapon_configs"]==3 and rt["movement_ticks"]==303
+            and rt["physics_hz"]==60 and rt["os"]=="Linux"
+            and rt["renderer"]=="forward_plus" and "RTX 3060" in rt["adapter"]
+            and review["enabled"] is True and review["mapped_surface_count"]==34
+            and review["preserved_surface_count"]==22 and review["material_count"]==6
+            and review["selection_sha256"]==SELECTION_SHA
+            and is_digest(review["manifest_sha256"]) and is_digest(ev["pack_sha256"])
+            and is_digest(ev["runtime_sha256"]),"Invalid native game export evidence")
+    ids={"asphalt_road","concrete_rough","concrete_smooth","steel_plate","wood_oak","aluminum_painted"}
+    selected={r["id"]:r for r in data["materials"]}
+    require(len(review["textures"])==24 and {(r["id"],r["map"]) for r in review["textures"]}=={(i,k) for i in ids for k in MAPS}
+            and all(r["source_sha256"]==selected[r["id"]]["maps"][r["map"]]["sha256"] for r in review["textures"]),
+            "Native game map selection mismatch")
+    require(len(rt["routes"])==3 and all(r["reached"] for r in rt["routes"])
+            and len(rt["captures"])==3 and all(is_digest(c["sha256"]) for c in rt["captures"]),
+            "Incomplete native game route or captures")
+    return {"surfaces":34,"materials":6,"ticks":303,"scope":"exported Linux local arena; not full production gameplay"}
+
+
 def training_check(ev):
     runs=ev["runs"]
     require(len(runs)==2 and {r["mode"] for r in runs}=={"baseline","candidate"},
@@ -347,8 +370,9 @@ def assess(*,review,evidence_dir,root,quarantine,archive):
         gate("physical_android_smoke",lambda:android_check(data,evidence(evidence_dir,"android")))
         gate("physical_android_architecture",lambda:android_architecture_check(data,evidence(evidence_dir,"android_architecture")))
         gate("native_runtime_library",lambda:native_runtime_check(data,evidence(evidence_dir,"native_runtime")))
+        gate("native_game_linux",lambda:native_game_linux_check(data,evidence(evidence_dir,"native_game_linux")))
     else:
-        for name in ("physical_android_smoke","physical_android_architecture","native_runtime_library"):
+        for name in ("physical_android_smoke","physical_android_architecture","native_runtime_library","native_game_linux"):
             gates[name]={"status":"blocked","reason":"Exact final18 selection unavailable"}
     gate("arena_training_smoke",lambda:training_check(evidence(evidence_dir,"training")))
     gate("physical_android_gallery_60s",lambda:android_soak_check(evidence(evidence_dir,"android_soak")))
@@ -357,7 +381,7 @@ def assess(*,review,evidence_dir,root,quarantine,archive):
     gates.update({
         "physical_rtx4070":{"status":"missing","reason":"No qualified physical RTX4070 evidence in reviewed snapshot"},
         "physical_mobile":{"status":"missing","reason":"Android smoke, 60-second animated gallery and moving architectural scene passed separately; sustained mobile gameplay, additional device and iOS qualification are missing"},
-        "full_game_integration":{"status":"missing","reason":"Optional solo Arena Lab review is not production gameplay, streaming, multiplayer or full game export"},
+        "full_game_integration":{"status":"missing","reason":"Local Linux Arena Lab export passed; production gameplay, streaming, multiplayer and Android game export remain unqualified"},
         "owner_release_decision":{"status":"blocked","reason":"No explicit approved asset license and release decision in reviewed snapshot"},
     })
     technical=("exact_selection","source_audit","desktop_compression_and_pack","local_transfer",

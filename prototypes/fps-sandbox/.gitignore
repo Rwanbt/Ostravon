@@ -4,3 +4,7 @@
 # Local session handoff, never committed
 HANDOFF.local.md
 /build_info.json
+
+# Local-only reviewed candidate runtime library; not release-approved.
+/assets/materials/runtime_candidates/
+/runtime_manifest.json

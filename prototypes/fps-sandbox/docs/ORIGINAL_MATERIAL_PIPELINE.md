@@ -751,3 +751,17 @@ python tools/materials/prepare_android_review.py --source .godot/material-compre
 ```
 
 Preuves : `docs/material-evidence/{final18-native-runtime-library-rtx3060,final18-android-architecture-mi10pro}.json`. Les deux nouvelles portes de qualification passent ; 13 tests Python ciblés réussis. L'intégration des ressources natives dans le jeu, leur qualification sur mobile, le gameplay mobile complet, RTX4070, iOS et les droits restent ouverts. Aucun maître promu, aucun merge dev ni publication des assets.
+
+## P5 — Ressources natives dans un export de l'Arena Lab
+
+Mode local optionnel `--arena-runtime-material-review` ou API `set_runtime_materials_enabled(bool)`, interdit en réseau/serveur et dans les exports non marqués `material_runtime_review`. Désactivé par défaut, exclusif avec la revue historique. Chargeur natif indépendant des caches de revue : manifeste épinglé, ResourceLoader des .tres, 24 cartes des six matériaux (18 échantillonnées, six profondeurs vérifiées), 34 surfaces appliquées atomiquement, 22 préservées, restauration. Acier et chêne dupliqués en triplanaire monde sans anisotropie pour les CSG aux UV non métriques ; ressources natives intactes. Les presets habituels excluent le répertoire runtime_candidates et le manifeste ; Git les ignore.
+
+`prepare_game_runtime_review.py` produit un projet local neuf à partir des ressources de jeu versionnées et de la sélection native épinglée, exclut les sources de création et références, crée un preset Linux ou Android isolé, sans credentials ni cache. Quatre tests de préparation. Le manifeste desktop est conservé comme identité ; les sidecars sont régénérés pour la cible (72/126 imports). Données utilisateur séparées.
+
+```sh
+python tools/materials/prepare_game_runtime_review.py --source .godot/material-compressed-review/runtime-final18-v3 --out .godot/material-compressed-review/game-runtime-fresh --target linux
+```
+
+Importer le projet avec Godot puis exporter le preset "Linux local runtime review" en PCK et lancer dans un dossier isolé avec le template Linux de même nom. La scène de sonde lance le vrai Arena Lab, pilote le joueur sur trois points, contrôle les trois configurations d'armes et restaure les matériaux. RTX3060 : parcours complet 303 ticks à 60 Hz, toit 3,200016 m, 3 captures 1600×900, 34 surfaces/6 matériaux, sans erreur de script dans le second export. 27 tests Arena et 15 arsenal passent. Le premier export avait un profil de projectile sniper nul (valeur par défaut de ressource perdue en export binaire) ; ajout d'un sous-profil explicite avec les mêmes valeurs par défaut, sans modification de réglage gameplay. L'éditeur a normalisé default_bus_layout.tres dans le projet isolé ; original inchangé, équivalence audio non mesurée. Pas de bots, réseau ni benchmark de performance de jeu complet.
+
+Android : staging local et réimportation des 126 CTEX réussis, deux tentatives d'export APK ont échoué avec fseeko et "Could not unzip temporary unaligned APK" au stade d'alignement, y compris avec TMPDIR et cache sur disque. Cause non isolée, aucun APK de jeu installé ou exécuté. Les APK galerie et architecture antérieurs restent validés. Rapports : `docs/material-evidence/{final18-native-game-linux-rtx3060,final18-native-game-android-export-blocker}.json`. Le nouveau contrôle Linux natif passe ; publication/promotion restent bloquées. Aucun maître promu ni merge dev.

@@ -4,9 +4,12 @@ extends Node3D
 @export var solo_spawn: Marker3D
 @export var training_enabled := false
 @export var candidate_material_review := false
+@export var runtime_material_review := false
 
 const CandidateMaterials = preload("res://labs/arena_lab/arena_candidate_materials.gd")
+const RuntimeMaterials = preload("res://labs/arena_lab/arena_runtime_materials.gd")
 var _candidate_materials := CandidateMaterials.new()
+var _runtime_materials := RuntimeMaterials.new()
 var _network_mode := false
 
 var training: ArenaTrainingSession
@@ -24,11 +27,21 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if _player == null:
 		return
-	if DisplayServer.get_name() != "headless" and (candidate_material_review \
+	var candidate_requested := candidate_material_review \
 			or OS.get_cmdline_user_args().has("--arena-material-review") \
-			or OS.get_environment("OSTRAVON_ARENA_MATERIAL_REVIEW") == "1"):
-		if not set_candidate_materials_enabled(true):
-			push_warning(str(candidate_materials_report()["error"]))
+			or OS.get_environment("OSTRAVON_ARENA_MATERIAL_REVIEW") == "1"
+	var runtime_requested := runtime_material_review or OS.get_cmdline_user_args().has("--arena-runtime-material-review")
+	if DisplayServer.get_name() != "headless":
+		if candidate_requested and runtime_requested:
+			_candidate_materials.reject("Conflicting material review modes.")
+			_runtime_materials.reject("Conflicting material review modes.")
+			push_warning("Conflicting material review modes; neither enabled.")
+		elif runtime_requested:
+			if not set_runtime_materials_enabled(true):
+				push_warning(str(runtime_materials_report()["error"]))
+		elif candidate_requested:
+			if not set_candidate_materials_enabled(true):
+				push_warning(str(candidate_materials_report()["error"]))
 	_player.set_spawn_transform(solo_spawn.global_transform)
 	_local_input.activate()
 	var pause := PauseMenu.new()
@@ -57,6 +70,8 @@ func set_candidate_materials_enabled(enabled: bool) -> bool:
 	if enabled:
 		if _network_mode:
 			return _candidate_materials.reject("Candidate materials disabled in network mode.")
+		if _runtime_materials.report()["enabled"]:
+			return _candidate_materials.reject("Disable native runtime review first.")
 		return _candidate_materials.enable(self)
 	return _candidate_materials.disable()
 
@@ -65,9 +80,24 @@ func candidate_materials_report() -> Dictionary:
 	return _candidate_materials.report()
 
 
+func set_runtime_materials_enabled(enabled: bool) -> bool:
+	if enabled:
+		if _network_mode:
+			return _runtime_materials.reject("Native runtime materials disabled in network mode.")
+		if _candidate_materials.report()["enabled"]:
+			return _runtime_materials.reject("Disable candidate review first.")
+		return _runtime_materials.enable(self)
+	return _runtime_materials.disable()
+
+
+func runtime_materials_report() -> Dictionary:
+	return _runtime_materials.report()
+
+
 func configure_network_mode() -> void:
 	_network_mode = true
 	_candidate_materials.disable()
+	_runtime_materials.disable()
 	for path in ["Player", "FpsDebugHud", "FpsSettingsPanel", "GunplayHud"]:
 		var solo_node := get_node(path)
 		remove_child(solo_node)
