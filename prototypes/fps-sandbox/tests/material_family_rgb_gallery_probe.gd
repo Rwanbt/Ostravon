@@ -63,7 +63,7 @@ func _validate_entries(data: Variant, catalog: MaterialCatalog) -> bool:
 		return false
 	var seen := {}
 	for item: Variant in data:
-		if not item is Dictionary or item.size() != 3:
+		if not item is Dictionary or item.size() not in [3, 5]:
 			return false
 		for field: String in ["id", "revision", "source_sha256"]:
 			if not item.get(field) is String:
@@ -74,6 +74,11 @@ func _validate_entries(data: Variant, catalog: MaterialCatalog) -> bool:
 			return false
 		if (not item["revision"].begins_with(profile[4]) and not item["revision"].begins_with("refinedrgb_")) or _sha_pattern.search(item["source_sha256"]) == null:
 			return false
+		if item.size() == 5:
+			if item["revision"].begins_with("refinedrgb_") or not item.get("baseline_revision") is String or not item.get("baseline_source_sha256") is String:
+				return false
+			if _revision_pattern.search(item["baseline_revision"]) == null or _sha_pattern.search(item["baseline_source_sha256"]) == null or item["baseline_revision"] == item["revision"]:
+				return false
 		var key := "%s/%s" % [id, item["revision"]]
 		if seen.has(key):
 			return false
@@ -269,11 +274,19 @@ func _run() -> void:
 				_fail("Refinement parent missing: " + revision)
 				return
 			base = parent.material
+		elif item.has("baseline_revision"):
+			parent_revision = item["baseline_revision"]
+			var baseline := GeneratedPlasterPreview.new()
+			if baseline.load_candidate(parent_revision, path, id) != OK or baseline.source_sha != item["baseline_source_sha256"]:
+				_fail("Explicit baseline mismatch: " + parent_revision)
+				return
+			parent_sha = FileAccess.get_sha256(path.path_join(parent_revision).path_join("manifest.json"))
+			base = baseline.material
 		var record := {"id": str(id), "revision": revision, "source_sha256": review.source_sha,
 			"candidate_manifest_sha256": manifest_sha, "baseline_available": base != null,
-			"baseline_resource": base.resource_path if base != null else "", "parent_revision":parent_revision,"parent_manifest_sha256":parent_sha,
-			"baseline_label":"A / candidat parent" if not parent_revision.is_empty() else "A / maître actuel",
-			"catalog_visual_kind": entry.get("visual_kind"), "comparison": "parent/refinement A/B" if not parent_revision.is_empty() else ("A/B" if base != null else "B-only (no A master)")}
+			"baseline_resource": base.resource_path if base != null else "", "baseline_source_sha256":item.get("baseline_source_sha256", review.source_sha if not parent_revision.is_empty() else ""), "parent_revision":parent_revision,"parent_manifest_sha256":parent_sha,
+			"baseline_label":"A / candidat de référence" if item.has("baseline_revision") else ("A / candidat parent" if not parent_revision.is_empty() else "A / maître actuel"),
+			"catalog_visual_kind": entry.get("visual_kind"), "comparison": "alternative-source A/B" if item.has("baseline_revision") else ("parent/refinement A/B" if not parent_revision.is_empty() else ("A/B" if base != null else "B-only (no A master)"))}
 		_report["materials"].append(record)
 		expected_captures += 4 if base != null else 2
 		for wide: bool in [false, true]:

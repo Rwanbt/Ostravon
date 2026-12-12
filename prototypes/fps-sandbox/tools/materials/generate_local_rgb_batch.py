@@ -34,8 +34,17 @@ def sha(path):
             h.update(chunk)
     return h.hexdigest()
 
-def jobs(ids, seed):
-    return [{"id": mid, "seed": seed+list(PROMPTS).index(mid), "prompt": PREFIX+PROMPTS[mid]+SUFFIX} for mid in ids]
+REFINEMENT_PROMPTS = {
+    "asphalt_road": "A square crop of ordinary dense fine-grained asphalt wearing course, seen vertically from above. Thousands of tightly packed tiny angular crushed mineral particles in a continuous charcoal-black bitumen matrix. Mineral chips measure 2 to 6 millimeters within a 3 meter wide swatch. Small low-contrast gray speckles, uniformly compacted matte blacktop, no cobbles, no large pebbles, no outlines around stones, no cracks.",
+    "aluminum_painted": "Flat opaque light cool gray industrial powder-coated aluminum, clean satin finish, extremely subtle orange-peel microtexture, near uniform light neutral gray pigment. No metallic flakes, exposed metal, panel edges or broad stains.",
+    "technical_polymer": "Dark charcoal-black injection molded engineering plastic, fine isotropic matte stippled micrograin, very small irregular pores, a few subtle minute scuffs. Clearly darker and more diffuse than painted aluminum. No woven pattern, panel seams, bands or gradients.",
+}
+
+def jobs(ids, seed, variant="initial"):
+    prompts = PROMPTS if variant == "initial" else REFINEMENT_PROMPTS
+    if any(mid not in prompts for mid in ids):
+        raise ValueError("Material unavailable in selected prompt variant")
+    return [{"id": mid, "seed": seed+list(PROMPTS).index(mid), "prompt": PREFIX+prompts[mid]+SUFFIX, "prompt_variant":variant} for mid in ids]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -47,10 +56,11 @@ def main():
     parser.add_argument("--steps", type=int, default=8, choices=range(4,33))
     parser.add_argument("--seed", type=int, default=20261212)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--variant", choices=["initial","refinement"], default="initial")
     args = parser.parse_args()
     if len(set(args.ids)) != len(args.ids) or not 0 <= args.seed < 2**63-20:
         parser.error("Unique ids and bounded nonnegative seed required")
-    planned = jobs(args.ids, args.seed)
+    planned = jobs(args.ids, args.seed,args.variant)
     if args.dry_run:
         print(json.dumps(planned,indent=2)); return
     if not all((args.comfy,args.model_root,args.out)):

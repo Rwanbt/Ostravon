@@ -95,6 +95,28 @@ class ImportBatchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"different provenance"):
                 process_job(job,self.root,row)
 
+    def test_alternative_resume_preserves_canonical_and_sidecar(self):
+        fixture(self.folder,"soil_dry")
+        job=read_job(self.folder,"soil_dry")
+        (self.root/"incoming").mkdir()
+        canonical=self.root/"incoming"/"soil_dry_original.png"
+        canonical.write_bytes(b"existing canonical")
+        row={"errors":[],"incoming":{"sha256":hashlib.sha256(canonical.read_bytes()).hexdigest()},
+             "candidates":[{"source_sha256":job["sha256"],"origin_declared":job["origin"],
+                           "rights_declared":RIGHTS,"revision":"terrainrgb_test"}]}
+        backend=Mock()
+        with patch("import_family_rgb_batch.get_backend",return_value=backend):
+            self.assertEqual(process_job(job,self.root,row,alternative=True)["status"],"already_staged")
+            self.assertEqual(process_job(job,self.root,row,alternative=True)["status"],"already_staged")
+        alt=self.root/"incoming"/"alternatives"/"soil_dry"/job["sha256"]
+        self.assertEqual(canonical.read_bytes(),b"existing canonical")
+        self.assertEqual((alt/"original.png").read_bytes(),job["source"].read_bytes())
+        self.assertEqual((alt/"provenance.json").read_bytes(),job["sidecar"].read_bytes())
+        (alt/"provenance.json").write_bytes(b"tamper")
+        with patch("import_family_rgb_batch.get_backend",return_value=backend):
+            with self.assertRaisesRegex(ValueError,"provenance differs"):
+                process_job(job,self.root,row,alternative=True)
+
     def test_existing_audited_incoming_blocks_cross_id_duplicate(self):
         source = fixture(self.folder,"soil_dry")
         (self.root/"incoming").mkdir()

@@ -83,15 +83,40 @@ def get_backend(family):
     return importlib.import_module("prepare_"+family+"_rgb")
 
 
-def process_job(job, root, row):
+def preserve_alternative_sidecar(job, incoming):
+    target = incoming.parent/"provenance.json"
+    if target.exists() or target.is_symlink():
+        require(sha(target,65536)==job["sidecar_sha256"], "Alternative provenance differs")
+        return
+    with tempfile.TemporaryDirectory(dir=incoming.parent) as tmp:
+        path=Path(tmp)/"provenance.json"
+        path.write_bytes(safe_path(job["sidecar"],max_bytes=65536).read_bytes())
+        require(sha(path,65536)==job["sidecar_sha256"], "Sidecar changed during copy")
+        try:
+            os.link(path,target)
+        except FileExistsError:
+            require(sha(target,65536)==job["sidecar_sha256"], "Alternative provenance differs")
+
+
+def process_job(job, root, row, alternative=False):
     mid = job["id"]
     backend = get_backend(FAMILY_BY_ID[mid])
     require(not row["errors"], "Existing material has invalid audit entries")
     require(sha(job["source"],SOURCE_LIMIT)==job["sha256"]
             and sha(job["sidecar"],65536)==job["sidecar_sha256"], "Authoring files changed")
     incoming = root/"incoming"/(mid+"_original.png")
+    if alternative:
+        require(row["candidates"] and row["incoming"], "Alternative requires existing canonical source and staged candidate")
+        require(sha(incoming,SOURCE_LIMIT)==row["incoming"]["sha256"], "Canonical incoming source changed")
+        folder = safe_path(root/"incoming",directory=True)
+        for component in ("alternatives",mid,job["sha256"]):
+            folder = folder/component
+            require(not folder.is_symlink(), "Symlink alternative directory")
+            folder.mkdir(exist_ok=True)
+            safe_path(folder,directory=True)
+        incoming = folder/"original.png"
     if incoming.exists() or incoming.is_symlink():
-        require(sha(incoming,SOURCE_LIMIT)==job["sha256"], "Canonical incoming source differs")
+        require(sha(incoming,SOURCE_LIMIT)==job["sha256"], "Canonical incoming source differs" if not alternative else "Alternative source differs")
     same = [c for c in row["candidates"] if c["source_sha256"]==job["sha256"] and not c["revision"].startswith("refinedrgb_")]
     if same:
         for candidate in same:
@@ -100,9 +125,11 @@ def process_job(job, root, row):
             folder = root/"candidates"/mid/candidate["revision"]
             backend.validate(folder)
         copy_incoming(job,incoming)
+        if alternative:
+            preserve_alternative_sidecar(job,incoming)
         return {"id":mid,"status":"already_staged","source_sha256":job["sha256"],
                 "revision":same[0]["revision"]}
-    require(not row["candidates"], "Different candidate already staged for this ID")
+    require(alternative or not row["candidates"], "Different candidate already staged for this ID")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)/"candidate"
         backend.prepare(mid,job["source"],folder,job["origin"],RIGHTS)
@@ -110,6 +137,8 @@ def process_job(job, root, row):
         require(sha(job["sidecar"],65536)==job["sidecar_sha256"]
                 and sha(folder/"original.png",SOURCE_LIMIT)==job["sha256"], "Authoring files changed")
         copy_incoming(job,incoming)
+        if alternative:
+            preserve_alternative_sidecar(job,incoming)
         dest = backend.stage(folder,root/"candidates")
     return {"id":mid,"status":"staged","source_sha256":job["sha256"],"revision":dest.name}
 
@@ -125,7 +154,7 @@ def owners_from_audit(report):
     return owners
 
 
-def import_batch(folder, accepted, root=ROOT):
+def import_batch(folder, accepted, root=ROOT, alternative=False):
     folder, root = Path(folder).absolute(), Path(root).absolute()
     accepted = list(accepted)
     require(accepted and len(accepted)==len(set(accepted))
@@ -150,7 +179,7 @@ def import_batch(folder, accepted, root=ROOT):
         try:
             require(owners[job["sha256"]]=={mid}, "Cross-ID duplicate source: "+
                     ", ".join(sorted(owners[job["sha256"]])))
-            results[mid] = process_job(job,root,rows[mid])
+            results[mid] = process_job(job,root,rows[mid],alternative=True) if alternative else process_job(job,root,rows[mid])
         except (ValueError,OSError,RuntimeError) as exc:
             results[mid] = {"id":mid,"status":"error","error":str(exc)}
     return {"qualification":"Explicit visual acceptance declared by caller; rights and origin unverified; candidate only",
@@ -163,7 +192,8 @@ if __name__=="__main__":
     parser.add_argument("folder",type=Path)
     parser.add_argument("--accept",nargs="+",required=True,choices=FAMILY_BY_ID)
     parser.add_argument("--root",type=Path,default=ROOT)
+    parser.add_argument("--alternative",action="store_true",help="Preserve canonical source; stage explicitly accepted distinct source as independent candidate")
     args = parser.parse_args()
-    report = import_batch(args.folder,args.accept,args.root)
+    report = import_batch(args.folder,args.accept,args.root,args.alternative)
     print(json.dumps(report,indent=2,sort_keys=True))
     raise SystemExit(int(any(r["status"]=="error" for r in report["results"])))

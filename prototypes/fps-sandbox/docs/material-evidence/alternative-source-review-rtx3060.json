@@ -1,0 +1,781 @@
+{
+  "qualification": "Original alternative sources, CPU reproduction and GPU static A/B review, no master promotion",
+  "jobs": [
+    {
+      "id": "asphalt_road",
+      "seed": 20261313,
+      "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. A square crop of ordinary dense fine-grained asphalt wearing course, seen vertically from above. Thousands of tightly packed tiny angular crushed mineral particles in a continuous charcoal-black bitumen matrix. Mineral chips measure 2 to 6 millimeters within a 3 meter wide swatch. Small low-contrast gray speckles, uniformly compacted matte blacktop, no cobbles, no large pebbles, no outlines around stones, no cracks. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "prompt_variant": "refinement",
+      "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+      "model_files": {
+        "diffusion_models": {
+          "name": "flux3-image-klein-int8-convrot.safetensors",
+          "bytes": 5827874779
+        },
+        "text_encoders": {
+          "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        "vae": {
+          "name": "klein4b/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      },
+      "size": [
+        1152,
+        1152
+      ],
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+      "elapsed_seconds": 12.058,
+      "torch": "2.12.1+cu130",
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "review_status": "unreviewed",
+      "sidecar_sha256": "4a41b7c488f5d047115f76d83d5bf7a0da15566d64e0c1590b458a76e1c88a5c",
+      "revision": "organicrgb_dda51fbb06bd",
+      "manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+      "max_seam_ratio": 1.0694444444444444
+    },
+    {
+      "id": "aluminum_painted",
+      "seed": 20261319,
+      "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Flat opaque light cool gray industrial powder-coated aluminum, clean satin finish, extremely subtle orange-peel microtexture, near uniform light neutral gray pigment. No metallic flakes, exposed metal, panel edges or broad stains. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "prompt_variant": "refinement",
+      "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+      "model_files": {
+        "diffusion_models": {
+          "name": "flux3-image-klein-int8-convrot.safetensors",
+          "bytes": 5827874779
+        },
+        "text_encoders": {
+          "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        "vae": {
+          "name": "klein4b/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      },
+      "size": [
+        1152,
+        1152
+      ],
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+      "elapsed_seconds": 8.35,
+      "torch": "2.12.1+cu130",
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "review_status": "unreviewed",
+      "sidecar_sha256": "fba625bb72264a858575f7baed07275e380036e1ca1045669f9d35734368e6f9",
+      "revision": "equipmentrgb_c072ffad2af7",
+      "manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+      "max_seam_ratio": 1.125
+    },
+    {
+      "id": "technical_polymer",
+      "seed": 20261321,
+      "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Dark charcoal-black injection molded engineering plastic, fine isotropic matte stippled micrograin, very small irregular pores, a few subtle minute scuffs. Clearly darker and more diffuse than painted aluminum. No woven pattern, panel seams, bands or gradients. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+      "prompt_variant": "refinement",
+      "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+      "model_files": {
+        "diffusion_models": {
+          "name": "flux3-image-klein-int8-convrot.safetensors",
+          "bytes": 5827874779
+        },
+        "text_encoders": {
+          "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        "vae": {
+          "name": "klein4b/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      },
+      "size": [
+        1152,
+        1152
+      ],
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+      "elapsed_seconds": 8.154,
+      "torch": "2.12.1+cu130",
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "review_status": "unreviewed",
+      "sidecar_sha256": "bbd3501e9bce1e44a5cab5a5d6fa8ceb0b2b75f07812c9ad061b58e9138a6232",
+      "revision": "equipmentrgb_0a5402416512",
+      "manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+      "max_seam_ratio": 1.1
+    }
+  ],
+  "gallery": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "capture_settle_frames": 6,
+    "cases": [
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.9,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.0,
+            0.584970712661743,
+            0.683965802192688
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -40.5391464233398,
+            0.0,
+            0.0
+          ],
+          "shape": "Sol UV (2 m)",
+          "target_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+        "comparison": "alternative-source A/B",
+        "file": "asphalt_road_organicrgb_dda51fbb06bd_near_a.png",
+        "id": "asphalt_road",
+        "label": "A / candidat de référence",
+        "revision": "organicrgb_dda51fbb06bd",
+        "sha256": "afd91f6516678e52aa959f3c26715b8305684d087e50a1eb2e4acf37b77abd7e",
+        "side": "a",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+        "uv1_scale": [
+          0.666666686534882,
+          0.666666686534882,
+          0.666666686534882
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.9,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.0,
+            0.584970712661743,
+            0.683965802192688
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -40.5391464233398,
+            0.0,
+            0.0
+          ],
+          "shape": "Sol UV (2 m)",
+          "target_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+        "comparison": "alternative-source A/B",
+        "file": "asphalt_road_organicrgb_dda51fbb06bd_near_b.png",
+        "id": "asphalt_road",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "organicrgb_dda51fbb06bd",
+        "sha256": "0967a3d646b54af88ba22542eaed0e4066a9f592fa21b4618550c3025a97339e",
+        "side": "b",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+        "uv1_scale": [
+          0.666666686534882,
+          0.666666686534882,
+          0.666666686534882
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 12.0,
+          "extent_m": 20.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.0,
+            7.79961013793945,
+            9.11954402923584
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -40.5391464233398,
+            0.0,
+            0.0
+          ],
+          "shape": "Sol UV (20 m)",
+          "target_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+        "comparison": "alternative-source A/B",
+        "file": "asphalt_road_organicrgb_dda51fbb06bd_wide_a.png",
+        "id": "asphalt_road",
+        "label": "A / candidat de référence",
+        "revision": "organicrgb_dda51fbb06bd",
+        "sha256": "d13c1af094e6e065a7b203b0b61a5182c62e953f3e5c37bbd6442315baaa3eb8",
+        "side": "a",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+        "uv1_scale": [
+          6.66666698455811,
+          6.66666698455811,
+          6.66666698455811
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 12.0,
+          "extent_m": 20.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.0,
+            7.79961013793945,
+            9.11954402923584
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -40.5391464233398,
+            0.0,
+            0.0
+          ],
+          "shape": "Sol UV (20 m)",
+          "target_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+        "comparison": "alternative-source A/B",
+        "file": "asphalt_road_organicrgb_dda51fbb06bd_wide_b.png",
+        "id": "asphalt_road",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "organicrgb_dda51fbb06bd",
+        "sha256": "b68b2710a8f3b65b7cf4dc1fcd201ba76a2082d69b95bbc36fc57f6ff487c9f8",
+        "side": "b",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+        "uv1_scale": [
+          6.66666698455811,
+          6.66666698455811,
+          6.66666698455811
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.45,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.108813807368279,
+            1.08482038974762,
+            0.435255229473114
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791198730469,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+        "comparison": "alternative-source A/B",
+        "file": "aluminum_painted_equipmentrgb_c072ffad2af7_near_a.png",
+        "id": "aluminum_painted",
+        "label": "A / candidat de référence",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "sha256": "c18a0571d8ebe6a968129a8eaa6626db92d81c5acbec548827a2b408a08d2a7c",
+        "side": "a",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+        "uv1_scale": [
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.45,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.108813807368279,
+            1.08482038974762,
+            0.435255229473114
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791198730469,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+        "comparison": "alternative-source A/B",
+        "file": "aluminum_painted_equipmentrgb_c072ffad2af7_near_b.png",
+        "id": "aluminum_painted",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "sha256": "258a6017674c28d8510e554e5b1934e57ddaebb57542d43a16abaa10cacbb7ee",
+        "side": "b",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+        "uv1_scale": [
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 2.8,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.677063703536987,
+            1.26666033267975,
+            2.70825481414795
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791007995605,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+        "comparison": "alternative-source A/B",
+        "file": "aluminum_painted_equipmentrgb_c072ffad2af7_wide_a.png",
+        "id": "aluminum_painted",
+        "label": "A / candidat de référence",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "sha256": "3f9531ad630bed256dcf6b9d8fc78e8c1da861f3e72bda68b3d075b3e580b85e",
+        "side": "a",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+        "uv1_scale": [
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 2.8,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.677063703536987,
+            1.26666033267975,
+            2.70825481414795
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791007995605,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+        "comparison": "alternative-source A/B",
+        "file": "aluminum_painted_equipmentrgb_c072ffad2af7_wide_b.png",
+        "id": "aluminum_painted",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "sha256": "8c85ed2b42ae5123864b039c789e07864223f37b4e64f605a183a89e6e5ac1ef",
+        "side": "b",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+        "uv1_scale": [
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.9,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.217627614736557,
+            1.11964082717896,
+            0.870510458946228
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791198730469,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+        "comparison": "alternative-source A/B",
+        "file": "technical_polymer_equipmentrgb_0a5402416512_near_a.png",
+        "id": "technical_polymer",
+        "label": "A / candidat de référence",
+        "revision": "equipmentrgb_0a5402416512",
+        "sha256": "75eaa14fc62cf374149b553a2b0dc248199a7e9cb1580c9885b80f6862069a4a",
+        "side": "a",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+        "uv1_scale": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 0.9,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.217627614736557,
+            1.11964082717896,
+            0.870510458946228
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791198730469,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "near"
+        },
+        "candidate_manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+        "comparison": "alternative-source A/B",
+        "file": "technical_polymer_equipmentrgb_0a5402416512_near_b.png",
+        "id": "technical_polymer",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "equipmentrgb_0a5402416512",
+        "sha256": "bfcd0a75e029a2c64733709efbb7f42347701fb3ce8fc9f5cedba7a180bde1e5",
+        "side": "b",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+        "uv1_scale": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 2.8,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.677063703536987,
+            1.26666033267975,
+            2.70825481414795
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791007995605,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+        "comparison": "alternative-source A/B",
+        "file": "technical_polymer_equipmentrgb_0a5402416512_wide_a.png",
+        "id": "technical_polymer",
+        "label": "A / candidat de référence",
+        "revision": "equipmentrgb_0a5402416512",
+        "sha256": "fb7b65455651db0e8eb2ebdafc114909631a4462a26d673e0ae83fde586a9931",
+        "side": "a",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+        "uv1_scale": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "anisotropy": 0.0,
+        "anisotropy_enabled": false,
+        "camera": {
+          "distance_m": 2.8,
+          "extent_m": 2.0,
+          "far_clip_m": 4000.0,
+          "fov_degrees": 48.0,
+          "near_clip_m": 0.0500000007450581,
+          "position_m": [
+            0.677063703536987,
+            1.26666033267975,
+            2.70825481414795
+          ],
+          "projection": "perspective",
+          "rotation_degrees": [
+            -4.43791007995605,
+            14.0362434387207,
+            0.0
+          ],
+          "shape": "Plan UV (2 m)",
+          "target_m": [
+            0.0,
+            1.04999995231628,
+            0.0
+          ],
+          "view": "wide"
+        },
+        "candidate_manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+        "comparison": "alternative-source A/B",
+        "file": "technical_polymer_equipmentrgb_0a5402416512_wide_b.png",
+        "id": "technical_polymer",
+        "label": "B / candidat RGB non qualifié",
+        "revision": "equipmentrgb_0a5402416512",
+        "sha256": "76f761f97019cea41e472fba57f3654da8b0273ac953c414e465dfe6bbd3ad14",
+        "side": "b",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+        "uv1_scale": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    ],
+    "completed": true,
+    "expected_captures": 12,
+    "input": "res://.godot/material-family-rgb/p3-second-pass/gallery-jobs.json",
+    "input_sha256": "a8faeac2aa62034e8ab5316801074dd4bd74381c373cedba3092f147f386e4b1",
+    "light": {
+      "ambient_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ambient_energy": 0.649999976158142,
+      "fill_energy": 0.0,
+      "name": "neutral daylight",
+      "sky_ground_bottom_color": [
+        0.119999997317791,
+        0.119999997317791,
+        0.119999997317791
+      ],
+      "sky_ground_horizon_color": [
+        0.439999997615814,
+        0.439999997615814,
+        0.439999997615814
+      ],
+      "sky_horizon_color": [
+        0.769999980926514,
+        0.769999980926514,
+        0.769999980926514
+      ],
+      "sky_top_color": [
+        0.419999986886978,
+        0.419999986886978,
+        0.419999986886978
+      ],
+      "sun_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sun_energy": 1.39999997615814,
+      "sun_rotation_degrees": [
+        -45.0,
+        -34.9999961853027,
+        0.0
+      ],
+      "tonemap": "AGX"
+    },
+    "materials": [
+      {
+        "baseline_available": true,
+        "baseline_label": "A / candidat de référence",
+        "baseline_resource": "",
+        "baseline_source_sha256": "633dfa2db91a28d9d79b94c9ee25e807cd566025c0ff96ba54e1b2a15dd7f048",
+        "candidate_manifest_sha256": "dda51fbb06bdc48cb4c2e0fe26f993fc86c7dc8c7a55d13a005f0b0498f2e93c",
+        "catalog_visual_kind": "original",
+        "comparison": "alternative-source A/B",
+        "id": "asphalt_road",
+        "parent_manifest_sha256": "311720d1dc829e36871516c4854789ed20bd1541fdd5d599608825ea349c6633",
+        "parent_revision": "refinedrgb_311720d1dc82",
+        "revision": "organicrgb_dda51fbb06bd",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279"
+      },
+      {
+        "baseline_available": true,
+        "baseline_label": "A / candidat de référence",
+        "baseline_resource": "",
+        "baseline_source_sha256": "338815e7494aee2d4fcaca7d80fa36ac5c82f3a8499fb66409bdb07433b23c3f",
+        "candidate_manifest_sha256": "c072ffad2af7bdcfa4aa0a51159a70649381a817e9337426aed9df9e6a3e63f9",
+        "catalog_visual_kind": "pending",
+        "comparison": "alternative-source A/B",
+        "id": "aluminum_painted",
+        "parent_manifest_sha256": "e4d2cf618dc7f3cef734077b43dc9baf506272a55dd0b82522eee94de3f2d580",
+        "parent_revision": "refinedrgb_e4d2cf618dc7",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05"
+      },
+      {
+        "baseline_available": true,
+        "baseline_label": "A / candidat de référence",
+        "baseline_resource": "",
+        "baseline_source_sha256": "534f4604627496a81a8bbbd010a78478600218f87a0162b37e48e17dfcb45f38",
+        "candidate_manifest_sha256": "0a5402416512f08cb280b6cec6b9b914f2293f5dc69c7dcd8b3378f63ef4a890",
+        "catalog_visual_kind": "native",
+        "comparison": "alternative-source A/B",
+        "id": "technical_polymer",
+        "parent_manifest_sha256": "c9e0bbb89ea9e5091f93d69a79e378674dfaecdc17fa643949a85976a46dd9da",
+        "parent_revision": "refinedrgb_c9e0bbb89ea9",
+        "revision": "equipmentrgb_0a5402416512",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094"
+      }
+    ],
+    "projection_policy": "matched metric flat UV",
+    "provenance_verified": false,
+    "renderer": "forward_plus",
+    "requested": [
+      {
+        "baseline_revision": "refinedrgb_311720d1dc82",
+        "baseline_source_sha256": "633dfa2db91a28d9d79b94c9ee25e807cd566025c0ff96ba54e1b2a15dd7f048",
+        "id": "asphalt_road",
+        "revision": "organicrgb_dda51fbb06bd",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279"
+      },
+      {
+        "baseline_revision": "refinedrgb_e4d2cf618dc7",
+        "baseline_source_sha256": "338815e7494aee2d4fcaca7d80fa36ac5c82f3a8499fb66409bdb07433b23c3f",
+        "id": "aluminum_painted",
+        "revision": "equipmentrgb_c072ffad2af7",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05"
+      },
+      {
+        "baseline_revision": "refinedrgb_c9e0bbb89ea9",
+        "baseline_source_sha256": "534f4604627496a81a8bbbd010a78478600218f87a0162b37e48e17dfcb45f38",
+        "id": "technical_polymer",
+        "revision": "equipmentrgb_0a5402416512",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094"
+      }
+    ],
+    "resolution": [
+      960,
+      540
+    ],
+    "review_only": true,
+    "schema_version": 1,
+    "warmup_frames": 24
+  },
+  "gallery_manifest_sha256": "89b4ed264ad1608d0736b7b327390a8aec3959123c037cd1b0bb9cbdec2270bd",
+  "audit": {
+    "candidate_count": 48,
+    "duplicate_sources_across_ids": {},
+    "error_count": 0,
+    "full_rebuild": false,
+    "incoming_only_ids": 0,
+    "missing_source_ids": 0,
+    "planned": 18,
+    "qualification": "Declared provenance and rights unverified; metadata/hash audit only.",
+    "staged_ids": 18
+  },
+  "visual_review": {
+    "asphalt_road": "Finer aggregate, darker continuous asphalt; some periodic bands remain.",
+    "aluminum_painted": "Lighter pigment, but strong low-frequency grid reintroduced.",
+    "technical_polymer": "Clearly darker and distinct from aluminum, but a horizontal band remains."
+  }
+}

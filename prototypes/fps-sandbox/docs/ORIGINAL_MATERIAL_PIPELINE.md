@@ -613,3 +613,21 @@ godot --display-driver x11 --disable-vsync --path . --rendering-method forward_p
 ```
 
 Suite : correction des raccords perceptuels directionnels et des mipmaps/filtrage, nouvelle source asphalte plus fine si nécessaire, variantes artistiques structurées brique/pavé/enduit, variation spatiale terrain. Puis qualification des imports GPU compressés, scènes mixtes, budgets et RTX4070. Aucune promotion de maître ni merge dev.
+
+## P3/P4 — Variantes originales et premiers imports compressés
+
+Trois nouvelles sources FLUX.3 locales natives 1152² : asphalte fin, aluminium peint gris clair, polymère anthracite. Le mode `--variant refinement` emploie trois prompts dédiés. L'importeur `--alternative` exige une source canonique et un candidat existants, préserve les anciens fichiers, enregistre l'original et le sidecar de provenance dans `incoming/alternatives/<id>/<sha256>/`, et utilise le même contrat de famille avec une nouvelle identité. Les trois révisions sont validées par reproduction et raccords au seuil 1,5 ; réimport idempotent. Audit : 18/18 IDs, 48 révisions, zéro erreur/doublon inter-ID. Galerie 12 captures réelles RTX3060 (2 distances × 3 matériaux × A/B contre candidat raffiné antérieur). Asphalte plus crédible et fin ; aluminium/polymère distincts mais bandes lumineuses réintroduites, à raffiner avant promotion. Voir `docs/material-evidence/alternative-source-review-rtx3060.json`.
+
+`directional_tile_diagnostics.py` analyse albédo, normales et ORM à plusieurs niveaux de mip CPU, en comparant bandes larges et anomalie de bord. Le diagnostic carbone/tissu ne montre pas de saut de raccord sévère : il révèle une composante de rugosité basse fréquence persistante (écart-type approximatif 0,0122/0,0124), et une variation de longueur résultante des normales du tissu aux mips. Une isolation GPU rugosité constante / normales désactivées doit précéder la correction ; aucune correction directionnelle supplémentaire n'est revendiquée. Rapport synthétique `docs/material-evidence/directional-grid-diagnostic.json`.
+
+P4 démarré : `stage_compressed_review.py` prépare un projet Godot isolé sous .godot, sans modifier la bibliothèque de production. Import réel des 15 révisions raffinées antérieures, 60 cartes runtime 1K, desktop BPTC/RGTC, profondeur lossless, 11 niveaux de mipmaps (base incluse). La sonde `tests/material_compressed_review_probe.gd` est copiée dans le projet isolé et exécutée avec Forward+ RTX3060. 60/60 textures chargées, 80,001 Mio de payload d'image total (environ 5,33 Mio par matériau), 77 871 174 octets de fichiers ctex. Erreur absolue moyenne 8 bits médiane/max par carte : albédo 1,2257/2,8951 ; normales RG 1,5924/5,8197 ; ORM 0,5238/0,7577 ; profondeur 0/0. Ces valeurs ne mesurent ni les erreurs angulaires ni le réalisme ou les performances. Pas de mesure de VRAM totale. Les fichiers source sont lus directement seulement pour l'audit isolé, non en export. La première erreur de compilation de la sonde a été corrigée (format image retourné sous forme d'enum). Import mobile, qualification visuelle/temporelle et scènes mixtes restent ouverts.
+
+```sh
+python tools/materials/import_family_rgb_batch.py .godot/material-family-rgb/p3-second-pass --alternative --accept asphalt_road aluminum_painted technical_polymer
+python tools/materials/stage_compressed_review.py --out .godot/material-compressed-review/fresh
+godot --headless --path .godot/material-compressed-review/fresh --editor --import
+cp tests/material_compressed_review_probe.gd .godot/material-compressed-review/fresh/review_probe.gd
+godot --display-driver x11 --path .godot/material-compressed-review/fresh --rendering-method forward_plus --script res://review_probe.gd
+```
+
+Preuves dans `docs/material-evidence/compressed-review-rtx3060.json`. Les sources et projets isolés restent ignorés par Git ; aucun maître promu, aucun merge dev. Les trois variantes nouvelles, les briques/pavés/enduit, le mobile et la RTX4070 ne sont pas inclus dans le premier test de compression.
