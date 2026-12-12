@@ -1,0 +1,153 @@
+{
+  "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "assertions_godot": 154,
+  "cache_limits": {
+    "entries": 2,
+    "estimated_mesh_payload_bytes": 16777216
+  },
+  "cases": [
+    {
+      "active_tiles": 3,
+      "budget": 300000,
+      "cache": {
+        "builds": 1,
+        "bytes_estimate": 3364512,
+        "entries": 1,
+        "evictions": 0,
+        "hits": 1,
+        "leases": 1
+      },
+      "camera_local": "(0.35, 1.0, 0.2)",
+      "far_radius": 1.07819283008575,
+      "id": "cobble_stone_budget",
+      "sha256": "80c6897b96b00904fae402f30115fde7202d870a72a2fc48b0874d0c0f3f5653",
+      "triangles": 227226
+    },
+    {
+      "active_tiles": 0,
+      "budget": 72,
+      "cache": {
+        "builds": 1,
+        "bytes_estimate": 3364512,
+        "entries": 1,
+        "evictions": 0,
+        "hits": 1,
+        "leases": 0
+      },
+      "camera_local": "(0.35, 1.0, 0.2)",
+      "far_radius": 0.0,
+      "id": "cobble_stone_flat",
+      "sha256": "d3d77175ded9d68ebf6a7945f0548dd0a9014b13aa1b83b1d74dcf6f9daacddb",
+      "triangles": 72
+    },
+    {
+      "active_tiles": 0,
+      "budget": 300000,
+      "cache": {
+        "builds": 1,
+        "bytes_estimate": 3364512,
+        "entries": 1,
+        "evictions": 0,
+        "hits": 1,
+        "leases": 0
+      },
+      "camera_local": "(0.35, 5.0, 0.2)",
+      "far_radius": 2.2,
+      "id": "cobble_stone_far",
+      "sha256": "3c88817ea1082ad08ae17230769b61b5e2a31216da8854589ec2c9de6b2afe03",
+      "triangles": 72
+    },
+    {
+      "active_tiles": 3,
+      "budget": 300000,
+      "cache": {
+        "builds": 2,
+        "bytes_estimate": 7124848,
+        "entries": 2,
+        "evictions": 0,
+        "hits": 2,
+        "leases": 1
+      },
+      "camera_local": "(0.35, 1.0, 0.2)",
+      "far_radius": 1.07819283008575,
+      "id": "brick_red_budget",
+      "sha256": "cf8ebf82f59db46a4df984731d8c740ef6cf1e782ed705ea3fb45348b2c2b17b",
+      "triangles": 254214
+    },
+    {
+      "active_tiles": 0,
+      "budget": 72,
+      "cache": {
+        "builds": 2,
+        "bytes_estimate": 7124848,
+        "entries": 2,
+        "evictions": 0,
+        "hits": 2,
+        "leases": 0
+      },
+      "camera_local": "(0.35, 1.0, 0.2)",
+      "far_radius": 0.0,
+      "id": "brick_red_flat",
+      "sha256": "a1b12ded4cf1cbbeb35d9113a8f24577096a5aa5516b498909535ce79852034a",
+      "triangles": 72
+    },
+    {
+      "active_tiles": 0,
+      "budget": 300000,
+      "cache": {
+        "builds": 2,
+        "bytes_estimate": 7124848,
+        "entries": 2,
+        "evictions": 0,
+        "hits": 2,
+        "leases": 0
+      },
+      "camera_local": "(0.35, 5.0, 0.2)",
+      "far_radius": 2.2,
+      "id": "brick_red_far",
+      "sha256": "58230406f184f80a6f82614949c17922a74e4319913dd5308850ea54d914ceaa",
+      "triangles": 72
+    }
+  ],
+  "comparison": {
+    "brick_red": {
+      "mean_abs_rgb_budget_vs_flat_8bit": [
+        0.00953125,
+        0.017174479166666666,
+        0.02623263888888889
+      ]
+    },
+    "cobble_stone": {
+      "mean_abs_rgb_budget_vs_flat_8bit": [
+        0.008072916666666667,
+        0.0070182291666666665,
+        0.005989583333333334
+      ]
+    }
+  },
+  "qualification": "editor-only conservative submitted geometry budget; not measured GPU memory, frame time, frustum culling or temporal realism",
+  "randomized_policy_cases": 1000,
+  "renderer": "forward_plus",
+  "resolution": [
+    640,
+    360
+  ],
+  "traversal": {
+    "border_samples": 61710,
+    "budget": 300000,
+    "cache": {
+      "builds": 1,
+      "bytes_estimate": 3364512,
+      "entries": 1,
+      "evictions": 0,
+      "hits": 1,
+      "leases": 1
+    },
+    "max_border_error_m": 1.98103670068228e-09,
+    "mesh_triangles": 75720,
+    "peak_active": 3,
+    "peak_triangles": 227226,
+    "samples": 121,
+    "tiles": 36
+  }
+}

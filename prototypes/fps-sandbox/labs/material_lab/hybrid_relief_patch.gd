@@ -91,16 +91,17 @@ static func mesh_from_depth(image: Image, relief_m: float, count: int) -> ArrayM
 	return mesh
 
 
-static func build(review: GeneratedPlasterPreview, count: int = 256) -> HybridReliefPatch:
-	if review == null or not review.is_relief_study or review.material == null:
+static func build(review: GeneratedPlasterPreview, count: int = 256, defer_mesh: bool = false) -> HybridReliefPatch:
+	if review == null or not review.is_relief_study or review.material == null or count not in [0,128,256]:
 		return null
 	var contract: Array = GeneratedPlasterPreview.STRUCTURED.get(str(review.material_id),[])
 	if contract.is_empty():
 		return null
-	var mesh := ADAPTIVE.new().build(review.relief_depth_image,float(contract[3])) as ArrayMesh if count == 0 \
-		else mesh_from_depth(review.relief_depth_image,float(contract[3]),count)
-	if mesh == null:
-		return null
+	var mesh: ArrayMesh
+	if not defer_mesh:
+		mesh = build_geometry(review,count)
+		if mesh == null:
+			return null
 	var native := MaterialVisuals.variant(review.material,TILE_M,1.0) as ORMMaterial3D
 	native.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	# All modes share the identical UVs and normal data; disable colour variation
@@ -135,7 +136,19 @@ static func build(review: GeneratedPlasterPreview, count: int = 256) -> HybridRe
 	return patch
 
 
+static func build_geometry(review: GeneratedPlasterPreview,count: int) -> ArrayMesh:
+	if review == null or not review.is_relief_study:
+		return null
+	var contract: Array = GeneratedPlasterPreview.STRUCTURED.get(str(review.material_id),[])
+	if contract.is_empty():
+		return null
+	return ADAPTIVE.new().build(review.relief_depth_image,float(contract[3])) as ArrayMesh if count == 0 \
+		else mesh_from_depth(review.relief_depth_image,float(contract[3]),count)
+
+
 func set_detail(detail: Detail) -> void:
+	if detail == Detail.GEOMETRY and geometry_node.mesh == null:
+		detail = Detail.PARALLAX
 	progressive_active = false
 	current_detail = detail
 	geometry_node.material_override = native_material
@@ -179,21 +192,35 @@ func minimum_top_distance(camera_world: Vector3) -> float:
 	return (delta-nearest).length()
 
 
-func update_progressive(camera_world: Vector3) -> void:
-	if not camera_world.is_finite() or progressive_material == null:
+func update_progressive(camera_world: Vector3, near_m: float = MORPH_NEAR, far_m: float = MORPH_FAR, enabled: bool = true) -> void:
+	if not camera_world.is_finite() or progressive_material == null or not is_finite(near_m) \
+			or not is_finite(far_m) or near_m < 0.0 or far_m <= near_m:
 		return
-	progressive_active = true
-	progressive_min_distance = minimum_top_distance(camera_world)
+	configure_progressive_shader(camera_world,near_m,far_m,enabled)
+	apply_progressive_state(minimum_top_distance(camera_world),far_m,enabled)
+
+
+func configure_progressive_shader(camera_world: Vector3,near_m: float,far_m: float,enabled: bool) -> void:
 	progressive_material.set_shader_parameter("detail_camera_world",camera_world)
-	# Keep geometry until every vertex is flat. Shared shader on both meshes
-	# makes the topology switch independent of a native/custom material switch.
-	var needs_geometry := progressive_min_distance < MORPH_FAR
-	geometry_node.material_override = progressive_material
-	flat_node.material_override = progressive_material
-	geometry_node.visible = needs_geometry
-	flat_node.visible = not needs_geometry
+	progressive_material.set_shader_parameter("morph_near_m",near_m)
+	progressive_material.set_shader_parameter("morph_far_m",far_m)
+	progressive_material.set_shader_parameter("geometry_gain",1.0 if enabled else 0.0)
+
+
+func apply_progressive_state(distance_m: float,far_m: float,enabled: bool) -> void:
+	progressive_min_distance = distance_m
+	if not progressive_active:
+		geometry_node.material_override = progressive_material
+		flat_node.material_override = progressive_material
+	progressive_active = true
+	# Keep geometry until every vertex is flat. Shared shader on both meshes.
+	var needs_geometry := enabled and distance_m < far_m and geometry_node.mesh != null
+	if geometry_node.visible != needs_geometry:
+		geometry_node.visible = needs_geometry
+	if flat_node.visible == needs_geometry:
+		flat_node.visible = not needs_geometry
 	current_detail = Detail.GEOMETRY if needs_geometry else Detail.PARALLAX
-	if not needs_geometry and progressive_min_distance >= 12.0:
+	if not needs_geometry and distance_m >= 12.0:
 		current_detail = Detail.NORMAL
 
 

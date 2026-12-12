@@ -40,6 +40,10 @@ func _ready() -> void:
 	lights.item_selected.connect(func(i: int):
 		for stage: MaterialLabStage in stages:
 			stage.set_light(i))
+	var budget_button := Button.new()
+	budget_button.text = "Budget multi-tuiles"
+	budget_button.pressed.connect(func(): get_tree().change_scene_to_file("res://labs/material_lab/relief_budget_gallery.tscn"))
+	toolbar.add_child(budget_button)
 	var back := Button.new()
 	back.text = "Retour au lab"
 	back.pressed.connect(func(): get_tree().change_scene_to_file(LAB))

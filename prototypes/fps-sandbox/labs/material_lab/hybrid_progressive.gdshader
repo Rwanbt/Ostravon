@@ -16,13 +16,14 @@ uniform float fade_end_m : hint_range(2.0, 40.0) = 12.0;
 uniform vec3 detail_camera_world;
 uniform float morph_near_m = 1.4;
 uniform float morph_far_m = 2.2;
+uniform float geometry_gain = 1.0;
 varying float geometry_weight;
 
 void vertex() {
 	// Evaluate at the undeformed top plane, not at the current depth.
 	// The explicit camera also stays identical in shadow passes.
 	vec3 top = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz;
-	geometry_weight = 1.0 - smoothstep(morph_near_m, morph_far_m, distance(top, detail_camera_world));
+	geometry_weight = geometry_gain * (1.0 - smoothstep(morph_near_m, morph_far_m, distance(top, detail_camera_world)));
 	VERTEX.y *= geometry_weight;
 	surface_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
