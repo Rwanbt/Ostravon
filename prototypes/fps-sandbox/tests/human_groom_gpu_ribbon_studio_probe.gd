@@ -81,6 +81,95 @@ func _compare_lods(before: Dictionary, token: int) -> void:
 	print("Human groom GPU LOD screen: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
+func _compare_cached_lods(before: Dictionary, token: int) -> void:
+	var backend = lab.backend
+	var bounds: AABB = backend._ribbon_metrics.bounds
+	var target: Vector3 = lab.preview.target
+	var count: int = backend.fiber_stats.fibers
+	expect(not backend.switch_prebuilt_ribbon_lod(2),"Strict cold miss never builds")
+	var prewarm: Dictionary = backend.prewarm_ribbon_lods()
+	if not expect(not prewarm.is_empty() and prewarm.get("cached_levels",[]).size()==3,"All three LODs prebuilt"):
+		quit(1)
+		return
+	print("LOD PREWARM ",JSON.stringify(prewarm))
+	var nodes: Dictionary = {}
+	var switches: Array[float] = []
+	var frame_wall: Array[float] = []
+	# First render each resident level before timing switches; first-draw
+	# pipeline setup can differ from already-rendered cached transitions.
+	for level: int in [1,2,0]:
+		expect(backend.switch_prebuilt_ribbon_lod(level),"Resident level first draw")
+		for i: int in 8:
+			await _frame()
+	for repeat: int in 4:
+		for mode: int in [12,13,11]:
+			var started: int = Time.get_ticks_usec()
+			lab.fiber_lod_menu.select(mode)
+			lab.fiber_lod_menu.item_selected.emit(mode)
+			switches.append((Time.get_ticks_usec()-started)/1000.0)
+			var id: int = backend._ribbon_node.get_instance_id()
+			expect(not nodes.has(mode) or nodes[mode]==id,"Cached node identity stable")
+			nodes[mode] = id
+			expect(backend.fiber_stats.get("ribbon_cache_hit",false) and backend._ribbon_source_token==token and backend.fiber_stats.get("ribbon_build_ms",-1)==0 and backend.fiber_stats.get("ribbon_lod_select_ms",-1)==0,"No CPU rebuild during cached transition")
+			var visible: int = 0
+			for child: Node in backend.fiber_node.get_children():
+				if child is Node3D and child.visible:
+					visible += 1
+			expect(visible==1,"Exactly one visible cached ribbon representation")
+			expect(backend.fiber_stats.get("ribbon_fast_switch",false),"UI uses strict resident path")
+			await _frame()
+			frame_wall.append((Time.get_ticks_usec()-started)/1000.0)
+	print("LOD WARM SWITCH ",JSON.stringify(_summary(switches)))
+	v.scaling_3d_scale = 1.0
+	RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(),true)
+	var rows: Array[Dictionary] = []
+	for distance: float in [0.95,2.1]:
+		lab.preview.frame(target,distance,true)
+		lab.preview.camera.force_update_transform()
+		var px: float = Lod.projected_diameter_px(bounds,backend.body.global_transform,lab.preview.camera)
+		var level: int = Lod.choose_level(px)
+		var row: Dictionary = {"distance_m":distance,"projected_bounds_px":px,"chosen_level":level,"conditions":[]}
+		if not expect(level>0,"Projected reduced LOD"):
+			quit(1)
+			return
+		for condition: String in ["reference","reduced","volume"]:
+			var mode: int = 11 if condition=="reference" else 11+level
+			backend.set_ribbon_lod_coverage(false)
+			lab.fiber_lod_menu.select(mode)
+			lab.fiber_lod_menu.item_selected.emit(mode)
+			if condition=="volume":
+				if not expect(backend.set_ribbon_lod_coverage(true) and is_instance_valid(backend._ribbon_coverage.get("node")) and backend._ribbon_coverage.node.visible,"Complementary volume active"):
+					quit(1)
+					return
+			var stats: Dictionary = backend.fiber_stats.duplicate(true)
+			var expected_count: int = count if mode==11 else (count/2 if mode==12 else count/4)
+			expect(stats.fibers==expected_count and backend._ribbon_source_token==token,"Same source and expected visible fibers")
+			for view_name: String in ["Front","Left"]:
+				lab.preview.view(view_name)
+				lab.preview.camera.force_update_transform()
+				var stem: String = "%d-%s-"%[roundi(distance*100),view_name.to_lower()]
+				if condition=="reference":
+					backend.fiber_node.hide()
+					await _image_for(stem+"bare")
+					backend.fiber_node.show()
+				await _image_for(stem+condition)
+			var timing: Dictionary = await _time_render(true)
+			row.conditions.append({"condition":condition,"mode":mode,"fibers":stats.fibers,"triangles":stats.triangles,"timing":timing})
+		rows.append(row)
+		print("LOD CACHE VIEW ",JSON.stringify(row))
+	backend.set_ribbon_lod_coverage(false)
+	lab.fiber_lod_menu.select(11)
+	lab.fiber_lod_menu.item_selected.emit(11)
+	expect(lab.identity.groom.to_dictionary()==before and backend._ribbon_source_token==token and backend._ribbon_node.get_instance_id()==nodes[11],"Source and prebuilt reference unchanged")
+	var file := FileAccess.open(output.path_join("lod-cache-review.json"),FileAccess.WRITE)
+	if file==null:
+		failures += 1
+	else:
+		file.store_string(JSON.stringify({"prewarm_ms":prewarm.prewarm_ms,"raw_bytes":prewarm.cache_bytes,"switch_ms":_summary(switches),"switch_frame_wall_ms":_summary(frame_wall),"rows":rows,"size":[SIZE.x,SIZE.y],"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures},"\t"))
+		file.close()
+	print("Human groom GPU LOD cache: %d passed, %d failed"%[checks-failures,failures])
+	quit(0 if failures==0 else 1)
+
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var cpu_only: bool = "--cpu" in args or (args.is_empty() and DisplayServer.get_name()=="headless")
@@ -169,6 +258,9 @@ func _run() -> void:
 		expect(stats.get("coil_max_length_error_m",INF)<0.000002 and stats.get("coil_max_edge_error_m",INF)<0.0000005,"Regenerated physical length preserved")
 	if cpu_only:
 		if not coils:
+			expect(not backend.switch_prebuilt_ribbon_lod(2),"No build on unprepared level")
+			var prepared: Dictionary = backend.prewarm_ribbon_lods()
+			expect(not prepared.is_empty() and prepared.get("cached_levels",[]).size()==3,"Prewarm three representations in Studio")
 			for mode: int in [12,13,11]:
 				lab.fiber_lod_menu.select(mode)
 				lab.fiber_lod_menu.item_selected.emit(mode)
@@ -176,6 +268,8 @@ func _run() -> void:
 				expect(lab.fiber_lod_menu.get_selected_id()==mode and container.mesh==null and backend._ribbon_source_token==token and backend.fiber_stats.get("fibers",0)==expected_count,"Manual LOD preserves token and source count")
 				expect(backend.scalp_coverage_stats.get("active_roots",0)==count and backend._optical_status.get("strands",0)==count,"LOD retains full optical source")
 				expect(backend._scalp_preview.source_data(token).curves==source.curves,"LOD source immutable")
+				expect(backend.fiber_stats.get("ribbon_cache_hit",false) and backend.fiber_stats.get("ribbon_build_ms",-1)==0,"Prebuilt node reused")
+				expect(backend.fiber_stats.get("ribbon_fast_switch",false),"Manual menu uses resident fast path")
 			lab.fiber_lod_menu.select(14)
 			lab.fiber_lod_menu.item_selected.emit(14)
 			var regenerated: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
@@ -214,6 +308,9 @@ func _run() -> void:
 		bounds = bounds.expand(point)
 	lab.preview.frame(backend.body.to_global(bounds.get_center()-Vector3(0,0.028,0)),0.43,false)
 	backend.node.hide()
+	if "--lod-cache-comparison" in args:
+		await _compare_cached_lods(before,token)
+		return
 	if "--lod-comparison" in args:
 		await _compare_lods(before,token)
 		return

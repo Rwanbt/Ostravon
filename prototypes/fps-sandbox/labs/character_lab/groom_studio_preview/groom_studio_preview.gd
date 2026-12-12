@@ -64,6 +64,8 @@ var blend_toggle: CheckButton
 var fiber_toggle: CheckButton
 var fiber_count_menu: OptionButton
 var fiber_lod_menu: OptionButton
+var ribbon_prewarm_button: Button
+var ribbon_coverage_toggle: CheckBox
 var fiber_width_menu: OptionButton
 const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
 var fiber_filter: FiberFilter = FiberFilter.new()
@@ -662,8 +664,27 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Rubans GPU · LOD distant 25 % (exp.)",13)
 	fiber_lod_menu.add_item("Rubans GPU · 4C indépendantes, 42 points (exp.)",14)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée. Rubans GPU : courbes originales, matériau avancé, mode statique expérimental sans attaches ni ombres qualifiées."
-	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	fiber_lod_menu.item_selected.connect(_change_ribbon_lod_selection)
 	controls.add_child(fiber_lod_menu)
+	ribbon_prewarm_button = Button.new()
+	ribbon_prewarm_button.text = "Préconstruire les 3 LOD GPU"
+	ribbon_prewarm_button.tooltip_text = "Calcul explicite en atelier, cache borné à 128 Mio de données brutes. Aucun LOD automatique en jeu."
+	ribbon_prewarm_button.pressed.connect(func() -> void:
+		var result: Dictionary = backend.prewarm_ribbon_lods()
+		_set_status("LOD GPU préparés · %.1f Mo · %.0f ms"%[float(result.cache_bytes)/1000000.0,result.prewarm_ms] if not result.is_empty() else "Préconstruction refusée : source ou budget incompatible.")
+		_update_fiber_info())
+	controls.add_child(ribbon_prewarm_button)
+	ribbon_prewarm_button.hide()
+	ribbon_coverage_toggle = CheckBox.new()
+	ribbon_coverage_toggle.text = "LOD · volume complémentaire (exp.)"
+	ribbon_coverage_toggle.tooltip_text = "Approximation du volume des fibres omises; aucun élargissement des cheveux. Forward+ uniquement, non qualifié en jeu."
+	ribbon_coverage_toggle.toggled.connect(func(active: bool) -> void:
+		if not backend.set_ribbon_lod_coverage(active):
+			ribbon_coverage_toggle.set_pressed_no_signal(false)
+			_set_status("Volume complémentaire indisponible.")
+		_update_fiber_info())
+	controls.add_child(ribbon_coverage_toggle)
+	ribbon_coverage_toggle.hide()
 	coherent_core_toggle = CheckBox.new()
 	coherent_core_toggle.text = "Mèches · matériau cohérent (exp.)"
 	coherent_core_toggle.tooltip_text = "Modes 7–10 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
@@ -891,6 +912,8 @@ func _toggle_fibers(enabled: bool) -> void:
 	hairline_render_row.visible = flow_row.visible
 	micro_controls.visible = flow_row.visible
 	fiber_lod_menu.visible = flow_row.visible
+	ribbon_prewarm_button.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13]
+	ribbon_coverage_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [12,13]
 	volume_controls.visible = enabled and volume_toggle.button_pressed and not anatomical_toggle.button_pressed
 	if enabled and not dense_toggle.button_pressed:
 		dense_toggle.button_pressed = true
@@ -926,6 +949,13 @@ func _toggle_fibers(enabled: bool) -> void:
 		return
 	_update_fiber_info()
 
+func _change_ribbon_lod_selection(_index: int) -> void:
+	var mode: int = fiber_lod_menu.get_selected_id()
+	if fiber_toggle.button_pressed and anatomical_toggle.button_pressed and mode in [11,12,13] and backend.switch_prebuilt_ribbon_lod(mode-11):
+		_update_fiber_info()
+		return
+	_toggle_fibers(fiber_toggle.button_pressed)
+
 func _change_fiber_filter(index: int) -> void:
 	if not fiber_toggle.button_pressed:
 		return
@@ -946,6 +976,13 @@ func _change_scalp_coverage(_index: int) -> void:
 
 
 func _update_fiber_info() -> void:
+	if ribbon_prewarm_button!=null:
+		ribbon_prewarm_button.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13]
+		ribbon_prewarm_button.disabled = not backend.fiber_stats.has("ribbon_source_points") or backend.simulating()
+	if ribbon_coverage_toggle!=null:
+		ribbon_coverage_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [12,13]
+		ribbon_coverage_toggle.set_pressed_no_signal(backend._ribbon_coverage_enabled)
+		ribbon_coverage_toggle.disabled = RenderingServer.get_current_rendering_method()!="forward_plus" or backend.simulating()
 	if coherent_core_toggle!=null:
 		coherent_core_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [7,8,9,10]
 	if scalp_coverage_menu!=null:
@@ -990,6 +1027,7 @@ func _update_fiber_info() -> void:
 						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
 				elif stats.has("ribbon_source_points"):
 					fiber_info.text += "\nRubans GPU · %d nœuds affichés · %.1f Mo · %.0f ms assemblage"%[stats.ribbon_source_points,float(stats.ribbon_texture_bytes+stats.ribbon_instance_bytes)/1000000.0,stats.ribbon_build_ms]
+					fiber_info.text += "\nCache LOD · %d niveaux · %.1f Mo bruts"%[int(stats.get("ribbon_cached_levels",[]).size()),float(stats.get("ribbon_cache_bytes",0))/1000000.0]
 					if stats.get("ribbon_lod_level",0)>0:
 						fiber_info.text += "\nLOD · %d / %d fibres · %d / %d nœuds"%[stats.fibers,stats.ribbon_full_source_fibers,stats.ribbon_source_points,stats.ribbon_full_source_points]
 					if stats.has("coil_accepted"):

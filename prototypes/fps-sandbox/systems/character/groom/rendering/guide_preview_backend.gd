@@ -15,8 +15,8 @@ const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.
 const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
-const GpuRibbonLod = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_lod.gd")
-const GpuRibbon = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_preview.gd")
+const RibbonCache = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_cache.gd")
+const LodVolume = preload("res://systems/character/groom/rendering/scalp_lod_volume_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
 const AccessoryPreview = preload("res://systems/character/groom/rendering/guide_accessory_preview.gd")
@@ -64,6 +64,10 @@ var _ribbon_node: Node3D
 var _ribbon_materials: Array[ShaderMaterial] = []
 var _ribbon_source_token: int = 0
 var _ribbon_metrics: Dictionary = {}
+var _ribbon_cache: RibbonCache = RibbonCache.new()
+var _ribbon_coverage_enabled: bool = false
+var _ribbon_coverage: Dictionary = {}
+var _ribbon_coverage_token: int = 0
 var fiber_material: StandardMaterial3D
 var hair_material: ShaderMaterial
 var advanced_hair_material: ShaderMaterial
@@ -330,14 +334,124 @@ func set_advanced_hair(enabled: bool) -> bool:
 
 
 func _clear_ribbon() -> void:
-	if is_instance_valid(_ribbon_node):
-		_ribbon_node.free()
+	_clear_ribbon_coverage()
+	_ribbon_cache.clear()
 	_ribbon_node = null
 	_ribbon_materials.clear()
 	_ribbon_source_token = 0
 	_ribbon_metrics.clear()
 
+## Explicit authoring-time prebuild. No synchronous runtime auto-LOD.
+func prewarm_ribbon_lods() -> Dictionary:
+	if not _fiber_preview or _simulation or _expansion_suspended or _fiber_dirty or _lod_level not in [FiberLod.GPU_RIBBON,FiberLod.GPU_RIBBON_MID,FiberLod.GPU_RIBBON_FAR] or not is_instance_valid(_ribbon_node):
+		return {}
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty():
+		return {}
+	var built: Dictionary = _ribbon_cache.prewarm(fiber_node,_ribbon_source_token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,FiberLod.gpu_density_level(_lod_level))
+	if built.is_empty():
+		return {}
+	_publish_ribbon(built,_ribbon_source_token)
+	_sync_ribbon_material()
+	fiber_stats.ribbon_cache_bytes = built.cache_bytes
+	fiber_stats.ribbon_cached_levels = built.cached_levels
+	return {"cache_bytes":built.cache_bytes,"cached_levels":built.cached_levels,"prewarm_ms":built.get("prewarm_ms",0.0)}
+
+func _publish_ribbon(built: Dictionary, token: int) -> void:
+	_ribbon_node = built.node
+	_ribbon_materials.assign(built.materials)
+	_ribbon_source_token = token
+	_ribbon_metrics = built.duplicate()
+	_ribbon_metrics.erase("node")
+	_ribbon_metrics.erase("materials")
+
+## Fast path for a previously prepared source, without preparation, selection,
+## optical rebake or guide mesh rebuild. A miss returns false (never builds).
+func switch_prebuilt_ribbon_lod(level: int) -> bool:
+	if level<0 or level>2 or _fiber_dirty or _simulation or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or _lod_level not in [FiberLod.GPU_RIBBON,FiberLod.GPU_RIBBON_MID,FiberLod.GPU_RIBBON_FAR]:
+		return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty() or (_ribbon_coverage_enabled and level>0 and (_ribbon_coverage_token!=_ribbon_source_token or not is_instance_valid(_ribbon_coverage.get("node")))):
+		return false
+	var started: int = Time.get_ticks_usec()
+	var built: Dictionary = _ribbon_cache.activate_cached(fiber_node,_ribbon_source_token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,level)
+	if built.is_empty():
+		return false
+	_publish_ribbon(built,_ribbon_source_token)
+	_lod_level = FiberLod.GPU_RIBBON+level
+	_write_ribbon_metrics(fiber_stats,true)
+	fiber_stats.surface_cache_hit = true
+	fiber_stats.surface_build_ms = 0.0
+	fiber_stats.surface_expand_ms = 0.0
+	fiber_stats.surface_mesh_ms = 0.0
+	fiber_stats.ribbon_fast_switch = true
+	_sync_ribbon_material()
+	if not _sync_ribbon_lod_coverage():
+		_ribbon_coverage_enabled = false
+		_clear_ribbon_coverage()
+	fiber_stats.build_ms = (Time.get_ticks_usec()-started)/1000.0
+	return true
+
+func _write_ribbon_metrics(result: Dictionary, reused: bool) -> void:
+	result.fibers = _ribbon_metrics.source_count
+	result.ribbon_lod_level = _ribbon_metrics.density_level
+	result.ribbon_full_source_fibers = _ribbon_metrics.full_source_fibers
+	result.ribbon_full_source_points = _ribbon_metrics.full_source_points
+	for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
+		result["ribbon_lod_"+metric] = 0 if reused and metric=="select_ms" else _ribbon_metrics[metric]
+	result.vertices = _ribbon_metrics.vertices
+	result.triangles = _ribbon_metrics.triangles
+	result.ribbon_source_points = _ribbon_metrics.source_points
+	result.ribbon_texture_bytes = _ribbon_metrics.texture_bytes
+	result.ribbon_instance_bytes = _ribbon_metrics.instance_bytes
+	result.ribbon_build_ms = 0.0 if reused else _ribbon_metrics.build_ms
+	result.ribbon_cache_hit = reused
+	result.ribbon_cache_bytes = _ribbon_metrics.cache_bytes
+	result.ribbon_cached_levels = _ribbon_metrics.cached_levels
+	result.ribbon_group_count = _ribbon_metrics.group_count
+
+func _clear_ribbon_coverage() -> void:
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.free()
+	_ribbon_coverage = {}
+	_ribbon_coverage_token = 0
+
+func set_ribbon_lod_coverage(enabled: bool) -> bool:
+	if enabled and RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	_ribbon_coverage_enabled = enabled
+	if _sync_ribbon_lod_coverage():
+		return true
+	_ribbon_coverage_enabled = false
+	_clear_ribbon_coverage()
+	return false
+
+## The volume approximates missing projected area from the full density field.
+## Independent of the occlusion strength, and never modifies fibre radii.
+func _sync_ribbon_lod_coverage() -> bool:
+	if not _ribbon_coverage_enabled or _simulation or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or _ribbon_metrics.get("density_level",0)==0:
+		if is_instance_valid(_ribbon_coverage.get("node")):
+			_ribbon_coverage.node.hide()
+		return true
+	var fraction: float = 1.0-float(_ribbon_metrics.source_count)/float(_ribbon_metrics.full_source_fibers)
+	if fraction<=0.0:
+		if is_instance_valid(_ribbon_coverage.get("node")):
+			_ribbon_coverage.node.hide()
+		return true
+	if _ribbon_coverage_token!=_ribbon_source_token or not is_instance_valid(_ribbon_coverage.get("node")):
+		_clear_ribbon_coverage()
+		var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token)
+		var built: Dictionary = LodVolume.build(volume,advanced_hair_material.get_shader_parameter("color"),fraction)
+		if built.is_empty():
+			return false
+		_ribbon_coverage = built
+		_ribbon_coverage_token = _ribbon_source_token
+		fiber_node.add_child(built.node)
+	return LodVolume.set_fraction(_ribbon_coverage,fraction)
+
 func _sync_ribbon_material() -> void:
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.material.set_shader_parameter("pigment",advanced_hair_material.get_shader_parameter("color"))
 	for material: ShaderMaterial in _ribbon_materials:
 		for key: String in HairAdvanced.DEFAULTS:
 			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
@@ -562,42 +676,22 @@ func _update_fiber_mesh() -> void:
 			var token: int = result.get("source_token",0)
 			var source: Dictionary = _scalp_preview.source_data(token)
 			var density_level: int = FiberLod.gpu_density_level(_lod_level)
-			var reused: bool = is_instance_valid(_ribbon_node) and token==_ribbon_source_token and _ribbon_metrics.get("density_level",0)==density_level
-			if not reused:
+			var built: Dictionary = {}
+			# A replaced publication is no longer authorized; release stale nodes
+			# before staging a new generation (including the old raw budget).
+			if token!=_ribbon_source_token:
 				_clear_ribbon()
-				if not source.is_empty() and result.get("surface_omitted",-1)==0:
-					var selected: Dictionary = source if density_level==0 else GpuRibbonLod.select(source,density_level)
-					var built: Dictionary = {}
-					if not selected.is_empty():
-						built = GpuRibbon.build(selected.curves,selected.width_scales,source.radius,advanced_hair_material,source.visual_scale,float(_volume_options.get("variation",0.5)),selected.pin_fractions)
-					if not built.is_empty():
-						_ribbon_node = built.node
-						_ribbon_materials.assign(built.materials)
-						_ribbon_source_token = token
-						fiber_node.add_child(_ribbon_node)
-						_ribbon_metrics = built.duplicate()
-						_ribbon_metrics.erase("node")
-						_ribbon_metrics.erase("materials")
-						_ribbon_metrics.density_level = density_level
-						_ribbon_metrics.full_source_fibers = source.curves.size()
-						_ribbon_metrics.full_source_points = selected.get("source_points",built.source_points)
-						for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
-							_ribbon_metrics[metric] = selected.get(metric,0)
+			if not source.is_empty() and result.get("surface_omitted",-1)==0:
+				built = _ribbon_cache.activate(fiber_node,token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,density_level)
+			var reused: bool = built.get("cache_hit",false)
+			if built.is_empty():
+				_clear_ribbon()
+			else:
+				if _ribbon_coverage_token!=token:
+					_clear_ribbon_coverage()
+				_publish_ribbon(built,token)
 			if is_instance_valid(_ribbon_node):
-				result.fibers = _ribbon_metrics.source_count
-				result.ribbon_lod_level = density_level
-				result.ribbon_full_source_fibers = _ribbon_metrics.full_source_fibers
-				result.ribbon_full_source_points = _ribbon_metrics.full_source_points
-				for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
-					result["ribbon_lod_"+metric] = 0 if reused and metric=="select_ms" else _ribbon_metrics[metric]
-				result.vertices = _ribbon_metrics.vertices
-				result.triangles = _ribbon_metrics.triangles
-				result.ribbon_source_points = _ribbon_metrics.source_points
-				result.ribbon_texture_bytes = _ribbon_metrics.texture_bytes
-				result.ribbon_instance_bytes = _ribbon_metrics.instance_bytes
-				result.ribbon_build_ms = 0.0 if reused else _ribbon_metrics.build_ms
-				result.ribbon_cache_hit = reused
-				result.ribbon_group_count = _ribbon_metrics.group_count
+				_write_ribbon_metrics(result,reused)
 			else:
 				result = {}
 		else:
@@ -627,6 +721,9 @@ func _update_fiber_mesh() -> void:
 		_sync_fiber_material()
 		_sync_hair_occlusion()
 		_sync_scalp_coverage()
+		if not _sync_ribbon_lod_coverage():
+			_ribbon_coverage_enabled = false
+			_clear_ribbon_coverage()
 	fiber_node.visible = fiber_node.mesh!=null or is_instance_valid(_ribbon_node)
 
 func _prepare_volume_curves() -> Dictionary:
