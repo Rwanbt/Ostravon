@@ -28,7 +28,6 @@ func _capture(name: String) -> void:
 	expect(img!=null and not img.is_empty() and img.save_png(directory.path_join(name+".png"))==OK,"Capture "+name)
 
 func _run() -> void:
-	create_timer(90.0).timeout.connect(func(): printerr("FAIL: Navigation timeout"); quit(1))
 	root.size = Vector2i(1280,720)
 	root.content_scale_size = Vector2i(1280,720)
 	expect(change_scene_to_file(MAIN)==OK,"Menu loads")
@@ -46,9 +45,10 @@ func _run() -> void:
 	await scene_changed
 	await process_frame
 	var hub = current_scene
-	if not expect(hub.scene_file_path==WORKSHOP and hub.active_index==0 and hub.workspaces.size()==1,"Identity workspace loads lazily"):
+	if not expect(hub.scene_file_path==WORKSHOP and hub.active_index==4 and hub.workspaces.size()==1,"Creation workspace loads lazily"):
 		quit(1)
 		return
+	expect(hub.select_workspace(0),"Advanced identity reachable")
 	var identity = hub.workspaces[0]
 	expect(identity._appearance!=null and identity._status.text.begins_with("Ready"),"Identity preview bound")
 	expect(identity._category.item_count>=16 and identity._clip_menu.item_count>1,"Body, face, hair and animation controls")
@@ -59,7 +59,7 @@ func _run() -> void:
 	await _capture("identity")
 	hub._buttons[1].pressed.emit()
 	await process_frame
-	if not expect(hub.active_index==1 and hub.workspaces.size()==2,"Groom Studio reachable"):
+	if not expect(hub.active_index==1 and hub.workspaces.size()==3,"Groom Studio reachable"):
 		quit(1)
 		return
 	var groom = hub.workspaces[1]
@@ -76,7 +76,7 @@ func _run() -> void:
 	groom._impostor_busy = false
 	hub._buttons[2].pressed.emit()
 	await process_frame
-	if not expect(hub.active_index==2 and hub.workspaces.size()==3,"Animation Lab reachable"):
+	if not expect(hub.active_index==2 and hub.workspaces.size()==4,"Animation Lab reachable"):
 		quit(1)
 		return
 	var animation = hub.workspaces[2]

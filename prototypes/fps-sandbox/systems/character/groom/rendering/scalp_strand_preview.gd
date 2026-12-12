@@ -23,6 +23,8 @@ var _mesh: ArrayMesh
 var _count: int = 0
 var _density_bias: float = 0.0
 var _front_volume: float = 0.0
+var _front_band_bias: float = 0.0
+var _hairline_irregularity: float = 0.0
 var _neutral_positions := PackedVector3Array()
 var _sampler_id: int = 0
 var _sampler_state := PackedByteArray()
@@ -67,7 +69,7 @@ var _source_token: int = 0
 var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false) -> Dictionary:
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> Dictionary:
 	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only) or (compact_coils and coil_parents.is_empty()):
 		return {}
 	if coil_parents.size()>768:
@@ -77,7 +79,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			return {}
 	if source_only and (not Volume._range(radius,0.00001,0.00015) or not Volume._range(visual_scale,1.0,4.0)):
 		return {}
-	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0:
+	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0:
 		return {}
 	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0:
 		return {}
@@ -102,7 +104,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh: ArrayMesh = body.mesh
 	var mesh_state: Array = _surface_state(mesh)
 	var morphs: PackedFloat32Array = SkinSurface.morph_weights(body)
-	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
+	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and front_band_bias==_front_band_bias and hairline_irregularity==_hairline_irregularity and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
 	# Exact typed bytes, not a hash or approximate vector equality. No
 	# object references in the key: only inputs consumed by the pipeline.
 	var evaluate_key := PackedByteArray()
@@ -113,6 +115,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only,coil_parents])
 		if compact_coils:
 			key.append(1)
+		if front_band_bias>0.0:
+			key.append_array(var_to_bytes(["front_band_bias",front_band_bias]))
+		if hairline_irregularity>0.0:
+			key.append_array(var_to_bytes(["hairline_irregularity",hairline_irregularity]))
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -157,7 +163,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	# cached authoring diagnostics or mesh are accepted from disk.
 	var disk_key := PackedByteArray()
 	var disk_at: int = Time.get_ticks_usec()
-	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0:
+	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0:
 		disk_key = PreparedStore.key_for(mesh,morphs,key)
 		var loaded: Dictionary = PreparedStore.load_slot(prepared_cache_path,disk_key)
 		if not loaded.is_empty() and loaded.source.curves.size()==count and loaded.source.radius==radius and loaded.source.visual_scale==visual_scale:
@@ -172,7 +178,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var candidate_sampler: Samples = sampler
 	if not sample_hit:
 		candidate_sampler = Samples.new()
-		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume):
+		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume,front_band_bias,hairline_irregularity):
 			return {}
 	var sample_ms: float = 0.0 if sample_hit else (Time.get_ticks_usec()-sample_at)/1000.0
 	var evaluated_at: int = Time.get_ticks_usec()
@@ -263,6 +269,9 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
 	result.surface_front_volume = front_volume
+	result.surface_front_band_bias = front_band_bias
+	result.surface_hairline_irregularity = hairline_irregularity
+	result.surface_front_band_count = samples.get("front_band_count",0)
 	result.surface_front_dense_count = samples.front_dense_count
 	result.surface_regional_taper = regional_taper
 	var anterior_count: int = 0
@@ -320,6 +329,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_count = count
 		_density_bias = density_bias
 		_front_volume = front_volume
+		_front_band_bias = front_band_bias
+		_hairline_irregularity = hairline_irregularity
 		_neutral_positions = neutral.positions.duplicate()
 		sampler = candidate_sampler
 		_sampler_id = sampler.get_instance_id()
@@ -450,7 +461,7 @@ func _valid_source_token(token: int) -> bool:
 
 ## Guard the public sampler's exposed binding arrays against external edits.
 static func _binding_state(value: Samples) -> PackedByteArray:
-	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._front_volume,value._front_dense_count,value._spacing_m])
+	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._front_volume,value._front_band_bias,value._hairline_irregularity,value._front_band_count,value._front_dense_count,value._spacing_m])
 
 static func _surface_state(mesh: ArrayMesh) -> Array:
 	var state: Array = [mesh.get_surface_count(),mesh.get_blend_shape_count(),mesh.get_blend_shape_mode()]
