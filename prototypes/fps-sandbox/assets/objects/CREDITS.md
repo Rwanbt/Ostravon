@@ -51,6 +51,36 @@ Matériaux dérivés des V0.2 d'Ostravon. Cartes de fracture `Rock063` d'ambient
 **CC0**, réutilisées depuis le kit récolte et construction V0.1. Découpe et contrôle
 locaux ; les rapports de génération, empreintes et validations sont conservés hors du
 dépôt dans `Asset-Factory/productions/ostravon-*-deposit/`.
+## Ajout local — grenade HE-FRAG
+
+| Fichier du dépôt | Provenance | SHA-256 |
+|---|---|---|
+| `lab_frag_grenade.glb` | concepts Gemini (3 vues) + maillage `grenade explosive 40K.glb` fourni, texturation Blender 5.3 (décembre 2026) | `6B550A2A66D9A2693E957FDB39C45F8AB7D5344DDAC3F268A92C801F19DD9A99` |
+
+Le maillage source (40 000 triangles, sans UV ni matériau) a été fourni sous
+`grenade explosive 40K.glb`. Les images de référence générées par Gemini ont
+servi à projeter les couleurs sur le maillage : nettoyage du fond, dépliage par
+projection orthographique, atlas 2048², usure d'origine conservée, peinture
+olive rehaussée et LED cyan émissif. Le GLB final et les deux textures extraites
+par Godot (`lab_frag_grenade_atlas.png`, `lab_frag_grenade_emissive.png`) sont
+versionnés ; les concepts Gemini et la scène Blender restent hors du dépôt.
+
+## Ajout local — grenade fumigène
+
+| Fichier du dépôt | Provenance | SHA-256 |
+|---|---|---|
+| `lab_smoke_grenade.glb` | concepts Gemini (6 vues) + maillage `grenade fumigène.glb` fourni, correction du double anneau et texturation Blender 5.3 (décembre 2026) | `19C48DD3AA1FA5AE0C3E6878DCF09DE99B59964D5F441AA785D747FBB4B35580` |
+
+Le maillage source portait deux anneaux, un de chaque côté du bouchon, au lieu
+d'un seul. Le surnuméraire (côté +Y) a été retiré en ne supprimant que les faces
+au-dessus de `y = 0.40` dans la région haute, puis l'ouverture a été rebouchée :
+le volume du corps est conservé (37 566 triangles contre 40 000 à l'origine).
+Les vues de contrôle confirment qu'il ne reste qu'un anneau. La texturation suit
+la même chaîne que la grenade HE-FRAG :
+dépliage par projection orthographique, atlas 2048², usure d'origine conservée
+et peinture olive rehaussée. Les textures extraites par Godot
+(`lab_smoke_grenade_atlas.png`, `lab_smoke_grenade_emissive.png`) sont versionnées ;
+les concepts et la scène Blender restent hors du dépôt.
 
 ## Chaîne de production
 
