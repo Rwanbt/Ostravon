@@ -1,5 +1,6 @@
 extends RefCounted
 ## Native resource review, not production promotion. No review-cache dependency.
+const MetricBox = preload("res://labs/arena_lab/arena_metric_box_visual.gd")
 const ROOT := "res://assets/materials/runtime_candidates/"
 const MANIFEST := "res://runtime_manifest.json"
 const MANIFEST_SHA := "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc"
@@ -116,28 +117,40 @@ func enable(arena: Node3D) -> bool:
 		return reject("Incomplete reviewed surface mapping.")
 	var materials := {}
 	var textures: Array[Dictionary] = []
-	var overrides: Array[String] = []
+	var metric_count := 0
 	for id: String in IDS:
 		var material := _load_material(selected[id],textures)
 		if material == null:
 			return false
-		# CSG authored UVs are not metric. Never mutate the library resource.
-		# Use a shallow copy for the two directional surfaces, with a world
-		# projection and no tangent-dependent anisotropy for this review only.
-		if not material.uv1_triplanar:
-			material = material.duplicate(false) as ORMMaterial3D
-			material.uv1_triplanar = true
-			material.uv1_world_triplanar = true
-			material.anisotropy_enabled = false
-			overrides.append(id)
 		materials[id] = material
+	# All resources and metric geometry are preflighted before mutation.
 	for item: Dictionary in pending:
-		item["node"].set(item["property"],materials[item["candidate"]])
+		var material: ORMMaterial3D = materials[item["candidate"]]
+		if not material.uv1_triplanar:
+			if not item["node"] is CSGBox3D:
+				return reject("Directional material requires a reviewed metric box.")
+			var prepared := MetricBox.prepare(item["node"],material)
+			if prepared.is_empty():
+				return reject("Metric box preflight failed: "+str(item["node"].name))
+			item["metric"] = prepared
+			metric_count += 1
+	if metric_count != 14:
+		return reject("Incomplete directional metric geometry.")
+	var applied: Array[Dictionary] = []
+	for item: Dictionary in pending:
+		if item.has("metric"):
+			if not MetricBox.apply(item["metric"]):
+				for prior: Dictionary in applied:
+					_restore_item(prior)
+				return reject("Metric box activation failed; rolled back.")
+		else:
+			item["node"].set(item["property"],materials[item["candidate"]])
+		applied.append(item)
 	_saved = pending
 	_report = {"enabled":true,"error":"","mapped_surface_count":34,"preserved_surface_count":22,
 		"material_count":6,"manifest_sha256":MANIFEST_SHA,"selection_sha256":SELECTION,
-		"surfaces":surfaces,"textures":textures,"projection_overrides":overrides,
-		"qualification":"Native review-only world triplanar overrides for nonmetric CSG; depth verified but not sampled."}
+		"surfaces":surfaces,"textures":textures,"projection_overrides":[],"metric_directional_surfaces":metric_count,
+		"qualification":"Metric UV and tangent visual children on 14 directional CSG boxes; original collision retained; depth verified but not sampled."}
 	return true
 
 
@@ -189,10 +202,16 @@ func _load_material(entry: Dictionary, textures: Array[Dictionary]) -> ORMMateri
 	return material
 
 
+func _restore_item(item: Dictionary) -> void:
+	if item.has("metric"):
+		MetricBox.restore(item["metric"])
+	elif is_instance_valid(item["node"]):
+		item["node"].set(item["property"],item["original"])
+
+
 func disable() -> bool:
 	for item: Dictionary in _saved:
-		if is_instance_valid(item["node"]):
-			item["node"].set(item["property"],item["original"])
+		_restore_item(item)
 	_saved.clear()
 	_report = {"enabled":false,"error":"","mapped_surface_count":0,"material_count":0,
 		"manifest_sha256":MANIFEST_SHA,"surfaces":[],"textures":[],"projection_overrides":[]}

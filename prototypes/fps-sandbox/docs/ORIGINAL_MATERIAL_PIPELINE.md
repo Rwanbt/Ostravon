@@ -765,3 +765,27 @@ python tools/materials/prepare_game_runtime_review.py --source .godot/material-c
 Importer le projet avec Godot puis exporter le preset "Linux local runtime review" en PCK et lancer dans un dossier isolé avec le template Linux de même nom. La scène de sonde lance le vrai Arena Lab, pilote le joueur sur trois points, contrôle les trois configurations d'armes et restaure les matériaux. RTX3060 : parcours complet 303 ticks à 60 Hz, toit 3,200016 m, 3 captures 1600×900, 34 surfaces/6 matériaux, sans erreur de script dans le second export. 27 tests Arena et 15 arsenal passent. Le premier export avait un profil de projectile sniper nul (valeur par défaut de ressource perdue en export binaire) ; ajout d'un sous-profil explicite avec les mêmes valeurs par défaut, sans modification de réglage gameplay. L'éditeur a normalisé default_bus_layout.tres dans le projet isolé ; original inchangé, équivalence audio non mesurée. Pas de bots, réseau ni benchmark de performance de jeu complet.
 
 Android : staging local et réimportation des 126 CTEX réussis, deux tentatives d'export APK ont échoué avec fseeko et "Could not unzip temporary unaligned APK" au stade d'alignement, y compris avec TMPDIR et cache sur disque. Cause non isolée, aucun APK de jeu installé ou exécuté. Les APK galerie et architecture antérieurs restent validés. Rapports : `docs/material-evidence/{final18-native-game-linux-rtx3060,final18-native-game-android-export-blocker}.json`. Le nouveau contrôle Linux natif passe ; publication/promotion restent bloquées. Aucun maître promu ni merge dev.
+
+## P5 — Déblocage APK et UV métriques multiplateformes
+
+Diagnostic du blocage Android précédent : strace a capturé 2831 erreurs EDQUOT (quota disque dépassé) pendant l'écriture ZIP et des ressources temporaires ; /tmp est un tmpfs avec usrquota. Le ZIP incomplet provoquait les erreurs fseeko et l'échec d'alignement. TMPDIR/XDG_CACHE_HOME seuls ne suffisaient pas, y compris avec sortie sous HOME. Solution locale : dossier temporaire dédié sur ext4 et montage privé de /tmp via bubblewrap, sans modification de quota ni montage global. L'exporteur produit alors un APK non signé (signature automatique échoue dans ce contexte). Alignement et signature debug avec SDK déjà installé, hors namespace ; vérification apksigner v2/v3 et zipalign réussies. Aucune clé copiée ou publiée.
+
+Exemple local (dossiers neufs, SDK et clé debug existants, adapter le chemin) :
+
+```sh
+OUT="$(realpath .godot/material-compressed-review/game-runtime-android-p5)"
+DEST="$HOME/.cache/ostravon-material-review/fresh"
+mkdir -p "$DEST/tmp"
+# Configurer le SDK/JDK et l'éditeur de revue comme décrit précédemment.
+bwrap --bind / / --bind "$DEST/tmp" /tmp -- godot --headless --path "$OUT" --export-debug "Android local runtime review" "$DEST/unsigned.apk"
+# Si la signature intégrée échoue, utiliser zipalign puis apksigner hors namespace
+# avec la clé debug locale (ne pas versionner les mots de passe).
+```
+
+Le premier lancement Android a terminé les 303 ticks mais signalait des erreurs de traduction de touches physiques via DisplayServer sur mobile. InputBindings utilise désormais le libellé physique sans traduction sur mobile, comme en headless ; six tests Input prompts réussis.
+
+Nouveau helper `arena_metric_box_visual.gd` : 14 CSG indépendants acier/chêne, UV en mètres par face et tangentes régénérées ; mesh enfant de mêmes dimensions et transform, CSG original conservé comme collision, rendu original désactivé par couches=0, ombres off et GI disabled. Activation préflight atomique, rollback et restauration des flags. 119 assertions sur les 14 boîtes réelles (métrique, tangentes, rayons collision identiques, restauration, rejet des transformations non métriques). Acier anisotropique natif conservé, aucun override triplanaire directionnel. Pas une conversion générale de tous les CSG ; géométrie statique indépendante uniquement.
+
+Nouvelle paire d'exports locaux : Linux RTX3060 Forward+ 1600×900, 349 frames en 7,215 s ; Android physique Mi 10 Pro Adreno 650 Vulkan Mobile 2250×946, 354 frames en 7,694 s. Les 303 ticks/60 Hz, trois waypoints et positions finales sont identiques, 34 surfaces remappées, 14 métriques, 22 préservées, six matériaux/24 cartes vérifiées et trois configurations d'armes. Aucun ERROR dans les logs runtime de la paire finale. Six captures vérifiées et inspectées : aspect directionnel comparable, bandes répétitives de l'acier toujours visibles, rapports d'image différents. APK signé 368272026 octets, batterie 29,9–30,1 °C et statut thermique 0 aux cinq mesures. Application de revue distincte arrêtée après test et laissée installée localement. Pas de test des commandes tactiles, bots, réseau, thermique prolongée du jeu ni benchmark causal. Le précédent rapport de blocage est conservé comme preuve historique, désormais résolu pour ce test local.
+
+Rapport : `docs/material-evidence/final18-native-metric-game-cross-platform.json`. Le nouveau contrôle de qualification passe, quatre tests de préparation et quatre de readiness réussis. Pas de promotion de maître ni merge dev ; droits, RTX4070, iOS et intégration de production restent ouverts.

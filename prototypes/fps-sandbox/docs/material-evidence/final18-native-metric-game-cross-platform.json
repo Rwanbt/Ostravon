@@ -1,0 +1,1268 @@
+{
+  "qualification": "Actual native metric directional materials in exported local Arena Lab on RTX3060 and physical Mi 10 Pro, scripted route; not interactive mobile gameplay or performance benchmark",
+  "runs": [
+    {
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "captures": [
+          {
+            "file": "spawn.png",
+            "position": "(-16.8, 0.001, -5.0)",
+            "sha256": "22a6a646b597a6a0d374729b11aac4781fb483e1b34af67e0f2ad60b351e840a"
+          },
+          {
+            "file": "ramp.png",
+            "position": "(-11.28129, 0.734629, -0.014263)",
+            "sha256": "09fe56f053def50507db544f82a143510092e1477b815be4820cfec73dda8245"
+          },
+          {
+            "file": "roof.png",
+            "position": "(-0.664923, 3.200016, 0.000461)",
+            "sha256": "8a3e97836d978420d718f7c812001c0f0773f6c228e29d59c14c7d1239a26247"
+          }
+        ],
+        "completed": true,
+        "drawn_frames": 349,
+        "material_review": {
+          "enabled": true,
+          "error": "",
+          "manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+          "mapped_surface_count": 34,
+          "material_count": 6,
+          "metric_directional_surfaces": 14,
+          "preserved_surface_count": 22,
+          "projection_overrides": [],
+          "qualification": "Metric UV and tangent visual children on 14 directional CSG boxes; original collision retained; depth verified but not sampled.",
+          "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "surfaces": [
+            {
+              "candidate": "asphalt_road",
+              "node": "Ground",
+              "revision": "refinedrgb_185db754d8d1",
+              "tile_meters": [
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/North",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/West",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/South",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/East",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/NorthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/SouthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_smooth",
+              "node": "Warehouse/Deck",
+              "revision": "refinedrgb_9baad8b39641",
+              "tile_meters": [
+                2.08,
+                2.08
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/NorthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/SouthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/NorthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/SouthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/NorthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/SouthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/NorthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/SouthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/NorthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/SouthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "textures": [
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "asphalt_road",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "2f1bb403d81732dbd72d2074f2a5a97598e4971dd875076e1daa8cefaca9f018"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "asphalt_road",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "364080a7d98dabec9a23a628c71f51bdd42a09e33bc0ceefbe178a5bc829773e"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "asphalt_road",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "ab27d82d67a0e26d7feb718f69d94b3b8492e31214e54bc2075c9e73489b236e"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "asphalt_road",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "b12f1f85cd8cdefe65a4c4131ad5a7e7d34dfef635cc137edd8a43c35a836c3f"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "concrete_rough",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "concrete_rough",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "concrete_rough",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "concrete_rough",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "concrete_smooth",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "concrete_smooth",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "concrete_smooth",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "concrete_smooth",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "steel_plate",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "steel_plate",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "steel_plate",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "steel_plate",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "wood_oak",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "wood_oak",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "wood_oak",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "wood_oak",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "aluminum_painted",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "fccd8e21508c880983e64bdb567e53a82a64f98d8191797ad41342ca26a0f33b"
+            },
+            {
+              "bytes": 1398128,
+              "format": 21,
+              "id": "aluminum_painted",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "fbdfbc91353c1979d9d5a0f12f785d9fb62f94bf0cad410802714a1f14704fde"
+            },
+            {
+              "bytes": 1398128,
+              "format": 22,
+              "id": "aluminum_painted",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "7a6ebc53a19709f94b6734163a9f275222b66510335a5f096d70615ab69631d1"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "aluminum_painted",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "b231a6eea24c027c4fc8be80894ca88e30ec0fb9e7cdf91790fa559364962917"
+            }
+          ]
+        },
+        "model": "GenericDevice",
+        "movement_ticks": 303,
+        "os": "Linux",
+        "physics_hz": 60,
+        "qualification": "Actual exported local Arena Lab with scripted input, player, HUD and collisions; not interactive mobile controls, bots or network benchmark.",
+        "renderer": "forward_plus",
+        "resolution": [
+          1600,
+          900
+        ],
+        "restored": true,
+        "routes": [
+          {
+            "end": "(-16.8, 0.001, 0.305556)",
+            "reached": true,
+            "start": "(-16.8, 0.001, -5.0)",
+            "target": [
+              -16.7999992370605,
+              0.0
+            ]
+          },
+          {
+            "end": "(-11.28129, 0.734629, -0.014263)",
+            "reached": true,
+            "start": "(-16.8, 0.001, 0.305556)",
+            "target": [
+              -11.5,
+              0.0
+            ]
+          },
+          {
+            "end": "(-0.664923, 3.200016, 0.000461)",
+            "reached": true,
+            "start": "(-11.28129, 0.734629, -0.014263)",
+            "target": [
+              -1.0,
+              0.0
+            ]
+          }
+        ],
+        "wall_seconds": 7.21512,
+        "weapon_configs": 3
+      },
+      "report_sha256": "2a6c055a03d1f67f4e6bd028153dca4e894e1a3b7aaab157906bd99b23919bcb",
+      "runtime_log_sha256": "5f812f4f98887ac352e3fa8dacf0beade4f1dc38831bfbe95bbc700929b0542a",
+      "artifact_sha256": "f67f606b4cf8695331c8df9a6892a25dcdb1173182a1def36dc1d20ae2278887",
+      "artifact_bytes": 337214064
+    },
+    {
+      "runtime": {
+        "adapter": "Adreno (TM) 650",
+        "captures": [
+          {
+            "file": "spawn.png",
+            "position": "(-16.8, 0.001, -5.0)",
+            "sha256": "60a5f3404fe75548dc0a9930be79228a5b0e87310d67653d2cd263b3fdf956ff"
+          },
+          {
+            "file": "ramp.png",
+            "position": "(-11.28129, 0.734629, -0.014263)",
+            "sha256": "820705ed012f7fed6692ac219c77baad90320cf3e4836e096506679701d51b9f"
+          },
+          {
+            "file": "roof.png",
+            "position": "(-0.664923, 3.200016, 0.000461)",
+            "sha256": "b365d03ab2602cfa3741da514a47b3b801888851066411ea72c7c92bbced4fcb"
+          }
+        ],
+        "completed": true,
+        "drawn_frames": 354,
+        "material_review": {
+          "enabled": true,
+          "error": "",
+          "manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+          "mapped_surface_count": 34,
+          "material_count": 6,
+          "metric_directional_surfaces": 14,
+          "preserved_surface_count": 22,
+          "projection_overrides": [],
+          "qualification": "Metric UV and tangent visual children on 14 directional CSG boxes; original collision retained; depth verified but not sampled.",
+          "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "surfaces": [
+            {
+              "candidate": "asphalt_road",
+              "node": "Ground",
+              "revision": "refinedrgb_185db754d8d1",
+              "tile_meters": [
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/North",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/West",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/South",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/East",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/NorthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/SouthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_smooth",
+              "node": "Warehouse/Deck",
+              "revision": "refinedrgb_9baad8b39641",
+              "tile_meters": [
+                2.08,
+                2.08
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/NorthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/SouthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/NorthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/SouthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/NorthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/SouthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/NorthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/SouthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/NorthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/SouthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "textures": [
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "asphalt_road",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "2f1bb403d81732dbd72d2074f2a5a97598e4971dd875076e1daa8cefaca9f018"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "asphalt_road",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "364080a7d98dabec9a23a628c71f51bdd42a09e33bc0ceefbe178a5bc829773e"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "asphalt_road",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "ab27d82d67a0e26d7feb718f69d94b3b8492e31214e54bc2075c9e73489b236e"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "asphalt_road",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "b12f1f85cd8cdefe65a4c4131ad5a7e7d34dfef635cc137edd8a43c35a836c3f"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "concrete_rough",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "concrete_rough",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "concrete_rough",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "concrete_rough",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "concrete_smooth",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "concrete_smooth",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "concrete_smooth",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "concrete_smooth",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "steel_plate",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "steel_plate",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "steel_plate",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "steel_plate",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "wood_oak",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "wood_oak",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "wood_oak",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "wood_oak",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "aluminum_painted",
+              "map": "albedo.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "fccd8e21508c880983e64bdb567e53a82a64f98d8191797ad41342ca26a0f33b"
+            },
+            {
+              "bytes": 1398128,
+              "format": 28,
+              "id": "aluminum_painted",
+              "map": "normal.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "fbdfbc91353c1979d9d5a0f12f785d9fb62f94bf0cad410802714a1f14704fde"
+            },
+            {
+              "bytes": 1398128,
+              "format": 35,
+              "id": "aluminum_painted",
+              "map": "orm.png",
+              "mip_levels": 11,
+              "sampled": true,
+              "source_sha256": "7a6ebc53a19709f94b6734163a9f275222b66510335a5f096d70615ab69631d1"
+            },
+            {
+              "bytes": 1398101,
+              "format": 0,
+              "id": "aluminum_painted",
+              "map": "depth.png",
+              "mip_levels": 11,
+              "sampled": false,
+              "source_sha256": "b231a6eea24c027c4fc8be80894ca88e30ec0fb9e7cdf91790fa559364962917"
+            }
+          ]
+        },
+        "model": "Mi 10 Pro",
+        "movement_ticks": 303,
+        "os": "Android",
+        "physics_hz": 60,
+        "qualification": "Actual exported local Arena Lab with scripted input, player, HUD and collisions; not interactive mobile controls, bots or network benchmark.",
+        "renderer": "mobile",
+        "resolution": [
+          2250,
+          946
+        ],
+        "restored": true,
+        "routes": [
+          {
+            "end": "(-16.8, 0.001, 0.305556)",
+            "reached": true,
+            "start": "(-16.8, 0.001, -5.0)",
+            "target": [
+              -16.7999992370605,
+              0.0
+            ]
+          },
+          {
+            "end": "(-11.28129, 0.734629, -0.014263)",
+            "reached": true,
+            "start": "(-16.8, 0.001, 0.305556)",
+            "target": [
+              -11.5,
+              0.0
+            ]
+          },
+          {
+            "end": "(-0.664923, 3.200016, 0.000461)",
+            "reached": true,
+            "start": "(-11.28129, 0.734629, -0.014263)",
+            "target": [
+              -1.0,
+              0.0
+            ]
+          }
+        ],
+        "wall_seconds": 7.694077,
+        "weapon_configs": 3
+      },
+      "report_sha256": "ef327730323de3b4c3185e141c3c91f01999b2c0321bfbe6fb46f4f179d6d9ce",
+      "runtime_log_sha256": "7509b05ec5a0f574977c346591bb1991b1b1dad6b3bb30989b4c7a479818d9e4",
+      "artifact_sha256": "8dcb84b4a2abe58d66cb94d549e6cfe310cca5af72e12e03cd88462c453a3c26",
+      "artifact_bytes": 368272026
+    }
+  ],
+  "android_signature_verified": true,
+  "android_host_samples": [
+    {
+      "elapsed_s": 0.14,
+      "battery_c": 29.9,
+      "thermal_status": 0
+    },
+    {
+      "elapsed_s": 4.55,
+      "battery_c": 30.1,
+      "thermal_status": 0
+    },
+    {
+      "elapsed_s": 8.74,
+      "battery_c": 30.1,
+      "thermal_status": 0
+    },
+    {
+      "elapsed_s": 12.92,
+      "battery_c": 30.1,
+      "thermal_status": 0
+    },
+    {
+      "elapsed_s": 17.12,
+      "battery_c": 30.1,
+      "thermal_status": 0
+    }
+  ],
+  "diagnosis": {
+    "errno": "EDQUOT",
+    "failed_write_count": 2831,
+    "trace_sha256": "ff4b40df766563f9a96c4fa2d68feb921174ab8fa1d4527caa154cef75887c38",
+    "resolution": "Process-local disk-backed /tmp mount via bubblewrap, then local SDK zipalign and apksigner outside mount namespace; no global quota change"
+  },
+  "tests": {
+    "metric_box": 119,
+    "input_prompts": 6,
+    "preparation": 4
+  },
+  "limitations": [
+    "14 independent static CSG boxes only; original CSG render layers, shadows and GI suppressed while metric visual child renders. All original collision rays and restoration verified in CPU test.",
+    "Native steel anisotropy retained, no triplanar overrides; no quantitative BRDF or shadow benchmark.",
+    "303 scripted movement ticks and weapon initialization, not touch controls, live combat, multiplayer or full production game.",
+    "Local separate debug package, stopped after test. No public asset distribution.",
+    "Initial Android export before metric changes completed route but logged unsupported keyboard translation; fixed in subsequent run."
+  ],
+  "visual_review": "Six captures visually inspected. Ramp steel rendered on both platforms with a comparable directional sheen; periodic texture bands remain visible. Different aspect ratios and lighting paths prevent pixel equivalence. Basic prototype geometry, not final art."
+}

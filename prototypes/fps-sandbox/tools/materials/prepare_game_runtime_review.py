@@ -226,7 +226,7 @@ def prepare(source,output,target="linux",*,project=PROJECT,extra_scripts=()):
     manifest,library=library_inventory(source)
     names=tracked(project)
     # Explicit opt-in only for an untracked new prime-owned game loader.
-    for name in (REVIEW_LOADER,*extra_scripts):
+    for name in (REVIEW_LOADER,"labs/arena_lab/arena_metric_box_visual.gd",*extra_scripts):
         require(relative(name).suffix==".gd" and allowed(name)
                 and name.startswith(("systems/materials/","labs/arena_lab/")),
                 "Only explicit review loader scripts may be added")

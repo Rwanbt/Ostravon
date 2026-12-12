@@ -83,7 +83,7 @@ func _ready() -> void:
 		fail(str(arena.runtime_materials_report()))
 		return
 	var material_report := arena.runtime_materials_report()
-	if not material_report.get("enabled",false) or material_report.get("mapped_surface_count",0)!=34:
+	if not material_report.get("enabled",false) or material_report.get("mapped_surface_count",0)!=34 or material_report.get("metric_directional_surfaces",0)!=14:
 		fail("Incomplete native activation")
 		return
 	await frames(45)

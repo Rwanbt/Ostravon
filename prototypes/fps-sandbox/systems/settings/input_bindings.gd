@@ -200,8 +200,8 @@ static func format_prompt(template: String) -> String:
 static func describe(event: InputEvent) -> String:
 	if event is InputEventKey:
 		var physical := _physical(event)
-		# Headless servers have no keyboard layout to translate the position.
-		var label := KEY_NONE if DisplayServer.get_name() == "headless" \
+		# Mobile and headless display servers do not translate keyboard layouts.
+		var label := KEY_NONE if DisplayServer.get_name() == "headless" or OS.has_feature("mobile") \
 			else DisplayServer.keyboard_get_label_from_physical(physical)
 		return OS.get_keycode_string(label if label != KEY_NONE else physical)
 	if event is InputEventMouseButton:
