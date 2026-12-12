@@ -119,6 +119,7 @@ suite|human_groom_accessories_test|60
 suite|human_groom_accessory_preview_test|90
 suite|human_groom_accessory_studio_test|90
 suite|human_groom_volumetric_mesh_test|120
+suite|human_groom_frame_recovery_test|60
 suite|human_groom_attached_expansion_test|90
 suite|human_groom_volumetric_studio_test|180
 suite|human_groom_hair_fiber_material_test|60

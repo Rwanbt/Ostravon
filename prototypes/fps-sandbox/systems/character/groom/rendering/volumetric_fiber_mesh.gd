@@ -45,7 +45,7 @@ static func _build_master_batches(curves: Dictionary[int,PackedVector3Array], ra
 		"effective_fibers_per_root":1,"effective_samples_max":0,"effective_samples_min":64,
 		"sample_cap":cap,"requested_samples_max":config.max_samples,"resampled_roots":0,
 		"max_offset_m":0.0,"max_pin_offset_m":0.0,"max_pin_radius_m":0.0,
-		"max_vertices":config.max_vertices,"pin_samples":0,"master_batches":0}
+		"max_vertices":config.max_vertices,"pin_samples":0,"master_batches":0,"frame_recovered_roots":0}
 	var timings: Dictionary = {}
 	for begin: int in range(0,ids.size(),Limits.MASTER_BATCH_ROOTS):
 		var end: int = mini(begin+Limits.MASTER_BATCH_ROOTS,ids.size())
@@ -70,7 +70,7 @@ static func _build_master_batches(curves: Dictionary[int,PackedVector3Array], ra
 		var part: Dictionary = _build_surface(batch,1,radius,visual_scale,local,batch_profile,mesh,Time.get_ticks_usec())
 		if part.is_empty() or part.skipped_roots!=0 or part.fibers!=batch.size():
 			return {}
-		for key: String in ["fibers","vertices","triangles","pin_samples","resampled_roots"]:
+		for key: String in ["fibers","vertices","triangles","pin_samples","resampled_roots","frame_recovered_roots"]:
 			result[key] += part[key]
 		for key: String in ["max_offset_m","max_pin_offset_m","max_pin_radius_m"]:
 			result[key] = maxf(result[key],part[key])
@@ -110,9 +110,27 @@ static func _build_surface(curves: Dictionary[int,PackedVector3Array], fibers_pe
 		return {}
 	var offsets: Dictionary = {"vertex":0,"index":0,"maximum":0.0,"pin_max":0.0,"pin_radius":0.0}
 	var allocated_at: int = Time.get_ticks_usec()
+	var recovered: int = sample_result.frame_recovered_roots
 	for id: int in prepared:
-		if not _emit_root(prepared[id],id,fibers_per_root,radius*visual_scale*config.widths.get(id,1.0),config,buffers,offsets):
+		var width: float = radius*visual_scale*config.widths.get(id,1.0)
+		if _emit_root(prepared[id],id,fibers_per_root,width,config,buffers,offsets):
+			continue
+		# Independent single tubes write no buffers until validation passes.
+		# Terminal variation can invalidate a previously acceptable frame.
+		# Retry at identical topology, only on the unpinned zero-spread path.
+		var source: Dictionary = roots[id]
+		var item: Dictionary = prepared[id]
+		if not config.independent or config.spread!=0.0 or not source.pins.is_empty() or not item.resampled or item.get("frame_recovered",false):
 			return {}
+		var alternative: Dictionary = _recover_frames(source,item.fractions,id,config.variation)
+		if alternative.is_empty():
+			return {}
+		item.points = alternative.points
+		item.frames = alternative.frames
+		item.fractions = alternative.fractions
+		if not _emit_root(item,id,fibers_per_root,width,config,buffers,offsets):
+			return {}
+		recovered += 1
 	var emitted_at: int = Time.get_ticks_usec()
 	if sizes.vertices>0:
 		var arrays: Array = []
@@ -136,7 +154,7 @@ static func _build_surface(curves: Dictionary[int,PackedVector3Array], fibers_pe
 		"effective_samples_min":sizes.min_samples,"sample_cap":sample_cap,
 		"requested_samples_max":config.max_samples,"resampled_roots":sizes.resampled,
 		"max_offset_m":offsets.maximum,"max_pin_offset_m":offsets.pin_max,"max_pin_radius_m":offsets.pin_radius,
-		"max_vertices":config.max_vertices,"pin_samples":sizes.pins}
+		"max_vertices":config.max_vertices,"pin_samples":sizes.pins,"frame_recovered_roots":recovered}
 
 
 static func _range(value: Variant, lower: float, upper: float) -> bool:
@@ -235,10 +253,28 @@ static func _required(roots: Dictionary, cap: int, fibers: int, upper: Dictionar
 
 static func _sample_roots(roots: Dictionary, cap: int, config: Dictionary) -> Dictionary:
 	var prepared: Dictionary = {}
+	var recovered: int = 0
 	for id: int in roots:
 		var entry: Dictionary = roots[id]
 		var fractions: Array[float] = _fractions(entry,cap)
+		var frame_recovered: bool = false
 		var points: PackedVector3Array = _interpolate(entry,fractions)
+		var frames: Array[Basis] = Frames.transport(points,Vector3.RIGHT) if _distinct(points) else []
+		# A valid source can acquire a near reversal when knots are removed.
+		# Retry only rejected independent, unpinned, already simplified tubes.
+		# Never relax the frame validator or change the authored path.
+		if frames.size()!=points.size() and config.independent and config.spread==0.0 and entry.pins.is_empty() and fractions.size()<entry.all_fractions.size():
+			var alternative: Dictionary = _recover_frames(entry,fractions,id,config.variation)
+			if not alternative.is_empty():
+				fractions = alternative.fractions
+				points = alternative.points
+				frames = alternative.frames
+				recovered += 1
+				frame_recovered = true
+		if frames.size()!=points.size():
+			if not entry.pins.is_empty():
+				return {}
+			continue
 		var envelope := PackedFloat32Array()
 		var pinned := PackedByteArray()
 		for fraction: float in fractions:
@@ -252,14 +288,78 @@ static func _sample_roots(roots: Dictionary, cap: int, config: Dictionary) -> Di
 			pinned.append(1 if is_pin else 0)
 			var spread: float = smoothstep(0.0,0.14,fraction)*(1.0-config.clump*0.65*smoothstep(0.35,1.0,fraction))
 			envelope.append(0.0 if is_pin else spread*pin_factor)
-		var frames: Array[Basis] = Frames.transport(points,Vector3.RIGHT) if _distinct(points) else []
-		if frames.size()!=points.size():
-			if not entry.pins.is_empty():
-				return {}
-			continue
 		prepared[id] = {"points":points,"frames":frames,"fractions":fractions,"envelope":envelope,
-			"pinned":pinned,"resampled":_resampled(entry,fractions)}
-	return {"roots":prepared}
+			"pinned":pinned,"resampled":_resampled(entry,fractions),"frame_recovered":frame_recovered}
+	return {"roots":prepared,"frame_recovered_roots":recovered}
+
+
+## Bounded same-count retry over original knots. Prefer local one-knot
+## exchanges; fall back to uniformly spaced source indices only if needed.
+## Rank by maximum source-arc chord error, not by frame angle or density.
+static func _recover_frames(entry: Dictionary, original: Array[float], id: int, variation: float) -> Dictionary:
+	var full: Array[float] = entry.all_fractions
+	var selected: Array[int] = []
+	for fraction: float in original:
+		var index: int = full.find(fraction)
+		if index<0:
+			return {}
+		selected.append(index)
+	# Replicate the independent emitter's deterministic shortening draw.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id+918273
+	rng.randf() # rotation
+	rng.randf() # phase
+	rng.randf() # flyaway
+	rng.randf_range(-0.2,0.2) # width
+	rng.randf() # tone
+	var shortening: float = rng.randf()*0.35*variation
+	var best: Dictionary = {}
+	var best_error: float = INF
+	for i: int in range(1,selected.size()-1):
+		for delta: int in [-2,-1,1,2]:
+			var replacement: int = selected[i]+delta
+			if replacement<=selected[i-1] or replacement>=selected[i+1]:
+				continue
+			var trial: Array[int] = selected.duplicate()
+			trial[i] = replacement
+			var candidate: Dictionary = _frame_candidate(entry,trial,shortening)
+			if not candidate.is_empty() and candidate.error<best_error:
+				best = candidate
+				best_error = candidate.error
+	if not best.is_empty():
+		return best
+	var uniform: Array[int] = []
+	for i: int in selected.size():
+		uniform.append(roundi(float(i)*(full.size()-1)/(selected.size()-1)))
+	return _frame_candidate(entry,uniform,shortening)
+
+
+static func _frame_candidate(entry: Dictionary, indices: Array[int], shortening: float) -> Dictionary:
+	var full: Array[float] = entry.all_fractions
+	var fractions: Array[float] = []
+	for i: int in indices:
+		fractions.append(full[i])
+	var points: PackedVector3Array = _interpolate(entry,fractions)
+	if not _distinct(points):
+		return {}
+	var frames: Array[Basis] = Frames.transport(points,Vector3.RIGHT)
+	if frames.size()!=points.size():
+		return {}
+	var shortened: PackedVector3Array = points.duplicate()
+	shortened[-1] = shortened[-1].lerp(shortened[-2],shortening)
+	if not _distinct(shortened) or Frames.transport(shortened,frames[0].x).size()!=points.size():
+		return {}
+	var source: PackedVector3Array = entry.points
+	var arc: PackedFloat64Array = entry.arc
+	var maximum: float = 0.0
+	var segment: int = 1
+	for i: int in source.size():
+		var f: float = arc[i]/entry.length
+		while segment<fractions.size()-1 and fractions[segment]<f:
+			segment += 1
+		var t: float = clampf((f-fractions[segment-1])/(fractions[segment]-fractions[segment-1]),0.0,1.0)
+		maximum = maxf(maximum,source[i].distance_to(points[segment-1].lerp(points[segment],t)))
+	return {"fractions":fractions,"points":points,"frames":frames,"error":maximum}
 
 
 static func _all_fractions(arc: PackedFloat64Array, required: Array[float]) -> Array[float]:

@@ -88,9 +88,6 @@ func _run() -> void:
 			print("MASTER STYLE REFERENCE STATS ",JSON.stringify(lab.backend.fiber_stats))
 		quit(1)
 		return
-	if diagnose:
-		quit(0)
-		return
 	var surface: int = stats.layered_core_surface
 	var core: ShaderMaterial = mesh.surface_get_material(surface) if surface>=0 else null
 	var skin: ShaderMaterial = lab.backend._skin_surface
@@ -110,7 +107,14 @@ func _run() -> void:
 	var p = lab.backend._scalp_preview
 	var sources: Dictionary = p._optical_curves
 	expect(sources.size()==98304 and p._optical_widths.size()==98304,"Full source data")
-	expect(lab.backend.scalp_coverage_stats.active_roots==98304 and lab.backend.advanced_hair_material.get_shader_parameter("density_valid"),"Full backing and optical volume")
+	var optical: Dictionary = lab.backend._optical_status.duplicate()
+	var density_valid: bool = lab.backend.advanced_hair_material.get_shader_parameter("density_valid")
+	print("MASTER OPTICAL ",JSON.stringify(optical)," active_roots=",lab.backend.scalp_coverage_stats.active_roots," density_valid=",density_valid)
+	expect(lab.backend.scalp_coverage_stats.active_roots==98304,"Full backing")
+	expect(density_valid and optical.get("strands",0)==98304 and optical.get("samples",INF)<=4000000 and optical.get("mass_relative_error",INF)<0.00001,"Full optical volume within budget and mass tolerance")
+	if diagnose:
+		quit(0 if failures==0 else 1)
+		return
 	var backing: ShaderMaterial = Coverage.root_material(skin.get_shader_parameter("studio_scalp_coverage"),skin.get_shader_parameter("studio_scalp_strength"))
 	var diagnostic: StandardMaterial3D = Coverage.fiber_material()
 	var bare: ShaderMaterial = Coverage.material()
@@ -163,7 +167,7 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = true
 	var file := FileAccess.open(output.path_join("master-style-review.json"),FileAccess.WRITE)
 	if expect(file!=null,"Manifest"):
-		file.store_string(JSON.stringify({"profile":profile,"profile_name":lab.profile_menu.get_item_text(profile),"length_m":lab.length_slider.value,"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"output":[SIZE.x,SIZE.y],"stats":stats,"rows":rows,"checks":checks,"failures":failures},"\t"))
+		file.store_string(JSON.stringify({"profile":profile,"profile_name":lab.profile_menu.get_item_text(profile),"length_m":lab.length_slider.value,"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"output":[SIZE.x,SIZE.y],"stats":stats,"optical":optical,"density_valid":density_valid,"backing_roots":lab.backend.scalp_coverage_stats.active_roots,"rows":rows,"checks":checks,"failures":failures},"\t"))
 		file.close()
 	lab.fiber_toggle.button_pressed = false
 	lab.queue_free()

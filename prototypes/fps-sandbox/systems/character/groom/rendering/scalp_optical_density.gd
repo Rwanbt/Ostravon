@@ -21,6 +21,8 @@ const MIN_RESOLUTION: int = 8
 const TAPER_INTEGRAL: float = 0.86
 
 ## Options: resolution (integer 8..64), create_texture (bool, default true).
+## adaptive_resolution (bool, default false): largest grid within the sample
+## cap, preserving the requested resolution exactly when it already fits.
 ## Missing widths default to 1, provided widths must be in [.25,1].
 ## Empty curves or invalid/oversize input return {} atomically.
 static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, visual_scale: float = 1.0, options: Dictionary = {}) -> Dictionary:
@@ -30,11 +32,12 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 	if curves.is_empty() or curves.size()>MAX_STRANDS or width_scales.size()>curves.size():
 		return {}
 	for key: Variant in options:
-		if key not in ["resolution","create_texture"]:
+		if key not in ["resolution","create_texture","adaptive_resolution"]:
 			return {}
 	var resolution: Variant = options.get("resolution",DEFAULT_RESOLUTION)
 	var make_texture: Variant = options.get("create_texture",true)
-	if not resolution is int or resolution<MIN_RESOLUTION or resolution>MAX_RESOLUTION or not make_texture is bool:
+	var adaptive: Variant = options.get("adaptive_resolution",false)
+	if not resolution is int or resolution<MIN_RESOLUTION or resolution>MAX_RESOLUTION or not make_texture is bool or not adaptive is bool:
 		return {}
 	for id: Variant in width_scales:
 		if not id is int or not curves.has(id) or not _range(width_scales[id],0.25,1.0):
@@ -78,7 +81,10 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 	var longest: float = extent[extent.max_axis_index()]
 	if longest>MAX_EXTENT_M or optical_mass<=0.0:
 		return {}
-	var n: int = resolution
+	var plan: Dictionary = _sample_plan(lengths,longest,resolution,adaptive)
+	if plan.is_empty():
+		return {}
+	var n: int = plan.resolution
 	# Isotropic cubic grid, with 8mm PLUS 1.5 cells around every input
 	# point. Center-based splats cannot reach the outer voxel layer.
 	var cell: float = (longest+2.0*PADDING_M)/float(n-3)
@@ -194,8 +200,37 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 		"line_length_m":line_length,"clipped_voxels":clipped,"occupied_voxels":occupied,
 		"coverage":float(occupied)/voxel_count,"max_optical_depth":maximum_depth,
 		"samples":sample_count,"strands":ids.size(),
+		"requested_resolution":resolution,"requested_samples":plan.requested_samples,"resolution_reduced":n!=resolution,
 		"validate_ms":(validated_at-started)/1000.0,"deposit_ms":(deposited_at-validated_at)/1000.0,
 		"encode_ms":(encoded_at-deposited_at)/1000.0,"bake_ms":(Time.get_ticks_usec()-started)/1000.0}
+
+## Exact quadrature count, monotonic in grid resolution for fixed bounds.
+static func _sample_count(lengths: PackedFloat64Array, longest: float, n: int) -> int:
+	var cell: float = (longest+2.0*PADDING_M)/float(n-3)
+	var count: int = 0
+	for length: float in lengths:
+		count += maxi(1,ceili(length/(0.5*cell)))
+	return count
+
+
+## Search only validated geometry. A reduced grid changes the spatial proxy,
+## not the source mass or the maximum half-cell quadrature spacing.
+static func _sample_plan(lengths: PackedFloat64Array, longest: float, requested: int, adaptive: bool, budget: int = MAX_SAMPLES) -> Dictionary:
+	var demand: int = _sample_count(lengths,longest,requested)
+	if demand<=budget:
+		return {"resolution":requested,"requested_samples":demand}
+	if not adaptive or _sample_count(lengths,longest,MIN_RESOLUTION)>budget:
+		return {}
+	var low: int = MIN_RESOLUTION
+	var high: int = requested-1
+	while low<high:
+		var mid: int = (low+high+1)>>1
+		if _sample_count(lengths,longest,mid)<=budget:
+			low = mid
+		else:
+			high = mid-1
+	return {"resolution":low,"requested_samples":demand}
+
 
 static func _range(value: Variant, lower: float, upper: float) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value>=lower and value<=upper

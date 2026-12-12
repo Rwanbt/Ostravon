@@ -378,7 +378,7 @@ func optical_volume(mesh: Mesh) -> Dictionary:
 		var reused: Dictionary = _optical_result.duplicate()
 		reused.optical_cache_hit = true
 		return reused
-	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale)
+	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale,{"adaptive_resolution":true})
 	if baked.is_empty():
 		return {}
 	# Keep texture and diagnostics, not the CPU image slices.
