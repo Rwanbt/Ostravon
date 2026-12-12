@@ -1,0 +1,1766 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "frames_per_case": 61,
+  "materials": {
+    "brick_red": {
+      "active_counts": [
+        0,
+        2
+      ],
+      "frames": [
+        {
+          "active_tiles": 2,
+          "far_radius": 0.820060908794403,
+          "index": 0,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 0.00010850694444444444,
+            "mean_abs_rgb_8bit": 0.019577546296296298,
+            "p95_abs_channel_8bit": 0
+          },
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.81000679731369,
+          "index": 1,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 0.0001171875,
+            "mean_abs_rgb_8bit": 0.017902199074074074,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 9.114583333333334e-05,
+          "residual_step_mean_abs_8bit": 0.031281828703703704,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.800173580646515,
+          "index": 2,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 6.944444444444444e-05,
+            "mean_abs_rgb_8bit": 0.01662326388888889,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00014322916666666667,
+          "residual_step_mean_abs_8bit": 0.03054398148148148,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.790569365024567,
+          "index": 3,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.012818287037037038,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.246527777777778e-05,
+          "residual_step_mean_abs_8bit": 0.027146990740740742,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.781202793121338,
+          "index": 4,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.013211805555555555,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.024250578703703705,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.772082269191742,
+          "index": 5,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.012162905092592593,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.02392505787037037,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.763216853141785,
+          "index": 6,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.013682002314814815,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.024322916666666666,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.754615426063538,
+          "index": 7,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.012867476851851852,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.024932002314814815,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.746287107467651,
+          "index": 8,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.012417534722222222,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.023786168981481483,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.738241136074066,
+          "index": 9,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.774305555555556e-05,
+            "fraction_pixels_any_channel_gt8": 5.642361111111111e-05,
+            "mean_abs_rgb_8bit": 0.013760127314814815,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.680555555555556e-05,
+          "residual_step_mean_abs_8bit": 0.024722222222222222,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.730486869812012,
+          "index": 10,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.014496527777777778,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 9.114583333333334e-05,
+          "residual_step_mean_abs_8bit": 0.026480034722222223,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.723033726215363,
+          "index": 11,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.472222222222222e-05,
+            "fraction_pixels_any_channel_gt8": 5.208333333333334e-05,
+            "mean_abs_rgb_8bit": 0.012527488425925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.680555555555556e-05,
+          "residual_step_mean_abs_8bit": 0.025701678240740742,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.715891003608704,
+          "index": 12,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.013752893518518518,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.246527777777778e-05,
+          "residual_step_mean_abs_8bit": 0.024813368055555556,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.709068238735199,
+          "index": 13,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.90625e-05,
+            "fraction_pixels_any_channel_gt8": 6.076388888888889e-05,
+            "mean_abs_rgb_8bit": 0.012748842592592593,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 9.114583333333334e-05,
+          "residual_step_mean_abs_8bit": 0.024797453703703703,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.702574610710144,
+          "index": 14,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.011319444444444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.378472222222222e-05,
+          "residual_step_mean_abs_8bit": 0.022543402777777777,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.696419358253479,
+          "index": 15,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.011775173611111111,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.021613136574074075,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.690611600875854,
+          "index": 16,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 5.642361111111111e-05,
+            "mean_abs_rgb_8bit": 0.012410300925925925,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.022553530092592592,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.685160100460052,
+          "index": 17,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.012145543981481481,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.680555555555556e-05,
+          "residual_step_mean_abs_8bit": 0.023132233796296295,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.680073499679565,
+          "index": 18,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.012298900462962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.022800925925925926,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.675359964370728,
+          "index": 19,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.011469907407407408,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.022200520833333334,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.671027362346649,
+          "index": 20,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.01273582175925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.0381944444444444e-05,
+          "residual_step_mean_abs_8bit": 0.022692418981481482,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.667083203792572,
+          "index": 21,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.01078125,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.0381944444444444e-05,
+          "residual_step_mean_abs_8bit": 0.022052951388888888,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.663534283638,
+          "index": 22,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.472222222222222e-05,
+            "fraction_pixels_any_channel_gt8": 3.90625e-05,
+            "mean_abs_rgb_8bit": 0.011516203703703704,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.020873842592592593,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.66038703918457,
+          "index": 23,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.010852141203703704,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.020904224537037035,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.657647252082825,
+          "index": 24,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.010616319444444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.020154803240740742,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.655320048332214,
+          "index": 25,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.472222222222222e-05,
+            "fraction_pixels_any_channel_gt8": 4.340277777777778e-05,
+            "mean_abs_rgb_8bit": 0.012955729166666667,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.022052951388888888,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.653409838676453,
+          "index": 26,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.472222222222222e-05,
+            "fraction_pixels_any_channel_gt8": 4.340277777777778e-05,
+            "mean_abs_rgb_8bit": 0.011345486111111112,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.680555555555556e-05,
+          "residual_step_mean_abs_8bit": 0.022906539351851853,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.651920199394226,
+          "index": 27,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.013122106481481481,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.8125e-05,
+          "residual_step_mean_abs_8bit": 0.02282986111111111,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650854110717773,
+          "index": 28,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.011516203703703704,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.02288773148148148,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650213599205017,
+          "index": 29,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.010381944444444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.02033275462962963,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 0,
+          "far_radius": 0.649999976158142,
+          "index": 30,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 0.0,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "mean_abs_rgb_8bit": 0.0,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.680555555555556e-06,
+          "residual_step_mean_abs_8bit": 0.010381944444444444,
+          "triangles": 72
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650213599205017,
+          "index": 31,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.009156539351851851,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.170138888888889e-05,
+          "residual_step_mean_abs_8bit": 0.009156539351851851,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650854110717773,
+          "index": 32,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.009131944444444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.017301793981481482,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.651920199394226,
+          "index": 33,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.009068287037037038,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.017216435185185185,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.653409838676453,
+          "index": 34,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.009026331018518519,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.076388888888889e-05,
+          "residual_step_mean_abs_8bit": 0.017183159722222223,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.655320048332214,
+          "index": 35,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.010221354166666667,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.01839699074074074,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.657647252082825,
+          "index": 36,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.009515335648148148,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.076388888888889e-05,
+          "residual_step_mean_abs_8bit": 0.01872974537037037,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.66038703918457,
+          "index": 37,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.00935763888888889,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.017941261574074073,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.663534283638,
+          "index": 38,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.00884693287037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.017258391203703705,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.667083203792572,
+          "index": 39,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.009717881944444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.017534722222222222,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.671027362346649,
+          "index": 40,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 4.774305555555556e-05,
+            "mean_abs_rgb_8bit": 0.01007667824074074,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.01871238425925926,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.675359964370728,
+          "index": 41,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.009933449074074074,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.019029224537037037,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.680073499679565,
+          "index": 42,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.010496238425925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.019457465277777777,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.685160100460052,
+          "index": 43,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 5.208333333333334e-05,
+            "mean_abs_rgb_8bit": 0.010889756944444445,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.246527777777778e-05,
+          "residual_step_mean_abs_8bit": 0.02023726851851852,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.690611600875854,
+          "index": 44,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.01050925925925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.8125e-05,
+          "residual_step_mean_abs_8bit": 0.02038917824074074,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.696419358253479,
+          "index": 45,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.010342881944444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.01990017361111111,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.702574610710144,
+          "index": 46,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.010219907407407407,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.019457465277777777,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.709068238735199,
+          "index": 47,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.010980902777777777,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.02019386574074074,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.715891003608704,
+          "index": 48,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.010091145833333334,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.02009693287037037,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.723033726215363,
+          "index": 49,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.009929108796296297,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.076388888888889e-05,
+          "residual_step_mean_abs_8bit": 0.019094328703703704,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.730486869812012,
+          "index": 50,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.010561342592592593,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.01951244212962963,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.738241136074066,
+          "index": 51,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.010063657407407407,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.019557291666666667,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.746287107467651,
+          "index": 52,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.011695601851851851,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.020677083333333332,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.754615426063538,
+          "index": 53,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.010986689814814815,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.021579861111111112,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.763216853141785,
+          "index": 54,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 5.208333333333334e-05,
+            "mean_abs_rgb_8bit": 0.0114453125,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.378472222222222e-05,
+          "residual_step_mean_abs_8bit": 0.021372974537037036,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.772082269191742,
+          "index": 55,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.011461226851851853,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.021786747685185185,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.781202793121338,
+          "index": 56,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.011863425925925927,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.022138310185185184,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.790569365024567,
+          "index": 57,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.90625e-05,
+            "mean_abs_rgb_8bit": 0.014021990740740741,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.024363425925925927,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.800173580646515,
+          "index": 58,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 6.076388888888889e-05,
+            "mean_abs_rgb_8bit": 0.015779803240740742,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 8.246527777777778e-05,
+          "residual_step_mean_abs_8bit": 0.02716579861111111,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.81000679731369,
+          "index": 59,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 0.00010850694444444444,
+            "mean_abs_rgb_8bit": 0.016137152777777778,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00011284722222222222,
+          "residual_step_mean_abs_8bit": 0.02853443287037037,
+          "triangles": 169500
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.820060908794403,
+          "index": 60,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 0.00016493055555555556,
+            "mean_abs_rgb_8bit": 0.017468171296296298,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00016927083333333334,
+          "residual_step_mean_abs_8bit": 0.028475115740740742,
+          "triangles": 169500
+        }
+      ],
+      "peak_matched_mean_abs_rgb": 0.019577546296296298,
+      "peak_residual_step_fraction_pixels_gt8": 0.00016927083333333334,
+      "peak_residual_step_mean_abs_rgb": 0.031281828703703704,
+      "tie": {
+        "active_tiles": 0,
+        "far_radius": 0.649999976158142,
+        "index": 30,
+        "matched": {
+          "fraction_pixels_any_channel_gt24": 0.0,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "mean_abs_rgb_8bit": 0.0,
+          "p95_abs_channel_8bit": 0
+        },
+        "residual_step_fraction_pixels_gt8": 8.680555555555556e-06,
+        "residual_step_mean_abs_8bit": 0.010381944444444444,
+        "triangles": 72
+      }
+    },
+    "cobble_stone": {
+      "active_counts": [
+        0,
+        2
+      ],
+      "frames": [
+        {
+          "active_tiles": 2,
+          "far_radius": 0.820060908794403,
+          "index": 0,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 0.00010850694444444444,
+            "fraction_pixels_any_channel_gt8": 0.00022135416666666666,
+            "mean_abs_rgb_8bit": 0.015520833333333333,
+            "p95_abs_channel_8bit": 0
+          },
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.81000679731369,
+          "index": 1,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.774305555555556e-05,
+            "fraction_pixels_any_channel_gt8": 0.00012586805555555555,
+            "mean_abs_rgb_8bit": 0.012926793981481482,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00028645833333333333,
+          "residual_step_mean_abs_8bit": 0.02443142361111111,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.800173580646515,
+          "index": 2,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 5.208333333333334e-05,
+            "fraction_pixels_any_channel_gt8": 0.00010416666666666667,
+            "mean_abs_rgb_8bit": 0.01167679398148148,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.0002126736111111111,
+          "residual_step_mean_abs_8bit": 0.022138310185185184,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.790569365024567,
+          "index": 3,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 6.076388888888889e-05,
+            "mean_abs_rgb_8bit": 0.00896412037037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.0001345486111111111,
+          "residual_step_mean_abs_8bit": 0.019049479166666668,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.781202793121338,
+          "index": 4,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.007962962962962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 9.114583333333334e-05,
+          "residual_step_mean_abs_8bit": 0.016221064814814813,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.772082269191742,
+          "index": 5,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 4.340277777777778e-05,
+            "mean_abs_rgb_8bit": 0.00826244212962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.8125e-05,
+          "residual_step_mean_abs_8bit": 0.015817418981481483,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.763216853141785,
+          "index": 6,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006102430555555555,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.076388888888889e-05,
+          "residual_step_mean_abs_8bit": 0.014205729166666667,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.754615426063538,
+          "index": 7,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.006984953703703703,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.012884837962962963,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.746287107467651,
+          "index": 8,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.006857638888888889,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.013666087962962963,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.738241136074066,
+          "index": 9,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.0381944444444444e-05,
+            "fraction_pixels_any_channel_gt8": 3.90625e-05,
+            "mean_abs_rgb_8bit": 0.00790798611111111,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.014548611111111111,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.730486869812012,
+          "index": 10,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 3.90625e-05,
+            "mean_abs_rgb_8bit": 0.00866898148148148,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.016177662037037036,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.723033726215363,
+          "index": 11,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006403356481481481,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.014895833333333334,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.715891003608704,
+          "index": 12,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.007356770833333333,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.01353443287037037,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.709068238735199,
+          "index": 13,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.007048611111111111,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.014173900462962963,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.702574610710144,
+          "index": 14,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.005666956018518518,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.01252170138888889,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.696419358253479,
+          "index": 15,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006997974537037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.012465277777777778,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.690611600875854,
+          "index": 16,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.00673755787037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.01353587962962963,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.685160100460052,
+          "index": 17,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.005970775462962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.012488425925925925,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.680073499679565,
+          "index": 18,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.005966435185185185,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.011792534722222222,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.675359964370728,
+          "index": 19,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.006264467592592592,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.01207175925925926,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.671027362346649,
+          "index": 20,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.006765046296296296,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.012838541666666667,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.667083203792572,
+          "index": 21,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.00584056712962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.012452256944444445,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.663534283638,
+          "index": 22,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.006205150462962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.011857638888888888,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.66038703918457,
+          "index": 23,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.006148726851851852,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.0381944444444444e-05,
+          "residual_step_mean_abs_8bit": 0.012125289351851852,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.657647252082825,
+          "index": 24,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006245659722222222,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.012191840277777777,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.655320048332214,
+          "index": 25,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006027199074074074,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.0120703125,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.653409838676453,
+          "index": 26,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.005837673611111111,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.01164207175925926,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.651920199394226,
+          "index": 27,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.006809895833333334,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.012473958333333333,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650854110717773,
+          "index": 28,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.005457175925925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.012084780092592593,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650213599205017,
+          "index": 29,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.0049638310185185185,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.01023292824074074,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 0,
+          "far_radius": 0.649999976158142,
+          "index": 30,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 0.0,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "mean_abs_rgb_8bit": 0.0,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 1.736111111111111e-05,
+          "residual_step_mean_abs_8bit": 0.0049638310185185185,
+          "triangles": 72
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650213599205017,
+          "index": 31,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.604166666666667e-05,
+            "fraction_pixels_any_channel_gt8": 3.90625e-05,
+            "mean_abs_rgb_8bit": 0.006176215277777778,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.006176215277777778,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.650854110717773,
+          "index": 32,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.004696180555555556,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.774305555555556e-05,
+          "residual_step_mean_abs_8bit": 0.010713252314814814,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.651920199394226,
+          "index": 33,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.004798900462962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.009367766203703705,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.653409838676453,
+          "index": 34,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.005549768518518518,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.01025607638888889,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.655320048332214,
+          "index": 35,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.005360243055555556,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.010794270833333333,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.657647252082825,
+          "index": 36,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.004571759259259259,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.0098046875,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.66038703918457,
+          "index": 37,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-05,
+            "fraction_pixels_any_channel_gt8": 5.208333333333334e-05,
+            "mean_abs_rgb_8bit": 0.0069097222222222225,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.510416666666667e-05,
+          "residual_step_mean_abs_8bit": 0.011319444444444444,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.663534283638,
+          "index": 38,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.005915798611111111,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.012660590277777778,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.667083203792572,
+          "index": 39,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.005011574074074074,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.0381944444444444e-05,
+          "residual_step_mean_abs_8bit": 0.010794270833333333,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.671027362346649,
+          "index": 40,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.006536458333333333,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.011397569444444445,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.675359964370728,
+          "index": 41,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.0058478009259259256,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.012222222222222223,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.680073499679565,
+          "index": 42,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.006102430555555555,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 4.340277777777778e-05,
+          "residual_step_mean_abs_8bit": 0.011822916666666667,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.685160100460052,
+          "index": 43,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.005376157407407408,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.011044560185185185,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.690611600875854,
+          "index": 44,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.006070601851851852,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 2.604166666666667e-05,
+          "residual_step_mean_abs_8bit": 0.011307870370370371,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.696419358253479,
+          "index": 45,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.170138888888889e-05,
+            "mean_abs_rgb_8bit": 0.0061877893518518514,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.012122395833333334,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.702574610710144,
+          "index": 46,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.005844907407407407,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.011864872685185185,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.709068238735199,
+          "index": 47,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.005797164351851852,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.011459780092592593,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.715891003608704,
+          "index": 48,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 3.472222222222222e-05,
+            "mean_abs_rgb_8bit": 0.0062109375,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 6.944444444444444e-05,
+          "residual_step_mean_abs_8bit": 0.011857638888888888,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.723033726215363,
+          "index": 49,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.0055381944444444445,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.208333333333334e-05,
+          "residual_step_mean_abs_8bit": 0.011566840277777778,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.730486869812012,
+          "index": 50,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "mean_abs_rgb_8bit": 0.005541087962962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.010894097222222222,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.738241136074066,
+          "index": 51,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 1.3020833333333334e-05,
+            "mean_abs_rgb_8bit": 0.005992476851851852,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.0381944444444444e-05,
+          "residual_step_mean_abs_8bit": 0.011368634259259259,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.746287107467651,
+          "index": 52,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.3020833333333334e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.006451099537037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.012255497685185185,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.754615426063538,
+          "index": 53,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.340277777777778e-06,
+            "fraction_pixels_any_channel_gt8": 8.680555555555556e-06,
+            "mean_abs_rgb_8bit": 0.006138599537037037,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.472222222222222e-05,
+          "residual_step_mean_abs_8bit": 0.01234375,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.763216853141785,
+          "index": 54,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 8.680555555555556e-06,
+            "fraction_pixels_any_channel_gt8": 3.0381944444444444e-05,
+            "mean_abs_rgb_8bit": 0.006280381944444444,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 3.90625e-05,
+          "residual_step_mean_abs_8bit": 0.012146990740740741,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.772082269191742,
+          "index": 55,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 1.736111111111111e-05,
+            "fraction_pixels_any_channel_gt8": 2.604166666666667e-05,
+            "mean_abs_rgb_8bit": 0.00685619212962963,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 5.642361111111111e-05,
+          "residual_step_mean_abs_8bit": 0.012939814814814815,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.781202793121338,
+          "index": 56,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 5.642361111111111e-05,
+            "mean_abs_rgb_8bit": 0.008120659722222222,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 7.8125e-05,
+          "residual_step_mean_abs_8bit": 0.014673032407407407,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.790569365024567,
+          "index": 57,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 2.170138888888889e-05,
+            "fraction_pixels_any_channel_gt8": 5.208333333333334e-05,
+            "mean_abs_rgb_8bit": 0.008894675925925926,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00010850694444444444,
+          "residual_step_mean_abs_8bit": 0.01642505787037037,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.800173580646515,
+          "index": 58,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 4.774305555555556e-05,
+            "fraction_pixels_any_channel_gt8": 0.0001171875,
+            "mean_abs_rgb_8bit": 0.009997106481481482,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.00016493055555555556,
+          "residual_step_mean_abs_8bit": 0.017465277777777777,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.81000679731369,
+          "index": 59,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 3.90625e-05,
+            "fraction_pixels_any_channel_gt8": 0.00015625,
+            "mean_abs_rgb_8bit": 0.011193576388888888,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.0002734375,
+          "residual_step_mean_abs_8bit": 0.01893084490740741,
+          "triangles": 151508
+        },
+        {
+          "active_tiles": 2,
+          "far_radius": 0.820060908794403,
+          "index": 60,
+          "matched": {
+            "fraction_pixels_any_channel_gt24": 6.944444444444444e-05,
+            "fraction_pixels_any_channel_gt8": 0.00016059027777777778,
+            "mean_abs_rgb_8bit": 0.014059606481481482,
+            "p95_abs_channel_8bit": 0
+          },
+          "residual_step_fraction_pixels_gt8": 0.0002517361111111111,
+          "residual_step_mean_abs_8bit": 0.021346932870370372,
+          "triangles": 151508
+        }
+      ],
+      "peak_matched_mean_abs_rgb": 0.015520833333333333,
+      "peak_residual_step_fraction_pixels_gt8": 0.00028645833333333333,
+      "peak_residual_step_mean_abs_rgb": 0.02443142361111111,
+      "tie": {
+        "active_tiles": 0,
+        "far_radius": 0.649999976158142,
+        "index": 30,
+        "matched": {
+          "fraction_pixels_any_channel_gt24": 0.0,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "mean_abs_rgb_8bit": 0.0,
+          "p95_abs_channel_8bit": 0
+        },
+        "residual_step_fraction_pixels_gt8": 1.736111111111111e-05,
+        "residual_step_mean_abs_8bit": 0.0049638310185185185,
+        "triangles": 72
+      }
+    }
+  },
+  "qualification": "dense fixed-pose crossing; screen-coordinate residual changes are not optical flow or absolute flicker metrics",
+  "resolution": [
+    640,
+    360
+  ],
+  "source_sha256": "552168eb735b45cbf78b106504d506d1c62f3a3ccb4cb061b6eb6522438d0709"
+}

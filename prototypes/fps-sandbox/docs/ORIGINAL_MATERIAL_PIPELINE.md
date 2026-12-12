@@ -350,3 +350,34 @@ godot --path . --rendering-method forward_plus --script res://tests/material_rel
 ```
 
 Le test politique est autonome ; probes nécessitent études relief stagées, dossier de rendu neuf. Prochaine priorité : évaluer en mouvement le gain visible par rapport au POM seul, réduire fortement le coût de la topologie, ajouter préchargement/cache à coût borné et mesurer RTX avant généralisation. Sources photoréalistes toujours non intégrées.
+
+## Qualification comparative RTX du relief — 12 décembre 2026
+
+Sonde matérielle `material_relief_motion_probe.gd` : champ de 36 tuiles (92,16 m²), mêmes études de relief 1K, même shader progressif, cartes, éclairage, FOV 65°, parcours fermé de caméra à poses indexées (pas de vitesse temps réel garantie), pas de collision. Trois plafonds de triangles soumis : 72 (plans + POM, géométrie désactivée), 300000 et 1000000. Profil adaptatif. Résolution effective 1920×1080, Forward+ Vulkan sur RTX 3060 12 Go, AA/TAA désactivés, VSync désactivée, max FPS non limité, delta politique fixé à 1/60 s. 120 images de chauffe, 300 mesurées × 3 répétitions × 3 budgets × 2 matériaux, ordre alterné. 5400 mesures ; les captures sont séparées (72 images 1080p, 12 poses par cas, mêmes états du budget que pendant la mesure). La première exécution complète a signalé un avertissement d'interpolation physique de caméra ; exclue des résultats retenus. Deuxième exécution avec interpolation désactivée localement pour caméra et champ, sans avertissement. Pas de modification des paramètres enregistrés. La machine n'était pas entièrement isolée : applications de bureau résidentes, GPU à 2 % avant mesure et ~3,2 Go VRAM déjà occupés, aucun autre Godot/Blender observé au lancement. Ne pas extrapoler aux FPS du jeu complet ou à une 4070 Laptop.
+
+| Matériau | Budget | GPU P50/P95/P99 (ms) | CPU viewport P95 (ms) | Intervalle frame P95 (ms) |
+|---|---:|---|---:|---:|
+| Pavés | 72 | 1,585 / 1,783 / 1,905 | 0,311 | 1,977 |
+| Pavés | 300000 | 2,286 / 2,507 / 2,624 | 0,359 | 2,601 |
+| Pavés | 1000000 | 3,590 / 4,138 / 4,284 | 0,413 | 4,215 |
+| Briques | 72 | 1,598 / 1,809 / 1,947 | 0,255 | 1,925 |
+| Briques | 300000 | 2,127 / 2,381 / 2,517 | 0,294 | 2,484 |
+| Briques | 1000000 | 2,969 / 3,324 / 3,433 | 0,312 | 3,416 |
+
+Percentiles sur les 900 mesures valides de chaque configuration ; horodatages GPU/CPU du moteur, intervalle post-draw incluant politique/présentation, compteurs pouvant être décalés. Aucun score FPS du jeu. P95 300000 vs 72 : +0,724 ms pavés et +0,572 ms briques ; 1000000 : +2,355 et +1,515 ms. Le budget 300000 active de la géométrie dans 99,33 % des poses, mais la différence visuelle reste minime : maximum des moyennes absolues RGB sur image entière 0,0283/255 (pavés), 0,0525/255 (briques) ; dans le centre fixe 960×540, 0,00563 et 0,01030. Max fraction de pixels avec au moins un canal différant de plus de 8 niveaux : 0,0423 % et 0,1528 %. À 1M : moyennes maximales 0,672 et 1,262, fractions max 2,133 % et 5,899 %. Différence de rendu, pas mesure de réalisme ; le budget 1M montre davantage de relief mais son coût n'est pas justifié pour un champ général dans ces essais.
+
+Sonde dense `material_relief_crossing_probe.gd` : 61 poses à 640×360 sur traversée latérale de -0,5 à +0,5 m à hauteur 0,65 m, budgets 72 et 300000, deux matériaux, 244 captures. À la pose 30, égalité de quatre tuiles : 72 triangles, zéro géométrie et pixels identiques au POM seul pour les deux. Sur les 61 poses, différence moyenne RGB max 0,01552 pavés / 0,01958 briques. Variation maximale moyenne du résidu écran hybride-POM entre poses consécutives 0,02443 / 0,03128 niveaux ; pixels dont au moins un canal du résidu varie de plus de 8 : max 0,02865 % / 0,01693 %. C'est un diagnostic en coordonnées écran à poses fixes, pas un score de scintillement compensé par mouvement ni une vidéo temps réel. Les téléportations, changements brusques de budget, autres éclairages et angles extrêmes restent ouverts.
+
+Décision technique provisoire issue de ces mesures : conserver POM seul comme référence de déploiement à qualifier, ne pas promouvoir le relief hybride sur les surfaces répétées générales. Réserver la géométrie aux cas où une silhouette ou un relief proche apporte un bénéfice démontré ; conserver le prototype et ses tests dans le lab. Pas de modification de master, des shaders de production ou des réglages joueur. Prioriser sources originales riches et PBR, anti-répétition et qualification des matériaux en conditions représentatives plutôt que poursuivre une optimisation géométrique sans bénéfice visible. Le réalisme reste indépendant de la direction artistique et non validé, sources réelles toujours non transférées. Ne pas assimiler les faibles différences de pixels à une preuve d'égalité perceptuelle universelle. Streaming asynchrone du prototype différé tant que son intérêt n'est pas établi.
+
+Reproduction (nouveaux dossiers de capture, backend matériel RTX ; candidats relief locaux stagés) :
+
+```sh
+godot --path . --rendering-method forward_plus --script res://tests/material_relief_motion_probe.gd -- --output=res://.godot/relief-motion-new
+python tools/materials/compare_relief_motion.py .godot/relief-motion-new /tmp/relief-motion-summary.json
+godot --path . --rendering-method forward_plus --script res://tests/material_relief_crossing_probe.gd
+python tools/materials/compare_relief_motion.py .godot/relief-crossing-rtx /tmp/relief-crossing-summary.json --crossing
+python tools/materials/test_relief_motion_comparison.py
+```
+
+La sonde de mouvement accepte aussi --short (smoke uniquement : 30 chauffe, 60 mesures, une répétition). La sonde de croisement refuse un dossier existant : archiver la preuve précédente avant de relancer. Le comparateur vérifie matrice des cas, budgets, empreintes des captures, tailles, mêmes poses et cohérence des états capturés/mesurés. Résultats : docs/material-evidence/relief-motion-rtx3060.json et relief-crossing-rtx3060.json ; données brutes JSON gzip correspondantes avec empreintes des images et mesures par image, décompression bit à bit vérifiée. Captures originales locales .godot/relief-motion-rtx3060-fixed-camera et .godot/relief-crossing-rtx, planche comparison.jpg dans le premier. 154 assertions Godot de régression ciblées, 2 tests Python, 106 imports vérifiés. Pas de nouvel export pack ni régression globale ; 4070 Laptop, autres plateformes et scènes complètes restent à mesurer.
