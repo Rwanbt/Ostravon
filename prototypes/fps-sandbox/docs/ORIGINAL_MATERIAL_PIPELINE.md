@@ -381,3 +381,35 @@ python tools/materials/test_relief_motion_comparison.py
 ```
 
 La sonde de mouvement accepte aussi --short (smoke uniquement : 30 chauffe, 60 mesures, une répétition). La sonde de croisement refuse un dossier existant : archiver la preuve précédente avant de relancer. Le comparateur vérifie matrice des cas, budgets, empreintes des captures, tailles, mêmes poses et cohérence des états capturés/mesurés. Résultats : docs/material-evidence/relief-motion-rtx3060.json et relief-crossing-rtx3060.json ; données brutes JSON gzip correspondantes avec empreintes des images et mesures par image, décompression bit à bit vérifiée. Captures originales locales .godot/relief-motion-rtx3060-fixed-camera et .godot/relief-crossing-rtx, planche comparison.jpg dans le premier. 154 assertions Godot de régression ciblées, 2 tests Python, 106 imports vérifiés. Pas de nouvel export pack ni régression globale ; 4070 Laptop, autres plateformes et scènes complètes restent à mesurer.
+
+## Sources RGB originales et relief diversifié — 12 décembre 2026
+
+Les trois sources générées sont disponibles dans le fichier de conversation Ostravon_Sources_Originales_20261212.zip (12 231 977 octets, SHA256 17096e6ffd2cf1eee45b532ab1d0f6690ddccd2b48714b9cabfcc19d8a68d46f). PNG RGB carrés non tagués, 1254², originaux préservés octet pour octet ; aucun fichier de source n'est encore arrivé dans le worktree Linux. Pas de bibliothèque de textures externe. Les droits de distribution restent à vérifier, pas de promotion de master.
+
+| ID | Identifiant génération | SHA256 source |
+|---|---|---|
+| cobble_stone | 7202d98a-ac09-4b92-989b-19155ad9168c | 231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446 |
+| plaster_aged | 296f1238-4f14-41c2-b55a-f6144cdd0b22 | 539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61 |
+| brick_red | 481b6578-c46c-46be-bf32-f68470d3e4b9 | fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b |
+
+Le lot contient un manifeste et trois sources, CRC et SHA vérifiés dans l'environnement de conversation ; les sources pierre/argile déclarent un extent estimé de 0,4 m (3135 texels/m déclarés, pas une mesure de résolution optique). La planche Ostravon_Comparatif_RGB_Relief_2K.jpg (SHA256 94aaf773b6cec8babd1898b64b2858c51817f36d6294d22ee1a94de1800575fa) montre une prévisualisation CPU 2048² calculée dans l'environnement de conversation avec une transcription locale du calcul analytique et de l'échantillonnage, pas le script épinglé exécuté sur le poste, ni un rendu moteur. Max ratios albédo valeur/gradient dans cette prévisualisation : pavés 1,026/1,019, briques 0,737/0,704 ; tous ratios des quatre cartes <=1,5. Ne pas traiter ces valeurs comme validation de la révision de production. Grain chromatique amélioré visuellement, éclairage, microrelief, réponse physique et réalisme non qualifiés.
+
+Nouveau contrat structured-relief-rgb-v1 (prepare_relief_source.py) : recalcule la recette analytique diversifiée à 1024 ou 2048, échantillonne les sources RGB par élément avec la grille non déformée de cette recette, rotations 90° pierre et 180° argile, variation tonale déterministe, préfiltrage à la densité de sortie et mélange en couleur linéaire. Les pixels de mortier/masque <=127 restent strictement identiques ; les cinq cartes de données (normal/ORM/depth/height16/mask) ne sont pas modifiées par la couleur. Rejet si densité déclarée insuffisante, provenance manquante, empreinte ou raccord invalide ; reproduction indépendante à la validation, aucune modification du master. Pas de reconstruction de relief mesuré à partir du RGB. Le manifeste épingle dépendances, source, géométrie de référence, taille, droits et métriques. Staging local reliefrgb_<hash12 du manifeste> (résolutions et provenance distinctes), pas de collision avec les révisions relief_ procédurales. Loader de revue vérifie contrat, empreintes et taille, conserve l'image depth CPU, expose source et manifeste à l'export ; la validation Python doit précéder le staging. La galerie hybride/benchmark continue de sélectionner les études procédurales relief_, pas les nouveaux candidats, pour préserver les comparaisons historiques.
+
+Déposer l'archive de conversation dans assets/materials/source/incoming/ (ignoré Git) depuis le poste qui exécute Godot. Le transfert Chat On Steroids save_image n'identifie pas le chat source ; aucun transfert automatique réussi. Le pipeline se lance depuis prototypes/fps-sandbox :
+
+```sh
+python tools/materials/import_original_sources.py assets/materials/source/incoming/Ostravon_Sources_Originales_20261212.zip --native-2k --relief-rgb
+python tools/materials/import_original_sources.py assets/materials/source/incoming/Ostravon_Sources_Originales_20261212.zip --native-2k --relief-rgb --stage
+```
+
+Sans --stage, aucune écriture de candidat ; avec --stage chaque révision conforme est installée localement sans écrasement. --relief-rgb est indépendant de l'acceptation de l'ancien albédo canonique, le microrelief historique et le 2K canonique gardent leur dépendance antérieure. Le code de sortie signale tout rejet même si d'autres candidats ont réussi. L'enduit utilise toujours le contrat organique 1K. Le groupe de trois sources produirait au plus 11 candidats (5 par structuré, 1 enduit) si tous passent. Pour un seul candidat :
+
+```sh
+python tools/materials/prepare_relief_source.py prepare brick_red clay.png /tmp/clay-relief --origin "source originale; identifiant" --rights "droits à vérifier" --swatch-m 0.4 --size 2048 --confirm-original
+python tools/materials/prepare_relief_source.py validate /tmp/clay-relief
+python tools/materials/prepare_relief_source.py stage /tmp/clay-relief
+godot --headless --path . --script res://tests/material_relief_rgb_probe.gd -- /tmp/review-fixtures
+```
+
+Le probe attend exactement deux candidats RGB 1K/2K par famille sous son dossier d'intégration isolé. Validation sur fixtures synthétiques : quatre candidats complets 1K/2K reconstruits, cinq cartes de données pixel-identiques à l'étude analytique de même résolution, staging isolé, import groupé dry-run brique couleur/micro/RGB relief conforme ; 3 nouveaux tests Python et 3 tests de bundle existants, 172 assertions Godot ciblées (42 nouvelles, 130 régression), 106 sidecars. Preuve docs/material-evidence/relief-rgb-integration.json. Les nouvelles sources réelles n'ont pas été chargées dans Godot et aucun benchmark/pack export/régression globale dans cette passe. Priorité : transférer le lot, examiner les candidats réels sous les six éclairages et en mouvement, qualifier microrelief et roughness sans déductions arbitraires du RGB.

@@ -20,6 +20,7 @@ from stage_generated_plaster import validate as validate_plaster
 from stage_generated_structured import RECIPES, validate as validate_structured
 import structured_microdetail as micro
 import prepare_native_structured as native
+import prepare_relief_source as relief_rgb
 
 ROOT = micro.ROOT
 IDS = {"plaster_aged", *RECIPES}
@@ -106,7 +107,7 @@ def same_candidate(existing, candidate, validate):
     return True
 
 
-def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2k=False):
+def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2k=False, relief_source=False):
     """Return per-revision validation results. Never overwrite a candidate."""
     root = Path(root)
     review = Path(review_root) if review_root is not None else root / "source/candidates"
@@ -118,6 +119,8 @@ def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2
             mid = e["id"]
             colour = work / (mid + "_colour")
             base = {"id": mid, "source_sha256": e["sha256"], "source_size": e["source_size"]}
+            candidates = []
+            colour_ok = False
             try:
                 if mid == "plaster_aged":
                     m = plaster.prepare(path, colour, e["origin"], e["rights"])
@@ -128,11 +131,11 @@ def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2
                 if m.get("provisional_seam_gate") is not True:
                     raise ValueError("Provisional seam gate failed")
                 validator(colour)
+                colour_ok = True
+                candidates.append(("generated", colour, validator))
             except (ValueError, OSError) as exc:
                 reports.append({**base, "variant": "colour", "status": "rejected", "reason": str(exc)})
-                continue
-            candidates = [("generated", colour, validator)]
-            if mid != "plaster_aged":
+            if colour_ok and mid != "plaster_aged":
                 detail = work / (mid + "_micro")
                 try:
                     m = micro.prepare(colour, detail, root)
@@ -142,7 +145,7 @@ def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2
                     candidates.append(("micro", detail, lambda folder: micro.validate(folder, root)))
                 except (ValueError, OSError) as exc:
                     reports.append({**base, "variant": "micro", "status": "rejected", "reason": str(exc)})
-            if native_2k and mid in RECIPES:
+            if colour_ok and native_2k and mid in RECIPES:
                 high = work / (mid + "_native2k")
                 try:
                     m = native.prepare(mid, path, high, e["origin"], e["rights"], e["swatch_m"], root)
@@ -152,8 +155,19 @@ def import_bundle(archive, *, stage=False, root=ROOT, review_root=None, native_2
                     candidates.append(("native2k", high, lambda folder: native.validate(folder, root)))
                 except (ValueError, OSError) as exc:
                     reports.append({**base, "variant": "native2k", "status": "rejected", "reason": str(exc)})
+            if relief_source and mid in RECIPES:
+                for size in ([1024, 2048] if native_2k else [1024]):
+                    combined = work / (mid + "_reliefrgb" + str(size))
+                    label = "reliefrgb_" + str(size)
+                    try:
+                        relief_rgb.prepare(mid, path, combined, e["origin"], e["rights"], e["swatch_m"], size)
+                        relief_rgb.validate(combined)
+                        candidates.append((label, combined, relief_rgb.validate))
+                    except (ValueError, OSError) as exc:
+                        reports.append({**base, "variant": label, "status": "rejected", "reason": str(exc)})
             for variant, folder, validate in candidates:
-                revision = variant + "_" + e["sha256"][:12]
+                revision = ("reliefrgb_" + digest(folder/"manifest.json")[:12] if variant.startswith("reliefrgb_")
+                            else variant + "_" + e["sha256"][:12])
                 dest = review / mid / revision
                 info = {**base, "variant": variant, "revision": revision, "destination": str(dest)}
                 try:
@@ -188,7 +202,8 @@ if __name__ == "__main__":
     p.add_argument("archive", type=Path)
     p.add_argument("--stage", action="store_true", help="Stage only candidates passing existing validators")
     p.add_argument("--native-2k", action="store_true", help="Also prepare structured 2K candidates if source density suffices")
+    p.add_argument("--relief-rgb", action="store_true", help="Also combine RGB with the diversified relief study")
     a = p.parse_args()
-    result = import_bundle(a.archive, stage=a.stage, native_2k=a.native_2k)
+    result = import_bundle(a.archive, stage=a.stage, native_2k=a.native_2k, relief_source=a.relief_rgb)
     print(json.dumps(result, indent=2))
     raise SystemExit(int(any(r["status"] == "rejected" for r in result["results"])))

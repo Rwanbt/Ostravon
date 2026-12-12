@@ -9,6 +9,7 @@ const STRUCTURED := {
 	"cobble_stone": ["a257e4009e25df148c1be82c98acaca7a703b269e4bbaf3f9ac57e3bbb32c0d1", "d423c33383a0a0368f68512e5e84eabe9b88170e16ff498ebd57c44830f49f44", "cobble_v2", 0.018],
 }
 const NATIVE_2K_RECIPE_SHA := "13d4fa9dba609321cffe19191a6d5444d41b609017f4aad8a4ccf502f053ab4a"
+const RELIEF_RGB_SHA := "d88854607d99b6edb58d9af27748a0c66d9245a98e3baf26fc396ffda7ba8cc2"
 const RELIEF_BUILDER_SHA := "16cf6e46a3f23ea04990eccc500d7cfe5eccde7a212c064ea3d832eb59dd315d"
 const RELIEF_RECIPE_SHA := "5f3282dadca4a7c8229dad8ec711f11b080e17134d485f807f787d61dc9c7282"
 const MICRO_RECIPE_SHA := "c93177f5ac70fcb5c61638a629bfecf68d272a7e7621ccd4ef25a90c1a812fe7"
@@ -36,7 +37,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -80,7 +81,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var data: Variant = JSON.parse_string(manifest_bytes.get_string_from_utf8())
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
-	if name.begins_with("relief_"):
+	if name.begins_with("relief_") or name.begins_with("reliefrgb_"):
 		return _load_relief_study(name, id, path, dir, data, manifest_bytes)
 	var micro: bool = data.get("schema_version") == 2
 	var native_2k: bool = data.get("schema_version") == 3
@@ -205,8 +206,11 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 	hash.update(manifest_bytes)
 	var digest := hash.finish().hex_encode()
 	var contract: Array = STRUCTURED.get(str(id), [])
-	if contract.is_empty() or name != "relief_" + digest.substr(0, 12) \
-			or data.get("schema_version") != 1 or data.get("contract") != "structured-relief-study-v1" \
+	var rgb := name.begins_with("reliefrgb_")
+	var prefix := "reliefrgb_" if rgb else "relief_"
+	var expected_contract := "structured-relief-rgb-v1" if rgb else "structured-relief-study-v1"
+	if contract.is_empty() or name != prefix + digest.substr(0, 12) \
+			or data.get("schema_version") != 1 or data.get("contract") != expected_contract \
 			or data.get("status") != "offline_candidate" or data.get("id") != str(id) \
 			or data.get("provisional_seam_gate") != true or not _pair_matches(data.get("tile_meters"), 1.6) \
 			or not _number_matches(data.get("relief_m"), float(contract[3])) \
@@ -217,11 +221,25 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 	if not tools is Dictionary or tools.get("build_structured_relief.py") != RELIEF_BUILDER_SHA \
 			or tools.get("structured_relief.py") != RELIEF_RECIPE_SHA:
 		return _reject("Recette de relief non reconnue.")
+	var original_sha := ""
+	if rgb:
+		var declared: Variant = data.get("source_sha256")
+		if tools.get("prepare_relief_source.py") != RELIEF_RGB_SHA or not declared is String \
+				or RegEx.create_from_string("^[0-9a-f]{64}$").search(declared) == null:
+			return _reject("Recette ou empreinte RGB invalide.")
+		for field: String in ["origin_declared", "rights_declared"]:
+			if not data.get(field) is String or data[field].strip_edges().is_empty():
+				return _reject("Provenance RGB manquante.")
+		original_sha = declared
 	var size := 2048 if _pair_matches(data.get("size"), 2048.0) else 1024
 	if not _pair_matches(data.get("size"), float(size)):
 		return _reject("Résolution de relief invalide.")
 	var hashes: Variant = data.get("files")
 	var expected_names := ["albedo.png", "normal.png", "orm.png", "depth.png", "height16.png", "mask.png"]
+	if rgb:
+		expected_names.append("original.png")
+		if not hashes is Dictionary or hashes.get("original.png") != original_sha:
+			return _reject("Empreinte source RGB incohérente.")
 	if not hashes is Dictionary or hashes.size() != expected_names.size() \
 			or dir.get_files().size() != expected_names.size() + 1 or not dir.get_directories().is_empty():
 		return _reject("Contenu de relief inattendu.")
@@ -240,7 +258,7 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 		hash.update(bytes)
 		if hash.finish().hex_encode() != expected:
 			return _reject("Empreinte de relief incorrecte.")
-		if key in ["height16.png", "mask.png"]:
+		if key in ["height16.png", "mask.png", "original.png"]:
 			continue
 		if bytes.size() < 33 or bytes.slice(0, 8).hex_encode() != "89504e470d0a1a0a" \
 				or bytes.slice(12, 16).get_string_from_ascii() != "IHDR" \
@@ -272,6 +290,7 @@ func _load_relief_study(name: String, id: StringName, path: String, dir: DirAcce
 	runtime_size = size
 	is_relief_study = true
 	candidate_manifest_sha = digest
+	source_sha = original_sha
 	return OK
 
 

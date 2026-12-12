@@ -403,7 +403,9 @@ func _select_review(index: int) -> void:
 			_candidate_title.text = ("B / RELIEF %dK" if review.is_relief_study else "B / CANDIDAT %dK") % (review.runtime_size / 1024)
 			_status.text = "Candidat local • microrelief estimé • non qualifié" if review.has_microdetail else "Candidat local • empreintes vérifiées • non qualifié"
 			if review.is_relief_study:
-				_status.text = "Étude de relief procédural • non qualifiée"
+				_status.text = "RGB original + relief procédural • non qualifié" if not review.source_sha.is_empty() else "Étude de relief procédural • non qualifiée"
+				if not review.source_sha.is_empty():
+					_candidate_title.text = "B / RGB + RELIEF %dK" % (review.runtime_size / 1024)
 	else:
 		_status.text = "Maître actuel • candidat non qualifié"
 	if _review == null:
@@ -652,6 +654,8 @@ func _export_variant() -> void:
 		if _review.is_relief_study:
 			payload["candidate_manifest_sha256"] = _review.candidate_manifest_sha
 			payload["relief_study"] = true
+			if not _review.source_sha.is_empty():
+				payload["source_sha256"] = _review.source_sha
 		else:
 			payload["source_sha256"] = _review.source_sha
 	file.store_string(JSON.stringify(payload, "\t") + "\n")
