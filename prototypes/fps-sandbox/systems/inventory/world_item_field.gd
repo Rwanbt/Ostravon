@@ -7,6 +7,8 @@ extends Node3D
 # same InventoryWorldDrops calls behind a request ID and replicates the result,
 # then this node becomes a pure view.
 
+const PhysicalResource = preload("res://systems/inventory/physical_resource_body.gd")
+
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
 const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Drops = preload("res://systems/inventory/inventory_world_drops.gd")
@@ -24,6 +26,12 @@ const HIGHLIGHT_COLOR := Color("8fe3d6")
 const HIGHLIGHT_ENERGY: float = 0.45
 const TOAST_SECONDS: float = 1.2
 const PROMPT_OFFSET: float = 118.0
+## Small pickable resources live on their own collision layer (see
+## physical_resource_body.gd): aiming and placement must see them, the character
+## controller must not be blocked by them.
+const WORLD_LAYER := 1
+const RESOURCE_LAYER := 4
+const PICKUP_MASK := WORLD_LAYER | RESOURCE_LAYER
 const DEMO_LAYOUT: Array[Dictionary] = [
 	{"item_id": "lab_bandage", "quantity": 5, "instance_id": 1001,
 		"offset": Vector3(0.9, 0.0, -1.7)},
@@ -38,7 +46,7 @@ enum PickupResult { NONE, ACCEPTED, REFUSED }
 var _catalog := Catalog.new()
 var _catalog_injected := false
 var _drops: Drops
-var _bodies: Dictionary[int, StaticBody3D] = {}
+var _bodies: Dictionary[int, PhysicsBody3D] = {}
 var _materials: Dictionary[int, StandardMaterial3D] = {}
 var _highlighted: int = 0
 var _controls: LocalFpsInput
@@ -48,17 +56,22 @@ var _exclude := RID()
 var _origin := Vector3.ZERO
 var _prompt: Label
 var _active := true
+var _seed_demo := true
 var _toast := ""
 var _toast_remaining := 0.0
 
 
+var _resource_sizes: Dictionary[String, Vector3] = {}
+
+
 func setup(controls: LocalFpsInput, camera: Camera3D, exclude: RID, origin: Vector3,
-		catalog: Catalog = null, player: Node3D = null) -> void:
+		catalog: Catalog = null, player: Node3D = null, seed_demo: bool = true) -> void:
 	_controls = controls
 	_camera = camera
 	_exclude = exclude
 	_origin = origin
 	_player = player
+	_seed_demo = seed_demo
 	if catalog != null:
 		# Shared with the inventory so container transfers see one catalog owner.
 		_catalog = catalog
@@ -106,7 +119,8 @@ func _ready() -> void:
 		return
 	_drops = Drops.new(_catalog)
 	_build_prompt()
-	_seed_demo_items()
+	if _seed_demo:
+		_seed_demo_items()
 
 
 func set_active(active: bool) -> void:
@@ -124,7 +138,12 @@ func drop_ids() -> Array[int]:
 
 
 func drop_snapshot(drop_id: int) -> Dictionary:
-	return _drops.snapshot(drop_id) if _drops != null else {}
+	var snapshot := _drops.snapshot(drop_id) if _drops != null else {}
+	if not snapshot.is_empty() and _bodies.has(drop_id):
+		# A physical drop rolls: the view reports where the body is, while the
+		# registry keeps the stack contents.
+		snapshot["position"] = (_bodies[drop_id] as Node3D).global_position
+	return snapshot
 
 
 # Reuses the active crosshair, plus line of sight and reach from the actor's eye.
@@ -133,7 +152,7 @@ func tool_hit(reach: float) -> Dictionary:
 	if camera == null or _camera == null:
 		return {}
 	var origin := _aim_origin(camera)
-	var hit := _ray(origin, origin - camera.global_basis.z * reach)
+	var hit := _ray(origin, origin - camera.global_basis.z * reach, WORLD_LAYER)
 	if hit.is_empty():
 		return {}
 	var point: Vector3 = hit["position"]
@@ -141,7 +160,7 @@ func tool_hit(reach: float) -> Dictionary:
 	var distance := eye.distance_to(point)
 	if distance > reach:
 		return {}
-	var sight := _ray(eye, point.lerp(eye, -0.02))
+	var sight := _ray(eye, point.lerp(eye, -0.02), WORLD_LAYER)
 	if sight.get("collider") != hit["collider"]:
 		return {}
 	hit["distance"] = distance
@@ -178,9 +197,9 @@ func aimed_drop_id() -> int:
 
 
 func _owned_drop_id(collider: Object) -> int:
-	# Physics queries also return CSG shapes and other non-StaticBody3D nodes.
-	# Passing those objects to the typed dictionary values array raises an error.
-	if not collider is StaticBody3D or not collider.has_meta("world_drop_id"):
+	# Physics queries also return CSG shapes and other stray nodes. Passing those
+	# objects to the typed dictionary values array raises an error.
+	if not collider is PhysicsBody3D or not collider.has_meta("world_drop_id"):
 		return 0
 	var id: Variant = collider.get_meta("world_drop_id")
 	if id is int and _bodies.get(id) == collider:
@@ -196,7 +215,7 @@ func _assisted_drop_id(origin: Vector3, forward: Vector3, limit: float) -> int:
 	var best := 0
 	var best_distance := INF
 	for id: int in _bodies.keys():
-		var body: StaticBody3D = _bodies[id]
+		var body: PhysicsBody3D = _bodies[id]
 		var to_body := body.global_position - origin
 		var distance := to_body.length()
 		if distance <= 0.0 or distance > REACH_METERS:
@@ -213,9 +232,9 @@ func _assisted_drop_id(origin: Vector3, forward: Vector3, limit: float) -> int:
 	return best
 
 
-func _line_clear(origin: Vector3, target: Vector3, body: StaticBody3D) -> bool:
+func _line_clear(origin: Vector3, target: Vector3, body: PhysicsBody3D) -> bool:
 	var excluded: Array[RID] = [_exclude, body.get_rid()]
-	var query := PhysicsRayQueryParameters3D.create(origin, target, 1, excluded)
+	var query := PhysicsRayQueryParameters3D.create(origin, target, PICKUP_MASK, excluded)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
@@ -234,11 +253,7 @@ func request_pickup(bag: Bag, drop_id: int) -> bool:
 	if snapshot.is_empty() or snapshot.get("is_group", false):
 		return false
 	var stack: Dictionary = snapshot["stack"]
-	var destination := _best_destination(bag, stack)
-	if destination < 0:
-		_toast_message("REFUSÉ — sac plein")
-		return false
-	if not _drops.pickup_stack(bag, drop_id, destination):
+	if not _drops.pickup_stack(bag, drop_id):
 		_toast_message("REFUSÉ — poids ou place")
 		return false
 	_despawn(drop_id, true)
@@ -247,7 +262,9 @@ func request_pickup(bag: Bag, drop_id: int) -> bool:
 
 
 func drop_aimed(bag: Bag, instance_id: int) -> int:
-	var placement := aimed_placement()
+	if bag == null or bag.find_instance(instance_id) < 0:
+		return -1
+	var placement := aimed_placement(_drop_size(bag.slot(bag.find_instance(instance_id))["item_id"]))
 	if placement.is_empty():
 		_toast_message("REFUSÉ — viser un sol libre")
 		return -1
@@ -261,25 +278,28 @@ func drop_aimed(bag: Bag, instance_id: int) -> int:
 func can_drop_aimed(bag: Bag, instance_id: int) -> bool:
 	if bag == null or bag.find_instance(instance_id) < 0:
 		return false
-	return not aimed_placement().is_empty()
+	return not aimed_placement(_drop_size(bag.slot(bag.find_instance(instance_id))["item_id"])).is_empty()
 
 
 # Returns the world position a drop would use, or {} when no placement is valid.
 # A level look falls back to the floor slightly ahead instead of the horizon.
-func aimed_placement() -> Dictionary:
+func aimed_placement(size: Vector3 = DROP_SIZE) -> Dictionary:
 	var camera := _aim_camera()
 	if camera == null:
 		return {}
 	var origin := _aim_origin(camera)
 	var direction := -camera.global_basis.z
-	var placement := _placement(origin, direction)
+	var placement := _placement(origin, direction, size)
 	if placement.is_empty():
-		placement = _placement(origin, (direction - Vector3.UP).normalized())
+		placement = _placement(origin, (direction - Vector3.UP).normalized(), size)
 	return placement
 
 
 # @pre The caller resolved a safe world position (authority in multiplayer).
-func request_drop(bag: Bag, instance_id: int, position: Vector3) -> int:
+# A caller that already simulates the object passes its body: an extracted
+# fragment stays physical and sleeps on its own instead of becoming static.
+func request_drop(bag: Bag, instance_id: int, position: Vector3,
+		body: PhysicsBody3D = null) -> int:
 	if _drops == null or bag == null or not position.is_finite():
 		return 0
 	var stack := bag.slot(bag.find_instance(instance_id))
@@ -288,8 +308,31 @@ func request_drop(bag: Bag, instance_id: int, position: Vector3) -> int:
 	var drop_id := _drops.drop_stack(bag, instance_id, position)
 	if drop_id <= 0:
 		return 0
-	_spawn_body(drop_id, position)
+	if body != null:
+		_adopt_body(drop_id, body)
+	else:
+		_spawn_body(drop_id, position)
 	return drop_id
+
+
+# Adopts an already simulated body as the world object: one object only, no
+# conversion, its physics keeps rolling and sleeping with the others.
+func _adopt_body(drop_id: int, body: PhysicsBody3D) -> void:
+	body.set_meta("world_drop_id", drop_id)
+	# Layers stay as the launcher set them: a small resource keeps colliding
+	# with the world and its peers, never with the character controller.
+	var glow := _glow_material()
+	var stack: Array[Node] = [body]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		if current is MeshInstance3D:
+			(current as MeshInstance3D).material_overlay = glow
+		for child in current.get_children():
+			stack.append(child)
+	if body.get_parent() != self:
+		body.reparent(self, true)
+	_bodies[drop_id] = body
+	_materials[drop_id] = glow
 
 
 func _process(delta: float) -> void:
@@ -340,24 +383,7 @@ func _apply_highlight(id: int, enabled: bool) -> void:
 		material.emission_energy_multiplier = HIGHLIGHT_ENERGY if enabled else 0.0
 
 
-func _best_destination(bag: Bag, stack: Dictionary) -> int:
-	var free := bag.first_free_slot()
-	if free >= 0:
-		return free
-	var definition := _catalog.definition(stack["item_id"])
-	var max_stack := int(definition.get("max_stack", 1))
-	if max_stack <= 1:
-		return -1
-	for index in range(bag.capacity()):
-		var existing := bag.slot(index)
-		if existing.is_empty() or existing["item_id"] != stack["item_id"]:
-			continue
-		if int(existing["quantity"]) + int(stack["quantity"]) <= max_stack:
-			return index
-	return -1
-
-
-func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
+func _placement(origin: Vector3, direction: Vector3, size: Vector3 = DROP_SIZE) -> Dictionary:
 	var hit := _ray(origin, origin + direction.normalized() * REACH_METERS)
 	if hit.is_empty():
 		return {}
@@ -370,30 +396,30 @@ func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
 	# Aiming at the actor or a fixture is refused outright: the neighbour search
 	# below only makes room for other dropped items, it never sidesteps a solid.
 	if not on_drop:
-		var blocker := _overlap_at(_center_at(hit["position"]))
+		var blocker := _overlap_at(_center_at(hit["position"], size), size)
 		if blocker != null and _owned_drop_id(blocker) == 0:
 			return {}
 	# The aimed point first, then neighbouring spots: successive drops at the
 	# same place have to find room instead of refusing each other.
 	for candidate in _candidates(hit["position"]):
-		var placement := _free_spot(origin, candidate)
+		var placement := _free_spot(origin, candidate, size)
 		if not placement.is_empty():
 			return placement
 	return {}
 
 
-func _center_at(surface: Vector3) -> Vector3:
-	return Vector3(surface.x, surface.y + DROP_SIZE.y * 0.5 + SURFACE_CONTACT_EPSILON,
+func _center_at(surface: Vector3, size: Vector3 = DROP_SIZE) -> Vector3:
+	return Vector3(surface.x, surface.y + size.y * 0.5 + SURFACE_CONTACT_EPSILON,
 		surface.z)
 
 
-func _overlap_at(center: Vector3) -> Object:
+func _overlap_at(center: Vector3, size: Vector3 = DROP_SIZE) -> Object:
 	var shape := BoxShape3D.new()
-	shape.size = DROP_SIZE
+	shape.size = size
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = Transform3D(Basis.IDENTITY, center)
-	query.collision_mask = 1
+	query.collision_mask = PICKUP_MASK
 	query.margin = 0.0
 	var hits: Array = get_world_3d().direct_space_state.intersect_shape(query, 4)
 	if hits.is_empty():
@@ -414,7 +440,7 @@ func _candidates(base: Vector3) -> Array[Vector3]:
 
 # A spot is valid when it sits on a walkable surface, stays inside the reach,
 # keeps a clear line from the eye and touches no other body.
-func _free_spot(origin: Vector3, point: Vector3) -> Dictionary:
+func _free_spot(origin: Vector3, point: Vector3, size: Vector3 = DROP_SIZE) -> Dictionary:
 	var probe := _ray(point + Vector3.UP * 0.5, point + Vector3.DOWN * 1.5)
 	if probe.is_empty():
 		return {}
@@ -423,32 +449,42 @@ func _free_spot(origin: Vector3, point: Vector3) -> Dictionary:
 	var collider: Object = probe.get("collider")
 	if _owned_drop_id(collider) != 0:
 		return {}
-	var center := _center_at(probe["position"])
+	var center := _center_at(probe["position"], size)
 	if origin.distance_to(center) > REACH_METERS:
 		return {}
 	if not _ray(origin, center).is_empty():
 		return {}
-	if _overlaps_drop(center) or _overlap_at(center) != null:
+	if _overlaps_drop(center, size) or _overlap_at(center, size) != null:
 		return {}
 	return {"position": center}
 
 
-# Bodies are compared geometrically: the shape query does not report the drop
-# bodies reliably, and the answer must not depend on it. Two equal boxes overlap
-# when every axis separates by less than their full size.
-func _overlaps_drop(center: Vector3) -> bool:
-	for body in _bodies.values():
-		var other := (body as Node3D).global_position
-		if absf(other.x - center.x) < DROP_SIZE.x \
-				and absf(other.y - center.y) < DROP_SIZE.y \
-				and absf(other.z - center.z) < DROP_SIZE.z:
+# Broad phase for registered drops, including rolled resource bodies.
+func _overlaps_drop(center: Vector3, size: Vector3 = DROP_SIZE) -> bool:
+	var candidate := AABB(center - size * 0.5, size)
+	for body: PhysicsBody3D in _bodies.values():
+		var extent := AABB(-DROP_SIZE * 0.5, DROP_SIZE)
+		if body is PhysicalResource:
+			extent = body.bounds
+		if candidate.intersects(body.global_transform * extent):
 			return true
 	return false
 
 
-func _ray(origin: Vector3, destination: Vector3) -> Dictionary:
+func _drop_size(item_id: String) -> Vector3:
+	if not PhysicalResource.supports(item_id):
+		return DROP_SIZE
+	if not _resource_sizes.has(item_id):
+		var sample := PhysicalResource.new()
+		sample.configure(item_id)
+		_resource_sizes[item_id] = sample.bounds.size
+		sample.free()
+	return _resource_sizes[item_id]
+
+
+func _ray(origin: Vector3, destination: Vector3, mask: int = PICKUP_MASK) -> Dictionary:
 	var excluded: Array[RID] = [_exclude]
-	var query := PhysicsRayQueryParameters3D.create(origin, destination, 1, excluded)
+	var query := PhysicsRayQueryParameters3D.create(origin, destination, mask, excluded)
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
@@ -461,18 +497,28 @@ func _seed_demo_items() -> void:
 		if seed_bag.insert(index, entry["instance_id"], entry["item_id"],
 				entry["quantity"]) != Bag.Result.ACCEPTED:
 			continue
-		var position: Vector3 = _origin + entry["offset"] + Vector3.UP * (DROP_SIZE.y * 0.5)
+		var size := _drop_size(entry["item_id"])
+		var position: Vector3 = _origin + entry["offset"] + Vector3.UP * (size.y * 0.5)
 		# The floor is not always at y=0: probe it, or the seed floats.
 		var probe := _ray(Vector3(position.x, _origin.y + 2.0, position.z),
 			Vector3(position.x, _origin.y - 4.0, position.z))
 		if not probe.is_empty():
-			position.y = float(probe["position"].y) + DROP_SIZE.y * 0.5 + SURFACE_CONTACT_EPSILON
+			position.y = float(probe["position"].y) + size.y * 0.5 + SURFACE_CONTACT_EPSILON
 		var drop_id := _drops.drop_stack(seed_bag, entry["instance_id"], position)
 		if drop_id > 0:
 			_spawn_body(drop_id, position)
 
 
 func _spawn_body(drop_id: int, center: Vector3) -> void:
+	var item_id := _item_id_of(drop_id)
+	if PhysicalResource.supports(item_id):
+		var resource := PhysicalResource.new()
+		resource.configure(item_id)
+		resource.position = center
+		resource.set_physics_process(false)
+		add_child(resource)
+		_adopt_body(drop_id, resource)
+		return
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -484,7 +530,7 @@ func _spawn_body(drop_id: int, center: Vector3) -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)
-	var visual := _build_visual(_item_id_of(drop_id))
+	var visual := _build_visual(item_id)
 	visual.name = "Visual"
 	body.add_child(visual)
 	add_child(body)
@@ -598,22 +644,41 @@ func _model_scene(item_id: String) -> PackedScene:
 
 
 func _despawn(drop_id: int, animate: bool = false) -> void:
-	var body: StaticBody3D = _bodies.get(drop_id)
+	var body: PhysicsBody3D = _bodies.get(drop_id)
 	if body == null:
 		return
 	_bodies.erase(drop_id)
 	_materials.erase(drop_id)
 	if _highlighted == drop_id:
 		_highlighted = 0
+	var center: Vector3 = body.global_position
 	body.collision_layer = 0
 	var visual := body.get_node_or_null("Visual") as Node3D
 	if not animate or visual == null:
 		body.queue_free()
-		return
-	var tween := create_tween()
-	tween.tween_property(visual, "scale", Vector3.ONE * 1.35, 0.07)
-	tween.tween_property(visual, "scale", Vector3.ZERO, 0.13)
-	tween.tween_callback(body.queue_free)
+	else:
+		var tween := create_tween()
+		tween.tween_property(visual, "scale", Vector3.ONE * 1.35, 0.07)
+		tween.tween_property(visual, "scale", Vector3.ZERO, 0.13)
+		tween.tween_callback(body.queue_free)
+	_wake_neighbours(center)
+
+
+# Taking an object away removes the support of those resting on it: a sleeping
+# body must fall again instead of hanging in the air.
+func _wake_neighbours(center: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = DROP_SIZE * 3.0
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(Basis.IDENTITY, center)
+	query.collision_mask = PICKUP_MASK
+	query.collide_with_bodies = true
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 8):
+		var collider: Object = hit.get("collider")
+		if _owned_drop_id(collider) == 0 or not collider is RigidBody3D:
+			continue
+		(collider as RigidBody3D).sleeping = false
 
 
 func _stack_label(stack: Dictionary) -> String:

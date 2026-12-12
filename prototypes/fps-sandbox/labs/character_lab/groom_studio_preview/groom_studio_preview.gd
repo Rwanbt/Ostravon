@@ -25,6 +25,11 @@ const BundlePreview = preload("res://labs/character_lab/groom_studio_preview/stu
 const TiedTool = preload("res://labs/character_lab/groom_studio_preview/studio_tied_tool.gd")
 const DirectionTool = preload("res://labs/character_lab/groom_studio_preview/studio_direction_tool.gd")
 const Workspace = preload("res://labs/character_lab/groom_studio_preview/studio_workspace.gd")
+const ImpostorCapture = preload("res://tools/human/groom/capture_hair_impostor.gd")
+const ImpostorPlayback = preload("res://tools/human/groom/hair_impostor_playback.gd")
+const ImpostorLod = preload("res://tools/human/groom/hair_impostor_lod.gd")
+const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
+const IMPOSTOR_DIR: String = "user://groom_studio_impostor"
 const SAVE_PATH: String = "user://groom_studio_preview.json"
 const SAMPLE_STRIDE: int = 8
 const GROW_INTERVAL: float = 0.08
@@ -64,6 +69,23 @@ var blend_toggle: CheckButton
 var fiber_toggle: CheckButton
 var fiber_count_menu: OptionButton
 var fiber_lod_menu: OptionButton
+var ribbon_prewarm_button: Button
+var impostor_bake_button: Button
+var impostor_load_button: Button
+var impostor_auto_toggle: CheckBox
+var impostor_info: Label
+var _impostor_timer: Timer
+var _impostor_controller: ImpostorLod
+var _impostor_node: Node3D
+var _impostor_full: Node3D
+var _impostor_token: int = 0
+var _impostor_appearance: String = ""
+var _impostor_busy: bool = false
+var _impostor_directory: String = IMPOSTOR_DIR
+var ribbon_coverage_toggle: CheckBox
+var ribbon_shadow_toggle: CheckBox
+var ribbon_motion_toggle: CheckBox
+var macro_motion_toggle: CheckBox
 var fiber_width_menu: OptionButton
 const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
 var fiber_filter: FiberFilter = FiberFilter.new()
@@ -71,6 +93,7 @@ var fiber_filter_menu: OptionButton
 var fiber_color_picker: ColorPickerButton
 const HairPanel = preload("res://labs/character_lab/groom_studio_preview/studio_hair_material_panel.gd")
 var hair_panel: HairPanel
+var coherent_core_toggle: CheckBox
 const HairLighting = preload("res://labs/character_lab/groom_studio_preview/studio_hair_lighting.gd")
 var hair_lighting: HairLighting = HairLighting.new()
 var lighting_panel: VBoxContainer
@@ -200,15 +223,112 @@ func _ready() -> void:
 		var mesh: MeshInstance3D = node as MeshInstance3D
 		if mesh.skin!=null:
 			mesh.custom_aabb = AABB(Vector3(-2,-1,-2),Vector3(4,5,4))
-	identity.groom.curves = Set.new()
+	var has_saved_groom: bool = identity.groom.uses_curves()
+	if not has_saved_groom:
+		identity.groom.curves = Set.new()
 	if not appearance.apply_hair(identity) or not backend.error.is_empty() or not pick_surface.fit(backend.body):
 		status.text = "Échec d'implantation : "+backend.error
 		return
 	_capture_head()
 	brush.bind(preview,backend,editor,pick_surface)
 	ready_for_review = true
-	generate_groom()
+	if has_saved_groom:
+		editor.bind(identity.groom.curves)
+		_sync_loaded_groom_controls()
+		_refresh("Coiffure du profil chargée.")
+	else:
+		generate_groom()
 	frame_head()
+
+## Workshop profile bridge; preserve editor history and the actual curve set
+## while refitting anatomy. No regeneration of the authoring document.
+func apply_profile_anatomy(source: RefCounted) -> bool:
+	if not ready_for_review or source==null or _impostor_busy:
+		return false
+	_finish_stroke(true)
+	_stop_physics()
+	_drop_impostor()
+	var old: RefCounted = DNA.from_dictionary(identity.to_dictionary())
+	if old==null:
+		return false
+	identity.morphs = source.morphs.duplicate()
+	identity.skin = source.skin
+	identity.face = source.face
+	identity.surface = source.surface
+	if appearance.apply_anatomy(identity) and appearance.apply_skin(identity) and appearance.apply_face_style(identity.face) and pick_surface.fit(backend.body):
+		_capture_head()
+		if _refresh("Anatomie du profil appliquée · guides conservés."):
+			frame_head()
+			return true
+	identity.morphs = old.morphs
+	identity.skin = old.skin
+	identity.face = old.face
+	identity.surface = old.surface
+	appearance.apply_anatomy(identity)
+	appearance.apply_skin(identity)
+	appearance.apply_face_style(identity.face)
+	pick_surface.fit(backend.body)
+	_capture_head()
+	_refresh("Anatomie refusée · profil précédent restauré.")
+	return false
+
+func _sync_loaded_groom_controls() -> void:
+	var parameters: Dictionary = identity.groom.curves.parameters()
+	profile_menu.select(parameters.profile)
+	for key: String in _physical_sliders:
+		_physical_sliders[key].set_value_no_signal(parameters[key])
+
+func profile_material_settings() -> Dictionary:
+	var result: Dictionary = {}
+	for key: String in HairAdvanced.DEFAULTS:
+		var value: Variant = backend.advanced_hair_material.get_shader_parameter(key)
+		if value is Color:
+			result[key] = [value.r,value.g,value.b,value.a]
+		else:
+			result[key] = value
+	result["advanced_hair"] = backend._advanced_hair
+	result["hair_shader"] = backend._hair_shader
+	result["hair_occlusion"] = backend._occlusion_strength
+	return result
+
+func apply_profile_material_settings(settings: Dictionary) -> bool:
+	if not ready_for_review:
+		return false
+	var common: Dictionary = {}
+	var extra: Dictionary = {}
+	for key: String in HairAdvanced.DEFAULTS:
+		if not settings.has(key):
+			continue
+		var value: Variant = settings[key]
+		if key=="color":
+			value = Color(value[0],value[1],value[2],value[3])
+		if key in ["root_darkening","tip_lightening","ambient_fill"]:
+			extra[key] = value
+		else:
+			common[key] = value
+	if not backend.set_hair_settings(common) or not backend.set_advanced_hair_settings(extra):
+		return false
+	if common.has("color"):
+		fiber_color_picker.color = common.color
+	for key: String in hair_panel.fields:
+		if common.has(key):
+			hair_panel.fields[key].set_value_no_signal(common[key])
+	for key: String in hair_panel.extra_fields:
+		if extra.has(key):
+			hair_panel.extra_fields[key].set_value_no_signal(extra[key])
+	var advanced: bool = settings.get("advanced_hair",false)
+	var enabled: bool = settings.get("hair_shader",false)
+	backend.set_advanced_hair(advanced)
+	backend.set_hair_shader(enabled)
+	hair_panel.model_menu.select(int(advanced))
+	hair_panel.model_fields.visible = advanced
+	hair_panel.enabled.set_pressed_no_signal(enabled)
+	hair_panel.advanced.disabled = not enabled
+	var strength: float = settings.get("hair_occlusion",0.0)
+	hair_panel.occlusion.set_value_no_signal(strength*100.0)
+	backend.set_hair_occlusion(strength)
+	_update_occlusion_feedback()
+	return true
 
 func _build_start_page() -> void:
 	var controls: VBoxContainer = workspace_panel.pages[Workspace.Page.START]
@@ -370,6 +490,25 @@ func _build_physics_page() -> void:
 		sim_count.add_item("%d guides CPU"%count,count)
 	sim_count.select(1)
 	controls.add_child(sim_count)
+	ribbon_motion_toggle = CheckBox.new()
+	ribbon_motion_toggle.text = "Déformer les rubans GPU (exp.)"
+	ribbon_motion_toggle.tooltip_text = "Interpole les guides CPU sur les fibres résidentes. Capsules uniquement, attaches et collisions individuelles non qualifiées."
+	controls.add_child(ribbon_motion_toggle)
+	ribbon_motion_toggle.toggled.connect(func(active: bool) -> void: backend.ribbon_motion_requested = active)
+	macro_motion_toggle = CheckBox.new()
+	macro_motion_toggle.text = "Mouvement secondaire GPU · boucles préservées"
+	macro_motion_toggle.tooltip_text = "Mouvement inertiel borné, longueurs et attaches racinaires conservées. Pas de collision individuelle ni solveur XPBD."
+	controls.add_child(macro_motion_toggle)
+	macro_motion_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			ribbon_motion_toggle.set_pressed_no_signal(false)
+			backend.ribbon_motion_requested = false
+			surface_toggle.button_pressed = false
+	)
+	ribbon_motion_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			macro_motion_toggle.set_pressed_no_signal(false)
+	)
 	sim_toggle = CheckButton.new()
 	sim_toggle.text = "Simuler l'échantillon"
 	controls.add_child(sim_toggle)
@@ -634,6 +773,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	hair_panel.model_requested.connect(_change_hair_model)
 	hair_panel.advanced_settings_requested.connect(_update_advanced_hair_settings)
 	hair_panel.occlusion_requested.connect(_change_hair_occlusion)
+	hair_panel.hdr_requested.connect(_change_optical_hdr)
 	fiber_filter_menu = OptionButton.new()
 	for label: String in ["Filtrage · MSAA 4× (référence)","Filtrage · Spatial 150 % (exp.)","Filtrage · Spatial 200 %","Filtrage · Temporel (TAA)"]:
 		fiber_filter_menu.add_item(label)
@@ -652,9 +792,74 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Hybride · cartes + fibres protégées (exp.)",4)
 	fiber_lod_menu.add_item("Multicouche · mèches intérieures + fibres (exp.)",5)
 	fiber_lod_menu.add_item("Multicouche adaptatif · sous-mèches (exp.)",6)
-	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
-	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
+	fiber_lod_menu.add_item("Multicouche · couverture conservatrice (exp.)",7)
+	fiber_lod_menu.add_item("Multicouche · fibres supérieures 6 faces (exp.)",8)
+	fiber_lod_menu.add_item("Multicouche · drapé anti-regroupement (exp.)",9)
+	fiber_lod_menu.add_item("Multicouche · longueur frontale (exp.)",10)
+	fiber_lod_menu.add_item("Rubans GPU · courbes originales (exp.)",11)
+	fiber_lod_menu.add_item("Rubans GPU · LOD moyen 50 % (exp.)",12)
+	fiber_lod_menu.add_item("Rubans GPU · LOD distant 25 % (exp.)",13)
+	fiber_lod_menu.add_item("Rubans GPU · 4C indépendantes, 42 points (exp.)",14)
+	fiber_lod_menu.add_item("Rubans GPU · 4C compactes indépendantes (exp.)",15)
+	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée. Rubans GPU : courbes originales, matériau avancé, mode statique expérimental sans attaches ni ombres qualifiées."
+	fiber_lod_menu.item_selected.connect(_change_ribbon_lod_selection)
 	controls.add_child(fiber_lod_menu)
+	ribbon_prewarm_button = Button.new()
+	ribbon_prewarm_button.text = "Préconstruire les 3 LOD GPU"
+	ribbon_prewarm_button.tooltip_text = "Calcul explicite en atelier, cache borné à 128 Mio de données brutes. Aucun LOD automatique en jeu."
+	ribbon_prewarm_button.pressed.connect(func() -> void:
+		var result: Dictionary = backend.prewarm_ribbon_lods()
+		_set_status("LOD GPU préparés · %.1f Mo · %.0f ms"%[float(result.cache_bytes)/1000000.0,result.prewarm_ms] if not result.is_empty() else "Préconstruction refusée : source ou budget incompatible.")
+		_update_fiber_info())
+	controls.add_child(ribbon_prewarm_button)
+	ribbon_prewarm_button.hide()
+	impostor_bake_button = _button(controls,"Générer et sauvegarder le LOD atlas",_bake_impostor)
+	impostor_load_button = _button(controls,"Charger le dernier LOD atlas",_load_impostor)
+	impostor_auto_toggle = CheckBox.new()
+	impostor_auto_toggle.text = "LOD atlas automatique (exp.)"
+	impostor_auto_toggle.tooltip_text = "Atlas précalculé, uniquement pour une coiffure et un éclairage identiques. Entrée à 65 px, retour aux fibres à 90 px. Pas de relighting ni de fondu."
+	controls.add_child(impostor_auto_toggle)
+	impostor_auto_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			_tick_impostor()
+		elif _impostor_controller!=null:
+			_impostor_controller.reset()
+		_update_impostor_controls())
+	impostor_info = _note(controls,"Atlas absent · géométrie complète.")
+	_impostor_timer = Timer.new()
+	_impostor_timer.wait_time = 0.1
+	add_child(_impostor_timer)
+	_impostor_timer.timeout.connect(_tick_impostor)
+	_impostor_timer.start()
+	for control: Control in [impostor_bake_button,impostor_load_button,impostor_auto_toggle,impostor_info]:
+		control.hide()
+	ribbon_coverage_toggle = CheckBox.new()
+	ribbon_coverage_toggle.text = "LOD · volume complémentaire (exp.)"
+	ribbon_coverage_toggle.tooltip_text = "Approximation du volume des fibres omises; aucun élargissement des cheveux. Forward+ uniquement, non qualifié en jeu."
+	ribbon_coverage_toggle.toggled.connect(func(active: bool) -> void:
+		if not backend.set_ribbon_lod_coverage(active):
+			ribbon_coverage_toggle.set_pressed_no_signal(false)
+			_set_status("Volume complémentaire indisponible.")
+		_update_fiber_info())
+	controls.add_child(ribbon_coverage_toggle)
+	ribbon_coverage_toggle.hide()
+	ribbon_shadow_toggle = CheckBox.new()
+	ribbon_shadow_toggle.text = "Rubans GPU · ombres opaques (exp.)"
+	ribbon_shadow_toggle.tooltip_text = "Active la projection d’ombres des rubans. Activer aussi les ombres de la source principale dans Éclairage. Ombres fines sous-échantillonnées, pas de transmittance physique."
+	ribbon_shadow_toggle.toggled.connect(func(active: bool) -> void:
+		_drop_impostor()
+		if not backend.set_ribbon_shadows(active):
+			ribbon_shadow_toggle.set_pressed_no_signal(false)
+			_set_status("Ombres de rubans disponibles uniquement en Forward+.")
+		_update_fiber_info())
+	controls.add_child(ribbon_shadow_toggle)
+	ribbon_shadow_toggle.hide()
+	coherent_core_toggle = CheckBox.new()
+	coherent_core_toggle.text = "Mèches · matériau cohérent (exp.)"
+	coherent_core_toggle.tooltip_text = "Modes 7–10 + shader avancé : mêmes pigments, diffusion et auto-ombrage que les fibres; comparaison sans reconstruire le maillage."
+	coherent_core_toggle.toggled.connect(func(active: bool) -> void: backend.set_coherent_core(active))
+	controls.add_child(coherent_core_toggle)
+	coherent_core_toggle.hide()
 	fiber_lod_menu.hide()
 	micro_controls = VBoxContainer.new()
 	controls.add_child(micro_controls)
@@ -719,6 +924,8 @@ func _build_hair_lighting(parent: Control) -> void:
 
 
 func _change_hair_lighting() -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not hair_lighting.apply(lighting_preset.selected,lighting_shadows.button_pressed,lighting_intensity.value*0.01):
 		_set_status("Éclairage indisponible.")
 		return
@@ -726,6 +933,8 @@ func _change_hair_lighting() -> void:
 
 
 func _change_hair_model(advanced_model: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_advanced_hair(advanced_model):
 		hair_panel.model_menu.select(0)
 		hair_panel.model_fields.hide()
@@ -736,10 +945,20 @@ func _change_hair_model(advanced_model: bool) -> void:
 
 
 func _change_hair_occlusion(strength: float) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	var ok: bool = backend.set_hair_occlusion(strength)
 	_update_occlusion_feedback()
 	if not ok:
 		_set_status("Volume d'occultation indisponible · matériau de référence sans auto-ombrage.")
+
+
+func _change_optical_hdr(enabled: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
+	if not backend.set_optical_hdr(enabled):
+		_set_status("Volume HDR indisponible.")
+	_update_occlusion_feedback()
 
 
 func _update_occlusion_feedback() -> void:
@@ -747,7 +966,7 @@ func _update_occlusion_feedback() -> void:
 		return
 	var info: Dictionary = backend._optical_status
 	if not info.is_empty():
-		hair_panel.occlusion_feedback.text = "Volume %s · %.1f ms%s"%[info.get("resolution",Vector3i.ZERO),info.get("bake_ms",0.0)," · cache" if info.get("optical_cache_hit",false) else ""]
+		hair_panel.occlusion_feedback.text = "Volume %s · %s · perte masse %.2f %% · %.0f ms%s"%[info.get("resolution",Vector3i.ZERO),"HDR" if info.get("hdr_tau",false) else "référence",info.get("encoded_mass_relative_error",0.0)*100.0,info.get("bake_ms",0.0)," · cache" if info.get("optical_cache_hit",false) else ""]
 	elif hair_panel.occlusion.value>0:
 		hair_panel.occlusion_feedback.text = "En attente de racines individuelles et du modèle avancé."
 	else:
@@ -755,10 +974,14 @@ func _update_occlusion_feedback() -> void:
 
 
 func _update_advanced_hair_settings(settings: Dictionary) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	hair_panel.feedback.text = "Matériau actualisé · coiffure inchangée." if backend.set_advanced_hair_settings(settings) else "Paramètres refusés."
 
 
 func _toggle_hair_shader(enabled: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_hair_shader(enabled):
 		hair_panel.reject_shader()
 		_set_status("Matériau capillaire indisponible.")
@@ -768,6 +991,8 @@ func _toggle_hair_shader(enabled: bool) -> void:
 
 
 func _update_hair_settings(settings: Dictionary) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_hair_settings(settings):
 		hair_panel.feedback.text = "Paramètres refusés."
 	else:
@@ -868,7 +1093,116 @@ func _volume_options() -> Dictionary:
 	return options
 
 
+## Fixed-light atlas is valid for one exact source publication and appearance.
+## The O(N) source hash is calculated only on explicit bake/load; periodic
+## validation is a small appearance snapshot and identity/token checks.
+func _impostor_eligible() -> bool:
+	return ready_for_review and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+
+func _impostor_appearance_key() -> String:
+	var data: Array = ["studio-atlas-v1",identity.morphs,backend._lod_level,backend._volume_options.get("variation",0.5),backend._occlusion_strength,backend._hdr_tau,backend._optical_status.get("strands",0)]
+	for key: String in HairAdvanced.DEFAULTS:
+		var value: Variant = backend.advanced_hair_material.get_shader_parameter(key)
+		data.append(value)
+	for light: DirectionalLight3D in hair_lighting._lights:
+		data.append([backend.body.global_transform.affine_inverse()*light.global_transform,light.light_energy,light.light_color,light.shadow_enabled])
+	var env: Environment = hair_lighting._environment
+	data.append([env.ambient_light_energy,env.ambient_light_color,env.ambient_light_source,env.tonemap_mode,env.tonemap_exposure])
+	if backend._frame!=null:
+		data.append(backend._frame.skin_transform(&"head"))
+	return var_to_bytes(data).hex_encode().sha256_text()
+
+func _drop_impostor() -> void:
+	if _impostor_controller!=null:
+		_impostor_controller.reset()
+	_impostor_controller = null
+	if is_instance_valid(_impostor_node):
+		_impostor_node.queue_free()
+		_impostor_node.hide()
+	_impostor_node = null
+	_impostor_full = null
+	_impostor_token = 0
+	_impostor_appearance = ""
+	if impostor_auto_toggle!=null:
+		impostor_auto_toggle.set_pressed_no_signal(false)
+
+func _update_impostor_controls() -> void:
+	if impostor_bake_button==null:
+		return
+	var visible_mode: bool = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15]
+	var eligible: bool = _impostor_eligible()
+	for control: Control in [impostor_bake_button,impostor_load_button,impostor_auto_toggle,impostor_info]:
+		control.visible = visible_mode
+	impostor_bake_button.disabled = not eligible or _impostor_busy
+	impostor_load_button.disabled = not eligible or _impostor_busy
+	impostor_auto_toggle.disabled = not eligible or _impostor_busy or _impostor_controller==null
+	if _impostor_busy:
+		impostor_info.text = "Capture des 13 vues en cours."
+	elif _impostor_controller==null:
+		impostor_info.text = "Atlas absent ou périmé · fibres complètes."
+	else:
+		impostor_info.text = "Atlas chargé · "+("2 triangles" if not _impostor_full.visible else "fibres complètes")
+
+func _tick_impostor() -> void:
+	if _impostor_controller==null:
+		_update_impostor_controls()
+		return
+	if not _impostor_eligible() or backend._ribbon_node!=_impostor_full or backend._ribbon_source_token!=_impostor_token or _impostor_appearance_key()!=_impostor_appearance:
+		_drop_impostor()
+		_update_impostor_controls()
+		return
+	if impostor_auto_toggle.button_pressed:
+		_impostor_controller.update(preview.camera)
+	_update_impostor_controls()
+
+func _bake_impostor() -> void:
+	if not _impostor_eligible() or _impostor_busy:
+		return
+	_finish_stroke(false)
+	_drop_impostor()
+	var appearance_key: String = _impostor_appearance_key()
+	var token: int = backend._ribbon_source_token
+	var full: Node3D = backend._ribbon_node
+	_impostor_busy = true
+	_update_impostor_controls()
+	var result: Dictionary = await ImpostorCapture.bake_studio(self,_impostor_directory,appearance_key,256,true)
+	_impostor_busy = false
+	if result.is_empty() or not _impostor_eligible() or backend._ribbon_source_token!=token or backend._ribbon_node!=full or _impostor_appearance_key()!=appearance_key:
+		_set_status("Capture refusée ou source modifiée · fibres complètes conservées.")
+		_update_impostor_controls()
+		return
+	_load_impostor()
+
+func _load_impostor() -> void:
+	if not _impostor_eligible() or _impostor_busy:
+		return
+	_drop_impostor()
+	var appearance_key: String = _impostor_appearance_key()
+	var source: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
+	var signature: String = ImpostorCapture.source_signature(source,appearance_key)
+	var candidate: Node3D = ImpostorPlayback.build(_impostor_directory,AABB(),0,signature) if not signature.is_empty() else null
+	if candidate==null:
+		_set_status("Atlas absent ou incompatible · régénérer pour cette coiffure.")
+		_update_impostor_controls()
+		return
+	backend.fiber_node.add_child(candidate)
+	var controller := ImpostorLod.new()
+	if not controller.configure(backend._ribbon_node,candidate,backend._ribbon_metrics.bounds):
+		candidate.queue_free()
+		_update_impostor_controls()
+		_set_status("Atlas incompatible avec la géométrie résidente.")
+		return
+	_impostor_node = candidate
+	_impostor_full = backend._ribbon_node
+	_impostor_token = backend._ribbon_source_token
+	_impostor_appearance = appearance_key
+	_impostor_controller = controller
+	impostor_auto_toggle.set_pressed_no_signal(true)
+	_tick_impostor()
+	_set_status("Atlas compatible chargé · LOD automatique expérimental.")
+
 func _toggle_fibers(enabled: bool) -> void:
+	_drop_impostor()
 	for control: Control in [volume_toggle,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_filter_menu,fiber_info]:
 		control.visible = enabled
 	anatomical_toggle.visible = enabled and volume_toggle.button_pressed
@@ -876,6 +1210,9 @@ func _toggle_fibers(enabled: bool) -> void:
 	hairline_render_row.visible = flow_row.visible
 	micro_controls.visible = flow_row.visible
 	fiber_lod_menu.visible = flow_row.visible
+	ribbon_prewarm_button.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13]
+	ribbon_coverage_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [12,13]
+	ribbon_shadow_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
 	volume_controls.visible = enabled and volume_toggle.button_pressed and not anatomical_toggle.button_pressed
 	if enabled and not dense_toggle.button_pressed:
 		dense_toggle.button_pressed = true
@@ -895,10 +1232,11 @@ func _toggle_fibers(enabled: bool) -> void:
 		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
+			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
 			fiber_lod_menu.select(0)
 			_toggle_fibers(true)
 			if fiber_toggle.button_pressed:
-				_set_status("Cartes incompatibles avec la géométrie ou les attaches. Référence conservée." if rejected_cards else "Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée.")
+				_set_status("Cartes incompatibles avec la géométrie ou les attaches. Référence conservée." if rejected_cards else ("Rubans GPU indisponibles pour ces courbes ou attaches. Référence conservée." if rejected_ribbon else "Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée."))
 			return
 		fiber_toggle.set_pressed_no_signal(false)
 		backend.set_fiber_preview(false)
@@ -909,6 +1247,14 @@ func _toggle_fibers(enabled: bool) -> void:
 		_set_status("Budget du maillage de fibres dépassé. Choisir moins de fibres.")
 		return
 	_update_fiber_info()
+
+func _change_ribbon_lod_selection(_index: int) -> void:
+	_drop_impostor()
+	var mode: int = fiber_lod_menu.get_selected_id()
+	if fiber_toggle.button_pressed and anatomical_toggle.button_pressed and mode in [11,12,13] and backend.switch_prebuilt_ribbon_lod(mode-11):
+		_update_fiber_info()
+		return
+	_toggle_fibers(fiber_toggle.button_pressed)
 
 func _change_fiber_filter(index: int) -> void:
 	if not fiber_toggle.button_pressed:
@@ -930,17 +1276,36 @@ func _change_scalp_coverage(_index: int) -> void:
 
 
 func _update_fiber_info() -> void:
+	_update_impostor_controls()
+	if ribbon_shadow_toggle!=null:
+		ribbon_shadow_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
+		ribbon_shadow_toggle.set_pressed_no_signal(backend._ribbon_shadows_enabled)
+		ribbon_shadow_toggle.disabled = RenderingServer.get_current_rendering_method()!="forward_plus" or backend.simulating()
+	if ribbon_prewarm_button!=null:
+		ribbon_prewarm_button.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13]
+		ribbon_prewarm_button.disabled = not backend.fiber_stats.has("ribbon_source_points") or backend.simulating()
+	if ribbon_coverage_toggle!=null:
+		ribbon_coverage_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [12,13]
+		ribbon_coverage_toggle.set_pressed_no_signal(backend._ribbon_coverage_enabled)
+		ribbon_coverage_toggle.disabled = RenderingServer.get_current_rendering_method()!="forward_plus" or backend.simulating()
+	if coherent_core_toggle!=null:
+		coherent_core_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [7,8,9,10]
 	if scalp_coverage_menu!=null:
 		scalp_coverage_menu.disabled = not fiber_toggle.button_pressed or not anatomical_toggle.button_pressed or fiber_lod_menu.get_selected_id() in [3,4] or backend.simulating() or backend._expansion_suspended
 		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
-		hair_panel.card_label.text = "Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique"
+		hair_panel.set_ribbon_mode(backend.fiber_stats.has("ribbon_source_points") and fiber_toggle.button_pressed)
+		hair_panel.card_label.text = "Rubans GPU · matériau avancé" if backend.fiber_stats.has("ribbon_source_points") else ("Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique")
 	_update_occlusion_feedback()
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
 	var stats: Dictionary = backend.fiber_stats
-	if backend.simulating() or backend._expansion_suspended:
+	if backend.simulating() and backend.macro_motion_active():
+		fiber_info.text = "Rubans GPU · mouvement secondaire · %d fibres"%stats.get("fibers",0)
+	elif backend.simulating() and backend.ribbon_motion_active():
+		fiber_info.text = "Rubans GPU · interpolation expérimentale des guides CPU · %d fibres"%stats.get("fibers",0)
+	elif backend.simulating() or backend._expansion_suspended:
 		fiber_info.text = "Aperçu de fibres suspendu."
 	elif not backend.fiber_node.visible:
 		fiber_info.text = "Aperçu indisponible : budget ou géométrie invalide."
@@ -963,12 +1328,23 @@ func _update_fiber_info() -> void:
 						fiber_info.text += "\nAucune mèche intérieure compatible : fibres conservées."
 					if stats.has("layered_rescued_parents"):
 						fiber_info.text += "\n%d groupes récupérés · %d fibres projetées supplémentaires"%[stats.layered_rescued_parents,stats.get("layered_rescued_consumed",0)]
+					if stats.has("layered_inner_sources"):
+						fiber_info.text += "\nNoyau : %d · intermédiaire : %d · projections refusées : %d"%[stats.layered_inner_sources,stats.layered_middle_sources,stats.layered_coverage_rejected_fits]
+					if stats.has("layered_upper_sources"):
+						fiber_info.text += "\nCouche supérieure : %d fibres 6 faces · finition : %d fibres 3 faces"%[stats.layered_upper_sources,stats.layered_finishing_sources]
 					if stats.get("surface_front_volume",0.0)>0.0:
 						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
+				elif stats.has("ribbon_source_points"):
+					fiber_info.text += "\nRubans GPU · %d nœuds affichés · %.1f Mo · %.0f ms assemblage"%[stats.ribbon_source_points,float(stats.ribbon_texture_bytes+stats.ribbon_instance_bytes)/1000000.0,stats.ribbon_build_ms]
+					fiber_info.text += "\nCache LOD · %d niveaux · %.1f Mo bruts"%[int(stats.get("ribbon_cached_levels",[]).size()),float(stats.get("ribbon_cache_bytes",0))/1000000.0]
+					if stats.get("ribbon_lod_level",0)>0:
+						fiber_info.text += "\nLOD · %d / %d fibres · %d / %d nœuds"%[stats.fibers,stats.ribbon_full_source_fibers,stats.ribbon_source_points,stats.ribbon_full_source_points]
+					if stats.has("coil_accepted"):
+						fiber_info.text += "\n4C indépendantes : %d régénérées · %d refusées · %d protégées"%[stats.coil_accepted,stats.coil_rejected,stats.coil_protected]
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):
-					fiber_info.text += "\nCache : maillage réutilisé"
+					fiber_info.text += "\nCache : rubans réutilisés" if stats.get("ribbon_cache_hit",false) else ("\nCache : source réutilisée" if stats.has("ribbon_source_points") else "\nCache : maillage réutilisé")
 				elif stats.get("surface_expand_cache_hit",false):
 					fiber_info.text += "\nCache : expansion réutilisée"
 				elif stats.get("surface_evaluate_cache_hit",false):
@@ -979,6 +1355,10 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nFond racines indisponible : bake UV refusé."
 				if stats.get("surface_density_bias",0.0)>0.0:
 					fiber_info.text += "\n%d racines dans la bande front / tempes"%stats.get("surface_anterior_samples",0)
+				if stats.has("frontal_length_changed"):
+					fiber_info.text += "\nLongueur frontale : %d fibres · déplacement max %.2f mm"%[stats.frontal_length_changed,stats.frontal_length_max_displacement_m*1000.0]
+				if stats.has("drape_changed"):
+					fiber_info.text += "\nDrapé : %d / %d courbes relaxées · projection frontale approximative"%[stats.drape_changed,stats.drape_candidates]
 				if stats.has("clump_changed"):
 					fiber_info.text += "\n%s%d fibres regroupées · %d protégées · %d refusées"%["Source : " if stats.has("lod_level") else "",stats.clump_changed,stats.get("clump_skipped_protected",0)+stats.get("clump_skipped_pins",0),stats.get("clump_rejected",0)]
 			if stats.has("flow_blended"):
@@ -1003,6 +1383,7 @@ func _toggle_blend_preview(enabled: bool) -> void:
 	_set_status("Interpolation multi-guides · groupes et textures respectés. Recalcul au relâchement du pinceau." if enabled else "Expansion par guide voisin.")
 
 func _refresh(message: String = "") -> bool:
+	_drop_impostor()
 	direction_tool.cancel()
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
@@ -1022,6 +1403,8 @@ func _refresh(message: String = "") -> bool:
 	return true
 
 func _on_workspace_page(index: int) -> void:
+	if index in [Workspace.Page.SCULPT,Workspace.Page.GROUPS,Workspace.Page.PHYSICS]:
+		_drop_impostor()
 	if index!=Workspace.Page.SCULPT:
 		direction_tool.close()
 	if index!=Workspace.Page.GROUPS:
@@ -1100,6 +1483,8 @@ func _simulation_ids() -> Array[int]:
 
 func _toggle_simulation(enabled: bool) -> void:
 	if enabled:
+		_drop_impostor()
+	if enabled:
 		_cancel_bundle_preview()
 		tied_tool.cancel(true)
 		braid_view.clear()
@@ -1112,13 +1497,31 @@ func _toggle_simulation(enabled: bool) -> void:
 	var ids: Array[int] = _simulation_ids()
 	var posed: bool = surface_toggle.button_pressed and surface_pose_toggle.button_pressed
 	var started: bool
-	if posed:
+	if macro_motion_toggle.button_pressed:
+		started = backend.enable_macro_motion()
+	elif posed:
 		started = backend.enable_posed_simulation(identity.groom,ids)
 	else:
 		started = backend.enable_simulation(identity.groom,ids,pick_surface if surface_toggle.button_pressed else null)
 	if not started:
 		sim_toggle.set_pressed_no_signal(false)
-		_set_status("Échec de démarrage du solveur de référence.")
+		_set_status("Mouvement secondaire indisponible : sélectionner des rubans GPU sans attaches." if macro_motion_toggle.button_pressed else "Échec de démarrage du solveur de référence.")
+		return
+	ribbon_motion_toggle.disabled = true
+	macro_motion_toggle.disabled = true
+	if backend.macro_motion_active():
+		motion_toggle.disabled = false
+		surface_toggle.disabled = true
+		surface_pose_toggle.disabled = true
+		sim_count.disabled = true
+		surface_step_button.disabled = true
+		_motion_time = 0.0
+		_metrics_time = 0.25
+		metrics_label.text = "GPU · mouvement secondaire borné"
+		metrics_label.show()
+		motion_toggle.set_pressed_no_signal(true)
+		set_process(true)
+		_set_status("Mouvement secondaire GPU · boucles rigides · collisions non simulées.")
 		return
 	var static_surface: bool = backend.dynamics.static_surface_enabled()
 	var mesh_mode: bool = static_surface or posed
@@ -1136,13 +1539,17 @@ func _toggle_simulation(enabled: bool) -> void:
 		_show_surface_metrics()
 		_set_status("Peau animée · active la rotation et avance pas à pas. Pas de collision continue entre poses." if posed else "Surface réelle · pas manuel, pose de repos. Les distances hors bande restent inconnues.")
 	else:
-		_set_status("Simulation CPU de %d guides · mesures des collisions libres et des exceptions d'ancrage. Le coiffage reste dans le document de repos."%ids.size())
+		_set_status("Simulation CPU de %d guides · rubans GPU interpolés (collisions individuelles non qualifiées)."%ids.size() if backend.ribbon_motion_active() else "Simulation CPU de %d guides · aperçu des guides uniquement. Le coiffage reste dans le document de repos."%ids.size())
 
 func _stop_physics() -> void:
 	var was_running: bool = is_processing() or backend.simulating()
 	set_process(false)
 	if sim_toggle!=null:
 		sim_toggle.set_pressed_no_signal(false)
+	if ribbon_motion_toggle!=null:
+		ribbon_motion_toggle.disabled = false
+	if macro_motion_toggle!=null:
+		macro_motion_toggle.disabled = false
 	if sim_count!=null:
 		sim_count.disabled = surface_toggle!=null and surface_toggle.button_pressed
 	if surface_toggle!=null:
@@ -1166,6 +1573,8 @@ func _stop_physics() -> void:
 		metrics_label.hide()
 
 func _toggle_surface_mode(enabled: bool) -> void:
+	if enabled and macro_motion_toggle!=null:
+		macro_motion_toggle.set_pressed_no_signal(false)
 	if not ready_for_review or backend.simulating():
 		return
 	if enabled:
@@ -1232,6 +1641,9 @@ func _process(delta: float) -> void:
 	_metrics_time += delta
 	if _metrics_time>=0.25 and backend.simulating():
 		_metrics_time = 0.0
+		if backend.macro_motion_active():
+			metrics_label.text = "GPU · %d fibres · rotation %.2f° · longueurs conservées (pas de collision)"%[backend.fiber_stats.get("fibers",0),rad_to_deg(backend._macro_motion.angle())]
+			return
 		var m: Dictionary = backend.dynamics.metrics(backend.colliders)
 		if not m.is_empty():
 			_show_physics_metrics(m)
@@ -1279,6 +1691,7 @@ func _view_input(event: InputEvent) -> void:
 	if not ready_for_review:
 		return
 	if preview.handle_input(event):
+		_tick_impostor()
 		_finish_stroke(false)
 		overlay.hide()
 		preview.container.accept_event()

@@ -6,13 +6,15 @@ extends Control
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
+const PLAYER_CREATOR := "res://labs/character_lab/player_character_creator.tscn"
+const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
 const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
 const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
 const TITLE_SIZE_LARGE := 74
 const TITLE_SIZE_COMPACT := 62
-const COMPACT_HEIGHT := 700.0
+const COMPACT_HEIGHT := 800.0
 const ACTION_MARKER := Color("a0a9ad")
 
 var _buttons: VBoxContainer
@@ -77,12 +79,17 @@ func _ready() -> void:
 	_menu_column.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
+		if ResourceLoader.exists(PLAYER_CREATOR):
+			_button("Créer mon personnage", func(): _open(PLAYER_CREATOR))
+		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
 	_button("Paramètres", _show_settings)
 	_button("Quitter", func(): get_tree().quit())
 	_status = Label.new()
 	_status.modulate = Color(1, 0.6, 0.5)
+	_status.hide()
 	_menu_column.add_child(_status)
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -102,6 +109,7 @@ func _ready() -> void:
 		header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		header.offset_bottom = 66.0
 		add_child(header)
+	_update_title_size()
 	_settings = SettingsMenu.new()
 	_settings.hide()
 	_settings.closed.connect(_close_settings)
@@ -117,6 +125,14 @@ func _notification(what: int) -> void:
 func _update_title_size() -> void:
 	var font_size := TITLE_SIZE_COMPACT if size.y < COMPACT_HEIGHT else TITLE_SIZE_LARGE
 	_headline.add_theme_font_size_override("font_size", font_size)
+	# An additional lab action must remain visible on small client windows.
+	var compact: bool = size.y < COMPACT_HEIGHT
+	_menu_column.offset_top = 80.0 if compact else 132.0
+	_menu_column.add_theme_constant_override("separation",5 if compact else 7)
+	if _buttons != null:
+		_buttons.add_theme_constant_override("separation", 4 if compact else 8)
+		for button: Button in _buttons.get_children():
+			button.custom_minimum_size.y = 38 if compact else 44
 
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:
@@ -182,3 +198,4 @@ func _open(scene: String) -> void:
 		push_error("Cannot open %s (%s)." % [scene, error_string(result)])
 		if _status != null:
 			_status.text = "Impossible d'ouvrir la scène (%s)." % error_string(result)
+			_status.show()
