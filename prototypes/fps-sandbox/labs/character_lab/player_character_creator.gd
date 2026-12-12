@@ -24,6 +24,9 @@ var _shown: Dictionary = {}
 var _saved: Dictionary = {}
 var _sliders: Dictionary = {}
 var _values: Dictionary = {}
+var _iris_left: ColorPickerButton
+var _iris_right: ColorPickerButton
+var _link_irises: CheckButton
 var _skin: ColorPickerButton
 var _pigment: ColorPickerButton
 var _hair: OptionButton
@@ -114,7 +117,16 @@ func _ready() -> void:
 		_sliders[row[0]] = slider
 		_values[row[0]] = value
 		slider.value_changed.connect(_morph_changed.bind(row[0]))
-	_heading(fields,"03   Peau et coiffure")
+	_heading(fields,"03   Yeux")
+	_link_irises = CheckButton.new()
+	_link_irises.text = "Même couleur pour les deux yeux"
+	fields.add_child(_link_irises)
+	_iris_left = _color_row(fields,"Iris gauche")
+	_iris_right = _color_row(fields,"Iris droit")
+	_link_irises.toggled.connect(_iris_link_changed)
+	_iris_left.color_changed.connect(_iris_changed.bind("l"))
+	_iris_right.color_changed.connect(_iris_changed.bind("r"))
+	_heading(fields,"04   Peau et coiffure")
 	_skin = _color_row(fields,"Teint")
 	_skin.color_changed.connect(_skin_changed)
 	_hair = OptionButton.new()
@@ -246,6 +258,7 @@ func _sync_controls() -> void:
 	for key: String in _sliders:
 		_sliders[key].set_value_no_signal(profile.dna.morphs[key])
 		_values[key].text = "%+.2f"%profile.dna.morphs[key]
+	_sync_irises()
 	_skin.color = profile.dna.skin
 	_pigment.color = profile.material_settings().get("color",profile.dna.hair.colors.hair_color) if profile.advanced_groom!=null else profile.dna.hair.colors.hair_color
 	_hair.clear()
@@ -259,6 +272,52 @@ func _morph_changed(value: float,key: String) -> void:
 	if not _syncing and profile.dna.set_morph(key,value):
 		_values[key].text = "%+.2f"%value
 		_changed()
+
+func _sync_irises() -> void:
+	_iris_left.color = profile.dna.face.colors["iris_l"]
+	_iris_right.color = profile.dna.face.colors["iris_r"]
+	_link_irises.set_pressed_no_signal(_iris_left.color==_iris_right.color)
+	_iris_right.disabled = _link_irises.button_pressed
+	_iris_right.get_parent().visible = not _link_irises.button_pressed
+	_iris_left.get_parent().get_child(0).text = "Couleur des yeux" if _link_irises.button_pressed else "Iris gauche"
+
+func _iris_link_changed(linked: bool) -> void:
+	if _syncing:
+		return
+	_iris_right.disabled = linked
+	_iris_right.get_parent().visible = not linked
+	_iris_left.get_parent().get_child(0).text = "Couleur des yeux" if linked else "Iris gauche"
+	if linked:
+		_iris_changed(_iris_left.color,"l")
+
+func _iris_changed(value: Color, side: String) -> void:
+	if _syncing or side not in ["l","r"] or (side=="r" and _link_irises.button_pressed):
+		return
+	if not is_finite(value.r) or not is_finite(value.g) or not is_finite(value.b):
+		return
+	var current: bool = is_preview_current() and not _suspended
+	# Face style stores RGB8; use the same canonical color in preview/save.
+	var color: Color = Color.html(Color(clampf(value.r,0.0,1.0),clampf(value.g,0.0,1.0),clampf(value.b,0.0,1.0)).to_html(false))
+	var key: String = "iris_"+side
+	profile.dna.face.colors[key] = color
+	if _link_irises.button_pressed:
+		profile.dna.face.colors["iris_r"] = color
+	_iris_left.color = profile.dna.face.colors["iris_l"]
+	_iris_right.color = profile.dna.face.colors["iris_r"]
+	# Iris-only edits can update the resident shader directly, without
+	# rebuilding anatomy or hair. Pending geometry edits use normal staging.
+	if current and avatar.appearance.apply_face_style(profile.dna.face):
+		var face_copy: RefCounted = profile.dna.face.get_script().new()
+		if face_copy.read_dictionary(profile.dna.face.to_dictionary()):
+			avatar.identity.face = face_copy
+			_revision += 1
+			_shown_revision = _revision
+			_shown = profile.to_dictionary()
+			_preview_due_ms = -1
+			_status.text = "Aperçu prêt" if embedded else "Aperçu prêt · profil non enregistré"
+			_update_actions()
+			return
+	_changed()
 
 func _skin_changed(value: Color) -> void:
 	if not _syncing:

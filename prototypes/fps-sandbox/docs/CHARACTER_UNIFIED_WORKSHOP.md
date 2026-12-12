@@ -21,3 +21,7 @@ Final targeted CPU: unified29, component31, navigation25, profile workshop95, pl
 [Unified UI](groom-review/character-unified-workshop.jpg) · [Real before/after](groom-review/character-unified-live-preview.jpg). The sparse hair in the screenshot is a synthetic fixture, not a final hairstyle.
 
 Previous P1 checkpoint separately committed as 1696e1b; see [crown and edge](GROOM_STUDIO_P1_CROWN_EDGE.md). No merge.
+
+## Couleur des yeux dans Création
+
+Deux iris synchronisés par défaut lorsque leurs couleurs sont identiques, ou indépendants (hétérochromie). Utilise FaceStyle existant sans migration du profil. Les changements isolés modifient immédiatement les matériaux du personnage résident, sans reconstruction du corps ou des cheveux ; en cas de préparation en cours, la dernière couleur suit le brouillon. Relier les yeux reprend la couleur gauche. Tests CPU : creator 39, unified 33, profile workshop 95, zéro échec. Pas de nouvelle capture GPU ni de redémarrage de la session utilisateur.

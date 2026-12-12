@@ -75,6 +75,10 @@ func _run() -> void:
 		_finish()
 		return
 	expect(c.avatar.identity.skin.is_equal_approx(Color("#9a755e")) and c.avatar.groom_backend.advanced_hair_material.get_shader_parameter("color").is_equal_approx(Color("#76452d")),"Skin and hair visible material updated")
+	c._iris_left.color_changed.emit(Color("#476fa4"))
+	c._link_irises.button_pressed = false
+	c._iris_right.color_changed.emit(Color("#976436"))
+	expect(c.is_preview_current() and c.avatar.appearance._face_materials._irises["l"].get_shader_parameter("iris_color").is_equal_approx(Color("#476fa4")) and c.avatar.appearance._face_materials._irises["r"].get_shader_parameter("iris_color").is_equal_approx(Color("#976436")),"Actual independent eye shader colors in unified creator")
 	var original: Dictionary = c.profile.to_dictionary()
 	expect(original.advanced_groom==initial.to_dictionary().advanced_groom,"Morph and color keep advanced document")
 	if not out.is_empty() and DisplayServer.get_name()!="headless":
@@ -89,9 +93,12 @@ func _run() -> void:
 	expect(hub.select_workspace(0),"Advanced identity tab")
 	var advanced: Node = hub.workspaces[0]
 	expect(is_equal_approx(advanced._sliders["height"].value,0.3),"Advanced controls reflect creation")
+	expect(advanced._style_colors["iris_l"].color.is_equal_approx(Color("#476fa4")) and advanced._style_colors["iris_r"].color.is_equal_approx(Color("#976436")),"Eye colors sync to advanced identity")
+	advanced._style_colors["iris_l"].color_changed.emit(Color("#527448"))
 	advanced._sliders["height"].value = 0.45
 	expect(hub.select_workspace(4) and await _wait(c),"Return to synchronized creation")
 	expect(is_equal_approx(c.avatar.identity.morphs.height,0.45) and is_equal_approx(c._sliders["height"].value,0.45),"Advanced edit automatically displayed")
+	expect(not c._link_irises.button_pressed and c._iris_left.color.is_equal_approx(Color("#527448")) and c.avatar.appearance._face_materials._irises["l"].get_shader_parameter("iris_color").is_equal_approx(Color("#527448")),"Advanced eye edit returns to creation")
 	# Color-only edit must update an already existing Groom Studio.
 	c._pigment.color_changed.emit(Color("#45301f"))
 	expect(hub.select_workspace(1),"Navigate during pending preview")
@@ -121,6 +128,7 @@ func _run() -> void:
 	while lab.status().preparing_avatar and Time.get_ticks_msec()<deadline:
 		await process_frame
 	expect(lab.scene_file_path=="res://labs/character_lab/character_playable_lab.tscn" and lab.status().shared_avatar,"Game uses current saved profile")
+	expect(lab.profile.dna.face.colors["iris_l"].is_equal_approx(Color("#527448")) and lab.profile.dna.face.colors["iris_r"].is_equal_approx(Color("#976436")),"Saved eye colors reach playable character")
 	var latest: Dictionary = lab.profile.to_dictionary()
 	expect(lab.return_to_workshop()==OK,"Return requested")
 	await scene_changed

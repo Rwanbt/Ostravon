@@ -40,6 +40,20 @@ func _run() -> void:
 		_finish(c)
 		return
 	expect(c.profile.to_dictionary()==original and c.avatar.ready_to_sample,"Profile restored without conversion")
+	var eye_avatar: Node = c.avatar
+	var eye_source: int = c.avatar.status().source_token
+	expect(c._link_irises.button_pressed and not c._iris_right.get_parent().visible,"Equal saved eyes start linked")
+	c._iris_left.color_changed.emit(Color("#315e9e"))
+	expect(c.is_preview_current() and c.avatar==eye_avatar and c.avatar.status().source_token==eye_source,"Linked iris change is immediate without hair reconstruction")
+	expect(_iris_matches(c,"l",Color("#315e9e")) and _iris_matches(c,"r",Color("#315e9e")),"Both actual iris materials update")
+	c._link_irises.button_pressed = false
+	expect(c._iris_right.get_parent().visible and not c._iris_right.disabled,"Independent iris picker enabled")
+	c._iris_right.color_changed.emit(Color("#9e6731"))
+	expect(c.is_preview_current() and c.avatar==eye_avatar and _iris_matches(c,"l",Color("#315e9e")) and _iris_matches(c,"r",Color("#9e6731")),"Heterochromia updates only selected shader")
+	c._link_irises.button_pressed = true
+	expect(_iris_matches(c,"l",Color("#315e9e")) and _iris_matches(c,"r",Color("#315e9e")),"Relinking uses left color")
+	c._link_irises.button_pressed = false
+	c._iris_right.color_changed.emit(Color("#9e6731"))
 	c._sliders["height"].value = 0.21
 	expect(is_equal_approx(c.profile.dna.morphs.height,0.21) and c._save.disabled and c._play.disabled,"Draft edits disable stale save/test")
 	expect(not c.save_profile() and Profile.load_profile(path).to_dictionary()==original,"Stale preview cannot overwrite saved profile")
@@ -61,6 +75,7 @@ func _run() -> void:
 		c._sliders["height"].value = 0.32
 		c._sliders["height"].value = 0.36
 		c._pigment.color_changed.emit(Color("#704a39"))
+		c._iris_right.color_changed.emit(Color("#547d45"))
 		expect(c.avatar==prior and not c.is_preview_current() and c._pending_profile.to_dictionary()==stale,"Rapid edits retain prior display and in-flight snapshot")
 		var no_stale: bool = true
 		while not c.is_preview_current() and Time.get_ticks_msec()<pending_deadline:
@@ -70,11 +85,13 @@ func _run() -> void:
 	else:
 		c._sliders["height"].value = 0.36
 		c._pigment.color_changed.emit(Color("#704a39"))
+		c._iris_right.color_changed.emit(Color("#547d45"))
 	expect(await _wait(c),"Updated latest morph and pigment preview automatically")
 	expect(is_equal_approx(c.avatar.identity.morphs.height,0.36) and c._shown==c.profile.to_dictionary(),"Latest fitted avatar identity")
 	expect(c.preview_ready_cached() and is_equal_approx(c.avatar.body.get_blend_shape_value(c.avatar.body.find_blend_shape_by_name("height_max")),0.36),"Latest visible body blend weight and cached readiness")
 	expect(c.avatar.identity.skin.is_equal_approx(Color("#b98c73")),"Latest skin applied to avatar identity")
 	expect(c.avatar.groom_backend.advanced_hair_material.get_shader_parameter("color").is_equal_approx(Color("#704a39")),"Latest advanced pigment applied to material")
+	expect(_iris_matches(c,"l",Color("#315e9e")) and _iris_matches(c,"r",Color("#547d45")),"Latest eye edit survives geometry staging")
 	expect(c.save_profile() and _same_profile(Profile.load_profile(path),c.profile),"Validated save roundtrip")
 	var saved: Dictionary = Profile.load_profile(path).to_dictionary()
 	var out: String = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
@@ -96,6 +113,7 @@ func _run() -> void:
 	c.profile_path = path
 	root.add_child(c)
 	expect(await _wait(c) and is_equal_approx(c.profile.dna.morphs.height,0.36),"Reopen retains saved identity")
+	expect(not c._link_irises.button_pressed and c._iris_right.get_parent().visible and _iris_matches(c,"l",Color("#315e9e")) and _iris_matches(c,"r",Color("#547d45")),"Independent eye colors restored after save and reopen")
 	c._sliders["height"].value = 0.3
 	c.request_exit()
 	expect(c._exit.visible,"Unsaved exit confirmation")
@@ -138,6 +156,9 @@ func _same_profile(a: RefCounted,b: RefCounted) -> bool:
 	first.render_settings.erase("color")
 	second.render_settings.erase("color")
 	return first==second and first_color.is_equal_approx(second_color)
+
+func _iris_matches(c: Node,side: String,color: Color) -> bool:
+	return c.profile.dna.face.colors["iris_"+side].is_equal_approx(color) and c.avatar.identity.face.colors["iris_"+side].is_equal_approx(color) and c.avatar.appearance._face_materials._irises[side].get_shader_parameter("iris_color").is_equal_approx(color)
 
 func _finish(c: Node) -> void:
 	if is_instance_valid(c):
