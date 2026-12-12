@@ -5,7 +5,10 @@ extends RefCounted
 ##
 ## Le module ne dépend d'aucun asset importé : chaque glyphe est un SVG minimal
 ## original, rasterisé à la demande par Image.load_svg_from_string puis mis en
-## cache par famille et par taille. Aucun singleton, aucun autoload.
+## cache par famille et par taille physique. Aucun singleton, aucun autoload.
+##
+## La taille demandée reste une taille logique d'interface ; la texture produite
+## suit l'échelle de la fenêtre pour rester nette quand le canevas est étiré.
 ##
 ## Familles : Xbox (lettres A/B/X/Y, LB/RB, LT/RT) et PlayStation (croix, rond,
 ## carré, triangle, L1/R1, L2/R2). La famille se déduit du nom et du GUID
@@ -32,6 +35,11 @@ enum Family { UNKNOWN = 0, XBOX = 1, PLAYSTATION = 2 }
 const DEFAULT_TEXTURE_SIZE: int = 32
 const MIN_TEXTURE_SIZE: int = 8
 const MAX_TEXTURE_SIZE: int = 128
+## Upper bound on the rasterised texture, so a 4K window cannot ask for a huge
+## atlas entry; the physical size of a glyph stays far below this.
+const MAX_RASTER_SIZE: int = 512
+## A stretch beyond this is not worth the memory: the glyph stays sharp enough.
+const MAX_DISPLAY_SCALE: float = 4.0
 const VIEWBOX_SIZE: float = 64.0
 
 const MICROSOFT_VENDOR: int = 0x045E
@@ -182,20 +190,47 @@ func _family_visual() -> Family:
 	return Family.PLAYSTATION if family == Family.PLAYSTATION else Family.XBOX
 
 
+## Rasterises the SVG at the physical pixel count the interface will draw, so the
+## glyph is never upscaled by the canvas stretch. size stays the logical size the
+## caller asks for; the texture may be larger on a stretched or high-DPI window.
 func _render(body: String, size: int, key: String) -> Texture2D:
-	var clamped := clampi(size, MIN_TEXTURE_SIZE, MAX_TEXTURE_SIZE)
-	var cache_key := "%s/%d" % [key, clamped]
+	var raster := _raster_size(size)
+	var cache_key := "%s/%d" % [key, raster]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
 	var image := Image.new()
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">%s</svg>' % body
-	var error := image.load_svg_from_string(svg, float(clamped) / VIEWBOX_SIZE)
+	var error := image.load_svg_from_string(svg, float(raster) / VIEWBOX_SIZE)
 	if error != OK:
 		push_warning("GamepadGlyphs: SVG rasterization failed (%s, error %d)." % [cache_key, error])
 		return null
 	var texture := ImageTexture.create_from_image(image)
 	_cache[cache_key] = texture
 	return texture
+
+
+## Display size in physical pixels: the project stretches the canvas to the
+## window, so a texture built at the logical size would be resampled up and turn
+## blurry. One extra pixel covers the fractional remainder of the stretch.
+static func _raster_size(size: int) -> int:
+	var logical := clampi(size, MIN_TEXTURE_SIZE, MAX_TEXTURE_SIZE)
+	return clampi(ceili(float(logical) * _display_scale()), logical, MAX_RASTER_SIZE)
+
+
+## Stretch ratio between the logical canvas and the real window. Headless runs
+## and an unstretched window both report one.
+static func _display_scale() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return 1.0
+	var logical_width := tree.root.get_visible_rect().size.x
+	if logical_width <= 0.0:
+		return 1.0
+	var stretched := tree.root.get_stretch_transform().get_scale().x
+	if stretched > 1.0:
+		return minf(stretched, MAX_DISPLAY_SCALE)
+	var window_width := float(DisplayServer.window_get_size().x)
+	return clampf(window_width / logical_width, 1.0, MAX_DISPLAY_SCALE)
 
 
 func _button_body(button: int) -> String:
