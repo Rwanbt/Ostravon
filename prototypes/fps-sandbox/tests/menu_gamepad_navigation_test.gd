@@ -51,6 +51,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_set_viewport(VIEWPORT)
 	await _check_main_menu()
+	await _check_gesture_pad_navigation()
 	await _check_pause_menu()
 	await _check_pause_back_hold()
 	await _check_training_panel()
