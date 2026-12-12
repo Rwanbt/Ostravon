@@ -57,3 +57,7 @@ See [CHARACTER_PLAYER_CREATOR.md](CHARACTER_PLAYER_CREATOR.md): simplified playe
 ## Equipment preview, body FPV and client export qualification
 
 See [CHARACTER_EQUIPMENT_FPV_QUALIFICATION.md](CHARACTER_EQUIPMENT_FPV_QUALIFICATION.md). Actual equipment markers and positional IK experiment; unarmed body below neck optional, visual quality not accepted. Linux pack restart/navigation and native smoke pass, Windows export built (not executed). Explicit projectile profile fixes export-only resource loss.
+
+## Création unifiée et aperçu automatique
+
+See [CHARACTER_UNIFIED_WORKSHOP.md](CHARACTER_UNIFIED_WORKSHOP.md): single menu entry, five shared-profile tabs, automatic debounced preview with latest-wins publication, fixed pigment transfer and exported roundtrip.

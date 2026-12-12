@@ -18,9 +18,9 @@ func expect(ok: bool,message: String) -> bool:
 
 func _wait(c: Node) -> bool:
 	var deadline: int = Time.get_ticks_msec()+20000
-	while is_instance_valid(c._pending) and Time.get_ticks_msec()<deadline:
+	while not c.is_preview_current() and Time.get_ticks_msec()<deadline:
 		await process_frame
-	return is_instance_valid(c.avatar) and not is_instance_valid(c._pending) and c._shown==c.profile.to_dictionary()
+	return c.is_preview_current()
 
 func _run() -> void:
 	root.size = Vector2i(1280,720)
@@ -44,75 +44,100 @@ func _run() -> void:
 	expect(is_equal_approx(c.profile.dna.morphs.height,0.21) and c._save.disabled and c._play.disabled,"Draft edits disable stale save/test")
 	expect(not c.save_profile() and Profile.load_profile(path).to_dictionary()==original,"Stale preview cannot overwrite saved profile")
 	c._pigment.color_changed.emit(Color("#9b664b"))
+	c._skin.color_changed.emit(Color("#b98c73"))
 	expect(c.profile.advanced_groom.to_dictionary()==original.advanced_groom,"Pigment change preserves authored curves")
-	c._hair_selected(2)
+	c._hair.select(2)
+	c._hair.item_selected.emit(2)
 	expect(c.profile.advanced_groom!=null and c._replace.visible,"Advanced replacement confirmation")
 	c._replace.canceled.emit()
 	c._replace.hide()
 	expect(c.profile.advanced_groom!=null and c._choice==-1,"Cancel retains advanced style")
-	expect(c.refresh_preview() and await _wait(c),"Updated morph and pigment preview")
-	expect(c.save_profile() and Profile.load_profile(path).to_dictionary()==c.profile.to_dictionary(),"Validated save roundtrip")
-	var saved: Dictionary = c.profile.to_dictionary()
+	var prior: Node = c.avatar
+	var pending_deadline: int = Time.get_ticks_msec()+20000
+	while not is_instance_valid(c._pending) and not c.is_preview_current() and Time.get_ticks_msec()<pending_deadline:
+		await process_frame
+	if is_instance_valid(c._pending):
+		var stale: Dictionary = c._pending_profile.to_dictionary()
+		c._sliders["height"].value = 0.32
+		c._sliders["height"].value = 0.36
+		c._pigment.color_changed.emit(Color("#704a39"))
+		expect(c.avatar==prior and not c.is_preview_current() and c._pending_profile.to_dictionary()==stale,"Rapid edits retain prior display and in-flight snapshot")
+		var no_stale: bool = true
+		while not c.is_preview_current() and Time.get_ticks_msec()<pending_deadline:
+			no_stale = no_stale and c._shown!=stale
+			await process_frame
+		expect(no_stale,"Stale async result never displayed")
+	else:
+		c._sliders["height"].value = 0.36
+		c._pigment.color_changed.emit(Color("#704a39"))
+	expect(await _wait(c),"Updated latest morph and pigment preview automatically")
+	expect(is_equal_approx(c.avatar.identity.morphs.height,0.36) and c._shown==c.profile.to_dictionary(),"Latest fitted avatar identity")
+	expect(c.preview_ready_cached() and is_equal_approx(c.avatar.body.get_blend_shape_value(c.avatar.body.find_blend_shape_by_name("height_max")),0.36),"Latest visible body blend weight and cached readiness")
+	expect(c.avatar.identity.skin.is_equal_approx(Color("#b98c73")),"Latest skin applied to avatar identity")
+	expect(c.avatar.groom_backend.advanced_hair_material.get_shader_parameter("color").is_equal_approx(Color("#704a39")),"Latest advanced pigment applied to material")
+	expect(c.save_profile() and _same_profile(Profile.load_profile(path),c.profile),"Validated save roundtrip")
+	var saved: Dictionary = Profile.load_profile(path).to_dictionary()
 	var out: String = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if not out.is_empty() and DisplayServer.get_name()!="headless":
 		c.preview.frame(Vector3(0,1.58,0),0.72,true)
 		await process_frame
 		await RenderingServer.frame_post_draw
 		expect(root.get_texture().get_image().save_png(out.path_join("creator-advanced.png"))==OK,"Actual creator capture")
-	c._hair_selected(1)
+	c._hair.select(1)
+	c._hair.item_selected.emit(1)
 	c._replace.confirmed.emit()
 	c._replace.hide()
 	expect(c.profile.advanced_groom==null and c.profile.dna.hair.values.hair_density==0.0,"Explicit replacement uses classic preset")
 	expect(Profile.load_profile(path).to_dictionary()==saved,"Confirmation edits draft only")
-	expect(c.refresh_preview() and await _wait(c),"Classic preview")
+	expect(await _wait(c),"Classic preview automatically")
 	expect(c.save_profile() and Profile.load_profile(path).advanced_groom==null,"Classic profile saved")
 	c.free()
 	c = Creator.instantiate()
 	c.profile_path = path
 	root.add_child(c)
-	expect(await _wait(c) and is_equal_approx(c.profile.dna.morphs.height,0.21),"Reopen retains saved identity")
+	expect(await _wait(c) and is_equal_approx(c.profile.dna.morphs.height,0.36),"Reopen retains saved identity")
 	c._sliders["height"].value = 0.3
 	c.request_exit()
 	expect(c._exit.visible,"Unsaved exit confirmation")
-	# The real menu -> creator -> playable -> creator path uses the normal
-	# save slot. Never overwrite an existing user file in this probe.
+	# Navigation is covered by the unified workshop integration test.
+	# This component probe covers isolated embedded draft ownership.
 	c.free()
-	c = null
-	var normal: String = "user://ostravon_character_profile_v1.json"
-	if not FileAccess.file_exists(normal):
-		var expected: RefCounted = Profile.load_profile(path)
-		expect(expected.save(normal),"Prepare isolated normal profile slot")
-		change_scene_to_file("res://ui/menus/main_menu.tscn")
-		await scene_changed
-		var menu: Node = current_scene
-		var entry: Button
-		for button: Button in menu._buttons.get_children():
-			if button.text=="Créer mon personnage":
-				entry = button
-				break
-		if expect(is_instance_valid(entry),"Real player creation entry"):
-			entry.pressed.emit()
-			await scene_changed
-			var creator: Node = current_scene
-			if expect(creator.scene_file_path=="res://labs/character_lab/player_character_creator.tscn" and await _wait(creator),"Menu opens saved character"):
-				if expect(creator.test_game(),"Save and launch game"):
-					await scene_changed
-					await process_frame
-					var lab: Node = current_scene
-					if expect(lab.scene_file_path=="res://labs/character_lab/character_playable_lab.tscn" and lab.return_scene=="res://labs/character_lab/player_character_creator.tscn","Playable returns to player creator"):
-						expect(lab.status().shared_avatar and lab.profile.to_dictionary()==expected.to_dictionary(),"Playable receives saved identity")
-						var weapon: GunplayWeapon = lab.player.get_node("GunplayWeapon") as GunplayWeapon
-						var resources_ok: bool = weapon._configs.size()==3 and weapon._magazines.size()==3
-						for slot: int in weapon._configs.size():
-							resources_ok = resources_ok and weapon.config_for(slot).projectile_profile!=null
-						expect(resources_ok,"All carried virtual equipment resources initialized")
-						expect(lab.return_to_workshop()==OK,"Return requested")
-						await scene_changed
-						expect(current_scene.scene_file_path=="res://labs/character_lab/player_character_creator.tscn" and current_scene.profile.to_dictionary()==expected.to_dictionary(),"Creator restored on return")
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(normal))
-	else:
-		print("Normal profile slot already exists; skip destructive navigation fixture.")
-	_finish(null)
+	c = Creator.instantiate()
+	c.embedded = true
+	c.profile = p
+	c.profile_path = path
+	c.suspend_preview()
+	root.add_child(c)
+	expect(c.profile.to_dictionary()==original and c.profile!=p and not c._save.visible and not c._play.visible,"Embedded snapshot and hidden duplicate actions")
+	expect(not c.is_preview_current() and not is_instance_valid(c._pending),"Initial suspended tab launches no job")
+	c._sliders["height"].value = 0.44
+	expect(p.to_dictionary()==original and not c.save_profile(),"Embedded edits local; persistence owned by workshop")
+	c.resume_preview()
+	expect(await _wait(c),"Resume prepares latest draft")
+	var replacement: RefCounted = p.snapshot()
+	replacement.dna.set_morph("height",0.51)
+	expect(c.set_profile(replacement),"Reentry sync")
+	pending_deadline = Time.get_ticks_msec()+20000
+	while not is_instance_valid(c._pending) and not c.is_preview_current() and Time.get_ticks_msec()<pending_deadline:
+		await process_frame
+	c.suspend_preview()
+	expect(not is_instance_valid(c._pending) and c._preview_due_ms<0,"Suspend clears pending job and deadline")
+	replacement.dna.set_morph("height",0.61)
+	expect(c.set_profile(replacement) and c._preview_due_ms<0,"Sync while suspended does not launch")
+	c.resume_preview()
+	expect(await _wait(c) and is_equal_approx(c.avatar.identity.morphs.height,0.61),"Resume publishes latest synchronized identity")
+	_finish(c)
+
+func _same_profile(a: RefCounted,b: RefCounted) -> bool:
+	if a==null or b==null:
+		return false
+	var first: Dictionary = a.to_dictionary()
+	var second: Dictionary = b.to_dictionary()
+	var first_color: Color = a.material_settings().get("color",Color.BLACK)
+	var second_color: Color = b.material_settings().get("color",Color.BLACK)
+	first.render_settings.erase("color")
+	second.render_settings.erase("color")
+	return first==second and first_color.is_equal_approx(second_color)
 
 func _finish(c: Node) -> void:
 	if is_instance_valid(c):

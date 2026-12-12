@@ -19,3 +19,7 @@ Second opt-in checkbox extends the derived skinned legs partition with spine-inf
 [Actual creator capture](groom-review/p0-player-creator.jpg) and [actual torso FPV capture](groom-review/p0-player-fpv-torso.jpg). Local logs build/human/player-creator-final-review and /tmp/avatar-real-concurrent.log.
 
 Remaining P0: global memory/admission across all jobs/identities, main-thread anatomy cost, persistent packed resources if beneficial, complete FPV camera/arms/torso and equipment offsets/IK, dressed player presentation and full Linux/Windows release qualification. No merge.
+
+## Mise à jour — création unifiée
+
+Le parcours séparé décrit ci-dessus est remplacé par le premier onglet du Character Lab ; l’aperçu est automatique. Voir [CHARACTER_UNIFIED_WORKSHOP.md](CHARACTER_UNIFIED_WORKSHOP.md).

@@ -13,3 +13,7 @@ Validation : import Godot réussi ; 28/28 assertions Forward+ RTX3060 (navigatio
 Captures réelles : [menu](groom-review/character-lab-menu.jpg), [Groom Studio intégré](groom-review/character-lab-groom.jpg). Fichiers bruts locaux dans build/human/character-workshop-review (racine dépôt).
 
 Suite priorisée : [roadmap Groom restante](GROOM_STUDIO_REMAINING_ROADMAP.md). L'identité unifiée et le pont vers un avatar jouable constituent P0.
+
+## Unification création / ateliers
+
+La création rapide est désormais le premier onglet du Character Lab, unique entrée du menu. Aperçu automatique, profil partagé, retour jouable unifié. Voir [CHARACTER_UNIFIED_WORKSHOP.md](CHARACTER_UNIFIED_WORKSHOP.md), qui remplace les anciennes descriptions de navigation.

@@ -6,7 +6,6 @@ extends Control
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
-const PLAYER_CREATOR := "res://labs/character_lab/player_character_creator.tscn"
 const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
@@ -77,8 +76,6 @@ func _ready() -> void:
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
-		if ResourceLoader.exists(PLAYER_CREATOR):
-			_button("Créer mon personnage", func(): _open(PLAYER_CREATOR))
 		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))

@@ -1,6 +1,6 @@
 extends Control
 ## Player-facing subset of the shared character profile. Editing is local;
-## explicit Apply prepares a staging avatar, Save writes only validated data.
+## Automatic debounced staging; only the latest draft may be published.
 const Profile = preload("res://systems/character/human_character_profile.gd")
 const Avatar = preload("res://systems/character/human_preview_avatar.gd")
 const Stage = preload("res://labs/shared/human_preview_stage.gd")
@@ -9,10 +9,12 @@ const Presets = preload("res://systems/character/groom/legacy/human_groom_preset
 const PROFILE_PATH = "user://ostravon_character_profile_v1.json"
 const MENU = "res://ui/menus/main_menu.tscn"
 const PLAY = "res://labs/character_lab/character_playable_lab.tscn"
+const PREVIEW_DEBOUNCE_MS: int = 150
 const MORPHS: Array = [["gender","Silhouette"],["height","Taille"],["weight","Corpulence"],["muscle","Musculature"],["shoulders","Épaules"],["head_width","Largeur du visage"],["jaw_width","Mâchoire"],["nose_width","Nez"],["mouth_width","Bouche"],["face_age","Âge apparent"]]
 const HAIR_NAMES: Array[String] = ["Bald","Buzz cut","Crew cut","Side part","Undercut / swept back","Fringe","Curly crop","Long hair"]
 const HAIR_LABELS: Array[String] = ["Rasé","Très court","Court","Raie latérale","Plaqué arrière","Frange","Bouclé","Long"]
 var profile_path: String = PROFILE_PATH
+var embedded: bool = false
 var profile: RefCounted
 var preview := Stage.new()
 var avatar: Avatar
@@ -33,6 +35,10 @@ var _exit: ConfirmationDialog
 var _replace: ConfirmationDialog
 var _choice: int = -1
 var _syncing: bool = false
+var _preview_due_ms: int = -1
+var _suspended: bool = false
+var _revision: int = 0
+var _shown_revision: int = -1
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -41,7 +47,10 @@ func _ready() -> void:
 	if profile==null:
 		profile = Profile.new()
 	else:
-		_saved = profile.to_dictionary()
+		var supplied: RefCounted = profile.snapshot()
+		profile = supplied if supplied!=null else Profile.new()
+		if not embedded and supplied!=null:
+			_saved = profile.to_dictionary()
 	var bg := ColorRect.new()
 	bg.color = Color("#171b1e")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -57,17 +66,18 @@ func _ready() -> void:
 	add_child(layout)
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	_button(header,"‹ Menu principal",request_exit)
-	var title := Label.new()
-	title.text = "CRÉER MON PERSONNAGE"
-	title.theme_type_variation = &"HeadingLabel"
-	title.add_theme_font_size_override("font_size",24)
-	header.add_child(title)
+	if not embedded:
+		_button(header,"‹ Menu principal",request_exit)
+		var title := Label.new()
+		title.text = "CRÉER MON PERSONNAGE"
+		title.theme_type_variation = &"HeadingLabel"
+		title.add_theme_font_size_override("font_size",24)
+		header.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	_button(header,"Corps",func(): preview.frame(Vector3(0,0.9,0),3.2,true))
-	_button(header,"Visage",func(): preview.frame(Vector3(0,1.58,0),0.72,true))
+	_button(header,"Visage",func(): preview.frame(Vector3(0,1.58,0),1.0,true))
 	_button(header,"Tourner",func(): preview.yaw += PI/2; preview.frame(preview.target,preview.distance))
 	var split := HSplitContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -137,10 +147,12 @@ func _ready() -> void:
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	footer.add_child(_status)
-	_apply = _button(footer,"Actualiser l’aperçu",refresh_preview)
+	_apply = _button(footer,"Réessayer l’aperçu",refresh_preview)
 	_save = _button(footer,"Enregistrer",save_profile)
 	_play = _button(footer,"Tester en jeu",test_game)
 	_play.theme_type_variation = &"PrimaryButton"
+	_save.visible = not embedded
+	_play.visible = not embedded
 	_exit = ConfirmationDialog.new()
 	_exit.title = "Quitter la création ?"
 	_exit.dialog_text = "Les modifications non enregistrées seront perdues."
@@ -153,7 +165,54 @@ func _ready() -> void:
 	_replace.canceled.connect(func(): _choice = -1; _sync_controls())
 	add_child(_replace)
 	_sync_controls()
-	refresh_preview()
+	_changed()
+
+## Workshop transfers an independent draft, never a shared mutable profile.
+func set_profile(value: RefCounted) -> bool:
+	if value==null or not value.has_method("snapshot"):
+		return false
+	var candidate: RefCounted = value.snapshot()
+	if candidate==null:
+		return false
+	if profile!=null and profile.to_dictionary()==candidate.to_dictionary():
+		return true
+	profile = candidate
+	if is_node_ready():
+		_choice = -1
+		_replace.hide()
+		_sync_controls()
+		_changed()
+	return true
+
+func is_preview_current() -> bool:
+	return is_instance_valid(avatar) and avatar.ready_to_sample and profile!=null and not is_instance_valid(_pending) and _shown==profile.to_dictionary()
+
+## Cheap UI-only readiness for controlled edits. Persistence must use the
+## exact dictionary check above (including externally modified drafts).
+func preview_ready_cached() -> bool:
+	return is_instance_valid(avatar) and avatar.ready_to_sample and not is_instance_valid(_pending) and _shown_revision==_revision
+
+func suspend_preview() -> void:
+	_suspended = true
+	_preview_due_ms = -1
+	# Avatar exits its tree and cooperatively cancels/joins its source job.
+	if is_instance_valid(_pending):
+		_pending.free()
+	_pending = null
+	_pending_profile = null
+	_choice = -1
+	if is_node_ready():
+		_replace.hide()
+		_sync_controls()
+		_update_actions()
+
+func resume_preview() -> void:
+	_suspended = false
+	if is_node_ready():
+		if not is_preview_current():
+			_changed()
+		else:
+			_update_actions()
 
 func _heading(parent: Control, title: String) -> void:
 	var label := Label.new()
@@ -210,12 +269,14 @@ func _pigment_changed(value: Color) -> void:
 	if _syncing:
 		return
 	var color := Color(value.r,value.g,value.b)
-	profile.dna.hair.colors.hair_color = color
-	profile.dna.hair.colors.hair_tip_color = color
 	if profile.advanced_groom!=null:
 		var settings: Dictionary = profile.render_settings.duplicate(true)
-		settings.color = color
-		profile.set_render_settings(settings)
+		settings["color"] = color
+		if not profile.set_render_settings(settings):
+			_status.text = "Couleur de cheveux refusée."
+			return
+	profile.dna.hair.colors.hair_color = color
+	profile.dna.hair.colors.hair_tip_color = color
 	_changed()
 
 func _hair_selected(index: int) -> void:
@@ -237,23 +298,34 @@ func _confirm_hair() -> void:
 	_sync_controls()
 
 func _changed() -> void:
-	_status.text = "Brouillon modifié · actualisez l’aperçu avant de tester."
+	_revision += 1
+	_preview_due_ms = Time.get_ticks_msec()+PREVIEW_DEBOUNCE_MS if not _suspended else -1
+	_status.text = "Brouillon modifié · aperçu automatique…"
 	_update_actions()
 
 func _update_actions() -> void:
 	var pending: bool = is_instance_valid(_pending)
-	var current: bool = is_instance_valid(avatar) and _shown==profile.to_dictionary()
-	_apply.disabled = pending
+	var current: bool = is_preview_current()
+	_apply.disabled = pending or _suspended
+	_apply.visible = not current and not pending and _preview_due_ms<0 and not _suspended
 	_save.disabled = pending or not current
 	_play.disabled = pending or not current
 	if pending:
 		_status.text = "Préparation du personnage…"
 
 func refresh_preview() -> bool:
-	if is_instance_valid(_pending):
+	if _suspended or is_instance_valid(_pending):
 		return false
+	_preview_due_ms = -1
+	if is_preview_current():
+		_shown_revision = _revision
+		_status.text = "Aperçu prêt" if embedded else ("Aperçu prêt · profil non enregistré" if _shown!=_saved else "Profil enregistré · aperçu prêt")
+		_update_actions()
+		return true
 	var candidate: RefCounted = profile.snapshot()
 	if candidate==null:
+		_status.text = "Brouillon invalide · aperçu précédent conservé."
+		_update_actions()
 		return false
 	var next := Avatar.new()
 	next.share_prepared_hair = true
@@ -273,57 +345,62 @@ func refresh_preview() -> bool:
 	return true
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_pending):
+	if _suspended:
 		return
-	var state: String = _pending.poll_profile_async()
-	if state=="preparing":
-		return
-	var next: Avatar = _pending
-	var candidate: RefCounted = _pending_profile
-	_pending = null
-	_pending_profile = null
-	if state=="ready":
-		_publish(next,candidate)
-	else:
-		next.free()
-		_status.text = "Préparation refusée · aperçu précédent conservé."
-		_update_actions()
+	if is_instance_valid(_pending):
+		var state: String = _pending.poll_profile_async()
+		if state=="preparing":
+			return
+		var next: Avatar = _pending
+		var candidate: RefCounted = _pending_profile
+		_pending = null
+		_pending_profile = null
+		if state=="ready" and candidate.to_dictionary()==profile.to_dictionary():
+			_preview_due_ms = -1
+			_publish(next,candidate)
+		else:
+			next.free()
+			if candidate.to_dictionary()!=profile.to_dictionary():
+				# Keep the latest edit's monotonic deadline; never expose stale
+				# staging results. At most one staging avatar exists.
+				_status.text = "Brouillon modifié · aperçu automatique…"
+			else:
+				_preview_due_ms = -1
+				_status.text = "Préparation refusée · aperçu précédent conservé."
+			_update_actions()
+	if _preview_due_ms>=0 and Time.get_ticks_msec()>=_preview_due_ms:
+		refresh_preview()
 
 func _publish(next: Avatar,candidate: RefCounted) -> void:
+	if _suspended or candidate.to_dictionary()!=profile.to_dictionary():
+		next.free()
+		_update_actions()
+		return
 	if is_instance_valid(avatar):
 		avatar.free()
 	avatar = next
 	avatar.show()
 	_shown = candidate.to_dictionary()
-	_status.text = "Aperçu prêt · profil non enregistré" if _shown!=_saved else "Profil enregistré · aperçu prêt"
-	if _shown!=profile.to_dictionary():
-		_status.text = "Nouvelle modification · actualisez l’aperçu."
+	_shown_revision = _revision
+	_status.text = "Aperçu prêt" if embedded else ("Aperçu prêt · profil non enregistré" if _shown!=_saved else "Profil enregistré · aperçu prêt")
 	_update_actions()
 
 func save_profile() -> bool:
-	if is_instance_valid(_pending) or not is_instance_valid(avatar) or _shown!=profile.to_dictionary() or not profile.save(profile_path):
-		_status.text = "Enregistrement refusé · actualisez l’aperçu."
+	if embedded or not is_preview_current() or not profile.save(profile_path):
+		_status.text = "Enregistrement refusé · aperçu en attente."
 		return false
 	_saved = profile.to_dictionary()
 	_status.text = "Personnage enregistré."
 	return true
 
 func test_game() -> bool:
-	if profile_path!=PROFILE_PATH or not save_profile():
+	if embedded or profile_path!=PROFILE_PATH or not save_profile():
 		return false
-	var tree: SceneTree = get_tree()
-	var callback: Callable = _configure_playable.bind(tree)
-	tree.scene_changed.connect(callback,CONNECT_ONE_SHOT)
-	if tree.change_scene_to_file(PLAY)!=OK:
-		tree.scene_changed.disconnect(callback)
-		return false
-	return true
-
-static func _configure_playable(tree: SceneTree) -> void:
-	if is_instance_valid(tree.current_scene) and tree.current_scene.scene_file_path==PLAY:
-		tree.current_scene.return_scene = "res://labs/character_lab/player_character_creator.tscn"
+	return get_tree().change_scene_to_file(PLAY)==OK
 
 func request_exit() -> void:
+	if embedded:
+		return
 	if profile.to_dictionary()!=_saved:
 		_exit.popup_centered(Vector2i(480,160))
 	else:
