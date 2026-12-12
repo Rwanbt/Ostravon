@@ -570,3 +570,28 @@ godot --display-driver x11 --disable-vsync --path . --rendering-method forward_p
 ```
 
 Suite : produire les 13 sources RGB distinctes manquantes (architecture 2, terrain 4, métaux/futuriste 4, organiques 3) et les stagér en parallèle via les recettes disponibles. Qualifier les cartes réelles et la scène mixte avant promotion. Ne pas refaire les cinq sources validées sans motif.
+
+## Génération locale des 13 sources manquantes — 12 décembre 2026
+
+Le blocage de génération conversationnelle est levé : `tools/materials/generate_local_rgb_batch.py` utilise directement l'installation ComfyUI existante et le modèle FLUX.3 image klein INT8 convrot, encodeur Qwen3-VL 4B INT8 convrot et VAE Flux2, sans serveur, téléchargement ni installation. Environnement d'inférence : `ComfyUI/.venv/bin/python` (PyTorch 2.12.1+cu130, RTX3060). Ne pas confondre avec `standalone-env/bin/python`, utilisé pour la reconstruction PBR CPU et sans PyTorch. Le premier essai en mode mémoire minimale encode sur CPU ; le lot final utilise le mode mémoire par défaut et pré-encode les prompts en groupe, libère l'encodeur puis réutilise le modèle de diffusion. Le lot final a terminé 12/12, après l'essai asphalte réussi : 13/13 images PNG RGB natives 1152², 8 étapes Euler/simple, CFG 1, prompts et seeds indépendants. Médiane 7,740 secondes de génération/décodage sur les onze cas après le premier du lot ; hors pré-encodage, chargement, audit et préparation PBR. Ce n'est pas une mesure de temps complet par source.
+
+L'importeur `import_family_rgb_batch.py` exige une liste explicite de sources visuellement acceptées, vérifie PNG, SHA-256, identité et métadonnées, refuse les doublons inter-ID et toute substitution, copie l'original canonique sans écraser et appelle le backend de famille. Il permet de reprendre sur une source déjà validée (revalidation exacte, pas de révision dupliquée) ; les erreurs individuelles sont rapportées. Un seul writer de staging à la fois. Les cinq tests ciblés passent. Les sidecars originaux sont préservés dans `assets/materials/source/incoming/provenance/local-flux3-20261212/` (ignoré), et les métadonnées/empreintes dans `docs/material-evidence/local-flux3-source-batch.json`. Les fichiers de poids sont identifiés par leurs noms et tailles ; leurs empreintes complètes et conditions de redistribution restent à qualifier.
+
+Les 13 sources ont été inspectées visuellement et acceptées comme candidats, avec réserves (grain trop contrasté de l'asphalte, aluminium peint et polymère à différencier davantage). Aucun tableau de bord généré utilisé. Les 13 reconstructions sont stagées, validées par reproduction et raccords <=1,5 ; audit indépendant `--require-complete` : 18/18 identités alimentées, 30 révisions avec original, 0 erreur, 0 doublon inter-ID, 0 source manquante. Les quatre familles sont désormais complètes en **revue**, aucun maître promu. Voir le rapport versionné pour les révisions et ratios exacts. La génération RGB et les estimations de relief/ORM ne constituent ni un scan physique ni une preuve de photoréalisme.
+
+```sh
+# Utiliser les chemins réels de l'installation et des poids.
+python tools/materials/generate_local_rgb_batch.py concrete_rough soil_dry --dry-run
+python tools/materials/generate_local_rgb_batch.py concrete_rough soil_dry --comfy /path/to/ComfyUI --model-root /path/to/models --out .godot/new-rgb-batch
+# Après inspection réelle de chaque source, avec Python CPU/Pillow/NumPy :
+python tools/materials/import_family_rgb_batch.py .godot/new-rgb-batch --accept concrete_rough soil_dry
+python3 tools/materials/audit_family_rgb_batch.py --require-complete
+```
+
+La commande d'exemple ne remplace jamais un original existant ; les matériaux déjà stagés sont repris uniquement si les octets et la provenance correspondent. Les nouvelles révisions d'une source différente nécessitent une procédure de revue explicite. Prochaine étape : qualification visuelle des candidats dans Godot, correction artistique ciblée, imports compressés/mipmaps et scènes mixtes.
+
+Galerie GPU réelle des 13 nouveaux candidats : `tests/material_family_rgb_gallery_probe.gd`, un seul viewport 960×540, 2 distances, lumière neutre, Forward+ RTX3060, 9 A/B (maître actuel) et 4 B seuls (sans maître). 44 captures vérifiées (16 issues des quatre matériaux entièrement capturés avant timeout de la première passe ; 28 de la reprise avec aperçu actif). Deux captures partielles de sable exclues. Rapport `docs/material-evidence/local-flux3-gpu-gallery-rtx3060.json`. Ce n'est ni un contrôle A/B/A ni un benchmark. Les planches locales sont dans `.godot/material-family-rgb/` (architecture-terrain-gpu-gallery.jpg, equipment-gpu-gallery.jpg). Tous les candidats chargent réellement ; défauts visibles : contours trop marqués de l'asphalte, bandes et quadrillage distants de l'aluminium/polymère/carbone/tissu, uniformité du terrain, corrosion très contrastée. Priorité suivante : correction de raccords perceptuels et anti-répétition (les ratios numériques seuls sont insuffisants), distinction artistique, puis scène mixte et qualification des imports de production. Aucun maître promu.
+
+```sh
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_family_rgb_gallery_probe.gd -- res://.godot/material-family-rgb/gallery-jobs.json res://.godot/new-family-gallery
+```
