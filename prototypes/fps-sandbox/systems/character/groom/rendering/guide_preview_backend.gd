@@ -901,7 +901,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false

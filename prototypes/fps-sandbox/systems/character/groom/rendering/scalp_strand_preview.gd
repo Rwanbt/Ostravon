@@ -59,6 +59,9 @@ var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
 var prepared_cache_path: String = ""
+# Internal one-shot candidate from the bounded avatar worker. Never loaded
+# from a profile or exposed as a general authoring cache.
+var async_source_candidate: Dictionary = {}
 var _source_revision: int = 0
 var _source_token: int = 0
 var _source_data: Dictionary = {}
@@ -132,6 +135,22 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
 			return reused
+	# A worker result is accepted only for the identical typed input key.
+	# Consume once; an outdated candidate cannot silently replace geometry.
+	if not async_source_candidate.is_empty():
+		var candidate: Dictionary = async_source_candidate
+		async_source_candidate = {}
+		if source_only and not key.is_empty() and candidate.get("input_key")==key and prepared.pin_fractions.is_empty() and candidate.source.curves.size()==count:
+			_clear_result()
+			var source: Dictionary = candidate.source
+			_publish_source(source,{"normals":source.root_normals,"positions":source.root_positions},radius,visual_scale,head)
+			var restored: Dictionary = candidate.meta
+			restored.merge({"mesh":null,"fibers":count,"source_fibers":count,"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true,"surface_density_bias":0.0,"surface_front_volume":0.0,"surface_regional_taper":0.0,"source_token":_source_token,"surface_cache_hit":false,"surface_async_source":true,"surface_key_ms":key_ms})
+			restored.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
+			return restored
+		# Never silently fall through to a synchronous cold build on a stale
+		# worker result. Caller may explicitly retry through its normal path.
+		return {}
 	# Avatar-only cache: full, independent, unpinned reference source. No
 	# cached authoring diagnostics or mesh are accepted from disk.
 	var disk_key := PackedByteArray()

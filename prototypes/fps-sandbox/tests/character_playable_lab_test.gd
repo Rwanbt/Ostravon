@@ -31,6 +31,9 @@ func _run() -> void:
 	lab.capture_on_enter = false
 	root.add_child(lab)
 	current_scene = lab
+	var deadline: int = Time.get_ticks_msec()+15000
+	while lab.status().preparing_avatar and Time.get_ticks_msec()<deadline:
+		await process_frame
 	if expect(lab.status().shared_avatar,"Loaded saved shared avatar"):
 		await _exercise(lab)
 	expect(lab.return_to_workshop()==OK,"Return scene requested")

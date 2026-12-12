@@ -12,6 +12,11 @@ var phase: HSlider
 var status: Label
 var lod_toggle: CheckBox
 var lod_status: Label
+var async_toggle: CheckBox
+var async_reload: Button
+var _pending_avatar: Avatar
+var _pending_profile: RefCounted
+var _pending_key: Dictionary = {}
 var _profile_key: Dictionary = {}
 var _ready_ui: bool = false
 
@@ -47,6 +52,16 @@ func _ready() -> void:
 	lod_toggle.text = "LOD auto (exp.)"
 	lod_toggle.toggled.connect(_toggle_lod)
 	row.add_child(lod_toggle)
+	var prepare_row := HBoxContainer.new()
+	layout.add_child(prepare_row)
+	async_toggle = CheckBox.new()
+	async_toggle.text = "Préparation capillaire sur worker (exp.)"
+	async_toggle.tooltip_text = "Les mises à jour de profil utilisent le worker pour les courbes indépendantes. Le corps et les ressources graphiques restent préparés sur le thread principal."
+	prepare_row.add_child(async_toggle)
+	async_reload = Button.new()
+	async_reload.text = "Repréparer"
+	async_reload.pressed.connect(_reload_async)
+	prepare_row.add_child(async_reload)
 	preview.build(layout)
 	# Replace the stage's placeholder with our reusable, owned avatar.
 	preview.model.free()
@@ -72,17 +87,27 @@ func set_profile(source: RefCounted) -> bool:
 		profile = candidate
 		return true
 	var key: Dictionary = candidate.to_dictionary()
+	if is_instance_valid(_pending_avatar) and key==_pending_key:
+		return true
+	_cancel_pending()
 	if is_instance_valid(avatar) and key==_profile_key:
 		return true
+	if async_toggle.button_pressed and _supports_async(candidate):
+		return _start_async(candidate,key)
 	var next := Avatar.new()
 	preview.pivot.add_child(next)
 	if not next.initialize_profile(candidate,4,true,true):
 		next.free()
 		status.text = "Préparation refusée · avatar précédent conservé."
 		return false
+	_install_avatar(next,candidate,key)
+	return true
+
+func _install_avatar(next: Avatar,candidate: RefCounted,key: Dictionary) -> void:
 	if is_instance_valid(avatar):
 		avatar.free()
 	avatar = next
+	avatar.show()
 	lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
 	if lod_toggle.button_pressed and not avatar.prepare_hair_lods():
 		lod_toggle.set_pressed_no_signal(false)
@@ -101,7 +126,65 @@ func set_profile(source: RefCounted) -> bool:
 	status.text = "Avatar partagé · %d os · %d clips · %s · %d fibres · %.0f ms préparation. Mouvement capillaire rigide, sans collisions."%[avatar.skeleton.get_bone_count(),avatar.clips().size(),report.hair_mode,report.source_count,report.prepare_ms]
 	if not report.fallback_reason.is_empty():
 		status.text += " Repli : "+report.fallback_reason
+	_update_lod_status()
+
+func _supports_async(candidate: RefCounted) -> bool:
+	return candidate.advanced_groom!=null and RenderingServer.get_current_rendering_method()=="forward_plus"
+
+func _start_async(candidate: RefCounted,key: Dictionary) -> bool:
+	_cancel_pending()
+	var next := Avatar.new()
+	preview.pivot.add_child(next)
+	next.hide()
+	if not next.begin_profile_async(candidate,4):
+		next.free()
+		status.text = "Préparation sur worker indisponible · avatar précédent conservé. Désactiver l’option pour le chemin standard."
+		return false
+	_pending_avatar = next
+	_pending_profile = candidate
+	_pending_key = key
+	async_reload.text = "Annuler"
+	status.text = "Préparation capillaire sur worker · avatar précédent conservé."
 	return true
+
+func _reload_async() -> void:
+	if is_instance_valid(_pending_avatar):
+		_cancel_pending()
+		status.text = "Préparation annulée · avatar précédent conservé."
+		return
+	var candidate: RefCounted = profile.snapshot()
+	if candidate!=null and _supports_async(candidate):
+		_start_async(candidate,candidate.to_dictionary())
+	else:
+		status.text = "Préparation sur worker disponible pour les courbes avancées en Forward+."
+
+func _cancel_pending() -> void:
+	if is_instance_valid(_pending_avatar):
+		_pending_avatar.free()
+	_pending_avatar = null
+	_pending_profile = null
+	_pending_key = {}
+	if is_instance_valid(async_reload):
+		async_reload.text = "Repréparer"
+
+func _poll_pending() -> void:
+	if not is_instance_valid(_pending_avatar):
+		return
+	var result: String = _pending_avatar.poll_profile_async()
+	if result=="preparing":
+		return
+	if result!="ready":
+		_cancel_pending()
+		status.text = "Préparation sur worker refusée · avatar précédent conservé."
+		return
+	var next: Avatar = _pending_avatar
+	var candidate: RefCounted = _pending_profile
+	var key: Dictionary = _pending_key
+	_pending_avatar = null
+	_pending_profile = null
+	_pending_key = {}
+	async_reload.text = "Repréparer"
+	_install_avatar(next,candidate,key)
 
 func select_clip(index: int) -> void:
 	if not is_instance_valid(avatar) or index<0 or index>=clip_menu.item_count:
@@ -141,6 +224,7 @@ func _update_lod_status() -> void:
 	lod_status.text = "LOD : %s · %d fibres · niveau %d (réduction de densité expérimentale)"%[report.state,report.visible_fibers,report.level]
 
 func _process(delta: float) -> void:
+	_poll_pending()
 	if not is_instance_valid(avatar):
 		return
 	if lod_toggle.button_pressed:

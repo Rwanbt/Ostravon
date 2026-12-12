@@ -25,26 +25,43 @@ static func key_for(mesh: ArrayMesh, morphs: PackedFloat32Array, inputs: PackedB
 	var fingerprint: String = Roots.fingerprint(mesh)
 	if fingerprint!=GuideSet.MESH_SHA256:
 		return PackedByteArray()
-	var context := HashingContext.new()
-	if context.start(HashingContext.HASH_SHA256)!=OK:
-		return PackedByteArray()
-	context.update(var_to_bytes([ABI,Engine.get_version_info().string,fingerprint,mesh.get_blend_shape_mode(),morphs]))
-	context.update(inputs)
-	var active: Array[int] = []
+	var active: Array = []
 	for i: int in morphs.size():
 		if not is_finite(morphs[i]):
 			return PackedByteArray()
 		if morphs[i]!=0.0:
-			active.append(i)
+			active.append({"index":i})
 	if not active.is_empty():
 		var shapes: Array = mesh.surface_get_blend_shape_arrays(0)
 		if shapes.size()!=morphs.size():
 			return PackedByteArray()
-		for i: int in active:
-			var points: PackedVector3Array = shapes[i][Mesh.ARRAY_VERTEX]
-			context.update(var_to_bytes([i,points.size()]))
-			context.update(points.to_byte_array())
-	return context.finish()
+		for row: Dictionary in active:
+			row.target = shapes[row.index][Mesh.ARRAY_VERTEX]
+	return key_from_snapshot(fingerprint,mesh.get_blend_shape_mode(),morphs,inputs,active)
+
+## Value-only equivalent of key_for(). Input arrays are captured from the
+## verified canonical mesh on the main thread; hash calculation may run off it.
+static func key_from_snapshot(fingerprint: String, mode: int, morphs: PackedFloat32Array, inputs: PackedByteArray, active: Array) -> PackedByteArray:
+	if fingerprint!=GuideSet.MESH_SHA256 or inputs.is_empty():
+		return PackedByteArray()
+	var context := HashingContext.new()
+	if context.start(HashingContext.HASH_SHA256)!=OK:
+		return PackedByteArray()
+	context.update(var_to_bytes([ABI,Engine.get_version_info().string,fingerprint,mode,morphs]))
+	context.update(inputs)
+	var cursor: int = 0
+	for i: int in morphs.size():
+		if not is_finite(morphs[i]):
+			return PackedByteArray()
+		if morphs[i]==0.0:
+			continue
+		if cursor>=active.size() or active[cursor].index!=i or not active[cursor].target is PackedVector3Array:
+			return PackedByteArray()
+		var points: PackedVector3Array = active[cursor].target
+		context.update(var_to_bytes([i,points.size()]))
+		context.update(points.to_byte_array())
+		cursor += 1
+	return context.finish() if cursor==active.size() else PackedByteArray()
 
 static func _put_vec(data: PackedByteArray, at: int, v: Vector3) -> void:
 	# Packed arrays are shared across function calls in Godot until duplicated.

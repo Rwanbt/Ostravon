@@ -154,6 +154,9 @@ func _run() -> void:
 	lab.profile = profile
 	lab.capture_on_enter = false
 	root.add_child(lab)
+	deadline = Time.get_ticks_msec()+15000
+	while lab.status().preparing_avatar and Time.get_ticks_msec()<deadline:
+		await process_frame
 	if expect(lab.status().shared_avatar and not lab._lod_toggle.disabled,"Playable lab offers experimental LOD"):
 		lab._lod_toggle.button_pressed = true
 		deadline = Time.get_ticks_msec()+10000

@@ -10,6 +10,7 @@ const Bridge = preload("res://systems/character/animation/human_live_pose_bridge
 @export_range(1,8) var fibers_per_root: int = 4
 @export var use_gpu: bool = true
 @export var capture_on_enter: bool = true
+@export var prepare_source_async: bool = true
 var profile: RefCounted
 var avatar: Avatar
 var pose_bridge: RefCounted
@@ -21,6 +22,8 @@ var _return_button: Button
 var _lod_toggle: CheckBox
 var _lod_status: Label
 var _pose_updates: int = 0
+var _pending_avatar: Avatar
+var _pending_profile: RefCounted
 @onready var player: FpsController = $Player
 @onready var visual: CharacterVisual = $Player/CharacterVisual
 @onready var local_input: LocalFpsInput = $Player/LocalInput
@@ -39,7 +42,7 @@ func _ready() -> void:
 	if profile==null and not profile_path.is_empty():
 		profile = Profile.load_profile(profile_path)
 	if profile!=null:
-		_prepare_avatar(profile)
+		_request_avatar(profile)
 	else:
 		fallback_reason = "Aucun profil chargé"
 	if capture_on_enter:
@@ -55,10 +58,49 @@ func set_profile(source: RefCounted) -> bool:
 	if not _ready_lab:
 		profile = candidate
 		return true
+	return _request_avatar(candidate)
+
+func _request_avatar(candidate: RefCounted) -> bool:
+	_cancel_pending()
+	if prepare_source_async and use_gpu and candidate.advanced_groom!=null and RenderingServer.get_current_rendering_method()=="forward_plus":
+		var next := Avatar.new()
+		model_facing.add_child(next)
+		next.hide()
+		if next.begin_profile_async(candidate,fibers_per_root):
+			_pending_avatar = next
+			_pending_profile = candidate
+			_update_status()
+			return true
+		next.free()
+		# Unsupported grooms retain the normal synchronous fallback.
 	if not _prepare_avatar(candidate):
 		return false
 	profile = candidate
 	return true
+
+func _cancel_pending() -> void:
+	if is_instance_valid(_pending_avatar):
+		_pending_avatar.free()
+	_pending_avatar = null
+	_pending_profile = null
+
+func _poll_pending() -> void:
+	if not is_instance_valid(_pending_avatar):
+		return
+	var state: String = _pending_avatar.poll_profile_async()
+	if state=="preparing":
+		return
+	if state!="ready":
+		_cancel_pending()
+		fallback_reason = "Préparation capillaire refusée · représentation précédente conservée"
+		_update_status()
+		return
+	var next: Avatar = _pending_avatar
+	var candidate: RefCounted = _pending_profile
+	_pending_avatar = null
+	_pending_profile = null
+	if _install_avatar(next):
+		profile = candidate
 
 func _prepare_avatar(candidate: RefCounted) -> bool:
 	var next := Avatar.new()
@@ -69,6 +111,9 @@ func _prepare_avatar(candidate: RefCounted) -> bool:
 		fallback_reason = "Préparation du profil refusée"
 		_update_status()
 		return false
+	return _install_avatar(next)
+
+func _install_avatar(next: Avatar) -> bool:
 	var bridge: RefCounted = Bridge.new()
 	if not bridge.bind(visual.get_skeleton(),next.skeleton) or not bridge.apply() or not next.publish_pose():
 		next.free()
@@ -119,6 +164,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if _ready_lab:
+		_poll_pending()
 		_sync_visibility()
 		if is_instance_valid(avatar) and _lod_toggle.button_pressed:
 			avatar.update_hair_lod(get_viewport().get_camera_3d())
@@ -172,6 +218,9 @@ func _build_overlay() -> void:
 func _update_status() -> void:
 	if not is_instance_valid(_status_label):
 		return
+	if is_instance_valid(_pending_avatar):
+		_status_label.text = "Préparation capillaire · représentation précédente conservée"
+		return
 	if is_instance_valid(avatar) and pose_bridge!=null:
 		var report: Dictionary = avatar.status()
 		_status_label.text = "Profil partagé · %s · %d fibres"%[report.hair_mode,report.source_count]
@@ -182,7 +231,7 @@ func _update_status() -> void:
 
 func status() -> Dictionary:
 	return {"ready":_ready_lab,"shared_avatar":is_instance_valid(avatar) and pose_bridge!=null,
-		"avatar_visible":is_instance_valid(avatar) and avatar.visible,"fallback_reason":fallback_reason,"pose_updates":_pose_updates}
+		"avatar_visible":is_instance_valid(avatar) and avatar.visible,"fallback_reason":fallback_reason,"pose_updates":_pose_updates,"preparing_avatar":is_instance_valid(_pending_avatar)}
 
 func return_to_workshop() -> Error:
 	local_input.set_suspended(true)

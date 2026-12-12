@@ -37,3 +37,7 @@ See [CHARACTER_PREPARED_SOURCE_CACHE.md](CHARACTER_PREPARED_SOURCE_CACHE.md). An
 ## Opt-in resident avatar LOD
 
 See [CHARACTER_RESIDENT_HAIR_LOD.md](CHARACTER_RESIDENT_HAIR_LOD.md): prepare_hair_lods(), update_hair_lod(camera), hair_lod_status(), disable_hair_lods(). Worker prepares CPU candidates, main thread publishes one per poll. Near stays resident. Both experimental lab toggles default off. Cold avatar preparation and persistent GPU/LOD packages still open.
+
+## Initial asynchronous scalp sources
+
+See [CHARACTER_ASYNC_SOURCE.md](CHARACTER_ASYNC_SOURCE.md). Staging avatar API begin_profile_async / poll_profile_async / async_profile_status, exact existing source cache. The isolated playable lab attempts supported source jobs by default, with mannequin fallback; preview opt-in. Main-thread anatomy binding and GPU publication still synchronous.
