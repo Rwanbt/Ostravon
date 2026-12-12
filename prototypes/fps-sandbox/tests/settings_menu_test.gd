@@ -656,7 +656,7 @@ func _check_main_menu_navigation() -> void:
 	await scene_changed
 	var buttons := current_scene.find_children("*", "Button", true, false)
 	var titles := buttons.map(func(button: Button) -> String: return button.text)
-	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Character Lab", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
+	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Harvest Lab (minage)", "Character Lab", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
 		_expect(title in titles, "Main menu offers « %s »" % title)
 	_expect(titles.count("Character Lab")==1 and "Créer mon personnage" not in titles,"Single character entry")
 	current_scene._show_settings()
@@ -667,6 +667,19 @@ func _check_main_menu_navigation() -> void:
 	await process_frame
 	_expect(not current_scene._settings.visible and current_scene._buttons.get_child(0).has_focus(),
 		"Closing settings returns keyboard focus to the main menu")
+	var harvest_button: Button = null
+	for button: Button in current_scene._buttons.get_children():
+		if button.text == "Harvest Lab (minage)":
+			harvest_button = button
+			break
+	if _expect(harvest_button != null, "Harvest Lab has a dedicated menu action"):
+		harvest_button.pressed.emit()
+		await process_frame
+		await process_frame
+		_expect(current_scene != null and current_scene.scene_file_path == MainMenuScenes.HARVEST,
+			"Harvest Lab button opens the mining scene")
+		if current_scene != null and current_scene.scene_file_path == MainMenuScenes.HARVEST:
+			_expect(current_scene._ready_for_input, "Mining scene initializes its deposits and inventory")
 	for scene in [MainMenuScenes.ARENA, MainMenuScenes.MULTIPLAYER, MainMenuScenes.MOVEMENT]:
 		_expect(change_scene_to_file(scene) == OK, "Main menu target loads: %s" % scene)
 		await scene_changed
@@ -1018,6 +1031,7 @@ func _activate_osk_key(keyboard: OnScreenKeyboard, label: String) -> void:
 class MainMenuScenes:
 	const MOVEMENT := "res://labs/movement_lab/movement_lab.tscn"
 	const ARENA := "res://labs/arena_lab/arena_training_lab.tscn"
+	const HARVEST := "res://labs/harvesting_lab/mining_lab.tscn"
 	const MULTIPLAYER := "res://network/multiplayer_lab.tscn"
 
 

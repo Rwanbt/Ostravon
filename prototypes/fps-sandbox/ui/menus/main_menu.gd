@@ -5,6 +5,7 @@ extends Control
 
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
+const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
@@ -78,6 +79,8 @@ func _ready() -> void:
 	_menu_column.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
+		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
 		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
@@ -124,10 +127,10 @@ func _update_title_size() -> void:
 	_headline.add_theme_font_size_override("font_size", font_size)
 	# An additional lab action must remain visible on small client windows.
 	var compact: bool = size.y < COMPACT_HEIGHT
-	_menu_column.offset_top = 80.0 if compact else 132.0
+	_menu_column.offset_top = 72.0 if compact else 132.0
 	_menu_column.add_theme_constant_override("separation",5 if compact else 7)
 	if _buttons != null:
-		_buttons.add_theme_constant_override("separation", 4 if compact else 8)
+		_buttons.add_theme_constant_override("separation", 3 if compact else 8)
 		for button: Button in _buttons.get_children():
 			button.custom_minimum_size.y = 38 if compact else 44
 
