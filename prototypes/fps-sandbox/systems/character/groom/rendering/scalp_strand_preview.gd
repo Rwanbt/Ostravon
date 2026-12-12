@@ -52,6 +52,7 @@ var _optical_radius: float = 0.0
 var _optical_scale: float = 1.0
 var _optical_result: Dictionary = {}
 const OpticalDensity = preload("res://systems/character/groom/rendering/scalp_optical_density.gd")
+const IndependentCoils = preload("res://systems/character/groom/rendering/scalp_independent_coils.gd")
 const CoverageBake = preload("res://systems/character/groom/rendering/scalp_coverage_bake.gd")
 var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
@@ -61,9 +62,14 @@ var _source_token: int = 0
 var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false) -> Dictionary:
-	if not FiberLod.valid_level(lod_level):
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}) -> Dictionary:
+	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only):
 		return {}
+	if coil_parents.size()>768:
+		return {}
+	for parent: Variant in coil_parents:
+		if not parent is int or parent<0 or parent>=768 or coil_parents[parent]!=true:
+			return {}
 	if source_only and (not Volume._range(radius,0.00001,0.00015) or not Volume._range(visual_scale,1.0,4.0)):
 		return {}
 	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0:
@@ -99,7 +105,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var clump_key := PackedByteArray()
 	var key := PackedByteArray()
 	if _key_eligible(neutral,fitted,prepared,labels,volume_options):
-		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only])
+		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only,coil_parents])
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -119,7 +125,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms","coil_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -195,6 +201,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = FrontalLength.apply(pre_drape_strands,samples,prepared.curves,labels,regional_taper)
 		if strands.is_empty():
 			return {}
+	if not coil_parents.is_empty():
+		strands = IndependentCoils.apply(strands,coil_parents)
+		if strands.is_empty() or strands.coil_accepted==0:
+			return {}
 	var result: Dictionary
 	var mesh_ms: float = 0.0
 	if source_only:
@@ -209,6 +219,9 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if result.is_empty():
 			return {}
 		mesh_ms = result.surface_mesh_ms
+	for metric: Variant in strands:
+		if str(metric).begins_with("coil_"):
+			result[metric] = strands[metric]
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
 	result.surface_front_volume = front_volume

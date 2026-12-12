@@ -658,6 +658,9 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Multicouche · drapé anti-regroupement (exp.)",9)
 	fiber_lod_menu.add_item("Multicouche · longueur frontale (exp.)",10)
 	fiber_lod_menu.add_item("Rubans GPU · courbes originales (exp.)",11)
+	fiber_lod_menu.add_item("Rubans GPU · LOD moyen 50 % (exp.)",12)
+	fiber_lod_menu.add_item("Rubans GPU · LOD distant 25 % (exp.)",13)
+	fiber_lod_menu.add_item("Rubans GPU · 4C indépendantes, 42 points (exp.)",14)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée. Rubans GPU : courbes originales, matériau avancé, mode statique expérimental sans attaches ni ombres qualifiées."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
@@ -907,7 +910,7 @@ func _toggle_fibers(enabled: bool) -> void:
 		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
-			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id()==11
+			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14]
 			fiber_lod_menu.select(0)
 			_toggle_fibers(true)
 			if fiber_toggle.button_pressed:
@@ -986,11 +989,15 @@ func _update_fiber_info() -> void:
 					if stats.get("surface_front_volume",0.0)>0.0:
 						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
 				elif stats.has("ribbon_source_points"):
-					fiber_info.text += "\nRubans GPU · %d nœuds originaux · %.1f Mo · %.0f ms assemblage"%[stats.ribbon_source_points,float(stats.ribbon_texture_bytes+stats.ribbon_instance_bytes)/1000000.0,stats.ribbon_build_ms]
+					fiber_info.text += "\nRubans GPU · %d nœuds affichés · %.1f Mo · %.0f ms assemblage"%[stats.ribbon_source_points,float(stats.ribbon_texture_bytes+stats.ribbon_instance_bytes)/1000000.0,stats.ribbon_build_ms]
+					if stats.get("ribbon_lod_level",0)>0:
+						fiber_info.text += "\nLOD · %d / %d fibres · %d / %d nœuds"%[stats.fibers,stats.ribbon_full_source_fibers,stats.ribbon_source_points,stats.ribbon_full_source_points]
+					if stats.has("coil_accepted"):
+						fiber_info.text += "\n4C indépendantes : %d régénérées · %d refusées · %d protégées"%[stats.coil_accepted,stats.coil_rejected,stats.coil_protected]
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):
-					fiber_info.text += "\nCache : rubans réutilisés" if stats.get("ribbon_cache_hit",false) else "\nCache : maillage réutilisé"
+					fiber_info.text += "\nCache : rubans réutilisés" if stats.get("ribbon_cache_hit",false) else ("\nCache : source réutilisée" if stats.has("ribbon_source_points") else "\nCache : maillage réutilisé")
 				elif stats.get("surface_expand_cache_hit",false):
 					fiber_info.text += "\nCache : expansion réutilisée"
 				elif stats.get("surface_evaluate_cache_hit",false):

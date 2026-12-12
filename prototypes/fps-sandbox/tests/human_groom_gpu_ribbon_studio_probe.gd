@@ -1,5 +1,6 @@
 extends "res://tests/human_groom_layered_studio_test.gd"
 const Metrics = preload("res://tools/human/groom/scalp_sampling_metrics.gd")
+const Lod = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_lod.gd")
 const Oracle = preload("res://tools/human/groom/export_groom_oracle.gd")
 const SIZE = Vector2i(798,571)
 var v: SubViewport
@@ -36,10 +37,56 @@ func _time_render(visible: bool) -> Dictionary:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid))
 	return {"gpu_ms":_summary(gpu),"cpu_ms":_summary(cpu),"primitives":v.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)}
 
+func _compare_lods(before: Dictionary, token: int) -> void:
+	var backend = lab.backend
+	var full_bounds: AABB = backend._ribbon_metrics.bounds
+	var target: Vector3 = lab.preview.target
+	var count: int = backend.fiber_stats.fibers
+	v.scaling_3d_scale = 1.0
+	RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(),true)
+	var rows: Array[Dictionary] = []
+	for distance: float in [0.43,0.95,2.1]:
+		lab.preview.frame(target,distance,true)
+		lab.preview.camera.force_update_transform()
+		var px: float = Lod.projected_diameter_px(full_bounds,backend.body.global_transform,lab.preview.camera)
+		var level: int = Lod.choose_level(px)
+		var modes: Array[int] = [11]
+		if level!=0:
+			modes.append(11+level)
+		var row: Dictionary = {"distance_m":distance,"projected_bounds_px":px,"chosen_level":level,"modes":[]}
+		for mode: int in modes:
+			var start: int = Time.get_ticks_usec()
+			lab.fiber_lod_menu.select(mode)
+			lab.fiber_lod_menu.item_selected.emit(mode)
+			var switch_ms: float = (Time.get_ticks_usec()-start)/1000.0
+			var stats: Dictionary = backend.fiber_stats.duplicate(true)
+			var expected: int = count if mode==11 else (count/2 if mode==12 else count/4)
+			if not expect(lab.fiber_lod_menu.get_selected_id()==mode and stats.get("fibers",0)==expected and backend._ribbon_source_token==token and backend.fiber_node.mesh==null,"LOD render count and source token"):
+				quit(1)
+				return
+			lab.preview.view("Front")
+			await _image_for("distance-%d-mode-%d"%[roundi(distance*100),mode])
+			var timing: Dictionary = await _time_render(true)
+			row.modes.append({"mode":mode,"switch_ms":switch_ms,"stats":stats,"timing":timing})
+		rows.append(row)
+		print("LOD SCREEN ",JSON.stringify(row))
+	expect(rows[0].chosen_level==0 and rows[1].chosen_level==1 and rows[2].chosen_level==2,"Three distinct projected LOD regions")
+	expect(lab.identity.groom.to_dictionary()==before and backend._ribbon_source_token==token,"Source document and token retained across all screen sizes")
+	var file := FileAccess.open(output.path_join("lod-screen-review.json"),FileAccess.WRITE)
+	if file==null:
+		failures += 1
+	else:
+		file.store_string(JSON.stringify({"rows":rows,"size":[SIZE.x,SIZE.y],"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures,"scope":"Native MSAA4 viewport timing, manual mode switches, no automatic runtime LOD qualification"},"\t"))
+		file.close()
+	print("Human groom GPU LOD screen: %d passed, %d failed"%[checks-failures,failures])
+	quit(0 if failures==0 else 1)
+
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var cpu_only: bool = "--cpu" in args or (args.is_empty() and DisplayServer.get_name()=="headless")
 	var master: bool = "--master" in args
+	var coils: bool = "--coils" in args
+	var requested_mode: int = 14 if coils else 11
 	var count: int = 98304 if master else (3072 if cpu_only else 18432)
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if not cpu_only and (DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
@@ -79,7 +126,7 @@ func _run() -> void:
 	lab.fiber_count_menu.select(6 if master else (0 if cpu_only else 3))
 	lab.fiber_width_menu.select(0)
 	lab.fiber_filter_menu.select(2)
-	lab.fiber_lod_menu.select(11)
+	lab.fiber_lod_menu.select(requested_mode)
 	var before: Dictionary = lab.identity.groom.to_dictionary()
 	var start: int = Time.get_ticks_usec()
 	lab.fiber_toggle.button_pressed = true
@@ -91,7 +138,7 @@ func _run() -> void:
 	var token: int = backend._ribbon_source_token
 	var source: Dictionary = backend._scalp_preview.source_data(token)
 	print("STUDIO RIBBON cold_ms=",cold_ms," stats=",JSON.stringify(stats))
-	if not expect(lab.fiber_lod_menu.get_selected_id()==11 and is_instance_valid(ribbon) and container.visible and container.mesh==null and stats.get("fibers",0)==count and stats.get("surface_omitted",-1)==0 and stats.get("surface_mesh_ms",-1.0)==0.0 and source.get("curves",{}).size()==count and backend._scalp_preview._last_mesh==null,"Direct GPU path, zero CPU tube mesh and complete sources"):
+	if not expect(lab.fiber_lod_menu.get_selected_id()==requested_mode and is_instance_valid(ribbon) and container.visible and container.mesh==null and stats.get("fibers",0)==count and stats.get("surface_omitted",-1)==0 and stats.get("surface_mesh_ms",-1.0)==0.0 and source.get("curves",{}).size()==count and backend._scalp_preview._last_mesh==null,"Direct GPU path, zero CPU tube mesh and complete sources"):
 		quit(1)
 		return
 	expect(lab.identity.groom.to_dictionary()==before,"Author document unchanged")
@@ -113,11 +160,33 @@ func _run() -> void:
 	for m: ShaderMaterial in materials:
 		expect(m.get_shader_parameter("color")==Color("#654321") and m.get_shader_parameter("density_valid")==true and m.get_shader_parameter("density_volume")!=null,"GPU material synchronized without rebuild")
 	start = Time.get_ticks_usec()
-	lab.fiber_lod_menu.item_selected.emit(11)
+	lab.fiber_lod_menu.item_selected.emit(requested_mode)
 	var warm_ms: float = (Time.get_ticks_usec()-start)/1000.0
 	expect(backend._ribbon_node==ribbon and backend._ribbon_source_token==token and backend.fiber_stats.get("ribbon_cache_hit",false),"Warm exact rebuild reuses renderer and source")
 	print("STUDIO RIBBON warm_ms=",warm_ms)
+	if coils:
+		expect(stats.get("coil_accepted",0)==count and stats.get("coil_rejected",-1)==0 and stats.get("coil_protected",-1)==0,"All eligible coil source curves regenerated")
+		expect(stats.get("coil_max_length_error_m",INF)<0.000002 and stats.get("coil_max_edge_error_m",INF)<0.0000005,"Regenerated physical length preserved")
 	if cpu_only:
+		if not coils:
+			for mode: int in [12,13,11]:
+				lab.fiber_lod_menu.select(mode)
+				lab.fiber_lod_menu.item_selected.emit(mode)
+				var expected_count: int = count if mode==11 else (count/2 if mode==12 else count/4)
+				expect(lab.fiber_lod_menu.get_selected_id()==mode and container.mesh==null and backend._ribbon_source_token==token and backend.fiber_stats.get("fibers",0)==expected_count,"Manual LOD preserves token and source count")
+				expect(backend.scalp_coverage_stats.get("active_roots",0)==count and backend._optical_status.get("strands",0)==count,"LOD retains full optical source")
+				expect(backend._scalp_preview.source_data(token).curves==source.curves,"LOD source immutable")
+			lab.fiber_lod_menu.select(14)
+			lab.fiber_lod_menu.item_selected.emit(14)
+			var regenerated: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
+			expect(lab.fiber_lod_menu.get_selected_id()==14 and backend.fiber_stats.get("coil_accepted",0)==count and regenerated.curves.size()==count,"Independent coil Studio mode")
+			expect(backend._ribbon_source_token!=token and regenerated.width_scales==source.width_scales and regenerated.parents==source.parents,"Coil publication retains identities and widths")
+			var identical_roots: bool = true
+			for id: int in source.curves:
+				if regenerated.curves[id][0]!=source.curves[id][0] or regenerated.curves[id][1]!=source.curves[id][1]:
+					identical_roots = false
+					break
+			expect(identical_roots and regenerated.curves!=source.curves,"Independent coils retain exact first edge, shape changes")
 		lab.fiber_lod_menu.select(0)
 		lab.fiber_lod_menu.item_selected.emit(0)
 		expect(container.mesh!=null and backend._ribbon_node==null and not lab.hair_panel._ribbon_mode,"Return to historical reference")
@@ -145,6 +214,9 @@ func _run() -> void:
 		bounds = bounds.expand(point)
 	lab.preview.frame(backend.body.to_global(bounds.get_center()-Vector3(0,0.028,0)),0.43,false)
 	backend.node.hide()
+	if "--lod-comparison" in args:
+		await _compare_lods(before,token)
+		return
 	var skin: ShaderMaterial = backend._skin_surface
 	var bare: ShaderMaterial = Coverage.material()
 	var bands: ShaderMaterial = Coverage.band_material()

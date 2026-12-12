@@ -15,6 +15,7 @@ const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.
 const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const GpuRibbonLod = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_lod.gd")
 const GpuRibbon = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
@@ -259,7 +260,7 @@ func set_blend_preview(enabled: bool) -> bool:
 	return true
 
 func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> bool:
-	if (not FiberLod.valid_level(lod_level) and lod_level!=FiberLod.GPU_RIBBON) or (lod_level != FiberLod.REFERENCE and not anatomical):
+	if (not FiberLod.valid_level(lod_level) and not FiberLod.is_gpu(lod_level)) or (lod_level != FiberLod.REFERENCE and not anatomical):
 		return false
 	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or (not anatomical and front_volume>0.0):
 		return false
@@ -543,8 +544,12 @@ func _update_fiber_mesh() -> void:
 				var options: Dictionary = _volume_options.duplicate(true)
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
-					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if _lod_level==FiberLod.GPU_RIBBON else _lod_level,_front_volume,_lod_level==FiberLod.GPU_RIBBON)
+					var coil_parents: Dictionary = _coil_eligible_parents(prepared.curves) if _lod_level==FiberLod.GPU_RIBBON_COILS else {}
+					if _lod_level==FiberLod.GPU_RIBBON_COILS and coil_parents.is_empty():
+						result = {}
+					else:
+						result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
@@ -553,14 +558,18 @@ func _update_fiber_mesh() -> void:
 		# The GPU path is prepared from the published source token, never a tube mesh.
 		# Keep a single visible child below the legacy container so tool hide/show
 		# semantics (direction, braid, simulation) continue to work unchanged.
-		if not result.is_empty() and _lod_level==FiberLod.GPU_RIBBON:
+		if not result.is_empty() and FiberLod.is_gpu(_lod_level):
 			var token: int = result.get("source_token",0)
 			var source: Dictionary = _scalp_preview.source_data(token)
-			var reused: bool = is_instance_valid(_ribbon_node) and token==_ribbon_source_token
+			var density_level: int = FiberLod.gpu_density_level(_lod_level)
+			var reused: bool = is_instance_valid(_ribbon_node) and token==_ribbon_source_token and _ribbon_metrics.get("density_level",0)==density_level
 			if not reused:
 				_clear_ribbon()
 				if not source.is_empty() and result.get("surface_omitted",-1)==0:
-					var built: Dictionary = GpuRibbon.build(source.curves,source.width_scales,source.radius,advanced_hair_material,source.visual_scale,float(_volume_options.get("variation",0.5)),source.pin_fractions)
+					var selected: Dictionary = source if density_level==0 else GpuRibbonLod.select(source,density_level)
+					var built: Dictionary = {}
+					if not selected.is_empty():
+						built = GpuRibbon.build(selected.curves,selected.width_scales,source.radius,advanced_hair_material,source.visual_scale,float(_volume_options.get("variation",0.5)),selected.pin_fractions)
 					if not built.is_empty():
 						_ribbon_node = built.node
 						_ribbon_materials.assign(built.materials)
@@ -569,7 +578,18 @@ func _update_fiber_mesh() -> void:
 						_ribbon_metrics = built.duplicate()
 						_ribbon_metrics.erase("node")
 						_ribbon_metrics.erase("materials")
+						_ribbon_metrics.density_level = density_level
+						_ribbon_metrics.full_source_fibers = source.curves.size()
+						_ribbon_metrics.full_source_points = selected.get("source_points",built.source_points)
+						for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
+							_ribbon_metrics[metric] = selected.get(metric,0)
 			if is_instance_valid(_ribbon_node):
+				result.fibers = _ribbon_metrics.source_count
+				result.ribbon_lod_level = density_level
+				result.ribbon_full_source_fibers = _ribbon_metrics.full_source_fibers
+				result.ribbon_full_source_points = _ribbon_metrics.full_source_points
+				for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
+					result["ribbon_lod_"+metric] = 0 if reused and metric=="select_ms" else _ribbon_metrics[metric]
 				result.vertices = _ribbon_metrics.vertices
 				result.triangles = _ribbon_metrics.triangles
 				result.ribbon_source_points = _ribbon_metrics.source_points
@@ -600,7 +620,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
@@ -626,6 +646,15 @@ func _prepare_volume_curves() -> Dictionary:
 
 ## Groups are deliberately protected in this first flow pass: a sculpted
 ## braid has no persistent procedural recipe from which to infer safe blends.
+func _coil_eligible_parents(curves: Dictionary) -> Dictionary:
+	var eligible: Dictionary = {}
+	var labels: Dictionary = _flow_labels(curves)
+	for id: int in curves:
+		var authored: int = id if posed_curves.has(id) else _expansion.parent_of(id)
+		if labels.get(id,768)<768 and _profiles.get(authored,-1)==9:
+			eligible[id] = true
+	return eligible
+
 func _flow_labels(curves: Dictionary) -> Dictionary:
 	var memberships: Dictionary = {}
 	for record: Dictionary in _accessories.values():
