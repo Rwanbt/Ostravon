@@ -1,0 +1,2760 @@
+{
+  "all_review_technical_gates_pass": true,
+  "byte_scope": "Runtime PNGs + rebased TRES + canonical desktop/mobile import sidecars only; excludes catalogue migration, cache, backups, export and authoring originals. Sidecar UID changes may affect final bytes.",
+  "catalog_count": 23,
+  "catalog_sha256": "65257a2f0855c7f0fab7b4ddaa43cac70cb92854a9edef3e17ead1cf1186dde6",
+  "contract": "production-material-plan-v1",
+  "mapping": {
+    "bytes": {
+      "existing_selected": 45471591,
+      "net_selected": 82058399,
+      "proposed_selected": 127529990
+    },
+    "conflicts": [],
+    "counts": {
+      "missing_catalog_id": 0,
+      "populate_pending": 4,
+      "replace_native": 1,
+      "replace_original": 13
+    },
+    "existing_material_path_collisions": [
+      "asphalt_road",
+      "brick_red",
+      "cobble_stone",
+      "concrete_rough",
+      "concrete_smooth",
+      "grass_ground",
+      "plaster_aged",
+      "rock_natural",
+      "sand_dry",
+      "soil_dry",
+      "steel_corroded",
+      "steel_plate",
+      "technical_polymer",
+      "wood_oak"
+    ],
+    "files": {
+      "add": 44,
+      "identical": 0,
+      "proposed": 162,
+      "replace": 118
+    },
+    "materials": [
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.0005,
+        "candidate_tile_meters": [
+          0.5,
+          0.5
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "metal",
+          "id": "aluminum_painted",
+          "label": "Aluminium peint",
+          "pattern": "organic",
+          "surface": "metal",
+          "tile_meters": 0.5,
+          "visual_kind": "pending"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 0,
+        "files": [
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/material.tres",
+            "operation": "add",
+            "proposed": {
+              "bytes": 741,
+              "sha256": "de627638e3150c196e60de5da95f532c6c2552711c3f342cb5fc5321ef48d283"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/aluminum_painted/material.tres"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/albedo.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1653884,
+              "sha256": "fccd8e21508c880983e64bdb567e53a82a64f98d8191797ad41342ca26a0f33b"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/albedo.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1164,
+              "sha256": "53dad4fd1a1cb436d6c3d1d2ba9744c583e061ab023c38970d647d1dedc69c43"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/normal.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1966207,
+              "sha256": "fbdfbc91353c1979d9d5a0f12f785d9fb62f94bf0cad410802714a1f14704fde"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/normal.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1165,
+              "sha256": "04675feba5439ca42327c90cc3fe991f89d17bec175d6a36319cacc065dff926"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/orm.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1066253,
+              "sha256": "7a6ebc53a19709f94b6734163a9f275222b66510335a5f096d70615ab69631d1"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/orm.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1149,
+              "sha256": "70e2dc48f50c9145e4f4d76999ab19f11156d8bb0ebcc92856a0049c0e73273b"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/depth.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 908607,
+              "sha256": "b231a6eea24c027c4fc8be80894ca88e30ec0fb9e7cdf91790fa559364962917"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/aluminum_painted/depth.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/aluminum_painted/depth.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 932,
+              "sha256": "d08592def961a0371887b7074de1e23e79829ac5d516c7be085b19cb8215031a"
+            }
+          }
+        ],
+        "id": "aluminum_painted",
+        "manifest_sha256": "732b3276fa538d8dd0950b0526bc566bb9b4b3c649ca1f41758fe2e40424e517",
+        "net_bytes": 5600102,
+        "owner_decision_required": true,
+        "proposed_action": "populate_pending",
+        "proposed_bytes": 5600102,
+        "review_resource": "res://assets/materials/runtime_candidates/aluminum_painted/material.tres",
+        "revision": "refinedrgb_732b3276fa53",
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.008,
+        "candidate_tile_meters": [
+          3.0,
+          3.0
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "asphalt_road",
+          "label": "Asphalte",
+          "pattern": "organic",
+          "recipe": "asphalt_road_v1",
+          "relief_m": 0.008,
+          "surface": "asphalt",
+          "tile_meters": 3.0,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 4869999,
+        "files": [
+          {
+            "current": {
+              "bytes": 675,
+              "sha256": "3a700011e45778b26b10037740d84945e7b087769e51e7ca55641cca99f78d66"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 764,
+              "sha256": "74985fe930f5c32873e5350cf1bab9b6f255118c6b417a3c53c2eceb20a6b45d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/asphalt_road/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1258250,
+              "sha256": "e14e472d63f3bde6464aa8d15c632f41be704894111088c3f2576be3e099b643"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2554626,
+              "sha256": "2f1bb403d81732dbd72d2074f2a5a97598e4971dd875076e1daa8cefaca9f018"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "4e5a7a27310b7c7c4d8280edb564fdf70ffa78844965e2cbacc5b003a66fd020"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "32754fa880f388ff14643614b944c4414e9308abeef40bd23e7b5d7ed2e3f928"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1778400,
+              "sha256": "8abb2277909ac81e06ef2f0a2162b4e49cb9d052493a99730c1bb17d84239036"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2178194,
+              "sha256": "364080a7d98dabec9a23a628c71f51bdd42a09e33bc0ceefbe178a5bc829773e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/asphalt_road/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "4a4258f70d44e1f6a38b6bda4a763077ed4e441841928995f76b4486bab6cc67"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1161,
+              "sha256": "805e51734121a368d4bd8c010322e381e3002a99ee84f3eaf2779b27a7c0145b"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1161859,
+              "sha256": "715aee7a28e7a3dfc45564ec1dfe8d57d0e0180da9eb7815942dd5dc87253540"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 965136,
+              "sha256": "ab27d82d67a0e26d7feb718f69d94b3b8492e31214e54bc2075c9e73489b236e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/asphalt_road/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 998,
+              "sha256": "e53321899d8432c2124349434e173bd7846818b9802a2be24ce56fd8389e3cd9"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1145,
+              "sha256": "c154668e893aac920af2f1e002dbf0e5abe09849aa6ca0e7b81aa5d87ecccba1"
+            }
+          },
+          {
+            "current": {
+              "bytes": 666845,
+              "sha256": "ef608b725af0e1221b391c40e7c87f2047fcb88c281ba43e3c9889c3d6797154"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 779270,
+              "sha256": "b12f1f85cd8cdefe65a4c4131ad5a7e7d34dfef635cc137edd8a43c35a836c3f"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/asphalt_road/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 956,
+              "sha256": "815dede72b0fbc9143110115191f1239a4a6eace3176699cfbaf5da91edeba26"
+            },
+            "destination": "res://assets/materials/library/asphalt_road/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 928,
+              "sha256": "d80e02f1e2333d74fd401f244d72f2b3144657a6e0c5cf588ac33af333437643"
+            }
+          }
+        ],
+        "id": "asphalt_road",
+        "manifest_sha256": "185db754d8d1d7895fa3caf05615d1e57faf6ea794cf4e2343fca9d445593381",
+        "net_bytes": 1612385,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6482384,
+        "review_resource": "res://assets/materials/runtime_candidates/asphalt_road/material.tres",
+        "revision": "refinedrgb_185db754d8d1",
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279"
+      },
+      {
+        "candidate_pattern": "structured",
+        "candidate_relief_m": 0.012,
+        "candidate_tile_meters": [
+          1.6,
+          1.6
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "brick_red",
+          "label": "Brique vieillie",
+          "pattern": "structured",
+          "recipe": "aged_brick_v1",
+          "relief_m": 0.012,
+          "surface": "brick",
+          "tile_meters": 1.6,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 3558151,
+        "files": [
+          {
+            "current": {
+              "bytes": 665,
+              "sha256": "cb11b096ab379455cfaceaf3c92a5073ed231bc061e4b2d5a5fa8d631155d615"
+            },
+            "destination": "res://assets/materials/library/brick_red/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 727,
+              "sha256": "c7ffe63ac71eaf3662999ac524bcc9d50492abe9e6ff4e390cdf36daf75f6418"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/brick_red/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1272121,
+              "sha256": "edcbc3ede8fd5a8a6e47ea55dc812af7ca571f6f88faf0557899ec40a5445690"
+            },
+            "destination": "res://assets/materials/library/brick_red/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 7227554,
+              "sha256": "3fc757a23eda0233fd2be9628e2a16474d51453bbba2ac90eef099279f438b0d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/brick_red/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1005,
+              "sha256": "137431def65fe02a7a97988c27e6bdb117f9fde93b39e15690bd28aa174ad753"
+            },
+            "destination": "res://assets/materials/library/brick_red/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1157,
+              "sha256": "07c5b39b540e126fa9b36ec574f8998d6779469cb6e3d05f09400cfaed9141f3"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1396532,
+              "sha256": "549d14dd4070d1820041966a898b66087bc19039f88d2c517d38eaf9197e7cb6"
+            },
+            "destination": "res://assets/materials/library/brick_red/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 4947595,
+              "sha256": "06ac7c60056ebed325e842be1dc9e1e730454445c5bbc21426882835402c2940"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/brick_red/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1005,
+              "sha256": "97c3ba72deb79417b7e286976eba1c3c12f4c7113208f4805d025b5514876dd4"
+            },
+            "destination": "res://assets/materials/library/brick_red/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1158,
+              "sha256": "3b24c61f34e3b42f74c70f5ab16e40d8a340566f4371734291d16e89898efc7b"
+            }
+          },
+          {
+            "current": {
+              "bytes": 458834,
+              "sha256": "14a520abbb4123dd87e54d3aaee41777801afe2da7442a85b85c4f745f6ea666"
+            },
+            "destination": "res://assets/materials/library/brick_red/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1439908,
+              "sha256": "52fbea614a37674ec4d5054669db2b993e3edb1ae70616d90e5299400aa18761"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/brick_red/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 995,
+              "sha256": "9e325db15a99baa77bbffb3bc56cd0c029e7176ddeaaca1370c46b45572198da"
+            },
+            "destination": "res://assets/materials/library/brick_red/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1142,
+              "sha256": "be37e8308eb5a2ed56defaa007432a646eedd8921776f6d3004d16fdce9e2348"
+            }
+          },
+          {
+            "current": {
+              "bytes": 426041,
+              "sha256": "3a69d90578f6d1d879dc29c4d1ffb476c1adda6d8f307a0bec376a441be284c7"
+            },
+            "destination": "res://assets/materials/library/brick_red/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1117026,
+              "sha256": "cfa177a88205e08e59bd1c9f8a35a1471c6d73bcc5c8c9e83d1210aa432213f4"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/brick_red/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 953,
+              "sha256": "24bac4297276de1852fa4a67105f39e51d49c789abbd8fb997d80c5a6244c50c"
+            },
+            "destination": "res://assets/materials/library/brick_red/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 925,
+              "sha256": "a58c09bd22f2532393541256d825c20901905f27cbb16c680f0e65fd44b88f5c"
+            }
+          }
+        ],
+        "id": "brick_red",
+        "manifest_sha256": "e5aa3e4a198579706a9343db017b4fe4c3dfddeb7281a141a121dce02dcab31c",
+        "net_bytes": 11179041,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 14737192,
+        "review_resource": "res://assets/materials/runtime_candidates/brick_red/material.tres",
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+      },
+      {
+        "candidate_pattern": "directional",
+        "candidate_relief_m": 0.00035,
+        "candidate_tile_meters": [
+          0.2,
+          0.2
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "futuristic",
+          "id": "carbon_composite",
+          "label": "Composite carbone",
+          "pattern": "directional",
+          "surface": "composite",
+          "tile_meters": 0.2,
+          "visual_kind": "pending"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 0,
+        "files": [
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/material.tres",
+            "operation": "add",
+            "proposed": {
+              "bytes": 743,
+              "sha256": "bd53543f4253dd9581d62b13f290f9508447a3cfa912df8528d142c9b7985ee4"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/carbon_composite/material.tres"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/albedo.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1816890,
+              "sha256": "c3eadf14d4f2ffd2129e87ff232d68726a53dc31c9da0e4851ad6b3992b2dcf3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/carbon_composite/albedo.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/albedo.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1164,
+              "sha256": "0ef56cbc241f508c0b32431e43aa6f2c35903d4ab53a9896be9cc3121969556e"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/normal.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1291927,
+              "sha256": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/carbon_composite/normal.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/normal.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1165,
+              "sha256": "6d0d6e9ce9ce640c4f9151704fa8c7125bdbebfa2ba6aa974f473b6f7b08d317"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/orm.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 726662,
+              "sha256": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/carbon_composite/orm.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/orm.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1149,
+              "sha256": "5add4c486f9678aa1f7429517fa98928d2b5af1183df15e7a4d68391c496c778"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/depth.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 584248,
+              "sha256": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/carbon_composite/depth.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/carbon_composite/depth.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 932,
+              "sha256": "253082a6ee81290840df797648e6989f889c616025eb6e2468460cd6477dea99"
+            }
+          }
+        ],
+        "id": "carbon_composite",
+        "manifest_sha256": "d3879b63df1d8f87fd9c7566a80377cf909c4fd3b909f0b73a916dbf86785735",
+        "net_bytes": 4424880,
+        "owner_decision_required": true,
+        "proposed_action": "populate_pending",
+        "proposed_bytes": 4424880,
+        "review_resource": "res://assets/materials/runtime_candidates/carbon_composite/material.tres",
+        "revision": "artisticrgb_d3879b63df1d",
+        "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9"
+      },
+      {
+        "candidate_pattern": "structured",
+        "candidate_relief_m": 0.018,
+        "candidate_tile_meters": [
+          1.6,
+          1.6
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "cobble_stone",
+          "label": "Pav\u00e9s de pierre",
+          "pattern": "structured",
+          "recipe": "cobble_v2",
+          "relief_m": 0.018,
+          "surface": "stone",
+          "tile_meters": 1.6,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 3604928,
+        "files": [
+          {
+            "current": {
+              "bytes": 677,
+              "sha256": "5a674affbc643694cf161ef30f6c39529f56cd2c1fabe83943ea946a69c55b9a"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 739,
+              "sha256": "fd0d329a80c2f3306d76cc280436420fa43ab6fb167da8384fcafd687b346917"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/cobble_stone/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1026092,
+              "sha256": "2074bb823968f83e78eb7b8fe1430467d8607f91706f20765891a33c7f8a53d0"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 8448599,
+              "sha256": "bef9659c3099d0f87bf8fb97d4464e7b893ec2a1cbef9c5801bc977955a505c7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/cobble_stone/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "2482ece61646b74c69a4831b48875337d2b1a5edb4cf0560bfc34589c36093ec"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "8170452f8a8bd85d2799b7a30e4cc56e7e48c86e103e1afa4c1f0ed2f88965a1"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1578967,
+              "sha256": "68d05bcabc9acf1cae0f86f7caa60ac568a4ce77733a4b569c62b8a6fc6e244a"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 5776727,
+              "sha256": "19a597c1d6814514256ab98845fabfec9f48341e9ff509d9db18e37573fce489"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/cobble_stone/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "061c56af10caeeee9fdeccbe8b029f03947cb65617d0bf83e26b3e10e1f541ed"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1161,
+              "sha256": "422fcd0442a9eb2e952b1d0eb83a1c0e239d39046f1ca19d939bb07ac2aac64b"
+            }
+          },
+          {
+            "current": {
+              "bytes": 581033,
+              "sha256": "3e87b6b5fe0132844fa51c50600ec6371154e0e4f175f744ed3f047c6b287f2b"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1453307,
+              "sha256": "4b16e7ab944a78841593518656c2e3f993de6db667b2dbffd4333fdf149dee9d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/cobble_stone/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 999,
+              "sha256": "bee6a02533402aa52158012f5dbbbd3d0543222a22b5454cdfac306df202dcaf"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1145,
+              "sha256": "d442acd5dcda5f877e0a244c93fcacebfe96e6ba549ff01a65cb95ee479f373a"
+            }
+          },
+          {
+            "current": {
+              "bytes": 414188,
+              "sha256": "f64a8818ef03effe0bef5021a8192bdc2dc9db3d3fba25528ec6f1acfeaa6663"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1109433,
+              "sha256": "854a25c34bc9d8f3495a75550e95a5c84bed5d024e9095d8dbc38ff69752ca1e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/cobble_stone/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 956,
+              "sha256": "2306791c95306655c69adb8c347ac67877add78a8da08ace2a9a1cd235e6fad2"
+            },
+            "destination": "res://assets/materials/library/cobble_stone/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 928,
+              "sha256": "f5b119eabc8cb85f4d8447d43693737725c73ce40c600c89c882434edf7b673b"
+            }
+          }
+        ],
+        "id": "cobble_stone",
+        "manifest_sha256": "07ce29d93189f7a74724b04f2b9f64cdcc3a4c32a8e67e7057ba924c96d0ff94",
+        "net_bytes": 13188271,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 16793199,
+        "review_resource": "res://assets/materials/runtime_candidates/cobble_stone/material.tres",
+        "revision": "artisticrgb_07ce29d93189",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.007,
+        "candidate_tile_meters": [
+          1.23,
+          1.23
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "concrete_rough",
+          "label": "B\u00e9ton brut",
+          "pattern": "organic",
+          "recipe": "concrete_rough_v1",
+          "relief_m": 0.007,
+          "surface": "concrete",
+          "tile_meters": 1.23,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 4015041,
+        "files": [
+          {
+            "current": {
+              "bytes": 683,
+              "sha256": "f321a2a7faa95ae9a563fbab5a21e6fc8d751c023ae0343a47156505494631ac"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 772,
+              "sha256": "e40136fddcbe25e0c413305c90a4f7b56da580d86c485391a05ecbc4460f11ce"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_rough/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1303413,
+              "sha256": "9b22d5c36b78175b1ebb8e93abe4db6d7fe4cdf28794d6dda14474020fd3a61d"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2440295,
+              "sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_rough/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1009,
+              "sha256": "904ad0a66c8c8c6acc0a412b029763cbd16887240272ac72c0ce31ba3a424e13"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1162,
+              "sha256": "f7ddd82cd8946fcdd2b25cb30dac66e3929774e8d414a26b8a351c7488303248"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1577103,
+              "sha256": "3a05e0e8f4da0889ae7ed7c40415082e0abd8f560be25bb310b91937c35d54fd"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2699206,
+              "sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_rough/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1011,
+              "sha256": "1e28b4c03678d603f8b127b63218f6fa8f5f8cf61d8fe53f3e3d9932be0813d0"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1163,
+              "sha256": "95f40fb0f9d9e3befca3b5dde96eb1af842c471b12709d1504178afc7a7523ad"
+            }
+          },
+          {
+            "current": {
+              "bytes": 628182,
+              "sha256": "451022d331dc4c4bf05b2aaacf49c15fadcdd75a17467295f1696337636cad41"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 976767,
+              "sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_rough/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 1001,
+              "sha256": "fd4b9348b2e97d7c5b317c85298815323f51293dfeaabe4b3b9d0f8d0f9918de"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1147,
+              "sha256": "8eb9d97b05403348852c2f5303afb3b99b9c4fb786736b72948ef500696e5ef1"
+            }
+          },
+          {
+            "current": {
+              "bytes": 501681,
+              "sha256": "53b220e255da8aaa1fa60160c291c8278186128bc22ac3a8083d828e5a31a0f1"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 818344,
+              "sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_rough/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 958,
+              "sha256": "e43b5d96039d4871876ce349c0aa33c0203772b5042f272837ae36214bb96a98"
+            },
+            "destination": "res://assets/materials/library/concrete_rough/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 930,
+              "sha256": "3d84c264f3841e4f8e7aee54709598b1ebf785a61e0679ba695b1d1914e1e48f"
+            }
+          }
+        ],
+        "id": "concrete_rough",
+        "manifest_sha256": "9b12db3a99feb198dde4a7c9f2bce37dc2b7a0c168851f0f4a05156eb4f5642f",
+        "net_bytes": 2924745,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6939786,
+        "review_resource": "res://assets/materials/runtime_candidates/concrete_rough/material.tres",
+        "revision": "refinedrgb_9b12db3a99fe",
+        "source_sha256": "d94856ca92018dcdc7948cd39e4a4cc60dee97175e156c861c41d87bc70b819e"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.002,
+        "candidate_tile_meters": [
+          2.08,
+          2.08
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "concrete_smooth",
+          "label": "B\u00e9ton lisse",
+          "pattern": "organic",
+          "recipe": "concrete_smooth_v1",
+          "relief_m": 0.002,
+          "surface": "concrete",
+          "tile_meters": 2.08,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 2998009,
+        "files": [
+          {
+            "current": {
+              "bytes": 687,
+              "sha256": "aff7e91500d1ed6702c50cefd1ee4a123d484370e88371504f6aecd7d999c28b"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 776,
+              "sha256": "7998412b87317c26a0e2c8f65cf5981320fcc9cee8e11e88743e8dc426a36220"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_smooth/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1241898,
+              "sha256": "a1a2fb1e0be639820bf28c6e89237532cd5e5c5835281308ff219206784f18ea"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1902013,
+              "sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_smooth/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1011,
+              "sha256": "1bf7c161dd08c91f3d8884bf0b85e00473d3a0f084dd1c73b9b2dc9941118050"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1163,
+              "sha256": "e1726bf9f2647160aeef3b03b766bcd0d1bcdc6edd0999ce29bf77779fef5df6"
+            }
+          },
+          {
+            "current": {
+              "bytes": 726114,
+              "sha256": "77440d295a30cbc575f6561406d0ecf8ac4ae59e8227a6473bd96835d9f9e434"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1535555,
+              "sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_smooth/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1012,
+              "sha256": "974d970796fccf2b733fba68f300c198141ce01aad6d18e5859156ab3def9bff"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1164,
+              "sha256": "03dee0866f9d8d3f1d357f092e86cf3a8d466958e8788a4a9bf0f8edc038d4d7"
+            }
+          },
+          {
+            "current": {
+              "bytes": 577862,
+              "sha256": "62c8ef59fd19d722b01d3626cb04f685ca1497f6b075d719d89d1e7219e2eab8"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1048941,
+              "sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_smooth/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 1002,
+              "sha256": "e314aca597e485bf3e32c88584839feeb0bb3d986aa7377153cd4503f4af975d"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1148,
+              "sha256": "fb52f4f92b27c9b9ce554024244eb5911d70965845dbb13db2b9fc1fd67f07d5"
+            }
+          },
+          {
+            "current": {
+              "bytes": 447464,
+              "sha256": "d14b1d076bccf91282585850bdc0b278368451a823c24d6fe1a6f5527fd3fbee"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 768209,
+              "sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/concrete_smooth/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 959,
+              "sha256": "68d3137d6bf482cbca966f376d52465aac4d40fd966b23ee5df0dc7f84455b1a"
+            },
+            "destination": "res://assets/materials/library/concrete_smooth/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 931,
+              "sha256": "b6ff64af0f975706f250923cd911048c5f8cd3428e54689db82c87a1ef5c2179"
+            }
+          }
+        ],
+        "id": "concrete_smooth",
+        "manifest_sha256": "9baad8b39641f66b385f541a6c1f404ce8a9b5ee8bbb34f4d1ceabc519912de7",
+        "net_bytes": 2261891,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 5259900,
+        "review_resource": "res://assets/materials/runtime_candidates/concrete_smooth/material.tres",
+        "revision": "refinedrgb_9baad8b39641",
+        "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b"
+      },
+      {
+        "candidate_pattern": "directional",
+        "candidate_relief_m": 0.00055,
+        "candidate_tile_meters": [
+          0.1,
+          0.1
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "organic",
+          "id": "fabric_technical",
+          "label": "Tissu technique",
+          "pattern": "directional",
+          "surface": "fabric",
+          "tile_meters": 0.1,
+          "visual_kind": "pending"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 0,
+        "files": [
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/material.tres",
+            "operation": "add",
+            "proposed": {
+              "bytes": 746,
+              "sha256": "ce36cbf2cdc669395ad56c8e36fa67e6331de707b23be0fac2f9e349da5f93aa"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/fabric_technical/material.tres"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/albedo.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 2215255,
+              "sha256": "e5094d7e6d7421aad3eee259e1bd9b0ea23c4745c74b334f4bc546068fc66be7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/fabric_technical/albedo.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/albedo.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1164,
+              "sha256": "4013b887bf198ba3ba5d7973054af081cff1c17e77c4b6bc969cafaac3043e3e"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/normal.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 2426257,
+              "sha256": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/fabric_technical/normal.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/normal.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1165,
+              "sha256": "713c6c3c44e2c1675296770f26a3f0fe32058c79dfadcef56e7d7112cf41076e"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/orm.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 879413,
+              "sha256": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/fabric_technical/orm.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/orm.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1149,
+              "sha256": "2dd7149a52f27603b4b6ddfa10e6e96910874dfadd5a03d35705c7912438d400"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/depth.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 747648,
+              "sha256": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/fabric_technical/depth.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/fabric_technical/depth.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 932,
+              "sha256": "2f3a24a8fbc9da306c93f3cde10fd50f76ddf1313f0919459f9f01f4b796cc22"
+            }
+          }
+        ],
+        "id": "fabric_technical",
+        "manifest_sha256": "92490837c5e9c93a3acbc5b4fbc8dbdede30c042c8645f8953cb401da73902dd",
+        "net_bytes": 6273729,
+        "owner_decision_required": true,
+        "proposed_action": "populate_pending",
+        "proposed_bytes": 6273729,
+        "review_resource": "res://assets/materials/runtime_candidates/fabric_technical/material.tres",
+        "revision": "artisticrgb_92490837c5e9",
+        "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.018,
+        "candidate_tile_meters": [
+          2.51,
+          2.51
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "terrain",
+          "id": "grass_ground",
+          "label": "Sol herbeux",
+          "pattern": "organic",
+          "recipe": "grass_ground_v1",
+          "relief_m": 0.018,
+          "surface": "grass",
+          "tile_meters": 2.51,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 3993795,
+        "files": [
+          {
+            "current": {
+              "bytes": 675,
+              "sha256": "3594b2d8930da6c892151df5d70c95b7517d82de155fc122cd8f951508166503"
+            },
+            "destination": "res://assets/materials/library/grass_ground/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 764,
+              "sha256": "f26944e143c321a8b193121a5f4132be76b180715fedb4aee5c0d3080b6222b2"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/grass_ground/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1191493,
+              "sha256": "737d79f60f5c2cffa6154871efac4fc7a136c9bb5f96823c6a4cd153727ad1fe"
+            },
+            "destination": "res://assets/materials/library/grass_ground/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2491399,
+              "sha256": "52784785a93a243574e20709692d98bbc8c38258c568dc218d57287b0fc9eab0"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/grass_ground/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "1558bfc2fe8203887ffd14566d695476e03fe0f2211179a9d435fad66e2dac02"
+            },
+            "destination": "res://assets/materials/library/grass_ground/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "b037767f5a20a1a389456df18515f1d0ab8860388134725dff1d9167e6630464"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1425929,
+              "sha256": "b78c1a51940cfacc55c2b6fa1231063c62e894bc6b36fd385418d35655a6a719"
+            },
+            "destination": "res://assets/materials/library/grass_ground/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2749202,
+              "sha256": "93811fb833dd5b231090a6b91bf63fd1b8f711b091f65eb7c1ba26c46d02a4d3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/grass_ground/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1009,
+              "sha256": "83c5dd4a01609f77588e8a753919f1914e32a896196421557f5f2b6e498ef1f7"
+            },
+            "destination": "res://assets/materials/library/grass_ground/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1161,
+              "sha256": "347ca4f09a66c45b7bba54bbf548eebfd8567cf04725f8be529ae70079d70969"
+            }
+          },
+          {
+            "current": {
+              "bytes": 920344,
+              "sha256": "3c0239e90eccefbbf0a949f992246867e5a880e374ec8027e24c05291a9639c2"
+            },
+            "destination": "res://assets/materials/library/grass_ground/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1013765,
+              "sha256": "9fa40195da5e80318cdbee7bb8a5a573c563d9e81b3481b9e4a96b12e58ce4eb"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/grass_ground/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 999,
+              "sha256": "8387f4b359d160cc18222541be58db1f3a5fa205f9587e9d448f9a584826f961"
+            },
+            "destination": "res://assets/materials/library/grass_ground/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1145,
+              "sha256": "972aea32f89a18c3f98621bff734290b412b028322b31e92247a4ba2494c761c"
+            }
+          },
+          {
+            "current": {
+              "bytes": 451383,
+              "sha256": "9c69412864aa32b0b1812db79222937759b3313f8ea8760996224354ea9df282"
+            },
+            "destination": "res://assets/materials/library/grass_ground/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 782835,
+              "sha256": "58fdcca03974b06627fa66d4eebfdf3e5a228346222a8235fce40da6d42c4ec3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/grass_ground/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 955,
+              "sha256": "9b1aab0d56cdcdf094941e93e74f679b16f64928b8ee17fea5a69df503caa6fd"
+            },
+            "destination": "res://assets/materials/library/grass_ground/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 928,
+              "sha256": "b65294e3483b0813d79380b1498f8988eeb30834e43a3419f313af8d483fd1f3"
+            }
+          }
+        ],
+        "id": "grass_ground",
+        "manifest_sha256": "cd0941866906f26402903db85d6f133b7a04f47837cbd5b0fae3e98b28879480",
+        "net_bytes": 3048564,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 7042359,
+        "review_resource": "res://assets/materials/runtime_candidates/grass_ground/material.tres",
+        "revision": "refinedrgb_cd0941866906",
+        "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.001,
+        "candidate_tile_meters": [
+          0.35,
+          0.35
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "organic",
+          "id": "leather",
+          "label": "Cuir",
+          "pattern": "organic",
+          "surface": "fabric",
+          "tile_meters": 0.35,
+          "visual_kind": "pending"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 0,
+        "files": [
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/material.tres",
+            "operation": "add",
+            "proposed": {
+              "bytes": 741,
+              "sha256": "30f17e9029b49c332fa1f88098764aea4de981908085d7b49216fabf86b8c9b7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/leather/material.tres"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/albedo.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 2202082,
+              "sha256": "2f565838a981c4e1d0a370d6cc19eaa51e7d499ec27ca4677072ed293fecab8d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/leather/albedo.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/albedo.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1155,
+              "sha256": "5fa0b31954fdecaaca6ae7286fcb02c28c5a8cf2f3df524cc40223d26e631090"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/normal.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 2522432,
+              "sha256": "56679264d0d6c32ded7fac8a6aa3f83e2aa5d0a076d045c636a39a22290a4be7"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/leather/normal.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/normal.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1156,
+              "sha256": "4aad156ed661ef8ff20295178425b93a01040693fe31a62e5c0a9e43493d86ae"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/orm.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1035695,
+              "sha256": "23f8dd6c2d5010933ae9041e2ea8002d14412cba50d7481c6885bd76066fb732"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/leather/orm.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/orm.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1140,
+              "sha256": "3f6fd9e7d6a7bfd6f1d629bceeae2ffa70718d5f0e50e8b9ceb17fa2f4552071"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/depth.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 886319,
+              "sha256": "526001c3889c348020d69ec80cd6536d535cddf157f14ad4b5201c2cfa793528"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/leather/depth.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/leather/depth.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 923,
+              "sha256": "79ee33d18b245642153bcafa7a0b6467cae3dbde0da33c172dd354e85104b0a6"
+            }
+          }
+        ],
+        "id": "leather",
+        "manifest_sha256": "c25a48b61b27f401d8af1b0886cd208b8669973ee244afcc5f1ade940b5ca704",
+        "net_bytes": 6651643,
+        "owner_decision_required": true,
+        "proposed_action": "populate_pending",
+        "proposed_bytes": 6651643,
+        "review_resource": "res://assets/materials/runtime_candidates/leather/material.tres",
+        "revision": "refinedrgb_c25a48b61b27",
+        "source_sha256": "bd7950ec4b246a349fdaa1544820009845eaf1a98a43c771b9930e6a88a7301b"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.004,
+        "candidate_tile_meters": [
+          2.0,
+          2.0
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "architecture",
+          "id": "plaster_aged",
+          "label": "Enduit vieilli",
+          "pattern": "organic",
+          "recipe": "plaster_v1",
+          "relief_m": 0.004,
+          "surface": "concrete",
+          "tile_meters": 2.0,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 3455876,
+        "files": [
+          {
+            "current": {
+              "bytes": 675,
+              "sha256": "5f7f15395537b53daf157f6630ab8090b0c1c815eaddc85e679864c2e662977c"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 731,
+              "sha256": "393e7efb0c7119f31676a7f65c1845b7383863a2cd9990e2612673eb64dd881d"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/plaster_aged/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1059571,
+              "sha256": "0add986a12eeb054245c0b17eabeeda6f3a77a69c4e0ba33c8a006628e4f63d6"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2277814,
+              "sha256": "8fee56c374d4b48013ff395a17a941a43f5dd45f9b0791c8c28c017ee0025244"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/plaster_aged/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "69d42af5d1ed75d272445828c93e9b05ee509b47aeaf16d0f5d0bc814f820e20"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "16bbd59df6fc6f576d5d8799eeacd2fabb58494d755e517c3fc2e6a7f490c315"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1119359,
+              "sha256": "3e4f3c86a40f079e3632cc43f5342ec8e0d222a47bed0df1388dbc00ec228ceb"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2197942,
+              "sha256": "ceeee8388e984b945314a3d2305e8f5045dd8c59f0d717a8823916af17b74f86"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/plaster_aged/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "67228465a261b44a4ac427997ee7681edd46c3b2ffc8e63da395fe940bd55729"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1161,
+              "sha256": "775d554715f700ceb15b0227109af2486496d84e066ddb0166c4895a59780f32"
+            }
+          },
+          {
+            "current": {
+              "bytes": 784693,
+              "sha256": "805b746ffbc877fbfe4f06aba60f7e9d9f9baa71c48adf9622b43033a99e30af"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 945730,
+              "sha256": "39802d74f571464b1f385cc95a65d7285497c41c5ae5cdf601eb64807bd844b8"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/plaster_aged/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 999,
+              "sha256": "8f5b669b5562a8a24f32f0d1f34dbc01a9167f6f30e2f96e58a9a59b4410c209"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1145,
+              "sha256": "6e8998bbbeadfe25ce2348f8173250d88cde2be54d7273827b23d12080bbd845"
+            }
+          },
+          {
+            "current": {
+              "bytes": 487609,
+              "sha256": "3991ab60fff9c647cf8150b262f60602ceb7805e8727ab907c3c943634e80cec"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 835256,
+              "sha256": "7cc6ac1c6995546bffc2852b7975d1da8c18787704abde5ee8892040cc0ab6e3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/plaster_aged/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 954,
+              "sha256": "6cca323de51ad7e4cc8d270073b742dc2cd2d38657fb10cdb2233a53c1ab60c3"
+            },
+            "destination": "res://assets/materials/library/plaster_aged/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 928,
+              "sha256": "5f28149ab66f3cfbbf498343c40c060a34245aebe028dbbcf5bba3073b85bee2"
+            }
+          }
+        ],
+        "id": "plaster_aged",
+        "manifest_sha256": "56fe6e8bb066be6c4c1e123936f93e72c21db2af5cb510c229ccb3700b9492ad",
+        "net_bytes": 2805991,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6261867,
+        "review_resource": "res://assets/materials/runtime_candidates/plaster_aged/material.tres",
+        "revision": "artisticrgb_56fe6e8bb066",
+        "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.035,
+        "candidate_tile_meters": [
+          2.38,
+          2.38
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "terrain",
+          "id": "rock_natural",
+          "label": "Roche",
+          "pattern": "organic",
+          "recipe": "rock_natural_v1",
+          "relief_m": 0.035,
+          "surface": "stone",
+          "tile_meters": 2.38,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 4164145,
+        "files": [
+          {
+            "current": {
+              "bytes": 675,
+              "sha256": "fe812284ce18cd45390eb44b58e6b3b449147894dcb498f8f4420acf8d9ca1a1"
+            },
+            "destination": "res://assets/materials/library/rock_natural/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 764,
+              "sha256": "07ff29c1314ba54d7df8b5d530d19f621f661c5fd383816672b54bbaea499248"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/rock_natural/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1219228,
+              "sha256": "c8b1520ccb50b28757750037bdb8a32ab32bb76a7cc92e15a1c265a5d0008f85"
+            },
+            "destination": "res://assets/materials/library/rock_natural/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2218248,
+              "sha256": "54ae4b622e52c62e988fc028f231e898d62efc563c0de23b796558bf9112ae5a"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/rock_natural/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "e20a3b7570a1300ff92cb5212b8f1b19ea2597830abf865c91bef7aa9fb67716"
+            },
+            "destination": "res://assets/materials/library/rock_natural/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "b7d8b447a9a88a32970b334a111a72308c0244db8119925927eee51da199420d"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1811142,
+              "sha256": "9479fff85791057b960354188fda1e81521e42905692da43f56f35c013be8b82"
+            },
+            "destination": "res://assets/materials/library/rock_natural/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2939541,
+              "sha256": "bb002b0316361274b76c79090283815be58d49a1144a9cacfde299f50d1de41f"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/rock_natural/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1008,
+              "sha256": "4ca35ba20754dde341276672c97d232137897df69b0b5da7f2a04ef5a9648ddf"
+            },
+            "destination": "res://assets/materials/library/rock_natural/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1161,
+              "sha256": "52b6bc02fa2a5d824ff4549d19967d39e57b75755a6dba822bca67945b066551"
+            }
+          },
+          {
+            "current": {
+              "bytes": 633414,
+              "sha256": "2d5946ac3ed115863d53120052bb953f2fb45165a08ce5ff12b51e1f71e2d635"
+            },
+            "destination": "res://assets/materials/library/rock_natural/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 989469,
+              "sha256": "439e0505f61d16b43a2045817ef2a93cffcdb47f4906145db935e89871b6793b"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/rock_natural/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 999,
+              "sha256": "29cb66c40df7dc646bd143f6119beffc607abf0f77f8e3941e6c3861ba9dd26f"
+            },
+            "destination": "res://assets/materials/library/rock_natural/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1145,
+              "sha256": "832b7904f9d64008b5485ee0d32d56440f318a1650320833b2b7d1d3339c532d"
+            }
+          },
+          {
+            "current": {
+              "bytes": 495715,
+              "sha256": "64fa3c58e00d2be9a9db4a706bd47fa1510fb9193b096a4b75cdc0907f76392b"
+            },
+            "destination": "res://assets/materials/library/rock_natural/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 750401,
+              "sha256": "0ae41e870f21a621ee492e654c16fc0d5785baef597808a382257e3b070992bd"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/rock_natural/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 956,
+              "sha256": "d2f93a0c232138d9c6213ac66e5fc8da23c6daa0ace3449de48ead9df2ce44e1"
+            },
+            "destination": "res://assets/materials/library/rock_natural/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 928,
+              "sha256": "30a75bd6aacaac082fab9586af262e45fd0358552402a9754830f7744981798d"
+            }
+          }
+        ],
+        "id": "rock_natural",
+        "manifest_sha256": "2daed114ecc1ec07a2aa13635008612c4d58bc7c3a70c56b6385932d0ff3fff1",
+        "net_bytes": 2738672,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6902817,
+        "review_resource": "res://assets/materials/runtime_candidates/rock_natural/material.tres",
+        "revision": "refinedrgb_2daed114ecc1",
+        "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.012,
+        "candidate_tile_meters": [
+          1.5,
+          1.5
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "terrain",
+          "id": "sand_dry",
+          "label": "Sable",
+          "pattern": "organic",
+          "recipe": "sand_dry_v1",
+          "relief_m": 0.012,
+          "surface": "sand",
+          "tile_meters": 1.5,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 3477132,
+        "files": [
+          {
+            "current": {
+              "bytes": 659,
+              "sha256": "cd6bdebaebf5200bac667430c393a71f7866a2e75f098c91517bb0cc802644ae"
+            },
+            "destination": "res://assets/materials/library/sand_dry/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 748,
+              "sha256": "ef1b3837e913a3b4d175a81e53381b952e9107cac0be4d10582d51ae3af963ca"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/sand_dry/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1264499,
+              "sha256": "682f924518f849fea75ce4a210cb736f7dbed4da0a1447d7427f03a5ce4b4e91"
+            },
+            "destination": "res://assets/materials/library/sand_dry/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2208401,
+              "sha256": "1aa0a2789e3bb1e591cb9a34ba083093bbe9a932b0baa9a936926e5616de1a36"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/sand_dry/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1004,
+              "sha256": "856c5ac65b41a8ce5a398f619673c64a3216016a1e1df15d0957891fcf52084c"
+            },
+            "destination": "res://assets/materials/library/sand_dry/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1156,
+              "sha256": "8c22666ae060d23a636b90789606a16aa68285c907c3324210ec18005343adb4"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1409941,
+              "sha256": "3080934ac0de792b2ea73fd18208106db3c7a4d20a51ac92a11e756db1481da0"
+            },
+            "destination": "res://assets/materials/library/sand_dry/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2803507,
+              "sha256": "c5fca6602af9eb95b85d3f8dfccd817b5f000ced1287a28f910b01892c5e1940"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/sand_dry/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1005,
+              "sha256": "96d671006be2e24b8fdf4fe79273e3710fe753e7ccdcbb06a8bb974b5f502ade"
+            },
+            "destination": "res://assets/materials/library/sand_dry/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1157,
+              "sha256": "004f63e7d4aba2e6a8b86aee2a0c322e75f6bf333097e34460ec1c7df6a40245"
+            }
+          },
+          {
+            "current": {
+              "bytes": 366482,
+              "sha256": "96cf54ae38b4427c061bb8f8566ec8e4c9fb4d8960d21792e1d1a32212d3efc6"
+            },
+            "destination": "res://assets/materials/library/sand_dry/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 984074,
+              "sha256": "a18a597dc9aaf3d252baf85b44df29c0434fe2c4a470b009b21754c318a10e8e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/sand_dry/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 995,
+              "sha256": "d2401491a498d3f37ddd120d537b533d6f4fb268c53ba2cf3408a59dbb1addaa"
+            },
+            "destination": "res://assets/materials/library/sand_dry/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1141,
+              "sha256": "73faa7620ba68c3d2a9e9e99449334c6a6de995acd21786fb374f2fe4c12acec"
+            }
+          },
+          {
+            "current": {
+              "bytes": 431595,
+              "sha256": "2477c30e0453b6c14a7b3774ee5379511393ab1cd62e11ff7ed4e34bc46fcb57"
+            },
+            "destination": "res://assets/materials/library/sand_dry/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 802623,
+              "sha256": "220495f40a6081de0a13077157ce1c5fc5904b767790400240e624c4f31cb2b3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/sand_dry/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 952,
+              "sha256": "dc2e0e7d8240b814b0b81268ba00644f8a55076e76326d0ae7b066df6d11be4e"
+            },
+            "destination": "res://assets/materials/library/sand_dry/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 924,
+              "sha256": "50c75627d980004f61497743ddc93f29acceb20294a30c7c849b33fce71f4471"
+            }
+          }
+        ],
+        "id": "sand_dry",
+        "manifest_sha256": "a97b580c85a535c604f84944dc11e3cc6a20840c8e75ecbde8deff15bc2803f7",
+        "net_bytes": 3326599,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6803731,
+        "review_resource": "res://assets/materials/runtime_candidates/sand_dry/material.tres",
+        "revision": "refinedrgb_a97b580c85a5",
+        "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.025,
+        "candidate_tile_meters": [
+          4.0,
+          4.0
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "terrain",
+          "id": "soil_dry",
+          "label": "Terre s\u00e8che",
+          "pattern": "organic",
+          "recipe": "soil_dry_v1",
+          "relief_m": 0.025,
+          "surface": "soil",
+          "tile_meters": 4.0,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 4434129,
+        "files": [
+          {
+            "current": {
+              "bytes": 659,
+              "sha256": "8d2775caa9f14dd79d59b48d79775329282f2c8571c6e575dbee5056deee4e6c"
+            },
+            "destination": "res://assets/materials/library/soil_dry/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 718,
+              "sha256": "c3e902c4468d87161cc1f830dabe8865ac94e9ea2fa4f6356d326140db560a50"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/soil_dry/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1084864,
+              "sha256": "4d530def37e55ab6e5f4a3e0694b56565ec2213c209469ef32edb570f238832a"
+            },
+            "destination": "res://assets/materials/library/soil_dry/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2474652,
+              "sha256": "8749202debbfb0df304f7327746be2de6f5c6d8c817ffd55b2a34b3c0d66c9dd"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/soil_dry/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1004,
+              "sha256": "884f96d5cb349a8e9516a259e54a13ca22eb904d7b5def71663502306eb75699"
+            },
+            "destination": "res://assets/materials/library/soil_dry/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1156,
+              "sha256": "9b2a1a0f4c849bd277310a9424c557e3479072433a616d5c7f7e434b3387fe29"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1743957,
+              "sha256": "71ddd8241e063f120d59fcd142fa222b4b1038f5ece5db7946b1e0b00e2d026f"
+            },
+            "destination": "res://assets/materials/library/soil_dry/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2617041,
+              "sha256": "cfa543fe644b02e06cc6e0403b5cbb497e120a881ffc9448099be0ac8306d9cc"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/soil_dry/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1005,
+              "sha256": "3347f61c19a806b696bc4c539ef7da86f93bc71c5004c798848060bc07693e4b"
+            },
+            "destination": "res://assets/materials/library/soil_dry/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1157,
+              "sha256": "e77d1b0e84a0526ab2fcdc239b68104eec887c7db14be4c52e615b087908bde5"
+            }
+          },
+          {
+            "current": {
+              "bytes": 1048460,
+              "sha256": "f7cf0a3a3a6683b77e3777b11a3f9f979e74f482f07ade82b562536f03e7cd97"
+            },
+            "destination": "res://assets/materials/library/soil_dry/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1012749,
+              "sha256": "2e9e380138aa59c008c4aed5a1c640fa6b48ac5ad3fbbd277e56cec7cefd3ae3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/soil_dry/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 994,
+              "sha256": "cfc299ccc2a47285faa03205233eeda67c5583e3803aa22a453d733e9059cc04"
+            },
+            "destination": "res://assets/materials/library/soil_dry/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1141,
+              "sha256": "38e340b9ce9e9844c4f218bb4f3ac55a8b1893e94e591ace64b22c631531d4be"
+            }
+          },
+          {
+            "current": {
+              "bytes": 552234,
+              "sha256": "8c22775c29803778167a98abb9c0fd3100710d317c87ec6aa3cfe6c9d39a9d6c"
+            },
+            "destination": "res://assets/materials/library/soil_dry/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 761677,
+              "sha256": "43b46c48ae927b989ddf7eb55ea87f7207c6538f78280907b0617b60acce54a6"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/soil_dry/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 952,
+              "sha256": "18ff9b45e3b350fbf7b88aac08b580cc057acf217d3bc922978e823f2b131e3e"
+            },
+            "destination": "res://assets/materials/library/soil_dry/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 924,
+              "sha256": "95aa48297a0d8400d921cb254812827a29c17717fea45183ba115447b3aa172c"
+            }
+          }
+        ],
+        "id": "soil_dry",
+        "manifest_sha256": "d53df69a0a77397adc2fa036a86eea21959dbb2dffabe9f82627bc69da75aa49",
+        "net_bytes": 2437086,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6871215,
+        "review_resource": "res://assets/materials/runtime_candidates/soil_dry/material.tres",
+        "revision": "refinedrgb_d53df69a0a77",
+        "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.003,
+        "candidate_tile_meters": [
+          2.0,
+          2.0
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "metal",
+          "id": "steel_corroded",
+          "label": "M\u00e9tal oxyd\u00e9",
+          "pattern": "organic",
+          "recipe": "steel_corroded_v1",
+          "relief_m": 0.003,
+          "surface": "metal",
+          "tile_meters": 2.0,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 2846169,
+        "files": [
+          {
+            "current": {
+              "bytes": 683,
+              "sha256": "8a804e6dedcb02dc0ff1ecfa556a47fbf6ed6ab7a31029485daf16c7cd56d58a"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 739,
+              "sha256": "55d1bd0ff5d1eedac39c206dc0a6f5da5dc3532ac8f78def3f20a8a0a6ee1bd5"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_corroded/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1022326,
+              "sha256": "f58ed64508ddc6c4a37878b16554fdfca022744ef70bc36bd97f8c46740849b6"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2011364,
+              "sha256": "97685acaa77299d7ed2bbda24d7a0d6faa53e01c1862f871f55d13fdc42b402c"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_corroded/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1010,
+              "sha256": "e20b59437eb3634e5f76b647b1f15ad03f6495cb8ef8f8ad7654d5f2854b98e7"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1162,
+              "sha256": "5f7aaa050c18cc027d78e70a667889350fc2f6cd5a309e9fc9892a0c64c6dc4c"
+            }
+          },
+          {
+            "current": {
+              "bytes": 527158,
+              "sha256": "fa728b77d69607900fc688f48c41a3fb2b3cb4f9d168cfda77acb236944e0e9c"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 2057571,
+              "sha256": "3aff4f53cb5174528f13b819f118f5b51630b748d7f1eb5ef4e5920bf9a6a2fb"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_corroded/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1010,
+              "sha256": "0aeb2b1e4b467228a6b9723d862bfc9aaaec86cc277f55988d88b6c3d3440cee"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1163,
+              "sha256": "dc9f6a48ed95444dfc6315d762bd21c304b5cc45b54cdd46399b98bebfcc5a0b"
+            }
+          },
+          {
+            "current": {
+              "bytes": 915735,
+              "sha256": "c8facbd17bfd0c4f84579ebd7093e942cebd5562ce96f1ddd20481918c1ba1ad"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1313212,
+              "sha256": "c3aafc07440de26a5db395d940a0ca0f60afc26ae654b91be29994bd2fe61bc1"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_corroded/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 1001,
+              "sha256": "b2a57189418eabeff285723c8df7fffc905358fdd27267fe6006e2243d3e4046"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1147,
+              "sha256": "20cb822bf619fa10265a3dba12f6ca4fa1f0e8bfeeac492027e1d2c18a3154b8"
+            }
+          },
+          {
+            "current": {
+              "bytes": 376289,
+              "sha256": "11de56f0b372a2ae9b539af7fe8e6a0ea15e8298bc9e6e861e10f8adfd2e98ef"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 861018,
+              "sha256": "5efb2fa26fd1bff677e9dac0be6ea0beae11598db42a15d6082f5028feef69ee"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_corroded/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 957,
+              "sha256": "9d416d13472c761863ffd7f85beeef7f5c1416c4c58b4a2cfb5cf5ea6ae95978"
+            },
+            "destination": "res://assets/materials/library/steel_corroded/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 930,
+              "sha256": "f5d8f4146248986e9eea1c34c2a89b997bc650882aafa25f39fe5b8e4911d7e0"
+            }
+          }
+        ],
+        "id": "steel_corroded",
+        "manifest_sha256": "4bc2eb51567236e0402f06bc97a940cfe98c6b69492851c9c7946026bce1583a",
+        "net_bytes": 3402137,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 6248306,
+        "review_resource": "res://assets/materials/runtime_candidates/steel_corroded/material.tres",
+        "revision": "refinedrgb_4bc2eb515672",
+        "source_sha256": "df6941182de4ee3d218b4a4454b85ab86b411fea8368c6141dc9492918962f12"
+      },
+      {
+        "candidate_pattern": "directional",
+        "candidate_relief_m": 0.0005,
+        "candidate_tile_meters": [
+          0.5,
+          0.5
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "metal",
+          "id": "steel_plate",
+          "label": "T\u00f4le d'acier",
+          "pattern": "directional",
+          "recipe": "steel_plate_v1",
+          "relief_m": 0.0005,
+          "surface": "metal",
+          "tile_meters": 0.5,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 1754252,
+        "files": [
+          {
+            "current": {
+              "bytes": 673,
+              "sha256": "6a3084c14b1aa5f19b71fedcee2f11fb0a2aa0cc66690057b255774f0bfc9133"
+            },
+            "destination": "res://assets/materials/library/steel_plate/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 723,
+              "sha256": "6562218171b87e60b55427a369ee06844d3899efa556ca6c547effcaa08c4d4e"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_plate/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 664650,
+              "sha256": "11ac3514db639ac929c523b7e877a0441737171ac7e552522885e7bed50593e3"
+            },
+            "destination": "res://assets/materials/library/steel_plate/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1727619,
+              "sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_plate/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1007,
+              "sha256": "9478dfed3e472fdef12a6078a41c1ef0cc30a017e305c93cd92d3458161046b1"
+            },
+            "destination": "res://assets/materials/library/steel_plate/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1159,
+              "sha256": "7ea5de90fbb842799ac9ce11a2536c89e67ef921c08a5e972b322243d11a5b11"
+            }
+          },
+          {
+            "current": {
+              "bytes": 301634,
+              "sha256": "1978505330e3d75d5b62b9e7926fce8aaf5c2fe4a317cf96a4dd3eca4e916321"
+            },
+            "destination": "res://assets/materials/library/steel_plate/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1384705,
+              "sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_plate/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1006,
+              "sha256": "c4b047f53b881cbff3108068b6ddd7168d21b5a53cc460c85fb36f80630f99a7"
+            },
+            "destination": "res://assets/materials/library/steel_plate/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1160,
+              "sha256": "c2c5bc364e0bb35b74b56096947367e2a4e433e73a3407f8c47a34edfc5a1141"
+            }
+          },
+          {
+            "current": {
+              "bytes": 499580,
+              "sha256": "aad2346bb3f7d2768ce1b4058c08c37751b647e6f14794cc16c07bb40641b559"
+            },
+            "destination": "res://assets/materials/library/steel_plate/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 360377,
+              "sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_plate/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 998,
+              "sha256": "804d50e8a834bf1ce19f5bb49edd969ed36a993efafc55763de8619ad2b975a8"
+            },
+            "destination": "res://assets/materials/library/steel_plate/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1144,
+              "sha256": "188f1ce65c84cfe22f60e4668d552169eabcd6d46e78876e6423b0905c50ab9c"
+            }
+          },
+          {
+            "current": {
+              "bytes": 283749,
+              "sha256": "b4bbda5f5c6528494985d5d40884b29050f19f3ed34e909ee53dbad6ac38f67b"
+            },
+            "destination": "res://assets/materials/library/steel_plate/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 704313,
+              "sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/steel_plate/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 955,
+              "sha256": "135f32cd4612206fe91c3ab008e9a0c449017c27a2b7d917c405e16c2069cd17"
+            },
+            "destination": "res://assets/materials/library/steel_plate/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 927,
+              "sha256": "e26f4a05834cde8820342d9ce661d9badc28dce96a3a84ffe7a335d2134412f9"
+            }
+          }
+        ],
+        "id": "steel_plate",
+        "manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+        "net_bytes": 2427875,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 4182127,
+        "review_resource": "res://assets/materials/runtime_candidates/steel_plate/material.tres",
+        "revision": "refinedrgb_330a544fec26",
+        "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45"
+      },
+      {
+        "candidate_pattern": "organic",
+        "candidate_relief_m": 0.0008,
+        "candidate_tile_meters": [
+          1.0,
+          1.0
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "futuristic",
+          "id": "technical_polymer",
+          "label": "Polym\u00e8re technique",
+          "native": "polymer",
+          "pattern": "organic",
+          "surface": "plastic",
+          "tile_meters": 1.0,
+          "visual_kind": "native"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 171,
+        "files": [
+          {
+            "current": {
+              "bytes": 171,
+              "sha256": "88f84cfc34591e9b11580e1291393f7900076ee6590fbfcaf476c595f22aaa7c"
+            },
+            "destination": "res://assets/materials/library/technical_polymer/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 745,
+              "sha256": "b082ebd9d080ef037d128dc578dcac8cdf6b891c2a3eef090f961db6a5952017"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/technical_polymer/material.tres"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/albedo.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 2126026,
+              "sha256": "21471a5b8b99853ceb1a2fc11502e8efeecfc03a4caf56953927dad7814f0155"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/technical_polymer/albedo.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/albedo.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1165,
+              "sha256": "30bc1ac8dc9172b9bd4147f3978a76a483ef39c76b83445f2377b8aace31139c"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/normal.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1647788,
+              "sha256": "5b35c6319270f801ddfdb8f2b58fd1b42faf1871a66d9869f74df65a5fd0f08a"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/technical_polymer/normal.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/normal.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1166,
+              "sha256": "b71494e14d63261adbf086fe2e0d7ec5ae18dc5a8824f414bc38a28cc5676848"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/orm.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 997335,
+              "sha256": "70ab15d6034b5e6eb5fcf830c64369a1ebe2478090ffc918c9077f833cdd638c"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/technical_polymer/orm.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/orm.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 1150,
+              "sha256": "d781caeec60a26ddf4a9eeb0d754d0e7b6dcf36445d280c6b04b3fbe04a1a3aa"
+            }
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/depth.png",
+            "operation": "add",
+            "proposed": {
+              "bytes": 846071,
+              "sha256": "4929058aef73fafab0a5fcf020f055823c75dce915142c918e873413d445f6c1"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/technical_polymer/depth.png"
+          },
+          {
+            "current": null,
+            "destination": "res://assets/materials/library/technical_polymer/depth.png.import",
+            "operation": "add",
+            "proposed": {
+              "bytes": 933,
+              "sha256": "ab3a8b2994ccf35dd1cb4c3f6eb4571f3e5d054d36815b115cf5445f4cb78532"
+            }
+          }
+        ],
+        "id": "technical_polymer",
+        "manifest_sha256": "ff12f3e14aca19e6d31603c68c0d7a627482785b405abb23b12380ee14b786ab",
+        "net_bytes": 5622208,
+        "owner_decision_required": true,
+        "proposed_action": "replace_native",
+        "proposed_bytes": 5622379,
+        "review_resource": "res://assets/materials/runtime_candidates/technical_polymer/material.tres",
+        "revision": "refinedrgb_ff12f3e14aca",
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094"
+      },
+      {
+        "candidate_pattern": "directional",
+        "candidate_relief_m": 0.0015,
+        "candidate_tile_meters": [
+          1.2,
+          1.2
+        ],
+        "catalog_recipe_migration_required": true,
+        "current_catalog": {
+          "family": "organic",
+          "id": "wood_oak",
+          "label": "Ch\u00eane",
+          "pattern": "directional",
+          "recipe": "wood_oak_v1",
+          "relief_m": 0.0015,
+          "surface": "wood",
+          "tile_meters": 1.2,
+          "visual_kind": "original"
+        },
+        "effective_action": "review_only",
+        "existing_bytes": 2299794,
+        "files": [
+          {
+            "current": {
+              "bytes": 661,
+              "sha256": "159de652c9cf1988d8c814c46e8cf5a917ba1e77f08fa1c7093bc6dd4b3f5721"
+            },
+            "destination": "res://assets/materials/library/wood_oak/material.tres",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 750,
+              "sha256": "a9f129615417006350d3a06ad760d32ed308a56661591b0d2becb5f95134023f"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/wood_oak/material.tres"
+          },
+          {
+            "current": {
+              "bytes": 1208402,
+              "sha256": "008355ca1ebc7cb650dbe44c80c2cadb1e7d8406cdb2eb1408af5520bbb6e0fe"
+            },
+            "destination": "res://assets/materials/library/wood_oak/albedo.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1567943,
+              "sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/wood_oak/albedo.png"
+          },
+          {
+            "current": {
+              "bytes": 1004,
+              "sha256": "def76408657072b75b389afadac00d5f7233105a81a4c07e75c88563519b3e85"
+            },
+            "destination": "res://assets/materials/library/wood_oak/albedo.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1156,
+              "sha256": "c106ec6d5b62a2d0087edae27cf7baf1763ce85e82c4d1f4aeef0db4f2cbc388"
+            }
+          },
+          {
+            "current": {
+              "bytes": 431190,
+              "sha256": "0eefeab5894cb600824a0fa0af81daa0b78d5e4c60c0701a774391451c017973"
+            },
+            "destination": "res://assets/materials/library/wood_oak/normal.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1454424,
+              "sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/wood_oak/normal.png"
+          },
+          {
+            "current": {
+              "bytes": 1005,
+              "sha256": "4409550b23f418b27ed2a484d50bbb06b9fedf703f60db3cdd837c1a9fa374cf"
+            },
+            "destination": "res://assets/materials/library/wood_oak/normal.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1157,
+              "sha256": "c8516dd22dfc90b86c2f4e2eee4206de6c08fe72ddbaf49134dd498259e7eb3a"
+            }
+          },
+          {
+            "current": {
+              "bytes": 322741,
+              "sha256": "6fc1aab66440e8debbfb2e5c41a91def954c8f281c728c11d4877ec7099ca322"
+            },
+            "destination": "res://assets/materials/library/wood_oak/orm.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 718477,
+              "sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/wood_oak/orm.png"
+          },
+          {
+            "current": {
+              "bytes": 994,
+              "sha256": "43d04806e292e62ed85d6a5899486683bd9823900b480defae9b3e9d7e52eb66"
+            },
+            "destination": "res://assets/materials/library/wood_oak/orm.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 1141,
+              "sha256": "59decc810ea8017b62ee579f452e9364358422943653dc66baa4cb89a5988743"
+            }
+          },
+          {
+            "current": {
+              "bytes": 332845,
+              "sha256": "019765e275dcbca30f76b72218a565f9d2aa4eaad12092fa16bfb7d835d60de2"
+            },
+            "destination": "res://assets/materials/library/wood_oak/depth.png",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 686402,
+              "sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+            },
+            "review_source": "res://assets/materials/runtime_candidates/wood_oak/depth.png"
+          },
+          {
+            "current": {
+              "bytes": 952,
+              "sha256": "9a09dff7114134ff6c41cdf5dad441ffc116320640b4ba405ca1f469c9403d5e"
+            },
+            "destination": "res://assets/materials/library/wood_oak/depth.png.import",
+            "operation": "replace",
+            "proposed": {
+              "bytes": 924,
+              "sha256": "9c7c3475b84ad69dc37dc45c23f5bf9e39e1c03b23faa05f21fd3481acb4a7e4"
+            }
+          }
+        ],
+        "id": "wood_oak",
+        "manifest_sha256": "95103eb988584686c88c4537be434bbb96499946130c9038259d688c60da8b45",
+        "net_bytes": 2132580,
+        "owner_decision_required": true,
+        "proposed_action": "replace_original",
+        "proposed_bytes": 4432374,
+        "review_resource": "res://assets/materials/runtime_candidates/wood_oak/material.tres",
+        "revision": "refinedrgb_95103eb98858",
+        "source_sha256": "3f60fb1eef661c2e4904cdd98b91fbb37036dc7db12197735565f61d4b8e927b"
+      }
+    ],
+    "missing_catalog_ids": [],
+    "unmapped_library_ids": [],
+    "unselected_catalog_ids": [
+      "fabric_denim",
+      "gravel_ground",
+      "rubber_industrial",
+      "technical_emissive",
+      "technical_glass"
+    ]
+  },
+  "next_actions": [
+    {
+      "action": "Resolve checkpoint identity/eligibility, output review/disclosures, third-party and contributor rights, and explicit asset distribution license. Record owner review for all 18.",
+      "current": {
+        "details": {
+          "owner_review_required": [
+            "Confirm the license applicable to the actual downloaded checkpoints and eligibility at time of use.",
+            "Review outputs for unlawful or infringing content and keep the record; verify disclosure requirements.",
+            "Decide an explicit asset distribution license distinct from model weights and code; assess third-party rights.",
+            "Confirm contributor permissions and public release decision."
+          ],
+          "pending_materials": 18,
+          "release_status": "blocked_pending_owner_review"
+        },
+        "status": "blocked"
+      },
+      "gate": "rights"
+    },
+    {
+      "action": "Obtain explicit owner approval of selected revision, license and per-ID replacement/population; preserve review-only default until approved.",
+      "current": {
+        "reason": "No explicit approved asset license and release decision in reviewed snapshot",
+        "status": "blocked"
+      },
+      "gate": "owner_release_decision"
+    },
+    {
+      "action": "Transfer verified selection locally and run native exported game route, material/texture identity and repeatable GPU/CPU frame tests on physical RTX4070.",
+      "current": {
+        "reason": "No qualified physical RTX4070 evidence in reviewed snapshot",
+        "status": "missing"
+      },
+      "gate": "physical_rtx4070"
+    },
+    {
+      "action": "Complete sustained mobile gameplay, touch controls and additional Android/iOS device qualification; preserve existing Mi 10 Pro smoke/soak as limited evidence.",
+      "current": {
+        "reason": "Android gallery, architecture and exported native Arena Lab scripted route passed; sustained gameplay, touch controls, additional device and iOS remain unqualified",
+        "status": "missing"
+      },
+      "gate": "physical_mobile"
+    },
+    {
+      "action": "Qualify real gameplay, streaming, multiplayer, UV/shadow correctness and complete game export budgets.",
+      "current": {
+        "reason": "Local Linux and Android Arena Lab exports passed scripted movement; production gameplay, streaming and multiplayer remain unqualified",
+        "status": "missing"
+      },
+      "gate": "full_game_integration"
+    },
+    {
+      "action": "Design explicit candidate-backed recipe/provenance and reproducible master build contract; do not claim RGB candidates were generated by old procedural recipes. Preserve all logical IDs/surface/gameplay/acoustics; remove native field only if polymer replacement approved. Pending four need valid recipe/relief on original conversion.",
+      "current": {
+        "status": "blocked"
+      },
+      "gate": "catalog_migration"
+    },
+    {
+      "action": "Approve reversible backup/rollback of existing masters and catalogue, UID/sidecar migration and desktop/mobile reimports; validate production tests, pack resource exclusions and hashes before any promotion.",
+      "current": {
+        "status": "blocked"
+      },
+      "gate": "atomic_install_design"
+    }
+  ],
+  "promotion_ready": false,
+  "publication_ready": false,
+  "qualification": "Read-only hypothetical destination mapping, not approval or a deployable recipe",
+  "readiness_gates": {
+    "arena_lab_review": {
+      "details": {
+        "runs": 2,
+        "scope": "live solo Arena Lab, optional material review; not full game integration"
+      },
+      "status": "pass"
+    },
+    "arena_training_smoke": {
+      "details": {
+        "bots_per_run": 3,
+        "runs": 2,
+        "scope": "live combat smoke; nonidentical outcomes/focus; exit cleanup warning under investigation"
+      },
+      "status": "pass"
+    },
+    "desktop_compression_and_pack": {
+      "details": {
+        "desktop_imports": 72,
+        "gpu": "RTX 3060",
+        "linux_pack_textures": 72,
+        "mixed_runs": 4,
+        "mobile_format_imports": 54,
+        "scope": "isolated review only"
+      },
+      "status": "pass"
+    },
+    "exact_selection": {
+      "details": {
+        "materials": 18,
+        "sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53"
+      },
+      "status": "pass"
+    },
+    "full_game_integration": {
+      "reason": "Local Linux and Android Arena Lab exports passed scripted movement; production gameplay, streaming and multiplayer remain unqualified",
+      "status": "missing"
+    },
+    "local_transfer": {
+      "details": {
+        "archive_sha256": "3cd1de9927b197ce8073fe7d1d912c599ff2802798163a869da7407bca619e41",
+        "closure": 38,
+        "files": 302,
+        "scope": "verified local archive and quarantine; no actual second-device transfer",
+        "selected": 18,
+        "transfer_manifest_sha256": "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c"
+      },
+      "status": "pass"
+    },
+    "native_game_linux": {
+      "details": {
+        "materials": 6,
+        "scope": "exported Linux local arena; not full production gameplay",
+        "surfaces": 34,
+        "ticks": 303
+      },
+      "status": "pass"
+    },
+    "native_metric_game_cross_platform": {
+      "details": {
+        "metric_surfaces": 14,
+        "platforms": [
+          "Linux RTX3060",
+          "Android Mi 10 Pro"
+        ],
+        "scope": "exported local scripted movement, not full production or touch controls",
+        "ticks": 303
+      },
+      "status": "pass"
+    },
+    "native_runtime_library": {
+      "details": {
+        "materials": 18,
+        "scope": "exported desktop native resources, not production promotion",
+        "textures": 72
+      },
+      "status": "pass"
+    },
+    "owner_release_decision": {
+      "reason": "No explicit approved asset license and release decision in reviewed snapshot",
+      "status": "blocked"
+    },
+    "physical_android_architecture": {
+      "details": {
+        "objects": 47,
+        "scope": "physical Android moving camera, static geometry, not gameplay",
+        "seconds": 30.004293,
+        "textures": 72
+      },
+      "status": "pass"
+    },
+    "physical_android_gallery_60s": {
+      "details": {
+        "frames": 2701,
+        "scope": "physical Android animated gallery, not sustained gameplay or iOS qualification",
+        "seconds": 60.001025
+      },
+      "status": "pass"
+    },
+    "physical_android_smoke": {
+      "details": {
+        "device": "Mi 10 Pro",
+        "renderer": "mobile",
+        "scope": "physical Android local APK load/draw smoke only; not full mobile qualification",
+        "textures": 72
+      },
+      "status": "pass"
+    },
+    "physical_mobile": {
+      "reason": "Android gallery, architecture and exported native Arena Lab scripted route passed; sustained gameplay, touch controls, additional device and iOS remain unqualified",
+      "status": "missing"
+    },
+    "physical_rtx4070": {
+      "reason": "No qualified physical RTX4070 evidence in reviewed snapshot",
+      "status": "missing"
+    },
+    "recipient_rehearsal": {
+      "details": {
+        "scope": "local rehearsal on RTX 3060; not second-device evidence",
+        "textures": 72
+      },
+      "status": "pass"
+    },
+    "rights": {
+      "details": {
+        "owner_review_required": [
+          "Confirm the license applicable to the actual downloaded checkpoints and eligibility at time of use.",
+          "Review outputs for unlawful or infringing content and keep the record; verify disclosure requirements.",
+          "Decide an explicit asset distribution license distinct from model weights and code; assess third-party rights.",
+          "Confirm contributor permissions and public release decision."
+        ],
+        "pending_materials": 18,
+        "release_status": "blocked_pending_owner_review"
+      },
+      "status": "blocked"
+    },
+    "source_audit": {
+      "details": {
+        "audited_candidates": 56,
+        "closure": 38,
+        "selected": 18,
+        "source_identity_verified": true
+      },
+      "status": "pass"
+    }
+  },
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "schema_version": 1,
+  "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+  "technical_review_pass": true,
+  "writes_performed": false
+}
