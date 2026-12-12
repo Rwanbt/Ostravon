@@ -359,6 +359,7 @@ func _build_start_page() -> void:
 	groom_density_row.add_child(groom_guide_density)
 	groom_guide_density.select(1)
 	groom_density_row.hide()
+	length_slider = _slider(controls,"Longueur",0.01,0.4,0.005,0.12,"cm",100.0)
 	groom_style_controls = VBoxContainer.new()
 	controls.add_child(groom_style_controls)
 	groom_front_lift = _groom_start_spin("Volume frontal",0.0,20.0,1.0,10.0," mm")
@@ -378,7 +379,6 @@ func _build_start_page() -> void:
 		groom_density_row.visible = index==1
 		groom_style_controls.visible = index==1
 	)
-	length_slider = _slider(controls,"Longueur",0.01,0.4,0.005,0.12,"cm",100.0)
 	_button(controls,"Nouvelle coiffure",_confirm_new_groom)
 	_note(controls,"Nouvelle coiffure remplace tous les guides. Les courbes serrées demandent une résolution suffisante.")
 
