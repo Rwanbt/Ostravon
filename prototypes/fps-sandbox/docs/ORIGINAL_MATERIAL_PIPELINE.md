@@ -595,3 +595,21 @@ Galerie GPU réelle des 13 nouveaux candidats : `tests/material_family_rgb_galle
 ```sh
 godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_family_rgb_gallery_probe.gd -- res://.godot/material-family-rgb/gallery-jobs.json res://.godot/new-family-gallery
 ```
+
+## P3 — Affinage perceptuel par familles — 12 décembre 2026
+
+Deux workers ont réalisé des traitements déterministes en parallèle, à partir de cartes parentes RGB immuables. `refine_rgb_perceptual.py` : six matériaux d'équipement, correction de luminance basse fréquence par filtrage gaussien périodique en espace linéaire, moyenne de couleur contrainte, amplitude bornée et repli déterministe si raccord hors seuil. Les quatre cartes géométriques/ORM sont inchangées ; orientation des fibres et anisotropie native conservées. `refine_rgb_environment.py` : neuf matériaux, gain basse fréquence borné, correction des contours sombres de l'asphalte et désaturation pondérée par le masque d'oxyde existant. L'asphalte et le béton brut réduisent le contraste de hauteur autour de 0,5 de respectivement 35 % et 10 % ; normales métriques et profondeur sont régénérées. Tous les ORM sont inchangés. Ce sont des choix artistiques, pas du de-lighting physique mesuré.
+
+Nouveau contrat `family-refined-rgb-v1` / `refinedrgb_<manifest_sha12>`, avec source originale identique, identité du parent, SHA du manifeste parent et des recettes, cartes et statistiques. `prepare_refined_rgb.py` valide complètement le parent, reconstruit les cartes, vérifie les raccords au seuil 1,5 et stage une nouvelle révision sans écrasement. L'audit vérifie la filiation ; le chargeur Godot vérifie les empreintes des recettes et le parent réel avant de charger le candidat. Les contrats antérieurs restent valides ; l'import original continue de sélectionner la révision initiale pour la revalidation et n'est pas confondu avec une reconstruction raffinée.
+
+15 révisions raffinées produites et validées (15 IDs non legacy), 45 révisions avec original, 18/18 identités alimentées, 0 erreur d'audit et 0 doublon inter-ID. Ecart-type de luminance linéaire après filtre large circulaire rayon 64 px : baisse de 82,7 % aluminium/polymère, 76 % carbone, 74,5 % tissu, 63,2 % acier brossé, 50,3 % sable, 39,5 % chêne, 39,1 % terre, 34,7 % roche, 23,7 % herbe ; rapport du résidu fin (rayon 4 px) après/avant 0,955–1,002 selon matériau. Ces statistiques ne mesurent ni le réalisme ni la variation d'environnement souhaitable. Le seuil de raccord reste inchangé.
+
+Galerie réelle sur RTX3060 : 15 comparaisons parent/raffinement × 2 distances × 2 côtés = 60 captures 960×540 vérifiées, sous le même éclairage neutre. Rapport `docs/material-evidence/refined-family-rgb-gallery-rtx3060.json` ; planches locales `.godot/material-family-rgb/refinement/{environment,equipment}-comparison.jpg`. Bandes aluminium/polymère/acier nettement atténuées, quadrillage carbone/tissu encore présent, asphalte toujours trop proche d'un agrégat grossier, variation macro du terrain nécessaire, corrosion plus douce. Pas de score de réalisme, d'A/B/A, de test de mouvement ou de benchmark. 21 tests Python ciblés et 157 assertions Godot passent ; réimport réel asphalte idempotent.
+
+```sh
+python tools/materials/prepare_refined_rgb.py assets/materials/source/candidates/asphalt_road/organicrgb_ffb899026324
+python3 tools/materials/audit_family_rgb_batch.py --require-complete
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_family_rgb_gallery_probe.gd -- res://.godot/material-family-rgb/refinement/gallery-jobs.json res://.godot/refined-gallery-new
+```
+
+Suite : correction des raccords perceptuels directionnels et des mipmaps/filtrage, nouvelle source asphalte plus fine si nécessaire, variantes artistiques structurées brique/pavé/enduit, variation spatiale terrain. Puis qualification des imports GPU compressés, scènes mixtes, budgets et RTX4070. Aucune promotion de maître ni merge dev.

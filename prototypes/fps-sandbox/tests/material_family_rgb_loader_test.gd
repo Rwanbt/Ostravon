@@ -169,6 +169,50 @@ func _tamper(id: String) -> void:
 	_expect(_write(map_path, original_map), id + ": restore map")
 
 
+func _refined_lineage() -> void:
+	var id := "steel_plate"
+	var fixture: Dictionary = _fixtures[id]
+	var path := FIXTURE_ROOT.path_join(id)
+	var parent: String = fixture["revision"]
+	var parent_path := path.path_join(parent)
+	var m: Dictionary = fixture["manifest"].duplicate(true)
+	m["contract"] = "family-refined-rgb-v1"
+	m["recipe_sha256"] = GeneratedPlasterPreview.REFINED_RGB_SHA
+	m["algorithm"] = "refine_rgb_perceptual"
+	m["parent_revision"] = parent
+	m["parent_manifest_sha256"] = _sha(fixture["bytes"])
+	m["dependency_hashes"] = {
+		"prepare_refined_rgb.py": GeneratedPlasterPreview.REFINED_RGB_SHA,
+		"refine_rgb_perceptual.py": GeneratedPlasterPreview.REFINED_ALGORITHMS["refine_rgb_perceptual"],
+		"prepare_generated_plaster.py": GeneratedPlasterPreview.RECIPE_SHA,
+		"prepare_native_4k.py": GeneratedPlasterPreview.REFINED_SEAM_SHA,
+	}
+	var bytes := JSON.stringify(m).to_utf8_buffer()
+	var rev := "refinedrgb_" + _sha(bytes).substr(0, 12)
+	var folder := path.path_join(rev)
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder)) != OK:
+		_expect(false, "create refined fixture")
+		return
+	for key: String in m["files"]:
+		_expect(_write(folder.path_join(key), FileAccess.get_file_as_bytes(parent_path.path_join(key))), "copy fixture " + key)
+	_expect(_write(folder.path_join("manifest.json"), bytes), "write refined manifest")
+	var review := GeneratedPlasterPreview.new()
+	_expect(review.load_candidate(rev, path, StringName(id)) == OK and review.material != null, "refined fixture loads with verified parent")
+	var changed := m.duplicate(true)
+	changed["parent_manifest_sha256"] = "0".repeat(64)
+	var bad_bytes := JSON.stringify(changed).to_utf8_buffer()
+	var bad_rev := "refinedrgb_" + _sha(bad_bytes).substr(0, 12)
+	var dir := DirAccess.open(path)
+	_expect(_write(folder.path_join("manifest.json"), bad_bytes) and dir.rename(rev,bad_rev) == OK, "rehashed bad parent fixture")
+	_expect(review.load_candidate(bad_rev,path,StringName(id)) != OK and review.material == null, "reject wrong parent digest")
+	changed = m.duplicate(true)
+	changed["dependency_hashes"]["refine_rgb_perceptual.py"] = "0".repeat(64)
+	bad_bytes = JSON.stringify(changed).to_utf8_buffer()
+	var bad_rev2 := "refinedrgb_" + _sha(bad_bytes).substr(0,12)
+	_expect(_write(path.path_join(bad_rev).path_join("manifest.json"),bad_bytes) and dir.rename(bad_rev,bad_rev2)==OK, "rehashed wrong algorithm fixture")
+	_expect(review.load_candidate(bad_rev2,path,StringName(id)) != OK and review.material == null, "reject wrong algorithm digest")
+
+
 func _check_lab(lab: Node) -> void:
 	for id: String in PENDING:
 		var idx: int = lab._ids.find(StringName(id))
@@ -233,6 +277,7 @@ func _run() -> void:
 		_reject_case(id, "pattern", "organic" if id == "steel_plate" else "directional")
 		_reject_case(id, "contract", "terrain-original-rgb-v1" if id == "steel_plate" else "equipment-original-rgb-v1")
 		_reject_case(id, "recipe_sha256", "0".repeat(64))
+	_refined_lineage()
 	var lab = load("res://labs/material_lab/material_lab.tscn").instantiate()
 	lab._structured_review_root = FIXTURE_ROOT
 	root.add_child(lab)

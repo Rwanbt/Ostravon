@@ -14,7 +14,7 @@ var _output := ""
 var _report: Dictionary = {}
 var _sha_pattern := RegEx.create_from_string("^[0-9a-f]{64}$")
 var _path_pattern := RegEx.create_from_string("^res://[.]godot/([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+([.][a-zA-Z0-9_-]+)?$")
-var _revision_pattern := RegEx.create_from_string("^(organicrgb|equipmentrgb|terrainrgb)_[0-9a-f]{12}$")
+var _revision_pattern := RegEx.create_from_string("^(organicrgb|equipmentrgb|terrainrgb|refinedrgb)_[0-9a-f]{12}$")
 
 
 func _initialize() -> void:
@@ -72,7 +72,7 @@ func _validate_entries(data: Variant, catalog: MaterialCatalog) -> bool:
 		var profile := GeneratedPlasterPreview.rgb_profile(id)
 		if not catalog.has(id) or profile.is_empty() or _revision_pattern.search(item["revision"]) == null:
 			return false
-		if not item["revision"].begins_with(profile[4]) or _sha_pattern.search(item["source_sha256"]) == null:
+		if (not item["revision"].begins_with(profile[4]) and not item["revision"].begins_with("refinedrgb_")) or _sha_pattern.search(item["source_sha256"]) == null:
 			return false
 		var key := "%s/%s" % [id, item["revision"]]
 		if seen.has(key):
@@ -148,7 +148,7 @@ func _capture(material: BaseMaterial3D, record: Dictionary, camera: Dictionary, 
 		return false
 	_report["cases"].append({"id": record["id"], "revision": record["revision"],
 		"source_sha256": record["source_sha256"], "candidate_manifest_sha256": record["candidate_manifest_sha256"],
-		"side": side, "label": "A / maître actuel" if side == "a" else "B / candidat RGB non qualifié",
+		"side": side, "label": record.get("baseline_label", "A / maître actuel") if side == "a" else "B / candidat RGB non qualifié",
 		"comparison": record["comparison"], "camera": camera.duplicate(true),
 		"file": filename, "sha256": digest, "uv1_scale": _vector(material.uv1_scale),
 		"anisotropy_enabled": material.anisotropy_enabled, "anisotropy": material.anisotropy})
@@ -259,10 +259,21 @@ func _run() -> void:
 			return
 		var entry := catalog.entry(id)
 		var base := MaterialVisuals.load_master(catalog, id)
+		var parent_revision := ""
+		var parent_sha := ""
+		if revision.begins_with("refinedrgb_"):
+			parent_revision = candidate_manifest["parent_revision"]
+			parent_sha = candidate_manifest["parent_manifest_sha256"]
+			var parent := GeneratedPlasterPreview.new()
+			if parent.load_candidate(parent_revision, path, id) != OK or parent.source_sha != review.source_sha:
+				_fail("Refinement parent missing: " + revision)
+				return
+			base = parent.material
 		var record := {"id": str(id), "revision": revision, "source_sha256": review.source_sha,
 			"candidate_manifest_sha256": manifest_sha, "baseline_available": base != null,
-			"baseline_resource": base.resource_path if base != null else "",
-			"catalog_visual_kind": entry.get("visual_kind"), "comparison": "A/B" if base != null else "B-only (no A master)"}
+			"baseline_resource": base.resource_path if base != null else "", "parent_revision":parent_revision,"parent_manifest_sha256":parent_sha,
+			"baseline_label":"A / candidat parent" if not parent_revision.is_empty() else "A / maître actuel",
+			"catalog_visual_kind": entry.get("visual_kind"), "comparison": "parent/refinement A/B" if not parent_revision.is_empty() else ("A/B" if base != null else "B-only (no A master)")}
 		_report["materials"].append(record)
 		expected_captures += 4 if base != null else 2
 		for wide: bool in [false, true]:

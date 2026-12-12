@@ -83,6 +83,8 @@ def read_manifest(path):
 
 def spec(family, mid, prefix):
     if family != "legacy":
+        if prefix == "refinedrgb":
+            return "family-refined-rgb-v1", 1, "candidate", "manifest", BASE_FILES
         require(prefix == family+"rgb", "Unexpected family revision prefix")
         return family+"-original-rgb-v1", 1, "candidate", "manifest", BASE_FILES
     require(prefix in LEGACY_VARIANTS, "Unknown legacy original contract")
@@ -124,7 +126,12 @@ def validate_metadata(m, family, mid, prefix):
     deps = m.get("dependency_hashes")
     recipe = "prepare_"+family+"_rgb.py"
     expected = {recipe,"prepare_generated_plaster.py","prepare_native_4k.py"}
-    if family == "equipment":
+    if prefix == "refinedrgb":
+        algorithm = "refine_rgb_perceptual" if mid in {"aluminum_painted","technical_polymer","carbon_composite","fabric_technical","steel_plate","wood_oak"} else "refine_rgb_environment"
+        require(m.get("algorithm")==algorithm, "Unexpected refinement algorithm")
+        recipe = "prepare_refined_rgb.py"
+        expected = {recipe,algorithm+".py","prepare_generated_plaster.py","prepare_native_4k.py"}
+    elif family == "equipment":
         expected.add("prepare_organic_rgb.py")
     require(isinstance(deps,dict) and set(deps)==expected and all(map(is_digest,deps.values()))
             and m.get("recipe_sha256")==deps[recipe], "Invalid dependency digest declaration")
@@ -167,6 +174,11 @@ def inspect_candidate(folder, family, mid):
     validate_metadata(m,family,mid,prefix)
     for name in sorted(names):
         require(is_digest(files[name]) and sha(folder/name)==files[name], "File hash mismatch: "+name)
+    if prefix=="refinedrgb":
+        parent = m.get("parent_revision")
+        require(isinstance(parent,str) and re.fullmatch(family+r"rgb_[0-9a-f]{12}",parent) is not None, "Invalid parent revision")
+        record = inspect_candidate(folder.parent/parent,family,mid)
+        require(record["manifest_sha256"]==m.get("parent_manifest_sha256") and record["source_sha256"]==source_sha and record["origin_declared"]==m["origin_declared"] and record["rights_declared"]==m["rights_declared"], "Refinement lineage mismatch")
     return {"revision":folder.name,"contract":contract or "legacy implicit schema",
             "manifest_sha256":manifest_sha,"source_sha256":source_sha,
             "origin_declared":m["origin_declared"],"rights_declared":m["rights_declared"],

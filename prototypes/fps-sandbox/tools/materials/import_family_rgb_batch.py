@@ -92,7 +92,7 @@ def process_job(job, root, row):
     incoming = root/"incoming"/(mid+"_original.png")
     if incoming.exists() or incoming.is_symlink():
         require(sha(incoming,SOURCE_LIMIT)==job["sha256"], "Canonical incoming source differs")
-    same = [c for c in row["candidates"] if c["source_sha256"]==job["sha256"]]
+    same = [c for c in row["candidates"] if c["source_sha256"]==job["sha256"] and not c["revision"].startswith("refinedrgb_")]
     if same:
         for candidate in same:
             require(candidate["origin_declared"]==job["origin"]

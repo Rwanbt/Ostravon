@@ -23,6 +23,13 @@ const TERRAIN_RGB := {
 	"sand_dry": [1.5, 0.012, "organic"],
 	"grass_ground": [2.51, 0.018, "organic"],
 }
+const REFINED_RGB_SHA := "45550d78ee7d29a1640caf8170c4118fd1a675feb605330cb2ab2de9f79457a0"
+const REFINED_PERCEPTUAL_IDS := ["aluminum_painted", "technical_polymer", "carbon_composite", "fabric_technical", "steel_plate", "wood_oak"]
+const REFINED_ALGORITHMS := {
+	"refine_rgb_perceptual": "d37d5c727d74bdf85fc366be0e28c12fb7074802d37688355938f0eb38c0853b",
+	"refine_rgb_environment": "2fcd646680a91d41740cfc7d66fd18b2275bb7aa9bd54fc7ec343beb07ce7436",
+}
+const REFINED_SEAM_SHA := "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1"
 const ROOT := "res://assets/materials/source/candidates/plaster_aged"
 const RECIPE_SHA := "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6"
 const STRUCTURED := {
@@ -78,7 +85,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro|organicrgb|equipmentrgb|terrainrgb)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro|organicrgb|equipmentrgb|terrainrgb|refinedrgb)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -103,6 +110,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var structured := STRUCTURED.has(str(id))
 	var family_profile := rgb_profile(id)
 	var organic_rgb := not family_profile.is_empty()
+	var refined := organic_rgb and name.begins_with("refinedrgb_")
 	if id != &"plaster_aged" and not structured and not organic_rgb:
 		return _reject("Matériau non pris en charge.")
 	var contract: Array = STRUCTURED.get(str(id), [])
@@ -114,7 +122,7 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 		tile_m = family_profile[0]
 		relief = family_profile[1]
 		pattern = family_profile[2]
-		recipe_sha = family_profile[3]
+		recipe_sha = REFINED_RGB_SHA if refined else family_profile[3]
 	var maps := MAPS.duplicate()
 	if structured:
 		maps.append("mask.png")
@@ -131,11 +139,11 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var data: Variant = JSON.parse_string(manifest_bytes.get_string_from_utf8())
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
-	if organic_rgb and not name.begins_with(family_profile[4]):
+	if organic_rgb and not refined and not name.begins_with(family_profile[4]):
 		return _reject("Révision organique invalide.")
 	if name.begins_with("relief_") or name.begins_with("reliefrgb_") or name.begins_with("reliefmicro_"):
 		return _load_relief_study(name, id, path, dir, data, manifest_bytes)
-	if organic_rgb and (data.get("contract") != family_profile[5] or data.get("schema_version") != 1):
+	if organic_rgb and (data.get("contract") != ("family-refined-rgb-v1" if refined else family_profile[5]) or data.get("schema_version") != 1):
 		return _reject("Contrat RGB organique invalide.")
 	var micro: bool = data.get("schema_version") == 2
 	var native_2k: bool = data.get("schema_version") == 3
@@ -168,9 +176,29 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 		var manifest_hash := HashingContext.new()
 		manifest_hash.start(HashingContext.HASH_SHA256)
 		manifest_hash.update(manifest_bytes)
-		expected_name = family_profile[4] + manifest_hash.finish().hex_encode().substr(0, 12)
+		expected_name = ("refinedrgb_" if refined else family_profile[4]) + manifest_hash.finish().hex_encode().substr(0, 12)
 	if not digest is String or sha_pattern.search(digest) == null or name != expected_name:
 		return _reject("Identité de révision invalide.")
+	if refined:
+		var algorithm := "refine_rgb_perceptual" if str(id) in REFINED_PERCEPTUAL_IDS else "refine_rgb_environment"
+		var deps: Variant = data.get("dependency_hashes")
+		if data.get("algorithm") != algorithm or not deps is Dictionary or deps.size() != 4 \
+				or deps.get("prepare_refined_rgb.py") != REFINED_RGB_SHA or deps.get(algorithm + ".py") != REFINED_ALGORITHMS[algorithm] \
+				or deps.get("prepare_generated_plaster.py") != RECIPE_SHA or deps.get("prepare_native_4k.py") != REFINED_SEAM_SHA:
+			return _reject("Algorithme de raffinement non reconnu.")
+		var parent_name: Variant = data.get("parent_revision")
+		if not parent_name is String or RegEx.create_from_string("^" + family_profile[4] + "[0-9a-f]{12}$").search(parent_name) == null:
+			return _reject("Parent de raffinement invalide.")
+		var parent_path := root.path_join(parent_name).path_join("manifest.json")
+		if FileAccess.get_sha256(parent_path) != data.get("parent_manifest_sha256"):
+			return _reject("Empreinte du parent invalide.")
+		var parent := GeneratedPlasterPreview.new()
+		if parent.load_candidate(parent_name, root, id) != OK or parent.source_sha != digest:
+			return _reject("Parent de raffinement non vérifié.")
+		var parent_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(parent_path))
+		if not parent_data is Dictionary or FileAccess.get_sha256(parent_path) != data.get("parent_manifest_sha256") \
+				or parent_data.get("origin_declared") != data.get("origin_declared") or parent_data.get("rights_declared") != data.get("rights_declared"):
+			return _reject("Provenance du parent incohérente.")
 	for field: String in ["origin_declared", "rights_declared"]:
 		if not data.get(field) is String or data[field].strip_edges().is_empty():
 			return _reject("Provenance manquante.")

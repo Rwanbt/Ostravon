@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import shutil
 import unittest
 
 from audit_family_rgb_batch import BASE_FILES, FAMILIES, audit, inspect_candidate
@@ -73,6 +74,31 @@ class BatchAuditTests(unittest.TestCase):
                 stream.write(b" ")
             with self.assertRaisesRegex(ValueError,"Revision digest"):
                 inspect_candidate(path,"organic","concrete_smooth")
+
+    def test_refined_lineage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            parent=candidate(root)
+            raw=(parent/"manifest.json").read_bytes()
+            m=json.loads(raw)
+            m.update(contract="family-refined-rgb-v1", parent_revision=parent.name,
+                     parent_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                     algorithm="refine_rgb_environment")
+            m["dependency_hashes"]={key:"a"*64 for key in ("prepare_refined_rgb.py",
+                "refine_rgb_environment.py","prepare_generated_plaster.py","prepare_native_4k.py")}
+            payload=json.dumps(m).encode()
+            refined=parent.parent/("refinedrgb_"+hashlib.sha256(payload).hexdigest()[:12])
+            shutil.copytree(parent,refined)
+            (refined/"manifest.json").write_bytes(payload)
+            self.assertEqual(inspect_candidate(refined,"organic","concrete_smooth")["source_sha256"],m["source_sha256"])
+            self.assertEqual(audit(root)["candidate_count"],2)
+            m["parent_manifest_sha256"]="0"*64
+            payload=json.dumps(m).encode()
+            (refined/"manifest.json").write_bytes(payload)
+            refined=refined.rename(parent.parent/("refinedrgb_"+hashlib.sha256(payload).hexdigest()[:12]))
+            with self.assertRaisesRegex(ValueError,"lineage"):
+                inspect_candidate(refined,"organic","concrete_smooth")
+            self.assertEqual(audit(root)["error_count"],1)
 
     def test_fixture_declaration_and_symlinks_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
