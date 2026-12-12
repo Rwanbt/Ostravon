@@ -70,6 +70,12 @@ func _check_main_menu() -> void:
 	_expect(_count_pad(&"ui_accept", JOY_BUTTON_A) == 1 and _count_pad(&"ui_cancel", JOY_BUTTON_B) == 1,
 		"One gamepad A/B event per UI action after repeated installs")
 	var buttons: Array[Node] = menu._buttons.get_children()
+	var settings_button: Button = null
+	for node: Node in buttons:
+		if (node as Button).text == "Paramètres":
+			settings_button = node
+	if not _expect(settings_button != null, "Main menu exposes the settings action"):
+		return
 	_expect(root.gui_get_focus_owner() == buttons[0], "Main menu seeds the first action")
 	for index in range(1, buttons.size()):
 		_press(&"ui_down")
@@ -78,7 +84,7 @@ func _check_main_menu() -> void:
 			"D-pad down reaches main action %d" % index)
 	_press(&"ui_up")
 	await _settle(2)
-	_expect(root.gui_get_focus_owner() == buttons[4], "D-pad up returns to the settings action")
+	_expect(root.gui_get_focus_owner() == settings_button, "D-pad up returns to the settings action")
 	_push_pad(JOY_BUTTON_A)
 	await _settle(3)
 	_expect(menu._settings.visible, "Pad A opens the settings overlay")
@@ -98,7 +104,7 @@ func _check_main_menu() -> void:
 	_push_pad(JOY_BUTTON_B)
 	await _settle(3)
 	_expect(not menu._settings.visible, "Pad B closes the settings overlay")
-	_expect(root.gui_get_focus_owner() == buttons[4], "Closing settings restores the opener action")
+	_expect(root.gui_get_focus_owner() == settings_button, "Closing settings restores the opener action")
 	var restored := true
 	for button: Node in buttons:
 		if (button as Control).focus_mode == Control.FOCUS_NONE:
@@ -109,7 +115,7 @@ func _check_main_menu() -> void:
 	_expect(menu._settings.visible, "Pad A reopens the settings overlay")
 	_push_key(KEY_ESCAPE)
 	await _settle(3)
-	_expect(not menu._settings.visible and root.gui_get_focus_owner() == buttons[4],
+	_expect(not menu._settings.visible and root.gui_get_focus_owner() == settings_button,
 		"Escape still closes settings and restores the opener")
 
 
