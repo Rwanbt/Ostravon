@@ -5,6 +5,7 @@ const Scene=preload("res://labs/material_lab/material_realism_scene.gd")
 const Passage=preload("res://labs/material_lab/realism_industrial_passage.gd")
 const Art=preload("res://labs/material_lab/industrial_art_direction.gd")
 const ArtLight=preload("res://labs/material_lab/industrial_art_lighting.gd")
+const Cinematic=preload("res://systems/lighting/cinematic_lighting.gd")
 const Bounce=preload("res://labs/material_lab/industrial_bounce_lighting.gd")
 const PlayerScene=preload("res://player/fps_player.tscn")
 const SPAWN:=Vector3(0,0.04,5.5)
@@ -19,6 +20,8 @@ var gi_enabled:=false
 var _notice:Label
 var material_weathered:=true
 var art_enabled:=false
+var cinematic:=Cinematic.new()
+var cinematic_index:=-1
 var art_report:Dictionary={}
 var _review_meshes:Array[MeshInstance3D]=[]
 var _clean_materials:Array[Material]=[]
@@ -93,12 +96,13 @@ func _ready()->void:
 
 func _refresh_notice()->void:
 	if _notice!=null:
-		_notice.text="REVUE MATIÈRE / FPS LOCAL   F6 : GI "+("ON" if gi_enabled else "OFF")+"   F7 : ATH   F8 : "+("VIEILLI" if material_weathered else "PROPRE")+"   F9 : "+("ART V2" if art_enabled else "ART V1")+"   Échap : pause"
+		_notice.text="REVUE MATIÈRE / FPS LOCAL   F6 : GI "+("ON" if gi_enabled else "OFF")+"   F7 : ATH   F8 : "+("VIEILLI" if material_weathered else "PROPRE")+"   F9 : "+("ART V2" if art_enabled else "ART V1")+"   F10 : "+("CINÉ "+Cinematic.Presets.NAMES[cinematic_index] if cinematic_index>=0 else "CINÉ OFF")+"   Échap : pause"
 
 func _unhandled_key_input(event:InputEvent)->void:
 	if not ready_ok or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.physical_keycode==KEY_F6:
+		set_cinematic_state(-1)
 		if art_enabled: set_art_state(false)
 		if Bounce.apply(sun,not gi_enabled):
 			gi_enabled=not gi_enabled
@@ -114,6 +118,9 @@ func _unhandled_key_input(event:InputEvent)->void:
 		get_viewport().set_input_as_handled()
 	elif event.physical_keycode==KEY_F9:
 		set_art_state(not art_enabled)
+		get_viewport().set_input_as_handled()
+	elif event.physical_keycode==KEY_F10:
+		set_cinematic_state(-1 if cinematic_index==2 else cinematic_index+1)
 		get_viewport().set_input_as_handled()
 
 func _prepare_material_toggle(lib:Dictionary)->bool:
@@ -137,6 +144,7 @@ func _prepare_material_toggle(lib:Dictionary)->bool:
 	return valid
 
 func set_material_state(weathered:bool)->bool:
+	set_cinematic_state(-1)
 	if art_enabled and not set_art_state(false): return false
 	if not ready_ok or _review_meshes.size()!=_clean_materials.size() or _review_meshes.size()!=_aged_materials.size():
 		return false
@@ -154,6 +162,7 @@ func set_art_state(enabled:bool)->bool:
 		return false
 	if enabled==art_enabled:
 		return true
+	set_cinematic_state(-1)
 	if enabled and gi_enabled:
 		if not Bounce.apply(sun,false): return false
 		gi_enabled=false
@@ -170,3 +179,42 @@ func set_art_state(enabled:bool)->bool:
 	art_enabled=enabled
 	_refresh_notice()
 	return true
+
+## F10 is an independent lighting layer over the existing V2 art.
+## The base world and sun are restored before other lighting modes.
+func set_cinematic_state(index:int,seconds:float=2.5)->bool:
+	if index==-1:
+		cinematic.stop()
+		cinematic_index=-1
+		_refresh_notice()
+		return true
+	if not ready_ok or index<0 or index>=Cinematic.Presets.NAMES.size():
+		return false
+	if not art_enabled and not set_art_state(true):
+		return false
+	var world:WorldEnvironment
+	for child in get_children():
+		if child is WorldEnvironment:
+			world=child
+			break
+	if world==null:
+		return false
+	if not cinematic.active:
+		# Exposure adjustment follows the actual shelter, not camera brightness.
+		# No screen-space light metering or gameplay visibility changes.
+		cinematic.zones=[{"bounds":AABB(Vector3(-4.4,0.0,-1.45),Vector3(8.8,4.0,3.35)),
+			"margin":1.5,"priority":1,"exposure_ev":0.45,"fog_multiplier":1.0}]
+		if not cinematic.start(world,sun,index,RenderingServer.get_current_rendering_method()=="forward_plus"):
+			return false
+	elif not cinematic.select(index,seconds):
+		return false
+	cinematic_index=index
+	_refresh_notice()
+	return true
+
+func _process(delta:float)->void:
+	if cinematic.active and is_instance_valid(player):
+		cinematic.tick(delta,player.first_person_camera.global_position)
+
+func _exit_tree()->void:
+	cinematic.stop()

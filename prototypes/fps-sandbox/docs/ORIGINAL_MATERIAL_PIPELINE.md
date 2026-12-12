@@ -913,3 +913,7 @@ Le rendu est moins uniforme et les assemblages plus lisibles, mais il reste un p
 ```sh
 godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/material_lab/industrial_playable.tscn
 ```
+
+## C1 — Directeur d'éclairage cinématographique
+
+Nouveau chantier transversal indépendant des matériaux : voir `docs/CINEMATIC_LIGHTING_ROADMAP.md`. Analyse REA-Game et références publiques, trois ambiances originales, transitions et exposition spatiale, ciel physique et brouillard Forward+. F10 dans le sas FPS. 88 contrôles, six trajets, sept captures, 960 images benchmark séparé. RTX3060 p50 GPU Art V2 2,193 ms / couvert C1 2,551 ms. Le profil reste optionnel ; aucune promotion de matériau ni merge dev. Les pistes propriétaires DS2 restent non transférées.

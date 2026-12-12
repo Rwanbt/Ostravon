@@ -5,6 +5,7 @@ const Scene = preload("res://labs/material_lab/material_realism_scene.gd")
 const Passage = preload("res://labs/material_lab/realism_industrial_passage.gd")
 const Art = preload("res://labs/material_lab/industrial_art_direction.gd")
 const ArtLight = preload("res://labs/material_lab/industrial_art_lighting.gd")
+const Cinematic = preload("res://systems/lighting/cinematic_lighting.gd")
 const Bounce = preload("res://labs/material_lab/industrial_bounce_lighting.gd")
 const SIZE := Vector2i(1280,720)
 const POSITIONS := [
@@ -112,7 +113,9 @@ func _capture(label: String,index: int,phase: float,gi: bool) -> Dictionary:
 func _run_case(lib: Dictionary,label: String,sun: DirectionalLight3D) -> Dictionary:
 	var gi := label=="gi"
 	var combined := label!="clean"
-	var art := label=="art"
+	var art := label in ["art","cinematic"]
+	var cinema:=Cinematic.new()
+	var cinematic:=label=="cinematic"
 	var stage := Passage.build(lib,combined,combined)
 	if stage==null:
 		return {}
@@ -131,11 +134,22 @@ func _run_case(lib: Dictionary,label: String,sun: DirectionalLight3D) -> Diction
 		for i in meshes.size():
 			meshes[i].material_override=art_data["materials"][i]
 		art_data["layer"].show()
+	if cinematic:
+		var world:WorldEnvironment
+		for child in viewport.get_children():
+			if child is WorldEnvironment: world=child
+		if not cinema.start(world,sun,1,true):
+			ArtLight.apply(sun,stage,false)
+			stage.free()
+			return {}
+		cinema.zones=[{"bounds":AABB(Vector3(-4.4,0.0,-1.45),Vector3(8.8,4.0,3.35)),
+			"margin":1.5,"priority":1,"exposure_ev":0.45,"fog_multiplier":1.0}]
 	_pose(0.0)
-	await _wait_frames(240 if gi else 90)
+	await _wait_frames(240 if gi or cinematic else 90)
 	# Warm up the same route at reduced sampling density before timing.
 	for i: int in 60:
 		_pose(float(i)/59.0)
+		if cinematic: cinema.tick(1.0/60.0,camera.position)
 		await RenderingServer.frame_post_draw
 	_pose(0.0)
 	await _wait_frames(120 if gi else 30)
@@ -149,6 +163,7 @@ func _run_case(lib: Dictionary,label: String,sun: DirectionalLight3D) -> Diction
 	var rid := viewport.get_viewport_rid()
 	for i: int in sample_count:
 		_pose(float(i)/float(sample_count-1))
+		if cinematic: cinema.tick(1.0/60.0,camera.position)
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
 		wall.append(float(now-previous)/1000.0)
@@ -165,14 +180,18 @@ func _run_case(lib: Dictionary,label: String,sun: DirectionalLight3D) -> Diction
 	var seconds := float(previous-start)/1000000.0
 	var captures: Array[Dictionary] = []
 	for i: int in 3:
-		var capture := await _capture(label,i,[0.0,0.4,0.8][i],gi)
+		if cinematic:
+			_pose([0.0,0.4,0.8][i])
+			cinema.tick(10.0,camera.position)
+		var capture := await _capture(label,i,[0.0,0.4,0.8][i],gi or cinematic)
 		if capture.is_empty():
+			cinema.stop()
 			if art: ArtLight.apply(sun,stage,false)
 			stage.free()
 			return {}
 		captures.append(capture)
 	var frame_stats := stats(wall)
-	var row := {"mode":label,"weathered":combined,"worn":combined,"sdfgi_ssr_profile":gi,"art_profile":art,
+	var row := {"mode":label,"weathered":combined,"worn":combined,"sdfgi_ssr_profile":gi,"art_profile":art,"cinematic_profile":cinematic,
 		"frames":wall.size(),"wall_seconds":seconds,"fps":wall.size()/maxf(seconds,0.000001),
 		"wall_frame_ms":frame_stats,"viewport_gpu_ms":stats(gpu),"viewport_cpu_ms":stats(cpu),
 		"visible_primitives":stats(visible),"shadow_primitives":stats(shadow),
@@ -180,6 +199,7 @@ func _run_case(lib: Dictionary,label: String,sun: DirectionalLight3D) -> Diction
 		"panels":stage.get_meta("panels",0),"ties":stage.get_meta("ties",0),
 		"worn_panels":stage.get_meta("worn_panels",0),
 		"mesh_instances":stage.find_children("*","MeshInstance3D",true,false).size()}
+	cinema.stop()
 	if art: ArtLight.apply(sun,stage,false)
 	stage.free()
 	await _wait_frames(12)
@@ -202,9 +222,9 @@ func _run() -> void:
 	for arg: String in args.slice(1):
 		if arg.begins_with("--frames=") and arg.get_slice("=",1).is_valid_int():
 			sample_count=int(arg.get_slice("=",1))
-		elif arg.begins_with("--mode=") and arg.get_slice("=",1) in ["all","clean","combined","gi","art","art_compare"]:
+		elif arg.begins_with("--mode=") and arg.get_slice("=",1) in ["all","clean","combined","gi","art","art_compare","cinematic","cinematic_compare"]:
 			var mode := arg.get_slice("=",1)
-			modes.assign(["clean","combined","gi"] if mode=="all" else (["combined","art"] if mode=="art_compare" else [mode]))
+			modes.assign(["clean","combined","gi"] if mode=="all" else (["combined","art"] if mode=="art_compare" else (["art","cinematic"] if mode=="cinematic_compare" else [mode])))
 		else:
 			_fail("Unknown option "+arg)
 			return
@@ -259,7 +279,7 @@ func _run() -> void:
 		"sample_count":sample_count,"vsync":str(DisplayServer.window_get_vsync_mode()),
 		"gpu_measurement_api":gpu_supported,"route_positions":POSITIONS.map(func(v:Vector3):return str(v)),
 		"route_targets":TARGETS.map(func(v:Vector3):return str(v)),"cases":cases,
-		"qualification":"Static service passage with moving camera, fixed frames not fixed travel time. Wall frame intervals include engine/presentation; viewport GPU/CPU render times optional and may lag. GI profile includes SDFGI, SSR and ambient/SSAO changes. Art profile includes surface changes, decorative geometry and authored local lights, not physical GI. Paired static images test settling only, not moving-camera flicker. Captures excluded from timing. No collision/gameplay/production claim."},"\t"))
+		"qualification":"Static service passage with moving camera, fixed frames not fixed travel time. Wall frame intervals include engine/presentation; viewport GPU/CPU render times optional and may lag. GI profile includes SDFGI, SSR and ambient/SSAO changes. Art profile includes surface changes, decorative geometry and authored local lights, not physical GI. Cinematic case uses original overcast profile, sky, fog and spatial exposure updated at fixed simulated 60 Hz. Paired static images test settling only, not moving-camera flicker. Captures excluded from timing. No collision/gameplay/production claim."},"\t"))
 	file.close()
 	display.texture=null
 	display.free()
