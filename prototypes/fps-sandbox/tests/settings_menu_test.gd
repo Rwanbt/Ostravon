@@ -507,12 +507,16 @@ func _check_gestures_and_glyphs() -> void:
 
 	await _activate_button(jump_gesture)
 	await process_frame
-	var automatic_chip := capture._chips.get_child(0) as TextureRect
+	# Compare two forced families: Automatic follows the connected pad, so it is
+	# not a stable reference on a machine that actually has a DualSense plugged.
+	menu._glyph_family.select(1)
+	menu._glyph_family.item_selected.emit(1)
+	var xbox_chip := capture._chips.get_child(0) as TextureRect
 	menu._glyph_family.select(2)
 	menu._glyph_family.item_selected.emit(2)
 	var playstation_chip := capture._chips.get_child(0) as TextureRect
-	_expect(automatic_chip != null and playstation_chip != null
-		and playstation_chip.texture != automatic_chip.texture,
+	_expect(xbox_chip != null and playstation_chip != null
+		and playstation_chip.texture != xbox_chip.texture,
 		"The gesture chips follow the selected glyph family")
 	menu._glyph_family.select(0)
 	menu._glyph_family.item_selected.emit(0)
