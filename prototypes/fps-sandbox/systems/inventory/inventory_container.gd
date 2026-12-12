@@ -186,10 +186,59 @@ func transfer_to(destination: InventoryContainer, source_index: int, destination
 	return Result.ACCEPTED
 
 
+# Plan on copies so a refused pickup leaves both inventories untouched.
+func transfer_stack_auto(destination: InventoryContainer, source_index: int) -> Result:
+	if _catalog == null or destination == null or destination._catalog == null:
+		return Result.NOT_CONFIGURED
+	if _catalog != destination._catalog:
+		return Result.CATALOG_MISMATCH
+	if destination == self or not _valid_slot(source_index):
+		return Result.INVALID_SLOT
+	var source := _slots[source_index]
+	if source.is_empty():
+		return Result.EMPTY_SLOT
+	var source_copy := _transaction_copy()
+	var destination_copy := destination._transaction_copy()
+	var result := source_copy._fill_compatible_slots(destination_copy, source_index)
+	if result != Result.ACCEPTED:
+		return result
+	_slots = source_copy._slots
+	destination._slots = destination_copy._slots
+	return Result.ACCEPTED
+
+
+func _fill_compatible_slots(destination: InventoryContainer, source_index: int) -> Result:
+	var source := _slots[source_index]
+	var max_stack := int(_catalog.definition(source["item_id"])["max_stack"])
+	for index in range(destination.capacity()):
+		var existing := destination._slots[index]
+		if existing.is_empty() or not _stacks_compatible(source, existing):
+			continue
+		var amount := mini(max_stack - int(existing["quantity"]), int(source["quantity"]))
+		if amount <= 0:
+			continue
+		var result := transfer_to(destination, source_index, index, source["instance_id"], amount)
+		if result != Result.ACCEPTED or _slots[source_index].is_empty():
+			return result
+	return transfer_to(destination, source_index, destination.first_free_slot(),
+		source["instance_id"], source["quantity"])
+
+
+func _stacks_compatible(source: Dictionary, existing: Dictionary) -> bool:
+	# Identity and count belong to the stacks. All item properties must match.
+	var properties := source.duplicate()
+	properties.erase("instance_id")
+	properties.erase("quantity")
+	var other := existing.duplicate()
+	other.erase("instance_id")
+	other.erase("quantity")
+	return properties == other
+
+
 func _check_destination(destination: InventoryContainer, source: Dictionary, existing: Dictionary,
 		quantity: int, new_instance_id: int, max_stack: int) -> Result:
 	if not existing.is_empty():
-		if existing["item_id"] != source["item_id"] or existing["unit_weight_grams"] != source["unit_weight_grams"]:
+		if not _stacks_compatible(source, existing):
 			return Result.INCOMPATIBLE_STACK
 		if new_instance_id != 0:
 			return Result.INVALID_INSTANCE

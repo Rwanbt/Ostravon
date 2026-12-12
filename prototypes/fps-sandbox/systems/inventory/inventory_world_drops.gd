@@ -31,13 +31,8 @@ func drop_stack(bag: Bag, instance_id: int, position: Vector3) -> int:
 
 
 # An unsuccessful pickup leaves the world stack untouched.
-# The caller may suggest a destination (free slot or compatible partial stack);
-# a negative value falls back to the first free slot.
 func pickup_stack(bag: Bag, drop_id: int, destination_index: int = -1) -> bool:
 	if bag == null or not _drops.has(drop_id):
-		return false
-	var destination := destination_index if destination_index >= 0 else bag.first_free_slot()
-	if destination < 0:
 		return false
 	var storage: Bag = _drops[drop_id]["storage"]
 	if storage.capacity() != 1:
@@ -45,7 +40,9 @@ func pickup_stack(bag: Bag, drop_id: int, destination_index: int = -1) -> bool:
 	var stack := storage.slot(0)
 	if stack.is_empty():
 		return false
-	if storage.transfer_to(bag, 0, destination, stack["instance_id"], stack["quantity"]) != Bag.Result.ACCEPTED:
+	var result := storage.transfer_stack_auto(bag, 0) if destination_index < 0 \
+		else storage.transfer_to(bag, 0, destination_index, stack["instance_id"], stack["quantity"])
+	if result != Bag.Result.ACCEPTED:
 		return false
 	_drops.erase(drop_id)
 	return true
