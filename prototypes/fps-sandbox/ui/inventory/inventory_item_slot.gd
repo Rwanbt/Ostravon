@@ -22,6 +22,7 @@ func configure(quick: bool, index: int, minimum: Vector2, payload: Callable, acc
 	_accept = accept
 	_drop = drop
 	custom_minimum_size = minimum
+	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_icon = TextureRect.new()
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
