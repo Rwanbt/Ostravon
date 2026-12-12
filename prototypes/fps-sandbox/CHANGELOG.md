@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Inclinaisons manette** : une action peut être assignée au roulis gauche ou droit d’une manette à capteurs (DualSense, DualShock 4, manettes Pro). Le point neutre est appris à la prise en main, l’activation reste maintenue tant que la manette est inclinée, et un retour au neutre est exigé après une pause ou une perte de focus. Les capteurs ne sont activés que lorsqu’une assignation existe, et les manettes Xbox, sans accéléromètre, sont signalées dans la page Manette. Voir [commandes et réglages](docs/GAMEPAD_INPUT.md).
+
 - **Manette** : réglage indépendant des axes à la hanche et en visée, zones mortes séparées, accélération et boost facultatifs. Les assignations affichent des glyphes Xbox ou PlayStation et acceptent des combinaisons configurables. Les menus joueur et l’inventaire disposent de parcours à la manette ; le clavier à l’écran couvre notamment la saisie dans le salon multijoueur. Voir [commandes et réglages](docs/GAMEPAD_INPUT.md).
 
 - **Mobilité V2 (0.6.4.4, en développement)** : saut plus court, rechargement indépendant de la posture, bonus d’endurance sans arme, suivi de tête et roulade immersive réglable, inclinaison physique manuelle/contextuelle/automatique avec état réseau et calibration F1. Voir [spécification et limites](docs/MOBILITY_REFINEMENT.md).
