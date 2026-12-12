@@ -413,3 +413,36 @@ godot --headless --path . --script res://tests/material_relief_rgb_probe.gd -- /
 ```
 
 Le probe attend exactement deux candidats RGB 1K/2K par famille sous son dossier d'intégration isolé. Validation sur fixtures synthétiques : quatre candidats complets 1K/2K reconstruits, cinq cartes de données pixel-identiques à l'étude analytique de même résolution, staging isolé, import groupé dry-run brique couleur/micro/RGB relief conforme ; 3 nouveaux tests Python et 3 tests de bundle existants, 172 assertions Godot ciblées (42 nouvelles, 130 régression), 106 sidecars. Preuve docs/material-evidence/relief-rgb-integration.json. Les nouvelles sources réelles n'ont pas été chargées dans Godot et aucun benchmark/pack export/régression globale dans cette passe. Priorité : transférer le lot, examiner les candidats réels sous les six éclairages et en mouvement, qualifier microrelief et roughness sans déductions arbitraires du RGB.
+
+## Audit CPU des véritables sources et sonde six éclairages — 12 décembre 2026
+
+Le transfert des images vers le poste demeure bloqué : save_image direct et via exec ne reconnaissent pas le chat d'origine, et la connexion de lecture du navigateur signale elle aussi l'absence de contexte d'origine. Le dépôt Linux reste accessible ; incoming est vide. Ne pas substituer de fixture à une source réelle et ne pas publier les images sans qualification des droits.
+
+Le lot Ostravon_Sources_Originales_20261212.zip a été relu dans l'environnement de conversation : CRC, trois empreintes SHA256, RGB 1254² sans ICC et manifeste conformes. Les corps de 27 fonctions de calcul et leurs empreintes de fichiers d'origine ont été exportés depuis f202207 (archive JSON des fonctions, SHA256 7c0cdab00cc1e259e946c1888c9227792c65b80fda902c5ff49a40d5b6295343). Les modules et constantes d'appel ont été reconstitués dans l'environnement de calcul, sans réécriture des corps. NumPy 2.3.5 / Pillow 12.3.0, différents du poste (2.5.4 / 13.0.0). Le rapport CPU obtenu a été transféré comme données et vérifié par SHA256 b52ad307e0ef056a1e7aa675ddb71b18f6c95a40039f4168af96c03f18df542a, et chaque empreinte du fichier source de la recette correspond au code du dépôt. Ce n'est pas une validation complète du package épinglé, un staging sur le poste, ni une qualification Godot.
+
+| Source réelle | Résolution | Max ratio valeur (4 cartes) | Max ratio gradient (4 cartes) |
+|---|---:|---:|---:|
+| Pavés | 1024 | 1,0000 | 1,0385 |
+| Pavés | 2048 | 1,0256 | 1,0192 |
+| Enduit | 1024 | 1,0769 | 1,0769 |
+| Briques | 1024 | 0,7857 | 0,8000 |
+| Briques | 2048 | 0,7368 | 1,0000 |
+
+5/5 passent le seuil inchangé 1,5. Sur les quatre variantes structurées, vérification de l'identité pixel des cinq cartes de données de relief et de tous les pixels masque <=127. Enduit : microrelief estimé de la luminance, non mesuré. Les ratios ne démontrent ni absence universelle de répétition visible, ni réalisme. Planche de conversation Ostravon_Cartes_PBR_Originales_Revue.jpg (SHA256 5b733a187977e376eacde2b99caa99c07f08c9b09754437d60f96f917a3c6de8), recadrage métrique identique 1K/2K, pas de rendu moteur. Rapport complet docs/material-evidence/original-rgb-cpu-audit.json.
+
+Nouveau script audit_original_rgb_sources.py : relit le lot par le validateur existant, vérifie le SHA du ZIP et les identités des trois sources, exécute les recettes du poste et relève les empreintes des pixels et les métriques par carte ; aucun staging. Mode fixture explicitement séparé. Sur poste, relancer dès dépôt du ZIP avant import. Sonde material_original_light_probe.gd : sélection par identité source et résolution (ambiguïtés refusées) ; pour les matériaux structurés A étude procédurale de même résolution, B RGB + relief, égalité SHA256 des cinq cartes de données obligatoire, POM 24 couches, variation macro désactivée. Enduit A master actuel, B candidat natif triplanaire ; géométrie/cartes/import diffèrent, comparaison non isolée de l'albédo. Une vue 1280×720 effective, caméra non interpolée, AA désactivé, trois poses fixes (0,8 m proche ; 2,5 m angle rasant 20° ; 12 m sur surface 20 m) et six éclairages, 36 captures par résolution/matériau, 180 pour les cinq variantes. Fichier résultats atomique après chaque capture, empreintes et matrice A/B vérifiées par compare_original_light.py ; différences d'image et non score de réalisme. Pas de benchmark ni mesure en mouvement dans cette sonde.
+
+Les références procédurales 2K ont été construites et validées dans .godot/original-light-baselines (brique relief_a7742c25901d, pavé relief_e89a5f23c632) pour ne pas modifier la sélection historique des études 1K. Elles sont locales et ignorées Git. Test logiciel sur fixtures : 2 captures 1K brique et matrice complète 36 captures 2K pavé à 320×180, 18 paires ; strictement séparées des sources réelles. Rapport docs/material-evidence/original-light-fixture.json, 4 tests Python, refus des fixtures sans option, 106 sidecars. Pas de régression globale ni nouvel export pack. Les captures réelles des nouvelles sources restent à réaliser.
+
+Reproduction depuis prototypes/fps-sandbox (Python NumPy/Pillow de production) :
+
+```sh
+python tools/materials/audit_original_rgb_sources.py assets/materials/source/incoming/Ostravon_Sources_Originales_20261212.zip /tmp/actual-rgb-audit.json
+python tools/materials/import_original_sources.py assets/materials/source/incoming/Ostravon_Sources_Originales_20261212.zip --native-2k --relief-rgb --stage
+godot --path . --rendering-method forward_plus --script res://tests/material_original_light_probe.gd -- --material=brick_red --size=1024 --output=res://.godot/original-brick-1k
+godot --path . --rendering-method forward_plus --script res://tests/material_original_light_probe.gd -- --material=brick_red --size=2048 --baseline-root=res://.godot/original-light-baselines --output=res://.godot/original-brick-2k
+python tools/materials/compare_original_light.py .godot/original-brick-2k /tmp/original-brick-2k-summary.json
+python tools/materials/test_original_light_comparison.py
+```
+
+Répéter pour cobble_stone (1K/2K) et plaster_aged (1K). Dossiers de sortie neufs. Pour reproduire les deux baselines 2K sur un autre poste, appeler build_structured_relief.build(id, dossier_temporaire_neuf, 2048), puis stage(dossier_temporaire, Path(".godot/original-light-baselines")) depuis tools/materials dans PYTHONPATH. Ne pas ajouter les références 2K au dossier historique des candidats 1K. Les sources RGB du lot sont générées et non scannées, le réalisme doit être examiné sous éclairage réel de moteur ; prioriser la qualification de la matière et de la réponse PBR avant promotion.
