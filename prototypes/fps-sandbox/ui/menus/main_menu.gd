@@ -5,6 +5,7 @@ extends Control
 
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
+const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const PLAYER_CREATOR := "res://labs/character_lab/player_character_creator.tscn"
 const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
@@ -76,6 +77,8 @@ func _ready() -> void:
 	_menu_column.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
+		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
 		if ResourceLoader.exists(PLAYER_CREATOR):
 			_button("Créer mon personnage", func(): _open(PLAYER_CREATOR))
@@ -129,7 +132,7 @@ func _update_title_size() -> void:
 	if _buttons != null:
 		_buttons.add_theme_constant_override("separation", 4 if compact else 8)
 		for button: Button in _buttons.get_children():
-			button.custom_minimum_size.y = 38 if compact else 44
+			button.custom_minimum_size.y = 34 if compact else 44
 
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:
