@@ -47,6 +47,8 @@ var _lod_level: int = FiberLod.REFERENCE
 var _flow_strength: float = 0.0
 var _hairline_density_bias: float = 0.0
 var _front_volume: float = 0.0
+var _front_band_bias: float = 0.0
+var _hairline_irregularity: float = 0.0
 var _hairline_taper: float = 0.0
 var _micro_clump: float = 0.0
 var _micro_radius_m: float = 0.006
@@ -290,10 +292,10 @@ func set_blend_preview(enabled: bool) -> bool:
 	_rebuild()
 	return true
 
-func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> bool:
+func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> bool:
 	if (not FiberLod.valid_level(lod_level) and not FiberLod.is_gpu(lod_level)) or (lod_level != FiberLod.REFERENCE and not anatomical):
 		return false
-	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or (not anatomical and front_volume>0.0):
+	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0 or (not anatomical and (front_volume>0.0 or front_band_bias>0.0 or hairline_irregularity>0.0)):
 		return false
 	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0 or (not anatomical and (clump_strength>0.0 or flyaway>0.0)):
 		return false
@@ -326,6 +328,8 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 	_flow_strength = flow_strength if _anatomical_preview else 0.0
 	_hairline_density_bias = density_bias if _anatomical_preview else 0.0
 	_front_volume = front_volume if _anatomical_preview else 0.0
+	_front_band_bias = front_band_bias if _anatomical_preview else 0.0
+	_hairline_irregularity = hairline_irregularity if _anatomical_preview else 0.0
 	_hairline_taper = regional_taper if _anatomical_preview else 0.0
 	_micro_clump = clump_strength if _anatomical_preview else 0.0
 	_micro_radius_m = clump_radius_m
@@ -869,7 +873,7 @@ func _update_fiber_mesh() -> void:
 						result = {}
 					else:
 						result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents,_lod_level==FiberLod.GPU_RIBBON_COMPACT_COILS)
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents,_lod_level==FiberLod.GPU_RIBBON_COMPACT_COILS,_front_band_bias,_hairline_irregularity)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
@@ -920,7 +924,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_shared_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_shared_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("surface_hairline_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false

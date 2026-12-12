@@ -100,6 +100,7 @@ suite|human_avatar_resident_hair_lod_test|60
 suite|human_avatar_shared_resources_test|90
 suite|human_avatar_source_coalescing_test|90
 suite|player_character_creator_test|60
+suite|character_unified_workshop_test|120
 suite|human_avatar_shared_ribbon_pool_test|90
 suite|avatar_lod_package_store_test|90
 suite|human_avatar_async_source_test|90
@@ -174,6 +175,11 @@ suite|human_groom_anatomical_clearance_test|120
 suite|human_groom_coverage_probe_test|60
 suite|human_groom_natural_studio_test|180
 suite|human_groom_hairline_flow_test|120
+suite|human_groom_part_field_test|180
+suite|human_groom_part_crown_test|180
+suite|human_groom_hairline_irregularity_test|180
+suite|human_groom_part_band_studio_test|180
+suite|human_groom_front_redistribution_probe|180
 suite|human_groom_regional_sampling_test|120
 suite|human_groom_regional_taper_test|60
 suite|human_groom_hairline_studio_test|180

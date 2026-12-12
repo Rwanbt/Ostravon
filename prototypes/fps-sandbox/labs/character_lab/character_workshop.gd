@@ -7,18 +7,22 @@ const DNA = preload("res://systems/character/human_dna.gd")
 const Profile = preload("res://systems/character/human_character_profile.gd")
 const PROFILE_PATH: String = "user://ostravon_character_profile_v1.json"
 const PLAYABLE_LAB: String = "res://labs/character_lab/character_playable_lab.tscn"
+const CREATION: int = 4
+const PREVIEW_WAIT: String = "Aperçu en cours · enregistrement disponible dès sa mise à jour."
 const PATHS: Array[String] = [
 	"res://labs/character_lab/character_lab.tscn",
 	"res://labs/character_lab/groom_studio_preview/groom_studio_preview.tscn",
 	"res://labs/animation_lab/animation_lab.tscn",
 	"res://labs/character_lab/character_avatar_preview.tscn",
+	"res://labs/character_lab/player_character_creator.tscn",
 ]
-const TITLES: Array[String] = ["Identité", "Groom Studio", "Animation Lab", "Avatar animé"]
+const TITLES: Array[String] = ["Identité avancée", "Groom Studio", "Animation Lab", "Avatar animé", "Création"]
 const DESCRIPTIONS: Array[String] = [
 	"Morphologie, visage, peau, coiffures classiques et prévisualisation des animations.",
 	"Création et sculpture capillaire avancées, rendu, LOD et physique expérimentale. Identité commune.",
 	"Clips, retargeting et contrôles de pose du squelette. Identité commune.",
 	"Prévisualisation du personnage complet et de sa coiffure sur le squelette animé. Physique rigide provisoire.",
+	"Création rapide : morphologie, visage, teint et coiffure. Aperçu automatique et profil partagé avec tous les ateliers.",
 ]
 var active_index: int = -1
 var workspaces: Dictionary = {}
@@ -34,9 +38,13 @@ var profile_path: String = PROFILE_PATH
 var _load_confirmation: ConfirmationDialog
 var _import_confirmation: ConfirmationDialog
 var _workspace_anatomy: Dictionary = {}
+var _profile_actions: Array[Button] = []
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var saved: RefCounted = Profile.load_profile(profile_path) if FileAccess.file_exists(profile_path) else null
+	if saved!=null:
+		profile = saved
 	var background := ColorRect.new()
 	background.color = Color("#12171d")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -67,8 +75,12 @@ func _ready() -> void:
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(space)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation",6)
+	header.add_child(tabs)
 	var group := ButtonGroup.new()
-	for i: int in TITLES.size():
+	_buttons.resize(TITLES.size())
+	for i: int in [CREATION,0,1,2,3]:
 		var button := Button.new()
 		button.name = "Workspace%d"%i
 		button.text = TITLES[i]
@@ -76,8 +88,9 @@ func _ready() -> void:
 		button.button_group = group
 		button.custom_minimum_size.y = 40
 		button.pressed.connect(select_workspace.bind(i))
-		actions.add_child(button)
-		_buttons.append(button)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(button)
+		_buttons[i] = button
 	_description = Label.new()
 	_description.theme_type_variation = &"MutedLabel"
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -89,12 +102,15 @@ func _ready() -> void:
 		button.text = item[0]
 		button.pressed.connect(item[1])
 		profile_row.add_child(button)
+		if item[1]==save_profile:
+			_profile_actions.append(button)
 	if ResourceLoader.exists(PLAYABLE_LAB):
 		var play := Button.new()
 		play.name = "PlayCharacter"
 		play.text = "Enregistrer et tester en jeu"
 		play.pressed.connect(_open_playable)
 		profile_row.add_child(play)
+		_profile_actions.append(play)
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.hide()
@@ -123,7 +139,16 @@ func _ready() -> void:
 	_import_confirmation.dialog_text = "Les fichiers locaux d’identité et de coiffure seront importés dans le brouillon. Les originaux ne seront pas modifiés. Enregistrez d’abord le profil actuel si nécessaire."
 	_import_confirmation.confirmed.connect(import_legacy_saves)
 	add_child(_import_confirmation)
-	select_workspace(0)
+	select_workspace(CREATION)
+	if saved==null and FileAccess.file_exists(profile_path):
+		_set_status("Profil sauvegardé invalide · brouillon neuf, fichier conservé.")
+
+func _process(_delta: float) -> void:
+	var blocked: bool = _capture_busy() or (active_index==CREATION and not workspaces[CREATION].preview_ready_cached())
+	for button: Button in _profile_actions:
+		button.disabled = blocked
+	if not blocked and _status.text==PREVIEW_WAIT:
+		_set_status("")
 
 func _capture_busy() -> bool:
 	return workspaces.has(1) and is_instance_valid(workspaces[1]) and workspaces[1]._impostor_busy
@@ -138,6 +163,8 @@ func _set_status(message: String) -> void:
 
 func _suspend(index: int) -> void:
 	var workspace: Control = workspaces[index]
+	if index==CREATION:
+		workspace.suspend_preview()
 	var modes: Dictionary = {}
 	for child: Node in workspace.find_children("*","SubViewport",true,false):
 		var viewport: SubViewport = child
@@ -155,6 +182,8 @@ func _resume(index: int) -> void:
 			viewport.render_target_update_mode = _viewport_modes[index][viewport]
 	_viewport_modes.erase(index)
 	workspace.show()
+	if index==CREATION:
+		workspace.resume_preview()
 
 func _anatomy_key(dna: RefCounted) -> Dictionary:
 	return {"morphs":dna.morphs.duplicate(),"skin":dna.skin,"face":dna.face.to_dictionary(),"surface":dna.surface.to_dictionary()}
@@ -168,6 +197,10 @@ func _collect_active() -> bool:
 		return false
 	var workspace: Control = workspaces[active_index]
 	match active_index:
+		CREATION:
+			candidate = workspace.profile.snapshot()
+			if candidate==null:
+				return false
 		0:
 			if not candidate.import_legacy_identity(workspace._dna.to_dictionary()):
 				return false
@@ -198,12 +231,18 @@ func _initial_identity(index: int) -> RefCounted:
 
 func _sync_existing(index: int) -> bool:
 	var workspace: Control = workspaces[index]
-	if index==3:
+	if index==3 or index==CREATION:
 		return workspace.set_profile(profile)
 	var target: RefCounted = _initial_identity(index)
 	if target==null:
 		return false
+	if index==1 and not workspace.apply_profile_material_settings(profile.render_settings):
+		return false
 	if _workspace_anatomy.get(index,{})==_anatomy_key(target):
+		# Legacy hair can change independently of the anatomy.
+		if index==0 and workspace._dna.to_dictionary()!=target.to_dictionary():
+			workspace._dna = target
+			workspace._refresh()
 		return true
 	match index:
 		0:
@@ -227,6 +266,9 @@ func _sync_existing(index: int) -> bool:
 	return true
 
 func save_profile() -> bool:
+	if active_index==CREATION and not workspaces[CREATION].is_preview_current():
+		_set_status(PREVIEW_WAIT)
+		return false
 	if _capture_busy() or not _collect_active() or not profile.save(profile_path):
 		_set_status("Sauvegarde du profil refusée · fichier précédent conservé.")
 		return false
@@ -297,6 +339,8 @@ func _replace_profile(candidate: RefCounted) -> bool:
 	if candidate==null or _capture_busy():
 		_set_status("Profil incompatible ou absent · brouillons conservés.")
 		return false
+	if workspaces.has(CREATION):
+		workspaces[CREATION].suspend_preview()
 	for workspace: Control in workspaces.values():
 		_content.remove_child(workspace)
 		workspace.queue_free()
@@ -305,7 +349,7 @@ func _replace_profile(candidate: RefCounted) -> bool:
 	_workspace_anatomy.clear()
 	active_index = -1
 	profile = candidate
-	if not select_workspace(0):
+	if not select_workspace(CREATION):
 		return false
 	return true
 
@@ -324,6 +368,15 @@ func select_workspace(index: int) -> bool:
 		_set_status("Profil invalide · changement d’atelier refusé.")
 		return false
 	_changing = true
+	if index==1 and workspaces.has(index):
+		var expected: Variant = profile.advanced_groom.to_dictionary() if profile.advanced_groom!=null else null
+		if expected==null or workspaces[index].identity.groom.to_dictionary()!=expected:
+			var obsolete: Control = workspaces[index]
+			_content.remove_child(obsolete)
+			obsolete.queue_free()
+			workspaces.erase(index)
+			_viewport_modes.erase(index)
+			_workspace_anatomy.erase(index)
 	if not workspaces.has(index):
 		var scene: PackedScene = load(PATHS[index]) as PackedScene
 		if scene==null:
@@ -344,6 +397,9 @@ func select_workspace(index: int) -> bool:
 			return false
 		if index==0:
 			workspace.set("_dna",initial)
+		elif index==CREATION:
+			workspace.embedded = true
+			workspace.profile = profile.snapshot()
 		elif index==3:
 			workspace.set_profile(profile)
 		else:

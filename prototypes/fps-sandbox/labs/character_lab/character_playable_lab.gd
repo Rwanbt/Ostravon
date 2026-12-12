@@ -12,11 +12,6 @@ const Bridge = preload("res://systems/character/animation/human_live_pose_bridge
 @export var use_gpu: bool = true
 @export var capture_on_enter: bool = true
 @export var prepare_source_async: bool = true
-var return_scene: String = WORKSHOP:
-	set(value):
-		return_scene = value
-		if is_instance_valid(_return_button):
-			_return_button.text = "Retour à la création" if value!=WORKSHOP else "Retour à l’atelier"
 var profile: RefCounted
 var avatar: Avatar
 var pose_bridge: RefCounted
@@ -366,8 +361,7 @@ func return_to_workshop() -> Error:
 	var tree: SceneTree = get_tree()
 	var restore: Callable = _restore_workshop.bind(tree,profile_path)
 	tree.scene_changed.connect(restore,CONNECT_ONE_SHOT)
-	var target: String = return_scene if return_scene=="res://labs/character_lab/player_character_creator.tscn" else WORKSHOP
-	var result: Error = tree.change_scene_to_file(target)
+	var result: Error = tree.change_scene_to_file(WORKSHOP)
 	if result!=OK:
 		tree.scene_changed.disconnect(restore)
 		local_input.set_suspended(false)

@@ -27,7 +27,6 @@ func _capture(name: String) -> void:
 	expect(img!=null and not img.is_empty() and img.save_png(directory.path_join(name+".png"))==OK,"Capture "+name)
 
 func _run() -> void:
-	create_timer(110.0).timeout.connect(func(): printerr("FAIL: profile workshop timeout"); quit(1))
 	root.size = Vector2i(1280,720)
 	root.content_scale_size = Vector2i(1280,720)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
@@ -36,6 +35,7 @@ func _run() -> void:
 	await process_frame
 	var hub = current_scene
 	hub.profile_path = TEST_PATH
+	expect(hub.select_workspace(0),"Advanced identity opened")
 	var identity = hub.workspaces[0]
 	identity._dna.set_morph("height",0.15)
 	identity._dna.set_morph("head_width",0.12)
@@ -109,7 +109,7 @@ func _run() -> void:
 	expect(hub.select_workspace(0) and hub.select_workspace(3) and panel.avatar==avatar,"Unchanged profile reuses prepared avatar")
 	expect(hub.load_profile(),"Reload saved profile into new editor session")
 	await process_frame
-	expect(hub.workspaces[0]._dna.to_dictionary()==saved.dna.to_dictionary(),"Identity restored")
+	expect(hub.select_workspace(0) and hub.workspaces[0]._dna.to_dictionary()==saved.dna.to_dictionary(),"Identity restored")
 	expect(hub.select_workspace(1),"Reload advanced groom editor")
 	var restored = hub.workspaces[1]
 	expect(restored.identity.groom.to_dictionary()==groom_doc,"Saved groom loaded without regeneration")
