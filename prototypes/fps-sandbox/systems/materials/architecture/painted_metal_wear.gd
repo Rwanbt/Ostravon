@@ -4,6 +4,7 @@ extends RefCounted
 ## No geometry discovery, collision, asset mutation or baked lighting.
 
 const SHADER := preload("res://systems/materials/architecture/painted_metal_wear.gdshader")
+const Finish := preload("res://systems/materials/architecture/industrial_surface_finish.gd")
 const MAX_ZONES := 4
 const DEFAULTS := {"strength":0.0,"edge_width_m":0.012,
 	"substrate_color":Color(0.65,0.68,0.72),"substrate_roughness":0.38,"scratch_zones":[]}
@@ -17,12 +18,15 @@ static func validate(half_extents: Vector3, options: Dictionary = {}) -> Diction
 			or maxf(half_extents.x,maxf(half_extents.y,half_extents.z))>20.0:
 		return {}
 	var cfg := DEFAULTS.duplicate()
+	cfg.merge(Finish.DEFAULTS)
 	for key: Variant in options:
 		if not cfg.has(key):
 			return {}
 		cfg[key] = options[key]
 	if not _number(cfg.strength,0,1) or not _number(cfg.edge_width_m,0.001,0.05) \
 			or not _number(cfg.substrate_roughness,0.18,0.80):
+		return {}
+	if not Finish.validate(cfg):
 		return {}
 	if not cfg.substrate_color is Color:
 		return {}
@@ -105,6 +109,7 @@ static func create_material(master: ORMMaterial3D, half_extents: Vector3,
 	for key: String in ["half_extents","edge_width_m","substrate_color","substrate_roughness",
 			"zone_count","zone_positions","zone_directions"]:
 		material.set_shader_parameter(key,cfg[key])
+	Finish.apply(material,cfg,master.albedo_color)
 	return material
 
 # CPU reference of the shader mask, useful for coverage/bounds validation.

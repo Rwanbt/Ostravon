@@ -61,6 +61,7 @@ func _run()->void:
 		fail("Local playable scene failed")
 		return
 	player=scene.player
+	if scene.art_enabled: scene.set_art_state(false)
 	scene.controls.set_capture(false)
 	scene.controls.set_physics_process(false)
 	scene.controls.set_process_unhandled_input(false)

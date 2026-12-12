@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://systems/materials/surface_variation_common.gdshaderinc"
+#include "res://systems/materials/architecture/industrial_surface_finish.gdshaderinc"
 
 // Local metres, centred chamfered box. No texture reads beyond the base PBR maps.
 uniform vec3 half_extents = vec3(0.5);
@@ -16,10 +17,14 @@ uniform vec4 zone_positions[4]; // xyz local centre, radius
 uniform vec4 zone_directions[4]; // xyz outward normal, strength
 varying vec3 wear_position;
 varying vec3 wear_normal;
+varying vec3 finish_tangent;
+varying vec3 finish_binormal;
 
 void vertex() {
 	wear_position = VERTEX;
 	wear_normal = NORMAL;
+	finish_tangent = TANGENT;
+	finish_binormal = BINORMAL;
 }
 
 vec2 paint_wear(vec3 p, vec3 n, float footprint) {
@@ -84,6 +89,29 @@ void fragment() {
 	vec3 normal = decode_tangent_normal(textureGrad(normal_map,uv,dx,dy).rg);
 	float rough = clamp(orm.g*base_roughness,0.0,1.0);
 	float metal = clamp(orm.b*base_metallic,0.0,1.0);
+	float output_normal_depth = normal_strength;
+	if (finish_strength>0.0) {
+		float footprint = max(length(dFdx(wear_position)),length(dFdy(wear_position)));
+		float amount = 1.0-metal;
+		float grain_fade = finish_fade(footprint,finish_grain_m);
+		vec4 grain_field = vec4(0.5,0.0,0.0,0.0);
+		if (grain_fade>0.0001) {
+			grain_field = finish_field(wear_position/finish_grain_m+vec3(13,71,29));
+		}
+		vec4 signals = finish_signals(wear_position,normalize(wear_normal),half_extents,footprint,grain_field);
+		color *= mix(1.0,signals.x,amount);
+		rough = clamp(rough+amount*signals.y,0.0,1.0);
+		if (grain_fade>0.0001 && amount>0.0001) {
+			// A shallow correlated orange-peel/cluster slope, not screen grain.
+			// Apply the original normal strength before adding the new slope.
+			vec3 gradient = grain_field.yzw*0.025*finish_strength*grain_fade*amount;
+			vec2 slope = -vec2(dot(gradient,normalize(finish_tangent)),dot(gradient,normalize(finish_binormal)));
+			slope *= min(1.0,0.065/max(length(slope),0.000001));
+			vec3 base = normalize(mix(vec3(0,0,1),normal,normal_strength));
+			normal = normalize(vec3(base.xy/max(base.z,0.05)+slope,1.0));
+			output_normal_depth = 1.0;
+		}
+	}
 	if (wear_strength>0.0) {
 		float footprint = max(length(dFdx(wear_position)),length(dFdy(wear_position)));
 		vec2 masks = paint_wear(wear_position,normalize(wear_normal),footprint);
@@ -104,5 +132,5 @@ void fragment() {
 	SPECULAR = base_specular;
 	AO = ao_enabled ? orm.r : 1.0;
 	NORMAL_MAP = normal*0.5+0.5;
-	NORMAL_MAP_DEPTH = normal_strength;
+	NORMAL_MAP_DEPTH = output_normal_depth;
 }

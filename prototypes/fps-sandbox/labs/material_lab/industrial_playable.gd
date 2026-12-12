@@ -3,6 +3,8 @@ extends Node3D
 ## No production/network integration, local review textures required.
 const Scene=preload("res://labs/material_lab/material_realism_scene.gd")
 const Passage=preload("res://labs/material_lab/realism_industrial_passage.gd")
+const Art=preload("res://labs/material_lab/industrial_art_direction.gd")
+const ArtLight=preload("res://labs/material_lab/industrial_art_lighting.gd")
 const Bounce=preload("res://labs/material_lab/industrial_bounce_lighting.gd")
 const PlayerScene=preload("res://player/fps_player.tscn")
 const SPAWN:=Vector3(0,0.04,5.5)
@@ -16,6 +18,8 @@ var ready_ok:=false
 var gi_enabled:=false
 var _notice:Label
 var material_weathered:=true
+var art_enabled:=false
+var art_report:Dictionary={}
 var _review_meshes:Array[MeshInstance3D]=[]
 var _clean_materials:Array[Material]=[]
 var _aged_materials:Array[Material]=[]
@@ -46,6 +50,9 @@ func _ready()->void:
 		push_error("Industrial collision preflight failed: "+str(collision_report))
 		return
 	add_child(stage)
+	art_report=Art.prepare(stage,lib,_review_meshes)
+	if art_report.is_empty():
+		push_error("Art revision unavailable; retaining previous material mode.")
 	sun=Passage.lighting(self)
 	player=PlayerScene.instantiate() as FpsController
 	player.name="Player"
@@ -81,15 +88,18 @@ func _ready()->void:
 	layer.add_child(_notice)
 	_refresh_notice()
 	ready_ok=true
+	if not art_report.is_empty():
+		set_art_state(true)
 
 func _refresh_notice()->void:
 	if _notice!=null:
-		_notice.text="REVUE MATIÈRE / FPS LOCAL   F6 : GI "+("ON" if gi_enabled else "OFF")+"   F7 : ATH   F8 : "+("VIEILLI" if material_weathered else "PROPRE")+"   Échap : pause"
+		_notice.text="REVUE MATIÈRE / FPS LOCAL   F6 : GI "+("ON" if gi_enabled else "OFF")+"   F7 : ATH   F8 : "+("VIEILLI" if material_weathered else "PROPRE")+"   F9 : "+("ART V2" if art_enabled else "ART V1")+"   Échap : pause"
 
 func _unhandled_key_input(event:InputEvent)->void:
 	if not ready_ok or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.physical_keycode==KEY_F6:
+		if art_enabled: set_art_state(false)
 		if Bounce.apply(sun,not gi_enabled):
 			gi_enabled=not gi_enabled
 			_refresh_notice()
@@ -101,6 +111,9 @@ func _unhandled_key_input(event:InputEvent)->void:
 
 	elif event.physical_keycode==KEY_F8:
 		set_material_state(not material_weathered)
+		get_viewport().set_input_as_handled()
+	elif event.physical_keycode==KEY_F9:
+		set_art_state(not art_enabled)
 		get_viewport().set_input_as_handled()
 
 func _prepare_material_toggle(lib:Dictionary)->bool:
@@ -124,6 +137,7 @@ func _prepare_material_toggle(lib:Dictionary)->bool:
 	return valid
 
 func set_material_state(weathered:bool)->bool:
+	if art_enabled and not set_art_state(false): return false
 	if not ready_ok or _review_meshes.size()!=_clean_materials.size() or _review_meshes.size()!=_aged_materials.size():
 		return false
 	for node in _review_meshes:
@@ -132,5 +146,27 @@ func set_material_state(weathered:bool)->bool:
 	for i in _review_meshes.size():
 		_review_meshes[i].material_override=_aged_materials[i] if weathered else _clean_materials[i]
 	material_weathered=weathered
+	_refresh_notice()
+	return true
+
+func set_art_state(enabled:bool)->bool:
+	if not ready_ok or art_report.is_empty():
+		return false
+	if enabled==art_enabled:
+		return true
+	if enabled and gi_enabled:
+		if not Bounce.apply(sun,false): return false
+		gi_enabled=false
+	var layer:Node3D=art_report["layer"]
+	if not is_instance_valid(layer) or art_report["materials"].size()!=_review_meshes.size():
+		return false
+	for node in _review_meshes:
+		if not is_instance_valid(node): return false
+	if not ArtLight.apply(sun,stage,enabled):
+		return false
+	for i in _review_meshes.size():
+		_review_meshes[i].material_override=art_report["materials"][i] if enabled else (_aged_materials[i] if material_weathered else _clean_materials[i])
+	layer.visible=enabled
+	art_enabled=enabled
 	_refresh_notice()
 	return true
