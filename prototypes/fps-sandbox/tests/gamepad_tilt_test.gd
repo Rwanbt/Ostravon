@@ -7,6 +7,8 @@ extends SceneTree
 const PREFERENCES_PATH: String = "user://__gamepad_tilt_test.json"
 const ACTION_LEFT: StringName = &"__tilt_test_left"
 const ACTION_RIGHT: StringName = &"__tilt_test_right"
+const ACTION_FORWARD: StringName = &"__tilt_test_forward"
+const ACTION_BACKWARD: StringName = &"__tilt_test_backward"
 const ACTION_PAD: StringName = &"__tilt_test_pad"
 const GRAVITY: float = 9.80665
 
@@ -57,8 +59,11 @@ func _run() -> void:
 	_check_calibration_gates()
 	_check_roll_filter()
 	_check_runtime_transitions()
+	_check_pitch_transitions()
+	_check_diagonal_transitions()
 	_check_invert_and_switch()
 	_check_suspend_and_capture_rearm()
+	_check_pitch_suspend()
 	_check_sensor_gate()
 	_check_disconnect()
 	_check_mixed_source_release()
@@ -79,6 +84,15 @@ func _check_geometry() -> void:
 		"Rolling right is negative degrees")
 	_expect(is_zero_approx(GamepadTilt.roll_degrees(Vector3.ZERO)),
 		"A disabled sensor never reads as a roll")
+	_expect(is_equal_approx(GamepadTilt.pitch_degrees(_gravity_for_pitch(0.0)), 0.0),
+		"A level pad reads a zero pitch")
+	_expect(absf(GamepadTilt.pitch_degrees(_gravity_for_pitch(30.0)) - 30.0) < 0.01,
+		"Tilting the top away is positive pitch")
+	_expect(absf(GamepadTilt.pitch_degrees(_gravity_for_pitch(-45.0)) + 45.0) < 0.01,
+		"Tilting the top toward the player is negative pitch")
+	_expect(GamepadTilt.axis_for_direction(GamepadTilt.DIRECTION_LEFT) == GamepadTilt.AXIS_ROLL
+		and GamepadTilt.axis_for_direction(GamepadTilt.DIRECTION_FORWARD) == GamepadTilt.AXIS_PITCH,
+		"The roll and pitch directions map to their physical axis")
 	_expect(is_equal_approx(GamepadTilt.wrap_degrees(190.0), -170.0)
 		and is_equal_approx(GamepadTilt.wrap_degrees(-190.0), 170.0),
 		"Angles are wrapped around the neutral reference")
@@ -90,9 +104,19 @@ func _check_validation() -> void:
 	var left := GamepadTilt.assign(empty, GamepadTilt.DIRECTION_LEFT, ACTION_LEFT)
 	_expect(left.ok and left.config[GamepadTilt.KEY_LEFT_ACTION] == ACTION_LEFT,
 		"Assigning the left tilt stores the action")
+	_expect(GamepadTilt.DIRECTIONS.size() == 4,
+		"Tilt exposes the two roll and the two pitch directions")
+	var forward := GamepadTilt.assign(left.config, GamepadTilt.DIRECTION_FORWARD, ACTION_FORWARD)
+	_expect(forward.ok and forward.config[GamepadTilt.KEY_FORWARD_ACTION] == ACTION_FORWARD,
+		"Assigning the forward pitch stores the action")
+	var backward := GamepadTilt.assign(forward.config, GamepadTilt.DIRECTION_BACKWARD, ACTION_BACKWARD)
+	_expect(backward.ok and backward.config[GamepadTilt.KEY_BACKWARD_ACTION] == ACTION_BACKWARD,
+		"Assigning the backward pitch stores the action")
 	var duplicate := GamepadTilt.assign(left.config, GamepadTilt.DIRECTION_RIGHT, ACTION_LEFT)
 	_expect(not duplicate.ok and not duplicate.errors.is_empty(),
 		"One action cannot answer both tilt directions")
+	var cross_axis := GamepadTilt.assign(left.config, GamepadTilt.DIRECTION_FORWARD, ACTION_LEFT)
+	_expect(not cross_axis.ok, "One action cannot answer a roll and a pitch direction")
 	var unknown := GamepadTilt.assign(left.config, GamepadTilt.DIRECTION_RIGHT, &"__tilt_missing")
 	_expect(not unknown.ok, "An unknown InputMap action is refused")
 	var cleared := GamepadTilt.assign(left.config, GamepadTilt.DIRECTION_LEFT, &"")
@@ -113,6 +137,18 @@ func _check_validation() -> void:
 	})
 	_expect(kept[GamepadTilt.KEY_LEFT_ACTION] == ACTION_LEFT and kept[GamepadTilt.KEY_INVERT],
 		"A valid stored tilt is kept")
+	var legacy := GamepadTilt.sanitise({"left_action": String(ACTION_LEFT)})
+	_expect(legacy[GamepadTilt.KEY_LEFT_ACTION] == ACTION_LEFT
+		and legacy[GamepadTilt.KEY_FORWARD_ACTION] == &""
+		and legacy[GamepadTilt.KEY_BACKWARD_ACTION] == &"",
+		"A stored roll-only tilt keeps its roll and leaves the pitch directions empty")
+	var cross_stored := GamepadTilt.sanitise({
+		"left_action": String(ACTION_LEFT),
+		"forward_action": String(ACTION_LEFT),
+	})
+	_expect(cross_stored[GamepadTilt.KEY_LEFT_ACTION] == &""
+		and cross_stored[GamepadTilt.KEY_FORWARD_ACTION] == &"",
+		"A stored action assigned to a roll and a pitch direction is cleared")
 
 
 func _check_state_hysteresis() -> void:
@@ -136,6 +172,16 @@ func _check_state_hysteresis() -> void:
 	state.update(GamepadTilt.ENTER_DEGREES + 3.0)
 	_expect(state.update(-GamepadTilt.ENTER_DEGREES - 3.0) == GamepadTilt.DIRECTION_RIGHT,
 		"A direct switch reaches the opposite direction")
+
+	var pitch := GamepadTilt.State.new(GamepadTilt.AXIS_PITCH)
+	for sample in GamepadTilt.NEUTRAL_SAMPLES:
+		pitch.add_sample(_gravity_for_pitch(0.0))
+	pitch.update(0.0)
+	_expect(pitch.is_calibrated() and pitch.update(GamepadTilt.ENTER_DEGREES + 3.0)
+		== GamepadTilt.DIRECTION_FORWARD,
+		"A forward pitch holds the forward direction")
+	_expect(pitch.update(-GamepadTilt.ENTER_DEGREES - 3.0) == GamepadTilt.DIRECTION_BACKWARD,
+		"A backward pitch holds the backward direction")
 
 
 ## The neutral reference is the player's grip, not any pose the pad happens to
@@ -233,6 +279,51 @@ func _check_runtime_transitions() -> void:
 	runtime.reset()
 
 
+func _check_pitch_transitions() -> void:
+	var source := FakeTiltSource.new()
+	var runtime := _runtime_for(source, false)
+	_calibrate(runtime)
+	source.gravity_by_pad[0] = _gravity_for_pitch(GamepadTilt.ENTER_DEGREES + 5.0)
+	var transitions := runtime.poll()
+	_expect(_has_transition(transitions, ACTION_FORWARD, true),
+		"A forward pitch injects the forward action")
+	_expect(Input.is_action_pressed(ACTION_FORWARD)
+		and not Input.is_action_pressed(ACTION_LEFT)
+		and not Input.is_action_pressed(ACTION_BACKWARD),
+		"Only the forward pitch action is held")
+	_expect(runtime.status().pitch == GamepadTilt.DIRECTION_FORWARD,
+		"The runtime reports the held pitch direction")
+	source.gravity_by_pad[0] = _gravity_for_pitch(GamepadTilt.RELEASE_DEGREES - 3.0)
+	_expect(_has_transition(runtime.poll(), ACTION_FORWARD, false),
+		"Coming back from a forward pitch releases the action")
+	source.gravity_by_pad[0] = _gravity_for_pitch(-GamepadTilt.ENTER_DEGREES - 5.0)
+	transitions = runtime.poll()
+	_expect(_has_transition(transitions, ACTION_BACKWARD, true)
+		and not Input.is_action_pressed(ACTION_FORWARD),
+		"A backward pitch injects the backward action")
+	runtime.reset()
+
+
+func _check_diagonal_transitions() -> void:
+	var source := FakeTiltSource.new()
+	var runtime := _runtime_for(source, false)
+	_calibrate(runtime)
+	source.gravity_by_pad[0] = _combined_gravity(GamepadTilt.ENTER_DEGREES + 5.0,
+		GamepadTilt.ENTER_DEGREES + 5.0)
+	var transitions := runtime.poll()
+	_expect(_has_transition(transitions, ACTION_LEFT, true)
+		and _has_transition(transitions, ACTION_FORWARD, true),
+		"A diagonal lean holds the roll and pitch actions together")
+	_expect(Input.is_action_pressed(ACTION_LEFT) and Input.is_action_pressed(ACTION_FORWARD),
+		"Both axis actions stay pressed on the same frame")
+	source.gravity_by_pad[0] = _gravity_for(0.0)
+	transitions = runtime.poll()
+	_expect(_has_transition(transitions, ACTION_LEFT, false)
+		and _has_transition(transitions, ACTION_FORWARD, false),
+		"Returning to neutral releases both axis actions")
+	runtime.reset()
+
+
 func _check_invert_and_switch() -> void:
 	var source := FakeTiltSource.new()
 	var runtime := _runtime_for(source, true)
@@ -247,6 +338,9 @@ func _check_invert_and_switch() -> void:
 		"A direct switch releases the previous action before pressing the next")
 	_expect(transitions.size() == 2 and not bool(transitions[0].pressed),
 		"The release comes first so the two actions never overlap")
+	source.gravity_by_pad[0] = _gravity_for_pitch(GamepadTilt.ENTER_DEGREES + 5.0)
+	_expect(_has_transition(runtime.poll(), ACTION_FORWARD, true),
+		"Invert leaves the forward pitch unchanged")
 	runtime.reset()
 
 
@@ -283,6 +377,28 @@ func _check_suspend_and_capture_rearm() -> void:
 	source.gravity_by_pad[0] = _gravity_for(-GamepadTilt.ENTER_DEGREES - 5.0)
 	_expect(_has_transition(runtime.poll(), ACTION_RIGHT, true),
 		"The capture gate reopens after a neutral frame")
+	runtime.reset()
+
+
+## Pause and capture suspend both axes; a pad still tilted during the pause must
+## not re-engage on resume.
+func _check_pitch_suspend() -> void:
+	var source := FakeTiltSource.new()
+	var runtime := _runtime_for(source, false)
+	_calibrate(runtime)
+	source.gravity_by_pad[0] = _gravity_for_pitch(GamepadTilt.ENTER_DEGREES + 5.0)
+	runtime.poll()
+	_expect(Input.is_action_pressed(ACTION_FORWARD), "The forward action is held before the pause")
+	runtime.set_suspended(true)
+	_expect(not Input.is_action_pressed(ACTION_FORWARD),
+		"Suspending releases the held pitch action")
+	runtime.set_suspended(false)
+	_expect(runtime.poll().is_empty(), "Resuming tilted re-engages no pitch action")
+	source.gravity_by_pad[0] = _gravity_for_pitch(0.0)
+	runtime.poll()
+	source.gravity_by_pad[0] = _gravity_for_pitch(GamepadTilt.ENTER_DEGREES + 5.0)
+	_expect(_has_transition(runtime.poll(), ACTION_FORWARD, true),
+		"The pitch latch re-arms after a neutral frame")
 	runtime.reset()
 
 
@@ -361,18 +477,29 @@ func _check_persistence() -> void:
 		"The preferences apply the tilt assignment")
 	_expect(_preferences.tilt().get(GamepadTilt.KEY_LEFT_ACTION) == ACTION_LEFT,
 		"The preferences expose the stored tilt")
+	var forward := _preferences.set_tilt_action(GamepadTilt.DIRECTION_FORWARD, ACTION_FORWARD)
+	_expect(forward.ok and _preferences.tilt_action(GamepadTilt.DIRECTION_FORWARD) == ACTION_FORWARD,
+		"The preferences apply a pitch assignment")
+	var backward := _preferences.set_tilt_action(GamepadTilt.DIRECTION_BACKWARD, ACTION_BACKWARD)
+	_expect(backward.ok and _preferences.tilt_action(GamepadTilt.DIRECTION_BACKWARD) == ACTION_BACKWARD,
+		"The preferences apply the opposite pitch assignment")
 	var quick := _preferences.set_tilt_action(GamepadTilt.DIRECTION_RIGHT, ACTION_LEFT)
 	_expect(not quick.ok, "The preferences refuse the same action on both sides")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PREFERENCES_PATH))
-	_expect(parsed is Dictionary and parsed.get("tilt", {}).get("left_action") == String(ACTION_LEFT),
-		"The tilt assignment is written to preferences.json")
+	_expect(parsed is Dictionary
+		and parsed.get("tilt", {}).get("left_action") == String(ACTION_LEFT)
+		and parsed.get("tilt", {}).get("forward_action") == String(ACTION_FORWARD),
+		"The roll and pitch assignments are written to preferences.json")
 	_preferences.reset_tilt()
-	_expect(_preferences.tilt_action(GamepadTilt.DIRECTION_LEFT).is_empty(),
-		"Resetting the tilt clears the assignment")
+	_expect(_preferences.tilt_action(GamepadTilt.DIRECTION_LEFT).is_empty()
+		and _preferences.tilt_action(GamepadTilt.DIRECTION_FORWARD).is_empty(),
+		"Resetting the tilt clears all four directions")
 	_preferences.set_tilt_action(GamepadTilt.DIRECTION_RIGHT, ACTION_RIGHT)
+	_preferences.set_tilt_action(GamepadTilt.DIRECTION_BACKWARD, ACTION_BACKWARD)
 	_preferences.reset_gamepad()
-	_expect(_preferences.tilt_action(GamepadTilt.DIRECTION_RIGHT).is_empty(),
-		"The gamepad reset clears the tilt assignments")
+	_expect(_preferences.tilt_action(GamepadTilt.DIRECTION_RIGHT).is_empty()
+		and _preferences.tilt_action(GamepadTilt.DIRECTION_BACKWARD).is_empty(),
+		"The gamepad reset clears every tilt assignment")
 
 
 # --- Helpers -----------------------------------------------------------------
@@ -382,6 +509,8 @@ func _runtime_for(source: GamepadTiltSource, invert: bool) -> GamepadTiltRuntime
 	var config := {
 		GamepadTilt.KEY_LEFT_ACTION: ACTION_LEFT,
 		GamepadTilt.KEY_RIGHT_ACTION: ACTION_RIGHT,
+		GamepadTilt.KEY_FORWARD_ACTION: ACTION_FORWARD,
+		GamepadTilt.KEY_BACKWARD_ACTION: ACTION_BACKWARD,
 		GamepadTilt.KEY_INVERT: invert,
 	}
 	runtime.configure(config)
@@ -407,6 +536,19 @@ func _gravity_for(degrees: float) -> Vector3:
 	return Vector3(-sin(radians), -cos(radians), 0.0) * GRAVITY
 
 
+## Gravity in the pad frame for a forward pitch of [param degrees], positive when
+## the top of the pad is tilted away from the player (+Z is farther).
+func _gravity_for_pitch(degrees: float) -> Vector3:
+	var radians := deg_to_rad(degrees)
+	return Vector3(0.0, -cos(radians), sin(radians)) * GRAVITY
+
+
+func _combined_gravity(roll_degrees: float, pitch_degrees: float) -> Vector3:
+	var roll := deg_to_rad(roll_degrees)
+	var pitch := deg_to_rad(pitch_degrees)
+	return Vector3(-sin(roll) * cos(pitch), -cos(roll) * cos(pitch), sin(pitch)) * GRAVITY
+
+
 func _has_transition(transitions: Array, action: StringName, pressed: bool) -> bool:
 	for transition: Dictionary in transitions:
 		if StringName(transition.get("action", &"")) == action \
@@ -430,12 +572,12 @@ func _dispatch(event: InputEvent) -> void:
 
 func _register_actions() -> void:
 	_erase_actions()
-	for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_PAD]:
+	for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_FORWARD, ACTION_BACKWARD, ACTION_PAD]:
 		InputMap.add_action(action)
 
 
 func _erase_actions() -> void:
-	for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_PAD]:
+	for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_FORWARD, ACTION_BACKWARD, ACTION_PAD]:
 		if InputMap.has_action(action):
 			InputMap.erase_action(action)
 
@@ -452,7 +594,7 @@ func _cleanup() -> void:
 	if _preferences != null:
 		_preferences.reset_tilt()
 		_preferences.reset_gamepad()
-		for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_PAD]:
+		for action: StringName in [ACTION_LEFT, ACTION_RIGHT, ACTION_FORWARD, ACTION_BACKWARD, ACTION_PAD]:
 			Input.action_release(action)
 	_erase_actions()
 	InputBindings.restore_defaults()

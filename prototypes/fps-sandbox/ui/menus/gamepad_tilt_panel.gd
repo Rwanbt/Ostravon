@@ -23,6 +23,8 @@ var _actions: Array[StringName] = []
 var _labels: PackedStringArray = []
 var _left_choice: OptionButton
 var _right_choice: OptionButton
+var _forward_choice: OptionButton
+var _backward_choice: OptionButton
 var _invert_toggle: CheckButton
 var _status: Label
 
@@ -49,14 +51,14 @@ func _build() -> void:
 	heading.theme_type_variation = &"AccentLabel"
 	add_child(heading)
 	add_child(HSeparator.new())
-	_note("Approchez la manette en la tenant devant vous, puis inclinez-la à gauche ou à droite : l'action assignée reste enfoncée pendant l'inclinaison et se relâche au retour au repos. Le Point neutre est appris à la prise en main ; les capteurs ne sont activés que lorsqu'une action est assignée.")
+	_note("Approchez la manette en la tenant devant vous, puis inclinez-la à gauche, à droite, en avant ou en arrière : l'action assignée reste enfoncée pendant l'inclinaison et se relâche au retour au repos. En avant, le haut de la manette s'éloigne de vous ; en arrière, il se rapproche. Le Point neutre est appris à la prise en main ; les capteurs ne sont activés que lorsqu'une action est assignée.")
 	_build_actions()
 	_build_invert()
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.theme_type_variation = &"MutedLabel"
 	add_child(_status)
-	_note("Manettes à capteurs : DualSense, DualShock 4 et manettes Pro. Les manettes Xbox n'ont pas d'accéléromètre. Le roulis est une activation alternative : les assignations simples et les combos restent actifs.")
+	_note("Manettes à capteurs : DualSense, DualShock 4 et manettes Pro. Les manettes Xbox n'ont pas d'accéléromètre. L'inclinaison est une activation alternative : les assignations simples et les combos restent actifs.")
 	refresh_status()
 
 
@@ -64,6 +66,8 @@ func _build_actions() -> void:
 	_collect_actions()
 	_left_choice = _build_direction_row("Incliner à gauche", GamepadTilt.DIRECTION_LEFT)
 	_right_choice = _build_direction_row("Incliner à droite", GamepadTilt.DIRECTION_RIGHT)
+	_forward_choice = _build_direction_row("Incliner en avant", GamepadTilt.DIRECTION_FORWARD)
+	_backward_choice = _build_direction_row("Incliner en arrière", GamepadTilt.DIRECTION_BACKWARD)
 
 
 func _collect_actions() -> void:
@@ -160,6 +164,10 @@ func _refresh_choices() -> void:
 		_left_choice.select(_stored_index(GamepadTilt.DIRECTION_LEFT))
 	if _right_choice != null:
 		_right_choice.select(_stored_index(GamepadTilt.DIRECTION_RIGHT))
+	if _forward_choice != null:
+		_forward_choice.select(_stored_index(GamepadTilt.DIRECTION_FORWARD))
+	if _backward_choice != null:
+		_backward_choice.select(_stored_index(GamepadTilt.DIRECTION_BACKWARD))
 	if _invert_toggle != null:
 		_invert_toggle.set_pressed_no_signal(bool(_config().get(GamepadTilt.KEY_INVERT, false)))
 

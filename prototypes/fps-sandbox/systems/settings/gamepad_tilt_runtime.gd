@@ -21,11 +21,13 @@ const DROPOUT_GRACE_SECONDS: float = 0.15
 
 var _source: GamepadTiltSource
 var _config: Dictionary = GamepadTilt.defaults()
-var _state := GamepadTilt.State.new()
+var _roll_state := GamepadTilt.State.new(GamepadTilt.AXIS_ROLL)
+var _pitch_state := GamepadTilt.State.new(GamepadTilt.AXIS_PITCH)
 ## Pads whose motion sensors this runtime enabled; nothing else may disable them.
 var _enabled_pads: Dictionary = {}
 var _target_pad: int = -1
-var _held_action: StringName = &""
+## One held action per physical axis: a diagonal lean can hold two actions.
+var _held_actions: Dictionary[StringName, StringName] = {}
 var _suspended := false
 var _capture_active := false
 var _invalid_seconds := 0.0
@@ -50,7 +52,8 @@ func configure(config: Variant) -> void:
 	if not has_assignment():
 		reset()
 		return
-	_state.suspend()
+	_roll_state.suspend()
+	_pitch_state.suspend()
 
 
 func config() -> Dictionary:
@@ -75,7 +78,8 @@ func set_suspended(suspended: bool) -> void:
 	# The learned neutral reference survives a pause: on resume the latch only
 	# re-arms once the pad is back inside the neutral zone, so a pad still held
 	# tilted during the pause cannot re-engage an action by itself.
-	_state.suspend()
+	_roll_state.suspend()
+	_pitch_state.suspend()
 	if suspended:
 		_disable_all()
 
@@ -89,13 +93,15 @@ func set_capture_active(active: bool) -> void:
 	_invalid_seconds = 0.0
 	if active:
 		_release_held()
-		_state.suspend()
+		_roll_state.suspend()
+		_pitch_state.suspend()
 
 
 func reset() -> void:
 	_release_held()
 	_disable_all()
-	_state.reset()
+	_roll_state.reset()
+	_pitch_state.reset()
 	_target_pad = -1
 	_invalid_seconds = 0.0
 
@@ -104,7 +110,8 @@ func reset() -> void:
 ## relearn the player's grip; used when a pad reconnects or is re-enabled.
 func recenter() -> void:
 	_release_held()
-	_state.reset()
+	_roll_state.reset()
+	_pitch_state.reset()
 	_invalid_seconds = 0.0
 
 
@@ -115,7 +122,8 @@ func device_disconnected(device: int) -> void:
 	if _enabled_pads.has(device):
 		_source.set_enabled(device, false)
 		_enabled_pads.erase(device)
-	_state.reset()
+	_roll_state.reset()
+	_pitch_state.reset()
 	_target_pad = -1
 	_invalid_seconds = 0.0
 
@@ -135,7 +143,8 @@ func poll(delta: float = 0.0) -> Array[Dictionary]:
 		# any held transition belong to a pad that is no longer driving the tilt.
 		_release_held()
 		_disable_others(pad)
-		_state.reset()
+		_roll_state.reset()
+		_pitch_state.reset()
 		_target_pad = pad
 	if pad < 0:
 		return transitions
@@ -150,32 +159,45 @@ func poll(delta: float = 0.0) -> Array[Dictionary]:
 		return transitions
 	_invalid_seconds = 0.0
 	var gyro := _source.gyroscope(pad)
-	if not _state.is_calibrated():
-		_state.add_sample(gravity, gyro)
+	if not _roll_state.is_calibrated() or not _pitch_state.is_calibrated():
+		# Both axes learn from the same still samples; the gates are physical.
+		_roll_state.add_sample(gravity, gyro)
+		_pitch_state.add_sample(gravity, gyro)
 		return transitions
 	var roll := GamepadTilt.roll_degrees(gravity)
 	if bool(_config.get(GamepadTilt.KEY_INVERT, false)):
 		roll = -roll
-	var direction := _state.update(roll, delta)
+	var pitch := GamepadTilt.pitch_degrees(gravity)
+	_sync_axis(GamepadTilt.AXIS_ROLL, _roll_state.update(roll, delta), transitions)
+	_sync_axis(GamepadTilt.AXIS_PITCH, _pitch_state.update(pitch, delta), transitions)
+	return transitions
+
+
+## Applies one axis' direction to its assigned action, releasing the previous one
+## first so two actions never overlap when the player switches sides.
+func _sync_axis(axis: StringName, direction: StringName,
+		transitions: Array[Dictionary]) -> void:
 	var action := GamepadTilt.action_for(_config, direction)
-	if action == _held_action:
-		return transitions
-	if not _held_action.is_empty():
-		_inject(_held_action, false)
+	var held: StringName = _held_actions.get(axis, &"")
+	if action == held:
+		return
+	if not held.is_empty():
+		_inject(held, false)
 		transitions.append({
-			"action": _held_action,
+			"action": held,
 			"direction": &"",
 			"pressed": false,
 		})
-	_held_action = action
-	if not action.is_empty():
-		_inject(action, true)
-		transitions.append({
-			"action": action,
-			"direction": direction,
-			"pressed": true,
-		})
-	return transitions
+	if action.is_empty():
+		_held_actions.erase(axis)
+		return
+	_held_actions[axis] = action
+	_inject(action, true)
+	transitions.append({
+		"action": action,
+		"direction": direction,
+		"pressed": true,
+	})
 
 
 func target_pad() -> int:
@@ -190,9 +212,11 @@ func status() -> Dictionary:
 	return {
 		"pad": _target_pad,
 		"enabled": _target_pad >= 0 and _enabled_pads.has(_target_pad),
-		"calibrated": _state.is_calibrated(),
-		"armed": _state.is_armed(),
-		"held": _held_action,
+		"calibrated": _roll_state.is_calibrated() and _pitch_state.is_calibrated(),
+		"armed": _roll_state.is_armed() and _pitch_state.is_armed(),
+		"held": _held_actions.duplicate(),
+		"roll": _roll_state.direction(),
+		"pitch": _pitch_state.direction(),
 		"suspended": _suspended,
 		"capture": _capture_active,
 	}
@@ -233,10 +257,12 @@ func _disable_all() -> void:
 # --- Injection ---------------------------------------------------------------
 
 func _release_held() -> void:
-	if _held_action.is_empty():
-		return
-	_inject(_held_action, false)
-	_held_action = &""
+	for axis: StringName in [GamepadTilt.AXIS_ROLL, GamepadTilt.AXIS_PITCH]:
+		var action: StringName = _held_actions.get(axis, &"")
+		if action.is_empty():
+			continue
+		_inject(action, false)
+		_held_actions.erase(axis)
 
 
 func _inject(action: StringName, pressed: bool) -> void:
