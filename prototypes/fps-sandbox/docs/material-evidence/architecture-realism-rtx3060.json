@@ -1,0 +1,246 @@
+{
+  "qualification": "Real GPU static architectural reference, same light/camera per mode, no production or photorealism certification",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "script_sha256": {
+    "labs/material_lab/material_realism_scene.gd": "cbab37fe63681018edfcd290286ccc0a6e9bd9f22aed384288d389fdf0ad5862",
+    "labs/material_lab/material_realism_gallery.gd": "0d8041ba35b5ed2ec27feb9a6396aed47ccc53a1a9e5a20ea8910e6a2b1201a0",
+    "labs/material_lab/material_realism_gallery.tscn": "372a38090df272a06b55b1c0e77c4ca70a8c949c6612583ecaedf4fb87041bda",
+    "systems/materials/architecture/masonry_real_geometry.gd": "bf9ea344ea02c619bc85243ae3c09466727ab32584bcd71d1efe6914aeb0a713",
+    "systems/materials/architecture/realism_paving_mesh.gd": "962f66aca255622f726597e5b795ebc174bc2036586c603389599bcff1ad0602",
+    "systems/materials/architecture/realism_surface.gd": "4ec1e66d4c53e0fb1089fc4db0cb16f302e4e9fc0b51f43f7156b5a0da1f1801",
+    "systems/materials/architecture/realism_surface.gdshader": "daa3f96811ff32d9484e33082ac8b9bb7ea5991f26d2966afa5e11422d3f1aec",
+    "tests/material_realism_scene_probe.gd": "2f8453cd1808c57aafcceb0168ce54878d8ec0fe39439c7b879171d4cfb36787"
+  },
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "cases": [
+      {
+        "brick_count": 0,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "file": "mode0_view0.png",
+        "mesh_instances": 56,
+        "mode": 0,
+        "render_objects": 56,
+        "render_primitives": 1916,
+        "sha256": "9e0dc10a8da0858aa3edb62a03779801f1c3c016b25ea261bdea3c02d566a8e5",
+        "view": 0
+      },
+      {
+        "brick_count": 0,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "file": "mode0_view1.png",
+        "mesh_instances": 56,
+        "mode": 0,
+        "render_objects": 43,
+        "render_primitives": 1796,
+        "sha256": "8b7d7328fbbbb8e6b9d84d1c655dff4cb95d2d34654661a6e3431b7a4a7bada9",
+        "view": 1
+      },
+      {
+        "brick_count": 0,
+        "camera_position": "(-1.35, 0.68, 2.65)",
+        "camera_rotation": "(-0.295939, -0.68573, 0.0)",
+        "file": "mode0_view2.png",
+        "mesh_instances": 56,
+        "mode": 0,
+        "render_objects": 32,
+        "render_primitives": 912,
+        "sha256": "816c345c5940943d3024ca82a9b06a7c103a7f9f50bde8e8f534ce4f322360bb",
+        "view": 2
+      },
+      {
+        "brick_count": 0,
+        "camera_position": "(2.6, 1.55, 2.8)",
+        "camera_rotation": "(-0.187839, 0.316286, 0.0)",
+        "file": "mode0_view3.png",
+        "mesh_instances": 56,
+        "mode": 0,
+        "render_objects": 46,
+        "render_primitives": 1844,
+        "sha256": "11736cc867dd2f0cd30bd19726cc303871c18a52691c1b1d7725d524aa2133c6",
+        "view": 3
+      },
+      {
+        "brick_count": 0,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "file": "mode0_view4.png",
+        "mesh_instances": 56,
+        "mode": 0,
+        "render_objects": 12,
+        "render_primitives": 298,
+        "sha256": "be7ecbc83741ee641e0f696e1ebd46dc77efc03d333e3a7ee2e7ded5067a8de9",
+        "view": 4
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "file": "mode1_view0.png",
+        "mesh_instances": 49,
+        "mode": 1,
+        "render_objects": 49,
+        "render_primitives": 118832,
+        "sha256": "f03221b9f80eefb254e7b94d012f931f280caca9ccdd4d08d6b58fdb2b06c818",
+        "view": 0
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "file": "mode1_view1.png",
+        "mesh_instances": 49,
+        "mode": 1,
+        "render_objects": 36,
+        "render_primitives": 36780,
+        "sha256": "c6c21451d6b372d80a5628e7950dec7c47bc74bca9055aba05bb2d49f3159baf",
+        "view": 1
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-1.35, 0.68, 2.65)",
+        "camera_rotation": "(-0.295939, -0.68573, 0.0)",
+        "file": "mode1_view2.png",
+        "mesh_instances": 49,
+        "mode": 1,
+        "render_objects": 28,
+        "render_primitives": 68532,
+        "sha256": "90fa2eaec6bc7475e7bdf2f4bdb7b515a3b92f83e03ec0ff2bc1aa71994c9952",
+        "view": 2
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(2.6, 1.55, 2.8)",
+        "camera_rotation": "(-0.187839, 0.316286, 0.0)",
+        "file": "mode1_view3.png",
+        "mesh_instances": 49,
+        "mode": 1,
+        "render_objects": 39,
+        "render_primitives": 53208,
+        "sha256": "e70ba578a2c75370f7619c51b6034d1a938a8ea40e2f249af44faa2b8e3bc864",
+        "view": 3
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "file": "mode1_view4.png",
+        "mesh_instances": 49,
+        "mode": 1,
+        "render_objects": 10,
+        "render_primitives": 26544,
+        "sha256": "72ddfffbd8fdd62a4013392f2a316c1550259ee14267995b1532fc7a7c5d80b1",
+        "view": 4
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "file": "mode2_view0.png",
+        "mesh_instances": 49,
+        "mode": 2,
+        "render_objects": 49,
+        "render_primitives": 118832,
+        "sha256": "652f9cc17a68a32d500fde7406a72661d1a44390b6e3c81760792a9753bc4e13",
+        "view": 0
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "file": "mode2_view1.png",
+        "mesh_instances": 49,
+        "mode": 2,
+        "render_objects": 36,
+        "render_primitives": 36780,
+        "sha256": "b945afa26af0c46e2e9e9ea65789cd54e6fb95062a175e04756f5e3b6c41a8a2",
+        "view": 1
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-1.35, 0.68, 2.65)",
+        "camera_rotation": "(-0.295939, -0.68573, 0.0)",
+        "file": "mode2_view2.png",
+        "mesh_instances": 49,
+        "mode": 2,
+        "render_objects": 28,
+        "render_primitives": 68532,
+        "sha256": "ca05fe426bac1477a1124f0941d8395e7435195f99a3f3943027d033f50852f0",
+        "view": 2
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(2.6, 1.55, 2.8)",
+        "camera_rotation": "(-0.187839, 0.316286, 0.0)",
+        "file": "mode2_view3.png",
+        "mesh_instances": 49,
+        "mode": 2,
+        "render_objects": 39,
+        "render_primitives": 53208,
+        "sha256": "bb081186733b396dd07c5d28a5451632363eb267d6b5acdcb622ae857887d84b",
+        "view": 3
+      },
+      {
+        "brick_count": 645,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "file": "mode2_view4.png",
+        "mesh_instances": 49,
+        "mode": 2,
+        "render_objects": 10,
+        "render_primitives": 26544,
+        "sha256": "db54587981a0798f6385f2b7486d7320a79e1f8037fc42ab078fbd2fd3251b5a",
+        "view": 4
+      },
+      {
+        "brick_count": 0,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "file": "mode3_view0.png",
+        "mesh_instances": 56,
+        "mode": 3,
+        "render_objects": 56,
+        "render_primitives": 1916,
+        "sha256": "9e0dc10a8da0858aa3edb62a03779801f1c3c016b25ea261bdea3c02d566a8e5",
+        "view": 0
+      }
+    ],
+    "completed": true,
+    "control_identical": true,
+    "qualification": "Static architectural scene, selected compressed native maps; same camera/light; mode 0 flat PBR, 1 real geometry, 2 geometry and contextual shader, 3 baseline return. No performance or production approval.",
+    "renderer": "forward_plus",
+    "resolution": [
+      1280,
+      720
+    ]
+  },
+  "report_sha256": "6bfeae6c9c8710ecbaf52edec603c5304a73384cd24b1eb86b03b9569fc6b6c4",
+  "tests": {
+    "masonry": 31,
+    "shader_adapter": 16,
+    "paving": 18
+  },
+  "gallery_smoke": true,
+  "geometry": {
+    "brick_count_with_window": 645,
+    "brick_triangles_per_block": 28,
+    "mortar_recess_m": 0.006,
+    "paving_tiles": 12,
+    "paving_triangles_per_tile": 8192,
+    "paving_relief_bound_m": 0.018
+  },
+  "iterations": {
+    "first_visible_primitives_wide_geometry": 894460,
+    "final_visible_primitives_wide_geometry": 118832,
+    "qualification": "Both scene composition and paving mesh changed, not a controlled performance comparison."
+  },
+  "visual_review": "First version too dark and gridlike at joints; shallower textured mortar, millimetric edge and bevel variation, bounded individual brick tints, softer light, background context and geometry budget revised. Final grazing view shows real raised edges and depth at brick joints. Paving has real relief. Remaining appearance is still synthetic, brick edges and palette repetitive, concrete aggregate exaggerated, glazing and background basic. Context shader effect subtle, not proof of material realism.",
+  "limitations": [
+    "Brick UVs crop to safe clay interior of existing structured maps; not a scanned brick or calibrated physical relief. Paving normals retain planar frame to avoid doubling existing normal map slope; no collision.",
+    "POM enabled on rough concrete in mode 2 only; not calibrated or isolated visually. No POM on displaced geometry.",
+    "No mobile, temporal, FPS benchmark or gameplay qualification. Static lab only; exact selected native resources unchanged.",
+    "No texture publication, master promotion or merge dev."
+  ]
+}

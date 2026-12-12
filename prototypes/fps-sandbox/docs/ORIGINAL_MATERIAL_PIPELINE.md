@@ -809,3 +809,20 @@ python tools/materials/prepare_production_material_plan.py --project . --runtime
 ```
 
 Suite : qualification de la variante acier en scène de jeu et après compression, nouveau contrat de candidat si retenue, recette maître dérivée explicitement de candidats et répétition atomique en quarantaine. Aucun maître promu ni merge dev.
+
+## R1 — Réalisme architectural au-delà du PBR plat
+
+Retour artistique utilisateur : les matériaux donnent encore une impression de papier peint. Nouveau chantier visuel distinct de la qualification technique P5 ; ne pas considérer la photoréalité comme acquise. Référence architecturale locale avec fenêtre et retours, plinthe, couvertine, appui, canalisation et coffret, cour et bâtiment de fond, sept matériaux natifs de la sélection épinglée. Trois modes comparables : PBR plat, géométrie réelle, géométrie + matière contextuelle. Cinq angles dont vue rasante. Les ressources candidates restent inchangées.
+
+- `masonry_real_geometry.gd` : 645 briques sur façade 4,8 × 2,4 m avec ouverture, deux maillages combinés, 28 triangles/brique, joints de mortier en retrait nominal 6 mm, profondeur par brique ±1 mm, arêtes et chanfreins millimétriques variables, teinte individuelle 0,82–1,10 encodée avec compensation. UV conservant la phase du motif mais recadrées dans la terre cuite pour éviter le double joint imprimé. Retours physiques, aucune collision générée. Mortier à base de béton fin, texture à échelle adaptée.
+- `realism_paving_mesh.gd` : 12 tuiles de 1,6 m, 64 segments, 8192 triangles/tuile, profondeur bornée à 18 mm échantillonnée dans la carte de profondeur, UV métriques et raccord périodique, repère tangent planaire préservé. Version initiale adaptative trop coûteuse ; primitives visibles de la vue large 894460 au premier essai contre 118832 au final. Composition et éclairage ont aussi évolué, donc pas de gain FPS causal.
+- `realism_surface.gdshader` + helper : variations continues de couleur et rugosité aux échelles 5,5/1,7/0,48 m, dépôt au contact du sol, translation stochastique organique optionnelle, POM 8–16 pas avec fondu distance/angle/minification. POM actif uniquement sur béton rugueux dans la scène finale ; pas sur briques/pavés déplacés. Aucun changement de canal métallique/AO, pas de fausses ombres peintes. Le décalque de ruissellement analytique existant est placé sous l'appui dans le mode 2.
+- RTX3060 Forward+ 1280×720 : trois itérations, premier rendu trop régulier/joints sombres ; révision du mortier et de l'éclairage, budget géométrique borné. 16 captures finales (3 modes × 5 vues et contrôle retour), empreintes vérifiées, retour au PBR plat pixel-identique en vue large. 31 + 16 + 18 contrôles ciblés passent. Démarrage galerie interactive vérifié sans erreur. Pas de benchmark FPS, GPU mobile ni gameplay. Le résultat reste synthétique ; variation de teinte, silhouette des briques, béton, vitrage et éclairage à améliorer.
+
+Galerie locale préparée dans le projet de jeu isolé importé (nécessite le manifeste et les textures de revue, absents des exports normaux) :
+
+```sh
+godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/material_lab/material_realism_gallery.tscn
+```
+
+Captures : `.godot/material-compressed-review/game-runtime-linux-p5/.godot/realism-v3/` (comparisons 0 à 4 en JPEG, images PNG originales). Rapport versionné : `docs/material-evidence/architecture-realism-rtx3060.json`. Suite : formes irrégulières et ébréchures plausibles, variations de matière et de joints mieux réparties, béton multi-échelle, lumière indirecte et scènes de jeu représentatives, puis contrôle LOD/performance. Aucun maître promu ni merge dev.
