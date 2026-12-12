@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "asset_id": "ostravon-stone-deposit",
+  "source_asset": "stone_deposit_v02",
+  "original": {
+    "vertices": 4174,
+    "triangles": 8496,
+    "nonmanifold_edges": 0,
+    "components": 1,
+    "volume_m3": 0.1141969964266494,
+    "nonadjacent_intersections": 133,
+    "outer_area_m2": 19.367220038560845
+  },
+  "fragments": [
+    "Frag_01",
+    "Frag_02",
+    "Frag_03",
+    "Frag_04",
+    "Frag_05",
+    "Frag_06",
+    "Frag_07",
+    "Frag_08",
+    "Frag_09",
+    "Frag_10"
+  ],
+  "collision": [
+    {
+      "node": "Base",
+      "kind": "box",
+      "center": [
+        0.216364,
+        0.430191,
+        -0.140323
+      ],
+      "size": [
+        0.346989,
+        0.63482,
+        1.131249
+      ],
+      "scope": "residual_base",
+      "projection_grid_per_face": 15
+    }
+  ],
+  "residual_infill": {
+    "sampled_voxel_volume_m3": 1.5278928749999998,
+    "core": {
+      "vertices": 802,
+      "triangles": 1600,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 1.5252358543595947,
+      "nonadjacent_intersections": 0
+    },
+    "residual_shell": {
+      "vertices": 4795,
+      "triangles": 9782,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.10783642909926879,
+      "nonadjacent_intersections": 133
+    }
+  },
+  "pickup_catalogue_id": "lab_stone",
+  "pieces": {
+    "Base": {
+      "vertices": 5597,
+      "triangles": 11382,
+      "nonmanifold_edges": 0,
+      "components": 2,
+      "volume_m3": 1.6330722801450528,
+      "nonadjacent_intersections": 133,
+      "fracture_area_m2": 0.13071124582103177,
+      "outer_area_m2": 18.438178556471303,
+      "pivot_godot_m": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "dimensions_godot_m": [
+        2.1500000953674316,
+        1.3799999952316284,
+        2.623107433319092
+      ]
+    },
+    "Frag_01": {
+      "vertices": 94,
+      "triangles": 184,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.00047859000704040947,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.009536268050354124,
+      "outer_area_m2": 0.0961981718717908,
+      "pivot_godot_m": [
+        0.149095,
+        1.229703,
+        -0.024196
+      ],
+      "dimensions_godot_m": [
+        0.21532998979091644,
+        0.140616774559021,
+        0.266183078289032
+      ]
+    },
+    "Frag_02": {
+      "vertices": 81,
+      "triangles": 158,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.00048249728819258506,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.009555170565363369,
+      "outer_area_m2": 0.08863822092774853,
+      "pivot_godot_m": [
+        0.141802,
+        1.204478,
+        0.268814
+      ],
+      "dimensions_godot_m": [
+        0.24679137766361237,
+        0.08179664611816406,
+        0.2347458004951477
+      ]
+    },
+    "Frag_03": {
+      "vertices": 94,
+      "triangles": 184,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0007302060453232396,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.0113949311459427,
+      "outer_area_m2": 0.08756282605272148,
+      "pivot_godot_m": [
+        -0.206525,
+        1.325062,
+        0.096484
+      ],
+      "dimensions_godot_m": [
+        0.26545897126197815,
+        0.09592914581298828,
+        0.2245321273803711
+      ]
+    },
+    "Frag_04": {
+      "vertices": 89,
+      "triangles": 174,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0006568409847252729,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.015955703344047834,
+      "outer_area_m2": 0.07311385547365035,
+      "pivot_godot_m": [
+        0.059457,
+        0.959518,
+        0.649343
+      ],
+      "dimensions_godot_m": [
+        0.21467718482017517,
+        0.1192595362663269,
+        0.24738383293151855
+      ]
+    },
+    "Frag_05": {
+      "vertices": 95,
+      "triangles": 186,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0006270287107421719,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.01240403777683241,
+      "outer_area_m2": 0.07947047303099453,
+      "pivot_godot_m": [
+        0.176319,
+        1.059404,
+        -0.627684
+      ],
+      "dimensions_godot_m": [
+        0.21644486486911774,
+        0.10639762878417969,
+        0.2514258921146393
+      ]
+    },
+    "Frag_06": {
+      "vertices": 108,
+      "triangles": 212,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0005396540209796178,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.015579387743358097,
+      "outer_area_m2": 0.11219078569698127,
+      "pivot_godot_m": [
+        0.339546,
+        1.046961,
+        -0.254881
+      ],
+      "dimensions_godot_m": [
+        0.21528524160385132,
+        0.1794039011001587,
+        0.26283231377601624
+      ]
+    },
+    "Frag_07": {
+      "vertices": 140,
+      "triangles": 276,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0008738175359678415,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.015307973656081941,
+      "outer_area_m2": 0.1106035198333597,
+      "pivot_godot_m": [
+        -0.134715,
+        1.072597,
+        -0.438172
+      ],
+      "dimensions_godot_m": [
+        0.24938437342643738,
+        0.1832224726676941,
+        0.2297324538230896
+      ]
+    },
+    "Frag_08": {
+      "vertices": 90,
+      "triangles": 176,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.00100824765884718,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.020333253632543347,
+      "outer_area_m2": 0.08887509974510976,
+      "pivot_godot_m": [
+        0.549918,
+        0.976905,
+        0.070752
+      ],
+      "dimensions_godot_m": [
+        0.25625357031822205,
+        0.12750673294067383,
+        0.23885351419448853
+      ]
+    },
+    "Frag_09": {
+      "vertices": 62,
+      "triangles": 120,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.00040947062117594943,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.007390586187852932,
+      "outer_area_m2": 0.10487950780429856,
+      "pivot_godot_m": [
+        -0.144322,
+        1.009563,
+        0.363837
+      ],
+      "dimensions_godot_m": [
+        0.22179627418518066,
+        0.2628147602081299,
+        0.19269263744354248
+      ]
+    },
+    "Frag_10": {
+      "vertices": 104,
+      "triangles": 204,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "volume_m3": 0.0005542161227742055,
+      "nonadjacent_intersections": 0,
+      "fracture_area_m2": 0.013253933447344934,
+      "outer_area_m2": 0.08750903337404736,
+      "pivot_godot_m": [
+        -0.256766,
+        0.784271,
+        0.712684
+      ],
+      "dimensions_godot_m": [
+        0.2391679733991623,
+        0.15949678421020508,
+        0.22204220294952393
+      ]
+    }
+  }
+}

@@ -52,6 +52,14 @@ suite|acoustic_lab_test|60
 suite|acoustic_benchmark_geometry_test|60
 suite|input_neutralization_test|60
 suite|input_prompts_test|60
+suite|harvest_deposit_test|60
+suite|harvest_regeneration_test|60
+suite|harvest_resource_visual_test|60
+suite|harvest_transaction_test|60
+suite|mining_cell_test|60
+suite|mining_fragment_pile_test|60
+suite|mining_lab_test|60
+suite|mining_input_chain_test|60
 suite|inventory_drop_spacing_test|60
 suite|inventory_equipment_flow_test|60
 suite|inventory_layout_test|60

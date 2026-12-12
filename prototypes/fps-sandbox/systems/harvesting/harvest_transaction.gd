@@ -37,9 +37,30 @@ func recover(bag: Bag, deposit: Deposit, distance: float, visible: bool,
 	return _grant(bag, deposit, new_instance_id)
 
 
+# Extraction detaches one unit from the deposit and leaves it in the world.
+# Recovery is a separate step, so a strike never credits an inventory: nothing
+# exists in a bag until the detached fragment is picked up.
+func extract(equipment: Equipment, deposit: Deposit, distance: float, visible: bool) -> Result:
+	last_inventory_result = Bag.Result.ACCEPTED
+	if deposit == null or deposit.capacity() <= 0 or equipment == null:
+		return Result.INVALID_CONTEXT
+	var reach := _check_reach(distance, visible)
+	if reach != Result.ACCEPTED:
+		return reach
+	if not equipment.matches_tool(deposit.required_tool_id()):
+		return Result.WRONG_TOOL
+	if deposit.is_depleted() or not deposit.consume(1):
+		return Result.DEPLETED
+	return Result.ACCEPTED
+
+
 func _check_context(bag: Bag, deposit: Deposit, distance: float, visible: bool) -> Result:
 	if bag == null or deposit == null or deposit.capacity() <= 0:
 		return Result.INVALID_CONTEXT
+	return _check_reach(distance, visible)
+
+
+func _check_reach(distance: float, visible: bool) -> Result:
 	if not is_finite(distance) or distance < 0.0:
 		return Result.INVALID_CONTEXT
 	if distance > REACH_METERS:
