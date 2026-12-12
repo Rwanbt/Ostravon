@@ -21,6 +21,7 @@ const FORMAT_VERSION: int = 4
 const CROSSHAIR_SECTION: StringName = &"crosshair"
 const HUD_SECTION: StringName = &"hud"
 const CHORDS_SECTION: StringName = &"chords"
+const TILT_SECTION: StringName = &"tilt"
 const HUD_MODEL := preload("res://systems/settings/hud_preferences.gd")
 const CAMERA_VIEWS: Array[StringName] = [&"first_person", &"third_person"]
 const LEAN_MODES: Array[StringName] = [&"manual", &"context", &"shared"]
@@ -76,6 +77,9 @@ var _crosshair_profile: Dictionary = {}
 var _crosshair_profiles: Dictionary = {}
 var _chord_data: Dictionary = {}
 var _chord_runtime := GamepadChordRuntime.new()
+var _tilt_data: Dictionary = {}
+var _tilt_runtime := GamepadTiltRuntime.new()
+var _window_focused := true
 var _default_bindings: Dictionary = {}
 ## Display values applied but not yet confirmed, mapped to their saved value.
 var _unconfirmed_display: Dictionary = {}
@@ -111,6 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## reconciling against the device state keeps a synthesized chord from sticking.
 func _process(_delta: float) -> void:
 	_chord_runtime.poll_physical_state()
+	_tilt_runtime.poll()
 
 
 func get_value(section: StringName, key: StringName) -> Variant:
@@ -118,16 +123,35 @@ func get_value(section: StringName, key: StringName) -> Variant:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_chord_runtime.reset()
-	elif what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
-		_chord_runtime.reset()
-		flush_pending_save()
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_window_focused = false
+			_chord_runtime.reset()
+			_sync_tilt_suspension()
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			_window_focused = true
+			_sync_tilt_suspension()
+		NOTIFICATION_PAUSED:
+			_sync_tilt_suspension()
+		NOTIFICATION_UNPAUSED:
+			_sync_tilt_suspension()
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE:
+			_chord_runtime.reset()
+			_tilt_runtime.reset()
+			flush_pending_save()
+
+
+## Tilt never injects while the tree is paused or the window is unfocused: the
+## runtime releases what it held and stays unarmed until the pad is neutral again.
+func _sync_tilt_suspension() -> void:
+	var tree := get_tree()
+	_tilt_runtime.set_suspended(not _window_focused or (tree != null and tree.paused))
 
 
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if not connected:
 		_chord_runtime.reset(device)
+		_tilt_runtime.device_disconnected(device)
 
 
 ## Writes a debounced change now, e.g. before quitting.
@@ -206,9 +230,12 @@ func reset_gamepad() -> void:
 	InputBindings.restore_device_defaults(_default_bindings, InputBindings.Device.GAMEPAD)
 	_chord_data = {}
 	_chord_runtime.configure(_chord_data)
+	_tilt_data = GamepadTilt.defaults()
+	_tilt_runtime.configure(_tilt_data)
 	save()
 	changed.emit(&"gamepad", &"")
 	changed.emit(CHORDS_SECTION, &"")
+	changed.emit(TILT_SECTION, &"")
 
 
 ## Gamepad chords are an alternate activation on an existing InputMap action.
@@ -261,10 +288,14 @@ func reset_chords() -> Dictionary:
 
 func begin_chord_capture() -> void:
 	_chord_runtime.set_capture_active(true)
+	# The capture owns the pad: a tilt never injects during it, and the tilt stays
+	# unarmed afterwards until the pad is back to neutral.
+	_tilt_runtime.set_capture_active(true)
 
 
 func end_chord_capture() -> void:
 	_chord_runtime.set_capture_active(false)
+	_tilt_runtime.set_capture_active(false)
 
 
 func is_chord_capture_active() -> bool:
@@ -292,6 +323,74 @@ func _apply_chords(candidate: Dictionary, action: StringName) -> Dictionary:
 func _load_chords(stored: Variant) -> void:
 	_chord_data = GamepadChordRuntime.sanitise(stored)
 	_chord_runtime.configure(_chord_data)
+
+
+## Controller tilt is an alternate activation: the assigned action is held while
+## the pad is rolled past the threshold and released once it is back at neutral.
+## It never rewrites the simple bindings or the chords, so the same action can be
+## reached by any of the three paths.
+
+func tilt() -> Dictionary:
+	return _tilt_data.duplicate(true)
+
+
+func tilt_action(direction: StringName) -> StringName:
+	return GamepadTilt.action_for(_tilt_data, direction)
+
+
+## Assigns (or clears with an empty action) one tilt direction. Returns
+## {ok, errors, saved, config}: `ok == false` means nothing was applied or written.
+func set_tilt_action(direction: StringName, action: StringName) -> Dictionary:
+	var validation := GamepadTilt.assign(_tilt_data, direction, action)
+	if not validation.ok:
+		return validation
+	return _apply_tilt(validation.config, direction)
+
+
+func set_tilt_invert(invert: bool) -> Dictionary:
+	return _apply_tilt(GamepadTilt.with_invert(_tilt_data, invert), &"invert")
+
+
+func reset_tilt() -> Dictionary:
+	return _apply_tilt(GamepadTilt.defaults(), &"")
+
+
+## Best sensor-capable pad, for the settings status line. Play-time ownership of
+## the active pad stays in the runtime; this read-only scan only reports.
+func motion_sensor_pad() -> int:
+	var pads := Input.get_connected_joypads()
+	pads.sort()
+	for device: int in pads:
+		if Input.has_joy_motion_sensors(device):
+			return device
+	return -1
+
+
+func tilt_status() -> Dictionary:
+	return _tilt_runtime.status()
+
+
+func _apply_tilt(candidate: Dictionary, key: StringName) -> Dictionary:
+	var previous := _tilt_data
+	_tilt_data = candidate
+	_tilt_runtime.configure(_tilt_data)
+	var error := save()
+	if error != OK:
+		_tilt_data = previous
+		_tilt_runtime.configure(_tilt_data)
+		return {
+			"ok": false,
+			"errors": ["Cannot save preferences (error %d)." % error],
+			"saved": false,
+			"config": _tilt_data.duplicate(true),
+		}
+	changed.emit(TILT_SECTION, key)
+	return {"ok": true, "errors": [], "saved": true, "config": _tilt_data.duplicate(true)}
+
+
+func _load_tilt(stored: Variant) -> void:
+	_tilt_data = GamepadTilt.sanitise(stored)
+	_tilt_runtime.configure(_tilt_data)
 
 
 func rebind(action: StringName, event: InputEvent) -> StringName:
@@ -380,6 +479,7 @@ func save() -> Error:
 	stored["bindings"] = InputBindings.capture_custom(_default_bindings)
 	stored["gamepad"] = gamepad.to_data()
 	stored[String(CHORDS_SECTION)] = _chord_data.duplicate(true)
+	stored[String(TILT_SECTION)] = _tilt_data.duplicate(true)
 	var profiles := {}
 	for profile_name: String in _crosshair_profiles:
 		profiles[profile_name] = CrosshairPreferences.to_data(_crosshair_profiles[profile_name])
@@ -416,6 +516,7 @@ func _load() -> void:
 	InputBindings.apply_custom(bindings)
 	gamepad.load_data(parsed.get("gamepad", {}))
 	_load_chords(parsed.get(String(CHORDS_SECTION)))
+	_load_tilt(parsed.get(String(TILT_SECTION)))
 	if int(parsed.get("version", 0)) < 3:
 		_migrate_view_from_calibration()
 	_hud_profile = HUD_MODEL.sanitize(parsed.get(String(HUD_SECTION)))

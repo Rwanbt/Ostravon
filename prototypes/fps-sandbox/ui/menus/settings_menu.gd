@@ -60,6 +60,7 @@ var _binding_status: Dictionary[InputBindings.Device, Label] = {}
 var _glyphs: GamepadGlyphs = null
 var _glyph_family: OptionButton = null
 var _chord_editor: GamepadChordEditor = null
+var _tilt_panel: GamepadTiltPanel = null
 var _waiting_device: InputBindings.Device
 var _invert_mouse: CheckButton
 var _waiting_action: StringName = &""
@@ -524,6 +525,7 @@ func _build_audio_tab() -> void:
 ## value the model clamps nor hide part of the range it accepts.
 const GAMEPAD_TUNING := preload("res://ui/menus/gamepad_tuning_panel.gd")
 const GAMEPAD_CHORDS := preload("res://ui/menus/gamepad_chord_editor.gd")
+const GAMEPAD_TILT := preload("res://ui/menus/gamepad_tilt_panel.gd")
 
 
 func _build_gamepad_tab() -> void:
@@ -537,6 +539,7 @@ func _build_gamepad_tab() -> void:
 		_build_tuning_section(rows, section)
 	_build_bindings(rows, device)
 	_build_chord_editor(rows)
+	_build_tilt_panel(rows)
 
 
 func _build_chord_editor(rows: VBoxContainer) -> void:
@@ -550,6 +553,13 @@ func _build_chord_editor(rows: VBoxContainer) -> void:
 
 func _on_chords_changed() -> void:
 	_refresh_bindings(InputBindings.Device.GAMEPAD)
+
+
+func _build_tilt_panel(rows: VBoxContainer) -> void:
+	_tilt_panel = GAMEPAD_TILT.new() as GamepadTiltPanel
+	_tilt_panel.name = "TiltPanel"
+	rows.add_child(_tilt_panel)
+	_tilt_panel.setup(_preferences)
 
 
 ## The family changes only the visuals and the accessible names: the next
