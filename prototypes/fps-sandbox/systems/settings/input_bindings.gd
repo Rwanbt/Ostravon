@@ -181,19 +181,25 @@ static func is_bindable(event: InputEvent) -> bool:
 			MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 
 
-## Label of the active keyboard/mouse binding, so prompts follow a rebind.
 static func key_label(action: StringName) -> String:
 	var event := primary_event(action)
 	return describe(event) if event != null else "—"
 
 
-## Replaces each {action} token with key_label(action).
+static func prompt_label(action: StringName) -> String:
+	var event := primary_event(action)
+	if event == null:
+		event = primary_event(action, Device.GAMEPAD)
+	return describe(event) if event != null else "—"
+
+
+## Keep keyboard/mouse prompts preferred, with a fallback for pad-only actions.
 static func format_prompt(template: String) -> String:
 	var result := template
 	for action: StringName in InputMap.get_actions():
 		var token := "{%s}" % action
 		if result.contains(token):
-			result = result.replace(token, key_label(action))
+			result = result.replace(token, prompt_label(action))
 	return result
 
 

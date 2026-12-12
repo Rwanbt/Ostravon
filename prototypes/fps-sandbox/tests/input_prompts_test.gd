@@ -22,6 +22,8 @@ func _run() -> void:
 	_preferences.reset_controls()
 	_expect(InputBindings.format_prompt("{reload} Recharger") == "R Recharger",
 		"A prompt token shows the default binding")
+	_expect(InputBindings.format_prompt("{pause}") == "Start",
+		"A pad-only action displays its gamepad binding instead of a blank prompt")
 	_preferences.rebind(&"toggle_character_view", _key(KEY_F9))
 	_preferences.rebind(&"pause", _key(KEY_F8))
 	_preferences.rebind(&"reload", _key(KEY_G))
