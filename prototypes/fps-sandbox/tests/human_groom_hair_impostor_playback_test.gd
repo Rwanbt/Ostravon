@@ -75,6 +75,13 @@ func _actual(dir: String, manifest: Dictionary, img: Image) -> void:
 	expect(Playback.build_from_data(invalid,img)==null,"Reject mismatched atlas coordinates")
 	expect(Playback.build_from_data(manifest,img,AABB(Vector3.ZERO,Vector3.ONE*100.0))==null,"Reject invalid proxy")
 	expect(Playback.build_from_data(manifest,img,AABB(),7)==null,"Reject unknown alpha association")
+	var shared = node.instantiate_shared()
+	if expect(is_instance_valid(shared),"Shared atlas instance"):
+		expect(shared._material!=material and shared._material.get_shader_parameter("hair_atlas")==atlas,"Separate view state, same atlas resource")
+		shared.update_view(Vector3.LEFT)
+		expect(shared.active_view!=node.active_view,"Independent angle selection")
+		expect(shared.supports_view(Vector3.BACK) and not shared.supports_view(Vector3.DOWN),"Unsupported lower hemisphere rejected")
+		shared.free()
 	node.free()
 	expect(not plan.is_empty(),"Capture and playback share tile layout")
 

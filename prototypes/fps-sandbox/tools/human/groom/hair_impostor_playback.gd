@@ -10,6 +10,8 @@ const PREMULTIPLIED_LINEAR_ALPHA: int = 1
 const VIEW_COUNT: int = 13
 const GUTTER: int = 2
 const COLS: int = 4
+const Capture = preload("res://tools/human/groom/capture_hair_impostor.gd")
+var source_signature: String = ""
 var source_ids := PackedInt32Array()
 var source_radius_m: float = 0.0
 var source_visual_scale: float = 1.0
@@ -23,7 +25,7 @@ var _atlas_size: Vector2i
 var _quad: MeshInstance3D
 var _material: ShaderMaterial
 
-static func build(directory: String, head_proxy: AABB = AABB(), alpha_mode: int = STRAIGHT_ALPHA) -> Node3D:
+static func build(directory: String, head_proxy: AABB = AABB(), alpha_mode: int = STRAIGHT_ALPHA, expected_signature: String = "") -> Node3D:
 	var manifest_path: String = directory.path_join("hair-impostor-manifest.json")
 	var atlas_path: String = directory.path_join("hair-impostor-atlas.png")
 	var file := FileAccess.open(manifest_path,FileAccess.READ)
@@ -33,11 +35,17 @@ static func build(directory: String, head_proxy: AABB = AABB(), alpha_mode: int 
 	file.close()
 	if not manifest is Dictionary:
 		return null
+	if not _version_valid(manifest,expected_signature):
+		return null
+	if manifest.has("manifest_version"):
+		atlas_path = directory.path_join(manifest.atlas_file)
 	var png := FileAccess.open(atlas_path,FileAccess.READ)
 	if png==null or png.get_length()>32*1024*1024:
 		return null
 	var bytes: PackedByteArray = png.get_buffer(png.get_length())
 	png.close()
+	if manifest.has("manifest_version") and Capture._sha256(bytes)!=manifest.atlas_sha256:
+		return null
 	# Check IHDR dimensions before PNG decompression.
 	if bytes.size()<24 or bytes.decode_u32(0)!=0x474e5089:
 		return null
@@ -48,10 +56,10 @@ static func build(directory: String, head_proxy: AABB = AABB(), alpha_mode: int 
 	var img := Image.new()
 	if img.load_png_from_buffer(bytes)!=OK:
 		return null
-	return build_from_data(manifest,img,head_proxy,alpha_mode)
+	return build_from_data(manifest,img,head_proxy,alpha_mode,expected_signature)
 
-static func build_from_data(manifest: Dictionary, img: Image, head_proxy: AABB = AABB(), alpha_mode: int = STRAIGHT_ALPHA) -> Node3D:
-	var parsed: Dictionary = validate_manifest(manifest,img)
+static func build_from_data(manifest: Dictionary, img: Image, head_proxy: AABB = AABB(), alpha_mode: int = STRAIGHT_ALPHA, expected_signature: String = "") -> Node3D:
+	var parsed: Dictionary = validate_manifest(manifest,img,expected_signature)
 	if parsed.is_empty() or alpha_mode not in [STRAIGHT_ALPHA,PREMULTIPLIED_LINEAR_ALPHA]:
 		return null
 	var center: Vector3 = parsed.center
@@ -69,6 +77,7 @@ static func build_from_data(manifest: Dictionary, img: Image, head_proxy: AABB =
 	var instance = load("res://tools/human/groom/hair_impostor_playback.gd").new()
 	instance.name = "ExperimentalHairImpostor"
 	instance.source_ids = parsed.ids
+	instance.source_signature = str(manifest.get("source_signature",""))
 	instance.source_radius_m = parsed.radius
 	instance.source_visual_scale = parsed.visual_scale
 	instance.hair_center = center
@@ -80,7 +89,23 @@ static func build_from_data(manifest: Dictionary, img: Image, head_proxy: AABB =
 	instance._setup(texture,alpha_mode)
 	return instance
 
-static func validate_manifest(manifest: Dictionary, img: Image) -> Dictionary:
+## Legacy unsigned captures remain readable only when no expected signature
+## is supplied. Strict Studio callers must supply the current source hash.
+static func validate_signature(manifest: Dictionary, expected_signature: String) -> bool:
+	return Capture._is_sha256(expected_signature) and _version_valid(manifest,expected_signature)
+
+static func _version_valid(manifest: Dictionary, expected_signature: String) -> bool:
+	if not manifest.has("manifest_version"):
+		return expected_signature.is_empty() and not manifest.has("source_signature") and not manifest.has("atlas_file")
+	if manifest.manifest_version!=Capture.MANIFEST_VERSION or not Capture._is_sha256(manifest.get("source_signature")) or not Capture._is_sha256(manifest.get("atlas_sha256")):
+		return false
+	if manifest.get("atlas_file")!="hair-impostor-"+manifest.atlas_sha256+".png":
+		return false
+	return expected_signature.is_empty() or manifest.source_signature==expected_signature
+
+static func validate_manifest(manifest: Dictionary, img: Image, expected_signature: String = "") -> Dictionary:
+	if not _version_valid(manifest,expected_signature):
+		return {}
 	if img==null or img.is_empty() or img.get_format()!=Image.FORMAT_RGBA8 or not _number(manifest.get("tile_size"),128,512) or not _number(manifest.get("diameter_m"),0.004,3.3) or not _number(manifest.get("radius_m"),0.00001,0.00015) or not _number(manifest.get("visual_scale"),1.0,4.0):
 		return {}
 	var tile: int = int(manifest.tile_size)
@@ -168,6 +193,43 @@ func _setup(texture: ImageTexture, alpha_mode: int) -> void:
 	_quad.material_override = _material
 	add_child(_quad)
 	update_view(Vector3.BACK)
+
+## Clone the validated immutable atlas data, with a separate material/view
+## state per character. No PNG decode or texture upload for repeated actors.
+func instantiate_shared() -> Node3D:
+	if _material==null:
+		return null
+	var texture: ImageTexture = _material.get_shader_parameter("hair_atlas")
+	if texture==null:
+		return null
+	var instance = load("res://tools/human/groom/hair_impostor_playback.gd").new()
+	instance.name = "SharedHairImpostor"
+	instance.source_ids = source_ids
+	instance.source_signature = source_signature
+	instance.source_radius_m = source_radius_m
+	instance.source_visual_scale = source_visual_scale
+	instance.hair_center = hair_center
+	instance.diameter_m = diameter_m
+	instance.proxy_bounds = proxy_bounds
+	instance.proxy_is_estimated = proxy_is_estimated
+	instance._views = _views
+	instance._atlas_size = _atlas_size
+	instance._setup(texture,int(_material.get_shader_parameter("alpha_mode")))
+	instance.set_depth_proxy_enabled(_material.get_shader_parameter("depth_proxy_enabled") != false)
+	return instance
+
+## The atlas samples the upper hemisphere only. Refuse unsupported angles
+## in automatic mode, rather than stretching an unrelated view.
+func supports_view(direction: Vector3) -> bool:
+	if not direction.is_finite() or direction.length_squared()<0.000001:
+		return false
+	var unit: Vector3 = direction.normalized()
+	if unit.y < -0.15:
+		return false
+	for view: Dictionary in _views:
+		if unit.dot(view.direction)>=cos(deg_to_rad(35.0)):
+			return true
+	return false
 
 ## Uses nearest captured direction but rotates the quad to face the actual
 ## camera direction, preserving the selected view's projected up vector.

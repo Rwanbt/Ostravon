@@ -159,6 +159,8 @@ suite|human_groom_ribbon_guide_motion_test|60
 suite|human_groom_hair_impostor_test|60
 suite|human_groom_ribbon_macro_motion_test|60
 suite|human_groom_hair_impostor_playback_test|60
+suite|human_groom_hair_impostor_signature_test|60
+suite|human_groom_impostor_lod_test|60
 suite|human_groom_tressfx_export_test|60
 suite|human_groom_advanced_shader_studio_test|120
 suite|human_groom_scalp_optical_density_test|120

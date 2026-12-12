@@ -25,6 +25,11 @@ const BundlePreview = preload("res://labs/character_lab/groom_studio_preview/stu
 const TiedTool = preload("res://labs/character_lab/groom_studio_preview/studio_tied_tool.gd")
 const DirectionTool = preload("res://labs/character_lab/groom_studio_preview/studio_direction_tool.gd")
 const Workspace = preload("res://labs/character_lab/groom_studio_preview/studio_workspace.gd")
+const ImpostorCapture = preload("res://tools/human/groom/capture_hair_impostor.gd")
+const ImpostorPlayback = preload("res://tools/human/groom/hair_impostor_playback.gd")
+const ImpostorLod = preload("res://tools/human/groom/hair_impostor_lod.gd")
+const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
+const IMPOSTOR_DIR: String = "user://groom_studio_impostor"
 const SAVE_PATH: String = "user://groom_studio_preview.json"
 const SAMPLE_STRIDE: int = 8
 const GROW_INTERVAL: float = 0.08
@@ -65,6 +70,18 @@ var fiber_toggle: CheckButton
 var fiber_count_menu: OptionButton
 var fiber_lod_menu: OptionButton
 var ribbon_prewarm_button: Button
+var impostor_bake_button: Button
+var impostor_load_button: Button
+var impostor_auto_toggle: CheckBox
+var impostor_info: Label
+var _impostor_timer: Timer
+var _impostor_controller: ImpostorLod
+var _impostor_node: Node3D
+var _impostor_full: Node3D
+var _impostor_token: int = 0
+var _impostor_appearance: String = ""
+var _impostor_busy: bool = false
+var _impostor_directory: String = IMPOSTOR_DIR
 var ribbon_coverage_toggle: CheckBox
 var ribbon_shadow_toggle: CheckBox
 var ribbon_motion_toggle: CheckBox
@@ -697,6 +714,26 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 		_update_fiber_info())
 	controls.add_child(ribbon_prewarm_button)
 	ribbon_prewarm_button.hide()
+	impostor_bake_button = _button(controls,"Générer et sauvegarder le LOD atlas",_bake_impostor)
+	impostor_load_button = _button(controls,"Charger le dernier LOD atlas",_load_impostor)
+	impostor_auto_toggle = CheckBox.new()
+	impostor_auto_toggle.text = "LOD atlas automatique (exp.)"
+	impostor_auto_toggle.tooltip_text = "Atlas précalculé, uniquement pour une coiffure et un éclairage identiques. Entrée à 65 px, retour aux fibres à 90 px. Pas de relighting ni de fondu."
+	controls.add_child(impostor_auto_toggle)
+	impostor_auto_toggle.toggled.connect(func(active: bool) -> void:
+		if active:
+			_tick_impostor()
+		elif _impostor_controller!=null:
+			_impostor_controller.reset()
+		_update_impostor_controls())
+	impostor_info = _note(controls,"Atlas absent · géométrie complète.")
+	_impostor_timer = Timer.new()
+	_impostor_timer.wait_time = 0.1
+	add_child(_impostor_timer)
+	_impostor_timer.timeout.connect(_tick_impostor)
+	_impostor_timer.start()
+	for control: Control in [impostor_bake_button,impostor_load_button,impostor_auto_toggle,impostor_info]:
+		control.hide()
 	ribbon_coverage_toggle = CheckBox.new()
 	ribbon_coverage_toggle.text = "LOD · volume complémentaire (exp.)"
 	ribbon_coverage_toggle.tooltip_text = "Approximation du volume des fibres omises; aucun élargissement des cheveux. Forward+ uniquement, non qualifié en jeu."
@@ -711,6 +748,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	ribbon_shadow_toggle.text = "Rubans GPU · ombres opaques (exp.)"
 	ribbon_shadow_toggle.tooltip_text = "Active la projection d’ombres des rubans. Activer aussi les ombres de la source principale dans Éclairage. Ombres fines sous-échantillonnées, pas de transmittance physique."
 	ribbon_shadow_toggle.toggled.connect(func(active: bool) -> void:
+		_drop_impostor()
 		if not backend.set_ribbon_shadows(active):
 			ribbon_shadow_toggle.set_pressed_no_signal(false)
 			_set_status("Ombres de rubans disponibles uniquement en Forward+.")
@@ -787,6 +825,8 @@ func _build_hair_lighting(parent: Control) -> void:
 
 
 func _change_hair_lighting() -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not hair_lighting.apply(lighting_preset.selected,lighting_shadows.button_pressed,lighting_intensity.value*0.01):
 		_set_status("Éclairage indisponible.")
 		return
@@ -794,6 +834,8 @@ func _change_hair_lighting() -> void:
 
 
 func _change_hair_model(advanced_model: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_advanced_hair(advanced_model):
 		hair_panel.model_menu.select(0)
 		hair_panel.model_fields.hide()
@@ -804,6 +846,8 @@ func _change_hair_model(advanced_model: bool) -> void:
 
 
 func _change_hair_occlusion(strength: float) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	var ok: bool = backend.set_hair_occlusion(strength)
 	_update_occlusion_feedback()
 	if not ok:
@@ -823,10 +867,14 @@ func _update_occlusion_feedback() -> void:
 
 
 func _update_advanced_hair_settings(settings: Dictionary) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	hair_panel.feedback.text = "Matériau actualisé · coiffure inchangée." if backend.set_advanced_hair_settings(settings) else "Paramètres refusés."
 
 
 func _toggle_hair_shader(enabled: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_hair_shader(enabled):
 		hair_panel.reject_shader()
 		_set_status("Matériau capillaire indisponible.")
@@ -836,6 +884,8 @@ func _toggle_hair_shader(enabled: bool) -> void:
 
 
 func _update_hair_settings(settings: Dictionary) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
 	if not backend.set_hair_settings(settings):
 		hair_panel.feedback.text = "Paramètres refusés."
 	else:
@@ -936,7 +986,116 @@ func _volume_options() -> Dictionary:
 	return options
 
 
+## Fixed-light atlas is valid for one exact source publication and appearance.
+## The O(N) source hash is calculated only on explicit bake/load; periodic
+## validation is a small appearance snapshot and identity/token checks.
+func _impostor_eligible() -> bool:
+	return ready_for_review and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+
+func _impostor_appearance_key() -> String:
+	var data: Array = ["studio-atlas-v1",identity.morphs,backend._lod_level,backend._volume_options.get("variation",0.5),backend._occlusion_strength,backend._optical_status.get("strands",0)]
+	for key: String in HairAdvanced.DEFAULTS:
+		var value: Variant = backend.advanced_hair_material.get_shader_parameter(key)
+		data.append(value)
+	for light: DirectionalLight3D in hair_lighting._lights:
+		data.append([backend.body.global_transform.affine_inverse()*light.global_transform,light.light_energy,light.light_color,light.shadow_enabled])
+	var env: Environment = hair_lighting._environment
+	data.append([env.ambient_light_energy,env.ambient_light_color,env.ambient_light_source,env.tonemap_mode,env.tonemap_exposure])
+	if backend._frame!=null:
+		data.append(backend._frame.skin_transform(&"head"))
+	return var_to_bytes(data).hex_encode().sha256_text()
+
+func _drop_impostor() -> void:
+	if _impostor_controller!=null:
+		_impostor_controller.reset()
+	_impostor_controller = null
+	if is_instance_valid(_impostor_node):
+		_impostor_node.queue_free()
+		_impostor_node.hide()
+	_impostor_node = null
+	_impostor_full = null
+	_impostor_token = 0
+	_impostor_appearance = ""
+	if impostor_auto_toggle!=null:
+		impostor_auto_toggle.set_pressed_no_signal(false)
+
+func _update_impostor_controls() -> void:
+	if impostor_bake_button==null:
+		return
+	var visible_mode: bool = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14]
+	var eligible: bool = _impostor_eligible()
+	for control: Control in [impostor_bake_button,impostor_load_button,impostor_auto_toggle,impostor_info]:
+		control.visible = visible_mode
+	impostor_bake_button.disabled = not eligible or _impostor_busy
+	impostor_load_button.disabled = not eligible or _impostor_busy
+	impostor_auto_toggle.disabled = not eligible or _impostor_busy or _impostor_controller==null
+	if _impostor_busy:
+		impostor_info.text = "Capture des 13 vues en cours."
+	elif _impostor_controller==null:
+		impostor_info.text = "Atlas absent ou périmé · fibres complètes."
+	else:
+		impostor_info.text = "Atlas chargé · "+("2 triangles" if not _impostor_full.visible else "fibres complètes")
+
+func _tick_impostor() -> void:
+	if _impostor_controller==null:
+		_update_impostor_controls()
+		return
+	if not _impostor_eligible() or backend._ribbon_node!=_impostor_full or backend._ribbon_source_token!=_impostor_token or _impostor_appearance_key()!=_impostor_appearance:
+		_drop_impostor()
+		_update_impostor_controls()
+		return
+	if impostor_auto_toggle.button_pressed:
+		_impostor_controller.update(preview.camera)
+	_update_impostor_controls()
+
+func _bake_impostor() -> void:
+	if not _impostor_eligible() or _impostor_busy:
+		return
+	_finish_stroke(false)
+	_drop_impostor()
+	var appearance_key: String = _impostor_appearance_key()
+	var token: int = backend._ribbon_source_token
+	var full: Node3D = backend._ribbon_node
+	_impostor_busy = true
+	_update_impostor_controls()
+	var result: Dictionary = await ImpostorCapture.bake_studio(self,_impostor_directory,appearance_key,256,true)
+	_impostor_busy = false
+	if result.is_empty() or not _impostor_eligible() or backend._ribbon_source_token!=token or backend._ribbon_node!=full or _impostor_appearance_key()!=appearance_key:
+		_set_status("Capture refusée ou source modifiée · fibres complètes conservées.")
+		_update_impostor_controls()
+		return
+	_load_impostor()
+
+func _load_impostor() -> void:
+	if not _impostor_eligible() or _impostor_busy:
+		return
+	_drop_impostor()
+	var appearance_key: String = _impostor_appearance_key()
+	var source: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
+	var signature: String = ImpostorCapture.source_signature(source,appearance_key)
+	var candidate: Node3D = ImpostorPlayback.build(_impostor_directory,AABB(),0,signature) if not signature.is_empty() else null
+	if candidate==null:
+		_set_status("Atlas absent ou incompatible · régénérer pour cette coiffure.")
+		_update_impostor_controls()
+		return
+	backend.fiber_node.add_child(candidate)
+	var controller := ImpostorLod.new()
+	if not controller.configure(backend._ribbon_node,candidate,backend._ribbon_metrics.bounds):
+		candidate.queue_free()
+		_update_impostor_controls()
+		_set_status("Atlas incompatible avec la géométrie résidente.")
+		return
+	_impostor_node = candidate
+	_impostor_full = backend._ribbon_node
+	_impostor_token = backend._ribbon_source_token
+	_impostor_appearance = appearance_key
+	_impostor_controller = controller
+	impostor_auto_toggle.set_pressed_no_signal(true)
+	_tick_impostor()
+	_set_status("Atlas compatible chargé · LOD automatique expérimental.")
+
 func _toggle_fibers(enabled: bool) -> void:
+	_drop_impostor()
 	for control: Control in [volume_toggle,fiber_count_menu,fiber_width_menu,fiber_color_picker,hair_panel,fiber_filter_menu,fiber_info]:
 		control.visible = enabled
 	anatomical_toggle.visible = enabled and volume_toggle.button_pressed
@@ -983,6 +1142,7 @@ func _toggle_fibers(enabled: bool) -> void:
 	_update_fiber_info()
 
 func _change_ribbon_lod_selection(_index: int) -> void:
+	_drop_impostor()
 	var mode: int = fiber_lod_menu.get_selected_id()
 	if fiber_toggle.button_pressed and anatomical_toggle.button_pressed and mode in [11,12,13] and backend.switch_prebuilt_ribbon_lod(mode-11):
 		_update_fiber_info()
@@ -1009,6 +1169,7 @@ func _change_scalp_coverage(_index: int) -> void:
 
 
 func _update_fiber_info() -> void:
+	_update_impostor_controls()
 	if ribbon_shadow_toggle!=null:
 		ribbon_shadow_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13,14]
 		ribbon_shadow_toggle.set_pressed_no_signal(backend._ribbon_shadows_enabled)
@@ -1115,6 +1276,7 @@ func _toggle_blend_preview(enabled: bool) -> void:
 	_set_status("Interpolation multi-guides · groupes et textures respectés. Recalcul au relâchement du pinceau." if enabled else "Expansion par guide voisin.")
 
 func _refresh(message: String = "") -> bool:
+	_drop_impostor()
 	direction_tool.cancel()
 	_cancel_bundle_preview()
 	tied_tool.cancel(true)
@@ -1134,6 +1296,8 @@ func _refresh(message: String = "") -> bool:
 	return true
 
 func _on_workspace_page(index: int) -> void:
+	if index in [Workspace.Page.SCULPT,Workspace.Page.GROUPS,Workspace.Page.PHYSICS]:
+		_drop_impostor()
 	if index!=Workspace.Page.SCULPT:
 		direction_tool.close()
 	if index!=Workspace.Page.GROUPS:
@@ -1211,6 +1375,8 @@ func _simulation_ids() -> Array[int]:
 	return result
 
 func _toggle_simulation(enabled: bool) -> void:
+	if enabled:
+		_drop_impostor()
 	if enabled:
 		_cancel_bundle_preview()
 		tied_tool.cancel(true)
@@ -1418,6 +1584,7 @@ func _view_input(event: InputEvent) -> void:
 	if not ready_for_review:
 		return
 	if preview.handle_input(event):
+		_tick_impostor()
 		_finish_stroke(false)
 		overlay.hide()
 		preview.container.accept_event()
