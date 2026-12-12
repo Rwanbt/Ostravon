@@ -57,6 +57,7 @@ suite|input_prompts_test|60
 suite|inventory_drop_spacing_test|60
 suite|inventory_equipment_flow_test|60
 suite|inventory_layout_test|60
+suite|inventory_pad_test|60
 suite|menu_gamepad_navigation_test|60
 suite|on_screen_keyboard_test|60
 suite|inventory_pickup_views_test|60

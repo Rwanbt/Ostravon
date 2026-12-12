@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Manette** : réglage indépendant des axes à la hanche et en visée, zones mortes séparées, accélération et boost facultatifs. Les assignations affichent des glyphes Xbox ou PlayStation et acceptent des combinaisons configurables. Les menus joueur et l’inventaire disposent de parcours à la manette ; le clavier à l’écran couvre notamment la saisie dans le salon multijoueur. Voir [commandes et réglages](docs/GAMEPAD_INPUT.md).
+
 - **Mobilité V2 (0.6.4.4, en développement)** : saut plus court, rechargement indépendant de la posture, bonus d’endurance sans arme, suivi de tête et roulade immersive réglable, inclinaison physique manuelle/contextuelle/automatique avec état réseau et calibration F1. Voir [spécification et limites](docs/MOBILITY_REFINEMENT.md).
 
 - **Roulade dans tous les modes** : la roulade n’existait que dans le Movement Lab, par un opt-in de scène, car son état ne passait pas le contrat de mouvement réseau. La direction figée, le temps restant, les indicateurs de plongeon et le délai de récupération rejoignent l’état répliqué, et l’appui voyage dans la commande de mouvement. Arena Lab et multijoueur la proposent donc aussi. Le serveur et la prédiction client rejouent la même roulade que le client ; un refus local reste un refus serveur.

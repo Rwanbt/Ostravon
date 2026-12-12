@@ -45,6 +45,7 @@ var _strike_instance := 0
 var _impact_pending := false
 var _hud: Hud
 var _overlay: Control
+var _scroll: ScrollContainer
 var _drop_zone: DropZone
 var _slots: Array[ItemSlot] = []
 var _shortcuts: Array[ItemSlot] = []
@@ -52,6 +53,16 @@ var _columns := DEFAULT_COLUMNS
 var _rows := DEFAULT_ROWS
 var _selected_id: int = 0
 var _hovered_id: int = 0
+var _focused_id: int = 0
+var _focused_quick := false
+var _focused_index: int = -1
+## Non-empty while a pad/keyboard selection awaits a destination.
+var _move_source: Dictionary = {}
+var _multi_select := false
+var _selection: Array[int] = []
+var _split_quantity := 1
+var _transfer_container: Bag
+var _b_armed := false
 var _active: int = 0
 var _mass: Label
 var _meter: ProgressBar
@@ -59,6 +70,14 @@ var _detail_icon: TextureRect
 var _detail_name: Label
 var _detail_values: Array[Label] = []
 var _feedback: Label
+var _action_hint: Label
+var _context_controls: Array[Button] = []
+var _multi_button: Button
+var _split_button: Button
+var _split_label: Label
+var _selection_label: Label
+var _transfer_button: Button
+var _drop_selection_button: Button
 var _icons := Art.new()
 var _initialized := false
 
@@ -78,6 +97,20 @@ func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPa
 
 func attach_forestry(forestry: PhysicalTimber) -> void:
 	_forestry = forestry
+
+
+## Optional destination container. The overlay never creates or owns one: a
+## scene that exposes a crate/stash supplies it, and transfers reuse the
+## container transaction. Without it, the transfer control stays hidden.
+func set_transfer_container(container: Bag) -> void:
+	_transfer_container = container
+	if _transfer_button != null:
+		_transfer_button.visible = container != null
+		if container == null and get_viewport().gui_get_focus_owner() == _transfer_button \
+				and not _context_controls.is_empty():
+			_context_controls[0].grab_focus()
+		_wire_focus()
+		_refresh_context()
 
 
 func _ready() -> void:
@@ -122,17 +155,16 @@ func _seed() -> bool:
 func _input(event: InputEvent) -> void:
 	if not _initialized:
 		return
+	if _overlay.visible:
+		_inventory_input(event)
+		return
 	if event.is_action_pressed(ACTION, false, true):
-		if _overlay.visible:
-			get_viewport().set_input_as_handled()
-			_close()
-		elif _controls.is_captured() and not _pause.is_open() \
+		if _controls.is_captured() and not _pause.is_open() \
 				and (_calibration == null or not _calibration.is_open()):
 			get_viewport().set_input_as_handled()
 			_open()
-		# D-pad down is also UI navigation: leave it to the active menu.
 		return
-	if not _overlay.visible and _world != null and event.is_action_pressed(INTERACT, false, true):
+	if _world != null and event.is_action_pressed(INTERACT, false, true):
 		if _controls.is_captured() and not _pause.is_open() \
 				and (_calibration == null or not _calibration.is_open()):
 			get_viewport().set_input_as_handled()
@@ -145,26 +177,84 @@ func _input(event: InputEvent) -> void:
 			if result == WorldField.PickupResult.ACCEPTED:
 				_refresh()
 		return
-	if not _overlay.visible and (not _controls.is_captured() or _pause.is_open() \
-			or (_calibration != null and _calibration.is_open())):
+	if not _controls.is_captured() or _pause.is_open() \
+			or (_calibration != null and _calibration.is_open()):
 		return
 	if _quickbar_slot_key(event):
 		return
-	if not _overlay.visible:
-		_hands_free_key(event)
-		_tool_strike(event)
+	_hands_free_key(event)
+	_tool_strike(event)
+
+
+# The open overlay owns the pad for navigation. D-pad down keeps a dual role in
+# the project map: it opens the bag and is also ui_down. Once the panel is
+# visible the navigation meaning wins; B/back closes, Y begins a move and X
+# drops the focused stack through the existing world transaction.
+func _inventory_input(event: InputEvent) -> void:
+	# B is also the crouch action. Arm the back on press and apply it only on
+	# release, so the release is consumed by the still-open overlay instead of
+	# leaking a held crouch into gameplay polling the moment capture resumes.
+	if _is_pad_button(event, JOY_BUTTON_B, false):
+		if _b_armed:
+			_b_armed = false
+			get_viewport().set_input_as_handled()
+			_back()
+		return
+	if _is_pad_button(event, JOY_BUTTON_B):
+		get_viewport().set_input_as_handled()
+		if not _move_source.is_empty():
+			_move_source = {}
+			_b_armed = false
+			_flash("DÉPLACEMENT ANNULÉ")
+		else:
+			_b_armed = true
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_back()
+		return
+	if _is_pad_button(event, JOY_BUTTON_A):
+		var focused := get_viewport().gui_get_focus_owner() as Button
+		if focused != null:
+			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
+		return
+	if event.is_action_pressed(INTERACT, false, true):
+		get_viewport().set_input_as_handled()
+		_begin_move()
+		return
+	if event.is_action_pressed(&"reload", false, true):
+		get_viewport().set_input_as_handled()
+		_drop_focused_to_world()
 		return
 	if event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		_close()
-	elif event.is_action_pressed(&"toggle_settings") or event.is_action_pressed(&"toggle_character_view") \
+		return
+	if event.is_action_pressed(ACTION, false, true):
+		# The default inventory event is also ui_down; do not consume it or the
+		# focused slot could never move down. Keyboard Tab closes as before.
+		if not event.is_action_pressed(&"ui_down", false, true):
+			get_viewport().set_input_as_handled()
+			_close()
+		return
+	if _quickbar_slot_key(event):
+		return
+	if event.is_action_pressed(&"toggle_settings") or event.is_action_pressed(&"toggle_character_view") \
 			or event.is_action_pressed(&"toggle_jump_style"):
 		get_viewport().set_input_as_handled()
+
+
+static func _is_pad_button(event: InputEvent, button: JoyButton, pressed := true) -> bool:
+	return event is InputEventJoypadButton and event.pressed == pressed \
+		and event.button_index == button
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _initialized and _overlay.visible:
 		# PauseMenu owns focus-loss recovery. Never recapture here.
+		_move_source = {}
+		_b_armed = false
 		_overlay.hide()
 		_hud.set_suspended(false)
 		if _world != null:
@@ -174,15 +264,27 @@ func _notification(what: int) -> void:
 func _open() -> void:
 	_controls.set_suspended(true)
 	_controls.set_capture(false)
+	_move_source = {}
+	_selection.clear()
+	_multi_select = false
+	_b_armed = false
 	_overlay.show()
 	_hud.set_suspended(true)
 	if _world != null:
 		_world.call("set_active", false)
 	_refresh()
+	_focus_initial_slot()
 
 
 func _close() -> void:
+	_move_source = {}
+	_selection.clear()
+	_multi_select = false
+	_b_armed = false
 	_overlay.hide()
+	var viewport := _overlay.get_viewport()
+	if viewport != null:
+		viewport.gui_release_focus()
 	_hud.set_suspended(false)
 	if _world != null:
 		_world.call("set_active", true)
@@ -293,8 +395,10 @@ func _build() -> void:
 	_overlay.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.follow_focus = true
 	center.add_child(scroll)
 	var shell := PanelContainer.new()
 	shell.add_theme_stylebox_override("panel", _panel_style())
@@ -305,9 +409,14 @@ func _build() -> void:
 	root.add_child(_build_weight())
 	root.add_child(_build_body())
 	root.add_child(_build_strip())
+	_action_hint = _label("", 10, Palette.MUTED)
+	_action_hint.custom_minimum_size.y = 12
+	root.add_child(_action_hint)
 	_feedback = _label("", 11, Palette.ACCENT)
 	_feedback.custom_minimum_size.y = 14
 	root.add_child(_feedback)
+	_update_action_hint()
+	_wire_focus()
 	_overlay.resized.connect(func() -> void:
 		scroll.custom_minimum_size = Vector2(minf(742.0, maxf(1.0, _overlay.size.x - 16.0)),
 			minf(548.0, maxf(1.0, _overlay.size.y - 16.0))))
@@ -371,6 +480,7 @@ func _build_details() -> Control:
 	_detail_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_detail_name)
 	column.add_child(_build_detail_rows())
+	column.add_child(_build_context())
 	return column
 
 
@@ -404,6 +514,54 @@ func _build_strip() -> Control:
 	return row
 
 
+# Context actions are ordinary focusable buttons, so the same D-pad graph that
+# reaches the grid also reaches split, multi-selection and transfer. They call
+# the existing container/world transactions; this panel owns no inventory rule.
+func _build_context() -> Control:
+	var column := VBoxContainer.new()
+	column.name = "InventoryContext"
+	column.add_theme_constant_override("separation", 3)
+	var selection_row := HBoxContainer.new()
+	selection_row.add_theme_constant_override("separation", 4)
+	column.add_child(selection_row)
+	_multi_button = _context_button(selection_row, "MULTI OFF", _toggle_multi)
+	_context_button(selection_row, "TOUT", _select_all)
+	_context_button(selection_row, "EFFACER", _clear_selection)
+	_selection_label = _label("SÉL 0", 9, Palette.MUTED)
+	_selection_label.custom_minimum_size.x = 38
+	selection_row.add_child(_selection_label)
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 4)
+	column.add_child(action_row)
+	_context_button(action_row, "−", _split_less)
+	_split_label = _label("QTÉ 1", 9, Palette.TEXT)
+	_split_label.custom_minimum_size.x = 38
+	_split_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	action_row.add_child(_split_label)
+	_context_button(action_row, "+", _split_more)
+	_split_button = _context_button(action_row, "DIVISER", _split_focused)
+	var drop_row := HBoxContainer.new()
+	drop_row.add_theme_constant_override("separation", 4)
+	column.add_child(drop_row)
+	_drop_selection_button = _context_button(drop_row, "DÉPOSER", _drop_selection_to_world)
+	_transfer_button = _context_button(drop_row, "TRANSFÉRER", _transfer_selection)
+	_transfer_button.visible = _transfer_container != null
+	return column
+
+
+func _context_button(parent: Control, caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size.y = 28
+	button.focus_mode = Control.FOCUS_ALL
+	button.add_theme_font_size_override("font_size", 9)
+	button.pressed.connect(action)
+	parent.add_child(button)
+	_context_controls.append(button)
+	return button
+
+
+
 func _build_hud() -> void:
 	_hud = Hud.new()
 	add_child(_hud)
@@ -413,10 +571,122 @@ func _build_hud() -> void:
 func _make_slot(quick: bool, index: int, minimum: Vector2) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.configure(quick, index, minimum, _payload, _can_drop, _drop)
-	slot.pressed.connect(_select.bind(quick, index))
+	slot.pressed.connect(_press_slot.bind(quick, index))
+	slot.focus_entered.connect(_focus_slot.bind(quick, index))
 	slot.mouse_entered.connect(_hover.bind(quick, index))
 	slot.mouse_exited.connect(_unhover.bind(quick, index))
 	return slot
+
+
+# Spatial neighbours are not enough for two different layouts in one panel:
+# the grid wraps inside its rows, then drops into the six-cell strip, and the
+# strip climbs back to the last row. Explicit paths keep D-pad order stable.
+func _wire_focus() -> void:
+	for index in range(_slots.size()):
+		var slot := _slots[index]
+		var row := index / _columns
+		var column := index % _columns
+		var left := index - 1 if column > 0 else index + _columns - 1
+		var right := index + 1 if column < _columns - 1 else index - (_columns - 1)
+		_link_focus(slot, &"left", _slots[left])
+		_link_focus(slot, &"right", _slots[right])
+		if row > 0:
+			_link_focus(slot, &"top", _slots[index - _columns])
+		if row < _rows - 1:
+			_link_focus(slot, &"bottom", _slots[index + _columns])
+		else:
+			_link_focus(slot, &"bottom", _shortcuts[mini(column, _shortcuts.size() - 1)])
+	for index in range(_shortcuts.size()):
+		var shortcut := _shortcuts[index]
+		_link_focus(shortcut, &"left", _shortcuts[(index + _shortcuts.size() - 1) % _shortcuts.size()])
+		_link_focus(shortcut, &"right", _shortcuts[(index + 1) % _shortcuts.size()])
+		var column := mini(index, _columns - 1)
+		var bag_index := (_rows - 1) * _columns + column
+		if bag_index < _slots.size():
+			_link_focus(shortcut, &"top", _slots[bag_index])
+	var context := _visible_context_controls()
+	if context.is_empty():
+		return
+	for index in range(context.size()):
+		var control := context[index]
+		_link_focus(control, &"top", context[index - 1] if index > 0 else _shortcuts[0])
+		_link_focus(control, &"bottom", context[index + 1]
+			if index + 1 < context.size() else _shortcuts[_shortcuts.size() - 1])
+		var column := mini(index, _columns - 1)
+		var bag_index := (_rows - 1) * _columns + column
+		if bag_index < _slots.size():
+			_link_focus(control, &"left", _slots[bag_index])
+	for shortcut in _shortcuts:
+		_link_focus(shortcut, &"bottom", context[0])
+
+
+func _visible_context_controls() -> Array[Button]:
+	var controls: Array[Button] = []
+	for control in _context_controls:
+		if control.visible:
+			controls.append(control)
+	return controls
+
+
+func _link_focus(control: Control, side: StringName, target: Control) -> void:
+	if target != null:
+		control.set(&"focus_neighbor_" + String(side), control.get_path_to(target))
+
+
+func _focus_initial_slot() -> void:
+	if _slots.is_empty():
+		return
+	var target: ItemSlot = null
+	if _focused_index >= 0:
+		target = _focus_control(_focused_quick, _focused_index)
+	if target == null:
+		for index in range(_slots.size()):
+			if not _bag.slot(index).is_empty():
+				_focused_quick = false
+				_focused_index = index
+				target = _slots[index]
+				break
+	if target == null:
+		_focused_quick = false
+		_focused_index = 0
+		target = _slots[0]
+	target.grab_focus()
+
+
+func _focus_control(quick: bool, index: int) -> ItemSlot:
+	var controls := _shortcuts if quick else _slots
+	if index < 0 or index >= controls.size():
+		return null
+	return controls[index]
+
+
+func _focus_slot(quick: bool, index: int) -> void:
+	_focused_quick = quick
+	_focused_index = index
+	# A pad focus move wins over a stale pointer hover; moving the mouse again
+	# restores hover preview through _hover().
+	_hovered_id = 0
+	_focused_id = _stack_id(quick, index)
+	_update_details()
+	_refresh_context()
+
+
+func _stack_id(quick: bool, index: int) -> int:
+	var stack := _quickbar.resolve(index) if quick else _bag.slot(index)
+	return int(stack.get("instance_id", 0))
+
+
+func _update_action_hint() -> void:
+	if _action_hint == null:
+		return
+	_action_hint.text = "%s · ACTIVER   %s · DÉPLACER   %s · DÉPOSER   %s · RETOUR" % [
+		_gamepad_label(&"ui_accept", "A / Croix"), _gamepad_label(INTERACT, "Y / Triangle"),
+		_gamepad_label(&"reload", "X / Carré"), _gamepad_label(&"ui_cancel", "B / Rond")]
+
+
+static func _gamepad_label(action: StringName, fallback: String) -> String:
+	var event := InputBindings.primary_event(action, InputBindings.Device.GAMEPAD)
+	return InputBindings.describe(event) if event != null else fallback
 
 
 func _hover(quick: bool, index: int) -> void:
@@ -436,13 +706,243 @@ func _select(quick: bool, index: int) -> void:
 	if quick:
 		_use_quick_slot(index)
 	else:
-		_selected_id = int(_bag.slot(index).get("instance_id", 0))
+		var instance_id := _stack_id(false, index)
+		_selected_id = instance_id
+		if not _multi_select:
+			_selection.clear()
+			if instance_id != 0:
+				_selection.append(instance_id)
 		_refresh()
+
+
+# A click or ui_accept on a slot selects; when a move is pending the same press
+# is the destination. The actual transfer stays in _drop(), so every path keeps
+# the container and quickbar transaction rules.
+func _press_slot(quick: bool, index: int) -> void:
+	if not _move_source.is_empty():
+		_complete_move(quick, index)
+		return
+	if _multi_select and not quick:
+		_toggle_selection(index)
+		return
+	var control := _focus_control(quick, index)
+	if control != null:
+		control.grab_focus()
+	_select(quick, index)
+
+
+# Multi-selection mirrors the historical lab: whole-stack identity selection,
+# no implicit split or merge. It is only meaningful for bag slots; quickbar
+# cells keep their equip/bind behaviour.
+func _toggle_selection(index: int) -> void:
+	var instance_id := _stack_id(false, index)
+	if instance_id == 0:
+		_flash("AUCUN OBJET")
+		return
+	if _selection.has(instance_id):
+		_selection.erase(instance_id)
+	else:
+		_selection.append(instance_id)
+	_selected_id = _selection[0] if _selection.size() == 1 else 0
+	_refresh()
+
+
+func _toggle_multi() -> void:
+	_multi_select = not _multi_select
+	if not _multi_select and _selection.size() > 1:
+		_selection.resize(1)
+		_selected_id = _selection[0]
+	_refresh()
+
+
+func _select_all() -> void:
+	_multi_select = true
+	_selection.clear()
+	for index in range(_slots.size()):
+		var instance_id := _stack_id(false, index)
+		if instance_id != 0:
+			_selection.append(instance_id)
+	_selected_id = 0
+	_refresh()
+
+
+func _clear_selection() -> void:
+	_selection.clear()
+	_selected_id = 0
+	_multi_select = false
+	_refresh()
+
+
+func _selected_ids_for_action() -> Array[int]:
+	if not _selection.is_empty():
+		return _selection.duplicate()
+	var instance_id := _stack_id(_focused_quick, _focused_index)
+	return [instance_id] if instance_id != 0 else []
+
+
+func _split_less() -> void:
+	_split_quantity = maxi(1, _split_quantity - 1)
+	_refresh_context()
+
+
+func _split_more() -> void:
+	_split_quantity = mini(_split_max(), _split_quantity + 1)
+	_refresh_context()
+
+
+func _split_max() -> int:
+	if _focused_quick:
+		return 1
+	var stack := _bag.slot(_focused_index)
+	return maxi(1, int(stack.get("quantity", 1)) - 1)
+
+
+# Existing split transaction: transfer_to already supports a partial quantity
+# and requires a fresh authority identity for a new stack. The solo overlay is
+# the local authority, so it allocates the next container-local identity.
+func _split_focused() -> void:
+	if _focused_quick:
+		_flash("SÉLECTIONNER UNE PILE DU SAC")
+		return
+	var stack := _bag.slot(_focused_index)
+	var quantity := _split_quantity
+	if stack.is_empty() or quantity < 1 or quantity >= int(stack["quantity"]):
+		_flash("QUANTITÉ INVALIDE")
+		return
+	var destination := _bag.first_free_slot()
+	if destination < 0:
+		_flash("SAC PLEIN")
+		return
+	var new_instance_id := _next_instance_id()
+	var result := _bag.transfer_to(_bag, _focused_index, destination,
+		int(stack["instance_id"]), quantity, new_instance_id)
+	if result != Bag.Result.ACCEPTED:
+		_flash("DIVISION REFUSÉE")
+		return
+	_split_quantity = 1
+	_focus_slot(false, destination)
+	_focus_control(false, destination).grab_focus()
+	_refresh()
+	_flash("PILE DIVISÉE")
+
+
+func _next_instance_id() -> int:
+	var candidate := 1
+	for index in range(_bag.capacity()):
+		var instance_id := int(_bag.slot(index).get("instance_id", 0))
+		candidate = maxi(candidate, instance_id + 1)
+	return candidate
+
+
+func _drop_selection_to_world() -> void:
+	var ids := _selected_ids_for_action()
+	if ids.is_empty():
+		_flash("AUCUNE SÉLECTION")
+		return
+	var dropped := 0
+	for instance_id in ids.duplicate():
+		var source := _bag.find_instance(instance_id)
+		if source < 0:
+			continue
+		var data := {"quick": false, "index": source, "id": instance_id}
+		if not _probe_world_drop(data):
+			continue
+		_drop_world(data)
+		dropped += 1
+	_selection.clear()
+	_selected_id = 0
+	_refresh()
+	_flash("DÉPOSÉS %d/%d" % [dropped, ids.size()])
+
+
+func _transfer_selection() -> void:
+	if _transfer_container == null:
+		_flash("AUCUN CONTENEUR CIBLE")
+		return
+	var ids := _selected_ids_for_action()
+	if ids.is_empty():
+		_flash("AUCUNE SÉLECTION")
+		return
+	var free_slots: Array[int] = []
+	for index in range(_transfer_container.capacity()):
+		if _transfer_container.slot(index).is_empty():
+			free_slots.append(index)
+	if free_slots.size() < ids.size():
+		_flash("CONTENEUR PLEIN")
+		return
+	var selection: Array[Dictionary] = []
+	for index in range(ids.size()):
+		var source := _bag.find_instance(ids[index])
+		var stack := _bag.slot(source)
+		if stack.is_empty():
+			_flash("SÉLECTION PÉRIMÉE")
+			return
+		selection.append({"source": source, "destination": free_slots[index],
+			"instance_id": ids[index], "quantity": stack["quantity"]})
+	if _bag.transfer_group_to(_transfer_container, selection) != Bag.Result.ACCEPTED:
+		_flash("TRANSFERT REFUSÉ")
+		return
+	_selection.clear()
+	_selected_id = 0
+	_refresh()
+	_flash("SÉLECTION TRANSFÉRÉE")
+
+
+
+func _begin_move() -> void:
+	if not _move_source.is_empty():
+		_back()
+		return
+	if _focused_index < 0:
+		_flash("AUCUN OBJET")
+		return
+	var data := _payload(_focused_quick, _focused_index)
+	if data.is_empty():
+		_flash("AUCUN OBJET")
+		return
+	_move_source = data.duplicate()
+	_flash("DÉPLACER — choisir une destination")
+
+
+func _complete_move(quick: bool, index: int) -> void:
+	var data := _move_source
+	_move_source = {}
+	if data.get("quick", false) == quick and int(data.get("index", -1)) == index:
+		_flash("DÉPLACEMENT ANNULÉ")
+		return
+	var moved := _drop(quick, index, data)
+	var control := _focus_control(quick, index)
+	if control != null:
+		control.grab_focus()
+	if moved and not quick:
+		_flash("DÉPLACÉ")
+
+
+func _back() -> void:
+	if not _move_source.is_empty():
+		_move_source = {}
+		_flash("DÉPLACEMENT ANNULÉ")
+		return
+	_close()
+
+
+func _drop_focused_to_world() -> void:
+	if _focused_index < 0:
+		_flash("AUCUN OBJET")
+		return
+	var data := _payload(_focused_quick, _focused_index)
+	if data.is_empty():
+		_flash("AUCUN OBJET")
+		return
+	if _world == null or not _probe_world_drop(data):
+		_flash("DÉPÔT IMPOSSIBLE — viser un sol libre")
+		return
+	_drop_world(data)
 
 
 # A click on a shortcut equips what it holds: the firearm for 1-2, a tool for
 # 3-6. Clicking the cell that is already active puts the hands free. Giving an
-# item to a cell stays a drag and drop.
+# item to a cell goes through the move flow (Y, then A) or pointer drag.
 func _use_quick_slot(index: int) -> void:
 	if index < 0 or index >= Quickbar.SLOT_COUNT:
 		return
@@ -477,9 +977,9 @@ func _can_drop(quick: bool, index: int, data: Variant) -> bool:
 	return not data["quick"] and data["index"] != index
 
 
-func _drop(quick: bool, index: int, data: Variant) -> void:
+func _drop(quick: bool, index: int, data: Variant) -> bool:
 	if not _can_drop(quick, index, data):
-		return
+		return false
 	if quick:
 		var binding := _quickbar.exchange(data["index"], index) if data["quick"] \
 			else _quickbar.bind_slot(index, data["id"])
@@ -487,7 +987,7 @@ func _drop(quick: bool, index: int, data: Variant) -> void:
 			_active = index
 		_flash("ASSIGNÉ" if binding == Quickbar.Result.ACCEPTED else "REFUSÉ")
 		_refresh()
-		return
+		return binding == Quickbar.Result.ACCEPTED
 	var source_index: int = data["index"]
 	var source := _bag.slot(source_index)
 	var target := _bag.slot(index)
@@ -500,6 +1000,7 @@ func _drop(quick: bool, index: int, data: Variant) -> void:
 	_refresh()
 	if result != Bag.Result.ACCEPTED:
 		_flash("REFUSÉ")
+	return result == Bag.Result.ACCEPTED
 
 
 func _accept_world_drop(data: Variant) -> bool:
@@ -527,6 +1028,16 @@ func _probe_world_drop(data: Variant) -> bool:
 	return _world.call("can_drop_aimed", _bag, int(data["id"]))
 
 
+func _revalidate_move_source() -> void:
+	if _move_source.is_empty():
+		return
+	var source_quick: bool = _move_source.get("quick", false)
+	var source_index: int = _move_source.get("index", -1)
+	if _payload(source_quick, source_index) != _move_source:
+		_move_source = {}
+		_flash("DÉPLACEMENT ANNULÉ")
+
+
 func _refresh() -> void:
 	_quickbar.reconcile()
 	if _equipment != null:
@@ -536,13 +1047,21 @@ func _refresh() -> void:
 		# it back (a weapon key, a respawn), so the two can never show at once.
 		if is_instance_valid(_weapon) and _weapon.equipped:
 			_equipment.holster()
+	_revalidate_move_source()
+	for index in range(_selection.size() - 1, -1, -1):
+		if _bag.find_instance(_selection[index]) < 0:
+			_selection.remove_at(index)
+	if _selected_id != 0 and _bag.find_instance(_selected_id) < 0:
+		_selected_id = 0
+	if _focused_index >= 0:
+		_focused_id = _stack_id(_focused_quick, _focused_index)
 	if _active >= 2 and _quickbar.resolve(_active).is_empty():
 		# The assigned item left the bag: its cell must not stay lit.
 		_active = 0
 	_update_view()
 	for index in range(_slots.size()):
 		var stack := _bag.slot(index)
-		_show_stack(_slots[index], stack, "", _selected_id != 0 and stack.get("instance_id") == _selected_id)
+		_show_stack(_slots[index], stack, "", _is_selected_id(int(stack.get("instance_id", 0))))
 	for index in range(_shortcuts.size()):
 		if index < 2:
 			_show_weapon(index)
@@ -556,6 +1075,28 @@ func _refresh() -> void:
 	_update_weight()
 	_update_details()
 	_update_hud()
+	_refresh_context()
+
+
+func _is_selected_id(instance_id: int) -> bool:
+	return instance_id != 0 and (_selection.has(instance_id) or _selected_id == instance_id)
+
+
+func _refresh_context() -> void:
+	if _multi_button == null:
+		return
+	_multi_button.text = "MULTI ON" if _multi_select else "MULTI OFF"
+	_selection_label.text = "SÉL %d" % _selection.size()
+	var maximum := _split_max()
+	_split_quantity = clampi(_split_quantity, 1, maximum)
+	_split_label.text = "QTÉ %d" % _split_quantity
+	var stack := _bag.slot(_focused_index) if not _focused_quick and _focused_index >= 0 else {}
+	var can_split := not stack.is_empty() and int(stack.get("quantity", 0)) > 1
+	_split_button.text = "DIVISER" if can_split else "DIV. —"
+	if _transfer_button != null:
+		_transfer_button.visible = _transfer_container != null
+	if _drop_selection_button != null:
+		_drop_selection_button.text = "DÉPOSER SÉL." if not _selection.is_empty() else "DÉPOSER"
 
 
 func _quickbar_slot_key(event: InputEvent) -> bool:
@@ -577,6 +1118,7 @@ func _quickbar_caption(index: int) -> String:
 
 func _on_preferences_changed(section: StringName, _key: StringName) -> void:
 	if section == &"controls" or section == &"gamepad":
+		_update_action_hint()
 		_refresh()
 
 
@@ -628,9 +1170,11 @@ func _update_weight() -> void:
 
 
 func _update_details() -> void:
-	# Hover wins over selection so the column answers the pointer without extra clicks.
-	var focus := _hovered_id if _hovered_id != 0 else _selected_id
-	var stack := _bag.slot(_bag.find_instance(focus))
+	# Pointer hover answers first; otherwise the focused slot, then the last
+	# explicit selection, keeps the details column useful to both devices.
+	var preview := _hovered_id if _hovered_id != 0 else (
+		_focused_id if _focused_id != 0 else _selected_id)
+	var stack := _bag.slot(_bag.find_instance(preview))
 	if stack.is_empty():
 		# A faint generic silhouette keeps the empty column composed instead of blank.
 		_detail_icon.texture = _icons.texture("")

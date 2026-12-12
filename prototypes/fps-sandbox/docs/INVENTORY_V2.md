@@ -107,19 +107,18 @@ Le dépôt vers le monde passe par `_drop_world` / `_probe_world_drop`, jamais p
 qui échoue reste dans le sac : la transaction est atomique, ce que couvre
 `inventory_world_loop_test`.
 
-## Séparation des piles — reporté
+## Séparation et sélection multiple
 
-Le modèle est compatible : `InventoryContainer.transfer_to` accepte déjà une
-quantité partielle et `first_free_slot()` trouve la destination. Ce qui manque
-est l'affordance d'interface : la V3 n'a ni menu contextuel ni sélection
-multiple, et le clic droit entre en conflit avec le lancement de
-glisser-déposer du `Button` (Godot déclenche `_get_drag_data` sur n'importe
-quel bouton pressé).
+Depuis la barre rapide, appuyer vers le bas pour atteindre les actions de la
+colonne de détails. Choisir la quantité avec − / + puis **Diviser** crée une
+pile dans le premier emplacement libre. La pile d’origine conserve son
+raccourci éventuel.
 
-Intégration ultérieure, sans toucher au conteneur : rendre le bouton conscient
-du bouton pressé dans `inventory_item_slot.gd`, puis ajouter une action de
-division vers le premier emplacement libre en réutilisant `transfer_to`. La
-variante avec montant viendra après.
+**Multi** permet de choisir plusieurs piles, puis de les déposer. Si le sol
+refuse une partie du dépôt, l’interface indique combien de piles ont été
+posées ; les autres restent dans le sac. **Transférer** n’apparaît que si la
+scène fournit un conteneur de destination. Ce transfert déplace la sélection
+entière ou ne déplace rien.
 
 ## Commandes manette
 
@@ -139,8 +138,7 @@ elle ne déclenche pas l’inventaire ni la caméra.
 - Les emplacements 1–2 affichent les armes du `GunplayWeapon` ; ils ne sont pas
   éditables depuis l'inventaire et leur munition n'est plus répétée dans le HUD.
 - Sélectionner un raccourci ne change pas l'arme équipée ni l'objet en main.
-- Pas de navigation clavier/manette dans la grille, pas de localisation des
-  rares libellés.
+- Les libellés de l’inventaire sont actuellement en français.
 - Aucune adaptation aux écrans de forme autre que 16:9 ; les résolutions
   1152×648, 1920×1080 et 2560×1440 sont vérifiées par `inventory_layout_test`.
 
