@@ -169,6 +169,7 @@ suite|human_groom_frontal_length_test|60
 suite|human_groom_sampling_metrics_test|60
 suite|human_groom_longitudinal_metrics_test|60
 suite|human_groom_longitudinal_optimizer_test|60
+suite|human_groom_point_budget_test|60
 suite|human_groom_frontal_length_studio_test|300
 suite|human_groom_group_ux_test|60
 suite|human_groom_workspace_test|60
