@@ -27,7 +27,12 @@ suite|dodge_roll_test|60
 suite|fps_controller_test|60
 suite|fps_feel_test|60
 suite|frame_pacing_test|144
+suite|gamepad_chord_runtime_test|60
+suite|gamepad_chords_test|60
+suite|gamepad_gestures_test|60
 suite|gamepad_settings_test|60
+suite|gamepad_tuning_panel_test|60
+suite|gamepad_tilt_test|60
 suite|ground_control_test|60
 suite|gunplay_aim_hotfix_test|60
 suite|gunplay_aim_regression_test|60
@@ -63,6 +68,9 @@ suite|mining_input_chain_test|60
 suite|inventory_drop_spacing_test|60
 suite|inventory_equipment_flow_test|60
 suite|inventory_layout_test|60
+suite|inventory_pad_test|60
+suite|menu_gamepad_navigation_test|60
+suite|on_screen_keyboard_test|60
 suite|inventory_pickup_views_test|60
 suite|inventory_v2_test|60
 suite|inventory_world_drops_test|60
@@ -91,6 +99,7 @@ suite|human_avatar_resident_hair_lod_test|60
 suite|human_avatar_shared_resources_test|90
 suite|human_avatar_source_coalescing_test|90
 suite|player_character_creator_test|60
+suite|character_unified_workshop_test|120
 suite|human_avatar_shared_ribbon_pool_test|90
 suite|avatar_lod_package_store_test|90
 suite|human_avatar_async_source_test|90
@@ -165,6 +174,11 @@ suite|human_groom_anatomical_clearance_test|120
 suite|human_groom_coverage_probe_test|60
 suite|human_groom_natural_studio_test|180
 suite|human_groom_hairline_flow_test|120
+suite|human_groom_part_field_test|180
+suite|human_groom_part_crown_test|180
+suite|human_groom_hairline_irregularity_test|180
+suite|human_groom_part_band_studio_test|180
+suite|human_groom_front_redistribution_probe|180
 suite|human_groom_regional_sampling_test|120
 suite|human_groom_regional_taper_test|60
 suite|human_groom_hairline_studio_test|180

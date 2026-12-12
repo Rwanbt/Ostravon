@@ -7,7 +7,6 @@ const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
-const PLAYER_CREATOR := "res://labs/character_lab/player_character_creator.tscn"
 const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
@@ -23,9 +22,12 @@ var _settings: SettingsMenu
 var _status: Label
 var _menu_column: VBoxContainer
 var _headline: Label
+var _settings_opener: Control
+var _suspended_focus: Dictionary[Control, int] = {}
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	if _wants_multiplayer(OS.get_cmdline_user_args()):
 		# Release builds refuse a scene path argument: forward the session flags.
 		_open.call_deferred(MULTIPLAYER_LAB)
@@ -80,8 +82,6 @@ func _ready() -> void:
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
 		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
-		if ResourceLoader.exists(PLAYER_CREATOR):
-			_button("Créer mon personnage", func(): _open(PLAYER_CREATOR))
 		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
@@ -112,7 +112,7 @@ func _ready() -> void:
 	_update_title_size()
 	_settings = SettingsMenu.new()
 	_settings.hide()
-	_settings.closed.connect(func(): _buttons.get_child(0).grab_focus())
+	_settings.closed.connect(_close_settings)
 	add_child(_settings)
 	_buttons.get_child(0).grab_focus()
 
@@ -176,7 +176,20 @@ func _button(title: String, action: Callable) -> void:
 
 
 func _show_settings() -> void:
+	if _settings.visible:
+		return
+	# The settings overlay keeps its own focus graph; the actions behind it
+	# leave the focus graph so D-pad and Tab cannot reach them.
+	_settings_opener = get_viewport().gui_get_focus_owner()
+	_suspended_focus = MenuFocus.suspend_focus(_buttons)
 	_settings.show()
+
+
+func _close_settings() -> void:
+	MenuFocus.restore_focus_modes(_suspended_focus)
+	_suspended_focus.clear()
+	MenuFocus.restore(_settings_opener, _buttons)
+	_settings_opener = null
 
 
 func _open(scene: String) -> void:

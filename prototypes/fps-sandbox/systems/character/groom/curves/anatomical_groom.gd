@@ -7,7 +7,8 @@ const CELL_SIZE: float = 0.035
 const SUPPORT_RADIUS: float = 0.035
 const ROOT_EDGE: float = 0.0025
 const DEFAULT_OPTIONS: Dictionary = {
-	"seed":31891,"sweep":0.55,"crown_swirl":0.45,"clearance_m":0.003,"front_lift_m":0.010,"hairline_flow":0.0
+	"seed":31891,"sweep":0.55,"crown_swirl":0.45,"clearance_m":0.003,"front_lift_m":0.010,"hairline_flow":0.0,
+	"part_position":0.0,"part_strength":0.0,"part_crown_preserve":0.0
 }
 
 static func generate(fitted: Dictionary, ids: Array[int], length: float, profile: int, options: Dictionary = {}) -> Dictionary:
@@ -24,6 +25,9 @@ static func generate(fitted: Dictionary, ids: Array[int], length: float, profile
 		segments = maxi(segments,1+ceili((length-first)/max_edge))
 	if segments>=Set.MAX_POINTS:
 		return {}
+	# Tight curl/coil presets retain their existing field.
+	if profile>4:
+		settings.part_strength = 0.0
 	var field := ScalpField.new(fitted.positions,fitted.normals,settings)
 	var result: Dictionary[int,PackedVector3Array] = {}
 	for id: int in ids:
@@ -52,7 +56,7 @@ static func _settings(options: Dictionary) -> Dictionary:
 		elif key=="front_lift_m":
 			if value<0.0 or value>0.020:
 				return {}
-		elif key=="hairline_flow":
+		elif key in ["hairline_flow","part_strength","part_crown_preserve"]:
 			if value<0.0 or value>1.0:
 				return {}
 		elif value<-1.0 or value>1.0:
@@ -179,6 +183,9 @@ class ScalpField:
 	var sweep: float
 	var crown_swirl: float
 	var hairline_flow: float
+	var part_position: float
+	var part_strength: float
+	var part_crown_preserve: float
 
 	func _init(source: PackedVector3Array, source_normals: PackedVector3Array, settings: Dictionary) -> void:
 		positions = source
@@ -186,6 +193,9 @@ class ScalpField:
 		sweep = settings.sweep
 		crown_swirl = settings.crown_swirl
 		hairline_flow = settings.hairline_flow
+		part_position = settings.part_position
+		part_strength = settings.part_strength
+		part_crown_preserve = settings.get("part_crown_preserve",0.0)
 		bounds = AABB(positions[0],Vector3.ZERO)
 		for id: int in positions.size():
 			bounds = bounds.expand(positions[id])
@@ -219,10 +229,35 @@ class ScalpField:
 		desired += swirl*crown_swirl*crown_weight*1.6
 		if hairline_flow>0.0:
 			desired = _hairline_direction(desired,x,z,normal)
+		if part_strength>0.0:
+			desired = _part_direction(desired,x,z,normal)
 		var tangent: Vector3 = desired.slide(normal)
 		if tangent.length_squared()<0.000001:
 			tangent = Vector3(1.0,0.0,-0.5).slide(normal)
 		return tangent.normalized() if tangent.length_squared()>0.000001 else normal.cross(Vector3.RIGHT if absf(normal.x)<0.8 else Vector3.UP).normalized()
+
+	## Explicit part: at the part itself the flow is backward, not zero.
+	## Smooth signed divergence on the upper scalp; gravity takes over at
+	## the sides and nape. Projection by flow() keeps this direction tangent.
+	func _part_direction(original: Vector3,x: float,z: float,normal: Vector3) -> Vector3:
+		var distance: float = x-part_position
+		var lateral: float = signf(distance)*smoothstep(0.0,0.35,absf(distance))
+		var upper: float = smoothstep(0.12,0.78,normal.y)
+		upper *= smoothstep(-0.95,-0.35,z)
+		var across := Vector3(1.45*lateral,-0.15,-0.65)
+		var fall := Vector3(0.0,-1.0,-0.12)
+		var target: Vector3 = fall.lerp(across,upper)
+		# The original sweep and new part are both backward-biased. Blend
+		# before tangent projection to avoid switching at a hard seam.
+		var strength: float = part_strength
+		if part_crown_preserve>0.0:
+			# Canonical highest scalp root is near normalized z=0.086;
+			# crown swirl is centered at z=-0.25. Preserve the upper
+			# vertex while allowing the anterior temples a longer sweep.
+			var temple: float = smoothstep(0.45,0.65,absf(x))
+			var front_mask: float = smoothstep(lerpf(0.15,-0.20,temple),lerpf(0.60,0.40,temple),z)
+			strength *= lerpf(1.0,front_mask,part_crown_preserve)
+		return original.lerp(target,strength)
 
 	## Blend a shifted soft part into the frontal and temporal field. Fade
 	## through the part and toward the crown/nape, avoiding a sign discontinuity.
