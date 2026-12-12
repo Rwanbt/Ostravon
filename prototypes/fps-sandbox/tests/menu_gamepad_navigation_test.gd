@@ -51,6 +51,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_set_viewport(VIEWPORT)
 	await _check_main_menu()
+	await _check_gesture_pad_navigation()
 	await _check_pause_menu()
 	await _check_pause_back_hold()
 	await _check_training_panel()
@@ -110,6 +111,56 @@ func _check_main_menu() -> void:
 	await _settle(3)
 	_expect(not menu._settings.visible and root.gui_get_focus_owner() == buttons[4],
 		"Escape still closes settings and restores the opener")
+
+
+## The gesture chooser is drivable with the pad alone and never moves the page
+## under it: A opens the chooser on Combo, the D-pad reaches Appui long, A starts
+## that capture, B cancels it, and the focus returns to the row button without
+## touching the Manette page scroll.
+func _check_gesture_pad_navigation() -> void:
+	var menu = current_scene
+	_push_pad(JOY_BUTTON_A)
+	await _settle(3)
+	var settings: SettingsMenu = menu._settings
+	_expect(settings.visible, "Pad A reopens the settings overlay for the gesture check")
+	settings._select_tab(3)
+	await _settle(2)
+	var page := settings._tabs.get_tab_control(3)
+	var scroll := page.get_child(0) as ScrollContainer
+	var gamepad := InputBindings.Device.GAMEPAD
+	var jump_gesture: Button = settings._gesture_buttons[gamepad].get(&"jump")
+	if not _expect(scroll != null and jump_gesture != null,
+			"The Manette page exposes the jump gesture button"):
+		return
+	jump_gesture.grab_focus()
+	await _settle(2)
+	var row_offset := jump_gesture.get_global_rect().position.y - scroll.get_global_rect().position.y
+	scroll.scroll_vertical = maxi(0, scroll.scroll_vertical + int(row_offset) - 40)
+	await _settle(2)
+	var scroll_before := scroll.scroll_vertical
+	var capture := settings._gesture_capture as GamepadGestureCapture
+	_push_pad(JOY_BUTTON_A)
+	await _settle(3)
+	_expect(capture.is_open() and capture.gui_get_focus_owner()
+		== capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO],
+		"Pad A opens the chooser and focuses the Combo command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await _settle(1)
+	_expect(capture.gui_get_focus_owner()
+		== capture._mode_buttons[PlayerPreferences.GESTURE_KIND_LONG],
+		"D-pad down reaches the long press command")
+	_push_pad(JOY_BUTTON_A)
+	await _settle(2)
+	_expect(capture.is_capturing() and capture._mode == PlayerPreferences.GESTURE_KIND_LONG,
+		"Pad A starts the long press capture")
+	_push_pad(JOY_BUTTON_B)
+	await _settle(3)
+	_expect(not capture.is_open() and root.gui_get_focus_owner() == jump_gesture,
+		"Pad B cancels the capture and returns the focus to the row button")
+	_expect((root.get_node("Preferences") as PlayerPreferences).gesture_for(&"jump").is_empty(),
+		"Cancelling the capture writes no gesture")
+	_expect(scroll.scroll_vertical == scroll_before,
+		"Opening and cancelling the chooser never moves the page scroll")
 
 
 func _check_pause_menu() -> void:

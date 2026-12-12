@@ -58,6 +58,10 @@ var _context_description: Label
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
 ## Gamepad rows only: one compact gesture button at the right of each binding.
 var _gesture_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
+## Page scroll remembered while a chooser is open; focus inside the popup or on
+## the row must never move the Manette page.
+var _gesture_scroll: ScrollContainer = null
+var _gesture_scroll_offset := 0
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
 var _glyphs: GamepadGlyphs = null
 var _glyph_family: OptionButton = null
@@ -550,6 +554,7 @@ func _build_gesture_capture() -> void:
 	_gesture_capture.setup(_preferences, _glyphs,
 		func(action: StringName) -> String: return _label_for(action))
 	_gesture_capture.changed.connect(_on_gesture_changed)
+	_gesture_capture.closed.connect(_on_gesture_closed)
 
 
 func _on_gesture_changed(_action: StringName) -> void:
@@ -701,6 +706,8 @@ func _reset_device(device: InputBindings.Device) -> void:
 func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 	_binding_buttons[device] = {}
 	_gesture_buttons[device] = {}
+	var assignment_buttons: Array[Button] = []
+	var gesture_buttons: Array[Button] = []
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.theme_type_variation = &"AccentLabel"
@@ -721,9 +728,34 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 		button.pressed.connect(_begin_capture.bind(entry.action, device))
 		row.add_child(button)
 		_binding_buttons[device][entry.action] = button
+		assignment_buttons.append(button)
 		if device == InputBindings.Device.GAMEPAD:
-			row.add_child(_build_gesture_button(entry.action))
+			var gesture_button := _build_gesture_button(entry.action)
+			row.add_child(gesture_button)
+			gesture_buttons.append(gesture_button)
+	_wire_gesture_focus(assignment_buttons, gesture_buttons)
 	_refresh_bindings(device)
+
+
+## The gesture column is part of the normal focus chain: right goes from the
+## assignment to the gesture button, the gesture column walks up and down with
+## the D-pad, and tab keeps the scene order assignment -> gesture -> next row.
+func _wire_gesture_focus(assignments: Array[Button], gestures: Array[Button]) -> void:
+	for index in mini(assignments.size(), gestures.size()):
+		var assignment := assignments[index]
+		var gesture := gestures[index]
+		assignment.focus_neighbor_right = assignment.get_path_to(gesture)
+		gesture.focus_neighbor_left = gesture.get_path_to(assignment)
+		if index > 0:
+			gesture.focus_neighbor_top = gesture.get_path_to(gestures[index - 1])
+		if index + 1 < gestures.size():
+			gesture.focus_neighbor_bottom = gesture.get_path_to(gestures[index + 1])
+			gesture.focus_neighbor_right = gesture.get_path_to(assignments[index + 1])
+		if index + 1 < assignments.size():
+			assignments[index].focus_neighbor_bottom = assignments[index].get_path_to(
+				assignments[index + 1])
+			assignments[index + 1].focus_neighbor_top = assignments[index + 1].get_path_to(
+				assignments[index])
 
 
 ## The gesture button sits at the right of the assignment button: hovering it or
@@ -744,19 +776,47 @@ func _open_gesture_capture(action: StringName) -> void:
 	_cancel_capture()
 	if _gesture_capture == null:
 		return
+	_store_gesture_scroll()
 	var origin: Control = _gesture_buttons[InputBindings.Device.GAMEPAD].get(action)
-	_gesture_capture.open(action, origin)
+	_gesture_capture.open(action, origin, true)
 
 
 func _hover_gesture_capture(action: StringName, origin: Control) -> void:
 	if _gesture_capture == null:
 		return
+	if not _gesture_capture.is_open():
+		_store_gesture_scroll()
 	_gesture_capture.hover_open(action, origin)
 
 
 func _leave_gesture_capture() -> void:
 	if _gesture_capture != null:
 		_gesture_capture.hover_leave()
+
+
+## Focusing a control inside the popup must never scroll the settings page, and
+## returning the focus to the row must not either: the offset taken when the
+## chooser opened is restored after every close.
+func _store_gesture_scroll() -> void:
+	_gesture_scroll = _gamepad_scroll()
+	_gesture_scroll_offset = _gesture_scroll.scroll_vertical if _gesture_scroll != null else 0
+
+
+func _gamepad_scroll() -> ScrollContainer:
+	var page := _tabs.get_tab_control(3) if _tabs != null else null
+	return page.get_child(0) as ScrollContainer if page != null else null
+
+
+func _on_gesture_closed() -> void:
+	if _gesture_scroll == null:
+		return
+	_gesture_scroll.scroll_vertical = _gesture_scroll_offset
+	_restore_gesture_scroll.call_deferred()
+
+
+func _restore_gesture_scroll() -> void:
+	if _gesture_scroll != null and is_instance_valid(_gesture_scroll):
+		_gesture_scroll.scroll_vertical = _gesture_scroll_offset
 
 
 func _refresh_bindings(device: InputBindings.Device) -> void:
