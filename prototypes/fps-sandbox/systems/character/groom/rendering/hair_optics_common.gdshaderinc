@@ -28,6 +28,7 @@ varying vec3 density_view_x;
 varying vec3 density_view_y;
 varying vec3 density_view_z;
 
+#ifndef GROOM_CUSTOM_VERTEX
 void vertex() {
 	density_position = VERTEX;
 	// BODY-local mesh; orthonormal transform in the preview stage.
@@ -35,6 +36,7 @@ void vertex() {
 	density_view_y = normalize(MODELVIEW_MATRIX[1].xyz);
 	density_view_z = normalize(MODELVIEW_MATRIX[2].xyz);
 }
+#endif
 
 float cell_tau(vec3 position) {
 	vec3 uvw = (position - density_min) / max(density_size, vec3(0.0001));

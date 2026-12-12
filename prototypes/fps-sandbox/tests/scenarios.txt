@@ -147,6 +147,8 @@ suite|human_groom_scalp_preview_cache_test|180
 suite|human_groom_scalp_micro_clump_test|120
 suite|human_groom_micro_clump_studio_test|120
 suite|human_groom_hair_fiber_advanced_test|60
+suite|human_groom_gpu_ribbon_test|60
+suite|human_groom_tressfx_export_test|60
 suite|human_groom_advanced_shader_studio_test|120
 suite|human_groom_scalp_optical_density_test|120
 suite|human_groom_optical_studio_test|120
