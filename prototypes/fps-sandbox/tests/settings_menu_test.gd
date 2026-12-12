@@ -556,6 +556,16 @@ func _check_gestures_and_glyphs() -> void:
 		and menu._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_AUTO
 		and _send_pad(JOY_BUTTON_A, &"jump"),
 		"Resetting the gamepad clears the gestures, restores the bindings and the glyphs")
+	var tilt_panel := menu._tilt_panel as GamepadTiltPanel
+	_expect(tilt_panel != null and tilt_panel._left_choice != null
+		and tilt_panel._right_choice != null and tilt_panel._forward_choice != null
+		and tilt_panel._backward_choice != null
+		and _find_label(tilt_panel, "Incliner en avant") != null
+		and _find_label(tilt_panel, "Incliner en arrière") != null,
+		"The tilt panel assigns the two roll and the two pitch directions")
+	_expect(tilt_panel._forward_choice.get_item_text(0) == GamepadTiltPanel.NONE_LABEL
+		and tilt_panel._backward_choice.get_item_text(0) == GamepadTiltPanel.NONE_LABEL,
+		"The pitch directions start unassigned")
 	menu.queue_free()
 	await process_frame
 	_preferences.reset_controls()
