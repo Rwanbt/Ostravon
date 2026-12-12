@@ -251,10 +251,10 @@ func reset_gamepad() -> void:
 	changed.emit(TILT_SECTION, &"")
 
 
-## Gamepad gestures are an alternate activation on an existing InputMap action.
-## They are stored apart from the simple bindings: assigning one never rewrites
-## InputBindings and never changes project InputMap defaults. The gesture shapes
-## are owned by GamepadChords:
+## A gamepad gesture is THE assignment of its action, not an extra activation:
+## assigning one clears the action's simple gamepad binding, and assigning a
+## simple gamepad binding clears its gesture. Keyboard and mouse bindings always
+## stay untouched. The gesture shapes are owned by GamepadChords:
 ##   {"kind": "combo", "sequence": [primitive, ...]}
 ##   {"kind": "long", "source": primitive, "hold": seconds}
 ##   {"kind": "double", "source": primitive, "window": seconds}
@@ -274,8 +274,9 @@ func gestures() -> Dictionary:
 	return _gesture_data.duplicate(true)
 
 
-## Assigns one gesture to one action. Returns {ok, errors, conflicts, chords,
-## saved, gesture}: `ok == false` means nothing was applied or written.
+## Assigns one gesture to one action, replacing its simple gamepad binding.
+## Returns {ok, errors, conflicts, chords, saved, gesture}: `ok == false` means
+## nothing was applied or written.
 func set_gesture(action: StringName, gesture: Dictionary) -> Dictionary:
 	var result := GamepadChordRuntime.empty_edit()
 	if String(action).is_empty():
@@ -293,9 +294,43 @@ func set_gesture(action: StringName, gesture: Dictionary) -> Dictionary:
 	if duplicate != &"":
 		result.errors.append("Action %s duplicates the gesture of %s." % [action, duplicate])
 		return result
+	return _assign_gesture(action, normalised)
+
+
+## Leaves one action without any gamepad activation: the gesture and the simple
+## gamepad binding are cleared together, while its keyboard and mouse bindings
+## stay untouched.
+func unassign(action: StringName) -> Dictionary:
+	var result := GamepadChordRuntime.empty_edit()
+	if String(action).is_empty():
+		result.errors.append("Action names must not be empty.")
+		return result
+	if not InputMap.has_action(action):
+		result.errors.append("Action %s is not an InputMap action." % action)
+		return result
+	var previous_binding := _gamepad_events(action)
+	if not _gesture_data.has(String(action)) and previous_binding.is_empty():
+		result.ok = true
+		result.saved = true
+		return result
+	var previous := _gesture_data
 	var candidate := _gesture_data.duplicate(true)
-	candidate[String(action)] = normalised
-	return _apply_gestures(candidate, action)
+	candidate.erase(String(action))
+	_gesture_data = candidate
+	_chord_runtime.configure(_gesture_data)
+	_set_gamepad_events(action, [])
+	var error := save()
+	if error != OK:
+		_gesture_data = previous
+		_chord_runtime.configure(_gesture_data)
+		_set_gamepad_events(action, previous_binding)
+		result.errors.append("Cannot save preferences (error %d)." % error)
+		return result
+	result.ok = true
+	result.saved = true
+	changed.emit(GESTURES_SECTION, action)
+	changed.emit(&"controls", action)
+	return result
 
 
 func clear_gesture(action: StringName) -> Dictionary:
@@ -340,19 +375,21 @@ func chords() -> Dictionary:
 	return data
 
 
-## A chord edit is a combo gesture edit. Trigger overlaps with unrelated simple
-## bindings keep their v4 policy: the caller must accept them explicitly.
+## A chord edit is a combo gesture edit, so it also replaces the simple gamepad
+## binding. Trigger overlaps with unrelated simple bindings keep their v4 policy:
+## the caller must accept them explicitly.
 func set_chord(action: StringName, primitives: Array, allow_trigger_overlap := false) -> Dictionary:
 	var validation := GamepadChordRuntime.validate(action, _gesture_data,
 		{"kind": GESTURE_KIND_COMBO, "sequence": primitives}, allow_trigger_overlap)
 	if not bool(validation.get("ok", false)):
 		return validation
-	var candidate := _canonical_gestures(validation.get("chords", {}))
-	if not candidate.has(String(action)):
+	var normalised := _canonical_gesture(
+		{"kind": GESTURE_KIND_COMBO, "sequence": primitives})
+	if normalised.is_empty():
 		var refused := GamepadChordRuntime.empty_edit()
 		refused.errors.append("Chord for %s is not a valid combo." % action)
 		return refused
-	return _apply_gestures(candidate, action)
+	return _assign_gesture(action, normalised)
 
 
 func clear_chord(action: StringName) -> Dictionary:
@@ -377,6 +414,33 @@ func end_chord_capture() -> void:
 
 func is_chord_capture_active() -> bool:
 	return _chord_runtime.is_capture_active()
+
+
+## Applies a gesture and clears the simple gamepad binding in one transaction:
+## a saved file must never describe two activations for the same action.
+func _assign_gesture(action: StringName, gesture: Dictionary) -> Dictionary:
+	var previous := _gesture_data
+	var previous_binding := _gamepad_events(action)
+	var candidate := _gesture_data.duplicate(true)
+	candidate[String(action)] = gesture
+	_gesture_data = candidate
+	_chord_runtime.configure(_gesture_data)
+	_set_gamepad_events(action, [])
+	var error := save()
+	if error != OK:
+		_gesture_data = previous
+		_chord_runtime.configure(_gesture_data)
+		_set_gamepad_events(action, previous_binding)
+		var failed := GamepadChordRuntime.empty_edit()
+		failed.errors.append("Cannot save preferences (error %d)." % error)
+		return failed
+	var saved := GamepadChordRuntime.empty_edit()
+	saved.ok = true
+	saved.saved = true
+	saved.gesture = gesture_for(action)
+	changed.emit(GESTURES_SECTION, action)
+	changed.emit(&"controls", action)
+	return saved
 
 
 func _apply_gestures(candidate: Dictionary, action: StringName) -> Dictionary:
@@ -405,6 +469,52 @@ func _load_gestures(stored: Variant, legacy: Variant) -> void:
 		if not _gesture_data.has(key):
 			_gesture_data[key] = migrated[key]
 	_chord_runtime.configure(_gesture_data)
+	_clear_gesture_bindings()
+
+
+## A stored gesture owns its action: a simple gamepad binding read from the same
+## file, an older format or a hand edit is cleared, so a player never sees two
+## activations for one action. Keyboard and mouse bindings are untouched.
+func _clear_gesture_bindings() -> void:
+	if _gesture_data.is_empty():
+		return
+	var custom := InputBindings.capture_custom(_default_bindings)
+	var key := InputBindings.DEVICE_KEYS[InputBindings.Device.GAMEPAD]
+	var overrides: Dictionary = custom.get(key, {})
+	for action: String in _gesture_data:
+		overrides[action] = []
+	custom[key] = overrides
+	InputBindings.apply_custom(custom)
+
+
+func _gamepad_events(action: StringName) -> Array[InputEvent]:
+	return InputBindings.action_events(action, InputBindings.Device.GAMEPAD)
+
+
+## Replaces one action's simple gamepad binding through the same override layer
+## the bindings file uses; an empty list is an explicit, persisted unbind.
+func _set_gamepad_events(action: StringName, events: Array[InputEvent]) -> void:
+	var custom := InputBindings.capture_custom(_default_bindings)
+	var key := InputBindings.DEVICE_KEYS[InputBindings.Device.GAMEPAD]
+	var overrides: Dictionary = custom.get(key, {})
+	overrides[String(action)] = InputBindings.to_data_list(events)
+	custom[key] = overrides
+	InputBindings.apply_custom(custom)
+
+
+## Forgets the gestures of the named actions and returns those that had one.
+## The caller owns the save, so a rebind writes bindings and gestures together.
+func _erase_gestures(actions: Array) -> Array[StringName]:
+	var cleared: Array[StringName] = []
+	for raw_action: Variant in actions:
+		var action := StringName(raw_action)
+		if String(action).is_empty() or not _gesture_data.has(String(action)):
+			continue
+		_gesture_data.erase(String(action))
+		cleared.append(action)
+	if not cleared.is_empty():
+		_chord_runtime.configure(_gesture_data)
+	return cleared
 
 
 ## Drops unknown actions, malformed gestures and duplicate assignments from a
@@ -522,10 +632,19 @@ func _load_tilt(stored: Variant) -> void:
 	_tilt_runtime.configure(_tilt_data)
 
 
+## Assigning a simple gamepad binding makes it THE assignment of that action:
+## the gesture it may have had is forgotten (as is the displaced action's), while
+## keyboard and mouse bindings stay untouched.
 func rebind(action: StringName, event: InputEvent) -> StringName:
 	var displaced := InputBindings.rebind(action, event)
+	var cleared: Array[StringName] = []
+	if InputBindings.device_of(event) == InputBindings.Device.GAMEPAD \
+			and InputBindings.is_bindable(event):
+		cleared = _erase_gestures([action, displaced])
 	save()
 	changed.emit(&"controls", action)
+	for cleared_action: StringName in cleared:
+		changed.emit(GESTURES_SECTION, cleared_action)
 	return displaced
 
 

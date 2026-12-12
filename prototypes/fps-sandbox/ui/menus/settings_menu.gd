@@ -131,6 +131,7 @@ func _ready() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_main_column.add_child(_tabs)
+	_build_gesture_capture()
 	_build_display_tab()
 	_build_gameplay_tab()
 	_build_audio_tab()
@@ -536,14 +537,16 @@ func _build_gamepad_tab() -> void:
 	for section in GAMEPAD_TUNING.SECTIONS:
 		_build_tuning_section(rows, section)
 	_build_bindings(rows, device)
-	_build_gesture_capture(rows)
 	_build_tilt_panel(rows)
 
 
-func _build_gesture_capture(rows: VBoxContainer) -> void:
+## The gesture chooser is a hover popup anchored next to the row button: it must
+## never be inserted in the page flow, which would reflow the binding rows and
+## move the ScrollContainer.
+func _build_gesture_capture() -> void:
 	_gesture_capture = GAMEPAD_GESTURES.new() as GamepadGestureCapture
 	_gesture_capture.name = "GestureCapture"
-	rows.add_child(_gesture_capture)
+	add_child(_gesture_capture)
 	_gesture_capture.setup(_preferences, _glyphs,
 		func(action: StringName) -> String: return _label_for(action))
 	_gesture_capture.changed.connect(_on_gesture_changed)
@@ -723,14 +726,16 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 	_refresh_bindings(device)
 
 
-## The gesture button sits at the right of the assignment button: it shows the
-## current gesture summary and opens the capture panel for this single action.
+## The gesture button sits at the right of the assignment button: hovering it or
+## pressing it opens the same hover popup for this single action.
 func _build_gesture_button(action: StringName) -> Button:
 	var button := Button.new()
 	button.name = "Gesture_%s" % action
 	button.custom_minimum_size = Vector2(GESTURE_BUTTON_WIDTH, 36)
 	button.theme_type_variation = &"CompactButton"
 	button.pressed.connect(_open_gesture_capture.bind(action))
+	button.mouse_entered.connect(_hover_gesture_capture.bind(action, button))
+	button.mouse_exited.connect(_leave_gesture_capture)
 	_gesture_buttons[InputBindings.Device.GAMEPAD][action] = button
 	return button
 
@@ -743,34 +748,72 @@ func _open_gesture_capture(action: StringName) -> void:
 	_gesture_capture.open(action, origin)
 
 
+func _hover_gesture_capture(action: StringName, origin: Control) -> void:
+	if _gesture_capture == null:
+		return
+	_gesture_capture.hover_open(action, origin)
+
+
+func _leave_gesture_capture() -> void:
+	if _gesture_capture != null:
+		_gesture_capture.hover_leave()
+
+
 func _refresh_bindings(device: InputBindings.Device) -> void:
 	for action: StringName in _binding_buttons[device]:
 		var events := InputBindings.action_events(action, device)
-		var labels := PackedStringArray()
-		for event in events:
-			labels.append(InputBindings.describe(event))
 		var button: Button = _binding_buttons[device][action]
-		button.text = labels[0] if not labels.is_empty() else "Non assignée"
-		button.tooltip_text = " · ".join(labels)
+		var gesture: Dictionary = {}
+		if device == InputBindings.Device.GAMEPAD and _preferences != null:
+			gesture = _preferences.gesture_for(action)
+		if gesture.is_empty():
+			_set_simple_binding_row(button, events)
+		else:
+			_set_gesture_binding_row(button, gesture)
 		if device == InputBindings.Device.GAMEPAD:
-			_style_binding_glyph(button, events)
-			_refresh_gesture_row(action, button)
+			_refresh_gesture_button(action, gesture)
 
 
-## A gesture is an alternate activation, so the simple binding row advertises it
-## without changing its own label. The gesture button carries the same summary
-## for the pointer, while its accessibility name keeps the row readable.
-func _refresh_gesture_row(action: StringName, binding_button: Button) -> void:
-	var gesture: Dictionary = _preferences.gesture_for(action) if _preferences else {}
-	var detail := GamepadGestureCapture.detail(gesture)
-	if not detail.is_empty():
-		binding_button.tooltip_text = ("%s\nGeste : %s" % [binding_button.tooltip_text, detail]).strip_edges()
+## The row shows its single assignment: the simple gamepad binding, or the
+## gesture when one is set. The gesture button only carries the short summary.
+func _set_simple_binding_row(button: Button, events: Array[InputEvent]) -> void:
+	var labels := PackedStringArray()
+	for event in events:
+		labels.append(InputBindings.describe(event))
+	button.text = labels[0] if not labels.is_empty() else "Non assignée"
+	button.tooltip_text = " · ".join(labels)
+	_style_binding_glyph(button, events)
+
+
+func _set_gesture_binding_row(button: Button, gesture: Dictionary) -> void:
+	var description := GamepadGestureCapture.detail(gesture)
+	button.text = GamepadGestureCapture.row_text(gesture)
+	button.tooltip_text = "Geste : %s" % description
+	button.icon = null
+	button.accessibility_name = ""
+	var primitive := GamepadGestureCapture.source_primitive(gesture)
+	if primitive.is_empty() or _glyphs == null:
+		return
+	var event := InputBindings.from_data(primitive)
+	if event == null:
+		return
+	button.icon = _glyphs.texture_for_event(event, BINDING_GLYPH_SIZE)
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", BINDING_GLYPH_SIZE)
+	var accessible := _glyphs.accessibility_text_for_event(event)
+	if not accessible.is_empty():
+		button.accessibility_name = "Geste %s, %s" % [
+			GamepadGestureCapture.summary(gesture), accessible]
+
+
+func _refresh_gesture_button(action: StringName, gesture: Dictionary) -> void:
 	var gesture_button: Button = _gesture_buttons[InputBindings.Device.GAMEPAD][action]
 	gesture_button.text = GamepadGestureCapture.summary(gesture)
-	if detail.is_empty():
-		gesture_button.tooltip_text = "Aucun geste assigné : Combo, Appui long ou Double appui."
+	var description := GamepadGestureCapture.detail(gesture)
+	if description.is_empty():
+		gesture_button.tooltip_text = GamepadGestureCapture.NO_GESTURE_TOOLTIP
 	else:
-		gesture_button.tooltip_text = "Geste : %s" % detail
+		gesture_button.tooltip_text = "Geste : %s" % description
 	gesture_button.accessibility_name = gesture_button.tooltip_text
 
 
@@ -821,7 +864,6 @@ func _capture_binding(event: InputEvent) -> void:
 func _cancel_capture() -> void:
 	if _gesture_capture != null and _gesture_capture.is_open():
 		_gesture_capture.cancel_capture()
-		_gesture_capture.close()
 	if not is_capturing():
 		return
 	_waiting_action = &""

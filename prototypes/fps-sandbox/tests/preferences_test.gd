@@ -29,6 +29,7 @@ func _run() -> void:
 	_check_mobility_preferences()
 	_check_rejects_invalid_values()
 	_check_gesture_persistence_and_migration()
+	_check_unique_gesture_assignment()
 	await _check_display_is_transactional()
 	await _check_slider_saves_are_debounced()
 	await _check_every_setting_has_an_effect()
@@ -166,6 +167,9 @@ func _check_gesture_persistence_and_migration() -> void:
 	_expect(_preferences.chord_for(&"jump").size() == 2
 		and _preferences.chord_actions().has(&"jump"),
 		"The legacy chord accessors still read the migrated combo")
+	_expect(InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null
+		and InputBindings.primary_event(&"jump", InputBindings.Device.KEYBOARD_MOUSE) != null,
+		"A migrated gesture clears the action's simple gamepad binding and keeps the keyboard")
 
 	var long_gesture := {"kind": PlayerPreferences.GESTURE_KIND_LONG,
 		"source": {"pad_button": int(JOY_BUTTON_X)}, "hold": PlayerPreferences.GESTURE_LONG_HOLD}
@@ -234,14 +238,82 @@ func _check_gesture_persistence_and_migration() -> void:
 	_expect(not _preferences.gesture_actions().has(&"not_an_action"),
 		"A stored gesture for an unknown action is dropped")
 
+	_write_json(PREFERENCES_PATH, {"version": PlayerPreferences.FORMAT_VERSION,
+		"gestures": {"jump": {"kind": PlayerPreferences.GESTURE_KIND_COMBO,
+			"sequence": [{"pad_button": int(JOY_BUTTON_LEFT_SHOULDER)},
+				{"pad_button": int(JOY_BUTTON_A)}]}},
+		"bindings": {"keyboard_mouse": {}, "gamepad": {
+			"jump": [{"pad_button": int(JOY_BUTTON_A)}]}}})
+	_reload()
+	_expect(String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null,
+		"A stored gesture wins over a stale simple gamepad binding in the same file")
+
 	_expect(bool(_preferences.reset_gestures().get("ok", false))
 		and _preferences.gesture_actions().is_empty(),
 		"Resetting the gestures clears every action")
 	_expect(bool(_preferences.set_gesture(&"jump", long_gesture).get("ok", false)),
 		"A gesture is assigned before the gamepad reset")
 	_preferences.reset_gamepad()
-	_expect(_preferences.gesture_actions().is_empty(),
-		"Resetting the gamepad clears the gestures with the tuning and bindings")
+	_expect(_preferences.gesture_actions().is_empty()
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) != null,
+		"Resetting the gamepad clears the gestures and restores the simple bindings")
+	_clean()
+	_reload()
+
+
+## A gesture is THE assignment of its action: setting one clears the action's
+## simple gamepad binding, and binding the action to a pad button clears its
+## gesture. Keyboard and mouse bindings never take part in that swap.
+func _check_unique_gesture_assignment() -> void:
+	_preferences.reset_gamepad()
+	_preferences.reset_controls()
+	var combo := {"kind": PlayerPreferences.GESTURE_KIND_COMBO,
+		"sequence": [{"pad_button": int(JOY_BUTTON_LEFT_SHOULDER)},
+			{"pad_button": int(JOY_BUTTON_A)}]}
+	_expect(bool(_preferences.set_gesture(&"jump", combo).get("ok", false))
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null
+		and InputBindings.primary_event(&"jump", InputBindings.Device.KEYBOARD_MOUSE) != null,
+		"Setting a gesture clears the action's simple gamepad binding but keeps the keyboard")
+
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_MISC1
+	pad.pressed = true
+	_preferences.rebind(&"jump", pad)
+	_expect(_preferences.gesture_for(&"jump").is_empty()
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) != null,
+		"Assigning a simple gamepad binding clears the action's gesture")
+
+	_expect(bool(_preferences.set_gesture(&"jump", combo).get("ok", false)),
+		"A gesture is assigned before the keyboard rebind")
+	var letter := InputEventKey.new()
+	letter.physical_keycode = KEY_V
+	letter.pressed = true
+	_preferences.rebind(&"jump", letter)
+	_expect(not _preferences.gesture_for(&"jump").is_empty(),
+		"A keyboard rebind leaves the gamepad gesture in place")
+	_expect(_preferences.clear_gesture(&"jump").get("ok", false)
+		and _preferences.gesture_for(&"jump").is_empty()
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null,
+		"Clearing a gesture leaves the action unassigned instead of restoring the binding")
+
+	_preferences.reset_gamepad()
+	_expect(InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) != null,
+		"Resetting the gamepad gives the action its simple binding back")
+	var unassign := _preferences.unassign(&"jump")
+	_expect(bool(unassign.get("ok", false))
+		and _preferences.gesture_for(&"jump").is_empty()
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null
+		and InputBindings.primary_event(&"jump", InputBindings.Device.KEYBOARD_MOUSE) != null,
+		"Non assignée clears the simple gamepad binding and keeps the keyboard")
+	_expect(bool(_preferences.set_gesture(&"reload", combo).get("ok", false)),
+		"A gesture is assigned to the second action before its clear")
+	_expect(bool(_preferences.unassign(&"reload").get("ok", false))
+		and _preferences.gesture_for(&"reload").is_empty()
+		and InputBindings.primary_event(&"reload", InputBindings.Device.GAMEPAD) == null,
+		"Non assignée clears the gesture and the binding of an assigned action")
+	_preferences.reset_gamepad()
+	_preferences.reset_controls()
 	_clean()
 	_reload()
 

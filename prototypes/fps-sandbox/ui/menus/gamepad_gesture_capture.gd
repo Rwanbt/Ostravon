@@ -1,49 +1,67 @@
 class_name GamepadGestureCapture
-extends VBoxContainer
+extends PopupPanel
 
-## Per-row gesture assignment for the Manette page of the settings menu.
+## Hover panel that assigns the single gamepad activation of one action.
 ##
-## Each gamepad binding row opens this panel for one action. It offers the three
-## supported gestures and their removal: a combo captures two presses in order
-## and waits for Start to save, while a long or double press saves its single
-## source as soon as it is captured. The controller owns the capture UX only:
-## primitives are read with GamepadChords, glyphs come from GamepadGlyphs, and
-## persistence stays behind the PlayerPreferences gesture contract. The capture
-## gate goes through PlayerPreferences.begin_chord_capture, so the chord and
-## tilt runtimes never inject while the player composes a gesture.
+## A gesture is THE assignment of its action: choosing Combo, Appui long or
+## Double appui writes the gesture and clears the action's simple gamepad
+## binding through PlayerPreferences, while "Non assignée" clears both. The
+## panel is a PopupPanel anchored next to the row gesture button, so opening it
+## never reflows the settings page, never moves its scroll position and never
+## steals the keyboard focus. Hovering the gesture button opens it; leaving it
+## closes the idle panel only, so a running capture survives a stray mouse move.
 ##
-## Session flow: choose a gesture -> press the pad entries -> Start saves a
-## combo; B or Échap cancels without writing. Removing a gesture never touches
-## the simple binding or the other gesture kinds.
+## Capture: the chosen mode starts at once. A combo saves itself once the two
+## entries are captured, a long or double press saves its single source; B or
+## Échap cancels without writing. Primitives and their glyphs stay owned by
+## GamepadChords and GamepadGlyphs.
 
 signal changed(action: StringName)
 signal closed
 
+
+## Forwards pad and keyboard events when the popup owns the input focus (some
+## platforms still focus an embedded popup). The settings screen forwards the
+## same events while the main window keeps the focus.
+class InputRelay extends Control:
+	var panel: GamepadGestureCapture
+
+	func _input(event: InputEvent) -> void:
+		if panel != null and panel.is_open() and panel.handle_input(event):
+			get_viewport().set_input_as_handled()
+
+const GESTURE_PANEL_WIDTH := 520
+const GESTURE_PANEL_GAP := 6
+const GESTURE_PANEL_MARGIN := 8
+const HOVER_CLOSE_SECONDS := 0.12
 const CHIP_GLYPH_SIZE := 20
 const COMBO_STEPS := 2
 const REMOVE_MODE := "remove"
 const COMBO_LABEL := "Combo (2 appuis)"
 const LONG_LABEL := "Appui long"
 const DOUBLE_LABEL := "Double appui"
-const REMOVE_LABEL := "Retirer"
+const REMOVE_LABEL := "Non assignée"
 const CLOSE_LABEL := "Fermer"
-const INSTRUCTIONS_COMBO := "Appuyez sur deux entrées, dans l'ordre. Start enregistre · B ou Échap annule."
+const INSTRUCTIONS_COMBO := "Appuyez sur deux entrées, dans l'ordre. B ou Échap annule."
 const INSTRUCTIONS_SINGLE := "Appuyez sur l'entrée à utiliser pour ce geste. B ou Échap annule."
 const CANCELLED_TEXT := "Capture annulée : aucun geste n'a été écrit."
 const REFUSED_TEXT := "Geste refusé : ce geste est déjà utilisé par une autre commande ou n'est pas valide."
 const SAVE_FAILED_TEXT := "Enregistrement impossible : le fichier de préférences n'a pas pu être écrit."
 const REMOVE_FAILED_TEXT := "Suppression impossible : le fichier de préférences n'a pas pu être écrit."
 const IDLE_TEXT := "Aucun geste assigné. Choisissez Combo, Appui long ou Double appui."
+const NO_GESTURE_TOOLTIP := "Geste : aucun. Combo, Appui long ou Double appui."
 
 var _preferences: PlayerPreferences
 var _glyphs: GamepadGlyphs
 var _action_label: Callable
 var _action: StringName = &""
 var _origin: Control
+var _content: MarginContainer
 var _heading: Label
 var _status: Label
 var _chips: HBoxContainer
 var _mode_buttons: Dictionary[String, Button] = {}
+var _hover_timer: Timer
 var _capturing := false
 var _mode: String = ""
 var _capture_device := -1
@@ -69,25 +87,47 @@ func _notification(what: int) -> void:
 # --- Construction ------------------------------------------------------------
 
 func _build() -> void:
-	add_theme_constant_override("separation", 8)
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Unfocusable keeps the pad, keyboard and page focus exactly where they are:
+	# the panel is a pointer surface, not a modal.
+	unfocusable = true
+	exclusive = false
+	transient = true
+	add_theme_stylebox_override("panel", _panel_style())
+	var relay := InputRelay.new()
+	relay.name = "GestureInputRelay"
+	relay.panel = self
+	relay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	relay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(relay)
+	_content = MarginContainer.new()
+	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_content.add_theme_constant_override("margin_%s" % _side_name(side), 12)
+	add_child(_content)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_content.add_child(box)
 	_heading = Label.new()
-	_heading.custom_minimum_size.y = 30
+	_heading.custom_minimum_size.y = 26
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_heading.theme_type_variation = &"AccentLabel"
-	add_child(_heading)
-	add_child(HSeparator.new())
+	box.add_child(_heading)
+	box.add_child(HSeparator.new())
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# A fixed text width makes the panel height independent of the container
+	# layout it is measured in: an autowrap label measured at width 0 reports an
+	# absurd minimum height and would place the popup off screen.
+	_status.custom_minimum_size.x = GESTURE_PANEL_WIDTH - 40
 	_status.theme_type_variation = &"AccentLabel"
-	add_child(_status)
+	box.add_child(_status)
 	_chips = HBoxContainer.new()
 	_chips.name = "GestureChips"
 	_chips.add_theme_constant_override("separation", 6)
-	add_child(_chips)
+	box.add_child(_chips)
 	var options := HBoxContainer.new()
 	options.name = "GestureModes"
-	options.add_theme_constant_override("separation", 8)
+	options.add_theme_constant_override("separation", 6)
 	for entry: Array in [
 		[PlayerPreferences.GESTURE_KIND_COMBO, COMBO_LABEL],
 		[PlayerPreferences.GESTURE_KIND_LONG, LONG_LABEL],
@@ -102,7 +142,7 @@ func _build() -> void:
 		button.pressed.connect(_on_mode_pressed.bind(String(entry[0])))
 		options.add_child(button)
 		_mode_buttons[String(entry[0])] = button
-	add_child(options)
+	box.add_child(options)
 	var close_row := HBoxContainer.new()
 	close_row.alignment = BoxContainer.ALIGNMENT_END
 	var close_button := Button.new()
@@ -111,7 +151,31 @@ func _build() -> void:
 	close_button.theme_type_variation = &"GhostButton"
 	close_button.pressed.connect(close)
 	close_row.add_child(close_button)
-	add_child(close_row)
+	box.add_child(close_row)
+	_hover_timer = Timer.new()
+	_hover_timer.one_shot = true
+	_hover_timer.wait_time = HOVER_CLOSE_SECONDS
+	_hover_timer.timeout.connect(_on_hover_timeout)
+	add_child(_hover_timer)
+	mouse_entered.connect(hover_enter)
+	mouse_exited.connect(hover_leave)
+
+
+static func _side_name(side: int) -> String:
+	match side:
+		SIDE_LEFT: return "left"
+		SIDE_TOP: return "top"
+		SIDE_RIGHT: return "right"
+	return "bottom"
+
+
+static func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("191e21")
+	style.border_color = Color("41484b")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	return style
 
 
 # --- Opening and closing -----------------------------------------------------
@@ -128,20 +192,55 @@ func action() -> StringName:
 	return _action
 
 
-## Shows the panel for one action and gives the pad a focus owner inside it.
+## Hovering the row gesture button opens the panel without touching its focus.
+func hover_open(action: StringName, origin: Control) -> void:
+	if _capturing:
+		return
+	open(action, origin)
+
+
+func hover_enter() -> void:
+	if _hover_timer != null:
+		_hover_timer.stop()
+
+
+## Leaving the button or the panel closes an idle panel; a running capture is
+## never aborted by a stray mouse move.
+func hover_leave() -> void:
+	if _capturing or _hover_timer == null:
+		return
+	_hover_timer.start()
+
+
+func _on_hover_timeout() -> void:
+	if not _capturing:
+		close()
+
+
+## Pressing the row gesture button (Enter or pad A) opens the same panel.
 func open(action: StringName, origin: Control) -> void:
 	if _preferences == null:
 		return
+	if visible and _action == action:
+		_refresh()
+		return
+	if _capturing:
+		_finish_capture()
 	_action = action
 	_origin = origin
+	_steps.clear()
+	_mode = ""
+	_capture_device = -1
 	_heading.text = "Geste · %s" % _label(action)
-	show()
-	_refresh()
 	_status.text = _idle_text()
-	_mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].grab_focus()
+	_refresh()
+	_hover_timer.stop()
+	_place(origin)
+	show()
 
 
-## Hides the panel and returns the focus to the row button that opened it.
+## Hides the panel without writing anything. The focus, the page layout and the
+## ScrollContainer position are untouched: nothing here calls grab_focus().
 func close() -> void:
 	if _capturing:
 		_finish_capture()
@@ -149,16 +248,38 @@ func close() -> void:
 	_mode = ""
 	_action = &""
 	_status.text = ""
+	if _hover_timer != null:
+		_hover_timer.stop()
 	hide()
-	_refresh()
 	closed.emit()
-	if is_instance_valid(_origin) and _origin.is_visible_in_tree():
-		_origin.grab_focus()
-	_origin = null
 
 
 func refresh_glyphs() -> void:
 	_refresh()
+
+
+func _place(origin: Control) -> void:
+	if origin == null or not is_instance_valid(origin):
+		return
+	var minimum := _content.get_combined_minimum_size()
+	var screen := get_tree().root.get_visible_rect()
+	var maximum_width := maxi(int(screen.size.x) - GESTURE_PANEL_MARGIN * 2, 1)
+	var panel_size := Vector2i(
+		clampi(maxi(GESTURE_PANEL_WIDTH, ceili(minimum.x)), 1, maximum_width),
+		maxi(ceili(minimum.y), 1))
+	var origin_position := origin.get_screen_position()
+	var target := Vector2(origin_position.x,
+		origin_position.y + origin.size.y + GESTURE_PANEL_GAP)
+	target.x = clampf(target.x, screen.position.x + GESTURE_PANEL_MARGIN,
+		maxf(screen.position.x + GESTURE_PANEL_MARGIN,
+			screen.end.x - panel_size.x - GESTURE_PANEL_MARGIN))
+	if target.y + panel_size.y > screen.end.y - GESTURE_PANEL_MARGIN:
+		target.y = origin_position.y - panel_size.y - GESTURE_PANEL_GAP
+	target.y = clampf(target.y, screen.position.y + GESTURE_PANEL_MARGIN,
+		maxf(screen.position.y + GESTURE_PANEL_MARGIN,
+			screen.end.y - panel_size.y - GESTURE_PANEL_MARGIN))
+	size = panel_size
+	position = Vector2i(target)
 
 
 # --- Capture -----------------------------------------------------------------
@@ -167,7 +288,7 @@ func _on_mode_pressed(mode: String) -> void:
 	if _capturing or _preferences == null:
 		return
 	if mode == REMOVE_MODE:
-		_remove_gesture()
+		_unassign_action()
 		return
 	begin_capture(mode)
 
@@ -181,6 +302,7 @@ func begin_capture(mode: String) -> void:
 	_steps.clear()
 	_capture_device = -1
 	_capturing = true
+	_hover_timer.stop()
 	_preferences.begin_chord_capture()
 	_status.text = INSTRUCTIONS_COMBO if mode == PlayerPreferences.GESTURE_KIND_COMBO \
 		else INSTRUCTIONS_SINGLE
@@ -189,28 +311,24 @@ func begin_capture(mode: String) -> void:
 
 ## Called by the settings screen for every event while the panel is open.
 ## Returns true when the panel consumed the event: while a capture runs it owns
-## every pad entry, otherwise only Escape and pad B close it, so D-pad and A
-## keep navigating the panel buttons.
+## every pad entry, otherwise only Escape and pad B close it.
 func handle_input(event: InputEvent) -> bool:
 	if not visible:
 		return false
 	if event is InputEventKey:
 		if event.pressed and not event.echo and _is_escape(event):
-			_cancel_or_close()
+			cancel_capture()
 			return true
 		return false
 	if event is InputEventJoypadButton:
 		if not event.pressed:
 			return false
 		if event.button_index == JOY_BUTTON_B:
-			_cancel_or_close()
+			cancel_capture()
 			return true
 		if not _capturing:
 			return false
-		if event.button_index == JOY_BUTTON_START:
-			_confirm_combo()
-		else:
-			_append_event(event)
+		_append_event(event)
 		return true
 	if event is InputEventJoypadMotion:
 		if not _capturing:
@@ -220,20 +338,12 @@ func handle_input(event: InputEvent) -> bool:
 	return false
 
 
-func _cancel_or_close() -> void:
-	if _capturing:
-		cancel_capture()
-	else:
-		close()
-
-
-## Ends an in-progress capture without writing. Called on cancel, tab change,
-## hide and close, so reopening the panel never exposes a stale sequence.
+## Cancel closes the panel and writes nothing; it is also the way out of an idle
+## panel for the pad and the keyboard.
 func cancel_capture() -> void:
-	_finish_capture()
-	_status.text = CANCELLED_TEXT
-	_refresh()
-	_mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].grab_focus()
+	if _capturing:
+		_finish_capture()
+	close()
 
 
 func _append_event(event: InputEvent) -> void:
@@ -251,23 +361,15 @@ func _append_event(event: InputEvent) -> void:
 			return
 	var limit := COMBO_STEPS if _mode == PlayerPreferences.GESTURE_KIND_COMBO else 1
 	if _steps.size() >= limit:
-		_status.text = "Deux appuis maximum pour un combo : Start enregistre le geste." \
-			if _mode == PlayerPreferences.GESTURE_KIND_COMBO else "Une seule entrée suffit pour ce geste."
+		_status.text = "Ce geste a déjà son entrée. B ou Échap annule."
 		return
 	_steps.append(primitive)
 	if _mode == PlayerPreferences.GESTURE_KIND_COMBO:
-		if _steps.size() == COMBO_STEPS:
-			_status.text = "Combo : %s. Start enregistre · B ou Échap annule." % _steps_text()
+		if _steps.size() >= COMBO_STEPS:
+			_save_gesture(_gesture_from_steps())
 		else:
 			_status.text = "Première entrée : %s. Appuyez sur le déclencheur." % _steps_text()
-		_refresh()
-		return
-	_save_gesture(_gesture_from_steps())
-
-
-func _confirm_combo() -> void:
-	if _mode != PlayerPreferences.GESTURE_KIND_COMBO or _steps.size() < COMBO_STEPS:
-		_status.text = "Un combo demande deux appuis distincts avant Start."
+			_refresh()
 		return
 	_save_gesture(_gesture_from_steps())
 
@@ -307,14 +409,13 @@ func _save_gesture(gesture: Dictionary) -> void:
 		if error.begins_with("Cannot save"):
 			_status.text = SAVE_FAILED_TEXT
 			break
-	_mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].grab_focus()
 	_refresh()
 
 
-func _remove_gesture() -> void:
+func _unassign_action() -> void:
 	if _preferences == null:
 		return
-	var result := _preferences.clear_gesture(_action)
+	var result := _preferences.unassign(_action)
 	if bool(result.get("ok", false)):
 		changed.emit(_action)
 		close()
@@ -345,6 +446,42 @@ static func summary(gesture: Dictionary) -> String:
 		PlayerPreferences.GESTURE_KIND_DOUBLE:
 			return "Double"
 	return "—"
+
+
+## The assignment text of the row: "LB → A", "Y · appui long", "Y · double".
+static func row_text(gesture: Dictionary) -> String:
+	match String(gesture.get("kind", "")):
+		PlayerPreferences.GESTURE_KIND_COMBO:
+			var sequence: Array = gesture.get("sequence", [])
+			var parts := PackedStringArray()
+			for primitive in sequence:
+				parts.append(row_label(primitive))
+			return " → ".join(parts)
+		PlayerPreferences.GESTURE_KIND_LONG:
+			return "%s · appui long" % row_label(gesture.get("source", {}))
+		PlayerPreferences.GESTURE_KIND_DOUBLE:
+			return "%s · double" % row_label(gesture.get("source", {}))
+	return ""
+
+
+## Primitive text without the keyboard-layout alias, so a row stays compact.
+static func row_label(primitive: Variant) -> String:
+	var event := InputBindings.from_data(primitive)
+	if event == null:
+		return GamepadChords.format_primitive(primitive)
+	return InputBindings.describe(event).get_slice(" / ", 0)
+
+
+## First primitive that the assignment glyph should show.
+static func source_primitive(gesture: Dictionary) -> Dictionary:
+	match String(gesture.get("kind", "")):
+		PlayerPreferences.GESTURE_KIND_COMBO:
+			var sequence: Array = gesture.get("sequence", [])
+			return (sequence[0] as Dictionary).duplicate(true) if not sequence.is_empty() else {}
+		PlayerPreferences.GESTURE_KIND_LONG, PlayerPreferences.GESTURE_KIND_DOUBLE:
+			var source: Variant = gesture.get("source", {})
+			return (source as Dictionary).duplicate(true) if source is Dictionary else {}
+	return {}
 
 
 ## One-line gesture description shared by the row tooltip and the panel.
