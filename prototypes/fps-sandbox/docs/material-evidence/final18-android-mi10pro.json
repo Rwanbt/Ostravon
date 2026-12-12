@@ -1,0 +1,1170 @@
+{
+  "qualification": "Physical Android device, locally signed debug APK, 18 PBR spheres drawn, not production/game benchmark",
+  "runtime": {
+    "adapter": "Adreno (TM) 650",
+    "completed": true,
+    "frames_drawn": 120,
+    "model": "Mi 10 Pro",
+    "os": "Android",
+    "payload_bytes": 134219162,
+    "qualification": "18-sphere Mobile renderer texture load and draw smoke test, not a game benchmark",
+    "raw_png_absent": true,
+    "renderer": "mobile",
+    "resolution": [
+      2340,
+      1080
+    ],
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+    "textures": [
+      {
+        "bytes": 5592432,
+        "format": 35,
+        "id": "brick_red",
+        "map": "albedo.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 28,
+        "id": "brick_red",
+        "map": "normal.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 35,
+        "id": "brick_red",
+        "map": "orm.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592405,
+        "format": 0,
+        "id": "brick_red",
+        "map": "depth.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 35,
+        "id": "cobble_stone",
+        "map": "albedo.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 28,
+        "id": "cobble_stone",
+        "map": "normal.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 35,
+        "id": "cobble_stone",
+        "map": "orm.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 5592405,
+        "format": 0,
+        "id": "cobble_stone",
+        "map": "depth.png",
+        "mip_levels": 12
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "plaster_aged",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "plaster_aged",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "plaster_aged",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "plaster_aged",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "concrete_smooth",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "concrete_smooth",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "concrete_smooth",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "concrete_smooth",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "concrete_rough",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "concrete_rough",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "concrete_rough",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "concrete_rough",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "asphalt_road",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "asphalt_road",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "asphalt_road",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "asphalt_road",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "soil_dry",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "soil_dry",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "soil_dry",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "soil_dry",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "rock_natural",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "rock_natural",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "rock_natural",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "rock_natural",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "sand_dry",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "sand_dry",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "sand_dry",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "sand_dry",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "grass_ground",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "grass_ground",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "grass_ground",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "grass_ground",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "steel_plate",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "steel_plate",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "steel_plate",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "steel_plate",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "steel_corroded",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "steel_corroded",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "steel_corroded",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "steel_corroded",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "aluminum_painted",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "aluminum_painted",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "aluminum_painted",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "aluminum_painted",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "carbon_composite",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "carbon_composite",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "carbon_composite",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "carbon_composite",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "technical_polymer",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "technical_polymer",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "technical_polymer",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "technical_polymer",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "wood_oak",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "wood_oak",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "wood_oak",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "wood_oak",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "leather",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "leather",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "leather",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "leather",
+        "map": "depth.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "fabric_technical",
+        "map": "albedo.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 28,
+        "id": "fabric_technical",
+        "map": "normal.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 35,
+        "id": "fabric_technical",
+        "map": "orm.png",
+        "mip_levels": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "fabric_technical",
+        "map": "depth.png",
+        "mip_levels": 11
+      }
+    ],
+    "wall_seconds": 1.332527
+  },
+  "runtime_report_sha256": "6bac9a72a70df603e180e5db2def50cc2a205ed12328fe0826ffaaef87bf871c",
+  "apk_sha256": "f308e2e255518e2894ae725863b0fb751169609ff77d0f73c8a4d65572ceff28",
+  "apk_bytes": 148086456,
+  "package": "org.ostravon.materialreview",
+  "android_version": "13",
+  "signature_verified": true,
+  "imports": [
+    {
+      "path": "res://.godot/imported/albedo.png-83746e99a03af0067dff3a22cb2e9bdf.bptc.ctex",
+      "sha256": "5bbb61b1cca57870c5293de4194b0599f73a5bf0793e4955f5632b461fbf51bf",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-83746e99a03af0067dff3a22cb2e9bdf.astc.ctex",
+      "sha256": "24d6ceed0476c8b27550017ee65906603e44023a006ff5ea736a63a4461d64cc",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c2109d508f2171a131e477fa5d9332a4.ctex",
+      "sha256": "e3a76f2ed052005ff9c223f2c33476274eb8b43d29ef601a11e6ab9e4c9364e8",
+      "bytes": 1525464
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7aa37dedcc139706e60417ae07557940.s3tc.ctex",
+      "sha256": "26f8edad88fe9acb3c855826ab682f52fc42bd6d4f6a63ba7766515e52e1c1c1",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7aa37dedcc139706e60417ae07557940.etc2.ctex",
+      "sha256": "67d46b29a290f5049ae925d64def2cb3339d2c99a8891ea041fadfa326d30f42",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d8cebe2e19b5f6b75432b2762e53066f.bptc.ctex",
+      "sha256": "7334c26d29d022740d607cd63504cbbb0fc3cfca1a90eefab50008a975bda020",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d8cebe2e19b5f6b75432b2762e53066f.astc.ctex",
+      "sha256": "0650de926852b3da2e524075c5240bc6515a8cd7eda67f035aa48d5c9ac9624e",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-d87abe75b2786f4cb31a0df38de95989.bptc.ctex",
+      "sha256": "dbedb20a339290e9882bc5cf2d9e91832037c0538eb0b4712d2349c2c07c3e59",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-d87abe75b2786f4cb31a0df38de95989.astc.ctex",
+      "sha256": "0c496bcfa151b110c51f87315b897600870d63f3c74c2ee9c4b2d2eb96f0e205",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-95fa1988af78104408ffd2d8eaf1187f.ctex",
+      "sha256": "685b171ee714f0cfea58625e2a221eddd6633dcf507415f40367ab895da39eb8",
+      "bytes": 1497732
+    },
+    {
+      "path": "res://.godot/imported/normal.png-61d11cc42311e0604210c6deb63d0663.s3tc.ctex",
+      "sha256": "52cddc2dc04ac5d2fb2f5164e8de5b4b5f1829728de04a6320458efcc79a056a",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/normal.png-61d11cc42311e0604210c6deb63d0663.etc2.ctex",
+      "sha256": "313c14cc1ce51ed7aa044ee8b0f82d6ed1338a1c66d44e9bbfeaa1f12d846805",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-6387610b8fef3362b07a2ffe17bdc2ef.bptc.ctex",
+      "sha256": "4ebad1f979fa81924858a1c6f6f60f8242302ab864e4980f79fc49a7fe4027f3",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-6387610b8fef3362b07a2ffe17bdc2ef.astc.ctex",
+      "sha256": "d3dacaef088b89d00536dceb9c543a0697be25d8f544853763ca7fd71fcdb3f9",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-af122c56a1f4fb2b54e0a951f79a37a8.bptc.ctex",
+      "sha256": "3a40641da71b5e8d944c3de87c083d5a7b2a0ebb77632df19dc7bac04be17792",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-af122c56a1f4fb2b54e0a951f79a37a8.astc.ctex",
+      "sha256": "e4dd29cf0ced19b326470aa83bad184d7930566840f05e272baffd57bc896190",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-ca36cdd6a3596423cee22ab6d0862cfb.ctex",
+      "sha256": "caea889bac2b68b366b76f56e082e96dd911b46f6f9982ad0276ddb1b9caf76d",
+      "bytes": 1083054
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a5439eff48c823bef22787031e4851dd.s3tc.ctex",
+      "sha256": "81310226cf8de751adb31feae076fcfd8a9a22c0fcd5227febd0d2a23bc31580",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a5439eff48c823bef22787031e4851dd.etc2.ctex",
+      "sha256": "f6aad7b327e44861abcdf93c086b1c90da5b95a284a744676e582b3e0546b34e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-67ffb07cec0f0e6525d2a183e7611230.bptc.ctex",
+      "sha256": "27f17ff81543f4a710beaf6b30829838f5e1e20789e320cb287ca892ab255a7e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-67ffb07cec0f0e6525d2a183e7611230.astc.ctex",
+      "sha256": "61a4ce0cb5e7e780ac4ed6f72a4389d01c4e60811676e75b88bf182c934de37f",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-40bbccb377bbe1cfc4ca77e152050a44.bptc.ctex",
+      "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-40bbccb377bbe1cfc4ca77e152050a44.astc.ctex",
+      "sha256": "451e8b1cc76b96b1add7876e205bd166bd9ad2e325b6cf05f6dcbc96e2152d6d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-82017a85ba18f1ba29507b46e4527860.ctex",
+      "sha256": "4dcb63f731f1d25386cd8ae47ec50864b5be0ba3796ab6a506e5f15156fb3089",
+      "bytes": 997838
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4c00f7546bf67915ec4c2169a658affd.s3tc.ctex",
+      "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4c00f7546bf67915ec4c2169a658affd.etc2.ctex",
+      "sha256": "ecd4001aa35ffca77f406cb2c471380f9f7f7e540e10e2a8ec8baf50867e1fa5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-326c91e771a6edefaf0e1e623103784c.bptc.ctex",
+      "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-326c91e771a6edefaf0e1e623103784c.astc.ctex",
+      "sha256": "806ea0017aeae9f89833c53c760cfa6186ff73f4fb1363ae391348112f9e0e3f",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-fa5b3222273726ac31600ecdd110a194.bptc.ctex",
+      "sha256": "5940cf91d70dd219959b4572a08cbf8ddd26a57f99778c857266caa7b061ceef",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-fa5b3222273726ac31600ecdd110a194.astc.ctex",
+      "sha256": "e877fde711faa2c934303461a232a0252b1896228b96cbdc3d1af624170a909a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-21484f5f6247dae15628c3dab965caee.ctex",
+      "sha256": "8ecef21b6ca893a9a25ee8e4bb0919a76e5dbdd0fefe6764249d971e3a3250cf",
+      "bytes": 1070658
+    },
+    {
+      "path": "res://.godot/imported/normal.png-ab012fc79e8ad7d8fad564fa9f852e5a.s3tc.ctex",
+      "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-ab012fc79e8ad7d8fad564fa9f852e5a.etc2.ctex",
+      "sha256": "5e3393433cadceac143f16241b7da5953b8e7b5630219ec7e194122c4608949d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-f7668df7439d8e00128cec961e6b6587.bptc.ctex",
+      "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-f7668df7439d8e00128cec961e6b6587.astc.ctex",
+      "sha256": "8066be5bf6177ecce45e535dfc07bee1870894a9b2b33fa059e40813f3830866",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-e0e7571d726376d2513dda2d93e9512c.bptc.ctex",
+      "sha256": "06eab0544f403dbb696dc1d5232e800139f633e6a5eba185fbd1b5103757ed99",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-e0e7571d726376d2513dda2d93e9512c.astc.ctex",
+      "sha256": "2dd6a72a1fc9b600233a47c98bff110177c3f3df08ade8b792e15c3a60ec4e7f",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-64653e41b6d5ce9795a73f6127c3c418.ctex",
+      "sha256": "92546396dd1abc9961eebf56e84d45f17e3203f1740044b44cf5d2347ebbda12",
+      "bytes": 1010850
+    },
+    {
+      "path": "res://.godot/imported/normal.png-f5d326e6d07c5c0bee12e34db913566d.s3tc.ctex",
+      "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-f5d326e6d07c5c0bee12e34db913566d.etc2.ctex",
+      "sha256": "5309b000945f9dbc8eddb375bfeb832d2824556e1e32bf6e2c3b0ee904e5705e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-9fe79ef9a56b6bb7b91d4a3c0e51e2d4.bptc.ctex",
+      "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-9fe79ef9a56b6bb7b91d4a3c0e51e2d4.astc.ctex",
+      "sha256": "71c0518d59976bebc365ece7bf7de215165d8a2c719fccd7b3f911f613c6c6b1",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-34a436271c69deed2e81784d60f9f067.bptc.ctex",
+      "sha256": "2f61fe4b8f2994fbccbc7d52372e61d29b6e30af88967fc7c986add99211be33",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-34a436271c69deed2e81784d60f9f067.astc.ctex",
+      "sha256": "cf1b8a1a6bde9d7b93964cc8bf10b027f3179db6bab1bf1ce6615590c105bdbe",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-80084127330f59ce6966467219b16486.ctex",
+      "sha256": "73c25847d7af35a98169b5311e7f8b03f49f3c291d76bd6ba64d6af4c598ba5e",
+      "bytes": 976466
+    },
+    {
+      "path": "res://.godot/imported/normal.png-d3fb2c32f8944875868ca38cfbb02b2c.s3tc.ctex",
+      "sha256": "4dc368b473cce94194feb76cfae1379a20d1402a235236c8361fa7b741651fa0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-d3fb2c32f8944875868ca38cfbb02b2c.etc2.ctex",
+      "sha256": "d730b006bc6d8031da62746fe5558ca7ef34f9b02e8a0f175e9782173a1a6f4c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-efd52e2ce4cca7b4ceb629f14b088505.bptc.ctex",
+      "sha256": "3a885d5b1ce932634848396ab42f8767516a403df7fffd755bc807375f299fe5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-efd52e2ce4cca7b4ceb629f14b088505.astc.ctex",
+      "sha256": "d10565c8f0162b8373327e157036e8ab2a575dccdf266a27ac6dc6ad13e24ab4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-c43163075c830c1a23b01c1761fa67fe.bptc.ctex",
+      "sha256": "26e533dc41892d87c66a9466652c449c3cfd39dcaae1e176c06f24934858b865",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-c43163075c830c1a23b01c1761fa67fe.astc.ctex",
+      "sha256": "1ec08914b74b3fc5362f5de6ae7b3e8519537a821d1c78624ccdd89495964f22",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-91d3b7e9ee4ee18ccb49bf53f9de8613.ctex",
+      "sha256": "ee5179f9a38d4b7ccd0ab7c140adc655fa76b22a228cd1603a95ccd6051eaeef",
+      "bytes": 969800
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a27306fd53a0d71584ba5f75d6221b44.s3tc.ctex",
+      "sha256": "ab3f43fbc12433087c67a3b5502dfc4600d28972e5704baf22f615dac7ad464c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a27306fd53a0d71584ba5f75d6221b44.etc2.ctex",
+      "sha256": "447f7e229098bdb36d097dd63645a1bcf1912edac47436e1677383d6235e04e4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-b82b54e96b1e0b73c22b3876f4ad9d29.bptc.ctex",
+      "sha256": "a7c0a5e40a2c7557ed36fd04fffc1a08a7be1376454a73153fcb344f3bbab44b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-b82b54e96b1e0b73c22b3876f4ad9d29.astc.ctex",
+      "sha256": "97b3694951e9778de7d5d3a0cf26edf7e1a89d8ffe64b538721ad8f12c07cc7f",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6cb5cfcb890d09475335e17ded6d6582.bptc.ctex",
+      "sha256": "e0a125ada32d1b635b07401948f526f846085c3fcfc68a0b7b4e87786d0b106b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6cb5cfcb890d09475335e17ded6d6582.astc.ctex",
+      "sha256": "3ec7ce1b62a5cc37b76fd58d388c24464641f767e721cbfe30d81c9122064885",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-e8ee9844e1c36226a06fb8a7a1f783f8.ctex",
+      "sha256": "34a44a0847f08def39e5918a45be2da8593241679a6bfcf4b1b4373c3b4c5ec3",
+      "bytes": 1048326
+    },
+    {
+      "path": "res://.godot/imported/normal.png-93082a7f013c1ab12181c906f13bd42e.s3tc.ctex",
+      "sha256": "ed193ee6b21012ffb6180b3c8a5adc4a5e93d612ee218aab40a87bf5f9c22e03",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-93082a7f013c1ab12181c906f13bd42e.etc2.ctex",
+      "sha256": "50ef460be9856e473473f858dbe4d18c54da9e2c906681905663112a2b5f7a37",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-ce8ae39bfc803e49ac09b55d993ce64b.bptc.ctex",
+      "sha256": "536ef82e52bcef93e8e8b2c26c718142aa33de3ef903fe83600c130d13d39dab",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-ce8ae39bfc803e49ac09b55d993ce64b.astc.ctex",
+      "sha256": "8dee0254d2d6434ddfc30bbf2d56b6070d91e22b91f5f70200641d05e5064f29",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-465822d6ba735952fd9a3e26c3ae18ad.bptc.ctex",
+      "sha256": "da458c04afbd8583c6d1585a42cc8d7db6b3485fc7c06a1d62b2d8e811c29296",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-465822d6ba735952fd9a3e26c3ae18ad.astc.ctex",
+      "sha256": "55894d03979154098e304cbcc08577c2b59c2e5ccf225685a3fc3815c3994c6e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-d36234f84527f89d7a0ba45b278a01bf.ctex",
+      "sha256": "933cf9ed2572d6903dce7c1ea7575c45380bfe089596ce38e0bac88e3593a9ca",
+      "bytes": 1020288
+    },
+    {
+      "path": "res://.godot/imported/normal.png-1e404433b66ed37fa87b0ac91890fb05.s3tc.ctex",
+      "sha256": "938d2156ab1626af4cac052f86e38f52bbf79985615412a045e3c47146f4bde4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-1e404433b66ed37fa87b0ac91890fb05.etc2.ctex",
+      "sha256": "d2cdfe203fe6ac2df12ab8a63e6492c354fd06d6118a449ad1caeaf7fdfca19a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a35f066e29cb7e0d58cfaef8b3290a2d.bptc.ctex",
+      "sha256": "fbfb878861211d582c2208ef422a7d6dde3767ab8f53646bc3e80eafdabb77aa",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a35f066e29cb7e0d58cfaef8b3290a2d.astc.ctex",
+      "sha256": "72f53fbb99d07fe0f35fa5ec469eeaea02738f1a906b361e5f039ad89c187953",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-f6c71be221c778206343d3d9fee424ea.bptc.ctex",
+      "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-f6c71be221c778206343d3d9fee424ea.astc.ctex",
+      "sha256": "e51c6fccb87f243771221bbd32a957c2a88dbbbf44469a82adf50e611fe00644",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c38bc92e40268067633ad975de386825.ctex",
+      "sha256": "84b5a1c01b2abef0d2a3ddca21c75b69d5933efc013f8e7c7891faef5fe19a76",
+      "bytes": 931252
+    },
+    {
+      "path": "res://.godot/imported/normal.png-32dea35cca113dcc7983f1991d8fe749.s3tc.ctex",
+      "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-32dea35cca113dcc7983f1991d8fe749.etc2.ctex",
+      "sha256": "08be0ee867169723337925e6bbad3d3709078d6463f248dcc112b9d3d27d4612",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-1b7bd09af57fe9a80e1cf77dad98c824.bptc.ctex",
+      "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-1b7bd09af57fe9a80e1cf77dad98c824.astc.ctex",
+      "sha256": "248def6ea0d9dbd4ba73cd367bae1db5cb773684fe974045bc53d017ee80f804",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-1e8934db001285048cbfb8b06c6286ae.bptc.ctex",
+      "sha256": "8478059a23ee517609b18364f77c30b3c6943f58c0f7ca90d5c879ea5b7cec1c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-1e8934db001285048cbfb8b06c6286ae.astc.ctex",
+      "sha256": "2f96b6ca8003f9d8abb4f02a326acfd64606c18e7fdf6ec231852003dacf47c5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9d7c269a8bb998b4f5ecce179c897347.ctex",
+      "sha256": "3979fb75c42e74e3b2189cd859626fe95e689528a7311058b8eaa7034388f11f",
+      "bytes": 1117508
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a7eb7186f9417c41f20fb228f0054b76.s3tc.ctex",
+      "sha256": "ff18f4f3487f9af3b98950bdc5b9da6d009a1234d03bb08e33af1868d25a6587",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a7eb7186f9417c41f20fb228f0054b76.etc2.ctex",
+      "sha256": "0aa8b28a007e1260d70749fb316e6ddd35e570d70ea607cb9215e878a708ff72",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-cc8e477aaee15b6f7af02f4859308dc6.bptc.ctex",
+      "sha256": "e3bbd37b5dcd8236bd40bdb4764d26d63600b0ed331160d520f051c7f9149822",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-cc8e477aaee15b6f7af02f4859308dc6.astc.ctex",
+      "sha256": "117bc567a6ea445def4d4aecc94d460bde6924521945f308c86ae3fecf481466",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-b84d6ef21cda5f7b47f44f5600858fe1.bptc.ctex",
+      "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-b84d6ef21cda5f7b47f44f5600858fe1.astc.ctex",
+      "sha256": "7643df9caaad96d60295826c4687edebc269c381c57d3d7e7b585da385b20410",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-4ed035b76c5728580e801b0b2ebbd91f.ctex",
+      "sha256": "b90581267d005543cad21d7ed1f8789d1d8d9069ecb6efc90aaed9e366b49ee6",
+      "bytes": 1079264
+    },
+    {
+      "path": "res://.godot/imported/normal.png-897ccb8e91400affcfea002a626c6bcf.s3tc.ctex",
+      "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-897ccb8e91400affcfea002a626c6bcf.etc2.ctex",
+      "sha256": "6f8630c94638c51bf719a59e209a8717b2a7e3144af59f616b6c9a0272e501cb",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-94c8ca681ab948981c51eee612653254.bptc.ctex",
+      "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-94c8ca681ab948981c51eee612653254.astc.ctex",
+      "sha256": "402e7853006a5414d904db641e47cb998e5b4665c7c1ffe2b8ba72ab886e5ccc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-eac4c74f0f9670915413764e1bf16757.bptc.ctex",
+      "sha256": "2d4cf7f80c72b6c6c63e439a68da9c7a4c9a474c626b8f53546692aea0b50486",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-eac4c74f0f9670915413764e1bf16757.astc.ctex",
+      "sha256": "81d550b82eebfa0be50a7b86b2e543639e622facf8c4157101a67dc44b393936",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9e5b1bf1a2ef6a3f30c7dc617c04aa97.ctex",
+      "sha256": "3d0b7ab0c94f79fed39b73e1bc9fe0c808261d0ced3ff2098a249f7eba3a063a",
+      "bytes": 797530
+    },
+    {
+      "path": "res://.godot/imported/normal.png-15b948038c457c57a1851a766d564f70.s3tc.ctex",
+      "sha256": "7b6e952e40f50df810d099735051d74f8ae5592fdf25d2c9593bcbf3ccc1a6d0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-15b948038c457c57a1851a766d564f70.etc2.ctex",
+      "sha256": "25ddaf391c88f6964992cbc4b4d02c1f02aa3fa0b6685e63b8da4cfd2e280a81",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-0114717cd2f83af4415ae4030022a7a3.bptc.ctex",
+      "sha256": "2341d645423087056ebd7e0193c396d43a29ec888a7b1908af7250d1bd907d35",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-0114717cd2f83af4415ae4030022a7a3.astc.ctex",
+      "sha256": "a7014922898c8a7e4a91aff55540e384a3af56912402ff5ea6a26e2ad54e7c02",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-9591ceb64b7244d8de91d06e1103de12.bptc.ctex",
+      "sha256": "c098dee583e21bf28fe199fd6e222c27c59b86e6d0ca69cae459bc5be90e1cd0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-9591ceb64b7244d8de91d06e1103de12.astc.ctex",
+      "sha256": "3f0474e0781662b625ebd3f0fc5fe44ed8102d9a0353e10d14d9a31f3b998cfc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9f76828f05d93a788f45c8387c968cb3.ctex",
+      "sha256": "3c8c5ba5d270922ab93b2b5dde7b5b8a0ea9e2566ff1eda9c6f8a0983808367c",
+      "bytes": 1024958
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7e5fcb190d0220c44d934dfbde2ed5c9.s3tc.ctex",
+      "sha256": "7e9487a8a75044db732b8f5ba2f62c4f5abd01bc261e25f57a0779bef8877606",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7e5fcb190d0220c44d934dfbde2ed5c9.etc2.ctex",
+      "sha256": "48caf4c240f944164682454e45a712d223780ed65b8604be837f7827e43acccf",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a364013804d19f795df6b4e5a45385ab.bptc.ctex",
+      "sha256": "1ab2959490a487a4370db07d39da626147ceaa2cf7562053d07cc16ec5cc4db8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a364013804d19f795df6b4e5a45385ab.astc.ctex",
+      "sha256": "1ca549e3dc632a5a89013841e627f550623261444050ecc1f31cfa3f28733d40",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-7e1d6b3627d6f3f7101f5c29c21574da.bptc.ctex",
+      "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-7e1d6b3627d6f3f7101f5c29c21574da.astc.ctex",
+      "sha256": "362b2460d30ecd271da6143131bebd2e482a770ed69e1cabffb675c7c42ac38b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c62fb8c89abe203afffa5e405652909b.ctex",
+      "sha256": "335d1c6c5cd1a6d7e56e41b4bbc3b2712033f87bd927e6f2f80dd85e54592cb2",
+      "bytes": 887788
+    },
+    {
+      "path": "res://.godot/imported/normal.png-260572877de100ec9ff01ec48df1a1d4.s3tc.ctex",
+      "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-260572877de100ec9ff01ec48df1a1d4.etc2.ctex",
+      "sha256": "a80f22069f6f7b662a5653ebfab5392a61331fd02b0846161a2449c14a0d150e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-86e7a8a37959e852fa795ca1f108e3b9.bptc.ctex",
+      "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-86e7a8a37959e852fa795ca1f108e3b9.astc.ctex",
+      "sha256": "c6210e78f041df7cef64106fb3f73e43d68c2fca27261c10ce6b84611368dc9d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-de3ca837dbcde1754e42d8f849efb66f.bptc.ctex",
+      "sha256": "7e781695b2797f4e841e9745b4d881ec90f05595a31dceeaf644aea488882c6e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-de3ca837dbcde1754e42d8f849efb66f.astc.ctex",
+      "sha256": "f1187680c033c12c0cef74e883cbab30f8cb6bce1bd60f723e574b19d0d01b4b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-5ad30d19f8e3d6bc2459ba73a5893ad3.ctex",
+      "sha256": "2f9e302c8a6146ee32ea467081215d1794c969abc6574ff5d94b23adb6530db0",
+      "bytes": 1059656
+    },
+    {
+      "path": "res://.godot/imported/normal.png-0a510fd69bc252cc5e70c8ae7fe4ff10.s3tc.ctex",
+      "sha256": "639c3dab62585f16f0a85a922a944b05577e9387ed1ddd9e761fe1349f3fd646",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-0a510fd69bc252cc5e70c8ae7fe4ff10.etc2.ctex",
+      "sha256": "0f6ea2d579754fdcec364e9b4cd3d502c600c4bc1c1df80c572cedd2fb0a16f1",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-72982154a72c6bc38bd7a13d4ee3b51b.bptc.ctex",
+      "sha256": "0643539666c1659b4c4c72f8bd61b1212155fd3574af83e5ff1ec11ccb7ec35d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-72982154a72c6bc38bd7a13d4ee3b51b.astc.ctex",
+      "sha256": "7dc679a373651bf3cacb2c31f6ec356dc7aeb5d7e607fef951dfefc713f5846d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6e8779b80ebe8419bdd975789ea7f582.bptc.ctex",
+      "sha256": "72988202a9aea5041c66b442c47850a331777e03c4ed7c3f00f2cb9ba25da7de",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-6e8779b80ebe8419bdd975789ea7f582.astc.ctex",
+      "sha256": "e83dbeab2ac4f8212aa58474cc03958fed859c8d1dc91942281867f15198a1b3",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-2ec3dc76d68327ca1e36b476ad2459c2.ctex",
+      "sha256": "02dcd9b5b247679ec6d41fa0145752d8cde0ce711d123e5fc1ad8460469109b4",
+      "bytes": 987444
+    },
+    {
+      "path": "res://.godot/imported/normal.png-bf3afae507f057cd040e932bb2442a5c.s3tc.ctex",
+      "sha256": "8991bfcf1d5f1b9d4ca4655ecd778bb657c538168bd7f21ac2cb821551d27b95",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-bf3afae507f057cd040e932bb2442a5c.etc2.ctex",
+      "sha256": "f6a8de81fe118c40986d4ae2fa631ec73cae0dbb13f9a6e35fc6976521c39717",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d2c5cdad5aecb525e050c44d579bebb6.bptc.ctex",
+      "sha256": "22ae67154205ca8e12a829702cfb618113d57e4138d5d6fd9bd33135a73014e5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d2c5cdad5aecb525e050c44d579bebb6.astc.ctex",
+      "sha256": "2a1890bc68192dd30923bbc85dfe427523242ee0f49b56d676196190927eb451",
+      "bytes": 1398180
+    }
+  ],
+  "limitations": [
+    "Single device smoke test; no sustained thermal, memory or actual gameplay benchmark.",
+    "Depth loaded but not sampled.",
+    "Separate local debug package, no publication or distribution; application stopped after test.",
+    "No iOS test."
+  ]
+}
