@@ -28,16 +28,20 @@ def compare(folder, *, allow_fixture=False):
     if r["resolution"] != ([320, 180] if fixture else [1280, 720]):
         raise ValueError("Unexpected effective capture size")
     kind = r.get("comparison_kind", "rgb")
-    if kind not in ("rgb", "micro-normal"):
+    if kind not in ("rgb", "micro-normal", "roughness-mips"):
         raise ValueError("Unexpected comparison kind")
-    if kind == "micro-normal":
+    if kind == "roughness-mips":
+        if r.get("same_candidate") is not True or r.get("control_capture") is not True or r["baseline"] != r["candidate"]:
+            raise ValueError("Mip filter comparison requires the same candidate")
+    elif kind == "micro-normal":
         if mid == "plaster_aged" or r.get("matched_non_normal_maps") is not True or r["matched_data_maps"] is not False:
             raise ValueError("Unexpected micro-normal comparison contract")
     elif r["matched_data_maps"] != (mid != "plaster_aged"):
         raise ValueError("Unexpected comparison contract")
     views = ("near",) if r["smoke"] else VIEWS
     lights = range(1 if r["smoke"] else 6)
-    expected = {(v, light, side) for v in views for light in lights for side in ("baseline", "rgb")}
+    sides = ("baseline", "rgb", "control") if kind == "roughness-mips" else ("baseline", "rgb")
+    expected = {(v, light, side) for v in views for light in lights for side in sides}
     cases = {}
     for c in r["cases"]:
         key = (c["view"], c["light"], c["side"])
@@ -65,10 +69,20 @@ def compare(folder, *, allow_fixture=False):
             diff = np.abs(x-y)
             h, w = diff.shape[:2]
             crop = diff[h//4:3*h//4,w//4:3*w//4]
-            records.append({"view":view,"light":light,"light_name":a["light_name"],
+            record = {"view":view,"light":light,"light_name":a["light_name"],
                             "mean_abs_rgb_8bit":float(diff.mean()),
                             "central_mean_abs_rgb_8bit":float(crop.mean()),
-                            "fraction_pixels_any_channel_gt8":float((diff.max(axis=2)>8).mean())})
+                            "fraction_pixels_any_channel_gt8":float((diff.max(axis=2)>8).mean())}
+            if kind == "roughness-mips":
+                control = cases[view,light,"control"]
+                if control["camera"] != a["camera"] or control["light_name"] != a["light_name"]:
+                    raise ValueError("Mismatched A/A camera or light")
+                drift = np.abs(load(control)-x)
+                record["control_mean_abs_rgb_8bit"] = float(drift.mean())
+                record["control_fraction_pixels_any_channel_gt8"] = float((drift.max(axis=2)>8).mean())
+                # Report contaminated comparisons rather than interpret them.
+                record["control_stable"] = record["control_mean_abs_rgb_8bit"] <= .02 and record["control_fraction_pixels_any_channel_gt8"] <= .0001
+            records.append(record)
     return {"qualification":"A/B screen difference diagnostic, not realism score",
             "source_report_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),
             "material":mid,"size":r["size"],"fixture":fixture,"smoke":r["smoke"],

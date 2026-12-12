@@ -61,6 +61,28 @@ class OriginalLightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"camera"):
             compare(self.root,allow_fixture=True)
 
+    def test_roughness_requires_matched_control(self):
+        self.report.update(comparison_kind="roughness-mips",same_candidate=True,
+                           control_capture=True,baseline="same",candidate="same")
+        self.write()
+        with self.assertRaisesRegex(ValueError,"Missing"):
+            compare(self.root,allow_fixture=True)
+        path=self.root/"near_0_control.png"
+        Image.new("RGB",(320,180),(10,20,30)).save(path)
+        case=dict(self.report["cases"][0],side="control",file=path.name,
+                  sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        self.report["cases"].append(case)
+        self.write()
+        self.assertTrue(compare(self.root,allow_fixture=True)["pairs"][0]["control_stable"])
+        Image.new("RGB",(320,180),(20,20,30)).save(path)
+        case["sha256"]=hashlib.sha256(path.read_bytes()).hexdigest()
+        self.write()
+        self.assertFalse(compare(self.root,allow_fixture=True)["pairs"][0]["control_stable"])
+        self.report["candidate"]="different"
+        self.write()
+        with self.assertRaisesRegex(ValueError,"same candidate"):
+            compare(self.root,allow_fixture=True)
+
     def test_wrong_archive_rejected(self):
         path = self.root/"not-original.zip"
         path.write_bytes(b"fixture")

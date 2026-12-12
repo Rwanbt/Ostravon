@@ -30,6 +30,8 @@ var has_microdetail := false
 var is_relief_study := false
 var candidate_manifest_sha := ""
 var runtime_size := 1024
+var _specular_filtered_orm: ImageTexture
+const SPECULAR_MIP := preload("res://labs/material_lab/specular_mip_filter.gd")
 
 
 static func available(root: String = ROOT) -> PackedStringArray:
@@ -50,6 +52,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaster_aged") -> Error:
 	# Fail closed; do not retain a previous material under a failed revision.
 	material = null
+	_specular_filtered_orm = null
 	depth = null
 	relief_depth_image = null
 	revision = ""
@@ -317,6 +320,17 @@ static func _pair_matches(value: Variant, expected: float) -> bool:
 func _reject(message: String) -> Error:
 	last_error = message
 	return ERR_INVALID_DATA
+
+
+func specular_filtered_orm() -> ImageTexture:
+	# Lazily cache one review-only texture; never modify the source resource.
+	if material == null:
+		return null
+	if _specular_filtered_orm == null:
+		var filtered := SPECULAR_MIP.build(material.orm_texture.get_image(),material.normal_texture.get_image())
+		if filtered != null:
+			_specular_filtered_orm = ImageTexture.create_from_image(filtered)
+	return _specular_filtered_orm
 
 
 func variation(candidate: ORMMaterial3D, mode: int, wetness: float, macro_strength: float, stone_strength: float = 0.10) -> ShaderMaterial:

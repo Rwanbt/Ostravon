@@ -16,6 +16,8 @@ var size := 1024
 var fixture := false
 var smoke := false
 var micro := false
+var roughness_mips := false
+var filtered_orm: ImageTexture
 var viewport: SubViewport
 var stage: MaterialLabStage
 var report: Dictionary = {}
@@ -46,12 +48,15 @@ func _parse() -> bool:
 			smoke = true
 		elif arg == "--micro":
 			micro = true
+		elif arg == "--roughness-mips":
+			roughness_mips = true
 		else:
 			return false
 	return SOURCE_SHA.has(str(id)) and (id != &"plaster_aged" or size == 1024) \
 		and output.begins_with("res://.godot/") and not output.contains("..") \
 		and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(output)) \
-		and (fixture or not smoke) and (not micro or id != &"plaster_aged")
+		and (fixture or not smoke) and (not micro or id != &"plaster_aged") \
+		and (not roughness_mips or not micro)
 
 
 func _select(folder: String, prefix: String, required_source: String) -> GeneratedPlasterPreview:
@@ -109,11 +114,15 @@ func _materials(a: ORMMaterial3D,b: GeneratedPlasterPreview,base_review: Generat
 		# World triplanar is already metric; no normalized UV compensation.
 		left.uv1_scale = a.uv1_scale
 		right.uv1_scale = b.material.uv1_scale
+		if roughness_mips:
+			right.orm_texture = filtered_orm
 		return [left,right]
 	var pom_a := base_review.parallax(left,1.0,1.0,24,0.0,0.0,0.0)
 	var pom_b := b.parallax(right,1.0,1.0,24,0.0,0.0,0.0)
 	if pom_a == null or pom_b == null:
 		return []
+	if roughness_mips:
+		pom_b.set_shader_parameter("orm_map",filtered_orm)
 	return [pom_a,pom_b]
 
 
@@ -124,7 +133,7 @@ func _run() -> void:
 		return
 	var candidate_folder := source_root.path_join(str(id))
 	var structured := id != &"plaster_aged"
-	var prefix := "reliefmicro_" if micro else ("reliefrgb_" if structured else "generated_")
+	var prefix := "reliefmicro_" if micro or (roughness_mips and structured) else ("reliefrgb_" if structured else "generated_")
 	var candidate := _select(candidate_folder,prefix,"" if fixture else SOURCE_SHA[str(id)])
 	if candidate == null or candidate.source_sha.is_empty():
 		push_error("Missing or ambiguous verified RGB candidate. No substitute.")
@@ -133,7 +142,15 @@ func _run() -> void:
 	var base_review: GeneratedPlasterPreview
 	var baseline: ORMMaterial3D
 	var baseline_id := "canonical_master"
-	if structured:
+	if roughness_mips:
+		base_review = candidate
+		baseline = candidate.material
+		baseline_id = candidate.revision
+		filtered_orm = candidate.specular_filtered_orm()
+		if filtered_orm == null:
+			quit(1)
+			return
+	elif structured:
 		var folder := baseline_root.path_join(str(id))
 		base_review = _select(folder,"reliefrgb_" if micro else "relief_",candidate.source_sha if micro else "")
 		if base_review == null or not base_review.is_relief_study or (not micro and not base_review.source_sha.is_empty()):
@@ -179,9 +196,9 @@ func _run() -> void:
 	stage._camera.fov = 48.0
 	report = {"complete":false,"fixture":fixture,"smoke":smoke,"material":id,"size":size,
 		"source_sha256":candidate.source_sha,"candidate":candidate.revision,"candidate_manifest_sha256":candidate.candidate_manifest_sha,
-		"baseline":baseline_id,"matched_data_maps":structured and not micro,"matched_non_normal_maps":micro,"comparison_kind":"micro-normal" if micro else "rgb", "resolution":[resolution.x,resolution.y],
+		"baseline":baseline_id,"matched_data_maps":structured and not micro,"matched_non_normal_maps":micro,"comparison_kind":"roughness-mips" if roughness_mips else ("micro-normal" if micro else "rgb"), "same_candidate":roughness_mips, "control_capture":roughness_mips, "resolution":[resolution.x,resolution.y],
 		"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),
-		"mode":"matched POM (24 layers, macro disabled)" if structured else "native world triplanar; geometry and import differ",
+		"mode":"matched POM (24 layers, macro disabled)" if structured else ("same native world triplanar" if roughness_mips else "native world triplanar; geometry and import differ"),
 		"cases":[]}
 	if not _write():
 		quit(1)
@@ -194,18 +211,25 @@ func _run() -> void:
 			return
 		for light in (range(1) if smoke else range(MaterialLabStage.LIGHTS.size())):
 			stage.set_light(light)
-			for side in 2:
-				stage.set_material(materials[side])
-				for frame in 5:
+			# The procedural sky radiance may update incrementally after changing lights.
+			# For mip-filter comparisons, settle it and bracket B with unchanged A.
+			if roughness_mips:
+				stage.set_material(materials[0])
+				for frame in 48:
+					await RenderingServer.frame_post_draw
+			for side in (3 if roughness_mips else 2):
+				stage.set_material(materials[side % 2])
+				for frame in (12 if roughness_mips else 5):
 					await RenderingServer.frame_post_draw
 				var image := viewport.get_texture().get_image()
-				var label := "%s_%d_%s" % [view,light,"baseline" if side==0 else "rgb"]
+				var side_name: String = ["baseline","rgb","control"][side]
+				var label := "%s_%d_%s" % [view,light,side_name]
 				var path := output.path_join(label+".png")
 				if image == null or image.get_size()!=resolution or image.save_png(path)!=OK:
 					quit(1)
 					return
 				report["cases"].append({"view":view,"light":light,"light_name":MaterialLabStage.LIGHTS[light],
-					"side":"baseline" if side==0 else "rgb","camera":str(stage._camera.global_transform),
+					"side":side_name,"camera":str(stage._camera.global_transform),
 					"file":label+".png","sha256":FileAccess.get_sha256(path)})
 				if not _write():
 					quit(1)

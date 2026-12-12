@@ -45,6 +45,8 @@ var _inspect_map_button: Button
 var _reference_title: Label
 var _scale: HSlider
 var _normal: HSlider
+var _specular_mips: CheckButton
+var _specular_effective := false
 var _wetness: HSlider
 var _weather_sliders: Array[HSlider] = []
 var _weather_height: HSlider
@@ -188,6 +190,12 @@ func _build_controls(parent: HBoxContainer) -> void:
 	_scale = _slider(controls, "Répétition B", 0.25, 4.0, 0.05, 1.0)
 	_normal = _slider(controls, "Normales B", 0.0, 2.0, 0.05, 1.0)
 	_wetness = _slider(controls, "Humidité B (plan UV)", 0.0, 1.0, 0.05, 0.0)
+	_specular_mips = CheckButton.new()
+	_specular_mips.text = "B : rugosité des mipmaps (exp.)"
+	_specular_mips.tooltip_text = "Candidat local sec, normales ×1, sans vieillissement. Ne modifie pas les cartes source."
+	_specular_mips.disabled = true
+	_specular_mips.toggled.connect(func(_value: bool): _refresh_variant())
+	controls.add_child(_specular_mips)
 	_weather_toggle = CheckButton.new()
 	_weather_toggle.text = "Vieillissement contextuel B"
 	controls.add_child(_weather_toggle)
@@ -327,6 +335,9 @@ func _select_material(index: int) -> void:
 	_production_master = MaterialVisuals.load_master(catalog, id)
 	_master = _production_master
 	_review = null
+	_specular_mips.set_pressed_no_signal(false)
+	_specular_effective = false
+	_specular_mips.disabled = true
 	_reference_toggle.disabled = false
 	_candidate_title.text = "B / VARIANTE"
 	_refresh_review_choices()
@@ -385,6 +396,9 @@ func _select_review(index: int) -> void:
 		return
 	_review_select.select(clampi(index, 0, _review_select.item_count - 1))
 	_review = null
+	_specular_mips.set_pressed_no_signal(false)
+	_specular_effective = false
+	_specular_mips.disabled = true
 	_master = _production_master
 	_reference_toggle.disabled = false
 	_candidate_title.text = "B / VARIANTE"
@@ -506,6 +520,15 @@ func _refresh_variant() -> void:
 	candidate.texture_filter = filter
 	candidate.ao_enabled = _master.ao_enabled and _ao.button_pressed
 	candidate.normal_enabled = _master.normal_enabled and _normal.value > 0.0
+	_specular_effective = false
+	var filter_supported := _review != null and is_equal_approx(_normal.value,1.0) \
+		and is_zero_approx(_wetness.value) and not _weather_toggle.button_pressed \
+		and ((supports_wet and _variation_select.selected > 0) or _native_filter_select.selected != 2)
+	_specular_mips.disabled = not filter_supported
+	var filtered: ImageTexture
+	if filter_supported and _specular_mips.button_pressed:
+		filtered = _review.specular_filtered_orm()
+		_specular_effective = filtered != null
 	_reference.set_material(reference)
 	if supports_wet and _variation_select.selected > 0:
 		var variation: ShaderMaterial
@@ -528,6 +551,8 @@ func _refresh_variant() -> void:
 				var amounts := _weather_amounts()
 				MaterialWeathering.apply(variation, _ids[_material_select.selected], amounts,
 					_weather_ground(), source, _weather_height.value)
+			if filtered != null:
+				variation.set_shader_parameter("orm_map",filtered)
 			_candidate.set_material(variation)
 			return
 		_status.text = "Mode anti-répétition refusé : vérifier les UV et le matériau."
@@ -537,6 +562,8 @@ func _refresh_variant() -> void:
 		wet.set_shader_parameter("ao_enabled", _ao.button_pressed)
 		_candidate.set_material(wet)
 	else:
+		if filtered != null and candidate is ORMMaterial3D:
+			(candidate as ORMMaterial3D).orm_texture = filtered
 		_candidate.set_material(candidate)
 
 
@@ -650,6 +677,7 @@ func _export_variant() -> void:
 		"runoff_width_m": 0.24, "runoff_length_m": 1.4}
 	if _review != null:
 		payload["review_only"] = true
+		payload["specular_mip_filter_effective"] = _specular_effective
 		payload["candidate_revision"] = _review.revision
 		payload["microdetail"] = _review.has_microdetail
 		payload["candidate_runtime_size"] = [_review.runtime_size, _review.runtime_size]

@@ -1,0 +1,1804 @@
+{
+  "actual_source_cpu_analogue": {
+    "cases": [
+      {
+        "id": "brick_red",
+        "max_increase": 0.03529411764705882,
+        "mean_base_roughness": 0.8243950114530676,
+        "mean_mip4_increase": 0.008186848958333333,
+        "size": 1024
+      },
+      {
+        "id": "brick_red",
+        "max_increase": 0.054901960784313725,
+        "mean_base_roughness": 0.8243883254481297,
+        "mean_mip4_increase": 0.005932138480392157,
+        "size": 2048
+      },
+      {
+        "id": "cobble_stone",
+        "max_increase": 0.0392156862745098,
+        "mean_base_roughness": 0.823629113739612,
+        "mean_mip4_increase": 0.007409428615196078,
+        "size": 1024
+      },
+      {
+        "id": "cobble_stone",
+        "max_increase": 0.050980392156862744,
+        "mean_base_roughness": 0.8236267912621592,
+        "mean_mip4_increase": 0.005260751761642157,
+        "size": 2048
+      },
+      {
+        "id": "plaster_aged",
+        "max_increase": 0.011764705882352941,
+        "mean_base_roughness": 0.8487925772573434,
+        "mean_mip4_increase": 9.574142156862745e-05,
+        "size": 1024
+      }
+    ],
+    "method": "iterative 2x2 RGB8 half-up rounding and same bounded formula in NumPy, not exact Godot readback",
+    "report_sha256": "bbc6a5e0991b1df52330e0f07cdf4471cee6a40ab11368d363f102a46025362f"
+  },
+  "algorithm": {
+    "base_unchanged": true,
+    "max_increase": 0.15,
+    "quantization_margin": 0.008,
+    "strength": 0.5
+  },
+  "algorithm_sha256": "e9498f04f8513614d5a7ca551cde1b58c7287fd9be230d0a5526784546890810",
+  "controlled_renders": [
+    {
+      "report": {
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "baseline": "reliefmicro_4e53fa632d2f",
+        "candidate": "reliefmicro_4e53fa632d2f",
+        "candidate_manifest_sha256": "4e53fa632d2fba32a0b49eaebaa3213f756915d47ee2f39cbd12a9e097ce459d",
+        "cases": [
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "27482b9a24afdce48d098cf4a1b52005cae3f196a89bd140c9cbe9330edf3a27",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "cad414aa84f0f97818e3c59efb2239e4299444cf07688a1cb07f0bd5b5dc14e8",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "27482b9a24afdce48d098cf4a1b52005cae3f196a89bd140c9cbe9330edf3a27",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "894c5a04fe91dbf9f9405586eecabf876f95cac4b56970d053b5ad995b5da19f",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "d0166aed9bae10f615c732812af17a598029675840fd88463fda2d14118b70c7",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "894c5a04fe91dbf9f9405586eecabf876f95cac4b56970d053b5ad995b5da19f",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "518a66017b4c669f1f9cd9d971be1bfcb4c255eda7f3c0b7b716840fb279155b",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "342f1f80c0110a7e3d1895b0f72d3842e0e488a48300b493e5e19b987b397a51",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "518a66017b4c669f1f9cd9d971be1bfcb4c255eda7f3c0b7b716840fb279155b",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "19288ae5c9cea432070ed317f501c88566b2328503cccb7633f5dc9a3c0ff557",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "86da09c00b625c54d35e632aa31deffb0b1ab4b208d9cc347a1b4720c17ea27f",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "19288ae5c9cea432070ed317f501c88566b2328503cccb7633f5dc9a3c0ff557",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "b9bab31f40c457b9d922d9892fe1a90b77130fae6c5a368f644a841156e0ea85",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "6682e594da0a1f06f939a385e4f56789a5070d02dca4d701d4ecf3c614aad149",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "b9bab31f40c457b9d922d9892fe1a90b77130fae6c5a368f644a841156e0ea85",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "8683aad07ab3ebaf026cf38736d93b0461d86935bb15d77adacc0ea50b294659",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "f9d132531c266986051aaec7c2f775213b832db6c9b05e0ca731811140450e94",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "8683aad07ab3ebaf026cf38736d93b0461d86935bb15d77adacc0ea50b294659",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "d9681533b538887e7018fc02bbd49bdc0a59f4b07adf94602fc902731b611b61",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "08b33181ebf088fb0ff8e8da259e4ac07eb5cc0c825f75e30ca3cc1f606bbba8",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "d9681533b538887e7018fc02bbd49bdc0a59f4b07adf94602fc902731b611b61",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "a10998933efbce0cc795636adf27afc40ae4d85ef734105a60dd7b905a51aad5",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "bacf7e67f860a6b51aa7f1c5833758764b88c43adcfbc8d29f68fdde0412f182",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "a10998933efbce0cc795636adf27afc40ae4d85ef734105a60dd7b905a51aad5",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "fde46f13e2817eaf34859745e5d675c208ae2eea25cdb8be0f12358e5fcf5689",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "9e98f4ba2fa106bef86d3754a2fd7831fd36769cba754adfb03a327e9f4646d9",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "fde46f13e2817eaf34859745e5d675c208ae2eea25cdb8be0f12358e5fcf5689",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "75d1694207b843cb1d6d80308430d69fbb892adb2477aed1b852e03703a00992",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "f807529acec93d3c08200964f50777a8cb5d4986f472a0c78b84d434108cd548",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "75d1694207b843cb1d6d80308430d69fbb892adb2477aed1b852e03703a00992",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "5be400c45ff1d439ba087f88cea87b410eba61e94feeaf107aaf7055b1755827",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "93115754eaabc70e374c5b1d52e3fae8298fbdc16ae6c08584ec844e28e0d58f",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "5be400c45ff1d439ba087f88cea87b410eba61e94feeaf107aaf7055b1755827",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "900c324f9fde24ec4443c104a57629caa2dcd72e03d0afd82fce1ef567b52a1f",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "81503b06e033a33674691555e7cfebeeedf150bb9f6cabc164647b059725f0a2",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.34202, 0.0, -0.939693), Y: (0.0, 1.0, 0.0), Z: (0.939693, 0.0, 0.34202), O: (2.349231, 1.05, 0.85505)]",
+            "file": "grazing_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "900c324f9fde24ec4443c104a57629caa2dcd72e03d0afd82fce1ef567b52a1f",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "b2a4f14df48132989b95d3885c76913d9e2e2c1894e51cd3144d22d55a6ce760",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "d0d69157a738b5a05d4a64851f0516de5f0a4050dd83387a904a339cc118bb14",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "b2a4f14df48132989b95d3885c76913d9e2e2c1894e51cd3144d22d55a6ce760",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "9a0a36ebc1876542f7db1632168e74f2c22e82c2d617c599e756116c158deb9c",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "66e71266a88d8589294cbf45ab3381d1c86ba9db4ecfb4edef4a2a832a15fb88",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "9a0a36ebc1876542f7db1632168e74f2c22e82c2d617c599e756116c158deb9c",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "0d5d5f53d697164e1a7c5dd6e9aa1e4ec39d4f44cfd5625d2a217b2274f6f04d",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "3f85520474ac6868fd1ef06a702885f7b63cf696ca69bed64a61d3e0200f6307",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "0d5d5f53d697164e1a7c5dd6e9aa1e4ec39d4f44cfd5625d2a217b2274f6f04d",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "c7f44c3ecf1620e2a3a81a98f935e10f293b44e89c1d4496c411731e4bd45ec4",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "66b0663d429c3bd9f5ac87eda14b01c9b7a41e486a064bc0b3906365c7bae26f",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "c7f44c3ecf1620e2a3a81a98f935e10f293b44e89c1d4496c411731e4bd45ec4",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "97ba63086a1b0ecc03ebcf645b4cb68f511fe05bc574d9a9a3484a1a7005c9a3",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "10b0b3f2837aeb38767049de52766cc3ba1d7830faaa3f0b72333a28ea79b73b",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "97ba63086a1b0ecc03ebcf645b4cb68f511fe05bc574d9a9a3484a1a7005c9a3",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "e9857e7162efbfe9942fa72fa821dd96782bdb5e7809edf2adb8bf0a94a22b6a",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "6c2a0b469204f0b43de06d34b3fd6dd318d670515ebaeed7b2a3e6052428232d",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (6.882917, 10.0, 9.829824)]",
+            "file": "wide_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "e9857e7162efbfe9942fa72fa821dd96782bdb5e7809edf2adb8bf0a94a22b6a",
+            "side": "control",
+            "view": "wide"
+          }
+        ],
+        "comparison_kind": "roughness-mips",
+        "complete": true,
+        "control_capture": true,
+        "fixture": true,
+        "matched_data_maps": true,
+        "matched_non_normal_maps": false,
+        "material": "brick_red",
+        "mode": "matched POM (24 layers, macro disabled)",
+        "renderer": "forward_plus",
+        "resolution": [
+          320,
+          180
+        ],
+        "same_candidate": true,
+        "size": 2048,
+        "smoke": false,
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      },
+      "summary": {
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "comparison_kind": "roughness-mips",
+        "fixture": true,
+        "matched_data_maps": true,
+        "material": "brick_red",
+        "pairs": [
+          {
+            "central_mean_abs_rgb_8bit": 0.04078703703703704,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.03139467592592592,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.019189814814814816,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.014270833333333333,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.014398148148148148,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.013177083333333334,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.020069444444444445,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.01766203703703704,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.009976851851851851,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.007951388888888888,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.020439814814814813,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.016168981481481482,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.019305555555555555,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.010237268518518519,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.011041666666666667,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.005625,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.02050925925925926,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.009068287037037038,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.026898148148148147,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.01150462962962963,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.009907407407407408,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.004253472222222222,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.022939814814814816,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.010335648148148148,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.09861111111111111,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.08387152777777777,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.05354166666666667,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.042534722222222224,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.00712962962962963,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.009253472222222222,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.024791666666666667,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.027256944444444445,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.015,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.015416666666666667,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.07381944444444444,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.05776041666666667,
+            "view": "wide"
+          }
+        ],
+        "qualification": "A/B screen difference diagnostic, not realism score",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": false,
+        "source_report_sha256": "7f8752db4303eb287ff726d9234adb5b3e7c766a1dfd2af1cedcf267b7f6db99",
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      }
+    },
+    {
+      "report": {
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "baseline": "reliefmicro_1fbdf3003d6f",
+        "candidate": "reliefmicro_1fbdf3003d6f",
+        "candidate_manifest_sha256": "1fbdf3003d6f153a74d5a65067eefccfc496fb170b919de27aa59672325ab94d",
+        "cases": [
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "b1bf6fb2fc5954ba34e28a3a4e2d5a5db388647ceec7db68815db67b96a25dfd",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "48574b374f7b3cb02a248e691be18c6c0988ccd347d190a2d9724374d7bcd71d",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "b1bf6fb2fc5954ba34e28a3a4e2d5a5db388647ceec7db68815db67b96a25dfd",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "d8acb82cc02a0e83dbaeeab39bb38bdd2bca9f75f836345dc628c45e510ab22f",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "f51b5e43bc5ec6be89085d69f6916b455af86d13be5b35960ce4cb0c3f23e0db",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "d8acb82cc02a0e83dbaeeab39bb38bdd2bca9f75f836345dc628c45e510ab22f",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "db29cf699d3de8981fc7c9d9bcddd571caeeacebdcfe4b2702462d0553f3dc63",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "258258bac1a68c00ae7b1803c6dada205a62da2bde633bb26dd3e462779e8133",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "db29cf699d3de8981fc7c9d9bcddd571caeeacebdcfe4b2702462d0553f3dc63",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "2b095e34963bb08ae60bad9f48c75a2b560d050f7b4f95d8d15e13ebb6bae93e",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "9e49868dfbebb8ce9710447f756a9a27ec5ff3cbf3e389d22a22c245b196157d",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "2b095e34963bb08ae60bad9f48c75a2b560d050f7b4f95d8d15e13ebb6bae93e",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "888f231e61c67c19f4b2fbd28bf8146b8dcfb979667212a2cca7939212e83428",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "8fdb680a7fc43c47e1ea94207eb34fcdfb5a7d2f97318e294313cd8c008f9706",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "888f231e61c67c19f4b2fbd28bf8146b8dcfb979667212a2cca7939212e83428",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "e18d945df1aff8c0993c6103e813feb1da664d0408e38f04cfbc3ddcee0c91c7",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "c80ddae4040a90ba1a7a2597ecd8885b75f3febdc62829b58e5831514430f893",
+            "side": "rgb",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "e18d945df1aff8c0993c6103e813feb1da664d0408e38f04cfbc3ddcee0c91c7",
+            "side": "control",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "2ed3c24ba6765f97077f6327075832969232dc4e2feae89ae760e8e7b6859381",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "33f265124ecf273798ecf95da25c351e3c71cd8ab15f5c48920280f665e87388",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "2ed3c24ba6765f97077f6327075832969232dc4e2feae89ae760e8e7b6859381",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "4a38188320240f3cd8862c38a2753a13b166cef867c2a43902b1e77ae822472f",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "3ddf7b36c23838faeaffa6ccda2a0ec44e80d167d193fd9c11a3accd6a594dcd",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "4a38188320240f3cd8862c38a2753a13b166cef867c2a43902b1e77ae822472f",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "f0f04dafc4dc60c39681a4cfe3aca90ec6d672df5f3ad13ad327e5ddf50efb4b",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "eda3c03e9b3f1017ecf1a6ac0aac0d455363c584f71d26579b45f5b347f981c1",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "f0f04dafc4dc60c39681a4cfe3aca90ec6d672df5f3ad13ad327e5ddf50efb4b",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "15ab92c50359d1bafc81e8d08382c8bf11db36dd4d9e0ab2b87440a4a1eacffe",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "713f85526934c0d9c5ce79c353bf93b775541000f62de7daa32af57d5de57787",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "15ab92c50359d1bafc81e8d08382c8bf11db36dd4d9e0ab2b87440a4a1eacffe",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "e9deda32bde93f3a77c6fa4a99edff056c307dd97c1b0087b181359536bb14b8",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "5e8754737296ebe42f692752f99d10d0770cad56f291c5127297246c027b7970",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "e9deda32bde93f3a77c6fa4a99edff056c307dd97c1b0087b181359536bb14b8",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "dc0e3b9561dc2ddc1492742479829ba51bf0c392bc956bbae86b1388804bdb55",
+            "side": "baseline",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "f3b345942fe71577bd12519e3fd4555fbbdf0273890dc063e0f928d563121a20",
+            "side": "rgb",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.939693, -0.34202), Z: (0.0, 0.34202, 0.939693), O: (0.0, 0.85505, 2.349231)]",
+            "file": "grazing_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "dc0e3b9561dc2ddc1492742479829ba51bf0c392bc956bbae86b1388804bdb55",
+            "side": "control",
+            "view": "grazing"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "1a18cd742cfecbd16e877a0d27d48b059a0a0b7a8365d5d572985f5ef186fbcb",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "85fc9a7f2226c0cd79aa1963a36299be30baee494b49eff112f9b4c53717b766",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_0_control.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "1a18cd742cfecbd16e877a0d27d48b059a0a0b7a8365d5d572985f5ef186fbcb",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_1_baseline.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "b3f2837489b7486cd1a6953de294dc5b60f0cf974280df2aefc286445978a08a",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_1_rgb.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "0aeeeb03158234f102ac9cfdb04ecec5a1fe3049915646f903b47c43a0b0d7fc",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_1_control.png",
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "sha256": "b3f2837489b7486cd1a6953de294dc5b60f0cf974280df2aefc286445978a08a",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_2_baseline.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "39c000cddd7cc37500bce0a706bc9ab12accedbe522488cfd510ca36756a13f2",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_2_rgb.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "4d10ff9546454692d369d2c4d2678af768b831c0d4a9c50c823bff4a4f74138b",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_2_control.png",
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "sha256": "39c000cddd7cc37500bce0a706bc9ab12accedbe522488cfd510ca36756a13f2",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_3_baseline.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "ba1c52b75a889dc4fe574c101ebaf261cd9eb5f123d11551124145549ed8f94a",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_3_rgb.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "ff95bf00966e8779e6b7d7cbf85cb4b566217c883e8e01486cfa135b31623434",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_3_control.png",
+            "light": 3,
+            "light_name": "Industriel",
+            "sha256": "ba1c52b75a889dc4fe574c101ebaf261cd9eb5f123d11551124145549ed8f94a",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_4_baseline.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "58b5340fe44674da94bcee95e6a98b79992c5205c1789f7de8312aebf590f0c4",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_4_rgb.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "b200bf356543c3299b4aad3d514b4ad8d8f26958ffa996ef4899f21571fcc770",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_4_control.png",
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "sha256": "58b5340fe44674da94bcee95e6a98b79992c5205c1789f7de8312aebf590f0c4",
+            "side": "control",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_5_baseline.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "7cf83ce66d6574976966d749de5db2ab46a49b036164670483f964a7dcf226a8",
+            "side": "baseline",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_5_rgb.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "e242cf02eb80cff6a24ba3ceaee2294706682cd0119f3d934e77609e43e4a045",
+            "side": "rgb",
+            "view": "wide"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 9.829824, 6.882917)]",
+            "file": "wide_5_control.png",
+            "light": 5,
+            "light_name": "Contre-jour",
+            "sha256": "7cf83ce66d6574976966d749de5db2ab46a49b036164670483f964a7dcf226a8",
+            "side": "control",
+            "view": "wide"
+          }
+        ],
+        "comparison_kind": "roughness-mips",
+        "complete": true,
+        "control_capture": true,
+        "fixture": true,
+        "matched_data_maps": true,
+        "matched_non_normal_maps": false,
+        "material": "cobble_stone",
+        "mode": "matched POM (24 layers, macro disabled)",
+        "renderer": "forward_plus",
+        "resolution": [
+          320,
+          180
+        ],
+        "same_candidate": true,
+        "size": 2048,
+        "smoke": false,
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      },
+      "summary": {
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "comparison_kind": "roughness-mips",
+        "fixture": true,
+        "matched_data_maps": true,
+        "material": "cobble_stone",
+        "pairs": [
+          {
+            "central_mean_abs_rgb_8bit": 0.01925925925925926,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.02096064814814815,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.012638888888888889,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.013159722222222222,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.012777777777777779,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.013402777777777777,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.017546296296296296,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.01824074074074074,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.007152777777777778,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.00796875,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.05358796296296296,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.06032986111111111,
+            "view": "near"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.03293981481481482,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.009293981481481481,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.009421296296296296,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.0028935185185185184,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.029467592592592594,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.008252314814814815,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.04349537037037037,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.01203125,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.02020833333333333,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.005706018518518518,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.1398611111111111,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.043159722222222224,
+            "view": "grazing"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.028194444444444446,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.039780092592592596,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.033449074074074076,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 1,
+            "light_name": "Ciel couvert",
+            "mean_abs_rgb_8bit": 0.03335648148148148,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.03622685185185185,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 2,
+            "light_name": "Int\u00e9rieur",
+            "mean_abs_rgb_8bit": 0.023587962962962963,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.046967592592592596,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 3,
+            "light_name": "Industriel",
+            "mean_abs_rgb_8bit": 0.03418981481481481,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.018587962962962962,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 4,
+            "light_name": "Faible lumi\u00e8re",
+            "mean_abs_rgb_8bit": 0.01595486111111111,
+            "view": "wide"
+          },
+          {
+            "central_mean_abs_rgb_8bit": 0.2722222222222222,
+            "control_fraction_pixels_any_channel_gt8": 0.0,
+            "control_mean_abs_rgb_8bit": 0.0,
+            "control_stable": true,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 5,
+            "light_name": "Contre-jour",
+            "mean_abs_rgb_8bit": 0.26360532407407405,
+            "view": "wide"
+          }
+        ],
+        "qualification": "A/B screen difference diagnostic, not realism score",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": false,
+        "source_report_sha256": "a8f02d8e31b4764b59ac828aa126ef7705f12d53c4ebbcf7d4794a88f68c92b6",
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      }
+    }
+  ],
+  "excluded_campaign": "72 preliminary captures had sky/lighting history confounds; not retained as evidence of filter effect",
+  "fixture_mips": [
+    {
+      "changed": 129825,
+      "id": "brick_red",
+      "levels": [
+        {
+          "changed_fraction": 0.0541324615478516,
+          "level": 1,
+          "mean_delta": 0.000359004151587393,
+          "side": 1024
+        },
+        {
+          "changed_fraction": 0.163272857666016,
+          "level": 2,
+          "mean_delta": 0.00156999475815717,
+          "side": 512
+        },
+        {
+          "changed_fraction": 0.286849975585938,
+          "level": 3,
+          "mean_delta": 0.00373642865349265,
+          "side": 256
+        },
+        {
+          "changed_fraction": 0.45733642578125,
+          "level": 4,
+          "mean_delta": 0.0059536803002451,
+          "side": 128
+        },
+        {
+          "changed_fraction": 0.6611328125,
+          "level": 5,
+          "mean_delta": 0.00808344822303922,
+          "side": 64
+        },
+        {
+          "changed_fraction": 0.8994140625,
+          "level": 6,
+          "mean_delta": 0.00940946691176471,
+          "side": 32
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 7,
+          "mean_delta": 0.00963541666666667,
+          "side": 16
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 8,
+          "mean_delta": 0.0110906862745098,
+          "side": 8
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 9,
+          "mean_delta": 0.0115196078431373,
+          "side": 4
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 10,
+          "mean_delta": 0.0117647058823529,
+          "side": 2
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 11,
+          "mean_delta": 0.0117647058823529,
+          "side": 1
+        }
+      ],
+      "max_delta": 0.0549019607843137,
+      "ms": 544.892,
+      "size": 2048
+    },
+    {
+      "changed": 56063,
+      "id": "brick_red",
+      "levels": [
+        {
+          "changed_fraction": 0.100994110107422,
+          "level": 1,
+          "mean_delta": 0.000773815080231311,
+          "side": 512
+        },
+        {
+          "changed_fraction": 0.27825927734375,
+          "level": 2,
+          "mean_delta": 0.00304146560968137,
+          "side": 256
+        },
+        {
+          "changed_fraction": 0.451416015625,
+          "level": 3,
+          "mean_delta": 0.00565329159007353,
+          "side": 128
+        },
+        {
+          "changed_fraction": 0.658447265625,
+          "level": 4,
+          "mean_delta": 0.008203125,
+          "side": 64
+        },
+        {
+          "changed_fraction": 0.896484375,
+          "level": 5,
+          "mean_delta": 0.00948988970588235,
+          "side": 32
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 6,
+          "mean_delta": 0.00983455882352941,
+          "side": 16
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 7,
+          "mean_delta": 0.0112132352941176,
+          "side": 8
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 8,
+          "mean_delta": 0.0115196078431373,
+          "side": 4
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 9,
+          "mean_delta": 0.0117647058823529,
+          "side": 2
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 10,
+          "mean_delta": 0.0117647058823529,
+          "side": 1
+        }
+      ],
+      "max_delta": 0.0352941176470588,
+      "ms": 137.011,
+      "size": 1024
+    },
+    {
+      "changed": 154103,
+      "id": "cobble_stone",
+      "levels": [
+        {
+          "changed_fraction": 0.0571565628051758,
+          "level": 1,
+          "mean_delta": 0.000403767006070006,
+          "side": 1024
+        },
+        {
+          "changed_fraction": 0.2061767578125,
+          "level": 2,
+          "mean_delta": 0.00173514871036305,
+          "side": 512
+        },
+        {
+          "changed_fraction": 0.413543701171875,
+          "level": 3,
+          "mean_delta": 0.0036810183057598,
+          "side": 256
+        },
+        {
+          "changed_fraction": 0.5616455078125,
+          "level": 4,
+          "mean_delta": 0.00563366459865196,
+          "side": 128
+        },
+        {
+          "changed_fraction": 0.661376953125,
+          "level": 5,
+          "mean_delta": 0.00762197457107843,
+          "side": 64
+        },
+        {
+          "changed_fraction": 0.7646484375,
+          "level": 6,
+          "mean_delta": 0.00959329044117647,
+          "side": 32
+        },
+        {
+          "changed_fraction": 0.94140625,
+          "level": 7,
+          "mean_delta": 0.0106924019607843,
+          "side": 16
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 8,
+          "mean_delta": 0.0116421568627451,
+          "side": 8
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 9,
+          "mean_delta": 0.0117647058823529,
+          "side": 4
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 10,
+          "mean_delta": 0.0117647058823529,
+          "side": 2
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 11,
+          "mean_delta": 0.0117647058823529,
+          "side": 1
+        }
+      ],
+      "max_delta": 0.0509803921568627,
+      "ms": 578.666,
+      "size": 2048
+    },
+    {
+      "changed": 46167,
+      "id": "cobble_stone",
+      "levels": [
+        {
+          "changed_fraction": 0.0797080993652344,
+          "level": 1,
+          "mean_delta": 0.000723939783432904,
+          "side": 512
+        },
+        {
+          "changed_fraction": 0.235549926757812,
+          "level": 2,
+          "mean_delta": 0.00237690046721814,
+          "side": 256
+        },
+        {
+          "changed_fraction": 0.39300537109375,
+          "level": 3,
+          "mean_delta": 0.0047662473192402,
+          "side": 128
+        },
+        {
+          "changed_fraction": 0.568603515625,
+          "level": 4,
+          "mean_delta": 0.00743336397058823,
+          "side": 64
+        },
+        {
+          "changed_fraction": 0.724609375,
+          "level": 5,
+          "mean_delta": 0.00968137254901961,
+          "side": 32
+        },
+        {
+          "changed_fraction": 0.9375,
+          "level": 6,
+          "mean_delta": 0.0106004901960784,
+          "side": 16
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 7,
+          "mean_delta": 0.0113970588235294,
+          "side": 8
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 8,
+          "mean_delta": 0.0117647058823529,
+          "side": 4
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 9,
+          "mean_delta": 0.0117647058823529,
+          "side": 2
+        },
+        {
+          "changed_fraction": 1.0,
+          "level": 10,
+          "mean_delta": 0.0117647058823529,
+          "side": 1
+        }
+      ],
+      "max_delta": 0.0392156862745098,
+      "ms": 137.02,
+      "size": 1024
+    }
+  ],
+  "godot_assertions": 133,
+  "python_tests": 5,
+  "qualification": "editor-only bounded roughness mip prefilter; actual Godot RTX renders use synthetic review fixtures, not the actual original RGB sources; no temporal or physical realism qualification"
+}
