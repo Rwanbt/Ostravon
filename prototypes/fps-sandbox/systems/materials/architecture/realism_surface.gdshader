@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://systems/materials/surface_variation_common.gdshaderinc"
+#include "res://systems/materials/architecture/context_weathering.gdshaderinc"
 
 // UV is in metres with a valid tangent frame. The native texture tile scale
 // is applied once; world variation never changes the structural grid.
@@ -213,6 +214,14 @@ void fragment() {
 		// Mild diffuse mineral/soil deposit; no fake cast shadows or AO.
 		color = mix(color,color*vec3(0.76,0.70,0.62),deposit);
 		orm.g = mix(orm.g,max(orm.g,0.86),deposit*0.4);
+	}
+	if (weathering_strength > 0.0 && (weathering_anchor_count > 0 || weathering_splash > 0.0)) {
+		vec3 world_normal = normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
+		float wet = anchored_moisture(p,world_normal,ground_y,footprint)*(1.0-orm.b);
+		// Moisture is a material state, not illumination. Bounded darkening
+		// and mild smoothening; never alter AO, metallic or the base maps.
+		color *= 1.0-0.28*wet;
+		orm.g = mix(orm.g,orm.g*0.82,wet);
 	}
 	if (vertex_color) {
 		color *= clamp(COLOR.rgb,vec3(0.0),vec3(1.0));

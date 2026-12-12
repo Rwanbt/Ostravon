@@ -2,11 +2,13 @@ extends RefCounted
 ## Caller supplies verified matching maps, metric UVs and tangent mesh.
 ## Null means reject; use the unchanged native material as explicit fallback.
 const SHADER := preload("res://systems/materials/architecture/realism_surface.gdshader")
+const Weathering := preload("res://systems/materials/architecture/context_weathering.gd")
 const DEFAULTS := {"pattern":"structured","macro_strength":0.65,"context_strength":0.45,
 	"ground_y":0.0,"contact_height_m":0.65,"contact":1.0,"drip":0.0,"drip_mask":null,
 	"relief_m":0.0,"real_geometry":false,"stochastic":false,"pom_steps":12,"vertex_color":false,
 	"mineral_strength":0.0,"mineral_grain_m":0.004,"mineral_cluster_m":0.02,
-	"base_normal_factor":1.0,"base_albedo_contrast":1.0,"base_albedo_mean":0.35}
+	"base_normal_factor":1.0,"base_albedo_contrast":1.0,"base_albedo_mean":0.35,
+	"weathering_anchors":[],"weathering_strength":0.0,"weathering_splash":0.0,"weathering_splash_height":0.32}
 
 
 static func _number(value: Variant, lo: float, hi: float) -> bool:
@@ -54,6 +56,10 @@ static func create_material(master: ORMMaterial3D, depth: Texture2D = null,
 	var relief := 0.0 if cfg["real_geometry"] else float(cfg["relief_m"])*master.uv1_scale.x
 	if relief>0.05 or (relief>0.0 and (depth==null or depth.get_size()!=size or cfg["stochastic"])):
 		return null
+	var weathering := Weathering.validate(cfg["weathering_anchors"],cfg["weathering_strength"],
+		cfg["weathering_splash"],cfg["weathering_splash_height"])
+	if weathering.is_empty():
+		return null
 	var result := ShaderMaterial.new()
 	result.shader = SHADER
 	result.set_shader_parameter("base_color_map",master.albedo_texture)
@@ -74,4 +80,5 @@ static func create_material(master: ORMMaterial3D, depth: Texture2D = null,
 	result.set_shader_parameter("relief_uv",relief)
 	if relief>0.0:
 		result.set_shader_parameter("depth_map",depth)
+	Weathering.apply(result,weathering)
 	return result
