@@ -234,11 +234,7 @@ func request_pickup(bag: Bag, drop_id: int) -> bool:
 	if snapshot.is_empty() or snapshot.get("is_group", false):
 		return false
 	var stack: Dictionary = snapshot["stack"]
-	var destination := _best_destination(bag, stack)
-	if destination < 0:
-		_toast_message("REFUSÉ — sac plein")
-		return false
-	if not _drops.pickup_stack(bag, drop_id, destination):
+	if not _drops.pickup_stack(bag, drop_id):
 		_toast_message("REFUSÉ — poids ou place")
 		return false
 	_despawn(drop_id, true)
@@ -338,23 +334,6 @@ func _apply_highlight(id: int, enabled: bool) -> void:
 	var material: StandardMaterial3D = _materials.get(id)
 	if material != null:
 		material.emission_energy_multiplier = HIGHLIGHT_ENERGY if enabled else 0.0
-
-
-func _best_destination(bag: Bag, stack: Dictionary) -> int:
-	var free := bag.first_free_slot()
-	if free >= 0:
-		return free
-	var definition := _catalog.definition(stack["item_id"])
-	var max_stack := int(definition.get("max_stack", 1))
-	if max_stack <= 1:
-		return -1
-	for index in range(bag.capacity()):
-		var existing := bag.slot(index)
-		if existing.is_empty() or existing["item_id"] != stack["item_id"]:
-			continue
-		if int(existing["quantity"]) + int(stack["quantity"]) <= max_stack:
-			return index
-	return -1
 
 
 func _placement(origin: Vector3, direction: Vector3) -> Dictionary:
