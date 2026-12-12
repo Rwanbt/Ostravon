@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 
@@ -81,14 +82,21 @@ def project_config(mobile):
             'textures/vram_compression/import_etc2_astc='+str(mobile).lower()+'\n')
 
 
-def selected_candidates(root, ids):
+def selected_candidates(root, ids, revisions=None):
+    revisions = revisions or {}
+    require(isinstance(revisions,dict) and set(revisions)<=set(ids), "Unknown selected revision ID")
     safe_path(root/"candidates",directory=True)
     selected = []
     seen = set()
     for mid in ids:
         directory = safe_path(root/"candidates"/mid,directory=True)
-        candidates = sorted(directory.glob("refinedrgb_*"))
-        require(len(candidates)==1, "Expected exactly one refined revision: "+mid)
+        if mid in revisions:
+            revision = revisions[mid]
+            require(isinstance(revision,str) and re.fullmatch(r"refinedrgb_[0-9a-f]{12}",revision) is not None, "Invalid selected revision: "+mid)
+            candidates = [safe_path(directory/revision,directory=True)]
+        else:
+            candidates = sorted(directory.glob("refinedrgb_*"))
+        require(len(candidates)==1, "Expected exactly one refined revision; select explicitly: "+mid)
         folder = candidates[0]
         record = inspect_candidate(folder,FAMILY[mid],mid)
         m,digest = read_manifest(folder/"manifest.json")
@@ -144,13 +152,13 @@ def copy_material(output, folder, m, record, mobile):
             "relief_m":m["relief_m"],"maps":maps}
 
 
-def stage(output, ids=None, mobile=False, *, root=ROOT, project=PROJECT):
+def stage(output, ids=None, mobile=False, *, root=ROOT, project=PROJECT, revisions=None):
     ids = list(FAMILY if ids is None else ids)
     require(ids and len(ids)==len(set(ids)) and all(mid in FAMILY for mid in ids),
             "Unique known family IDs required")
     output = fresh_output(output,project)
     root = Path(root).absolute()
-    selected = selected_candidates(root,ids)
+    selected = selected_candidates(root,ids,revisions)
     output.parent.mkdir(parents=True,exist_ok=True)
     output = fresh_output(output,project)
     output.mkdir()
@@ -174,7 +182,14 @@ if __name__=="__main__":
     parser.add_argument("--out",required=True,type=Path)
     parser.add_argument("--ids",nargs="+",choices=FAMILY)
     parser.add_argument("--mobile",action="store_true")
+    parser.add_argument("--revision",action="append",default=[],metavar="ID=REVISION",help="Explicit refined candidate for an ambiguous material; repeatable")
     args = parser.parse_args()
-    result = stage(args.out,args.ids,args.mobile)
+    revisions = {}
+    for pair in args.revision:
+        mid,sep,revision = pair.partition("=")
+        if not sep or mid in revisions:
+            parser.error("Unique ID=REVISION expected")
+        revisions[mid] = revision
+    result = stage(args.out,args.ids,args.mobile,revisions=revisions)
     print(json.dumps({"output":str(args.out),"materials":len(result["materials"]),
                       "sidecars":result["expected_sidecar_count"],"mobile":args.mobile},indent=2))

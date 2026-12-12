@@ -1,0 +1,1307 @@
+{
+  "qualification": "One run per mode, same 15 prior refined materials, synthetic mixed scene; not MMORPG performance",
+  "runs": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "captures": [
+        "res://mixed_compressed_pose_000.png",
+        "res://mixed_compressed_pose_060.png",
+        "res://mixed_compressed_pose_120.png"
+      ],
+      "completed": true,
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "manifest_sha256": "175ac7748cb5136c1cf61735fe45bad799161d501a1f8af68d5051cfec6b9f1d",
+      "material_count": 15,
+      "mesh_instances": 41,
+      "mode": "compressed",
+      "qualification": "Mixed native triplanar PBR baseline; depth resident but not sampled. Image mip payload is not total VRAM. Separate processes; capture after timing.",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sampled_texture_payload_bytes": 62915760,
+      "samples": 180,
+      "summary": {
+        "cpu_ms": {
+          "max": 1.61699998378754,
+          "p50": 0.280000001192093,
+          "p95": 0.435000002384186,
+          "p99": 1.25,
+          "valid": 180
+        },
+        "engine_texture_bytes": {
+          "max": 164487680.0,
+          "p50": 164487680.0,
+          "p95": 164487680.0,
+          "p99": 164487680.0,
+          "valid": 180
+        },
+        "engine_video_bytes": {
+          "max": 208163952.0,
+          "p50": 208163952.0,
+          "p95": 208163952.0,
+          "p99": 208163952.0,
+          "valid": 180
+        },
+        "frame_ms": {
+          "max": 21.388,
+          "p50": 1.551,
+          "p95": 7.307,
+          "p99": 15.466,
+          "valid": 180
+        },
+        "gpu_ms": {
+          "max": 0.976000010967255,
+          "p50": 0.720000028610229,
+          "p95": 0.805000007152557,
+          "p99": 0.97299998998642,
+          "valid": 180
+        },
+        "shadow_draws": {
+          "max": 92.0,
+          "p50": 56.0,
+          "p95": 91.0,
+          "p99": 92.0,
+          "valid": 180
+        },
+        "visible_draws": {
+          "max": 33.0,
+          "p50": 29.0,
+          "p95": 32.0,
+          "p99": 33.0,
+          "valid": 180
+        },
+        "visible_primitives": {
+          "max": 396.0,
+          "p50": 348.0,
+          "p95": 384.0,
+          "p99": 396.0,
+          "valid": 180
+        }
+      },
+      "texture_payload": [
+        {
+          "format": 22,
+          "id": "concrete_smooth",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+        },
+        {
+          "format": 21,
+          "id": "concrete_smooth",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+        },
+        {
+          "format": 22,
+          "id": "concrete_smooth",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+        },
+        {
+          "format": 0,
+          "id": "concrete_smooth",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+        },
+        {
+          "format": 22,
+          "id": "concrete_rough",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+        },
+        {
+          "format": 21,
+          "id": "concrete_rough",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+        },
+        {
+          "format": 22,
+          "id": "concrete_rough",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+        },
+        {
+          "format": 0,
+          "id": "concrete_rough",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+        },
+        {
+          "format": 22,
+          "id": "asphalt_road",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "0306ab0b3a736d43eac2ee985951627267e092a5f5ea16fcbd66b3fd20067c64"
+        },
+        {
+          "format": 21,
+          "id": "asphalt_road",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "543aa663e6995b4826d346fecf59c2aef003ba8bfa258d92a5b30fd3108a91bb"
+        },
+        {
+          "format": 22,
+          "id": "asphalt_road",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "840ab1e24f9ab729fcf090ac36f1988ea1ee38a1806327410f06823c521c3fd4"
+        },
+        {
+          "format": 0,
+          "id": "asphalt_road",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "4f4ee7557bfa373dbb093061f5bedbfaf779cf0c6c105eab45d3d93d7b170f0a"
+        },
+        {
+          "format": 22,
+          "id": "soil_dry",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "8749202debbfb0df304f7327746be2de6f5c6d8c817ffd55b2a34b3c0d66c9dd"
+        },
+        {
+          "format": 21,
+          "id": "soil_dry",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "cfa543fe644b02e06cc6e0403b5cbb497e120a881ffc9448099be0ac8306d9cc"
+        },
+        {
+          "format": 22,
+          "id": "soil_dry",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "2e9e380138aa59c008c4aed5a1c640fa6b48ac5ad3fbbd277e56cec7cefd3ae3"
+        },
+        {
+          "format": 0,
+          "id": "soil_dry",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "43b46c48ae927b989ddf7eb55ea87f7207c6538f78280907b0617b60acce54a6"
+        },
+        {
+          "format": 22,
+          "id": "rock_natural",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "54ae4b622e52c62e988fc028f231e898d62efc563c0de23b796558bf9112ae5a"
+        },
+        {
+          "format": 21,
+          "id": "rock_natural",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "bb002b0316361274b76c79090283815be58d49a1144a9cacfde299f50d1de41f"
+        },
+        {
+          "format": 22,
+          "id": "rock_natural",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "439e0505f61d16b43a2045817ef2a93cffcdb47f4906145db935e89871b6793b"
+        },
+        {
+          "format": 0,
+          "id": "rock_natural",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "0ae41e870f21a621ee492e654c16fc0d5785baef597808a382257e3b070992bd"
+        },
+        {
+          "format": 22,
+          "id": "sand_dry",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "1aa0a2789e3bb1e591cb9a34ba083093bbe9a932b0baa9a936926e5616de1a36"
+        },
+        {
+          "format": 21,
+          "id": "sand_dry",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "c5fca6602af9eb95b85d3f8dfccd817b5f000ced1287a28f910b01892c5e1940"
+        },
+        {
+          "format": 22,
+          "id": "sand_dry",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "a18a597dc9aaf3d252baf85b44df29c0434fe2c4a470b009b21754c318a10e8e"
+        },
+        {
+          "format": 0,
+          "id": "sand_dry",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "220495f40a6081de0a13077157ce1c5fc5904b767790400240e624c4f31cb2b3"
+        },
+        {
+          "format": 22,
+          "id": "grass_ground",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "52784785a93a243574e20709692d98bbc8c38258c568dc218d57287b0fc9eab0"
+        },
+        {
+          "format": 21,
+          "id": "grass_ground",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "93811fb833dd5b231090a6b91bf63fd1b8f711b091f65eb7c1ba26c46d02a4d3"
+        },
+        {
+          "format": 22,
+          "id": "grass_ground",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "9fa40195da5e80318cdbee7bb8a5a573c563d9e81b3481b9e4a96b12e58ce4eb"
+        },
+        {
+          "format": 0,
+          "id": "grass_ground",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "58fdcca03974b06627fa66d4eebfdf3e5a228346222a8235fce40da6d42c4ec3"
+        },
+        {
+          "format": 22,
+          "id": "steel_plate",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+        },
+        {
+          "format": 21,
+          "id": "steel_plate",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+        },
+        {
+          "format": 22,
+          "id": "steel_plate",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+        },
+        {
+          "format": 0,
+          "id": "steel_plate",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+        },
+        {
+          "format": 22,
+          "id": "steel_corroded",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "97685acaa77299d7ed2bbda24d7a0d6faa53e01c1862f871f55d13fdc42b402c"
+        },
+        {
+          "format": 21,
+          "id": "steel_corroded",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "3aff4f53cb5174528f13b819f118f5b51630b748d7f1eb5ef4e5920bf9a6a2fb"
+        },
+        {
+          "format": 22,
+          "id": "steel_corroded",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "c3aafc07440de26a5db395d940a0ca0f60afc26ae654b91be29994bd2fe61bc1"
+        },
+        {
+          "format": 0,
+          "id": "steel_corroded",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "5efb2fa26fd1bff677e9dac0be6ea0beae11598db42a15d6082f5028feef69ee"
+        },
+        {
+          "format": 22,
+          "id": "aluminum_painted",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "be98dbdb854eba3b76bdd8f18207cb2527e696fdb1d64edb524c5155e0847469"
+        },
+        {
+          "format": 21,
+          "id": "aluminum_painted",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "f7e140b80c965d5e533965439802a402c39a1d1fa16f76fbd2ceda5292eae2e9"
+        },
+        {
+          "format": 22,
+          "id": "aluminum_painted",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "c5b3d94bd187dc49ca2125fecb5f26569a2f8a12540d68a373921794f809b660"
+        },
+        {
+          "format": 0,
+          "id": "aluminum_painted",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "047f8ad788ae5e95f4d7a08eb5e6fb830d3bc4f0ecb4e14e40a8472add18226c"
+        },
+        {
+          "format": 22,
+          "id": "carbon_composite",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "131dffc585a76d504844d80c73dbdddae83a0bbedf9dbd4c31ebfee0b508c63c"
+        },
+        {
+          "format": 21,
+          "id": "carbon_composite",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d"
+        },
+        {
+          "format": 22,
+          "id": "carbon_composite",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+        },
+        {
+          "format": 0,
+          "id": "carbon_composite",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb"
+        },
+        {
+          "format": 22,
+          "id": "technical_polymer",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "babbc04f7a253ca34c66ed474334f5f3354aab21d56c6c2caad2c56c47cf2cc4"
+        },
+        {
+          "format": 21,
+          "id": "technical_polymer",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "ee2fee66f82a5e893810085005fb8f420f725c2b12cfcfaf2f7ac884841f1781"
+        },
+        {
+          "format": 22,
+          "id": "technical_polymer",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "ea2fa498ceb0948eccd8fad5e68cf48dc8adf637e5c0f1bfced4b32341205a53"
+        },
+        {
+          "format": 0,
+          "id": "technical_polymer",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "f98c073cc83a19c75805c5da5160174117ef05030b47fd301759ed8251112a10"
+        },
+        {
+          "format": 22,
+          "id": "wood_oak",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+        },
+        {
+          "format": 21,
+          "id": "wood_oak",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+        },
+        {
+          "format": 22,
+          "id": "wood_oak",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+        },
+        {
+          "format": 0,
+          "id": "wood_oak",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+        },
+        {
+          "format": 22,
+          "id": "leather",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "2f565838a981c4e1d0a370d6cc19eaa51e7d499ec27ca4677072ed293fecab8d"
+        },
+        {
+          "format": 21,
+          "id": "leather",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "56679264d0d6c32ded7fac8a6aa3f83e2aa5d0a076d045c636a39a22290a4be7"
+        },
+        {
+          "format": 22,
+          "id": "leather",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "23f8dd6c2d5010933ae9041e2ea8002d14412cba50d7481c6885bd76066fb732"
+        },
+        {
+          "format": 0,
+          "id": "leather",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "526001c3889c348020d69ec80cd6536d535cddf157f14ad4b5201c2cfa793528"
+        },
+        {
+          "format": 22,
+          "id": "fabric_technical",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "5e4fe7328e3d48c4977cf8d48d6a329ec57fb18128e29b43bd6a81fd71187110"
+        },
+        {
+          "format": 21,
+          "id": "fabric_technical",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d"
+        },
+        {
+          "format": 22,
+          "id": "fabric_technical",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398128,
+          "sampled_by_material": true,
+          "sha256": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+        },
+        {
+          "format": 0,
+          "id": "fabric_technical",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3"
+        }
+      ],
+      "texture_payload_bytes": 83887275,
+      "warmup": 60,
+      "source_report_sha256": "bdf53b847c543aa3a1b1da3e82c0296082f1febee25dd9628deec642f6219037",
+      "capture_hashes": {
+        "res://mixed_compressed_pose_000.png": "e7f649ee77a3a88d31a107ac37243318e4cc0e708815e50469e942d41b2955b7",
+        "res://mixed_compressed_pose_060.png": "c948492b0218d2baf2defc318362e503a35bfdf28e34ed40c72085c4e7a565f9",
+        "res://mixed_compressed_pose_120.png": "7502cd8fbad663f12598be37ff7337ab3394a5f7e7a79348f15236825b5a6571"
+      }
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "captures": [
+        "res://mixed_raw_pose_000.png",
+        "res://mixed_raw_pose_060.png",
+        "res://mixed_raw_pose_120.png"
+      ],
+      "completed": true,
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "manifest_sha256": "175ac7748cb5136c1cf61735fe45bad799161d501a1f8af68d5051cfec6b9f1d",
+      "material_count": 15,
+      "mesh_instances": 41,
+      "mode": "raw",
+      "qualification": "Mixed native triplanar PBR baseline; depth resident but not sampled. Image mip payload is not total VRAM. Separate processes; capture after timing.",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sampled_texture_payload_bytes": 188743635,
+      "samples": 180,
+      "summary": {
+        "cpu_ms": {
+          "max": 0.616999983787537,
+          "p50": 0.150000005960464,
+          "p95": 0.358999997377396,
+          "p99": 0.44200000166893,
+          "valid": 180
+        },
+        "engine_texture_bytes": {
+          "max": 353208320.0,
+          "p50": 353208320.0,
+          "p95": 353208320.0,
+          "p99": 353208320.0,
+          "valid": 180
+        },
+        "engine_video_bytes": {
+          "max": 396884592.0,
+          "p50": 396884592.0,
+          "p95": 396884592.0,
+          "p99": 396884592.0,
+          "valid": 180
+        },
+        "frame_ms": {
+          "max": 9.173,
+          "p50": 1.108,
+          "p95": 1.897,
+          "p99": 3.675,
+          "valid": 180
+        },
+        "gpu_ms": {
+          "max": 1.04200005531311,
+          "p50": 0.792999982833862,
+          "p95": 1.00199997425079,
+          "p99": 1.04100000858307,
+          "valid": 180
+        },
+        "shadow_draws": {
+          "max": 92.0,
+          "p50": 56.0,
+          "p95": 91.0,
+          "p99": 92.0,
+          "valid": 180
+        },
+        "visible_draws": {
+          "max": 33.0,
+          "p50": 29.0,
+          "p95": 32.0,
+          "p99": 33.0,
+          "valid": 180
+        },
+        "visible_primitives": {
+          "max": 396.0,
+          "p50": 348.0,
+          "p95": 384.0,
+          "p99": 396.0,
+          "valid": 180
+        }
+      },
+      "texture_payload": [
+        {
+          "format": 4,
+          "id": "concrete_smooth",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+        },
+        {
+          "format": 4,
+          "id": "concrete_smooth",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+        },
+        {
+          "format": 4,
+          "id": "concrete_smooth",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+        },
+        {
+          "format": 0,
+          "id": "concrete_smooth",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+        },
+        {
+          "format": 4,
+          "id": "concrete_rough",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+        },
+        {
+          "format": 4,
+          "id": "concrete_rough",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+        },
+        {
+          "format": 4,
+          "id": "concrete_rough",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+        },
+        {
+          "format": 0,
+          "id": "concrete_rough",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+        },
+        {
+          "format": 4,
+          "id": "asphalt_road",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "0306ab0b3a736d43eac2ee985951627267e092a5f5ea16fcbd66b3fd20067c64"
+        },
+        {
+          "format": 4,
+          "id": "asphalt_road",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "543aa663e6995b4826d346fecf59c2aef003ba8bfa258d92a5b30fd3108a91bb"
+        },
+        {
+          "format": 4,
+          "id": "asphalt_road",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "840ab1e24f9ab729fcf090ac36f1988ea1ee38a1806327410f06823c521c3fd4"
+        },
+        {
+          "format": 0,
+          "id": "asphalt_road",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "4f4ee7557bfa373dbb093061f5bedbfaf779cf0c6c105eab45d3d93d7b170f0a"
+        },
+        {
+          "format": 4,
+          "id": "soil_dry",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "8749202debbfb0df304f7327746be2de6f5c6d8c817ffd55b2a34b3c0d66c9dd"
+        },
+        {
+          "format": 4,
+          "id": "soil_dry",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "cfa543fe644b02e06cc6e0403b5cbb497e120a881ffc9448099be0ac8306d9cc"
+        },
+        {
+          "format": 4,
+          "id": "soil_dry",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "2e9e380138aa59c008c4aed5a1c640fa6b48ac5ad3fbbd277e56cec7cefd3ae3"
+        },
+        {
+          "format": 0,
+          "id": "soil_dry",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "43b46c48ae927b989ddf7eb55ea87f7207c6538f78280907b0617b60acce54a6"
+        },
+        {
+          "format": 4,
+          "id": "rock_natural",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "54ae4b622e52c62e988fc028f231e898d62efc563c0de23b796558bf9112ae5a"
+        },
+        {
+          "format": 4,
+          "id": "rock_natural",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "bb002b0316361274b76c79090283815be58d49a1144a9cacfde299f50d1de41f"
+        },
+        {
+          "format": 4,
+          "id": "rock_natural",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "439e0505f61d16b43a2045817ef2a93cffcdb47f4906145db935e89871b6793b"
+        },
+        {
+          "format": 0,
+          "id": "rock_natural",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "0ae41e870f21a621ee492e654c16fc0d5785baef597808a382257e3b070992bd"
+        },
+        {
+          "format": 4,
+          "id": "sand_dry",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "1aa0a2789e3bb1e591cb9a34ba083093bbe9a932b0baa9a936926e5616de1a36"
+        },
+        {
+          "format": 4,
+          "id": "sand_dry",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "c5fca6602af9eb95b85d3f8dfccd817b5f000ced1287a28f910b01892c5e1940"
+        },
+        {
+          "format": 4,
+          "id": "sand_dry",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "a18a597dc9aaf3d252baf85b44df29c0434fe2c4a470b009b21754c318a10e8e"
+        },
+        {
+          "format": 0,
+          "id": "sand_dry",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "220495f40a6081de0a13077157ce1c5fc5904b767790400240e624c4f31cb2b3"
+        },
+        {
+          "format": 4,
+          "id": "grass_ground",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "52784785a93a243574e20709692d98bbc8c38258c568dc218d57287b0fc9eab0"
+        },
+        {
+          "format": 4,
+          "id": "grass_ground",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "93811fb833dd5b231090a6b91bf63fd1b8f711b091f65eb7c1ba26c46d02a4d3"
+        },
+        {
+          "format": 4,
+          "id": "grass_ground",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "9fa40195da5e80318cdbee7bb8a5a573c563d9e81b3481b9e4a96b12e58ce4eb"
+        },
+        {
+          "format": 0,
+          "id": "grass_ground",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "58fdcca03974b06627fa66d4eebfdf3e5a228346222a8235fce40da6d42c4ec3"
+        },
+        {
+          "format": 4,
+          "id": "steel_plate",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+        },
+        {
+          "format": 4,
+          "id": "steel_plate",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+        },
+        {
+          "format": 4,
+          "id": "steel_plate",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+        },
+        {
+          "format": 0,
+          "id": "steel_plate",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+        },
+        {
+          "format": 4,
+          "id": "steel_corroded",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "97685acaa77299d7ed2bbda24d7a0d6faa53e01c1862f871f55d13fdc42b402c"
+        },
+        {
+          "format": 4,
+          "id": "steel_corroded",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "3aff4f53cb5174528f13b819f118f5b51630b748d7f1eb5ef4e5920bf9a6a2fb"
+        },
+        {
+          "format": 4,
+          "id": "steel_corroded",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "c3aafc07440de26a5db395d940a0ca0f60afc26ae654b91be29994bd2fe61bc1"
+        },
+        {
+          "format": 0,
+          "id": "steel_corroded",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "5efb2fa26fd1bff677e9dac0be6ea0beae11598db42a15d6082f5028feef69ee"
+        },
+        {
+          "format": 4,
+          "id": "aluminum_painted",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "be98dbdb854eba3b76bdd8f18207cb2527e696fdb1d64edb524c5155e0847469"
+        },
+        {
+          "format": 4,
+          "id": "aluminum_painted",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "f7e140b80c965d5e533965439802a402c39a1d1fa16f76fbd2ceda5292eae2e9"
+        },
+        {
+          "format": 4,
+          "id": "aluminum_painted",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "c5b3d94bd187dc49ca2125fecb5f26569a2f8a12540d68a373921794f809b660"
+        },
+        {
+          "format": 0,
+          "id": "aluminum_painted",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "047f8ad788ae5e95f4d7a08eb5e6fb830d3bc4f0ecb4e14e40a8472add18226c"
+        },
+        {
+          "format": 4,
+          "id": "carbon_composite",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "131dffc585a76d504844d80c73dbdddae83a0bbedf9dbd4c31ebfee0b508c63c"
+        },
+        {
+          "format": 4,
+          "id": "carbon_composite",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d"
+        },
+        {
+          "format": 4,
+          "id": "carbon_composite",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+        },
+        {
+          "format": 0,
+          "id": "carbon_composite",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb"
+        },
+        {
+          "format": 4,
+          "id": "technical_polymer",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "babbc04f7a253ca34c66ed474334f5f3354aab21d56c6c2caad2c56c47cf2cc4"
+        },
+        {
+          "format": 4,
+          "id": "technical_polymer",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "ee2fee66f82a5e893810085005fb8f420f725c2b12cfcfaf2f7ac884841f1781"
+        },
+        {
+          "format": 4,
+          "id": "technical_polymer",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "ea2fa498ceb0948eccd8fad5e68cf48dc8adf637e5c0f1bfced4b32341205a53"
+        },
+        {
+          "format": 0,
+          "id": "technical_polymer",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "f98c073cc83a19c75805c5da5160174117ef05030b47fd301759ed8251112a10"
+        },
+        {
+          "format": 4,
+          "id": "wood_oak",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+        },
+        {
+          "format": 4,
+          "id": "wood_oak",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+        },
+        {
+          "format": 4,
+          "id": "wood_oak",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+        },
+        {
+          "format": 0,
+          "id": "wood_oak",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+        },
+        {
+          "format": 4,
+          "id": "leather",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "2f565838a981c4e1d0a370d6cc19eaa51e7d499ec27ca4677072ed293fecab8d"
+        },
+        {
+          "format": 4,
+          "id": "leather",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "56679264d0d6c32ded7fac8a6aa3f83e2aa5d0a076d045c636a39a22290a4be7"
+        },
+        {
+          "format": 4,
+          "id": "leather",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "23f8dd6c2d5010933ae9041e2ea8002d14412cba50d7481c6885bd76066fb732"
+        },
+        {
+          "format": 0,
+          "id": "leather",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "526001c3889c348020d69ec80cd6536d535cddf157f14ad4b5201c2cfa793528"
+        },
+        {
+          "format": 4,
+          "id": "fabric_technical",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "5e4fe7328e3d48c4977cf8d48d6a329ec57fb18128e29b43bd6a81fd71187110"
+        },
+        {
+          "format": 4,
+          "id": "fabric_technical",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d"
+        },
+        {
+          "format": 4,
+          "id": "fabric_technical",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "payload_bytes": 4194303,
+          "sampled_by_material": true,
+          "sha256": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+        },
+        {
+          "format": 0,
+          "id": "fabric_technical",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "payload_bytes": 1398101,
+          "sampled_by_material": false,
+          "sha256": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3"
+        }
+      ],
+      "texture_payload_bytes": 209715150,
+      "warmup": 60,
+      "source_report_sha256": "c536aa097096180a9a9cf308bcdfce3493d3d906390e3bc8a4407565e19ca8be",
+      "capture_hashes": {
+        "res://mixed_raw_pose_000.png": "ee77896b168981f746c9b078c16251fa101fefcaffb4c71aea6fd40d5d479e5d",
+        "res://mixed_raw_pose_060.png": "9b8412cf3ed323566ac9277d5e54f681ddfe283caf1cac451daa5fcd54a1c6b6",
+        "res://mixed_raw_pose_120.png": "c474681fe10b5d09cf7d3711d736414ca536a2786d8c78d62d1259c9e48c7b16"
+      }
+    }
+  ],
+  "capture_deltas": [
+    {
+      "pose": 0,
+      "mean_abs_rgb_8bit": 0.508623649691358
+    },
+    {
+      "pose": 60,
+      "mean_abs_rgb_8bit": 0.40751784336419755
+    },
+    {
+      "pose": 120,
+      "mean_abs_rgb_8bit": 0.4605880272633745
+    }
+  ],
+  "limitations": [
+    "Native triplanar baseline including directional materials; not directional UV artistic qualification",
+    "Depth resident but not sampled",
+    "Separate processes, compressed first; no repeated alternated runs",
+    "Compressed GPU p95 lower, frame p95 higher; no general frame-rate conclusion",
+    "No masonry, new alternatives, mobile or RTX4070",
+    "Engine memory counters, not driver total VRAM"
+  ]
+}

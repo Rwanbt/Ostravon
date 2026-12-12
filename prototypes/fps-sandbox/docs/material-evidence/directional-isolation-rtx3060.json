@@ -1,0 +1,1516 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "cases": [
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_near_native.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "constant_roughness",
+      "constant_roughness": 0.411764705882353,
+      "constant_roughness_enabled": true,
+      "file": "carbon_composite_near_constant_roughness.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "38863dce9b9f8a2d7cbebefae0332f0c775c6a5c3853c618c274441d78e1989b",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_roughness",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_near_native_after_roughness.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "normal_disabled",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_near_normal_disabled.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "7ae8025de159369289cfabbb0f519aa3dc1063bfa9009ccdbe76e5adc05a1cad",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_normal",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_near_native_after_normal.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "both",
+      "constant_roughness": 0.411764705882353,
+      "constant_roughness_enabled": true,
+      "file": "carbon_composite_near_both.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "deda4bad7c0561230f50a6461e200bc6de76eae9e4701a52f792dcb68a842a6a",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_both",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_near_native_after_both.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_wide_native.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "constant_roughness",
+      "constant_roughness": 0.411764705882353,
+      "constant_roughness_enabled": true,
+      "file": "carbon_composite_wide_constant_roughness.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "6fa470f311c3c952c71a00e4e5ea5b768a13ebc73d0ad2d44c87aab18d8c5224",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_roughness",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_wide_native_after_roughness.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "normal_disabled",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_wide_normal_disabled.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "bbef40c27fe715d83538d4eda415409e8a1515507103d468ff81baecd0632322",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_normal",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_wide_native_after_normal.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "both",
+      "constant_roughness": 0.411764705882353,
+      "constant_roughness_enabled": true,
+      "file": "carbon_composite_wide_both.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "e7cb01a7547b283a111bd8c76cad69531a512b1c66384417cd68258335e1edb8",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "case": "native_after_both",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "carbon_composite_wide_native_after_both.png",
+      "id": "carbon_composite",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_9c4421a887be",
+      "roughness_multiplier": 1.0,
+      "sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "texture_filter": 5,
+      "uv1_scale": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_near_native.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "constant_roughness",
+      "constant_roughness": 0.823529411764706,
+      "constant_roughness_enabled": true,
+      "file": "fabric_technical_near_constant_roughness.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "7df681c88282976d6dce24fc73e77c80bbb8f2a2de7e377257aa17b42a9e38bb",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_roughness",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_near_native_after_roughness.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "normal_disabled",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_near_normal_disabled.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "0b04b8bcab321761caba853c9e6ec183ea0afcb8d8df0703a24595ebb8a60303",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_normal",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_near_native_after_normal.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "both",
+      "constant_roughness": 0.823529411764706,
+      "constant_roughness_enabled": true,
+      "file": "fabric_technical_near_both.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "d7311fe93a4761220a4a634506c26b48048a9d29e66e8f91c226f7d05188af57",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 0.18,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.0435255244374275,
+          1.06392812728882,
+          0.17410209774971
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791198730469,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "near"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_both",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_near_native_after_both.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_wide_native.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "constant_roughness",
+      "constant_roughness": 0.823529411764706,
+      "constant_roughness_enabled": true,
+      "file": "fabric_technical_wide_constant_roughness.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "9bf99c7edc80e6fc3ea7fd27dc79c1c38965da5d064e2c84ed7330db34469024",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_roughness",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_wide_native_after_roughness.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "normal_disabled",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_wide_normal_disabled.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "eb2d9d25ff6231e0827d9da911957b328dd74ed8eef1b4d069f2eed02c4f1434",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_normal",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_wide_native_after_normal.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "both",
+      "constant_roughness": 0.823529411764706,
+      "constant_roughness_enabled": true,
+      "file": "fabric_technical_wide_both.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": false,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "ee71b8aab02ec2214491135b527fcef2be3fde98f7cc9310c7b51f8ecb800025",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    },
+    {
+      "ao_enabled": true,
+      "camera": {
+        "distance_m": 2.8,
+        "extent_m": 2.0,
+        "far_clip_m": 4000.0,
+        "fov_degrees": 48.0,
+        "near_clip_m": 0.0500000007450581,
+        "position_m": [
+          0.677063703536987,
+          1.26666033267975,
+          2.70825481414795
+        ],
+        "projection": "perspective",
+        "rotation_degrees": [
+          -4.43791007995605,
+          14.0362434387207,
+          0.0
+        ],
+        "shape": "Plan UV (2 m)",
+        "target_m": [
+          0.0,
+          1.04999995231628,
+          0.0
+        ],
+        "view": "wide"
+      },
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "case": "native_after_both",
+      "constant_roughness": null,
+      "constant_roughness_enabled": false,
+      "file": "fabric_technical_wide_native_after_both.png",
+      "id": "fabric_technical",
+      "metallic_multiplier": 0.0,
+      "normal_enabled": true,
+      "normal_scale": 1.0,
+      "revision": "refinedrgb_e91dd70d8359",
+      "roughness_multiplier": 1.0,
+      "sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "texture_filter": 5,
+      "uv1_scale": [
+        20.0,
+        20.0,
+        20.0
+      ]
+    }
+  ],
+  "completed": true,
+  "controls": [
+    {
+      "baseline_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "case": "native_after_roughness",
+      "control_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "case": "native_after_normal",
+      "control_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "case": "native_after_both",
+      "control_sha256": "501e13a56fc2de786037b194a749afdd814faf09e9d61c9e8fe7edfec8534545",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "case": "native_after_roughness",
+      "control_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "wide"
+    },
+    {
+      "baseline_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "case": "native_after_normal",
+      "control_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "wide"
+    },
+    {
+      "baseline_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "case": "native_after_both",
+      "control_sha256": "330503e1345c87729d3504c1e995fc89063e0306cc8c40b1b413b71b43d0e1fd",
+      "id": "carbon_composite",
+      "identical_png": true,
+      "view": "wide"
+    },
+    {
+      "baseline_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "case": "native_after_roughness",
+      "control_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "case": "native_after_normal",
+      "control_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "case": "native_after_both",
+      "control_sha256": "97ca45687ad3ed72f866e216d6a3cc2dd4acdb9b363053e3b075a13c68d661f2",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "near"
+    },
+    {
+      "baseline_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "case": "native_after_roughness",
+      "control_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "wide"
+    },
+    {
+      "baseline_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "case": "native_after_normal",
+      "control_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "wide"
+    },
+    {
+      "baseline_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "case": "native_after_both",
+      "control_sha256": "846e0352887f7dc53a15b1cbf4b617c841a2a84e1b6c8d81646870a4c80e89ab",
+      "id": "fabric_technical",
+      "identical_png": true,
+      "view": "wide"
+    }
+  ],
+  "light": {
+    "ambient_energy": 0.65,
+    "ambient_rgb": [
+      1,
+      1,
+      1
+    ],
+    "fill_energy": 0.0,
+    "name": "gallery neutral daylight",
+    "sky_grays": [
+      0.42,
+      0.77,
+      0.12,
+      0.44
+    ],
+    "sun_energy": 1.4,
+    "sun_rgb": [
+      1,
+      1,
+      1
+    ],
+    "sun_rotation_degrees": [
+      -45,
+      -35,
+      0
+    ],
+    "tonemap": "AGX"
+  },
+  "materials": [
+    {
+      "candidate_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "constant_orm": {
+        "ao_metal_preserved": true,
+        "constant_mip_data_sha256": "e3fd88ac0fdb9540fa1daf1d0cbd3371000670a51bdf1c063ca2c8845b68d827",
+        "constant_rgb8_sha256": "5afb3d59d63bb8d8fa60075fd7cdc48aee9cf49296da973c9e9fc24d64dad966",
+        "constant_roughness": 0.411764705882353,
+        "constant_u8": 105,
+        "mean_original_u8": 105.042187690735,
+        "original_rgb8_sha256": "432a07e26ef79f96b6fc9117c258603df96a7f0a9c449237609b4f4dd664887d"
+      },
+      "id": "carbon_composite",
+      "original_map_sha256": {
+        "albedo.png": "131dffc585a76d504844d80c73dbdddae83a0bbedf9dbd4c31ebfee0b508c63c",
+        "depth.png": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb",
+        "height16.png": "0abf38b35159edeb5cba68159c791008fb797917c263549004af9cf35b35093d",
+        "normal.png": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d",
+        "original.png": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+        "orm.png": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+      },
+      "revision": "refinedrgb_9c4421a887be",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9"
+    },
+    {
+      "candidate_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "constant_orm": {
+        "ao_metal_preserved": true,
+        "constant_mip_data_sha256": "02dca157ff41e8dbae5b5342f882f4dbe25073ebe601b59c118edbcb0e13337d",
+        "constant_rgb8_sha256": "19dbf112531f112c7cd0ed6d02e21807809c4be9145f103e415321f6d355a31b",
+        "constant_roughness": 0.823529411764706,
+        "constant_u8": 210,
+        "mean_original_u8": 210.322799682617,
+        "original_rgb8_sha256": "43e6ff2aac87c520571a23526c2ca82b544b3bce693a65df6d53a456ad0be1c2"
+      },
+      "id": "fabric_technical",
+      "original_map_sha256": {
+        "albedo.png": "5e4fe7328e3d48c4977cf8d48d6a329ec57fb18128e29b43bd6a81fd71187110",
+        "depth.png": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3",
+        "height16.png": "29ceb9fce592b23bb2feaca7fefcaa966f97b8fdcd961d40bba0934145aee38d",
+        "normal.png": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d",
+        "original.png": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+        "orm.png": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+      },
+      "revision": "refinedrgb_e91dd70d8359",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b"
+    }
+  ],
+  "renderer": "forward_plus",
+  "resolution": [
+    960,
+    540
+  ],
+  "review_only": true,
+  "schema_version": 1,
+  "sequence": [
+    "native",
+    "constant_roughness",
+    "native_after_roughness",
+    "normal_disabled",
+    "native_after_normal",
+    "both",
+    "native_after_both"
+  ],
+  "settle_frames": 8,
+  "warmup_frames": 24,
+  "visual_review": "Carbon grid remains visible with constant roughness and normal mapping disabled, also in both-disabled case; fabric grid remains faint. Roughness and normal maps are not sufficient explanations. Albedo, AO, periodic pattern and UV filtering remain candidates for further isolation.",
+  "manifest_sha256": "427d2ad7b3f2c0d594ab2ac7aa99886d324508d6074b02174861cfd3e66403e9"
+}

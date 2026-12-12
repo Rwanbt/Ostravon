@@ -39,30 +39,77 @@ static func create_textured_material(wetness: float = 0.0, macro_strength: float
 	var catalog := MaterialCatalog.new()
 	if catalog.load_catalog() != OK:
 		return null
-	var material: ShaderMaterial = _create_shader_material(TEXTURED_SHADER, wetness, macro_strength)
+	var layers: Array[ORMMaterial3D] = []
+	var tiles := Vector4.ZERO
+	for index: int in range(TERRAIN_LAYERS.size()):
+		var id: StringName = TERRAIN_LAYERS[index]
+		var master := _load_original_layer(catalog, id)
+		if master == null:
+			return null
+		layers.append(master)
+		tiles[index] = float(catalog.entry(id)["tile_meters"])
+	return create_layered_material(layers, tiles, wetness, macro_strength)
+
+
+## Explicit layer binding for review or runtime callers. No implicit fallback.
+## Order: soil, rock, sand, grass. Caller owns provenance verification.
+static func create_layered_material(layers: Array[ORMMaterial3D], tile_meters: Vector4, wetness: float = 0.0, macro_strength: float = 0.14, patch_strength: float = 0.0) -> ShaderMaterial:
+	if layers.size() != 4 or not tile_meters.is_finite() or not _valid_amount(wetness) \
+			or not _valid_amount(macro_strength) or not _valid_amount(patch_strength):
+		return null
+	var material := _create_shader_material(TEXTURED_SHADER, wetness, macro_strength)
 	var tile_scales := Vector4.ZERO
 	var normal_strengths := Vector4.ZERO
 	var roughness_factors := Vector4.ZERO
 	var metallic_factors := Vector4.ZERO
-	for layer: int in range(TERRAIN_LAYERS.size()):
-		var id: StringName = TERRAIN_LAYERS[layer]
-		var master: ORMMaterial3D = _load_original_layer(catalog, id)
-		if master == null:
+	for index: int in range(4):
+		var layer := layers[index]
+		if layer == null or tile_meters[index] <= 0.0 or not layer.normal_enabled or not layer.ao_enabled:
 			return null
-		var prefix: String = LAYER_NAMES[layer]
-		material.set_shader_parameter(prefix + "_albedo", master.albedo_texture)
-		material.set_shader_parameter(prefix + "_normal", master.normal_texture)
-		material.set_shader_parameter(prefix + "_orm", master.orm_texture)
-		material.set_shader_parameter(prefix + "_tint", master.albedo_color)
-		tile_scales[layer] = 1.0 / float(catalog.entry(id)["tile_meters"])
-		normal_strengths[layer] = master.normal_scale
-		roughness_factors[layer] = master.roughness
-		metallic_factors[layer] = master.metallic
+		if layer.albedo_texture == null or layer.normal_texture == null or layer.orm_texture == null \
+				or layer.albedo_texture.get_size() != layer.normal_texture.get_size() \
+				or layer.albedo_texture.get_size() != layer.orm_texture.get_size():
+			return null
+		if not is_finite(layer.normal_scale) or layer.normal_scale < 0.0 or layer.normal_scale > 2.0 \
+				or not _valid_amount(layer.roughness) or not _valid_amount(layer.metallic):
+			return null
+		var prefix := LAYER_NAMES[index]
+		material.set_shader_parameter(prefix + "_albedo", layer.albedo_texture)
+		material.set_shader_parameter(prefix + "_normal", layer.normal_texture)
+		material.set_shader_parameter(prefix + "_orm", layer.orm_texture)
+		material.set_shader_parameter(prefix + "_tint", layer.albedo_color)
+		tile_scales[index] = 1.0 / tile_meters[index]
+		normal_strengths[index] = layer.normal_scale
+		roughness_factors[index] = layer.roughness
+		metallic_factors[index] = layer.metallic
 	material.set_shader_parameter("tile_scales", tile_scales)
 	material.set_shader_parameter("normal_strengths", normal_strengths)
 	material.set_shader_parameter("roughness_factors", roughness_factors)
 	material.set_shader_parameter("metallic_factors", metallic_factors)
+	material.set_shader_parameter("patch_strength", patch_strength)
 	return material
+
+
+static func set_patch_strength(material: ShaderMaterial, strength: float) -> bool:
+	if material == null or material.shader != TEXTURED_SHADER or not _valid_amount(strength):
+		return false
+	material.set_shader_parameter("patch_strength", strength)
+	return true
+
+
+## CPU reference for the normalized patch modulation (noise supplied by caller).
+static func patch_weights(automatic: Vector4, paint: Vector4, noise: Vector4, strength: float) -> Vector4:
+	if not automatic.is_finite() or not paint.is_finite() or not noise.is_finite() or not _valid_amount(strength):
+		return Vector4.ZERO
+	for channel: int in range(4):
+		if not _valid_amount(automatic[channel]) or not _valid_amount(paint[channel]) or not _valid_amount(noise[channel]):
+			return Vector4.ZERO
+	if absf(automatic.dot(Vector4.ONE) - 1.0) > 0.00001:
+		return Vector4.ZERO
+	var modulated := automatic * Vector4.ONE.lerp(Vector4.ONE * 0.25 + noise * 1.5, strength)
+	modulated /= modulated.dot(Vector4.ONE)
+	var coverage := paint.dot(Vector4.ONE)
+	return modulated * (1.0 - minf(coverage, 1.0)) + paint / maxf(coverage, 1.0)
 
 
 static func _load_original_layer(catalog: MaterialCatalog, id: StringName) -> ORMMaterial3D:

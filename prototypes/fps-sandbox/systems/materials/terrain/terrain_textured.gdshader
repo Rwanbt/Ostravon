@@ -26,6 +26,9 @@ uniform vec2 sand_range = vec2(-0.65, 0.55);
 uniform vec2 grass_range = vec2(-0.2, 1.15);
 uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float macro_strength : hint_range(0.0, 1.0) = 0.14;
+// Optional natural breakup of existing automatic transition bands.
+// Painted coverage is unchanged; no new material texture fetches.
+uniform float patch_strength : hint_range(0.0, 1.0) = 0.0;
 varying vec3 terrain_world_position;
 varying vec3 terrain_world_normal;
 varying vec4 terrain_paint;
@@ -45,12 +48,20 @@ float terrain_noise(vec2 p) {
 }
 
 // Keep weights identical to terrain_reference.gdshader and CPU fixture.
-vec4 terrain_weights(vec3 world_position, vec3 world_normal, vec4 paint) {
+vec4 terrain_weights(vec3 world_position, vec3 world_normal, vec4 paint, float footprint) {
 	float slope = 1.0 - clamp(normalize(world_normal).y, 0.0, 1.0);
 	float rock = smoothstep(slope_range.x, slope_range.y, slope);
 	float sand = (1.0 - smoothstep(sand_range.x, sand_range.y, world_position.y)) * (1.0 - rock);
 	float grass = smoothstep(grass_range.x, grass_range.y, world_position.y) * (1.0 - rock - sand);
 	vec4 automatic = vec4(1.0 - rock - sand - grass, rock, sand, grass);
+	if (patch_strength > 0.0) {
+		vec2 q = world_position.xz * 0.34;
+		float amplitude = patch_strength * (1.0 - smoothstep(0.25, 0.85, footprint * 0.34));
+		vec4 noise = vec4(terrain_noise(q), terrain_noise(q + vec2(31.0, 17.0)),
+			terrain_noise(q + vec2(61.0, 37.0)), terrain_noise(q + vec2(97.0, 53.0)));
+		automatic *= mix(vec4(1.0), mix(vec4(0.25), vec4(1.75), noise), amplitude);
+		automatic /= max(dot(automatic, vec4(1.0)), 0.0001);
+	}
 	paint = clamp(paint, vec4(0.0), vec4(1.0));
 	float coverage = dot(paint, vec4(1.0));
 	return automatic * (1.0 - min(coverage, 1.0)) + paint / max(coverage, 1.0);
@@ -75,7 +86,8 @@ void fragment() {
 	vec2 p = terrain_world_position.xz;
 	vec2 dx = dFdx(p);
 	vec2 dy = dFdy(p);
-	vec4 weights = terrain_weights(terrain_world_position, terrain_world_normal, terrain_paint);
+	float footprint = max(length(dx), length(dy));
+	vec4 weights = terrain_weights(terrain_world_position, terrain_world_normal, terrain_paint, footprint);
 	// No fract() before sampling: continuous world UVs, explicit metric
 	// derivatives per layer and hardware repeat/mip filtering across chunks.
 	vec2 soil_uv = p * tile_scales.x;
@@ -110,7 +122,6 @@ void fragment() {
 	vec3 world_gradient = vec3(gradient.x, 0.0, gradient.y);
 	world_gradient -= base_normal * dot(base_normal, world_gradient);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(base_normal - world_gradient), 0.0)).xyz);
-	float footprint = max(length(dx), length(dy));
 	float macro_noise = mix(terrain_noise(p * 0.23), 0.5, smoothstep(0.25, 0.85, footprint * 0.23));
 	float patch_noise = mix(terrain_noise(p * 1.7 + vec2(17.0, 9.0)), 0.5, smoothstep(0.25, 0.85, footprint * 1.7));
 	color *= 1.0 + (macro_noise * 2.0 - 1.0) * clamp(macro_strength, 0.0, 1.0);

@@ -631,3 +631,25 @@ godot --display-driver x11 --path .godot/material-compressed-review/fresh --rend
 ```
 
 Preuves dans `docs/material-evidence/compressed-review-rtx3060.json`. Les sources et projets isolés restent ignorés par Git ; aucun maître promu, aucun merge dev. Les trois variantes nouvelles, les briques/pavés/enduit, le mobile et la RTX4070 ne sont pas inclus dans le premier test de compression.
+
+## P3/P4 — Affinage des variantes, isolation directionnelle et scène mixte
+
+Trois révisions dérivées des nouvelles sources : `refinedrgb_185db754d8d1` (asphalte), `refinedrgb_732b3276fa53` (aluminium), `refinedrgb_ff12f3e14aca` (polymère). Reproduction CPU et seuil de raccord inchangé ; écart-type de luminance large réduit respectivement de 23,0 %, 82,7 %, 82,6 %. 12 captures parent/raffinement, SHA vérifiés. Audit 18/18 IDs, 51 révisions, zéro erreur/doublon inter-ID. L'outil de staging compressé accepte désormais `--revision ID=REVISION` répétable et refuse un choix ambigu (5 tests). Aucune promotion.
+
+Sonde `material_directional_isolation_probe.gd` : 28 captures réelles à 960×540, carbone/tissu, deux distances, cas natif/rugosité constante/normales désactivées/les deux, avec 12 retours A/A pixel-identiques. Le quadrillage carbone persiste même dans le cas combiné ; normales et rugosité ne suffisent pas à expliquer le défaut. Il reste à isoler albédo, AO, motif périodique et filtrage UV. Pas de correction directionnelle revendiquée.
+
+Sonde `material_compressed_mixed_probe.gd` dans le projet isolé run01 : 15 révisions raffinées antérieures, 41 objets, 40×20 m, 1080p, même trajet, 60 frames de chauffe et 180 échantillons par mode. Textures natives triplanaires, y compris les matériaux directionnels : ce n'est pas une qualification artistique UV directionnelle. Profondeur résidente mais non échantillonnée. Payload compressé/non compressé 80,001/200 Mio ; mémoire vidéo rapportée par Godot 198,52/378,50 Mio ; GPU p95 0,805/1,002 ms ; frame p95 7,307/1,897 ms. Un seul passage de chaque mode (compressé d'abord), pas de conclusion globale FPS ; répliquer en alternant l'ordre. Trois vues comparatives (MAE image 8 bits 0,408–0,509), très peu de différences de compression visibles dans cette scène technique. Pas de scène MMORPG, RTX4070, mobile ou qualification des trois nouvelles variantes.
+
+Terrain : `create_layered_material` accepte quatre matériaux ORM explicites, sans fallback ; `patch_strength` opt-in, défaut 0. Modulation des poids automatiques par bruit continu en coordonnées monde, normalisation, conservation de la couverture peinte, atténuation selon l'empreinte pixel. Aucun fetch supplémentaire (12 par fragment). 90 assertions terrain réussies. Sonde `material_terrain_candidate_patch_probe.gd` : quatre vrais candidats raffinés, 1280×720, A/B/A à 0/0,8/0, contrôle exact, différence moyenne 0,223/255 sur l'image entière ; effet discret, pas une solution complète à la répétition du terrain. Les maîtres et comportements par défaut restent inchangés.
+
+Rapports : `docs/material-evidence/{alternative-refinement-review-rtx3060,directional-isolation-rtx3060,compressed-mixed-scene-rtx3060,terrain-candidate-patch-rtx3060}.json`. Planches locales `.godot/material-family-rgb/p3-third-pass/`.
+
+```sh
+python tools/materials/stage_compressed_review.py --out .godot/material-compressed-review/selected --revision asphalt_road=refinedrgb_185db754d8d1 --revision aluminum_painted=refinedrgb_732b3276fa53 --revision technical_polymer=refinedrgb_ff12f3e14aca
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_directional_isolation_probe.gd -- res://.godot/fresh-directional
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_terrain_candidate_patch_probe.gd -- res://.godot/fresh-terrain
+# Copier la sonde mixte dans le projet isolé déjà importé, exécuter chaque mode séparément :
+godot --display-driver x11 --disable-vsync --path .godot/material-compressed-review/run01 --rendering-method forward_plus --script res://mixed_probe.gd -- --mode compressed
+```
+
+Suite : maçonnerie, trames directionnelles, terrain à grande échelle, sélection des nouvelles révisions dans les imports, répétitions des mesures, qualification mobile et RTX4070. Aucune promotion maître ni merge dev ; droits de redistribution à vérifier.

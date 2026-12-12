@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -80,6 +81,21 @@ class CompressedReviewTests(unittest.TestCase):
         self.assertEqual(report,json.loads((self.output/"review_manifest.json").read_text()))
         with self.assertRaisesRegex(ValueError,"already exists"):
             self.stage_fixture()
+
+    def test_ambiguous_revision_requires_selection(self):
+        manifest=json.loads((self.refined/"manifest.json").read_text())
+        manifest["qualification"]="Synthetic second refinement for selection test"
+        payload=json.dumps(manifest).encode()
+        other=self.refined.parent/("refinedrgb_"+hashlib.sha256(payload).hexdigest()[:12])
+        shutil.copytree(self.refined,other)
+        (other/"manifest.json").write_bytes(payload)
+        with patch("audit_family_rgb_batch.FIXTURE_WORDS",re.compile(r"(?!)")):
+            with self.assertRaisesRegex(ValueError,"select explicitly"):
+                stage(self.output,["soil_dry"],root=self.root,project=self.project)
+            with self.assertRaisesRegex(ValueError,"Invalid selected revision"):
+                stage(self.output,["soil_dry"],root=self.root,project=self.project,revisions={"soil_dry":"../escape"})
+            report=stage(self.output,["soil_dry"],root=self.root,project=self.project,revisions={"soil_dry":other.name})
+        self.assertEqual(report["materials"][0]["revision"],other.name)
 
     def test_remaps_expected(self):
         for name, suffixes in (("normal.png",(".s3tc.ctex",".etc2.ctex")),

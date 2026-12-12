@@ -17,6 +17,7 @@ func _expect(condition: bool, message: String) -> void:
 
 func _run() -> void:
 	_test_weights()
+	_test_patch_weights()
 	_test_material()
 	var fixture: Node3D = Terrain.build()
 	root.add_child(fixture)
@@ -71,6 +72,22 @@ func _test_weights() -> void:
 		var dx: float = (Terrain.height_at(xz + Vector2(offset, 0)) - Terrain.height_at(xz - Vector2(offset, 0))) / (2.0 * offset)
 		var dz: float = (Terrain.height_at(xz + Vector2(0, offset)) - Terrain.height_at(xz - Vector2(0, offset))) / (2.0 * offset)
 		_expect(Terrain.normal_at(xz).distance_to(Vector3(-dx, 1, -dz).normalized()) < 0.001, "Analytic normal matches height gradient at %s" % xz)
+
+
+func _test_patch_weights() -> void:
+	var automatic := Vector4(0.4, 0.3, 0.2, 0.1)
+	var noise := Vector4(0.1, 0.9, 0.4, 0.6)
+	var changed := Terrain.patch_weights(automatic, Vector4.ZERO, noise, 0.8)
+	_expect(changed.distance_to(automatic) > 0.1, "Patch modulation changes automatic transition")
+	_expect(absf(changed.dot(Vector4.ONE) - 1.0) < 0.00001, "Patch weights normalized")
+	_expect(Terrain.patch_weights(automatic, Vector4.ZERO, noise, 0.0).is_equal_approx(automatic), "Disabled modulation retains exact original weighting")
+	var paint := Vector4(0.0, 0.0, 1.0, 0.0)
+	_expect(Terrain.patch_weights(automatic, paint, noise, 1.0).is_equal_approx(paint), "Full painted layer unaffected")
+	var partial := Vector4(0.5, 0.0, 0.0, 0.0)
+	_expect(Terrain.patch_weights(automatic, partial, noise, 0.8).is_equal_approx(changed * 0.5 + partial), "Partial paint coverage preserved")
+	_expect(Terrain.patch_weights(Vector4(1,0,0,0), Vector4.ZERO, noise, 1.0).is_equal_approx(Vector4(1,0,0,0)), "No phantom layers in pure regions")
+	_expect(Terrain.patch_weights(automatic, Vector4.ZERO, noise, NAN) == Vector4.ZERO, "Invalid patch amplitude rejected")
+	_expect(Terrain.patch_weights(Vector4.ZERO, Vector4.ZERO, noise, 1.0) == Vector4.ZERO, "Invalid automatic weights rejected")
 
 
 func _test_material() -> void:
@@ -136,6 +153,10 @@ func _test_textured(procedural: Node3D) -> void:
 	_expect(fixture.get_child_count() == 4, "Textured terrain shares four-chunk fixture")
 	var material := (fixture.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
 	_expect(material.shader == Terrain.TEXTURED_SHADER, "Textured adapter binds the dedicated shader")
+	_expect(float(material.get_shader_parameter("patch_strength")) == 0.0, "Patch modulation opt-in")
+	_expect(Terrain.set_patch_strength(material, 0.7), "Patch modulation setter accepted")
+	_expect(not Terrain.set_patch_strength(material, 1.1) and not Terrain.set_patch_strength(material, NAN), "Invalid patch strength rejected")
+	_expect(is_equal_approx(float(material.get_shader_parameter("patch_strength")), 0.7), "Invalid patch strength leaves previous value")
 	_expect(is_equal_approx(float(material.get_shader_parameter("wetness")), 0.65), "Textured wetness applied")
 	_expect(is_equal_approx(float(material.get_shader_parameter("macro_strength")), 0.22), "Textured macro strength applied")
 	_expect(Terrain.set_wetness(material, 0.3) and Terrain.set_macro_strength(material, 0.0), "Textured material supports shared setters")
