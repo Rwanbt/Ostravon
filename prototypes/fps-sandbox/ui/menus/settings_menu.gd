@@ -754,7 +754,11 @@ func _style_binding_glyph(button: Button, events: Array[InputEvent]) -> void:
 	if events.is_empty() or _glyphs == null:
 		return
 	button.icon = _glyphs.texture_for_event(events[0], BINDING_GLYPH_SIZE)
-	button.expand_icon = false
+	# The glyph is rasterised at the window pixel scale, which is larger than its
+	# logical size: expanding it keeps the icon at its layout size and lets the
+	# shader sample the texture almost one to one instead of enlarging it.
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", BINDING_GLYPH_SIZE)
 	var descriptions := PackedStringArray()
 	for event in events:
 		var description := _glyphs.accessibility_text_for_event(event)
