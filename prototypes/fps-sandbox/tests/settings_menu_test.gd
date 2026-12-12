@@ -323,11 +323,70 @@ func _check_gestures_and_glyphs() -> void:
 	_expect(not capture.is_open() and scroll.scroll_vertical == scroll_before,
 		"Leaving an idle chooser closes it without moving the page scroll")
 
-	# The keyboard/pad path opens the same popup and leaves the focus alone.
+	# Pad-only path: focus chain, chooser navigation, activation and cancel.
+	jump_button.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(root.gui_get_focus_owner() == jump_gesture,
+		"Pad right reaches the row gesture button")
+	var gesture_order: Array = menu._gesture_buttons[gamepad].values()
+	var jump_index := gesture_order.find(jump_gesture)
+	var below: Button = gesture_order[jump_index + 1] \
+		if jump_index + 1 < gesture_order.size() else null
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(below != null and root.gui_get_focus_owner() == below,
+		"Pad down reaches the gesture button of the next row")
+	_push_pad(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_expect(root.gui_get_focus_owner() == jump_gesture,
+		"Pad up returns to the row gesture button")
+	var scroll_for_pad := scroll.scroll_vertical
+	_push_pad(JOY_BUTTON_A)
+	await _settle_gesture_panel()
+	_expect(capture.is_open()
+		and capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO],
+		"Pad A opens the chooser and focuses its first command")
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_LONG],
+		"Pad right reaches the long press command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE],
+		"Pad down reaches the double press command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE],
+		"Pad down reaches the Non assignée command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE],
+		"The command ends clamp like the rest of the settings focus graph")
+	_push_pad(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE],
+		"Pad up moves back to the previous command")
+	_expect(scroll.scroll_vertical == scroll_for_pad,
+		"Focus moving inside the chooser never scrolls the page")
+	_push_pad(JOY_BUTTON_A)
+	await process_frame
+	_expect(capture.is_capturing(),
+		"Pad A activates the focused command and starts its capture")
+	_push_pad(JOY_BUTTON_B)
+	await _settle_gesture_panel()
+	_expect(not capture.is_open() and root.gui_get_focus_owner() == jump_gesture
+		and _preferences.gesture_for(&"jump").is_empty()
+		and scroll.scroll_vertical == scroll_for_pad,
+		"Pad B cancels the capture, returns the focus to the row and keeps the scroll")
+
+	# The keyboard path opens the same chooser and puts the focus inside.
 	await _activate_button(jump_gesture)
 	await process_frame
-	_expect(capture.is_open() and root.gui_get_focus_owner() == jump_gesture,
-		"Pressing the gesture button opens the same chooser and keeps the focus on it")
+	_expect(capture.is_open()
+		and capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO],
+		"Pressing the gesture button opens the same chooser and focuses its first command")
 	_expect(capture._mode_buttons.size() == 4
 		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_COMBO)
 		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_LONG)
@@ -435,7 +494,7 @@ func _check_gestures_and_glyphs() -> void:
 	_expect(String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO,
 		"The duplicate test starts from a stored combo")
 	menu._open_gesture_capture(&"interact")
-	await process_frame
+	await _settle_gesture_panel()
 	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
 	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
 	_press_pad(JOY_BUTTON_A, 2)
@@ -472,7 +531,7 @@ func _check_gestures_and_glyphs() -> void:
 	_expect(jump_button.text != "Non assignée" and _send_pad(JOY_BUTTON_A, &"jump"),
 		"The row shows the simple gamepad binding after reassigning it")
 	menu._open_gesture_capture(&"jump")
-	await process_frame
+	await _settle_gesture_panel()
 	capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE].pressed.emit()
 	await process_frame
 	_expect(jump_button.text == "Non assignée"
@@ -496,6 +555,13 @@ func _check_gestures_and_glyphs() -> void:
 	menu.queue_free()
 	await process_frame
 	_preferences.reset_controls()
+
+
+## The opening press is also dispatched to the popup viewport one frame later;
+## the chooser debounces that duplicate before accepting a command activation.
+func _settle_gesture_panel() -> void:
+	for frame in 3:
+		await process_frame
 
 
 func _find_label(root_node: Node, text: String) -> Label:
