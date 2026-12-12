@@ -13,4 +13,5 @@ func _initialize() -> void:
 	ok = ok or (result.valid==4 and result.invalid==1 and absf(result.display_green_share-0.4375)<0.002 and result.majority_fraction==0.2 and result.ratio_quartiles==[1,1,1,1])
 	ok = ok and Metrics.measure(img,PackedInt32Array([1])).is_empty() and Metrics.measure(img,PackedInt32Array([20])).is_empty() and Metrics.measure(img,PackedInt32Array()).is_empty() and Metrics.measure(img,PackedInt32Array([16])).is_empty()
 	print("Hair sampling metrics: ",result," pass=",ok)
+	print("%d passed, %d failed"%[int(ok),int(not ok)])
 	quit(0 if ok else 1)

@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_verify_fixed_steps(rest)
 	_verify_resets(a,rest,last)
 	print("RIBBON_MACRO_MOTION_CPU checks=",checks," failures=",failures," peak_angle_rad=",peak)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func _pose(rest: Transform3D,t: float) -> Transform3D:

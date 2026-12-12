@@ -31,6 +31,7 @@ func _initialize() -> void:
 	expect(Proxy.build(curves,{0:2.0},0.00004,8).is_empty(),"Reject inflated width scale")
 	expect(Proxy.build({}, {},0.00004).is_empty(),"Reject empty source")
 	print("SHADOW_PROXY_CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func expect(condition: bool, message: String) -> bool:

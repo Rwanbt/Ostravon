@@ -16,6 +16,7 @@ func _initialize() -> void:
 		expect(DirAccess.remove_absolute(directory.path_join(name))==OK,"Remove own fixture")
 	expect(DirAccess.remove_absolute(directory)==OK,"Remove own test directory")
 	print("TFX export checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func expect(condition: bool, message: String) -> bool:

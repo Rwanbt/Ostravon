@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_verify_migrations(profile,legacy,groom,original_legacy)
 	_verify_file(profile)
 	print("CHARACTER_PROFILE_CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func _verify_rejections(profile,original: Dictionary) -> void:

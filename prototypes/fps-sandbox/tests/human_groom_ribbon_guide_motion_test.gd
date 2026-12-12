@@ -27,6 +27,7 @@ func _initialize() -> void:
 		var weights: Color = single._map_image.get_pixel(1,0)
 		expect(weights.r==1.0 and weights.g==0.0 and weights.b==0.0,"Single guide weight normalized")
 	print("RIBBON_GUIDE_MOTION_CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func _curve(origin: Vector3) -> PackedVector3Array:

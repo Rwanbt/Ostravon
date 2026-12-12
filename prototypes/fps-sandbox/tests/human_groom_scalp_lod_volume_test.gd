@@ -22,6 +22,7 @@ func _run() -> void:
 		_verify_build(volume)
 		_verify_rejections(volume)
 	print("LOD volume CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func _verify_build(volume: Dictionary) -> void:

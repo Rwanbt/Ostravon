@@ -76,6 +76,7 @@ func _run() -> void:
 	expect(controller.update(camera)==Controller.FULL and full.visible,"Freed playback fails closed")
 	viewport.free()
 	print("HAIR_IMPOSTOR_LOD_CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func expect(condition: bool,message: String) -> bool:

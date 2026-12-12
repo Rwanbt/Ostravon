@@ -62,6 +62,7 @@ func _run() -> void:
 	visual.free()
 	expect(not bridge.apply(),"Freed nodes fail closed")
 	print("LIVE_POSE_BRIDGE_CPU checks=",checks," failures=",failures)
+	print("%d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
 
 func _verify_pose(source: Skeleton3D,target: Skeleton3D) -> void:
