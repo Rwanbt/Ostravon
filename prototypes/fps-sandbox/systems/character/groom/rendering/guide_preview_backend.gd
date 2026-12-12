@@ -15,6 +15,7 @@ const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.
 const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const GuideMotion = preload("res://systems/character/groom/rendering/scalp_ribbon_guide_motion.gd")
 const RibbonCache = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_cache.gd")
 const LodVolume = preload("res://systems/character/groom/rendering/scalp_lod_volume_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
@@ -65,6 +66,9 @@ var _ribbon_materials: Array[ShaderMaterial] = []
 var _ribbon_source_token: int = 0
 var _ribbon_metrics: Dictionary = {}
 var _ribbon_cache: RibbonCache = RibbonCache.new()
+var _guide_motion: GuideMotion
+var ribbon_motion_requested: bool = false
+var ribbon_motion_metrics: Dictionary = {}
 var _ribbon_coverage_enabled: bool = false
 var _ribbon_shadows_enabled: bool = false
 var _ribbon_coverage: Dictionary = {}
@@ -128,6 +132,7 @@ func canonical_neutral_positions() -> PackedVector3Array:
 	return _neutral_roots.get("positions",PackedVector3Array()).duplicate()
 
 func apply(document: GroomDocument, morphs: Dictionary) -> bool:
+	_release_ribbon_motion()
 	if not is_instance_valid(body) or document == null or not document.uses_curves():
 		return false
 	if fitted.is_empty() or morphs!=_morphs:
@@ -172,8 +177,13 @@ func enable_simulation(document: GroomDocument, selected: Array[int], surface: P
 		dynamics.disable_static_surface()
 		dynamics.disable_attachment()
 		return false
+	if ribbon_motion_requested and surface==null and attachment.is_empty():
+		_prepare_ribbon_motion(selected)
 	_simulation = true
 	_update_simulated_curves()
+	if ribbon_motion_active():
+		_sync_hair_occlusion()
+		_sync_scalp_coverage()
 	_rebuild()
 	return true
 
@@ -200,6 +210,7 @@ func enable_posed_simulation(document: GroomDocument, selected: Array[int], atta
 	return true
 
 func stop_simulation() -> void:
+	_release_ribbon_motion()
 	_simulation = false
 	dynamics.disable_static_surface()
 	dynamics.disable_posed_surface()
@@ -282,6 +293,7 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 		maximum = VolumeMesh.MAX_INDEPENDENT_ROOTS/Roots.CANONICAL_COUNT
 	if fibers_per_root<1 or fibers_per_root>maximum or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0:
 		return false
+	_release_ribbon_motion()
 	var previous: Dictionary = _volume_options
 	_volume_options = volume_options.duplicate(true) if enabled else {}
 	if _blend_preview and previous.is_empty()!=_volume_options.is_empty():
@@ -334,7 +346,82 @@ func set_advanced_hair(enabled: bool) -> bool:
 	return set_hair_shader(_hair_shader)
 
 
+## Experimental capsule-mode motion only. All source knots and GPU buffers
+## remain resident; a sparse guide residual texture changes each pose.
+func ribbon_motion_active() -> bool:
+	return _guide_motion!=null and is_instance_valid(_ribbon_node)
+
+func _prepare_ribbon_motion(selected: Array[int]) -> bool:
+	_release_ribbon_motion()
+	if _fiber_dirty or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or not FiberLod.is_gpu(_lod_level) or not _accessories.is_empty() or RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	for group: Variant in _groups.values():
+		if int(group)>=0:
+			return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty():
+		return false
+	var rest: Dictionary = {}
+	for id: int in selected:
+		rest[id] = dynamics.points(id)
+	var motion := GuideMotion.new()
+	if not motion.prepare(source.curves,rest,_frame.skin_transform(&"head").orthonormalized(),source.pin_fractions):
+		return false
+	_guide_motion = motion
+	var uniforms: Dictionary = motion.uniforms()
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in uniforms:
+			material.set_shader_parameter(key,uniforms[key])
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			child.multimesh.custom_aabb = _ribbon_metrics.bounds.grow(0.35)
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.hide()
+	_sync_hair_occlusion_disabled_for_motion()
+	ribbon_motion_metrics = motion.metrics()
+	return true
+
+func _sync_hair_occlusion_disabled_for_motion() -> void:
+	# Static optical density is not spatially valid for moving fibres.
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("density_valid",false)
+
+func _advance_ribbon_motion() -> bool:
+	if not ribbon_motion_active() or _fiber_dirty or _scalp_preview.source_data(_ribbon_source_token).is_empty():
+		return false
+	var current: Dictionary = {}
+	for id: int in dynamics.ids():
+		current[id] = dynamics.points(id)
+	if not _guide_motion.update(current,_frame.skin_transform(&"head").orthonormalized()):
+		return false
+	_ribbon_node.transform = _guide_motion.rigid_transform()
+	var uniforms: Dictionary = _guide_motion.uniforms()
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in uniforms:
+			material.set_shader_parameter(key,uniforms[key])
+		material.set_shader_parameter("density_valid",false)
+	ribbon_motion_metrics = _guide_motion.metrics()
+	return true
+
+func _release_ribbon_motion() -> void:
+	if _guide_motion==null:
+		return
+	if is_instance_valid(_ribbon_node):
+		_ribbon_node.transform = Transform3D.IDENTITY
+		for child: Node in _ribbon_node.get_children():
+			if child is MultiMeshInstance3D:
+				child.multimesh.custom_aabb = _ribbon_metrics.bounds
+		for material: ShaderMaterial in _ribbon_materials:
+			material.set_shader_parameter("guide_motion_enabled",false)
+			material.set_shader_parameter("guide_motion_map",null)
+			material.set_shader_parameter("guide_motion_delta",null)
+	_guide_motion = null
+	ribbon_motion_metrics = {}
+	_sync_ribbon_shadows()
+
 func _clear_ribbon() -> void:
+	_release_ribbon_motion()
 	_clear_ribbon_coverage()
 	_ribbon_cache.clear()
 	_ribbon_node = null
@@ -425,6 +512,8 @@ func set_ribbon_shadows(enabled: bool) -> bool:
 	return true
 
 func _sync_ribbon_shadows() -> void:
+	if ribbon_motion_active():
+		return
 	if not is_instance_valid(_ribbon_node):
 		return
 	for child: Node in _ribbon_node.get_children():
@@ -658,6 +747,9 @@ func set_hair_settings(settings: Dictionary) -> bool:
 func _update_fiber_mesh() -> void:
 	if not is_instance_valid(fiber_node):
 		return
+	if _simulation and ribbon_motion_active() and _fiber_preview and not _expansion_suspended and not _fiber_dirty:
+		fiber_node.show()
+		return
 	if not _fiber_preview or _simulation or _expansion_suspended:
 		fiber_node.hide()
 		_sync_hair_occlusion()
@@ -862,6 +954,9 @@ func publish_pose(frame: PoseFrame) -> void:
 			stop_simulation()
 			return
 		_update_simulated_curves()
+		if ribbon_motion_active() and not _advance_ribbon_motion():
+			_release_ribbon_motion()
+			error = "Déformation GPU refusée; aperçu des guides CPU conservé."
 	else:
 		_update_rest_curves(frame)
 	_rebuild()

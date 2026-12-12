@@ -6,6 +6,9 @@ render_mode cull_disabled, depth_draw_opaque;
 #include "res://systems/character/groom/rendering/hair_optics_common.gdshaderinc"
 uniform sampler2D curve_data : filter_nearest, repeat_disable;
 uniform int knot_count = 2;
+uniform bool guide_motion_enabled = false;
+uniform sampler2D guide_motion_map : filter_nearest, repeat_disable;
+uniform sampler2D guide_motion_delta : filter_nearest, repeat_disable;
 varying float strand_tone;
 
 vec4 curve_knot(int index) {
@@ -13,12 +16,39 @@ vec4 curve_knot(int index) {
 	return texelFetch(curve_data, ivec2(index % width, index / width), 0);
 }
 
+vec4 motion_binding(int index) {
+	int width = textureSize(guide_motion_map, 0).x;
+	return texelFetch(guide_motion_map, ivec2(index % width, index / width), 0);
+}
+
+vec3 guide_delta(int row, float f) {
+	float x = clamp(f,0.0,1.0)*31.0;
+	int i = int(floor(x));
+	return mix(texelFetch(guide_motion_delta,ivec2(i,row),0).xyz,texelFetch(guide_motion_delta,ivec2(min(i+1,31),row),0).xyz,fract(x));
+}
+
+vec4 moving_knot(int base, int i, int source_id) {
+	vec4 knot = curve_knot(base+i);
+	if (guide_motion_enabled && i>1) {
+		int id = source_id*2;
+		vec4 binding = motion_binding(id);
+		vec4 weights = motion_binding(id+1);
+		float gate = weights.w>binding.w ? smoothstep(binding.w,weights.w,knot.w) : 0.0;
+		vec3 delta = guide_delta(int(binding.x+0.5),knot.w)*weights.x;
+		delta += guide_delta(int(binding.y+0.5),knot.w)*weights.y;
+		delta += guide_delta(int(binding.z+0.5),knot.w)*weights.z;
+		knot.xyz += delta*gate;
+	}
+	return knot;
+}
+
 void vertex() {
 	int i = int(UV.x + 0.5);
 	int base = int(INSTANCE_CUSTOM.x + 0.5);
-	vec4 knot = curve_knot(base + i);
-	vec3 before = curve_knot(base + max(i - 1, 0)).xyz;
-	vec3 after = curve_knot(base + min(i + 1, knot_count - 1)).xyz;
+	int source_id = int(INSTANCE_CUSTOM.w+0.5);
+	vec4 knot = moving_knot(base,i,source_id);
+	vec3 before = moving_knot(base,max(i-1,0),source_id).xyz;
+	vec3 after = moving_knot(base,min(i+1,knot_count-1),source_id).xyz;
 	vec3 edge = after - before;
 	if (dot(edge, edge) < 1e-12) {
 		edge = i < knot_count - 1 ? after - knot.xyz : knot.xyz - before;

@@ -67,6 +67,7 @@ var fiber_lod_menu: OptionButton
 var ribbon_prewarm_button: Button
 var ribbon_coverage_toggle: CheckBox
 var ribbon_shadow_toggle: CheckBox
+var ribbon_motion_toggle: CheckBox
 var fiber_width_menu: OptionButton
 const FiberFilter = preload("res://labs/character_lab/groom_studio_preview/studio_fiber_filter.gd")
 var fiber_filter: FiberFilter = FiberFilter.new()
@@ -374,6 +375,11 @@ func _build_physics_page() -> void:
 		sim_count.add_item("%d guides CPU"%count,count)
 	sim_count.select(1)
 	controls.add_child(sim_count)
+	ribbon_motion_toggle = CheckBox.new()
+	ribbon_motion_toggle.text = "Déformer les rubans GPU (exp.)"
+	ribbon_motion_toggle.tooltip_text = "Interpole les guides CPU sur les fibres résidentes. Capsules uniquement, attaches et collisions individuelles non qualifiées."
+	controls.add_child(ribbon_motion_toggle)
+	ribbon_motion_toggle.toggled.connect(func(active: bool) -> void: backend.ribbon_motion_requested = active)
 	sim_toggle = CheckButton.new()
 	sim_toggle.text = "Simuler l'échantillon"
 	controls.add_child(sim_toggle)
@@ -1012,7 +1018,9 @@ func _update_fiber_info() -> void:
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
 	var stats: Dictionary = backend.fiber_stats
-	if backend.simulating() or backend._expansion_suspended:
+	if backend.simulating() and backend.ribbon_motion_active():
+		fiber_info.text = "Rubans GPU · interpolation expérimentale des guides CPU · %d fibres"%stats.get("fibers",0)
+	elif backend.simulating() or backend._expansion_suspended:
 		fiber_info.text = "Aperçu de fibres suspendu."
 	elif not backend.fiber_node.visible:
 		fiber_info.text = "Aperçu indisponible : budget ou géométrie invalide."
@@ -1207,6 +1215,7 @@ func _toggle_simulation(enabled: bool) -> void:
 		sim_toggle.set_pressed_no_signal(false)
 		_set_status("Échec de démarrage du solveur de référence.")
 		return
+	ribbon_motion_toggle.disabled = true
 	var static_surface: bool = backend.dynamics.static_surface_enabled()
 	var mesh_mode: bool = static_surface or posed
 	motion_toggle.disabled = static_surface
@@ -1223,13 +1232,15 @@ func _toggle_simulation(enabled: bool) -> void:
 		_show_surface_metrics()
 		_set_status("Peau animée · active la rotation et avance pas à pas. Pas de collision continue entre poses." if posed else "Surface réelle · pas manuel, pose de repos. Les distances hors bande restent inconnues.")
 	else:
-		_set_status("Simulation CPU de %d guides · mesures des collisions libres et des exceptions d'ancrage. Le coiffage reste dans le document de repos."%ids.size())
+		_set_status("Simulation CPU de %d guides · rubans GPU interpolés (collisions individuelles non qualifiées)."%ids.size() if backend.ribbon_motion_active() else "Simulation CPU de %d guides · aperçu des guides uniquement. Le coiffage reste dans le document de repos."%ids.size())
 
 func _stop_physics() -> void:
 	var was_running: bool = is_processing() or backend.simulating()
 	set_process(false)
 	if sim_toggle!=null:
 		sim_toggle.set_pressed_no_signal(false)
+	if ribbon_motion_toggle!=null:
+		ribbon_motion_toggle.disabled = false
 	if sim_count!=null:
 		sim_count.disabled = surface_toggle!=null and surface_toggle.button_pressed
 	if surface_toggle!=null:
