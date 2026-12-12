@@ -40,6 +40,8 @@ func _run() -> void:
 	await _check_pause_navigation()
 	await _check_settings_fills_viewport()
 	await _check_main_menu_layout()
+	await _check_crosshair_pad_edit()
+	await _check_gamepad_reset_focus()
 
 	_preferences.reset_controls()
 	for path in [PREFERENCES_PATH, MOVEMENT_PATH]:
@@ -681,6 +683,137 @@ func _check_settings_fills_viewport() -> void:
 	_expect(not menu._context_panel.visible and menu._navigation_buttons[5].has_focus(),
 		"Crosshair uses the full content width and receives keyboard focus")
 	menu.queue_free()
+	await process_frame
+
+
+## The crosshair page must be editable with a pad, not only with a pointer:
+## raw D-pad steps the focused SpinBox and the hex field accepts any RRGGBB
+## value through the same on-screen keyboard as the profile fields.
+func _check_crosshair_pad_edit() -> void:
+	root.content_scale_size = Vector2i(1280, 720)
+	root.size = Vector2i(1280, 720)
+	MenuFocus.install_gamepad_ui_actions()
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	menu._select_tab(5)
+	await process_frame
+	await process_frame
+	var cross := menu._tabs.get_tab_control(5) as CrosshairSettingsTab
+	if not _expect(cross != null, "Crosshair tab is ready for pad editing"):
+		menu.queue_free()
+		return
+	var spins := cross.find_children("*", "SpinBox", true, false)
+	if not _expect(not spins.is_empty(), "Crosshair exposes numeric SpinBoxes"):
+		menu.queue_free()
+		return
+	var spin := spins[0] as SpinBox
+	var line := spin.get_line_edit()
+	line.grab_focus()
+	await process_frame
+	var before := spin.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, clampf(before + spin.step, spin.min_value, spin.max_value)),
+		"A raw D-pad right steps the focused crosshair SpinBox")
+	_expect(root.gui_get_focus_owner() == line,
+		"The numeric step keeps the field focused")
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, before), "A raw D-pad left steps it back")
+	spin.value = spin.max_value
+	line.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, spin.max_value) and root.gui_get_focus_owner() == line,
+		"The numeric step is consumed at max so the pad cannot escape the field")
+
+	if not _expect(cross._color_fields.size() > 0, "Crosshair exposes hex colour fields"):
+		menu.queue_free()
+		return
+	var hex: LineEdit = cross._color_fields[0]
+	var pickers := cross.find_children("*", "ColorPickerButton", true, false)
+	if not _expect(not pickers.is_empty(), "Crosshair exposes colour pickers"):
+		menu.queue_free()
+		return
+	var picker := pickers[0] as ColorPickerButton
+	hex.text = ""
+	hex.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_A)
+	await process_frame
+	await process_frame
+	_expect(cross._keyboard.is_open(), "Pad A on the hex field opens the on-screen keyboard")
+	for key in ["0", "0", "F", "F", "0", "0"]:
+		await _activate_osk_key(cross._keyboard, key)
+	await _activate_osk_key(cross._keyboard, OnScreenKeyboard.CONFIRM_KEY)
+	_expect(not cross._keyboard.is_open(), "Terminer closes the colour keyboard")
+	_expect(picker.color.r < 0.01 and picker.color.g > 0.99 and picker.color.b < 0.01,
+		"Typing 00FF00 through the pad keyboard sets an arbitrary green colour")
+	menu.queue_free()
+	await process_frame
+
+
+## Rebuilding the gamepad page after a reset frees the focused button. The
+## screen must give the pad a new focus owner inside the page, otherwise
+## D-pad/A stop working until it is closed and reopened.
+func _check_gamepad_reset_focus() -> void:
+	root.content_scale_size = Vector2i(1280, 720)
+	root.size = Vector2i(1280, 720)
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	menu._select_tab(3)
+	await process_frame
+	await process_frame
+	var page := menu._tabs.get_tab_control(3)
+	var reset: Button = null
+	for node in page.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.text.begins_with("Rétablir"):
+			reset = button
+			break
+	if not _expect(reset != null, "Gamepad reset button exists"):
+		menu.queue_free()
+		return
+	reset.grab_focus()
+	await process_frame
+	menu._reset_device(InputBindings.Device.GAMEPAD)
+	await process_frame
+	await process_frame
+	var focus := root.gui_get_focus_owner()
+	_expect(focus != null and page.is_ancestor_of(focus) and MenuFocus.is_focusable(focus),
+		"Resetting the gamepad restores pad focus inside the settings page")
+	menu.queue_free()
+	await process_frame
+
+
+func _push_pad(button: JoyButton) -> void:
+	var press := InputEventJoypadButton.new()
+	press.device = 0
+	press.button_index = button
+	press.pressed = true
+	root.push_input(press)
+	var release := press.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	root.push_input(release)
+
+
+func _activate_osk_key(keyboard: OnScreenKeyboard, label: String) -> void:
+	var target: Button = null
+	for node in keyboard.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.text == label:
+			target = button
+			break
+	if not _expect(target != null, "On-screen keyboard exposes %s" % label):
+		return
+	target.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_A)
 	await process_frame
 
 

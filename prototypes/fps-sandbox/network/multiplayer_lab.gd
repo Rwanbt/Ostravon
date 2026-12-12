@@ -9,6 +9,12 @@ const MENU_MARGIN := 24.0
 const MENU_MAX_SIZE := Vector2(940.0, 560.0)
 const SINGLE_COLUMN_WIDTH := 850.0
 
+## Release owed by a B press that changed the session menu. In game the menu
+## resumes on that release, never on the press: B is also the gameplay crouch
+## button, so handing control back while it is still held fed crouch to the
+## player. A press that only left a text field owes a swallowed release.
+enum BackRelease { NONE, SWALLOW, RESUME }
+
 @onready var _session: ArenaNetworkSession = $Session
 @onready var _panel: PanelContainer = $Menu
 @onready var _rows: VBoxContainer = $Menu/Scroll/Rows
@@ -36,6 +42,7 @@ var _backdrop: TextureRect
 var _dim: ColorRect
 var _menu_focus: Control
 var _keyboard: OnScreenKeyboard
+var _back_release_intent := BackRelease.NONE
 
 
 func _ready() -> void:
@@ -250,6 +257,7 @@ func _join() -> void:
 
 func _show_settings() -> void:
 	_remember_menu_focus()
+	_back_release_intent = BackRelease.NONE
 	_panel.hide()
 	_settings.show()
 	_update_menu_background()
@@ -260,6 +268,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if _keyboard != null and _keyboard.is_open():
 		return
+	if PadNumeric.handle(self, event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"gunplay_statistics"):
 		_show_network = not _show_network
 		get_viewport().set_input_as_handled()
@@ -268,6 +279,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause")):
 		return
+	# Escape and Start toggle the menu: a pending B resume belongs to the old state.
+	_back_release_intent = BackRelease.NONE
 	if _panel.visible:
 		_resume()
 	else:
@@ -292,8 +305,10 @@ func _resume() -> void:
 ## can enter the nickname and the address. Physical keyboard entry is untouched:
 ## only a gamepad-originated accept opens it, and B (or Escape) closes it first.
 ## B otherwise leaves the session menu: the lobby returns to the main menu, an
-## active session resumes the game. A focused text field consumes the first B so
-## a player editing the nickname or the address never leaves by accident.
+## active session resumes the game on the release, never on the press (B is also
+## the gameplay crouch button). A focused text field consumes the first B so a
+## player editing the nickname or the address never leaves by accident, and its
+## release is swallowed so it cannot resume the session either.
 func _unhandled_input(event: InputEvent) -> void:
 	if _settings.visible or (_keyboard != null and _keyboard.is_open()):
 		return
@@ -303,21 +318,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			_open_keyboard(focus as LineEdit)
 			get_viewport().set_input_as_handled()
 			return
-	if not MenuFocus.is_back_event(event):
-		return
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	if focus_owner is LineEdit and (focus_owner as LineEdit).editable:
-		_leave_text_entry(focus_owner)
+	if event.is_action_pressed(&"ui_cancel"):
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if focus_owner is LineEdit and (focus_owner as LineEdit).editable:
+			_leave_text_entry(focus_owner)
+			_back_release_intent = BackRelease.SWALLOW
+			get_viewport().set_input_as_handled()
+			return
+		if not _panel.visible:
+			_back_release_intent = BackRelease.NONE
+			return
+		# Consume before leaving so the handler never touches a detached viewport.
 		get_viewport().set_input_as_handled()
+		if _session.local_id == 0:
+			_back_release_intent = BackRelease.NONE
+			_open_solo(MAIN_MENU)
+		else:
+			_back_release_intent = BackRelease.RESUME
 		return
-	if not _panel.visible:
+	if not event.is_action_released(&"ui_cancel"):
 		return
-	# Consume before leaving so the handler never touches a detached viewport.
+	var intent := _back_release_intent
+	_back_release_intent = BackRelease.NONE
+	if intent == BackRelease.NONE:
+		return
 	get_viewport().set_input_as_handled()
-	if _session.local_id == 0:
-		_open_solo(MAIN_MENU)
-	else:
-		_resume()
+	if intent != BackRelease.RESUME or not _panel.visible:
+		return
+	_resume()
 
 
 func _open_keyboard(field: LineEdit) -> void:

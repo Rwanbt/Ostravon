@@ -279,6 +279,64 @@ func _check_training_panel() -> void:
 	await _settle(1)
 	_expect(root.gui_get_focus_owner() == panel._fields["exercise"],
 		"Down from the configuration tab enters the first field")
+	var locked := panel._fields["duration_seconds"] as SpinBox
+	_expect(not locked.editable, "Free exercise keeps the duration read-only")
+	locked.get_line_edit().grab_focus()
+	await _settle(1)
+	var locked_value := locked.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(1)
+	_expect(is_equal_approx(locked.value, locked_value),
+		"Pad right does not edit a read-only numeric field")
+	var timed := ArenaTrainingConfig.new()
+	timed.exercise = ArenaTrainingConfig.Exercise.AIM
+	timed.normalize()
+	panel.open(timed, "Rapport")
+	await _settle(2)
+	var duration := panel._fields["duration_seconds"] as SpinBox
+	_expect(duration.editable, "A timed exercise unlocks the duration field")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await _settle(2)
+	_expect(root.gui_get_focus_owner() == duration.get_line_edit(),
+		"Pad down reaches the duration numeric editor")
+	var duration_before := duration.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(1)
+	_expect(is_equal_approx(duration.value, duration_before + duration.step),
+		"Pad right increases the duration value")
+	_expect(root.gui_get_focus_owner() == duration.get_line_edit(),
+		"Numeric stepping keeps the duration focus")
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await _settle(1)
+	_expect(is_equal_approx(duration.value, duration_before),
+		"Pad left restores the duration value")
+	duration.value = duration.max_value
+	await _settle(1)
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(1)
+	_expect(is_equal_approx(duration.value, duration.max_value),
+		"Numeric stepping clamps at the duration maximum")
+	_expect(root.gui_get_focus_owner() == duration.get_line_edit(),
+		"Clamped numeric stepping keeps the duration focus")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await _settle(2)
+	_expect(root.gui_get_focus_owner() != duration.get_line_edit(),
+		"Pad down still leaves the numeric editor")
+	var delay := panel._fields["respawn_delay"] as SpinBox
+	delay.get_line_edit().grab_focus()
+	await _settle(1)
+	var delay_before := delay.value
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await _settle(1)
+	_expect(is_equal_approx(delay.value, delay_before - delay.step),
+		"Pad left decreases another numeric field")
+	_expect(root.gui_get_focus_owner() == delay.get_line_edit(),
+		"Numeric stepping keeps the delay focus")
+	var submitted: Array[ArenaTrainingConfig] = []
+	panel.applied.connect(func(config: ArenaTrainingConfig): submitted.append(config))
+	panel._submit()
+	_expect(submitted.size() == 1 and is_equal_approx(submitted[0].respawn_delay, delay.value),
+		"The stepped numeric value reaches the applied configuration")
 	panel.queue_free()
 	await _settle()
 	_set_viewport(VIEWPORT)

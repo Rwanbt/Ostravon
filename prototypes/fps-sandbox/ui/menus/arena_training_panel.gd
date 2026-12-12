@@ -151,8 +151,15 @@ func _column(parent: Container) -> VBoxContainer:
 ## The results cards are read-only labels, so the D-pad scrolls the focused
 ## results view directly. At either edge the focus returns to the active tab:
 ## letting the viewport navigate would land on the action bar below instead.
+## The configuration view delegates pad left/right to the shared numeric hook.
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not _results_active or not _results_scroll.has_focus():
+	if not is_visible_in_tree():
+		return
+	if not _results_active:
+		if PadNumeric.handle(self, event):
+			get_viewport().set_input_as_handled()
+		return
+	if not _results_scroll.has_focus():
 		return
 	var direction := 0
 	if event.is_action_pressed(&"ui_down"):

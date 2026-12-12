@@ -676,6 +676,10 @@ func _reset_device(device: InputBindings.Device) -> void:
 	if device == InputBindings.Device.GAMEPAD:
 		_preferences.reset_gamepad()
 		_build_gamepad_tab()
+		# The rebuild frees every page control, including the reset button that
+		# held the focus. Without this, the pad has no focus owner and D-pad/A
+		# stop working until the player closes and reopens the screen.
+		MenuFocus.focus_first(_tabs.get_tab_control(3))
 	else:
 		_preferences.reset_controls()
 		_invert_mouse.set_pressed_no_signal(_pref(&"controls", &"invert_y"))

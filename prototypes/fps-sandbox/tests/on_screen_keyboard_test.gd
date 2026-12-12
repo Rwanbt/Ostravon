@@ -1,15 +1,40 @@
 extends SceneTree
 
-## Headless recipe for the gamepad text-entry contract: a pad-only player opens
-## the on-screen keyboard from the multiplayer nickname or address field, browses
-## the keys with the D-pad, validates with A, cancels with B (or Escape) and gets
-## the focus back on the field. The physical keyboard path must stay untouched.
+## Headless recipe for the gamepad text-entry and controller contracts: a
+## pad-only player opens the on-screen keyboard from the multiplayer nickname or
+## address field, browses the keys with the D-pad, validates with A, cancels with
+## B (or Escape) and gets the focus back on the field. The physical keyboard path
+## must stay untouched. The same suite pins the lobby numeric fields (D-pad
+## steps, bounds, hidden fields) and the in-game B release edge (resume never on
+## the press: B is also the crouch button).
 
 const MULTIPLAYER := "res://network/multiplayer_lab.tscn"
 const VIEWPORT := Vector2i(1280, 720)
 
 var _checks := 0
 var _failures := 0
+
+
+class StubControls:
+	extends LocalFpsInput
+
+	var suspended := true
+	var captured := false
+
+	func _ready() -> void:
+		pass
+
+	func _physics_process(_delta: float) -> void:
+		pass
+
+	func set_suspended(value: bool) -> void:
+		suspended = value
+
+	func set_capture(value: bool) -> void:
+		captured = value
+
+	func is_captured() -> bool:
+		return captured
 
 
 func _initialize() -> void:
@@ -21,6 +46,8 @@ func _run() -> void:
 	await _check_helper_contract()
 	await _check_lobby_text_entry()
 	await _check_settings_text_fields()
+	await _check_controller_gaps()
+	await _check_in_game_back_release()
 	print("On-screen keyboard: %d passed, %d failed." % [_checks - _failures, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -320,6 +347,149 @@ func _check_settings_text_fields() -> void:
 	await _settle(3)
 	_expect(not settings.visible and not lab._keyboard.is_open(),
 		"Pad B closes the settings once the keyboard is closed")
+
+
+## Lobby numeric fields: a focused SpinBox steps with D-pad left/right before
+## GUI focus navigation can move away, respects its bounds, and never steps
+## while it is not editable.
+func _check_controller_gaps() -> void:
+	var lab = current_scene
+	_expect(lab != null and lab._session.local_id == 0,
+		"The lobby is ready for the numeric field checks")
+	var port := lab._port_field as SpinBox
+	var jitter := lab._jitter_field as SpinBox
+	var loss := lab._loss_field as SpinBox
+	_expect(port != null and jitter != null and loss != null,
+		"The lobby exposes its UDP port and network condition fields")
+
+	_focus_spin(port)
+	await _settle(2)
+	_expect(_spin_has_focus(port), "The UDP port field takes the focus")
+	var port_start := port.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(port.value == port_start + port.step, "D-pad right increments the UDP port")
+	_expect(_spin_has_focus(port), "The UDP port keeps the focus while stepping")
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await _settle(2)
+	_expect(port.value == port_start, "D-pad left decrements the UDP port")
+	port.value = port.max_value
+	_focus_spin(port)
+	await _settle(2)
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(port.value == port.max_value, "The UDP port stops at its maximum")
+	_expect(_spin_has_focus(port), "The UDP port keeps the focus at its bound")
+	port.value = port_start
+
+	_focus_spin(jitter)
+	await _settle(2)
+	var jitter_start := jitter.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(jitter.value == jitter_start + jitter.step, "D-pad steps the jitter field")
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await _settle(2)
+	_expect(jitter.value == jitter_start, "D-pad steps the jitter field back")
+
+	loss.value = loss.max_value
+	_focus_spin(loss)
+	await _settle(2)
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(loss.value == loss.max_value, "The packet loss field stops at its maximum")
+	loss.value = 0.0
+
+	_focus_spin(port)
+	await _settle(2)
+	_press(&"ui_down")
+	await _settle(2)
+	_expect(port.value == port_start, "D-pad up/down does not adjust the value")
+
+	loss.editable = false
+	_focus_spin(loss)
+	await _settle(2)
+	_expect(_spin_has_focus(loss), "The locked field still takes the focus")
+	var locked := loss.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(loss.value == locked, "A locked SpinBox ignores the D-pad")
+	loss.editable = true
+
+
+## In game, B resumes only on the release; the release that follows a text entry
+## exit is swallowed, and a field left focused in the hidden menu never eats
+## gameplay input.
+func _check_in_game_back_release() -> void:
+	var lab = current_scene
+	var controls := StubControls.new()
+	var avatar := ArenaNetworkAvatar.new()
+	avatar.nickname = "Test"
+	avatar.controls = controls
+	lab._session.players[1] = avatar
+	lab._session.local_id = 1
+	lab._join_button.grab_focus()
+	lab._panel.show()
+	await _settle(2)
+
+	root.push_input(_pad_event(JOY_BUTTON_B, true))
+	await _settle(2)
+	_expect(lab._panel.visible and not controls.captured,
+		"B press does not resume the in-game session menu")
+	root.push_input(_pad_event(JOY_BUTTON_B, false))
+	await _settle(2)
+	_expect(not lab._panel.visible and controls.captured and not controls.suspended,
+		"B release resumes the in-game session")
+
+	lab._restore_menu()
+	controls.set_suspended(true)
+	controls.set_capture(false)
+	await _settle(2)
+	lab._name_field.grab_focus()
+	await _settle(1)
+	root.push_input(_pad_event(JOY_BUTTON_B, true))
+	await _settle(2)
+	_expect(not lab._name_field.has_focus(), "B press leaves the nickname field")
+	root.push_input(_pad_event(JOY_BUTTON_B, false))
+	await _settle(2)
+	_expect(lab._panel.visible and not controls.captured,
+		"The release after text entry does not resume")
+
+	_push_key(KEY_ESCAPE, "")
+	await _settle(2)
+	_expect(not lab._panel.visible and controls.captured,
+		"Escape still resumes immediately")
+
+	lab._restore_menu()
+	await _settle(2)
+	var port := lab._port_field as SpinBox
+	_focus_spin(port)
+	await _settle(2)
+	var port_value := port.value
+	lab._resume()
+	await _settle(2)
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _settle(2)
+	_expect(port.value == port_value,
+		"A hidden menu field ignores the D-pad in game")
+
+	lab._session.players.clear()
+	lab._session.local_id = 0
+	lab._session.message = "Hors ligne"
+	lab._panel.show()
+	lab._restore_menu()
+	await _settle(2)
+	avatar.free()
+	controls.free()
+
+
+func _focus_spin(spin: SpinBox) -> void:
+	spin.get_line_edit().grab_focus()
+
+
+func _spin_has_focus(spin: SpinBox) -> bool:
+	var focus := root.gui_get_focus_owner()
+	return focus == spin or focus == spin.get_line_edit()
 
 
 func _key_button(keyboard: OnScreenKeyboard, label: String) -> Button:

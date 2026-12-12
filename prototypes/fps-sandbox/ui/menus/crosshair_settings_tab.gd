@@ -57,6 +57,13 @@ var _status: Label
 var _overwrite: ConfirmationDialog
 var _pending_name := ""
 var _keyboard: OnScreenKeyboard
+## Hex fields attached to the colour pickers. They join the profile/share
+## fields in the on-screen keyboard contract, so a pad player can type any
+## RRGGBB value instead of choosing only a preset.
+var _color_fields: Array[LineEdit] = []
+## Guard around programmatic colour writes: changing picker.color or hex.text
+## emits their signals, which must not feed another profile write back.
+var _applying_color := false
 
 
 func _ready() -> void:
@@ -176,6 +183,7 @@ func _build_profiles(parent: Container) -> void:
 	_keyboard = OnScreenKeyboard.new()
 	_keyboard.name = "CrosshairOnScreenKeyboard"
 	_keyboard.attach_to(self)
+	_keyboard.closed.connect(_on_keyboard_closed)
 
 
 ## A on the profile name or share code opens the pad keyboard, mounted on the
@@ -183,12 +191,27 @@ func _build_profiles(parent: Container) -> void:
 ## the settings menu sees the event: cancelling the text entry never closes the
 ## page. The physical keyboard keeps the LineEdit path.
 func _unhandled_input(event: InputEvent) -> void:
-	var field := OnScreenKeyboard.accept_field(self, event, [_profile_name, _share_code])
+	var fields: Array = [_profile_name, _share_code]
+	fields.append_array(_color_fields)
+	var field := OnScreenKeyboard.accept_field(self, event, fields)
 	if field == null:
 		return
 	var title := "Nom du profil" if field == _profile_name else "Code de partage"
+	if field != _profile_name and field != _share_code:
+		title = "Couleur du réticule"
 	_keyboard.open_here(field, OnScreenKeyboard.Layout.TEXT, title)
 	get_viewport().set_input_as_handled()
+
+
+## The numeric fields are SpinBoxes: their internal SpinBoxLineEdit owns the
+## focus, so the left/right keys must be consumed before the GUI moves the
+## caret. PadNumeric is shared with the other screens and keeps up/down free for
+## focus navigation.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if PadNumeric.handle(self, event):
+		get_viewport().set_input_as_handled()
 
 
 func _select_section(section: String) -> void:
@@ -233,6 +256,7 @@ func _build_section() -> void:
 		_scroll.remove_child(_rows)
 		_rows.queue_free()
 	_refreshers.clear()
+	_color_fields.clear()
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_rows)
@@ -365,8 +389,23 @@ func _add_field(key: String, caption: String, layer: String = "", shapes: Array 
 		picker.color = current
 		picker.tooltip_text = caption + " (RVB / HEX)"
 		row.add_child(picker)
-		picker.color_changed.connect(update)
-		_register_refresh(func(value: Color): picker.color = value, layer, key)
+		# The engine colour popup's sliders are accessibility-only, so a pad
+		# cannot use them. A hex field joins the on-screen keyboard contract and
+		# gives the same arbitrary colour without a pointer.
+		var hex := LineEdit.new()
+		hex.name = "HexColor"
+		hex.placeholder_text = "RRGGBB"
+		hex.max_length = 7
+		hex.custom_minimum_size.x = 76
+		hex.text = (current as Color).to_html(false)
+		hex.tooltip_text = caption + " (hexadécimal ; A pour saisir)"
+		row.add_child(hex)
+		hex.set_meta(&"color_picker", picker)
+		hex.set_meta(&"color_update", update)
+		_color_fields.append(hex)
+		picker.color_changed.connect(_on_picker_color_changed.bind(update))
+		hex.text_changed.connect(_on_hex_color_changed.bind(picker, update))
+		_register_refresh(_sync_color_controls.bind(picker, hex), layer, key)
 	else:
 		var bounds := Model.range_for(_section, key)
 		var number := SpinBox.new()
@@ -383,6 +422,71 @@ func _add_field(key: String, caption: String, layer: String = "", shapes: Array 
 func _register_refresh(set_value: Callable, layer: String, key: String) -> void:
 	var section := _section
 	_refreshers.append(func(): set_value.call(_field_value(_profile, section, layer, key)))
+
+
+## Writes the profile value into both colour controls. The guard breaks the
+## picker.color_changed / text_changed loop when a refresh normalises the text.
+func _sync_color_controls(value: Color, picker: ColorPickerButton, hex: LineEdit) -> void:
+	if not is_instance_valid(picker) or not is_instance_valid(hex):
+		return
+	_applying_color = true
+	picker.color = value
+	var text := value.to_html(false)
+	if hex.text != text:
+		hex.text = text
+	_applying_color = false
+
+
+func _on_picker_color_changed(color: Color, update: Callable) -> void:
+	if _applying_color:
+		return
+	update.call(color)
+
+
+## The field accepts RRGGBB with an optional leading #. Partial input is
+## ignored, so the profile is never rewritten with a half-typed colour.
+func _on_hex_color_changed(text: String, picker: ColorPickerButton, update: Callable) -> void:
+	if _applying_color:
+		return
+	var parsed: Variant = _hex_color(text)
+	if parsed == null:
+		return
+	var color: Color = parsed
+	if color == picker.color:
+		return
+	update.call(color)
+
+
+## On-screen-keyboard insertion updates the field text without a text_changed
+## signal, so the confirmed value is committed when the keyboard closes.
+func _on_keyboard_closed(field: LineEdit, confirmed: bool) -> void:
+	if not confirmed or field == null or not _color_fields.has(field):
+		return
+	if not field.has_meta(&"color_picker") or not field.has_meta(&"color_update"):
+		return
+	var picker := field.get_meta(&"color_picker") as ColorPickerButton
+	var update: Callable = field.get_meta(&"color_update")
+	if picker == null or not update.is_valid():
+		return
+	var parsed: Variant = _hex_color(field.text)
+	if parsed == null:
+		return
+	var color: Color = parsed
+	if color == picker.color:
+		return
+	update.call(color)
+
+
+static func _hex_color(text: String) -> Variant:
+	var value := text.strip_edges()
+	if value.begins_with("#"):
+		value = value.substr(1)
+	if value.length() != 6:
+		return null
+	for index in value.length():
+		if not "0123456789abcdefABCDEF".contains(value[index]):
+			return null
+	return Color.from_string(value, Color.TRANSPARENT)
 
 
 func _fields(profile: Dictionary, section: String, layer: String) -> Dictionary:
