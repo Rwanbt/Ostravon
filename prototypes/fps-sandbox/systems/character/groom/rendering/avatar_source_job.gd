@@ -13,7 +13,7 @@ var _thread: Thread
 var _mutex := Mutex.new()
 var _cancelled: bool = false
 
-static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, options: Dictionary, path: String) -> Dictionary:
+static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, options: Dictionary, path: String, captured_shapes: Array = []) -> Dictionary:
 	if not is_instance_valid(body) or not body.mesh is ArrayMesh or count<1 or count>Store.MAX_ROOTS or not head.is_finite() or prepared.is_empty() or not prepared.get("pin_fractions") is Dictionary or not prepared.pin_fractions.is_empty():
 		return {}
 	var mesh: ArrayMesh = body.mesh
@@ -32,7 +32,7 @@ static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictiona
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var active: Array = []
 	if morphs.count(0.0)!=morphs.size():
-		var shapes: Array = mesh.surface_get_blend_shape_arrays(0)
+		var shapes: Array = captured_shapes if not captured_shapes.is_empty() else mesh.surface_get_blend_shape_arrays(0)
 		if shapes.size()!=morphs.size():
 			return {}
 		for i: int in morphs.size():

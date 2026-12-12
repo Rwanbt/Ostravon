@@ -61,12 +61,23 @@ func build(mesh: ArrayMesh,count: int) -> bool:
 	_bound_mesh=mesh
 	return true
 
-func evaluate(body: MeshInstance3D) -> Dictionary:
+func evaluate(body: MeshInstance3D, captured_shapes: Array = []) -> Dictionary:
 	var mesh: ArrayMesh=body.mesh as ArrayMesh
 	if mesh==null or mesh!=_bound_mesh or weights.is_empty() or triangles.size()!=weights.size()*3:
 		return {}
 	var vertices: PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var blend_arrays: Array=mesh.surface_get_blend_shape_arrays(0)
+	var active: Array[int]=[]
+	for shape: int in mesh.get_blend_shape_count():
+		var value: float=body.get_blend_shape_value(shape)
+		if not is_finite(value):
+			return {}
+		if not is_zero_approx(value):
+			active.append(shape)
+	var blend_arrays: Array=[]
+	if not active.is_empty():
+		blend_arrays=captured_shapes if not captured_shapes.is_empty() else mesh.surface_get_blend_shape_arrays(0)
+		if blend_arrays.size()!=mesh.get_blend_shape_count():
+			return {}
 	var points:=PackedVector3Array()
 	var normals:=PackedVector3Array()
 	var frames: Array[Basis]=[]
@@ -77,10 +88,8 @@ func evaluate(body: MeshInstance3D) -> Dictionary:
 			return {}
 		if not fitted.has(index):
 			fitted[index]=vertices[index]
-	for shape: int in blend_arrays.size():
+	for shape: int in active:
 		var value: float=body.get_blend_shape_value(shape)
-		if is_zero_approx(value):
-			continue
 		var target: PackedVector3Array=blend_arrays[shape][Mesh.ARRAY_VERTEX]
 		for index: int in fitted:
 			var delta: Vector3=target[index]

@@ -13,6 +13,7 @@ const Roots = preload("res://systems/character/groom/anatomy/scalp_root_set.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const SourceJob = preload("res://systems/character/groom/rendering/avatar_source_job.gd")
 const ResidentLod = preload("res://systems/character/groom/rendering/avatar_resident_hair_lod.gd")
+const EquipmentSockets = preload("res://systems/character/animation/human_equipment_sockets.gd")
 const PoseFrame = preload("res://systems/character/human_pose_frame.gd")
 
 var model: Node3D
@@ -26,7 +27,9 @@ var ready_to_sample: bool = false
 var hair_mode: String = "none"
 var fallback_reason: String = ""
 var prepare_ms: float = 0.0
+var prepare_stages: Dictionary = {}
 var pose_updates: int = 0
+var equipment_sockets: EquipmentSockets = EquipmentSockets.new()
 var _fitted: Dictionary = {}
 var _resident: Array[Node3D] = []
 var _resident_rest: Array[Transform3D] = []
@@ -80,8 +83,11 @@ func _initialize(dna: RefCounted, fibers_per_root: int, use_gpu: bool, allow_ana
 		return false
 	clear()
 	var started: int = Time.get_ticks_usec()
+	var stage_at: int = started
 	identity = snapshot
 	groom_backend = GuideBackend.new() if identity.groom.uses_curves() else LegacyBackend.new()
+	if groom_backend is GuideBackend:
+		groom_backend.rigid_avatar_only = true
 	if not _bind_model(groom_backend):
 		if not allow_anatomy_fallback:
 			clear()
@@ -92,27 +98,51 @@ func _initialize(dna: RefCounted, fibers_per_root: int, use_gpu: bool, allow_ana
 		if not _bind_model(null):
 			clear()
 			return false
+	prepare_stages.bind_ms = (Time.get_ticks_usec()-stage_at)/1000.0
+	stage_at = Time.get_ticks_usec()
 	if not appearance.apply_anatomy(identity) or not appearance.apply_skin(identity) or not appearance.apply_face_style(identity.face):
 		clear()
 		return false
 	skeleton.reset_bone_poses()
 	skeleton.force_update_all_bone_transforms()
-	var roots := Roots.new()
-	if roots.load_canonical(body.mesh):
-		_fitted = roots.evaluate(body)
+	prepare_stages.anatomy_ms = (Time.get_ticks_usec()-stage_at)/1000.0
+	stage_at = Time.get_ticks_usec()
+	# Advanced backend already owns the validated canonical table and fits
+	# the same roots in apply_hair(). Do not decode/evaluate it a second time.
+	if not groom_backend is GuideBackend:
+		var roots := Roots.new()
+		if roots.load_canonical(body.mesh):
+			_fitted = roots.evaluate(body)
+	prepare_stages.anchor_ms = (Time.get_ticks_usec()-stage_at)/1000.0
+	stage_at = Time.get_ticks_usec()
 	_frame = appearance.pose_frame()
 	if _frame==null or not _frame.pose.has(&"head"):
 		clear()
 		return false
 	_reference_head = _frame.skin_transform(&"head")
 	if groom_backend!=null:
+		# Capture the expensive morph arrays once for this staging operation.
+		# No global full-body blendshape cache or cross-avatar mutable state.
+		var shapes: Array = []
+		if defer_source and groom_backend is GuideBackend:
+			for i: int in body.mesh.get_blend_shape_count():
+				if body.get_blend_shape_value(i)!=0.0:
+					shapes = body.mesh.surface_get_blend_shape_arrays(0)
+					break
+			groom_backend.initial_shape_arrays = shapes
 		var applied: bool = appearance.apply_hair(identity)
+		if groom_backend is GuideBackend:
+			groom_backend.initial_shape_arrays = []
+			_fitted = groom_backend.fitted
+		prepare_stages.guides_ms = (Time.get_ticks_usec()-stage_at)/1000.0
+		stage_at = Time.get_ticks_usec()
 		if applied and groom_backend is GuideBackend:
 			groom_backend._scalp_preview.prepared_cache_path = cache_path
 			if defer_source:
-				if not _begin_source_job(fibers_per_root,cache_path):
+				if not _begin_source_job(fibers_per_root,cache_path,shapes):
 					clear()
 					return false
+				prepare_stages.snapshot_ms = (Time.get_ticks_usec()-stage_at)/1000.0
 				_async_started = started
 				return true
 			applied = _prepare_curves(fibers_per_root,use_gpu)
@@ -136,16 +166,22 @@ func _initialize(dna: RefCounted, fibers_per_root: int, use_gpu: bool, allow_ana
 			skeleton.force_update_all_bone_transforms()
 			_frame = appearance.pose_frame()
 			_reference_head = _frame.skin_transform(&"head")
+			var roots := Roots.new()
+			if roots.load_canonical(body.mesh):
+				_fitted = roots.evaluate(body)
 			hair_mode = "anatomy"
 	else:
 		hair_mode = "anatomy"
+	prepare_stages.hair_ms = (Time.get_ticks_usec()-stage_at)/1000.0
 	return _finish_initialization(started)
 
 func _finish_initialization(started: int) -> bool:
+	var stage_at: int = Time.get_ticks_usec()
 	retarget = Retarget.new()
 	if not retarget.bind(self,skeleton):
 		clear()
 		return false
+	prepare_stages.retarget_ms = (Time.get_ticks_usec()-stage_at)/1000.0
 	ready_to_sample = true
 	prepare_ms = (Time.get_ticks_usec()-started)/1000.0
 	return publish_pose()
@@ -214,13 +250,13 @@ func begin_profile_async(profile: RefCounted, fibers_per_root: int = 4, cache_pa
 	_async_fibers = fibers_per_root
 	return true
 
-func _begin_source_job(fibers_per_root: int, cache_path: String) -> bool:
+func _begin_source_job(fibers_per_root: int, cache_path: String, shapes: Array) -> bool:
 	var backend: GuideBackend = groom_backend
 	if not backend._accessories.is_empty() or not backend.error.is_empty():
 		return false
 	backend.set_dense_preview(true)
 	var prepared: Dictionary = backend._prepare_volume_curves()
-	var data: Dictionary = SourceJob.snapshot(body,backend._neutral_roots,backend.fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,fibers_per_root*Roots.CANONICAL_COUNT,backend._parameters.get("fiber_radius_m",0.00004),AVATAR_VOLUME_OPTIONS.duplicate(),cache_path)
+	var data: Dictionary = SourceJob.snapshot(body,backend._neutral_roots,backend.fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,fibers_per_root*Roots.CANONICAL_COUNT,backend._parameters.get("fiber_radius_m",0.00004),AVATAR_VOLUME_OPTIONS.duplicate(),cache_path,shapes)
 	var job := SourceJob.new()
 	if not job.begin(data):
 		return false
@@ -265,6 +301,7 @@ func _add_resident(node: Node3D) -> void:
 ## Call after external skeleton/IK updates as well as retarget samples.
 ## The backend's expensive guide/expansion/mesh pose path is NOT called here.
 func publish_pose(delta_seconds: float = 0.0) -> bool:
+	equipment_sockets.clear()
 	if not ready_to_sample or not is_instance_valid(skeleton) or not is_instance_valid(body):
 		return false
 	skeleton.force_update_all_bone_transforms()
@@ -287,6 +324,9 @@ func publish_pose(delta_seconds: float = 0.0) -> bool:
 	elif groom_backend is LegacyBackend:
 		groom_backend.set_head_transform(head)
 	_frame = frame
+	# Independent optional equipment contract; a missing socket is never
+	# a reason to interrupt valid hair or character animation.
+	equipment_sockets.update(frame)
 	pose_updates += 1
 	return true
 
@@ -323,6 +363,7 @@ func disable_hair_lods() -> void:
 		_hair_lod = null
 
 func _exit_tree() -> void:
+	equipment_sockets.clear()
 	_cancel_source_job()
 	disable_hair_lods()
 
@@ -360,7 +401,7 @@ func scalp_anchor_world(id: int) -> Transform3D:
 func status() -> Dictionary:
 	var stats: Dictionary = groom_backend.fiber_stats.duplicate() if groom_backend is GuideBackend else {}
 	return {"ready":ready_to_sample,"hair_mode":hair_mode,"fallback_reason":fallback_reason,
-		"prepare_ms":prepare_ms,"pose_updates":pose_updates,"resident_nodes":_resident.size(),
+		"prepare_ms":prepare_ms,"prepare_stages":prepare_stages.duplicate(),"equipment_sockets_valid":equipment_sockets.is_valid(),"pose_updates":pose_updates,"resident_nodes":_resident.size(),
 		"source_count":stats.get("fibers",0),"source_token":groom_backend._ribbon_source_token if groom_backend is GuideBackend else 0,
 		"hair_stats":stats,"hair_lod":hair_lod_status(),"rigid_hair":hair_mode!="anatomy" and hair_mode!="none"}
 
@@ -374,6 +415,7 @@ func _release_model() -> void:
 	skeleton = null
 
 func clear() -> void:
+	equipment_sockets.reset_offsets()
 	_cancel_source_job()
 	disable_hair_lods()
 	ready_to_sample = false
@@ -389,4 +431,5 @@ func clear() -> void:
 	hair_mode = "none"
 	fallback_reason = ""
 	prepare_ms = 0.0
+	prepare_stages = {}
 	pose_updates = 0

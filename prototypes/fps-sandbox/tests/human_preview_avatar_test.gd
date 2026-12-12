@@ -58,6 +58,10 @@ func _check_resident(avatar: Avatar) -> void:
 	var token: int = backend._ribbon_source_token
 	var reference: Transform3D = container.transform
 	var anchor: Transform3D = avatar.scalp_anchor(0)
+	expect(backend.rigid_avatar_only and backend.colliders.is_empty(),"Rigid avatar skips unused collision fit")
+	expect(avatar.equipment_sockets.is_valid() and avatar.equipment_sockets.names().size()==12,"Avatar exposes 12 fitted sockets")
+	var offset := Transform3D(Basis(Vector3.RIGHT,0.2),Vector3(0.03,0.01,0.0))
+	expect(avatar.equipment_sockets.set_offset(&"hand_r",offset),"Configure equipment socket")
 	expect(avatar.hair_mode in ["gpu_ribbon_rigid","cpu_fibers_rigid"] and stats.fibers==3072 and container.visible,"Bounded prepared full source")
 	expect(avatar.skeleton.get_bone_count()==53 and avatar.clips().has("Walk"),"Shared rig and donor clips")
 	expect(avatar.select_clip(&"Walk"),"Retarget clip")
@@ -66,6 +70,7 @@ func _check_resident(avatar: Avatar) -> void:
 	for i: int in 10:
 		exact = exact and avatar.sample(float(i)/10.0*avatar.retarget.duration_seconds())
 		var delta: Transform3D = avatar._frame.skin_transform(&"head")*avatar._reference_head.affine_inverse()
+		exact = exact and avatar.equipment_sockets.body_transform(&"hand_r").is_equal_approx(avatar._frame.pose[&"hand_r"]*offset)
 		exact = exact and container.transform.is_equal_approx(delta*reference)
 		exact = exact and avatar.scalp_anchor(0).is_equal_approx(delta*anchor)
 		moved = moved or not container.transform.is_equal_approx(reference)
@@ -74,5 +79,6 @@ func _check_resident(avatar: Avatar) -> void:
 	expect(avatar.rest() and container.transform.is_equal_approx(reference) and avatar.scalp_anchor(0).is_equal_approx(anchor),"Rest roundtrip")
 	avatar.position = Vector3(1,2,3)
 	expect(avatar.publish_pose() and avatar.scalp_anchor_world(0).origin.is_equal_approx(avatar.body.to_global(anchor.origin)),"World-space anchor follows avatar")
+	expect(avatar.equipment_sockets.world_transform(&"hand_r").is_equal_approx(avatar.body.global_transform*avatar._frame.pose[&"hand_r"]*offset),"World equipment socket follows avatar")
 	expect(not avatar.select_clip(&"missing_clip") and not avatar.advance(-0.1),"Invalid clip and timestep rejected")
 	print("Avatar status: ",JSON.stringify(avatar.status()))

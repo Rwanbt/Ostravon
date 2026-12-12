@@ -57,6 +57,10 @@ var _parameters: Dictionary = {}
 var _morphs: Dictionary = {}
 var _frame: PoseFrame
 var _needs_refit: bool = true
+# Dedicated rigid avatar backend only: no solver or collider diagnostics.
+# Studio instances keep their original full pose/contact path.
+var rigid_avatar_only: bool = false
+var initial_shape_arrays: Array = []
 var _simulation: bool = false
 var _selection: Array[int] = []
 var _group_preview: bool = false
@@ -140,7 +144,7 @@ func apply(document: GroomDocument, morphs: Dictionary) -> bool:
 	if not is_instance_valid(body) or document == null or not document.uses_curves():
 		return false
 	if fitted.is_empty() or morphs!=_morphs:
-		var candidate: Dictionary = root_set.evaluate(body)
+		var candidate: Dictionary = root_set.evaluate(body,initial_shape_arrays)
 		if candidate.is_empty():
 			return false
 		fitted = candidate
@@ -171,6 +175,8 @@ func apply(document: GroomDocument, morphs: Dictionary) -> bool:
 	return true
 
 func enable_simulation(document: GroomDocument, selected: Array[int], surface: PickSurface = null, attachment: Dictionary = {}) -> bool:
+	if rigid_avatar_only:
+		return false
 	if _frame == null or colliders.is_empty() or document == null or not document.uses_curves() or not dynamics.configure(document.curves,fitted,selected):
 		return false
 	if surface!=null and not dynamics.enable_static_surface(surface):
@@ -193,6 +199,8 @@ func enable_simulation(document: GroomDocument, selected: Array[int], surface: P
 
 ## Use an independent BVH: brush picking remains attached to the rest mesh.
 func enable_posed_simulation(document: GroomDocument, selected: Array[int], attachment: Dictionary = {}) -> bool:
+	if rigid_avatar_only:
+		return false
 	if _frame==null or document==null or not document.uses_curves():
 		return false
 	var surface := PickSurface.new()
@@ -1007,6 +1015,10 @@ func publish_pose(frame: PoseFrame) -> void:
 		accessory_preview.invalidate("head_pose_unavailable")
 		return
 	_frame = frame
+	if rigid_avatar_only:
+		_update_rest_curves(frame)
+		_rebuild()
+		return
 	# Do not fit/update collision geometry or run the XPBD solver every frame
 	# in the rigid secondary-motion preview. No contact claim is made.
 	if macro_motion_active():

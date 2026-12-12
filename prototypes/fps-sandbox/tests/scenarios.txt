@@ -81,6 +81,8 @@ suite|human_preview_avatar_test|60
 suite|human_groom_prepared_source_store_test|60
 suite|human_avatar_resident_hair_lod_test|60
 suite|human_avatar_async_source_test|90
+suite|human_equipment_sockets_test|60
+suite|human_fpv_visibility_test|60
 suite|character_profile_workshop_test|60
 suite|human_live_pose_bridge_test|60
 suite|character_playable_lab_test|60

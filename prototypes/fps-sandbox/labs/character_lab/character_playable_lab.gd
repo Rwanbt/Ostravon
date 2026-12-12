@@ -1,10 +1,11 @@
 extends Node3D
 ## Local presentation experiment only. Existing FPS controller, collision
-## capsule and animation driver remain authoritative. No multiplayer or FPV
-## body replacement, weapon sockets, gameplay rig or contact qualification.
+## capsule and animation driver remain authoritative. Optional legs-only FPV.
+## No multiplayer, personalized weapon arms or contact qualification.
 const Avatar = preload("res://systems/character/human_preview_avatar.gd")
 const Profile = preload("res://systems/character/human_character_profile.gd")
 const WORKSHOP: String = "res://labs/character_lab/character_workshop.tscn"
+const Fpv = preload("res://systems/character/animation/human_fpv_visibility.gd")
 const Bridge = preload("res://systems/character/animation/human_live_pose_bridge.gd")
 @export var profile_path: String = "user://ostravon_character_profile_v1.json"
 @export_range(1,8) var fibers_per_root: int = 4
@@ -21,6 +22,11 @@ var _status_label: Label
 var _return_button: Button
 var _lod_toggle: CheckBox
 var _lod_status: Label
+var _fpv_toggle: CheckBox
+var _fpv_status: Label
+var _fpv: Fpv
+var _fpv_originals: Dictionary = {}
+var _fpv_active: bool = false
 var _pose_updates: int = 0
 var _pending_avatar: Avatar
 var _pending_profile: RefCounted
@@ -120,9 +126,13 @@ func _install_avatar(next: Avatar) -> bool:
 		fallback_reason = "Correspondance du squelette refusée"
 		_update_status()
 		return false
+	_release_fpv()
 	if is_instance_valid(avatar):
 		avatar.free()
 	avatar = next
+	_fpv_toggle.disabled = false
+	if _fpv_toggle.button_pressed and not _prepare_fpv():
+		_fpv_toggle.set_pressed_no_signal(false)
 	_lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
 	if _lod_toggle.button_pressed and not avatar.prepare_hair_lods():
 		_lod_toggle.set_pressed_no_signal(false)
@@ -139,21 +149,72 @@ func _collect_draw_layers() -> void:
 		var mesh: MeshInstance3D = node
 		_draw_layers[mesh] = {"layers":mesh.layers,"shadow":mesh.cast_shadow}
 
+func _prepare_fpv() -> bool:
+	_release_fpv()
+	if not is_instance_valid(avatar):
+		return false
+	var candidate := Fpv.new()
+	if not candidate.prepare(avatar.body):
+		_fpv_status.text = "FPV refusée · "+candidate.reason
+		return false
+	_fpv = candidate
+	# Hair/attachments are children of HumanBody and inherit its visibility.
+	# Face meshes are siblings; the derived legs are also a sibling.
+	for node: Node in avatar.model.find_children("*","MeshInstance3D",true,false):
+		if node==avatar.body or node.name in ["HumanEyes","HumanBrows","HumanLashes","HumanTeeth"]:
+			_fpv_originals[node] = node.visible
+	_fpv_status.text = "FPV expérimentale · jambes préparées"
+	return true
+
+func _release_fpv() -> void:
+	_restore_avatar_draw()
+	if _fpv!=null:
+		_fpv.clear()
+		_fpv = null
+	_fpv_originals.clear()
+	_fpv_active = false
+
+func _restore_avatar_draw() -> void:
+	for node: MeshInstance3D in _fpv_originals:
+		if is_instance_valid(node):
+			node.visible = _fpv_originals[node]
+
+func _toggle_fpv(enabled: bool) -> void:
+	if enabled:
+		if not _prepare_fpv():
+			_fpv_toggle.set_pressed_no_signal(false)
+	else:
+		_release_fpv()
+		_fpv_status.text = "FPV : mannequin standard"
+	_sync_visibility()
+
+func _eligible_fpv() -> bool:
+	return _fpv!=null and is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.TRUE_FIRST_PERSON and player.get_movement_state() in [FpsController.State.IDLE,FpsController.State.WALKING,FpsController.State.SPRINTING,FpsController.State.CROUCHED,FpsController.State.AIRBORNE] and visual._lower_mesh.visible
+
 func _sync_visibility() -> void:
 	var shared: bool = is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.THIRD_PERSON
+	_fpv_active = false
+	if _fpv!=null:
+		_fpv_active = _fpv.update(get_viewport().get_camera_3d(),_eligible_fpv())
+		_fpv_status.text = "FPV : jambes personnalisées" if _fpv_active else "FPV : repli · "+_fpv.reason
+	if _fpv_active:
+		for node: MeshInstance3D in _fpv_originals:
+			if is_instance_valid(node):
+				node.hide()
+	else:
+		_restore_avatar_draw()
 	if is_instance_valid(avatar):
-		avatar.visible = shared
+		avatar.visible = shared or _fpv_active
 	for node: MeshInstance3D in _draw_layers:
 		if is_instance_valid(node):
-			# CharacterVisual uses visible flags to decide whether to sample.
-			# Keep them intact; render layers suppress drawing only.
-			node.layers = 0 if shared else _draw_layers[node].layers
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if shared else _draw_layers[node].shadow
+			# Preserve visible flags: CharacterVisual uses them to sample poses.
+			node.layers = 0 if shared or _fpv_active else _draw_layers[node].layers
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if shared or _fpv_active else _draw_layers[node].shadow
 
 func _physics_process(delta: float) -> void:
 	if not _ready_lab:
 		return
-	if is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.THIRD_PERSON:
+	if is_instance_valid(avatar) and pose_bridge!=null and (presentation.get_camera_view()==FpsPresentation.CameraView.THIRD_PERSON or _eligible_fpv()):
 		if pose_bridge.apply() and avatar.publish_pose(delta):
 			_pose_updates += 1
 		else:
@@ -198,7 +259,7 @@ func _build_overlay() -> void:
 		if event is InputEventKey:
 			toggle = event.as_text()+" : "+toggle
 			break
-	help.text = "Déplacements / saut / sprint : commandes FPS habituelles\n"+toggle+" · Échap : libérer la souris\nProfil visible en TPS uniquement · cheveux rigides"
+	help.text = "Déplacements / saut / sprint : commandes FPS habituelles\n"+toggle+" · Échap : libérer la souris\nProfil TPS · FPV jambes expérimentale en option · cheveux rigides"
 	panel.add_child(help)
 	_status_label = Label.new()
 	panel.add_child(_status_label)
@@ -210,6 +271,14 @@ func _build_overlay() -> void:
 	_lod_status = Label.new()
 	_lod_status.text = "LOD : fibres complètes"
 	panel.add_child(_lod_status)
+	_fpv_toggle = CheckBox.new()
+	_fpv_toggle.text = "Jambes personnalisées en FPV (exp.)"
+	_fpv_toggle.disabled = true
+	_fpv_toggle.toggled.connect(_toggle_fpv)
+	panel.add_child(_fpv_toggle)
+	_fpv_status = Label.new()
+	_fpv_status.text = "FPV : mannequin standard"
+	panel.add_child(_fpv_status)
 	_return_button = Button.new()
 	_return_button.text = "Retour à l’atelier"
 	_return_button.pressed.connect(return_to_workshop)
@@ -231,7 +300,10 @@ func _update_status() -> void:
 
 func status() -> Dictionary:
 	return {"ready":_ready_lab,"shared_avatar":is_instance_valid(avatar) and pose_bridge!=null,
-		"avatar_visible":is_instance_valid(avatar) and avatar.visible,"fallback_reason":fallback_reason,"pose_updates":_pose_updates,"preparing_avatar":is_instance_valid(_pending_avatar)}
+		"avatar_visible":is_instance_valid(avatar) and avatar.visible,"fallback_reason":fallback_reason,"pose_updates":_pose_updates,"preparing_avatar":is_instance_valid(_pending_avatar),"fpv_active":_fpv_active,"fpv":_fpv.status() if _fpv!=null else {}}
+
+func _exit_tree() -> void:
+	_release_fpv()
 
 func return_to_workshop() -> Error:
 	local_input.set_suspended(true)

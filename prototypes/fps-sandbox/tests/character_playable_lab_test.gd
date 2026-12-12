@@ -106,6 +106,43 @@ func _exercise(lab: Node) -> void:
 	await physics_frame
 	await process_frame
 	expect(avatar.visible and lab.visual._full_mesh.layers==0,"TPV restores avatar")
+	expect(avatar.equipment_sockets.is_valid() and avatar.equipment_sockets.world_transform(&"hand_r").is_equal_approx(avatar.body.global_transform*avatar._frame.pose[&"hand_r"]),"Live equipment socket from final pose")
+	lab._fpv_toggle.button_pressed = true
+	if not expect(lab._fpv!=null and lab._fpv.node()!=null,"Explicit FPV geometry prepared"):
+		return
+	var legs: MeshInstance3D = lab._fpv.node()
+	var derived: Mesh = legs.mesh
+	lab.presentation.set_camera_view(FpsPresentation.CameraView.TRUE_FIRST_PERSON)
+	lab.player.apply_look(0.0,-0.95)
+	for i: int in 15:
+		await physics_frame
+		await process_frame
+	print("FPV status: ",JSON.stringify(lab.status()))
+	expect(lab.status().fpv_active and legs.is_visible_in_tree() and not avatar.body.visible,"Actual FPV camera shows only personalized legs")
+	expect(lab.visual._lower_mesh.visible and lab.visual._lower_mesh.layers==0,"Donor keeps sampling but not drawing")
+	var previous_poses: int = lab.status().pose_updates
+	for i: int in 10:
+		await physics_frame
+	expect(lab.status().pose_updates>previous_poses and legs.mesh==derived and backend._ribbon_source_token==token,"FPV live pose without hair or geometry rebuild")
+	var directory: String = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
+	if not directory.is_empty() and DisplayServer.get_name()!="headless":
+		await process_frame
+		await RenderingServer.frame_post_draw
+		expect(root.get_texture().get_image().save_png(directory.path_join("playable-fpv.png"))==OK,"Actual personalized FPV capture")
+	lab.presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	await physics_frame
+	await process_frame
+	expect(not legs.visible and avatar.body.visible and avatar.visible and not lab.status().fpv_active,"TPV restores full body and hides partition")
+	lab.presentation.set_camera_view(FpsPresentation.CameraView.TRUE_FIRST_PERSON)
+	await physics_frame
+	await process_frame
+	lab._fpv_toggle.button_pressed = false
+	expect(not is_instance_valid(legs) and not avatar.visible and lab.visual._lower_mesh.layers!=0,"Disable restores standard FPV and releases derived mesh")
+	lab.player.apply_look(0.0,0.95)
+	lab.presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	await physics_frame
+	await process_frame
+	expect(avatar.visible and avatar.body.visible,"Full body restored after disable")
 
 func _foot_forward(skeleton: Skeleton3D) -> Vector3:
 	var foot: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone("foot_l")).origin

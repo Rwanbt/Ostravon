@@ -56,6 +56,7 @@ func _run() -> void:
 		_finish(a,b)
 		return
 	var sync_ms: float = (Time.get_ticks_usec()-started)/1000.0
+	print("SYNC_STAGES ",JSON.stringify(a.prepare_stages))
 	var src: Dictionary = a.groom_backend._scalp_preview.source_data(a.status().source_token).duplicate(true)
 	var before: Dictionary = profile.to_dictionary()
 	var image_bytes := PackedByteArray()
@@ -66,6 +67,7 @@ func _run() -> void:
 		_finish(a,b)
 		return
 	var launch_ms: float = (Time.get_ticks_usec()-started)/1000.0
+	print("ASYNC_STAGES ",JSON.stringify(b.prepare_stages))
 	expect(not b.ready_to_sample and b.async_profile_status().state=="preparing" and a.ready_to_sample,"Staging does not replace active avatar")
 	expect(a.select_clip(&"Walk") and a.advance(0.1),"Existing avatar can animate while worker runs")
 	var cold: Dictionary = await _wait(b)
