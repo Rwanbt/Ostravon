@@ -2,13 +2,14 @@ extends Node3D
 ## Interactive local reference: compare the same architecture and camera.
 const Scene = preload("res://labs/material_lab/material_realism_scene.gd")
 const Daylight=preload("res://labs/material_lab/realism_daylight.gd")
-const MODES := ["PBR plat","Relief géométrique","Relief + matière","Matière vieillie"]
+const MODES := ["PBR plat","Relief géométrique","Relief + matière","Matière vieillie","Sources minérales","Terre cuite patinée"]
 const LIGHTS := ["Référence","Jour naturel","Soleil rasant"]
 const VIEWS := ["Ensemble","Maçonnerie","Pavés","Béton et métal","Vue rasante"]
 var _lib: Dictionary
 var _instances: Array[Node3D] = []
 var _camera: Camera3D
-var _mode := 3
+var _mode := 4
+var _available_modes:=4
 var _light := 0
 var _sun: DirectionalLight3D
 var _light_buttons: Array[Button]=[]
@@ -19,6 +20,8 @@ var _view_buttons: Array[Button] = []
 
 func _ready() -> void:
 	_lib=Scene.load_library()
+	_available_modes=6 if _lib.has_all(Scene.RgbReview.IDS) else 4
+	_mode=_available_modes-1
 	_build_ui()
 	if _lib.is_empty() or not OS.has_feature("editor"):
 		_status.text="Bibliothèque de revue locale absente. Ouvrir le projet isolé importé."
@@ -29,7 +32,7 @@ func _ready() -> void:
 	_camera.far=40
 	add_child(_camera)
 	_camera.current=true
-	for i in MODES.size():
+	for i in _available_modes:
 		var instance:=Scene.build(_lib,i)
 		if instance==null:
 			_status.text="Construction de scène impossible."
@@ -54,7 +57,7 @@ func _build_ui() -> void:
 	var modes:=HBoxContainer.new()
 	col.add_child(modes)
 	var group:=ButtonGroup.new()
-	for i in MODES.size():
+	for i in _available_modes:
 		var b:=Button.new()
 		b.text=MODES[i]
 		b.toggle_mode=true
@@ -94,7 +97,7 @@ func _set_light(profile: int) -> void:
 
 
 func _set_mode(mode: int) -> void:
-	if _instances.size()!=MODES.size():
+	if _instances.size()!=_available_modes:
 		return
 	_mode=mode
 	for i in _instances.size():

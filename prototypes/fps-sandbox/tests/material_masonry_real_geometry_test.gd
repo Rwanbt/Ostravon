@@ -44,11 +44,157 @@ func _run() -> void:
 		and brick_bounds.end.z <= mortar_mesh.mesh.get_aabb().end.z+.00701,"Shallow mortar recess")
 	_check_variation(first,735,4.8,2.4)
 	_check_aged(material,opening)
+	_check_plain_clay(material)
+	_check_clay_chromatic(material)
 	wall.free()
 	cut.free()
 	repeat.free()
 	print("Masonry real geometry: %d passed, %d failed." % [checks-failed,failed])
 	quit(0 if failed==0 else 1)
+
+func _check_plain_clay(material: Material) -> void:
+	var opening := Rect2(-0.2,0.24,0.4,0.32)
+	for aged: bool in [false,true]:
+		var legacy := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged)
+		var plain := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true)
+		var repeated := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true)
+		_expect(legacy!=null and plain!=null and repeated!=null,"Plain clay mode builds (aged=%s)" % aged)
+		if legacy==null or plain==null or repeated==null:
+			for node: Node3D in [legacy,plain,repeated]:
+				if node!=null:
+					node.free()
+			continue
+		var a: Array = legacy.get_child(0).mesh.surface_get_arrays(0)
+		var b: Array = plain.get_child(0).mesh.surface_get_arrays(0)
+		_expect(b==repeated.get_child(0).mesh.surface_get_arrays(0),"Plain clay deterministic")
+		_expect(a[Mesh.ARRAY_VERTEX]==b[Mesh.ARRAY_VERTEX] and a[Mesh.ARRAY_NORMAL]==b[Mesh.ARRAY_NORMAL]
+			and a[Mesh.ARRAY_COLOR]==b[Mesh.ARRAY_COLOR] and legacy.get_meta("brick_count")==plain.get_meta("brick_count"),
+			"Plain clay preserves geometry, topology and tint")
+		_expect(legacy.get_child(1).mesh.surface_get_arrays(0)==plain.get_child(1).mesh.surface_get_arrays(0),
+			"Mortar and through opening unchanged")
+		_expect(plain.get_meta("plain_clay_tile_m")==0.4 and not legacy.has_meta("plain_clay_tile_m"),"Explicit tile contract")
+		var vertices: PackedVector3Array = b[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = b[Mesh.ARRAY_TEX_UV]
+		var tangents: PackedFloat32Array = b[Mesh.ARRAY_TANGENT]
+		var metric := true
+		var finite := tangents.size()==vertices.size()*4
+		var max_error := 0.0
+		for i: int in range(0,vertices.size(),3):
+			for j: int in 3:
+				var k := i+(j+1)%3
+				var error := absf(vertices[i+j].distance_to(vertices[k])-uvs[i+j].distance_to(uvs[k]))
+				max_error = maxf(max_error,error)
+				metric = metric and error<0.0001
+		for value: float in tangents:
+			finite = finite and is_finite(value)
+		_expect(metric and finite,"Metric UV on caps, chamfers and returns; max error %.6f m" % max_error)
+		var counts := PackedInt32Array()
+		if aged:
+			counts = plain.get_meta("aged_triangle_counts")
+		else:
+			counts.resize(plain.get_meta("brick_count"))
+			counts.fill(28)
+		var offset := 0
+		var phases := {}
+		var phase_valid := true
+		for count: int in counts:
+			var p := vertices[offset]
+			var xy := Vector2(p.x+0.8,0.8-p.y)
+			var row := floori(xy.y/Masonry.PITCH_Y)
+			var col := floori((xy.x+posmod(row,2)*0.1)/Masonry.PITCH_X)
+			var center := Vector2(col*Masonry.PITCH_X-posmod(row,2)*0.1+0.1,row*Masonry.PITCH_Y+0.04)
+			var phase := Masonry.plain_clay_phase(row,col,17322)
+			phase_valid = phase_valid and (uvs[offset]-(xy-center)).distance_to(phase)<0.00001
+			phase_valid = phase_valid and phase.x>=0.0 and phase.x<=0.4 and phase.y>=0.0 and phase.y<=0.4
+			phases[phase] = true
+			offset += count*3
+		_expect(phase_valid and offset==vertices.size() and phases.size()>counts.size()*0.9,
+			"Independent deterministic per-cell phases, no atlas compression")
+		_expect(Masonry.plain_clay_phase(2,3,17322)!=Masonry.plain_clay_phase(2,3,17323),"Phase changes with seed")
+		legacy.free()
+		plain.free()
+		repeated.free()
+
+func _check_clay_chromatic(material: Material) -> void:
+	var opening := Rect2(-0.2,0.24,0.4,0.32)
+	for aged: bool in [false,true]:
+		var base := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true)
+		var color_wall := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true,true)
+		var repeat := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true,true)
+		var explicit_off := Masonry.build(1.6,0.8,material,null,opening,0.2,17322,aged,true,false)
+		_expect(base!=null and color_wall!=null and repeat!=null and explicit_off!=null,"Chromatic clay builds")
+		if base==null or color_wall==null or repeat==null or explicit_off==null:
+			for node: Node3D in [base,color_wall,repeat,explicit_off]:
+				if node!=null:
+					node.free()
+			continue
+		var a: Array = base.get_child(0).mesh.surface_get_arrays(0)
+		var b: Array = color_wall.get_child(0).mesh.surface_get_arrays(0)
+		_expect(a==explicit_off.get_child(0).mesh.surface_get_arrays(0),"Explicit off exactly equals previous default")
+		_expect(b==repeat.get_child(0).mesh.surface_get_arrays(0),"Chromatic mesh deterministic")
+		var geometry_same := true
+		for i: int in Mesh.ARRAY_MAX:
+			if i!=Mesh.ARRAY_COLOR:
+				geometry_same = geometry_same and a[i]==b[i]
+		_expect(geometry_same and base.get_child(1).mesh.surface_get_arrays(0)==color_wall.get_child(1).mesh.surface_get_arrays(0),
+			"Only brick COLOR changes, all geometry/UV/tangents/mortar exact")
+		var colors: PackedColorArray = b[Mesh.ARRAY_COLOR]
+		var counts := PackedInt32Array()
+		if aged:
+			counts = color_wall.get_meta("aged_triangle_counts")
+		else:
+			counts.resize(color_wall.get_meta("brick_count"))
+			counts.fill(28)
+		var offset := 0
+		var valid := true
+		var different := false
+		var distinct := {}
+		for count: int in counts:
+			var c := colors[offset]
+			var rgb := Vector3(c.r,c.g,c.b)*Masonry.TINT_GAIN
+			valid = valid and minf(rgb.x,minf(rgb.y,rgb.z))>=0.795 \
+				and maxf(rgb.x,maxf(rgb.y,rgb.z))<=1.101 and absf(c.a-1.0)<0.0001 \
+				and maxf(rgb.x,maxf(rgb.y,rgb.z))-minf(rgb.x,minf(rgb.y,rgb.z))<=0.112
+			different = different or absf(c.r-c.b)>0.008
+			distinct[c] = true
+			for j: int in range(offset,offset+count*3):
+				valid = valid and colors[j]==c
+			offset += count*3
+		_expect(valid and offset==colors.size() and different and distinct.size()>counts.size()/2,
+			"Bounded quantized pigment, consistent per block and independent variation")
+		base.free()
+		color_wall.free()
+		repeat.free()
+		explicit_off.free()
+	var legacy := Masonry.build(0.8,0.8,material)
+	var ignored := Masonry.build(0.8,0.8,material,null,Rect2(),0.2,17322,false,false,true)
+	_expect(legacy.get_child(0).mesh.surface_get_arrays(0)==ignored.get_child(0).mesh.surface_get_arrays(0),
+		"Chromatic flag has no effect on bond atlas mode")
+	legacy.free()
+	ignored.free()
+	var near := 0.0
+	var far := 0.0
+	var min_channel := INF
+	var max_channel := -INF
+	var min_warm := INF
+	var max_warm := -INF
+	for row: int in 24:
+		for col: int in 24:
+			var c := Masonry.clay_kiln_color(row,col,17322)
+			var adjacent := Masonry.clay_kiln_color(row,col+1,17322)
+			var distant := Masonry.clay_kiln_color(row,col+5,17322)
+			var warm := (c.r-c.b)*Masonry.TINT_GAIN
+			near += absf(warm-(adjacent.r-adjacent.b)*Masonry.TINT_GAIN)
+			far += absf(warm-(distant.r-distant.b)*Masonry.TINT_GAIN)
+			min_channel=minf(min_channel,minf(c.r,minf(c.g,c.b))*Masonry.TINT_GAIN)
+			max_channel=maxf(max_channel,maxf(c.r,maxf(c.g,c.b))*Masonry.TINT_GAIN)
+			min_warm=minf(min_warm,warm)
+			max_warm=maxf(max_warm,warm)
+	_expect(min_channel>=0.80-0.00001 and max_channel<=1.10+0.00001 and min_warm < -0.02 and max_warm > 0.02
+		and near<far*0.8,"Kiln warm/cool variation correlated across groups")
+	_expect(Masonry.clay_kiln_color(2,3,17322)!=Masonry.clay_kiln_color(2,3,17323),"Chromatic seed changes pigment")
+	print("Clay decoded channel range %.4f–%.4f, R-B %.4f–%.4f, near/far %.3f" %
+		[min_channel,max_channel,min_warm,max_warm,near/far])
 
 func _check_aged(material: Material,opening: Rect2) -> void:
 	var aged := Masonry.build(4.8,2.4,material,null,opening,0.2,17322,true)

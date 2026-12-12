@@ -40,15 +40,23 @@ REFINEMENT_PROMPTS = {
     "technical_polymer": "Dark charcoal-black injection molded engineering plastic, fine isotropic matte stippled micrograin, very small irregular pores, a few subtle minute scuffs. Clearly darker and more diffuse than painted aluminum. No woven pattern, panel seams, bands or gradients.",
 }
 
+REALISM_PROMPTS = {
+    "clay_plain": "Macro material photograph of an unglazed fired terracotta clay brick body, a single continuous clay surface without any brick outline, grout, edges or masonry pattern. Muted weathered ochre red and brown iron-rich clay, naturally mottled subtle mineral discoloration, tiny irregular sand grains, very fine pores and occasional minute pits. Field of view forty centimeters. Flat matte surface, no large fissures, no relief lighting. Photographic mineral texture, not decorative graphic, no repeated motifs.",
+    "concrete_fine": "Photographic close crop of ordinary aged cement-rich concrete facade, field of view 1.2 metres. Fine muted warm gray mineral matrix, numerous pinholes only one to three millimeters, very subtle irregular fine aggregate embedded flush in cement, not exposed large gravel, no stones larger than 4 mm. Soft cloudy weathered patches, subtle neutral gray variation. Matte continuous surface, not terrazzo, not stucco decoration.",
+    "concrete_cast": "Photographic flat continuous surface of weathered cast-in-place architectural concrete, 1.2 metre field of view, muted neutral gray slightly warm mineral cement paste, dispersed tiny casting air voids and small irregular pores, faint fine mineral speckles, soft nonperiodic gray discoloration. No large aggregate, no panel lines, tie holes, formwork grain, cracks, lettering or objects. Natural worn matte concrete, no artificial hard-edged patterns.",
+    "mortar_lime": "Photographic macro surface of compacted aged lime cement mortar, a continuous flat gray beige mineral paste with very fine irregular embedded sand grains, tiny pores, subtle warm gray discoloration. Forty centimeter field of view. No brick, joints, edges, cracks, gravel, or outlines. Fine natural matte mineral surface, not polished stone.",
+}
+ALL_IDS = list(PROMPTS) + list(REALISM_PROMPTS)
+
 def jobs(ids, seed, variant="initial"):
-    prompts = PROMPTS if variant == "initial" else REFINEMENT_PROMPTS
+    prompts = {"initial": PROMPTS, "refinement": REFINEMENT_PROMPTS, "realism": REALISM_PROMPTS}[variant]
     if any(mid not in prompts for mid in ids):
         raise ValueError("Material unavailable in selected prompt variant")
-    return [{"id": mid, "seed": seed+list(PROMPTS).index(mid), "prompt": PREFIX+prompts[mid]+SUFFIX, "prompt_variant":variant} for mid in ids]
+    return [{"id": mid, "seed": seed+ALL_IDS.index(mid), "prompt": PREFIX+prompts[mid]+SUFFIX, "prompt_variant":variant} for mid in ids]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ids", nargs="+", choices=list(PROMPTS))
+    parser.add_argument("ids", nargs="+", choices=ALL_IDS)
     parser.add_argument("--comfy", type=Path)
     parser.add_argument("--model-root", type=Path)
     parser.add_argument("--out", type=Path)
@@ -56,7 +64,7 @@ def main():
     parser.add_argument("--steps", type=int, default=8, choices=range(4,33))
     parser.add_argument("--seed", type=int, default=20261212)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--variant", choices=["initial","refinement"], default="initial")
+    parser.add_argument("--variant", choices=["initial","refinement","realism"], default="initial")
     args = parser.parse_args()
     if len(set(args.ids)) != len(args.ids) or not 0 <= args.seed < 2**63-20:
         parser.error("Unique ids and bounded nonnegative seed required")

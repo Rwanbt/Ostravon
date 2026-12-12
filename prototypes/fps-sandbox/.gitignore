@@ -8,3 +8,5 @@ HANDOFF.local.md
 # Local-only reviewed candidate runtime library; not release-approved.
 /assets/materials/runtime_candidates/
 /runtime_manifest.json
+
+/assets/materials/realism_review/

@@ -1,12 +1,14 @@
 extends RefCounted
 ## Review-only combined masonry mesh. Local X centered, Y floor-up, +Z front.
 ## UVs are in metres (native candidate uv1_scale = 1/1.6); V increases down.
-## Brick faces intentionally crop to the solid clay of their exact bond cell.
+## Default brick faces crop to their bond cell. Optional plain clay uses
+## metric local face coordinates and independent per-brick sample phases.
 ## No collision: the caller retains or creates the structural wall collision.
 
 const PITCH_X := 0.20
 const PITCH_Y := 0.08
 const TILE_METERS := 1.6
+const PLAIN_CLAY_TILE_M := 0.4
 const HALF_GAP := 0.006
 const MORTAR_RECESS := 0.006
 const EDGE_VARIATION := 0.002
@@ -49,7 +51,8 @@ static func _valid(width: float, height: float, thickness: float, opening: Rect2
 ## Returns null for invalid dimensions/opening/material. Opening is in wall-local XY.
 static func build(width: float, height: float, brick_material: Material,
 		mortar_material: Material = null, opening: Rect2 = Rect2(),
-		thickness: float = 0.20, seed: int = 17322, aged: bool = false) -> Node3D:
+		thickness: float = 0.20, seed: int = 17322, aged: bool = false,
+		plain_clay: bool = false, clay_chromatic: bool = false) -> Node3D:
 	if brick_material == null or not _valid(width, height, thickness, opening):
 		return null
 	var bricks := SurfaceTool.new()
@@ -93,6 +96,9 @@ static func build(width: float, height: float, brick_material: Material,
 			if aged:
 				tint = kiln_tint(row, col, seed) / TINT_GAIN
 			var color := Color(tint, tint, tint, 1.0)
+			if plain_clay and clay_chromatic:
+				color = clay_kiln_color(row,col,seed)
+			var phase := plain_clay_phase(row,col,seed) if plain_clay else Vector2.ZERO
 			for interval: Vector2 in intervals:
 				var left := maxf(u0, interval.x)
 				var right := minf(u1, interval.y)
@@ -113,11 +119,11 @@ static func build(width: float, height: float, brick_material: Material,
 				if aged and bounds.size.x >= 0.17:
 					chips = _corner_chips(row,col,seed)
 				if chips != Vector4.ZERO:
-					var triangles := _aged_brick(bricks,bounds,center,width,height,thickness,front,bevel,color,chips)
+					var triangles := _aged_brick(bricks,bounds,center,width,height,thickness,front,bevel,color,chips,plain_clay,phase)
 					aged_triangle_counts.append(triangles)
 					chipped_count += 1
 				else:
-					_brick(bricks, bounds, center,width,height,thickness,front,bevel,color)
+					_brick(bricks, bounds, center,width,height,thickness,front,bevel,color,plain_clay,phase)
 					if aged:
 						aged_triangle_counts.append(28)
 				count += 1
@@ -166,6 +172,10 @@ static func build(width: float, height: float, brick_material: Material,
 	wall.set_meta("brick_count", count)
 	wall.set_meta("brick_tint_gain", TINT_GAIN)
 	wall.set_meta("opening", opening)
+	if plain_clay:
+		wall.set_meta("plain_clay_tile_m",PLAIN_CLAY_TILE_M)
+		if clay_chromatic:
+			wall.set_meta("clay_chromatic",true)
 	if aged:
 		wall.set_meta("aged_triangle_counts",aged_triangle_counts)
 		wall.set_meta("chipped_count",chipped_count)
@@ -188,6 +198,29 @@ static func kiln_tint(row: int, col: int, seed: int) -> float:
 	var b := lerpf(_kiln_sample(iy+1,ix,seed),_kiln_sample(iy+1,ix+1,seed),f.x)
 	return clampf(0.965 + 0.10*lerpf(a,b,f.y) + 0.025*_kiln_sample(row,col,seed+941),0.84,1.09)
 
+## Encoded linear multiplier, decoded by the existing TINT_GAIN contract.
+## Separate kiln batch and block streams vary pigment and intensity without
+## changing the random sequences used by geometry, chips or UV phases.
+static func _clay_batch(row: int,col: int,seed: int) -> float:
+	var p := Vector2(float(col)/5.0,float(row)/4.0)
+	var ix := floori(p.x)
+	var iy := floori(p.y)
+	var f := p-Vector2(ix,iy)
+	f = f*f*(Vector2(3.0,3.0)-2.0*f)
+	var a := lerpf(_kiln_sample(iy,ix,seed),_kiln_sample(iy,ix+1,seed),f.x)
+	var b := lerpf(_kiln_sample(iy+1,ix,seed),_kiln_sample(iy+1,ix+1,seed),f.x)
+	return lerpf(a,b,f.y)
+
+static func clay_kiln_color(row: int,col: int,seed: int) -> Color:
+	var intensity := clampf(0.965+0.075*_clay_batch(row,col,seed+17331) \
+		+0.045*_kiln_sample(row,col,seed+45971),0.86,1.055)
+	var warmth := 0.038*_clay_batch(row,col,seed+81347)+0.012*_kiln_sample(row,col,seed+11939)
+	# Near-luminance-neutral warm/cool shift; no new saturated pigment.
+	# Clamp to positive, modest multipliers before UNORM8 encoding.
+	var rgb := (Vector3.ONE*intensity+Vector3(1.0,-0.18,-1.15)*warmth).clamp(
+		Vector3.ONE*0.80,Vector3.ONE*TINT_GAIN)/TINT_GAIN
+	return Color(rgb.x,rgb.y,rgb.z,1.0)
+
 static func _corner_chips(row: int,col: int,seed: int) -> Vector4:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + row*32452843 + (col+2)*49979687 + 7151
@@ -207,6 +240,30 @@ static func clay_uv(point: Vector2, center: Vector2) -> Vector2:
 	return center + Vector2(clampf((point.x-center.x)/(PITCH_X*0.5),-1,1)*SAFE_HALF_U,
 		clampf((point.y-center.y)/(PITCH_Y*0.5),-1,1)*SAFE_HALF_V)
 
+## Independent random stream: opting in never changes the brick geometry or tint.
+## A split/cut cell retains its phase. Translation only; no UV rotation or scaling.
+static func plain_clay_phase(row: int,col: int,seed: int) -> Vector2:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + row*73856093 + (col+2)*19349663 + 83492791
+	return Vector2(rng.randf(),rng.randf())*PLAIN_CLAY_TILE_M
+
+static func _plain_face_uv(points: Array[Vector3],center: Vector2,width: float,height: float,
+		phase: Vector2,cap: bool) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var origin := Vector3(center.x-width*0.5,height-center.y,0.0)
+	var axis_u := Vector3.RIGHT
+	var axis_v := Vector3.DOWN
+	if not cap:
+		# Orthonormal plane of the actual side/chamfer, including diagonal
+		# chips. Real thickness has real UV extent, unlike the atlas crop.
+		axis_u = (points[1]-points[0]).normalized()
+		var edge := points[3]-points[0]
+		axis_v = (edge-axis_u*edge.dot(axis_u)).normalized()
+	for p: Vector3 in points:
+		var local := p-origin
+		result.append(Vector2(local.dot(axis_u),local.dot(axis_v))+phase)
+	return result
+
 static func _ring(bounds: Rect2, z: float, width: float, height: float) -> Array[Vector3]:
 	return [Vector3(bounds.position.x-width*0.5,height-bounds.end.y,z),
 		Vector3(bounds.end.x-width*0.5,height-bounds.end.y,z),
@@ -220,7 +277,8 @@ static func _uv_ring(points: Array[Vector3], center: Vector2, width: float, heig
 	return result
 
 static func _brick(surface: SurfaceTool, bounds: Rect2, center: Vector2,
-		width: float, height: float, thickness: float, front: float, bevel: Vector4, color: Color) -> void:
+		width: float, height: float, thickness: float, front: float, bevel: Vector4, color: Color,
+		plain_clay: bool, phase: Vector2) -> void:
 	# Bevels differ by edge in XY; a common Z transition keeps each quad
 	# planar and retains the original topology, including cut half bricks.
 	var inner := Rect2(bounds.position + Vector2(bevel.x,bevel.y),
@@ -230,7 +288,7 @@ static func _brick(surface: SurfaceTool, bounds: Rect2, center: Vector2,
 		_ring(bounds,-thickness+bevel_depth,width,height),_ring(inner,-thickness,width,height)]
 	var uvs: Array = []
 	for ring: Array[Vector3] in rings:
-		uvs.append(_uv_ring(ring,center,width,height))
+		uvs.append(_plain_face_uv(ring,center,width,height,phase,true) if plain_clay else _uv_ring(ring,center,width,height))
 	_quad(surface,rings[0],uvs[0],Vector3.BACK,color)
 	_quad(surface,rings[3],uvs[3],Vector3.FORWARD,color)
 	var outward := [Vector3.DOWN,Vector3.RIGHT,Vector3.UP,Vector3.LEFT]
@@ -243,7 +301,9 @@ static func _brick(surface: SurfaceTool, bounds: Rect2, center: Vector2,
 			var bu: Array[Vector2] = uvs[k+1]
 			var q: Array[Vector3] = [a[i],a[j],b[j],b[i]]
 			var uv: Array[Vector2] = [au[i],au[j],bu[j],bu[i]]
-			if k == 1:
+			if plain_clay:
+				uv = _plain_face_uv(q,center,width,height,phase,false)
+			elif k == 1:
 				# Returns use the same clay cell: map depth across the safe inset
 				# in the axis perpendicular to the edge, never into another joint.
 				if i%2 == 0:
@@ -298,7 +358,7 @@ static func _cap(surface: SurfaceTool,points: Array[Vector3],uv: Array[Vector2],
 
 static func _aged_brick(surface: SurfaceTool,bounds: Rect2,center: Vector2,
 		width: float,height: float,thickness: float,front: float,bevel: Vector4,
-		color: Color,cuts: Vector4) -> int:
+		color: Color,cuts: Vector4,plain_clay: bool,phase: Vector2) -> int:
 	var inner := Rect2(bounds.position+Vector2(bevel.x,bevel.y),
 		bounds.size-Vector2(bevel.x+bevel.z,bevel.y+bevel.w))
 	var depth := (bevel.x+bevel.y+bevel.z+bevel.w)*0.25
@@ -308,7 +368,7 @@ static func _aged_brick(surface: SurfaceTool,bounds: Rect2,center: Vector2,
 		_clipped_ring(inner,-thickness,width,height,cuts)]
 	var uvs: Array = []
 	for ring: Array[Vector3] in rings:
-		uvs.append(_uv_ring(ring,center,width,height))
+		uvs.append(_plain_face_uv(ring,center,width,height,phase,true) if plain_clay else _uv_ring(ring,center,width,height))
 	_cap(surface,rings[0],uvs[0],true,color)
 	_cap(surface,rings[3],uvs[3],false,color)
 	var n: int = rings[0].size()
@@ -326,7 +386,9 @@ static func _aged_brick(surface: SurfaceTool,bounds: Rect2,center: Vector2,
 			var bu: Array[Vector2] = uvs[k+1]
 			var q: Array[Vector3] = [a[i],a[j],b[j],b[i]]
 			var tex: Array[Vector2] = [au[i],au[j],bu[j],bu[i]]
-			if k == 1:
+			if plain_clay:
+				tex = _plain_face_uv(q,center,width,height,phase,false)
+			elif k == 1:
 				# Interior clay crop for side faces, including diagonal
 				# chips. Moving towards polygon interior avoids zero UV area.
 				tex[2] = bu[j].lerp(uv_center,0.75)

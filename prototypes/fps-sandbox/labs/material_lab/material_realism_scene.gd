@@ -6,6 +6,7 @@ const Metric = preload("res://labs/arena_lab/arena_metric_box_visual.gd")
 const Masonry = preload("res://systems/materials/architecture/masonry_real_geometry.gd")
 const Realism = preload("res://systems/materials/architecture/realism_surface.gd")
 const Paving = preload("res://systems/materials/architecture/realism_paving_mesh.gd")
+const RgbReview = preload("res://labs/material_lab/realism_rgb_library.gd")
 const ROOT := "res://assets/materials/runtime_candidates/"
 const MANIFEST := "res://runtime_manifest.json"
 const MANIFEST_SHA := "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc"
@@ -49,7 +50,10 @@ static func load_library() -> Dictionary:
 		metric.uv1_triplanar=false
 		metric.uv1_world_triplanar=false
 		out[id]={"material":metric,"depth":depth,"entry":e}
-	return out if out.size()==IDS.size() else {}
+	if out.size()!=IDS.size():
+		return {}
+	out.merge(RgbReview.load_library())
+	return out
 
 
 static func _native(lib: Dictionary,id: String) -> ORMMaterial3D:
@@ -57,12 +61,15 @@ static func _native(lib: Dictionary,id: String) -> ORMMaterial3D:
 
 
 static func _surface(lib: Dictionary,id: String,mode: int,real_geometry: bool=false,contact: float=0.0) -> Material:
-	var row: Dictionary = lib[id]
-	var base := _native(lib,id)
+	var source_id:=id
+	if mode>=4:
+		source_id={"brick_red":"clay_plain","concrete_rough":"concrete_fine","concrete_smooth":"concrete_cast"}.get(id,id)
+	var row: Dictionary = lib[source_id]
+	var base := _native(lib,source_id)
 	if mode<2:
 		return base
 	var pattern: String = row["entry"]["pattern"]
-	var relief := (0.003 if mode==3 else 0.007) if id=="concrete_rough" and not real_geometry else 0.0
+	var relief := (0.0 if mode>=4 else (0.003 if mode==3 else 0.007)) if id=="concrete_rough" and not real_geometry else 0.0
 	var options := {"pattern":pattern,"macro_strength":0.65,"context_strength":0.45,
 		"ground_y":0.0,"contact":contact,"contact_height_m":0.45,"real_geometry":real_geometry,
 		"relief_m":relief,"stochastic":pattern=="organic" and not real_geometry and relief==0.0,"vertex_color":id=="brick_red" and real_geometry}
@@ -72,9 +79,17 @@ static func _surface(lib: Dictionary,id: String,mode: int,real_geometry: bool=fa
 			"base_normal_factor":0.52 if id=="concrete_rough" else 0.75,
 			"base_albedo_contrast":0.72 if id=="concrete_rough" else 0.85,
 			"base_albedo_mean":0.351499 if id=="concrete_rough" else 0.304248},true)
+	if mode>=4:
+		# New maps already have conservative metric micro-height; no extra
+		# POM, contrast attenuation or synthetic mineral layer.
+		options["stochastic"]=id in ["concrete_rough","concrete_smooth","asphalt_road"]
+	if mode==5 and id=="brick_red":
+		options.merge({"mineral_strength":0.55,"mineral_grain_m":0.003,
+			"mineral_cluster_m":0.017,"macro_strength":0.95,"context_strength":0.8,
+			"contact_height_m":0.65},true)
 	var result:=Realism.create_material(base,row["depth"],options)
 	if result!=null and id=="brick_red" and real_geometry:
-		result.set_shader_parameter("tint",Color(Masonry.TINT_GAIN,Masonry.TINT_GAIN,Masonry.TINT_GAIN))
+		result.set_shader_parameter("tint",Color(0.95,0.83,0.92) if mode==5 else Color(Masonry.TINT_GAIN,Masonry.TINT_GAIN,Masonry.TINT_GAIN))
 	return result
 
 
@@ -229,7 +244,7 @@ static func _paving(parent: Node3D,lib: Dictionary,mode: int) -> bool:
 
 
 static func build(lib: Dictionary,mode: int) -> Node3D:
-	if lib.size()!=IDS.size() or mode not in [0,1,2,3]:
+	if mode not in [0,1,2,3,4,5] or not lib.has_all(IDS) or (mode>=4 and not lib.has_all(RgbReview.IDS)):
 		return null
 	var scene := Node3D.new()
 	scene.name="RealismMode%d"%mode
@@ -242,6 +257,9 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	mortar.uv1_scale*=4.0
 	mortar.albedo_color=Color(0.58,0.56,0.52)
 	mortar.normal_scale=0.45
+	if mode>=4:
+		mortar=_native(lib,"mortar_lime").duplicate(false) as ORMMaterial3D
+		mortar.albedo_color=Color(0.82,0.82,0.82)
 	if mode>=2:
 		brick=_surface(lib,"brick_red",mode,true,1.0)
 	elif mode==1:
@@ -254,7 +272,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	if mode==0:
 		_wall_flat(scene,brick,mortar)
 	else:
-		var wall:=Masonry.build(WALL_W,WALL_H,brick,mortar,WINDOW,WALL_T,17322,mode==3)
+		var wall:=Masonry.build(WALL_W,WALL_H,brick,mortar,WINDOW,WALL_T,17322,mode>=3,mode>=4,mode==5)
 		if wall==null:
 			scene.free()
 			return null
@@ -271,7 +289,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	# Deep reveals and a recessed window, with a second layer and mullion.
 	_box(scene,"WindowInterior",Vector3(1.58,0.94,0.06),Vector3(0,1.44,-0.205),_solid(Color(0.052,0.058,0.062),0.85))
-	if mode==3:
+	if mode>=3:
 		glass.albedo_color=Color(0.13,0.19,0.22,0.42)
 		glass.roughness=0.075
 		glass.metallic_specular=0.5
@@ -280,7 +298,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 			_box(scene,"InteriorBlind",Vector3(0.71,0.80,0.014),Vector3(x,1.44,-0.175),_solid(Color(0.11,0.115,0.11),0.92))
 	for x: float in [-0.40,0.40]:
 		var pane:=_box(scene,"WindowGlass",Vector3(0.735,0.83,0.025),Vector3(x,1.44,-0.145),glass,0.002 if mode>0 else 0.0)
-		if mode==3: pane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mode>=3: pane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x: float in [-0.775,0.0,0.775]:
 		_box(scene,"WindowFrameV",Vector3(0.05,0.96,0.07),Vector3(x,1.44,-0.11),frame,0.004 if mode>0 else 0.0)
 	for y: float in [0.985,1.895]:
@@ -292,7 +310,7 @@ static func build(lib: Dictionary,mode: int) -> Node3D:
 	_box(scene,"PanelDoor",Vector3(0.58,0.80,0.045),Vector3(3.18,1.17,0.185),panel,b*0.5)
 	var steel:=_native(lib,"steel_plate")
 	_box(scene,"PanelHandle",Vector3(0.025,0.15,0.035),Vector3(3.39,1.12,0.23),steel,0.004 if mode>0 else 0.0)
-	if mode==3:
+	if mode>=3:
 		var gasket:=_solid(Color(0.045,0.049,0.047),0.88)
 		for y: float in [0.79,1.55]:
 			_box(scene,"PanelSeal",Vector3(0.56,0.006,0.009),Vector3(3.18,y,0.212),gasket)
