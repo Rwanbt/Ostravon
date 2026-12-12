@@ -101,6 +101,11 @@ func _run() -> void:
 					var lab: Node = current_scene
 					if expect(lab.scene_file_path=="res://labs/character_lab/character_playable_lab.tscn" and lab.return_scene=="res://labs/character_lab/player_character_creator.tscn","Playable returns to player creator"):
 						expect(lab.status().shared_avatar and lab.profile.to_dictionary()==expected.to_dictionary(),"Playable receives saved identity")
+						var weapon: GunplayWeapon = lab.player.get_node("GunplayWeapon") as GunplayWeapon
+						var resources_ok: bool = weapon._configs.size()==3 and weapon._magazines.size()==3
+						for slot: int in weapon._configs.size():
+							resources_ok = resources_ok and weapon.config_for(slot).projectile_profile!=null
+						expect(resources_ok,"All carried virtual equipment resources initialized")
 						expect(lab.return_to_workshop()==OK,"Return requested")
 						await scene_changed
 						expect(current_scene.scene_file_path=="res://labs/character_lab/player_character_creator.tscn" and current_scene.profile.to_dictionary()==expected.to_dictionary(),"Creator restored on return")

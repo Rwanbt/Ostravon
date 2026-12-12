@@ -53,3 +53,7 @@ See [CHARACTER_SHARED_RESOURCES.md](CHARACTER_SHARED_RESOURCES.md). Opt-in share
 ## Player creation and concurrent source jobs
 
 See [CHARACTER_PLAYER_CREATOR.md](CHARACTER_PLAYER_CREATOR.md): simplified player-facing creation from main menu, saved-profile playable roundtrip, shared source admission/coalescing, experimental upright unarmed torso FPV. Full FPV/gear and release qualification remain open.
+
+## Equipment preview, body FPV and client export qualification
+
+See [CHARACTER_EQUIPMENT_FPV_QUALIFICATION.md](CHARACTER_EQUIPMENT_FPV_QUALIFICATION.md). Actual equipment markers and positional IK experiment; unarmed body below neck optional, visual quality not accepted. Linux pack restart/navigation and native smoke pass, Windows export built (not executed). Explicit projectile profile fixes export-only resource loss.

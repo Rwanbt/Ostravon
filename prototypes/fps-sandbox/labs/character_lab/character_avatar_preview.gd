@@ -2,6 +2,7 @@ extends Control
 ## Integration preview independent of Animation Lab's diagnostic A/B controls.
 const Stage = preload("res://labs/shared/human_preview_stage.gd")
 const Avatar = preload("res://systems/character/human_preview_avatar.gd")
+const EquipmentPreview = preload("res://labs/character_lab/avatar_equipment_preview.gd")
 const Profile = preload("res://systems/character/human_character_profile.gd")
 var profile: RefCounted = Profile.new()
 var preview: Stage = Stage.new()
@@ -12,6 +13,11 @@ var phase: HSlider
 var status: Label
 var lod_toggle: CheckBox
 var lod_status: Label
+var equipment_menu: OptionButton
+var equipment_ik: CheckBox
+var equipment_status: Label
+var equipment := EquipmentPreview.new()
+var _equipment_pose: int = -1
 var async_toggle: CheckBox
 var async_reload: Button
 var _pending_avatar: Avatar
@@ -62,6 +68,22 @@ func _ready() -> void:
 	async_reload.text = "Repréparer"
 	async_reload.pressed.connect(_reload_async)
 	prepare_row.add_child(async_reload)
+	var gear_row := HBoxContainer.new()
+	layout.add_child(gear_row)
+	equipment_menu = OptionButton.new()
+	for name: String in ["Sans équipement","Pistolet · repères","P90 · repères","Sniper · repères"]:
+		equipment_menu.add_item(name)
+	equipment_menu.item_selected.connect(_select_equipment)
+	gear_row.add_child(equipment_menu)
+	equipment_ik = CheckBox.new()
+	equipment_ik.text = "Contact main gauche (IK exp.)"
+	equipment_ik.disabled = true
+	equipment_ik.toggled.connect(_toggle_equipment_ik)
+	gear_row.add_child(equipment_ik)
+	equipment_status = Label.new()
+	equipment_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	equipment_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gear_row.add_child(equipment_status)
 	preview.build(layout)
 	# Replace the stage's placeholder with our reusable, owned avatar.
 	preview.model.free()
@@ -128,6 +150,8 @@ func _install_avatar(next: Avatar,candidate: RefCounted,key: Dictionary) -> void
 	if not report.fallback_reason.is_empty():
 		status.text += " Repli : "+report.fallback_reason
 	_update_lod_status()
+	_equipment_pose = -1
+	_update_equipment()
 
 func _supports_async(candidate: RefCounted) -> bool:
 	return candidate.advanced_groom!=null and RenderingServer.get_current_rendering_method()=="forward_plus"
@@ -225,6 +249,44 @@ func _update_lod_status() -> void:
 	var report: Dictionary = avatar.hair_lod_status()
 	lod_status.text = "LOD : %s · %d fibres · niveau %d (réduction de densité expérimentale)"%[report.state,report.visible_fibers,report.level]
 
+func _restore_equipment_pose() -> void:
+	if is_instance_valid(avatar):
+		if avatar.retarget.selected_clip().is_empty():
+			avatar.rest()
+		else:
+			avatar.sample(avatar.retarget.time_seconds())
+	_equipment_pose = -1
+
+func _select_equipment(index: int) -> void:
+	_restore_equipment_pose()
+	equipment_menu.select(index)
+	equipment.clear()
+	equipment_ik.disabled = index==0
+	if index==0:
+		equipment_status.text = ""
+		return
+	if not equipment.select(preview.pivot,index-1):
+		equipment_menu.select(0)
+		equipment_ik.disabled = true
+		equipment_status.text = "Repère indisponible"
+		return
+	_update_equipment()
+
+func _toggle_equipment_ik(_enabled: bool) -> void:
+	_restore_equipment_pose()
+	_update_equipment()
+
+func _update_equipment() -> void:
+	if not is_instance_valid(equipment.node) or not is_instance_valid(avatar) or _equipment_pose==avatar.pose_updates:
+		return
+	var use_ik: bool = equipment_ik.button_pressed and str(avatar.retarget.selected_clip()).begins_with("Pistol_")
+	if equipment.update(avatar,use_ik):
+		var r: Dictionary = equipment.report
+		equipment_status.text = "Repère principal %.2f mm · main gauche %.1f mm · %s"%[r.primary_error_m*1000.0,r.support_error_m*1000.0,"contact position" if r.ik_applied else ("hors portée" if use_ik else "pose libre")]
+	else:
+		equipment_status.text = "Calibration indisponible"
+	_equipment_pose = avatar.pose_updates
+
 func _process(delta: float) -> void:
 	_poll_pending()
 	if not is_instance_valid(avatar):
@@ -233,10 +295,12 @@ func _process(delta: float) -> void:
 		avatar.update_hair_lod(preview.camera)
 		_update_lod_status()
 	if not play_toggle.button_pressed or clip_menu.selected<=0:
+		_update_equipment()
 		return
 	if not avatar.advance(delta):
 		play_toggle.set_pressed_no_signal(false)
 		return
+	_update_equipment()
 	var duration: float = maxf(avatar.retarget.duration_seconds(),0.0001)
 	phase.set_value_no_signal(avatar.retarget.time_seconds()/duration)
 	if not avatar.retarget.clip_loops(avatar.retarget.selected_clip()) and avatar.retarget.time_seconds()>=duration:

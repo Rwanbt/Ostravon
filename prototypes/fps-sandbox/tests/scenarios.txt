@@ -87,6 +87,8 @@ suite|human_avatar_shared_ribbon_pool_test|90
 suite|avatar_lod_package_store_test|90
 suite|human_avatar_async_source_test|90
 suite|human_equipment_sockets_test|60
+suite|human_equipment_calibration_test|60
+suite|human_avatar_equipment_preview_test|60
 suite|human_fpv_visibility_test|60
 suite|character_profile_workshop_test|60
 suite|human_live_pose_bridge_test|60

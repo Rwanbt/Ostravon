@@ -1,7 +1,7 @@
 extends Node3D
 ## Local presentation experiment only. Existing FPS controller, collision
-## capsule and animation driver remain authoritative. Optional legs-only FPV.
-## No multiplayer, personalized weapon arms or contact qualification.
+## capsule and animation driver remain authoritative. Optional unarmed FPV.
+## No multiplayer or personalized weapon viewmodel qualification.
 const Avatar = preload("res://systems/character/human_preview_avatar.gd")
 const Profile = preload("res://systems/character/human_character_profile.gd")
 const WORKSHOP: String = "res://labs/character_lab/character_workshop.tscn"
@@ -29,10 +29,12 @@ var _lod_toggle: CheckBox
 var _lod_status: Label
 var _fpv_toggle: CheckBox
 var _torso_toggle: CheckBox
+var _arms_toggle: CheckBox
 var _fpv_status: Label
 var _fpv: Fpv
 var _fpv_originals: Dictionary = {}
 var _fpv_active: bool = false
+var _arms_safe_frames: int = 0
 var _pose_updates: int = 0
 var _pending_avatar: Avatar
 var _pending_profile: RefCounted
@@ -140,6 +142,7 @@ func _install_avatar(next: Avatar) -> bool:
 	avatar = next
 	_fpv_toggle.disabled = false
 	_torso_toggle.disabled = not _fpv_toggle.button_pressed
+	_arms_toggle.disabled = not (_fpv_toggle.button_pressed and _torso_toggle.button_pressed)
 	if _fpv_toggle.button_pressed and not _prepare_fpv():
 		_fpv_toggle.set_pressed_no_signal(false)
 	_lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
@@ -163,7 +166,7 @@ func _prepare_fpv() -> bool:
 	if not is_instance_valid(avatar):
 		return false
 	var candidate := Fpv.new()
-	if not candidate.prepare(avatar.body,Fpv.TORSO_LEGS if _torso_toggle.button_pressed else Fpv.LEGS):
+	if not candidate.prepare(avatar.body,Fpv.BODY_BELOW_NECK if _arms_toggle.button_pressed and _torso_toggle.button_pressed else Fpv.TORSO_LEGS if _torso_toggle.button_pressed else Fpv.LEGS):
 		_fpv_status.text = "FPV refusée · "+candidate.reason
 		return false
 	_fpv = candidate
@@ -172,7 +175,7 @@ func _prepare_fpv() -> bool:
 	for node: Node in avatar.model.find_children("*","MeshInstance3D",true,false):
 		if node==avatar.body or node.name in ["HumanEyes","HumanBrows","HumanLashes","HumanTeeth"]:
 			_fpv_originals[node] = node.visible
-	_fpv_status.text = "FPV expérimentale · torse et jambes préparés" if _torso_toggle.button_pressed else "FPV expérimentale · jambes préparées"
+	_fpv_status.text = "FPV expérimentale · corps préparé" if candidate.status().arms else "FPV expérimentale · torse et jambes préparés" if candidate.status().torso else "FPV expérimentale · jambes préparées"
 	return true
 
 func _release_fpv() -> void:
@@ -182,6 +185,7 @@ func _release_fpv() -> void:
 		_fpv = null
 	_fpv_originals.clear()
 	_fpv_active = false
+	_arms_safe_frames = 0
 
 func _restore_avatar_draw() -> void:
 	for node: MeshInstance3D in _fpv_originals:
@@ -190,6 +194,7 @@ func _restore_avatar_draw() -> void:
 
 func _toggle_fpv(enabled: bool) -> void:
 	_torso_toggle.disabled = not enabled
+	_arms_toggle.disabled = not (enabled and _torso_toggle.button_pressed)
 	if enabled:
 		if not _prepare_fpv():
 			_fpv_toggle.set_pressed_no_signal(false)
@@ -198,12 +203,21 @@ func _toggle_fpv(enabled: bool) -> void:
 		_fpv_status.text = "FPV : mannequin standard"
 	_sync_visibility()
 
-func _toggle_torso(_enabled: bool) -> void:
+func _toggle_torso(enabled: bool) -> void:
+	_arms_toggle.disabled = not enabled or not _fpv_toggle.button_pressed
+	if not enabled:
+		_arms_toggle.set_pressed_no_signal(false)
 	if _fpv_toggle.button_pressed and not _prepare_fpv():
 		_torso_toggle.set_pressed_no_signal(false)
 		if not _prepare_fpv():
 			_fpv_toggle.set_pressed_no_signal(false)
 			_torso_toggle.disabled = true
+	_sync_visibility()
+
+func _toggle_arms(_enabled: bool) -> void:
+	if _fpv_toggle.button_pressed and _torso_toggle.button_pressed and not _prepare_fpv():
+		_arms_toggle.set_pressed_no_signal(false)
+		_toggle_torso(true)
 	_sync_visibility()
 
 func _eligible_fpv() -> bool:
@@ -218,7 +232,16 @@ func _sync_visibility() -> void:
 	_fpv_active = false
 	if _fpv!=null:
 		_fpv_active = _fpv.update(get_viewport().get_camera_3d(),_eligible_fpv())
-		_fpv_status.text = ("FPV : torse et jambes" if _torso_toggle.button_pressed else "FPV : jambes personnalisées") if _fpv_active else "FPV : repli · "+_fpv.reason
+		var arms: bool = _fpv.status().get("arms",false)
+		# Enter an experimental full candidate only after several successive
+		# safe evaluations; unsafe poses always revert immediately.
+		if arms:
+			_arms_safe_frames = mini(_arms_safe_frames+1,6) if _fpv_active else 0
+			if _arms_safe_frames<6:
+				_fpv_active = false
+				if is_instance_valid(_fpv.node()):
+					_fpv.node().hide()
+		_fpv_status.text = ("FPV : corps et bras" if arms else "FPV : torse et jambes" if _torso_toggle.button_pressed else "FPV : jambes personnalisées") if _fpv_active else "FPV : repli · "+(_fpv.reason if not _fpv.reason.is_empty() else "stabilisation")
 	if _fpv_active:
 		for node: MeshInstance3D in _fpv_originals:
 			if is_instance_valid(node):
@@ -281,7 +304,7 @@ func _build_overlay() -> void:
 		if event is InputEventKey:
 			toggle = event.as_text()+" : "+toggle
 			break
-	help.text = "Déplacements / saut / sprint : commandes FPS habituelles\n"+toggle+" · Échap : libérer la souris\nProfil TPS · FPV jambes expérimentale en option · cheveux rigides"
+	help.text = "Déplacements / saut / sprint : commandes FPS habituelles\n"+toggle+" · Échap : libérer la souris\nProfil TPS · FPV personnalisée expérimentale · cheveux rigides"
 	panel.add_child(help)
 	_status_label = Label.new()
 	panel.add_child(_status_label)
@@ -303,6 +326,11 @@ func _build_overlay() -> void:
 	_torso_toggle.disabled = true
 	_torso_toggle.toggled.connect(_toggle_torso)
 	panel.add_child(_torso_toggle)
+	_arms_toggle = CheckBox.new()
+	_arms_toggle.text = "Inclure les bras (sans arme, exp.)"
+	_arms_toggle.disabled = true
+	_arms_toggle.toggled.connect(_toggle_arms)
+	panel.add_child(_arms_toggle)
 	_fpv_status = Label.new()
 	_fpv_status.text = "FPV : mannequin standard"
 	panel.add_child(_fpv_status)
