@@ -11,6 +11,7 @@ const GuideBackend = preload("res://systems/character/groom/rendering/guide_prev
 const LegacyBackend = preload("res://systems/character/groom/legacy/human_hair.gd")
 const Roots = preload("res://systems/character/groom/anatomy/scalp_root_set.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
+const ResidentLod = preload("res://systems/character/groom/rendering/avatar_resident_hair_lod.gd")
 const PoseFrame = preload("res://systems/character/human_pose_frame.gd")
 
 var model: Node3D
@@ -30,6 +31,7 @@ var _resident: Array[Node3D] = []
 var _resident_rest: Array[Transform3D] = []
 var _reference_head: Transform3D = Transform3D.IDENTITY
 var _frame: PoseFrame
+var _hair_lod: ResidentLod
 
 ## Entry point for the shared character profile. This preview deliberately
 ## uses a bounded physical-scale representation, not the Studio master.
@@ -196,6 +198,41 @@ func publish_pose(delta_seconds: float = 0.0) -> bool:
 	pose_updates += 1
 	return true
 
+## Explicit opt-in. The full prepared renderer stays active while CPU
+## candidates are packed. The caller pumps once per frame after pose updates.
+func prepare_hair_lods() -> bool:
+	if not ready_to_sample or hair_mode!="gpu_ribbon_rigid" or not groom_backend is GuideBackend:
+		return false
+	if _hair_lod!=null:
+		return true
+	var backend: GuideBackend = groom_backend
+	var source: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
+	var candidate := ResidentLod.new()
+	if not candidate.begin(backend._ribbon_node,source,backend._ribbon_metrics.bounds,backend.advanced_hair_material):
+		return false
+	_hair_lod = candidate
+	return true
+
+func update_hair_lod(camera: Camera3D) -> int:
+	if _hair_lod==null:
+		return 0
+	_hair_lod.poll()
+	return _hair_lod.update(camera)
+
+func hair_lod_status() -> Dictionary:
+	return _hair_lod.status() if _hair_lod!=null else {"state":"idle","level":0,"visible_fibers":status_source_count()}
+
+func status_source_count() -> int:
+	return groom_backend.fiber_stats.get("fibers",0) if groom_backend is GuideBackend else 0
+
+func disable_hair_lods() -> void:
+	if _hair_lod!=null:
+		_hair_lod.clear()
+		_hair_lod = null
+
+func _exit_tree() -> void:
+	disable_hair_lods()
+
 func clips() -> PackedStringArray:
 	return retarget.clips() if ready_to_sample else PackedStringArray()
 
@@ -232,7 +269,7 @@ func status() -> Dictionary:
 	return {"ready":ready_to_sample,"hair_mode":hair_mode,"fallback_reason":fallback_reason,
 		"prepare_ms":prepare_ms,"pose_updates":pose_updates,"resident_nodes":_resident.size(),
 		"source_count":stats.get("fibers",0),"source_token":groom_backend._ribbon_source_token if groom_backend is GuideBackend else 0,
-		"hair_stats":stats,"rigid_hair":hair_mode!="anatomy" and hair_mode!="none"}
+		"hair_stats":stats,"hair_lod":hair_lod_status(),"rigid_hair":hair_mode!="anatomy" and hair_mode!="none"}
 
 func _release_model() -> void:
 	groom_backend = null
@@ -244,6 +281,7 @@ func _release_model() -> void:
 	skeleton = null
 
 func clear() -> void:
+	disable_hair_lods()
 	ready_to_sample = false
 	if retarget!=null and is_instance_valid(retarget._donor):
 		retarget._donor.free()

@@ -18,6 +18,8 @@ var _draw_layers: Dictionary = {}
 var _ready_lab: bool = false
 var _status_label: Label
 var _return_button: Button
+var _lod_toggle: CheckBox
+var _lod_status: Label
 var _pose_updates: int = 0
 @onready var player: FpsController = $Player
 @onready var visual: CharacterVisual = $Player/CharacterVisual
@@ -76,6 +78,9 @@ func _prepare_avatar(candidate: RefCounted) -> bool:
 	if is_instance_valid(avatar):
 		avatar.free()
 	avatar = next
+	_lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
+	if _lod_toggle.button_pressed and not avatar.prepare_hair_lods():
+		_lod_toggle.set_pressed_no_signal(false)
 	pose_bridge = bridge
 	fallback_reason = ""
 	_pose_updates = 1
@@ -115,6 +120,22 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if _ready_lab:
 		_sync_visibility()
+		if is_instance_valid(avatar) and _lod_toggle.button_pressed:
+			avatar.update_hair_lod(get_viewport().get_camera_3d())
+			var report: Dictionary = avatar.hair_lod_status()
+			_lod_status.text = "LOD expérimental : %s · %d fibres"%[report.state,report.visible_fibers]
+
+func _toggle_lod(enabled: bool) -> void:
+	if not is_instance_valid(avatar):
+		_lod_toggle.set_pressed_no_signal(false)
+		return
+	if enabled:
+		if not avatar.prepare_hair_lods():
+			_lod_toggle.set_pressed_no_signal(false)
+	else:
+		avatar.disable_hair_lods()
+		_lod_status.text = "LOD : fibres complètes"
+
 
 func _build_overlay() -> void:
 	var canvas := CanvasLayer.new()
@@ -135,6 +156,14 @@ func _build_overlay() -> void:
 	panel.add_child(help)
 	_status_label = Label.new()
 	panel.add_child(_status_label)
+	_lod_toggle = CheckBox.new()
+	_lod_toggle.text = "LOD automatique (exp.)"
+	_lod_toggle.disabled = true
+	_lod_toggle.toggled.connect(_toggle_lod)
+	panel.add_child(_lod_toggle)
+	_lod_status = Label.new()
+	_lod_status.text = "LOD : fibres complètes"
+	panel.add_child(_lod_status)
 	_return_button = Button.new()
 	_return_button.text = "Retour à l’atelier"
 	_return_button.pressed.connect(return_to_workshop)

@@ -33,3 +33,7 @@ P0 remains open. See #75. No merge to dev or changes to existing gameplay defaul
 ## Prepared source cache and exported restart
 
 See [CHARACTER_PREPARED_SOURCE_CACHE.md](CHARACTER_PREPARED_SOURCE_CACHE.md). Animated and playable profile avatars share a bounded single-slot binary source cache; cache hits skip sampling and expansion, still build GPU buffers. Linux PCK two-process restart with matching profile/cache/curve hashes passed. P0 remains open for asynchronous preparation, full resource packages and runtime LOD, FPV and sockets.
+
+## Opt-in resident avatar LOD
+
+See [CHARACTER_RESIDENT_HAIR_LOD.md](CHARACTER_RESIDENT_HAIR_LOD.md): prepare_hair_lods(), update_hair_lod(camera), hair_lod_status(), disable_hair_lods(). Worker prepares CPU candidates, main thread publishes one per poll. Near stays resident. Both experimental lab toggles default off. Cold avatar preparation and persistent GPU/LOD packages still open.

@@ -10,6 +10,8 @@ var clip_menu: OptionButton
 var play_toggle: CheckButton
 var phase: HSlider
 var status: Label
+var lod_toggle: CheckBox
+var lod_status: Label
 var _profile_key: Dictionary = {}
 var _ready_ui: bool = false
 
@@ -41,6 +43,10 @@ func _ready() -> void:
 		button.text = item[0]
 		button.pressed.connect(preview.frame.bind(item[1],item[2],true))
 		row.add_child(button)
+	lod_toggle = CheckBox.new()
+	lod_toggle.text = "LOD auto (exp.)"
+	lod_toggle.toggled.connect(_toggle_lod)
+	row.add_child(lod_toggle)
 	preview.build(layout)
 	# Replace the stage's placeholder with our reusable, owned avatar.
 	preview.model.free()
@@ -52,6 +58,8 @@ func _ready() -> void:
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(status)
+	lod_status = Label.new()
+	layout.add_child(lod_status)
 	_ready_ui = true
 	set_process(true)
 	set_profile(profile)
@@ -75,6 +83,9 @@ func set_profile(source: RefCounted) -> bool:
 	if is_instance_valid(avatar):
 		avatar.free()
 	avatar = next
+	lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
+	if lod_toggle.button_pressed and not avatar.prepare_hair_lods():
+		lod_toggle.set_pressed_no_signal(false)
 	profile = candidate
 	_profile_key = key
 	clip_menu.clear()
@@ -113,8 +124,29 @@ func scrub(value: float) -> void:
 	if is_instance_valid(avatar) and clip_menu.selected>0:
 		avatar.sample(value*avatar.retarget.duration_seconds())
 
+func _toggle_lod(enabled: bool) -> void:
+	if not is_instance_valid(avatar):
+		return
+	if enabled:
+		if not avatar.prepare_hair_lods():
+			lod_toggle.set_pressed_no_signal(false)
+	else:
+		avatar.disable_hair_lods()
+	_update_lod_status()
+
+func _update_lod_status() -> void:
+	if not is_instance_valid(avatar):
+		return
+	var report: Dictionary = avatar.hair_lod_status()
+	lod_status.text = "LOD : %s · %d fibres · niveau %d (réduction de densité expérimentale)"%[report.state,report.visible_fibers,report.level]
+
 func _process(delta: float) -> void:
-	if not is_instance_valid(avatar) or not play_toggle.button_pressed or clip_menu.selected<=0:
+	if not is_instance_valid(avatar):
+		return
+	if lod_toggle.button_pressed:
+		avatar.update_hair_lod(preview.camera)
+		_update_lod_status()
+	if not play_toggle.button_pressed or clip_menu.selected<=0:
 		return
 	if not avatar.advance(delta):
 		play_toggle.set_pressed_no_signal(false)

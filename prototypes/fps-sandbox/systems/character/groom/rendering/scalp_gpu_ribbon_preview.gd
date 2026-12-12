@@ -146,6 +146,17 @@ static func build(curves: Dictionary, widths: Dictionary, radius: float, materia
 	var packed: Dictionary = pack(curves,widths,radius,visual_scale,variation,pins)
 	if packed.is_empty():
 		return {}
+	var result: Dictionary = build_packed(packed,material)
+	if not result.is_empty():
+		result.build_ms = (Time.get_ticks_usec()-start)/1000.0
+	return result
+
+## Main-thread publication of trusted internal pack() output. Never pass a
+## disk/network document here. Worker threads may pack but not create nodes.
+static func build_packed(packed: Dictionary, material: ShaderMaterial) -> Dictionary:
+	if material==null or packed.is_empty():
+		return {}
+	var start: int = Time.get_ticks_usec()
 	var size: Vector2i = packed.size
 	var data: PackedFloat32Array = packed.data
 	var image: Image = Image.create_from_data(size.x,size.y,false,Image.FORMAT_RGBAF,data.to_byte_array())
