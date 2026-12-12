@@ -33,6 +33,7 @@ func _run() -> void:
 	_check_corrupt_file_falls_back()
 	_check_legacy_binding_migration()
 	await _check_device_capture_and_reset()
+	await _check_chords_and_glyphs()
 	await _check_main_menu_navigation()
 	await _check_settings_menu_writes_owners()
 	await _check_invert_look()
@@ -221,6 +222,181 @@ func _check_device_capture_and_reset() -> void:
 	menu.queue_free()
 	await process_frame
 	_preferences.reset_controls()
+
+
+## Glyphs and chords live on the same page: the glyph family must restyle the
+## binding prompts, and a chord capture must stay scoped to one pad without
+## touching the simple bindings it complements.
+func _check_chords_and_glyphs() -> void:
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	var tabs := menu._tabs as TabContainer
+	tabs.current_tab = 3
+	await process_frame
+	var gamepad := InputBindings.Device.GAMEPAD
+	var jump_button: Button = menu._binding_buttons[gamepad][&"jump"]
+	_expect(jump_button.icon != null, "Gamepad bindings show a rasterised glyph")
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A gamepad profile starts with Automatic glyphs")
+	menu._glyph_family.select(1)
+	menu._glyph_family.item_selected.emit(1)
+	_expect(menu._glyphs.family == GamepadGlyphs.Family.XBOX and jump_button.icon != null
+		and jump_button.accessibility_name.contains("Bouton A")
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_XBOX,
+		"The Xbox selection forces Xbox glyphs and stores the family")
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	_expect(menu._glyphs.family == GamepadGlyphs.Family.PLAYSTATION
+		and jump_button.accessibility_name.contains("croix")
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The PlayStation selection forces PlayStation glyphs and stores the family")
+	_expect(_preferences.save() == OK, "The glyph family writes with the gamepad settings")
+	var persisted := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
+	var stored_gamepad: Dictionary = persisted.get("gamepad", {})
+	_expect(int(stored_gamepad.get("glyph_family", -1)) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The glyph family is persisted in the gamepad section")
+	var reloaded := _reload_preferences()
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The glyph family survives a preferences reload")
+	reloaded.set_gamepad_value(&"glyph_family", 7)
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"An out-of-enum glyph family falls back to Automatic")
+	reloaded.set_gamepad_value(&"glyph_family", 1.0)
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_XBOX,
+		"An integral stored value is accepted as a glyph family")
+	reloaded.free()
+	var reopened := SettingsMenu.new()
+	root.add_child(reopened)
+	await process_frame
+	_expect(reopened._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_PLAYSTATION
+		and reopened._glyphs.family == GamepadGlyphs.Family.PLAYSTATION,
+		"A new settings screen restores the stored glyph family")
+	reopened.queue_free()
+	await process_frame
+	var settings_probe := GamepadSettings.new()
+	settings_probe.load_data({"glyph_family": "xbox"})
+	_expect(int(settings_probe.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A malformed stored glyph family falls back to Automatic")
+	settings_probe.load_data({"glyph_family": 2.5})
+	_expect(int(settings_probe.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A fractional glyph family is rejected")
+	menu._glyph_family.select(0)
+	menu._glyph_family.item_selected.emit(0)
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
+		and jump_button.icon != null, "Automatic glyphs keep a fallback without a detected pad")
+
+	var editor := menu._chord_editor as GamepadChordEditor
+	if not _expect(editor != null, "The Manette page exposes a chord editor"):
+		menu.queue_free()
+		return
+	_select_chord_action(editor, &"jump")
+	await _activate_button(editor._capture_button)
+	_expect(editor.is_capturing() and _preferences.is_chord_capture_active(),
+		"Starting a chord capture gates the chord runtime")
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_expect(editor._steps.size() == 1, "Holding a modifier records the first step")
+	_press_pad(JOY_BUTTON_A, 3)
+	_expect(editor._steps.size() == 1 and editor._status.text.contains("Même manette"),
+		"A second pad cannot join the chord being captured")
+	_press_pad(JOY_BUTTON_A, 2)
+	_expect(editor._steps.size() == 2, "The trigger from the pinned pad completes the sequence")
+	_press_pad(JOY_BUTTON_START, 2)
+	var chord := _preferences.chord_for(&"jump")
+	_expect(not editor.is_capturing() and not _preferences.is_chord_capture_active()
+		and chord.size() == 2, "Start confirms and writes the chord")
+	_expect(editor._status.text.contains("enregistré"), "The editor reports the saved chord")
+	_expect(_send_pad(JOY_BUTTON_A, &"jump"), "A chord never replaces the simple binding")
+	_expect(jump_button.tooltip_text.contains("Combo"), "The binding row advertises its chord")
+	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
+	var stored_chords: Dictionary = stored.get("chords", {})
+	_expect(stored_chords.has("jump"), "The chord is persisted with the preferences")
+	var automatic_chip := editor._combo_row.get_child(0) as TextureRect
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	var playstation_chip := editor._combo_row.get_child(0) as TextureRect
+	_expect(automatic_chip != null and playstation_chip != null
+		and playstation_chip.texture != automatic_chip.texture,
+		"The chord chips follow the selected glyph family")
+	menu._glyph_family.select(0)
+	menu._glyph_family.item_selected.emit(0)
+
+	_select_chord_action(editor, &"interact")
+	await _activate_button(editor._capture_button)
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_A, 2)
+	_press_pad(JOY_BUTTON_START, 2)
+	_expect(_preferences.chord_for(&"interact").is_empty()
+		and editor._status.text.contains("refusé"),
+		"A duplicate sequence is refused without displacing the first chord")
+
+	_select_chord_action(editor, &"jump")
+	await _activate_button(editor._capture_button)
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_Y, 2)
+	_press_pad(JOY_BUTTON_START, 2)
+	_expect(editor._retry_button.visible and editor._status.text.contains("Conflit")
+		and editor._status.text.contains(SettingsMenu._label_for(editor._conflict_action)),
+		"A trigger already owned by another action is reported as a named conflict")
+	_expect(GamepadChords.sequence_equal(_preferences.chord_for(&"jump"), chord),
+		"The conflicting chord is not written before the player decides")
+	await _activate_button(editor._retry_button)
+	_expect(_preferences.chord_for(&"jump").size() == 2 and not editor._retry_button.visible,
+		"The player can accept the trigger overlap explicitly")
+	await _activate_button(editor._clear_button)
+	_expect(_preferences.chord_for(&"jump").is_empty() and editor._status.text.contains("effacé"),
+		"Effacer le combo removes the chord")
+
+	_select_chord_action(editor, &"reload")
+	await _activate_button(editor._capture_button)
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_BACK, 2)
+	_expect(not editor.is_capturing() and not _preferences.is_chord_capture_active()
+		and _preferences.chord_for(&"reload").is_empty()
+		and editor._status.text.contains("annulée"),
+		"Select cancels a chord capture without writing anything")
+
+	_select_chord_action(editor, &"jump")
+	await _activate_button(editor._capture_button)
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_GUIDE, 2)
+	_press_pad(JOY_BUTTON_START, 2)
+	_expect(_preferences.chord_for(&"jump").size() == 2, "A fresh chord is stored before the reset")
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"A forced glyph family is stored before the gamepad reset")
+	var page := tabs.get_tab_control(3)
+	await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
+	_expect(_preferences.chord_for(&"jump").is_empty() and menu._chord_editor != null
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
+		and menu._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"Resetting the gamepad clears chords and returns the glyphs to Automatic")
+	menu.queue_free()
+	await process_frame
+	_preferences.reset_controls()
+
+
+func _select_chord_action(editor: GamepadChordEditor, action: StringName) -> void:
+	var index := editor._actions.find(action)
+	if index < 0:
+		_expect(false, "The chord editor lists %s" % action)
+		return
+	editor._action_choice.select(index)
+	editor._action_choice.item_selected.emit(index)
+
+
+## One raw press/release: the capture only reads the press, and the release
+## keeps the injected Input state clean for the next assertion.
+func _press_pad(button: JoyButton, device: int) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = device
+	event.button_index = button
+	event.pressed = true
+	_inject(event)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	_inject(release)
 
 
 func _activate_button(button: Button) -> void:

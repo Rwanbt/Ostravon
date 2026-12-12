@@ -29,6 +29,12 @@ const DISPLAY_TAB := "Affichage"
 const GAMEPAD_TAB := "Manette"
 const LABEL_COLUMN_WIDTH := 220
 const READOUT_MINIMUM_WIDTH := 150
+## Gamepad prompts show a rasterised symbol; the text stays as the accessible
+## fallback and for controllers without a known glyph.
+const BINDING_GLYPH_SIZE := 24
+## Order matches GamepadSettings.GLYPH_FAMILY_* so the OptionButton index is the
+## stored enum value.
+const GLYPH_FAMILY_LABELS: Array[String] = ["Automatique", "Xbox", "PlayStation"]
 
 const DISPLAY_CONFIRM_SECONDS: float = 12.0
 const WINDOW_MODE_LABELS := {&"windowed": "Fenêtré", &"borderless": "Plein écran fenêtré",
@@ -51,16 +57,23 @@ var _context_title: Label
 var _context_description: Label
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
+var _glyphs: GamepadGlyphs = null
+var _glyph_family: OptionButton = null
+var _chord_editor: GamepadChordEditor = null
 var _waiting_device: InputBindings.Device
 var _invert_mouse: CheckButton
 var _waiting_action: StringName = &""
 var _confirm_bar: HBoxContainer
 var _confirm_label: Label
+var _confirm_keep: Button
+var _display_previous_focus: Control
 var _confirm_timer: Timer
 
 
 func _ready() -> void:
 	_preferences = get_node_or_null("/root/Preferences") as PlayerPreferences
+	_glyphs = GamepadGlyphs.new()
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	theme = load(MENU_THEME) as Theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	custom_minimum_size = Vector2.ZERO
@@ -294,13 +307,32 @@ func is_capturing() -> bool:
 	return _waiting_action != &""
 
 
+## True while the chord editor owns the pad, which also gates the chord runtime.
+func is_chord_capturing() -> bool:
+	return _chord_editor != null and _chord_editor.is_capturing()
+
+
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
+		return
+	if is_chord_capturing():
+		# The chord is pad-only, but mouse stays available so its cancel button
+		# can be clicked; the editor ignores every non-gamepad event.
+		if not event is InputEventMouse:
+			_chord_editor.handle_input(event)
+			get_viewport().set_input_as_handled()
 		return
 	if is_capturing():
 		_capture_binding(event)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event is InputEventJoypadButton \
+			and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -344,10 +376,10 @@ func _build_confirm_bar(layout: VBoxContainer) -> void:
 	_confirm_label = Label.new()
 	_confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_bar.add_child(_confirm_label)
-	var keep := Button.new()
-	keep.text = "Conserver"
-	keep.pressed.connect(_keep_display)
-	_confirm_bar.add_child(keep)
+	_confirm_keep = Button.new()
+	_confirm_keep.text = "Conserver"
+	_confirm_keep.pressed.connect(_keep_display)
+	_confirm_bar.add_child(_confirm_keep)
 	var revert := Button.new()
 	revert.text = "Annuler"
 	revert.pressed.connect(_revert_display)
@@ -365,8 +397,10 @@ func _build_confirm_bar(layout: VBoxContainer) -> void:
 func _set_display_with_confirmation(key: StringName, value: Variant) -> void:
 	if _preferences:
 		_preferences.preview_display(key, value)
+	_display_previous_focus = get_viewport().gui_get_focus_owner()
 	_confirm_timer.start(DISPLAY_CONFIRM_SECONDS)
 	_confirm_bar.show()
+	_confirm_keep.grab_focus()
 
 
 func _keep_display() -> void:
@@ -374,6 +408,9 @@ func _keep_display() -> void:
 	if _preferences:
 		_preferences.confirm_display()
 	_confirm_bar.hide()
+	if is_instance_valid(_display_previous_focus) and _display_previous_focus.is_visible_in_tree():
+		_display_previous_focus.grab_focus()
+	_display_previous_focus = null
 
 
 func _revert_display() -> void:
@@ -381,7 +418,10 @@ func _revert_display() -> void:
 	if _preferences:
 		_preferences.revert_display()
 	_confirm_bar.hide()
+	_display_previous_focus = null
 	_build_display_tab()
+	if is_visible_in_tree() and _tabs.current_tab == 0:
+		_navigation_buttons[0].grab_focus()
 
 
 func _process(_delta: float) -> void:
@@ -479,36 +519,129 @@ func _build_audio_tab() -> void:
 
 # --- Gamepad ---------------------------------------------------------------
 
+## Labels, steps and units of every tuning row live in this module; the slider
+## bounds stay in GamepadSettings.RANGES, so the screen can neither offer a
+## value the model clamps nor hide part of the range it accepts.
+const GAMEPAD_TUNING := preload("res://ui/menus/gamepad_tuning_panel.gd")
+const GAMEPAD_CHORDS := preload("res://ui/menus/gamepad_chord_editor.gd")
+
+
 func _build_gamepad_tab() -> void:
 	var rows := _tab(GAMEPAD_TAB)
 	var device := InputBindings.Device.GAMEPAD
 	_reset_button(rows, "Rétablir les réglages et commandes manette", device)
-	_heading(rows, "Réglages de visée")
-	_slider(rows, "Zone morte du stick", 0.0, 0.6, 0.02, _gamepad_value(&"deadzone_inner"),
-		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
-		func(value: float): _store_gamepad(&"deadzone_inner", value))
-	_slider(rows, "Zone morte externe", 0.4, 1.0, 0.02, _gamepad_value(&"deadzone_outer"),
-		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
-		func(value: float): _store_gamepad(&"deadzone_outer", value))
-	_slider(rows, "Courbe de réponse", 1.0, 3.0, 0.05, _gamepad_value(&"curve"),
-		func(value: float) -> String: return "%.2f" % value,
-		func(value: float): _store_gamepad(&"curve", value))
-	for stage in GamepadSettings.AIM_STAGES:
-		_slider(rows, "Vitesse de visée · %s" % _STAGE_LABELS[stage], 20.0, 500.0, 5.0,
-			_gamepad_value(StringName("look_speed_%s" % stage)),
-			func(value: float) -> String: return "%d °/s" % roundi(value),
-			func(value: float): _store_gamepad(StringName("look_speed_%s" % stage), value))
-	for axis in [&"invert_x", &"invert_y"]:
-		var toggle := CheckButton.new()
-		toggle.text = "Inverser l'axe horizontal" if axis == &"invert_x" else "Inverser l'axe vertical"
-		toggle.button_pressed = bool(_gamepad_value(axis))
-		toggle.toggled.connect(func(enabled: bool): _store_gamepad(axis, enabled))
-		rows.add_child(toggle)
+	_build_glyph_family(rows)
+	for key in GAMEPAD_TUNING.unknown_keys():
+		push_warning("Tuning row %s has no gamepad setting; it is not drawn." % key)
+	for section in GAMEPAD_TUNING.SECTIONS:
+		_build_tuning_section(rows, section)
 	_build_bindings(rows, device)
+	_build_chord_editor(rows)
 
 
-const _STAGE_LABELS: Dictionary[StringName, String] = {
-	&"hip": "hanche", &"ads": "visée"}
+func _build_chord_editor(rows: VBoxContainer) -> void:
+	_chord_editor = GAMEPAD_CHORDS.new() as GamepadChordEditor
+	_chord_editor.name = "ChordEditor"
+	rows.add_child(_chord_editor)
+	_chord_editor.setup(_preferences, _glyphs,
+		func(action: StringName) -> String: return _label_for(action))
+	_chord_editor.changed.connect(_on_chords_changed)
+
+
+func _on_chords_changed() -> void:
+	_refresh_bindings(InputBindings.Device.GAMEPAD)
+
+
+## The family changes only the visuals and the accessible names: the next
+## prompt rebuild reads the stored enum. Order matches GamepadSettings
+## GLYPH_FAMILY_* values, so the OptionButton index is the stored value.
+func _build_glyph_family(rows: VBoxContainer) -> void:
+	_glyph_family = _choice(rows, "Visuels de manette", GLYPH_FAMILY_LABELS,
+		_stored_glyph_family())
+	_glyph_family.tooltip_text = "Style des symboles affichés dans les assignations manette."
+	_glyph_family.item_selected.connect(_on_glyph_family_selected)
+	_note(rows, "Le mode automatique suit la manette détectée. Xbox et PlayStation forcent leur style ; ce choix est enregistré avec les réglages manette et « Rétablir les réglages et commandes manette » le ramène à Automatique.")
+	_apply_glyph_family()
+
+
+func _on_glyph_family_selected(index: int) -> void:
+	_store_gamepad(&"glyph_family", index)
+	_apply_glyph_family()
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	if _stored_glyph_family() == GamepadSettings.GLYPH_FAMILY_AUTO:
+		_apply_glyph_family()
+
+
+func _stored_glyph_family() -> int:
+	return int(_gamepad_value(&"glyph_family"))
+
+
+func _apply_glyph_family() -> void:
+	if _glyphs == null:
+		return
+	match _stored_glyph_family():
+		GamepadSettings.GLYPH_FAMILY_XBOX:
+			_glyphs.select_family(GamepadGlyphs.Family.XBOX)
+		GamepadSettings.GLYPH_FAMILY_PLAYSTATION:
+			_glyphs.select_family(GamepadGlyphs.Family.PLAYSTATION)
+		_:
+			_glyphs.follow_device()
+	if _binding_buttons.has(InputBindings.Device.GAMEPAD):
+		_refresh_bindings(InputBindings.Device.GAMEPAD)
+	if _chord_editor != null:
+		_chord_editor.refresh_glyphs()
+
+
+func _build_tuning_section(rows: VBoxContainer, section: Dictionary) -> void:
+	_heading(rows, String(section["title"]))
+	var note := String(section.get("note", ""))
+	if not note.is_empty():
+		_note(rows, note)
+	var gate_key: StringName = &""
+	var gate: CheckButton = null
+	var entries: Array = section["rows"]
+	for row: Dictionary in entries:
+		var key: StringName = row["key"]
+		if GAMEPAD_TUNING.is_toggle(row):
+			gate = _build_tuning_toggle(rows, row)
+			gate_key = key
+			continue
+		var slider := _build_tuning_slider(rows, row)
+		if slider != null and row.has("enabled_by") and gate != null \
+				and StringName(row["enabled_by"]) == gate_key:
+			_gate_tuning_slider(gate, slider)
+
+
+func _build_tuning_slider(rows: VBoxContainer, row: Dictionary) -> HSlider:
+	var key: StringName = row["key"]
+	if not GamepadSettings.RANGES.has(key):
+		push_warning("No range for gamepad setting %s; row skipped." % key)
+		return null
+	var span: Vector2 = GAMEPAD_TUNING.span(key)
+	return _slider(rows, String(row["label"]), span.x, span.y, float(row["step"]),
+		float(_gamepad_value(key)),
+		func(value: float) -> String: return GAMEPAD_TUNING.format(key, value),
+		func(value: float): _store_gamepad(key, value))
+
+
+func _build_tuning_toggle(rows: VBoxContainer, row: Dictionary) -> CheckButton:
+	var key: StringName = row["key"]
+	var toggle := CheckButton.new()
+	toggle.text = String(row["label"])
+	toggle.button_pressed = bool(_gamepad_value(key))
+	toggle.toggled.connect(func(enabled: bool): _store_gamepad(key, enabled))
+	rows.add_child(toggle)
+	return toggle
+
+
+## A time-based stage whose flag is off never reaches the model, so its two
+## sliders stay visible (their stored values still apply when it is enabled) but
+## stop accepting edits that would look live.
+func _gate_tuning_slider(gate: CheckButton, slider: HSlider) -> void:
+	slider.editable = gate.button_pressed
+	gate.toggled.connect(func(enabled: bool): slider.editable = enabled)
 
 
 func _gamepad_value(key: StringName) -> Variant:
@@ -583,6 +716,38 @@ func _refresh_bindings(device: InputBindings.Device) -> void:
 		var button: Button = _binding_buttons[device][action]
 		button.text = labels[0] if not labels.is_empty() else "Non assignée"
 		button.tooltip_text = " · ".join(labels)
+		if device == InputBindings.Device.GAMEPAD:
+			_style_binding_glyph(button, events)
+			_append_chord_tooltip(button, action)
+
+
+## A chord is an alternate activation, so the simple binding row advertises it
+## without changing its own label.
+func _append_chord_tooltip(button: Button, action: StringName) -> void:
+	var sequence := _preferences.chord_for(action) if _preferences else []
+	var parts := PackedStringArray()
+	for primitive: Dictionary in sequence:
+		var event := InputBindings.from_data(primitive)
+		parts.append(InputBindings.describe(event) if event != null
+			else GamepadChords.format_primitive(primitive))
+	if not parts.is_empty():
+		button.tooltip_text = ("%s\nCombo : %s" % [button.tooltip_text, " → ".join(parts)]).strip_edges()
+
+
+func _style_binding_glyph(button: Button, events: Array[InputEvent]) -> void:
+	button.icon = null
+	button.accessibility_name = ""
+	if events.is_empty() or _glyphs == null:
+		return
+	button.icon = _glyphs.texture_for_event(events[0], BINDING_GLYPH_SIZE)
+	button.expand_icon = false
+	var descriptions := PackedStringArray()
+	for event in events:
+		var description := _glyphs.accessibility_text_for_event(event)
+		if not description.is_empty():
+			descriptions.append(description)
+	if not descriptions.is_empty():
+		button.accessibility_name = " ou ".join(descriptions)
 
 
 func _begin_capture(action: StringName, device: InputBindings.Device) -> void:
@@ -610,6 +775,8 @@ func _capture_binding(event: InputEvent) -> void:
 
 
 func _cancel_capture() -> void:
+	if _chord_editor != null:
+		_chord_editor.cancel_capture()
 	if not is_capturing():
 		return
 	_waiting_action = &""
@@ -665,6 +832,7 @@ func _tab(title: String) -> VBoxContainer:
 ## tab page itself, which would collapse to zero height.
 static func _fill(page: VBoxContainer) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

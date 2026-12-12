@@ -6,6 +6,9 @@ extends RefCounted
 ## bindings. There is no aim assist: the former policy only damped partial
 ## deflections whatever the target (a hidden slowdown).
 ##
+## The same profile also stores the gamepad glyph family, because the symbol
+## style belongs to the controller the player uses and resets with its tuning.
+##
 ## WHY a separate owner: the bindings live in the InputMap and are rebindable
 ## per action, while these values describe how an analogue stick is turned into
 ## a look rate. Mixing them would make a rebind rewrite tuning, and a tuning
@@ -37,7 +40,20 @@ const DEFAULTS := {
 	&"look_boost_delay": 0.35,
 	&"look_boost_ramp": 0.2,
 	&"look_boost_multiplier": 1.0,
+	&"glyph_family": 0,
 }
+
+## Visual family used by the gamepad prompts, persisted with the conditioning so
+## a player keeps the symbols of their own controller. AUTO follows the pad
+## detected by GamepadGlyphs; the two other values force a family. The stored
+## value is an enum, never a free number: sanitised() rejects anything else and
+## falls back to AUTO, which reset_gamepad() also restores.
+const GLYPH_FAMILY_AUTO: int = 0
+const GLYPH_FAMILY_XBOX: int = 1
+const GLYPH_FAMILY_PLAYSTATION: int = 2
+const GLYPH_FAMILIES: Array[int] = [
+	GLYPH_FAMILY_AUTO, GLYPH_FAMILY_XBOX, GLYPH_FAMILY_PLAYSTATION,
+]
 
 const RANGES := {
 	&"deadzone_inner": Vector2(0.0, 0.6),
@@ -85,6 +101,11 @@ static func sanitised(key: StringName, value: Variant) -> Variant:
 	if not SettingsValues.is_finite_number(value):
 		return fallback
 	var number := float(value)
+	if key == &"glyph_family":
+		var family := int(number)
+		if float(family) != number or not GLYPH_FAMILIES.has(family):
+			return fallback
+		return family
 	if RANGES.has(key):
 		var span: Vector2 = RANGES[key]
 		return clampf(number, span.x, span.y)
