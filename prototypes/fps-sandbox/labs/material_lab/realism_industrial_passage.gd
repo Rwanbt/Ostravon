@@ -37,7 +37,7 @@ static func pipe(p:Node3D,n:String,a:Vector3,b:Vector3,r:float,m:Material)->void
 	v.position=(a+b)*0.5
 	v.quaternion=Quaternion(Vector3.UP,(b-a).normalized())
 
-static func build(lib:Dictionary,weathered:bool)->Node3D:
+static func build(lib:Dictionary,weathered:bool,worn:bool=false)->Node3D:
 	if not lib.has_all(["concrete_fine","concrete_cast","asphalt_road","aluminum_painted","steel_plate"]):
 		return null
 	var root:=Node3D.new()
@@ -52,12 +52,12 @@ static func build(lib:Dictionary,weathered:bool)->Node3D:
 				"width":0.22,"length":2.5,"strength":0.85})
 	var concrete:=material(lib,"concrete_cast",{"stochastic":true,"weathering_anchors":anchors,
 		"weathering_strength":1.0 if weathered else 0.0,"weathering_splash":0.8,
-		"weathering_splash_height":0.42,"ground_y":0.145})
+		"weathering_splash_height":0.42,"ground_y":0.145,"dust_strength":0.65 if worn else 0.0,"dust_upward":0.65,"dust_splash":0.8,"dust_splash_height":0.35})
 	if concrete==null:
 		root.free()
 		return null
-	var fine:=material(lib,"concrete_fine",{"stochastic":true})
-	var asphalt:=material(lib,"asphalt_road",{"stochastic":true})
+	var fine:=material(lib,"concrete_fine",{"stochastic":true,"dust_strength":0.65 if worn else 0.0,"dust_upward":0.85,"dust_splash":0.0,"dust_traffic":Vector4(0,0.65,2.4,1.3)})
+	var asphalt:=material(lib,"asphalt_road",{"stochastic":true,"dust_strength":0.55 if worn else 0.0,"dust_upward":0.85,"dust_splash":0.0,"dust_traffic":Vector4(0,3.8,2.5,4.0)})
 	if fine==null or asphalt==null:
 		root.free()
 		return null
@@ -115,7 +115,7 @@ static func build(lib:Dictionary,weathered:bool)->Node3D:
 	box(root,"DoorLintel",Vector3(5.15,0.20,0.23),Vector3(0,3.15,-1.41),graphite,0.014)
 	box(root,"DoorBack",Vector3(4.83,2.98,0.15),Vector3(0,1.50,-1.36),rubber,0.005)
 	for x:float in [-1.21,1.21]:
-		box(root,"DoorLeaf",Vector3(2.39,2.87,0.14),Vector3(x,1.51,-1.20),painted,0.025)
+		box(root,"DoorLeaf"+str(x),Vector3(2.39,2.87,0.14),Vector3(x,1.51,-1.20),painted,0.025)
 		box(root,"KickPlate",Vector3(2.30,0.33,0.045),Vector3(x,0.27,-1.10),steel,0.006)
 		box(root,"DoorBrace",Vector3(2.28,0.09,0.06),Vector3(x,2.30,-1.10),graphite,0.005)
 		for y:float in [0.60,2.64]:
@@ -125,7 +125,7 @@ static func build(lib:Dictionary,weathered:bool)->Node3D:
 	# Service modules with physical ventilation, seals and fasteners.
 	for x:float in [-3.53,3.53]:
 		box(root,"ServiceCabinet",Vector3(1.42,2.25,0.36),Vector3(x,1.30,-1.27),graphite,0.018)
-		box(root,"CabinetPanel",Vector3(1.31,2.12,0.085),Vector3(x,1.30,-1.04),painted,0.01)
+		box(root,"CabinetPanel"+str(x),Vector3(1.31,2.12,0.085),Vector3(x,1.30,-1.04),painted,0.01)
 		box(root,"VentRecess",Vector3(1.06,0.61,0.055),Vector3(x,1.82,-0.98),rubber,0.004)
 		for i in 10:
 			box(root,"VentLouver",Vector3(1.03,0.026,0.075),Vector3(x,1.55+0.057*i,-0.94),graphite,0.003)
@@ -166,8 +166,13 @@ static func build(lib:Dictionary,weathered:bool)->Node3D:
 	# Side service walkway and small recessed equipment bays.
 	for x:float in [-4.60,4.60]:
 		for z:float in [-0.2,1.3,2.8]:
-			box(root,"SidePanel",Vector3(0.09,1.28,1.1),Vector3(x,1.55,z),painted,0.015)
+			box(root,"SidePanel"+str(x)+"_"+str(z),Vector3(0.09,1.28,1.1),Vector3(x,1.55,z),painted,0.015)
 		box(root,"SideRail",Vector3(0.10,0.10,5.4),Vector3(x*0.97,0.65,1.2),graphite,0.008)
+	if worn:
+		if not _apply_metal_wear(root,painted):
+			root.free()
+			return null
+	root.set_meta("worn",worn)
 	root.set_meta("weathered",weathered)
 	return root
 
@@ -190,3 +195,27 @@ static func set_view(camera:Camera3D,index:int)->void:
 	camera.position=p[0]
 	camera.look_at(p[1])
 	camera.fov=p[2]
+
+static func _apply_metal_wear(root:Node3D,painted:ORMMaterial3D)->bool:
+	var helper:Script=load("res://systems/materials/architecture/painted_metal_wear.gd")
+	if helper==null:
+		return false
+	var count:=0
+	for node in root.find_children("*","MeshInstance3D",true,false):
+		var mesh_node:=node as MeshInstance3D
+		if mesh_node.material_override!=painted:
+			continue
+		var half:=mesh_node.mesh.get_aabb().size*0.5
+		var zones:Array=[]
+		if String(node.name).begins_with("DoorLeaf"):
+			zones.append({"position":Vector3(half.x*0.82,-0.75,half.z),"normal":Vector3.BACK,"radius":0.18,"strength":0.85})
+			zones.append({"position":Vector3(-half.x*0.5,-half.y+0.12,half.z),"normal":Vector3.BACK,"radius":0.15,"strength":0.8})
+		elif String(node.name).begins_with("CabinetPanel"):
+			zones.append({"position":Vector3(0.48,-0.30,half.z),"normal":Vector3.BACK,"radius":0.15,"strength":0.95})
+		var mat:ShaderMaterial=helper.create_material(painted,half,{"strength":0.85,"edge_width_m":0.016,"scratch_zones":zones})
+		if mat==null:
+			return false
+		mesh_node.material_override=mat
+		count+=1
+	root.set_meta("worn_panels",count)
+	return count==10

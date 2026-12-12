@@ -20,6 +20,12 @@ uniform float mineral_grain_m : hint_range(0.002,0.008) = 0.004;
 uniform float mineral_cluster_m : hint_range(0.012,0.04) = 0.02;
 uniform float base_albedo_contrast : hint_range(0.4,1.0) = 1.0;
 uniform float base_albedo_mean : hint_range(0.0,1.0) = 0.35;
+uniform float dust_strength : hint_range(0.0,1.0) = 0.0;
+uniform float dust_upward : hint_range(0.0,1.0) = 0.65;
+uniform float dust_splash : hint_range(0.0,1.0) = 0.5;
+uniform float dust_splash_height : hint_range(0.08,0.8) = 0.24;
+uniform vec4 dust_traffic = vec4(0.0); // world XZ center, half extents (m)
+uniform float dust_traffic_strength : hint_range(0.0,1.0) = 0.9;
 uniform sampler2D depth_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float relief_uv : hint_range(0.0,0.05) = 0.0;
 uniform int pom_steps : hint_range(8,16) = 12;
@@ -31,6 +37,34 @@ void vertex() {
 float signed_band(vec3 p, float footprint, float scale, vec3 phase) {
 	float fade = 1.0 - smoothstep(0.15,0.65,footprint/scale);
 	return (2.0 * variation_noise(p/scale+phase)-1.0)*fade;
+}
+
+// Dry mineral residue: gravity-facing deposition and a separate splash
+// band. Patch values converge to their mean under minification.
+float dry_deposit(vec3 p, vec3 world_normal, float footprint, float roughness) {
+	float h = p.y-ground_y;
+	float up = smoothstep(0.45,0.88,world_normal.y);
+	float side = 1.0-smoothstep(0.20,0.75,abs(world_normal.y));
+	if (up <= 0.0 && (side <= 0.0 || h < 0.0 || h >= dust_splash_height)) {
+		return 0.0;
+	}
+	float broad = 0.5+0.5*signed_band(p,footprint,0.65,vec3(73,31,17));
+	float fine = 0.5+0.5*signed_band(p,footprint,0.085,vec3(21,97,53));
+	float patch = 0.65*broad+0.35*fine;
+	float cap = dust_splash_height*(0.50+0.50*broad);
+	float splash = side*dust_splash*(1.0-smoothstep(cap*0.12,cap,h))*step(0.0,h);
+	float floor_dust = up*dust_upward;
+	if (dust_traffic.z > 0.0 && dust_traffic.w > 0.0) {
+		// Finite horizontal exclusion, softened at the edge and limited
+		// to the authored ground level (not roofs or nearby walls).
+		vec2 q = abs(p.xz-dust_traffic.xy);
+		vec2 edge = min(dust_traffic.zw*0.5,vec2(max(0.08,footprint)));
+		vec2 inside = vec2(1.0)-smoothstep(dust_traffic.zw-edge,dust_traffic.zw,q);
+		float traffic = inside.x*inside.y*(1.0-smoothstep(0.06,0.22,abs(h)));
+		floor_dust *= 1.0-dust_traffic_strength*traffic;
+	}
+	float retention = mix(0.65,1.0,clamp(roughness,0.0,1.0));
+	return clamp(dust_strength*max(floor_dust,splash)*(0.25+0.75*patch)*retention,0.0,1.0);
 }
 
 vec2 trace_depth(vec2 uv, vec2 dx, vec2 dy, vec3 view_tangent, float distance_m) {
@@ -215,9 +249,10 @@ void fragment() {
 		color = mix(color,color*vec3(0.76,0.70,0.62),deposit);
 		orm.g = mix(orm.g,max(orm.g,0.86),deposit*0.4);
 	}
+	float wet = 0.0;
 	if (weathering_strength > 0.0 && (weathering_anchor_count > 0 || weathering_splash > 0.0)) {
 		vec3 world_normal = normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
-		float wet = anchored_moisture(p,world_normal,ground_y,footprint)*(1.0-orm.b);
+		wet = anchored_moisture(p,world_normal,ground_y,footprint)*(1.0-orm.b);
 		// Moisture is a material state, not illumination. Bounded darkening
 		// and mild smoothening; never alter AO, metallic or the base maps.
 		color *= 1.0-0.28*wet;
@@ -225,6 +260,14 @@ void fragment() {
 	}
 	if (vertex_color) {
 		color *= clamp(COLOR.rgb,vec3(0.0),vec3(1.0));
+	}
+	if (dust_strength > 0.0 && (dust_upward > 0.0 || dust_splash > 0.0)) {
+		vec3 world_normal = normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
+		float dry = dry_deposit(p,world_normal,footprint,orm.g)*(1.0-orm.b)*(1.0-wet);
+		// A thin pale, matte mineral layer, not a shadow or wet film.
+		// Keep most substrate colour and all existing AO/normal/metal data.
+		color = mix(color,vec3(0.34,0.30,0.24),0.24*dry);
+		orm.g = mix(orm.g,max(orm.g,0.94),0.35*dry);
 	}
 	ALBEDO = clamp(color*tint.rgb,vec3(0.0),vec3(1.0));
 	ROUGHNESS = orm.g;

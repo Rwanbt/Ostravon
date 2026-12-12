@@ -66,8 +66,38 @@ func _run() -> void:
 		{"base_albedo_contrast":0.39},{"base_albedo_mean":INF},{"mineral_strength":true}]:
 		_expect(Realism.create_material(native,null,options)==null,"invalid mineral control "+str(options))
 	_check_weathering(native,baseline)
+	_check_dust(native,baseline)
 	print("REALISM SURFACE ",checks," checks, ",failures," failures")
 	quit(0 if failures==0 else 1)
+
+func _check_dust(native: ORMMaterial3D, baseline: ShaderMaterial) -> void:
+	_expect(baseline.get_shader_parameter("dust_strength")==0.0,"Dry deposits default neutral")
+	var options := {"dust_strength":0.8,"dust_upward":0.75,"dust_splash":0.6,
+		"dust_splash_height":0.25,"dust_traffic":Vector4(0,0,0.6,2.0),"dust_traffic_strength":0.9}
+	var mat := Realism.create_material(native,null,options)
+	_expect(mat!=null,"Explicit dry deposition accepted")
+	if mat!=null:
+		for key: String in options:
+			_expect(mat.get_shader_parameter(key)==options[key],"Dust uniform "+key)
+		_expect(mat.get_shader_parameter("base_color_map")==native.albedo_texture
+			and mat.get_shader_parameter("normal_map")==native.normal_texture
+			and mat.get_shader_parameter("orm_map")==native.orm_texture,"Dust preserves caller maps")
+	var p := Vector3(1,0,0)
+	var outside := Realism.dust_coverage(p,Vector3.UP,0.8,options)
+	var inside := Realism.dust_coverage(Vector3.ZERO,Vector3.UP,0.8,options)
+	_expect(outside>0.2 and inside<outside*0.11,"Traffic removes floor dust locally")
+	_expect(is_equal_approx(Realism.dust_coverage(Vector3(0,1,0),Vector3.UP,0.8,options),outside),"Traffic does not clear raised surfaces")
+	_expect(Realism.dust_coverage(p,Vector3.DOWN,0.8,options)==0.0,"No underside deposition")
+	_expect(Realism.dust_coverage(Vector3(0,0.02,0),Vector3.BACK,0.8,options)>0.0
+		and Realism.dust_coverage(Vector3(0,0.25,0),Vector3.BACK,0.8,options)==0.0
+		and Realism.dust_coverage(Vector3(0,-0.01,0),Vector3.BACK,0.8,options)==0.0,"Dry splash confined above ground")
+	_expect(Realism.dust_coverage(p,Vector3.UP,0.8,options,0.9,0.9)>outside
+		and Realism.dust_coverage(p,Vector3.UP,0.1,options)<outside,"Coherent patches and texture roughness retention")
+	_expect(Realism.dust_coverage(p,Vector3.UP,0.8)==0.0,"Disabled CPU coverage")
+	for invalid: Dictionary in [{"dust_strength":NAN},{"dust_upward":1.1},{"dust_splash":true},
+		{"dust_splash_height":0.01},{"dust_traffic":Vector4(0,0,0,1)},{"dust_traffic":Vector4(0,0,31,1)},
+		{"dust_traffic":Vector4(INF,0,1,1)},{"dust_traffic_strength":-0.1},{"dust_traffic":"bad"}]:
+		_expect(Realism.create_material(native,null,invalid)==null,"Reject invalid dust option "+str(invalid))
 
 func _check_weathering(native: ORMMaterial3D, baseline: ShaderMaterial) -> void:
 	var anchor := {"position":Vector3(0,1.5,0),"normal":Vector3.BACK,

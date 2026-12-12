@@ -871,3 +871,13 @@ godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/
 ```
 
 Rapport `docs/material-evidence/industrial-context-weathering-rtx3060.json`. Captures locales `.godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-weathering-final/`.
+
+## R3/R4/R5 — Usure des peintures, poussière et éclairage indirect du sas
+
+Nouveau shader painted_metal_wear : usure irrégulière des arêtes métriques, substrat métallique aluminium approximatif, zones de rayures localisées, filtrage selon empreinte écran. Dix panneaux traités, largeur 16 mm et force 0,85. Cartes sources intactes. Dépôts secs optionnels : faces ascendantes et pieds de murs, variations monde 0,65/0,085 m, exclusion des passages et atténuation par humidité, diffuse et rugosité bornées. Pas de simulation physique ni mesure BRDF.
+
+Profil desktop expérimental SDFGI (3 cascades, cellule 15 cm) et SSR (64 pas), indépendant des matériaux. Le rendu reste trop sombre malgré le rééquilibrage ambiant. Pas de mesure causale du GI seul ni de benchmark. L'ancien avertissement de fermeture avec les sondes de réflexion reste ouvert.
+
+RTX3060 Forward+ 1280×720 : 13 captures vérifiées, comparaison sec/usure+poussière/usure avec GI et retour sec pixel-identique. 226 contrôles réussis. Galerie enrichie : 3 états, 5 angles, contrôle indépendant de l'éclairage indirect. Démarrage sans erreur ; pas de test automatisé des boutons. Le rendu reste synthétique. Pas de qualification mobile, gameplay ou promotion de maître.
+
+Rapport : docs/material-evidence/industrial-wear-dust-bounce-rtx3060.json. Captures locales : .godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-wear-balanced/. Suite : comparaison en mouvement, coût GPU, éclairage et matière moins uniforme.

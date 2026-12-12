@@ -1,0 +1,201 @@
+{
+  "qualification": "Static local industrial scene on RTX3060, not physical calibration or gameplay",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "cases": [
+      {
+        "anchors": 8,
+        "file": "dry_v0.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "318a145212e435640f3da1c595b97ebe30963641760f0ebd19b1883d1b51fc3a",
+        "ties": 48,
+        "view": 0,
+        "worn_panels": 0
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v1.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6672,
+        "sha256": "58e52d4ede0d9c756f49ea302dde8e2d5ec3f636a855e324f1208a68df23eddb",
+        "ties": 48,
+        "view": 1,
+        "worn_panels": 0
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v2.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6248,
+        "sha256": "233395217241995d7e07f688ec6751acad3bb509d80471bbc104134ef6f8ce73",
+        "ties": 48,
+        "view": 2,
+        "worn_panels": 0
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v3.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 2864,
+        "sha256": "60dd393b153e1c3f24a1a78f2ca753a7637fa378fd828bf6246b7a9e20428402",
+        "ties": 48,
+        "view": 3,
+        "worn_panels": 0
+      },
+      {
+        "anchors": 8,
+        "file": "wear_v0.png",
+        "label": "wear",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "1dfa40b026f1bd66ecd1115f666794509fcd0054121db5e20fa658e820ddd0a9",
+        "ties": 48,
+        "view": 0,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "wear_v1.png",
+        "label": "wear",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6672,
+        "sha256": "8eb7610afa3719bc3e5178672a76b2169a24bb20b607586ed4d37b92e2cb5bb3",
+        "ties": 48,
+        "view": 1,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "wear_v2.png",
+        "label": "wear",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6248,
+        "sha256": "c3008906f45487064230ce2d4568d336fc8ea425525d5ba1e21f65d9cb2da1f2",
+        "ties": 48,
+        "view": 2,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "wear_v3.png",
+        "label": "wear",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 2864,
+        "sha256": "b14f3300fb1e4026c9a14dcc40edee4c9974fddd9b1e0e598eebf157cebe097e",
+        "ties": 48,
+        "view": 3,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "bounce_v0.png",
+        "label": "bounce",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "d2c9edeeff4e6f8459f0649a11f2920465f0d08b0c4347f4fc3959758de09dc3",
+        "ties": 48,
+        "view": 0,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "bounce_v1.png",
+        "label": "bounce",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6672,
+        "sha256": "8754958534d3d8f625e3cefdf66efe43d337071295bd6452b139ed9653d192d5",
+        "ties": 48,
+        "view": 1,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "bounce_v2.png",
+        "label": "bounce",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6248,
+        "sha256": "682ffa446df5ae665f1f08dff857fadc46411c42f799d64017e75ec431ed5e99",
+        "ties": 48,
+        "view": 2,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "bounce_v3.png",
+        "label": "bounce",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 2864,
+        "sha256": "a35cbdf4406b5f11f1df3a6fb4cd69c67deac3e59431f75334da739340261792",
+        "ties": 48,
+        "view": 3,
+        "worn_panels": 10
+      },
+      {
+        "anchors": 8,
+        "file": "dry_return_v0.png",
+        "label": "dry_return",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "318a145212e435640f3da1c595b97ebe30963641760f0ebd19b1883d1b51fc3a",
+        "ties": 48,
+        "view": 0,
+        "worn_panels": 0
+      }
+    ],
+    "changed_views": 4,
+    "completed": true,
+    "control_identical": true,
+    "qualification": "Static service passage: dry reference versus dry dust and paint wear; then experimental SDFGI/SSR profile. No gameplay or performance benchmark.",
+    "renderer": "forward_plus",
+    "resolution": [
+      1280,
+      720
+    ]
+  },
+  "report_sha256": "dc4a892b3ec49b607b8754b5eed27110ae4d15fd0c39b293394479fc2061f600",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "mineral_manifest_sha256": "71a7d200c01648f07d254257118d768ad2f692fc512eb43594fbc355b8239b57",
+  "tests": {
+    "painted_metal": 32,
+    "surface_adapter": 84,
+    "mineral_joints": 19,
+    "masonry": 73,
+    "paving": 18
+  },
+  "gallery_smoke": true,
+  "wear": {
+    "panels": 10,
+    "edge_width_m": 0.016,
+    "strength": 0.85
+  },
+  "lighting": {
+    "sdfgi_cascades": 3,
+    "sdfgi_min_cell_m": 0.15,
+    "ssr_max_steps": 64,
+    "ambient_energy": 0.5
+  },
+  "limitations": [
+    "Wear and dust are approximate, authored treatments. No measured reflectance.",
+    "Lighting changes SDFGI, SSR and ambient together; still too dark.",
+    "No timed benchmark, moving camera or mobile test. Gallery startup only. Prior reflection probe shutdown warning remains unresolved.",
+    "No master promotion."
+  ]
+}
