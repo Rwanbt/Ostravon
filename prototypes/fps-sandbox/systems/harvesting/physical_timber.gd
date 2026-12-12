@@ -4,9 +4,9 @@ extends Node3D
 const TimberImpact = preload("res://systems/harvesting/timber_impact.gd")
 const Deposit = preload("res://systems/harvesting/harvest_deposit.gd")
 const Harvest = preload("res://systems/harvesting/harvest_transaction.gd")
-const INTACT = preload("res://assets/environment/forestry/ostravon-pine-intact.glb")
-const FALL_REFERENCE = preload("res://assets/environment/forestry/ostravon-pine-falling.glb")
+const TreeContract = preload("res://systems/harvesting/tree_contract.gd")
 const TimberSurface = preload("res://systems/harvesting/timber_surface.gd")
+const DEFAULT_CONTRACT_ID := "ostravon-pine"
 
 enum State { STANDING, FALLING, FALLEN, LOG_READY, EXHAUSTED }
 
@@ -15,21 +15,36 @@ const MIN_STUMP_HEIGHT := 0.22
 const MIN_LOG_LENGTH := 0.58
 const MAX_LOG_LENGTH := 2.25
 const CUT_KERF := 0.024
+# Fall mass caliper: the shipped pine is the reference. Another tree scales
+# with its base section and its height, so a thicker or taller trunk falls
+# heavier without a second hand-tuned constant.
 const FALL_MASS := 104.0
+const REFERENCE_BASE_RADIUS := 0.255
+const REFERENCE_HEIGHT := 7.7
 const HINGE_RELEASE_ANGLE := 0.32
 const HINGE_TIMEOUT := 1.15
 const STOCK_ID := "lab_wood"
 const REQUIRED_TOOL := "lab_axe"
-# The demo drops use IDs 1001â€“1003. This single lab tree reserves one ID.
-const STOCK_INSTANCE_ID := 2001
-# Godot-space offset of the falling body from the standing asset origin.
-const FALL_BODY_OFFSET := Vector3(0.060719, 2.52, 0.040492)
-# Visible bark radius of the shipped trunk, measured from its mesh: the aim
-# tolerance is counted from this surface, not from the axis.
-const TRUNK_RADIUS := 0.19
+# The demo drops use IDs 1001–1003. This single lab tree reserves 2001 by default.
+# Distinct ids keep several trees independent: the bag refuses a duplicate.
+const DEFAULT_STOCK_INSTANCE_ID := 2001
+var stock_instance_id := DEFAULT_STOCK_INSTANCE_ID
+# Per tree, read from the tree-v1 contract. They replace the values that
+# used to describe the shipped pine only.
+var fall_body_offset := Vector3.ZERO
+## Zero means: measure the bark at the struck height on this trunk.
+var aim_radius := 0.0
+var trunk_top := TrunkDamageGrid.TRUNK_TOP
+var fall_mass := FALL_MASS
+var display_name := "Pin"
+var contract: Dictionary = {}
+var contract_id := DEFAULT_CONTRACT_ID
+var _standing_trunk: MeshInstance3D
 # Lateral miss still accepted around the trunk, in metres. Reach and line of
 # sight are checked separately, so a forgiving aim never cuts through cover.
 const AIM_TOLERANCE := 0.16
+# Historical pine only. New contracts own their exact chop band.
+const HIT_CLAMP_MARGIN := 1.2
 var state: State = State.STANDING
 var accepted_chops := 0
 ## Local cut state: cells own the presentation, the aggregate gates the fall.
@@ -63,14 +78,47 @@ var _quiet_for := 0.0
 func setup(world: WorldItemField, catalog: ItemCatalog, actor: RID) -> Error:
 	_world = world
 	_actor = actor
+	if contract.is_empty() and configure_tree(DEFAULT_CONTRACT_ID) != OK:
+		return ERR_INVALID_DATA
 	return _deposit.configure(catalog, STOCK_ID, REQUIRED_TOOL, 1)
+
+
+## Resolve one tree-v1 contract. Call it before adding the tree to the scene;
+## setup() falls back to the shipped pine when nothing was chosen.
+func configure_tree(asset_id: String) -> Error:
+	var loaded := TreeContract.load_for(asset_id)
+	if loaded.is_empty():
+		return ERR_INVALID_DATA
+	contract = loaded
+	contract_id = asset_id
+	display_name = str(contract.get("display_name", asset_id))
+	var geometry: Dictionary = contract.get("geometry", {})
+	var zone: Dictionary = geometry.get("chop_zone", {})
+	fall_body_offset = TreeContract.vector3(geometry.get("fall_body_offset_godot_m", []))
+	aim_radius = float(geometry.get("aim_radius_m", 0.0))
+	trunk_top = float(zone.get("top_m", TrunkDamageGrid.TRUNK_TOP))
+	var height := float(geometry.get("height_m", REFERENCE_HEIGHT))
+	var radius := float(geometry.get("base_radius_m", REFERENCE_BASE_RADIUS))
+	# Effective mass stays a game rule; only its caliper comes from the geometry.
+	fall_mass = FALL_MASS * pow(radius / REFERENCE_BASE_RADIUS, 2.0) * (height / REFERENCE_HEIGHT)
+	grid = TrunkDamageGrid.new(TrunkDamageGrid.SECTORS, TrunkDamageGrid.BANDS, trunk_top)
+	return OK
 
 
 func _ready() -> void:
 	_standing = StaticBody3D.new()
 	_standing.name = "StandingTrunk"
 	add_child(_standing)
-	_visual = _mount(INTACT, _standing)
+	if contract.is_empty() and configure_tree(DEFAULT_CONTRACT_ID) != OK:
+		push_error("PhysicalTimber requires a tree-v1 contract")
+		return
+	var models: Dictionary = contract["models"]
+	var nodes: Dictionary = contract["nodes"]
+	_visual = _mount(load(str(models["standing"])), _standing)
+	_standing_trunk = _trunk_instance(_visual, str(nodes["standing_trunk"]))
+	if _standing_trunk == null:
+		push_error("Tree contract %s has no trunk node" % contract_id)
+		return
 	_attach_trunk_collision()
 	_label = Label3D.new()
 	_label.position = Vector3(0.56, 1.16, 0)
@@ -78,24 +126,38 @@ func _ready() -> void:
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.modulate = Color("ffe6bc")
 	add_child(_label)
-	_label.text = "Pin · 6 Hache · Frapper le tronc"
+	_label.text = "%s · 6 Hache · Frapper le tronc" % display_name
 	_effects = TimberImpact.new()
 	add_child(_effects)
-	var reference := FALL_REFERENCE.instantiate()
+	var surfaces: Dictionary = contract["surfaces"]
+	var reference := (load(str(models["falling_reference"])) as PackedScene).instantiate()
 	var reference_trunk := _trunk_instance(reference)
-	_surface = TimberSurface.new(_trunk_instance(_visual).mesh, reference_trunk.mesh.surface_get_material(2))
+	_surface = TimberSurface.new(_standing_trunk.mesh,
+		reference_trunk.mesh.surface_get_material(int(surfaces["long_grain"])),
+		int(surfaces["bark"]), int(surfaces["end_grain"]))
 	reference.free()
+	# The contract states the ring layout the cut meshes are rebuilt from; a
+	# trunk that disagrees would produce garbage notches, so it is refused here.
+	var topology: Dictionary = contract["topology"]
+	var actual: Dictionary = _surface.topology()
+	if not bool(actual["uniform"]) or int(actual["rings"]) != int(topology["trunk_rings"]) \
+			or int(actual["sectors"]) != int(topology["trunk_sectors"]):
+		push_error("Tree contract %s expects %dx%d rings, trunk has %dx%d" % [contract_id,
+			int(topology["trunk_rings"]), int(topology["trunk_sectors"]),
+			int(actual["rings"]), int(actual["sectors"])])
+		return
 
 
 # The shipped trunk mesh is the authority for the cut surface: the old capsule
 # was thinner than the visible bark (0.17 m against 0.19 m and a 0.42 m root
 # flare), so strikes landed off the wood the player was aiming at.
 func _attach_trunk_collision() -> void:
-	var instance := _trunk_instance(_visual)
-	_standing_collision = _shape(_standing, instance.mesh.create_trimesh_shape(), Vector3.ZERO)
+	_standing_collision = _shape(_standing, _standing_trunk.mesh.create_trimesh_shape(), Vector3.ZERO)
 
 
-func _trunk_instance(model: Node) -> MeshInstance3D:
+func _trunk_instance(model: Node, node_name: String = "") -> MeshInstance3D:
+	if not node_name.is_empty():
+		return model.find_child(node_name, true, false) as MeshInstance3D
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var instance := node as MeshInstance3D
 		if instance.name.to_lower().contains("trunk"):
@@ -104,10 +166,10 @@ func _trunk_instance(model: Node) -> MeshInstance3D:
 
 
 # The input adapter supplies a current, unobstructed world hit and resolved equipment.
-func strike(equipment: InventoryToolEquipment) -> Dictionary:
+func strike(equipment: InventoryToolEquipment, world_hit: Variant = null) -> Dictionary:
 	if not equipment.matches_tool(REQUIRED_TOOL):
 		return {}
-	var contact := preview_contact()
+	var contact := preview_contact(world_hit)
 	if contact.is_empty():
 		return {}
 	var point: Vector3 = contact["point"]
@@ -119,16 +181,20 @@ func strike(equipment: InventoryToolEquipment) -> Dictionary:
 			tolerant_hits += 1
 	elif not _cut_log(point, normal):
 		_effects.impact(point, normal, false)
+		return {}
 	return contact
 
 
-func preview_contact() -> Dictionary:
+func preview_contact(world_hit: Variant = null) -> Dictionary:
 	if state != State.STANDING and state != State.FALLEN:
 		return {}
-	var hit := _world.tool_hit(Harvest.REACH_METERS)
+	var hit: Dictionary = _world.tool_hit(Harvest.REACH_METERS) if world_hit == null else world_hit
 	if state == State.STANDING:
-		return _standing_impact(hit)
-	if hit.get("collider") == _fallen:
+		var direct := _standing_impact(hit)
+		if not direct.is_empty() or world_hit != null:
+			return direct
+		return _tolerant_impact()
+	if hit.get("collider") == _fallen and _fallen_cut_height(hit["position"]) <= _split_height + MAX_LOG_LENGTH:
 		return {"point": hit["position"], "normal": hit["normal"]}
 	return {}
 
@@ -138,9 +204,17 @@ func preview_contact() -> Dictionary:
 # forgiving, obstacles are never bypassed.
 func _standing_impact(hit: Dictionary) -> Dictionary:
 	if not hit.is_empty() and hit.get("collider") == _standing:
-		if _standing.to_local(hit["position"]).y <= TrunkDamageGrid.TRUNK_TOP:
+		var local := _standing.to_local(hit["position"])
+		if local.y <= trunk_top:
 			return {"point": hit["position"], "normal": hit["normal"]}
-	return _tolerant_impact()
+		# The ray hit the trunk, but slightly above the choppable band (the
+		# third-person camera aims higher than the eye). Refusing here made
+		# harvesting fail while the player was visibly aiming at the bark, so a
+		# near-band hit is brought back onto the cut band instead of dropped.
+		if contract_id == DEFAULT_CONTRACT_ID and local.y <= trunk_top + HIT_CLAMP_MARGIN:
+			local.y = trunk_top - 0.01
+			return {"point": _standing.to_global(local), "normal": hit["normal"]}
+	return {}
 
 
 func _tolerant_impact() -> Dictionary:
@@ -159,16 +233,20 @@ func _tolerant_impact() -> Dictionary:
 		return {}
 	var closest := Vector2(origin.x, origin.z) + flat * along
 	var lateral := axis.distance_to(closest)
-	if lateral > TRUNK_RADIUS + AIM_TOLERANCE:
-		return {}
 	var height := origin.y + forward.y * along
-	if height < 0.0 or height > TrunkDamageGrid.TRUNK_TOP:
+	var local_height := height - _standing.global_position.y
+	if local_height < 0.0 or local_height > trunk_top:
+		return {}
+	# The miss allowance follows the bark at the height actually struck: a
+	# thin upper trunk and a thick base no longer share one radius.
+	var radius := _aim_radius_at(local_height)
+	if lateral > radius + AIM_TOLERANCE:
 		return {}
 	# Probe the visible cut surface and keep the eye-to-contact reach invariant.
 	var radial := (closest - axis).normalized()
 	var target := Vector3(axis.x, height, axis.y)
 	if not radial.is_zero_approx():
-		target += Vector3(radial.x, 0.0, radial.y) * (TRUNK_RADIUS * 0.5)
+		target += Vector3(radial.x, 0.0, radial.y) * (radius * 0.5)
 	var query := PhysicsRayQueryParameters3D.create(eye, target, 1, [_actor])
 	var block := get_world_3d().direct_space_state.intersect_ray(query)
 	if block.is_empty() or block.get("collider") != _standing:
@@ -177,6 +255,14 @@ func _tolerant_impact() -> Dictionary:
 	if eye.distance_to(contact) > Harvest.REACH_METERS:
 		return {}
 	return {"point": contact, "normal": block["normal"], "tolerant": true}
+
+
+## Contract constant when the producer pinned one (the shipped pine keeps
+## 0.19 m), otherwise the real bark radius at that height on this trunk.
+func _aim_radius_at(height: float) -> float:
+	if aim_radius > 0.0:
+		return aim_radius
+	return _surface.bark_radius(height)
 
 
 func _chop(point: Vector3, normal: Vector3) -> bool:
@@ -199,7 +285,7 @@ func _chop(point: Vector3, normal: Vector3) -> bool:
 func _update_cut_surface() -> void:
 	var started := Time.get_ticks_usec()
 	var mesh := _surface.build(0.0, _surface.top(), Vector3.ZERO, grid)
-	_trunk_instance(_visual).mesh = mesh
+	_standing_trunk.mesh = mesh
 	_standing_collision.shape = mesh.create_trimesh_shape()
 	var elapsed := Time.get_ticks_usec() - started
 	mesh_update_count += 1
@@ -232,7 +318,7 @@ func _fell(hit_normal: Vector3, split: float) -> void:
 
 	_fallen = RigidBody3D.new()
 	_fallen.name = "FallingTrunk"
-	_fallen.mass = FALL_MASS
+	_fallen.mass = fall_mass
 	_fallen.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	_fallen.center_of_mass = Vector3.UP * 0.20
 	_fallen.continuous_cd = true
@@ -242,14 +328,14 @@ func _fell(hit_normal: Vector3, split: float) -> void:
 	contact.friction = 0.85
 	_fallen.physics_material_override = contact
 	add_child(_fallen)
-	_fallen.position = FALL_BODY_OFFSET
+	_fallen.position = fall_body_offset
 	_visual.reparent(_fallen, true)
-	_fallen_mesh = _trunk_instance(_visual)
+	_fallen_mesh = _standing_trunk
 	_fallen_mesh.mesh = _surface.build(split, _surface.top(), Vector3.ZERO, grid)
-	_visual.position = -FALL_BODY_OFFSET
+	_visual.position = -fall_body_offset
 	_standing.free()
 	_standing = null
-	_tapered_collision(_fallen, split, _surface.top(), FALL_BODY_OFFSET)
+	_tapered_collision(_fallen, split, _surface.top(), fall_body_offset)
 
 	fall_bias = (global_basis * grid.damage_bias()).normalized()
 	if fall_bias.is_zero_approx():
@@ -293,7 +379,7 @@ func _physics_process(delta: float) -> void:
 	if _quiet_for >= 0.45:
 		_fallen.freeze = true
 		state = State.FALLEN
-		_label.global_position = _fallen.to_global(_surface.center(_split_height + MIN_LOG_LENGTH) - FALL_BODY_OFFSET) \
+		_label.global_position = _fallen.to_global(_surface.center(_split_height + MIN_LOG_LENGTH) - fall_body_offset) \
 			+ Vector3.UP * 0.65
 		_label.text = "Frapper le bas du tronc"
 
@@ -310,8 +396,12 @@ func _update_landing(upright: float) -> void:
 		_fallen.linear_damp = 1.15
 
 
+func _fallen_cut_height(point: Vector3) -> float:
+	return (_fallen.to_local(point) + fall_body_offset).y
+
+
 func _cut_log(point: Vector3, normal: Vector3) -> bool:
-	var height := (_fallen.to_local(point) + FALL_BODY_OFFSET).y
+	var height := _fallen_cut_height(point)
 	var end := _split_height + MAX_LOG_LENGTH
 	if height > end:
 		return false
@@ -326,7 +416,7 @@ func _cut_log(point: Vector3, normal: Vector3) -> bool:
 	_log.continuous_cd = true
 	add_child(_log)
 	_log.global_transform = Transform3D(_fallen.global_basis,
-		_fallen.to_global(pivot - FALL_BODY_OFFSET))
+		_fallen.to_global(pivot - fall_body_offset))
 	_mesh(_log, _surface.build(_split_height, lower_top, pivot, grid))
 	_tapered_collision(_log, _split_height, lower_top, pivot)
 
@@ -334,7 +424,7 @@ func _cut_log(point: Vector3, normal: Vector3) -> bool:
 	for child in _fallen.get_children():
 		if child is CollisionShape3D:
 			child.free()
-	_tapered_collision(_fallen, upper_bottom, _surface.top(), FALL_BODY_OFFSET)
+	_tapered_collision(_fallen, upper_bottom, _surface.top(), fall_body_offset)
 	state = State.LOG_READY
 	_label.text = "E · Récupérer le bois"
 	_effects.impact(point, normal, false)
@@ -361,13 +451,17 @@ func _mesh(parent: Node3D, mesh: Mesh) -> void:
 	parent.add_child(instance)
 
 
-func pickup_aimed(bag: InventoryContainer) -> WorldItemField.PickupResult:
+func is_log_hit(hit: Dictionary) -> bool:
+	return state == State.LOG_READY and is_instance_valid(_log) and hit.get("collider") == _log
+
+
+func pickup_aimed(bag: InventoryContainer, world_hit: Variant = null) -> WorldItemField.PickupResult:
 	if state != State.LOG_READY:
 		return WorldItemField.PickupResult.NONE
-	var hit := _world.tool_hit(Harvest.REACH_METERS)
-	if hit.is_empty() or hit["collider"] != _log:
+	var hit: Dictionary = _world.tool_hit(Harvest.REACH_METERS) if world_hit == null else world_hit
+	if not is_log_hit(hit):
 		return WorldItemField.PickupResult.NONE
-	var outcome := _transaction.recover(bag, _deposit, hit["distance"], true, STOCK_INSTANCE_ID)
+	var outcome := _transaction.recover(bag, _deposit, hit["distance"], true, stock_instance_id)
 	if outcome != Harvest.Result.ACCEPTED:
 		_label.text = "Sac plein ou trop lourd"
 		return WorldItemField.PickupResult.REFUSED

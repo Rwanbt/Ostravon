@@ -7,16 +7,19 @@ extends Node
 ## always receives a clean refusal instead of a desynchronised session.
 
 signal admitted(id: int, nickname: String)
+signal map_offered(world_lab: bool)
 signal refused(reason: String)
 signal probe_answered(server_version: String, channel: String, compatible: bool, players: int)
 
 const PURPOSE_PLAY := "play"
+const PURPOSE_MAP := "map"
 const PURPOSE_PROBE := "probe"
 const DISCONNECT_GRACE_SECONDS := 1.0
 
 var local_version := BuildInfo.version()
 var channel := ServerLaunchConfig.DEFAULT_CHANNEL
 var is_server := false
+var world_lab := false
 ## Server side: whether a player slot is still free.
 var has_free_slot: Callable = func() -> bool: return true
 ## Server side: connected players, reported to probes so a deploy can defer.
@@ -27,6 +30,10 @@ var _probe_peer: ENetMultiplayerPeer
 ## Compatible means the same release version; the commit may differ.
 static func is_compatible(client_version: String, server_version: String) -> bool:
 	return not client_version.is_empty() and client_version == server_version
+
+
+func request_map() -> void:
+	_hello.rpc_id(ArenaNetworkSession.SERVER_ID, local_version.get_slice("/", 0), "", PURPOSE_MAP)
 
 
 func request_slot(nickname: String) -> void:
@@ -63,11 +70,14 @@ func _hello(version: String, nickname: String, purpose: String) -> void:
 	if not is_server:
 		return
 	var id := multiplayer.get_remote_sender_id()
-	var compatible := is_compatible(version, local_version)
+	var release := local_version.get_slice("/", 0)
 	if purpose == PURPOSE_PROBE:
-		_answer_probe.rpc_id(id, local_version, channel, compatible, player_count.call())
+		var compatible := is_compatible(version.get_slice("/", 0), release)
+		_answer_probe.rpc_id(id, release, channel, compatible, player_count.call())
 		_disconnect_later(id)
-	elif not compatible:
+	elif purpose == PURPOSE_MAP and is_compatible(version, release):
+		_offer_map.rpc_id(id, world_lab)
+	elif purpose != PURPOSE_PLAY or not is_compatible(version, local_version):
 		print("Peer %d refused: client version '%s', server version '%s'." % [id, version, local_version])
 		_refuse.rpc_id(id, "Version incompatible : client %s, serveur %s." % [version, local_version])
 		_disconnect_later(id)
@@ -76,6 +86,11 @@ func _hello(version: String, nickname: String, purpose: String) -> void:
 		_disconnect_later(id)
 	else:
 		admitted.emit(id, nickname)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _offer_map(server_world_lab: bool) -> void:
+	map_offered.emit(server_world_lab)
 
 
 @rpc("authority", "call_remote", "reliable")

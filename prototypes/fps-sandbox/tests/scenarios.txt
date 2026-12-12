@@ -27,7 +27,12 @@ suite|dodge_roll_test|60
 suite|fps_controller_test|60
 suite|fps_feel_test|60
 suite|frame_pacing_test|144
+suite|gamepad_chord_runtime_test|60
+suite|gamepad_chords_test|60
+suite|gamepad_gestures_test|60
 suite|gamepad_settings_test|60
+suite|gamepad_tuning_panel_test|60
+suite|gamepad_tilt_test|60
 suite|ground_control_test|60
 suite|gunplay_aim_hotfix_test|60
 suite|gunplay_aim_regression_test|60
@@ -63,6 +68,9 @@ suite|mining_input_chain_test|60
 suite|inventory_drop_spacing_test|60
 suite|inventory_equipment_flow_test|60
 suite|inventory_layout_test|60
+suite|inventory_pad_test|60
+suite|menu_gamepad_navigation_test|60
+suite|on_screen_keyboard_test|60
 suite|inventory_pickup_views_test|60
 suite|inventory_v2_test|60
 suite|inventory_world_drops_test|60
@@ -76,6 +84,7 @@ suite|p031_movement_test|60
 suite|preferences_test|60
 suite|parkour_test|60
 suite|physical_timber_test|60
+suite|tree_contract_test|60
 suite|roll_continuity_test|60
 suite|server_operations_test|60
 suite|design_system_test|60

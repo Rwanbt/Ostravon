@@ -33,12 +33,15 @@ func _run() -> void:
 	_check_corrupt_file_falls_back()
 	_check_legacy_binding_migration()
 	await _check_device_capture_and_reset()
+	await _check_gestures_and_glyphs()
 	await _check_main_menu_navigation()
 	await _check_settings_menu_writes_owners()
 	await _check_invert_look()
 	await _check_pause_navigation()
 	await _check_settings_fills_viewport()
 	await _check_main_menu_layout()
+	await _check_crosshair_pad_edit()
+	await _check_gamepad_reset_focus()
 
 	_preferences.reset_controls()
 	for path in [PREFERENCES_PATH, MOVEMENT_PATH]:
@@ -223,6 +226,378 @@ func _check_device_capture_and_reset() -> void:
 	_preferences.reset_controls()
 
 
+## Glyphs and per-row gestures live on the same page: the glyph family must
+## restyle the binding prompts and the gesture chips, and every gamepad row must
+## expose its own gesture button instead of the removed standalone combo section.
+func _check_gestures_and_glyphs() -> void:
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	var tabs := menu._tabs as TabContainer
+	tabs.current_tab = 3
+	await process_frame
+	var gamepad := InputBindings.Device.GAMEPAD
+	var jump_button: Button = menu._binding_buttons[gamepad][&"jump"]
+	var jump_gesture: Button = menu._gesture_buttons[gamepad][&"jump"]
+	var page := tabs.get_tab_control(3)
+	var capture := menu._gesture_capture as GamepadGestureCapture
+	_expect(jump_button.icon != null, "Gamepad bindings show a rasterised glyph")
+	_expect(page.find_child("ChordEditor", true, false) == null
+		and _find_label(page, "Combos manette") == null,
+		"The standalone combo section is gone from the Manette page")
+	_expect(jump_gesture != null and jump_gesture.text == "—"
+		and jump_gesture.get_index() == jump_button.get_index() + 1,
+		"Every gamepad binding row ends with a compact gesture button")
+	_expect(capture != null and not capture.is_open() and not capture.is_capturing(),
+		"The capture panel is built once and stays hidden until a row asks for it")
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A gamepad profile starts with Automatic glyphs")
+	menu._glyph_family.select(1)
+	menu._glyph_family.item_selected.emit(1)
+	_expect(menu._glyphs.family == GamepadGlyphs.Family.XBOX and jump_button.icon != null
+		and jump_button.accessibility_name.contains("Bouton A")
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_XBOX,
+		"The Xbox selection forces Xbox glyphs and stores the family")
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	_expect(menu._glyphs.family == GamepadGlyphs.Family.PLAYSTATION
+		and jump_button.accessibility_name.contains("croix")
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The PlayStation selection forces PlayStation glyphs and stores the family")
+	_expect(_preferences.save() == OK, "The glyph family writes with the gamepad settings")
+	var persisted := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
+	var stored_gamepad: Dictionary = persisted.get("gamepad", {})
+	_expect(int(stored_gamepad.get("glyph_family", -1)) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The glyph family is persisted in the gamepad section")
+	var reloaded := _reload_preferences()
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"The glyph family survives a preferences reload")
+	reloaded.set_gamepad_value(&"glyph_family", 7)
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"An out-of-enum glyph family falls back to Automatic")
+	reloaded.set_gamepad_value(&"glyph_family", 1.0)
+	_expect(int(reloaded.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_XBOX,
+		"An integral stored value is accepted as a glyph family")
+	reloaded.free()
+	var reopened := SettingsMenu.new()
+	root.add_child(reopened)
+	await process_frame
+	_expect(reopened._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_PLAYSTATION
+		and reopened._glyphs.family == GamepadGlyphs.Family.PLAYSTATION,
+		"A new settings screen restores the stored glyph family")
+	reopened.queue_free()
+	await process_frame
+	var settings_probe := GamepadSettings.new()
+	settings_probe.load_data({"glyph_family": "xbox"})
+	_expect(int(settings_probe.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A malformed stored glyph family falls back to Automatic")
+	settings_probe.load_data({"glyph_family": 2.5})
+	_expect(int(settings_probe.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO,
+		"A fractional glyph family is rejected")
+	menu._glyph_family.select(0)
+	menu._glyph_family.item_selected.emit(0)
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
+		and jump_button.icon != null, "Automatic glyphs keep a fallback without a detected pad")
+
+	var scroll := page.get_child(0) as ScrollContainer
+	if not _expect(scroll != null, "The Manette page keeps a scroll area"):
+		menu.queue_free()
+		return
+	# Hover opens the popup without moving the page scroll or stealing the focus.
+	jump_gesture.grab_focus()
+	await process_frame
+	scroll.scroll_vertical = 360
+	await process_frame
+	var scroll_before := scroll.scroll_vertical
+	jump_gesture.mouse_entered.emit()
+	await process_frame
+	_expect(capture.is_open() and capture.action() == &"jump",
+		"Hovering the row gesture button opens the chooser for that action")
+	_expect(scroll.scroll_vertical == scroll_before and root.gui_get_focus_owner() == jump_gesture,
+		"Opening the chooser moves neither the page scroll nor the focus")
+	_expect(capture.get_parent() == menu and not scroll.is_ancestor_of(capture)
+		and root.get_visible_rect().encloses(Rect2(capture.position, capture.size)),
+		"The chooser is a popup anchored next to the row, not a block inside the page")
+	jump_gesture.mouse_exited.emit()
+	await create_timer(GamepadGestureCapture.HOVER_CLOSE_SECONDS + 0.1).timeout
+	_expect(not capture.is_open() and scroll.scroll_vertical == scroll_before,
+		"Leaving an idle chooser closes it without moving the page scroll")
+
+	# Pad-only path: focus chain, chooser navigation, activation and cancel.
+	jump_button.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(root.gui_get_focus_owner() == jump_gesture,
+		"Pad right reaches the row gesture button")
+	var gesture_order: Array = menu._gesture_buttons[gamepad].values()
+	var jump_index := gesture_order.find(jump_gesture)
+	var below: Button = gesture_order[jump_index + 1] \
+		if jump_index + 1 < gesture_order.size() else null
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(below != null and root.gui_get_focus_owner() == below,
+		"Pad down reaches the gesture button of the next row")
+	_push_pad(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_expect(root.gui_get_focus_owner() == jump_gesture,
+		"Pad up returns to the row gesture button")
+	var scroll_for_pad := scroll.scroll_vertical
+	_push_pad(JOY_BUTTON_A)
+	await _settle_gesture_panel()
+	_expect(capture.is_open()
+		and capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO],
+		"Pad A opens the chooser and focuses its first command")
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_LONG],
+		"Pad right reaches the long press command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE],
+		"Pad down reaches the double press command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE],
+		"Pad down reaches the Non assignée command")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE],
+		"The command ends clamp like the rest of the settings focus graph")
+	_push_pad(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_expect(capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE],
+		"Pad up moves back to the previous command")
+	_expect(scroll.scroll_vertical == scroll_for_pad,
+		"Focus moving inside the chooser never scrolls the page")
+	_push_pad(JOY_BUTTON_A)
+	await process_frame
+	_expect(capture.is_capturing(),
+		"Pad A activates the focused command and starts its capture")
+	_push_pad(JOY_BUTTON_B)
+	await _settle_gesture_panel()
+	_expect(not capture.is_open() and root.gui_get_focus_owner() == jump_gesture
+		and _preferences.gesture_for(&"jump").is_empty()
+		and scroll.scroll_vertical == scroll_for_pad,
+		"Pad B cancels the capture, returns the focus to the row and keeps the scroll")
+
+	# The keyboard path opens the same chooser and puts the focus inside.
+	await _activate_button(jump_gesture)
+	await process_frame
+	_expect(capture.is_open()
+		and capture.gui_get_focus_owner() == capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO],
+		"Pressing the gesture button opens the same chooser and focuses its first command")
+	_expect(capture._mode_buttons.size() == 4
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_COMBO)
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_LONG)
+		and capture._mode_buttons.has(PlayerPreferences.GESTURE_KIND_DOUBLE)
+		and capture._mode_buttons.has(GamepadGestureCapture.REMOVE_MODE),
+		"The chooser offers Combo, Appui long, Double appui and Non assignée")
+
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	await process_frame
+	_expect(capture.is_capturing() and _preferences.is_chord_capture_active(),
+		"Choosing Combo starts the capture")
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_expect(capture._steps.size() == 1 and _preferences.gesture_for(&"jump").is_empty(),
+		"The first combo entry is recorded without writing")
+	_press_pad(JOY_BUTTON_A, 3)
+	_expect(capture._steps.size() == 1 and capture._status.text.contains("Même manette"),
+		"A second pad cannot join the combo being captured")
+	_press_pad(JOY_BUTTON_A, 2)
+	await process_frame
+	var combo := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(combo.get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO
+		and (combo.get("sequence", []) as Array).size() == 2,
+		"The second entry writes the combo automatically, without Start")
+	_expect(not capture.is_open() and scroll.scroll_vertical == scroll_for_pad,
+		"The chooser closes itself once the assignment is written and keeps the scroll")
+	_expect(jump_gesture.text == "Combo" and jump_button.text.contains("→")
+		and jump_button.icon != null and jump_button.tooltip_text.contains("Geste"),
+		"The row shows the combo as its single assignment")
+	_expect(not _send_pad(JOY_BUTTON_A, &"jump") and _send_key(KEY_SPACE, &"jump"),
+		"The gesture replaced the simple gamepad binding and kept the keyboard binding")
+	var stored := JsonFile.read_versioned(PREFERENCES_PATH, PlayerPreferences.FORMAT_VERSION, "Test")
+	_expect((stored.get("gestures", {}) as Dictionary).has("jump") and not stored.has("chords"),
+		"The gesture is persisted in the gestures section")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_LONG].pressed.emit()
+	_press_pad(JOY_BUTTON_X, 2)
+	await process_frame
+	var long_gesture := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(long_gesture.get("kind", "")) == PlayerPreferences.GESTURE_KIND_LONG
+		and GamepadChords.primitive_equal(long_gesture.get("source", {}),
+			{"pad_button": int(JOY_BUTTON_X)})
+		and is_equal_approx(float(long_gesture.get("hold", 0.0)), PlayerPreferences.GESTURE_LONG_HOLD)
+		and jump_gesture.text == "Long" and jump_button.text.contains("appui long"),
+		"A long press saves one entry and shows as the row assignment")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_DOUBLE].pressed.emit()
+	_press_pad(JOY_BUTTON_Y, 2)
+	await process_frame
+	var double_gesture := _preferences.gesture_for(&"jump")
+	_expect(not capture.is_capturing() and not _preferences.is_chord_capture_active()
+		and String(double_gesture.get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE
+		and GamepadChords.primitive_equal(double_gesture.get("source", {}),
+			{"pad_button": int(JOY_BUTTON_Y)})
+		and is_equal_approx(float(double_gesture.get("window", 0.0)), PlayerPreferences.GESTURE_DOUBLE_WINDOW)
+		and jump_gesture.text == "Double" and jump_button.text.contains("double"),
+		"A double press saves one entry and shows as the row assignment")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_send_key(KEY_ESCAPE, &"ui_cancel")
+	await process_frame
+	_expect(not capture.is_open() and not capture.is_capturing()
+		and not _preferences.is_chord_capture_active()
+		and String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"Escape closes the chooser and writes nothing")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_B, 2)
+	await process_frame
+	_expect(not capture.is_open() and not capture.is_capturing()
+		and String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_DOUBLE,
+		"Pad B closes the chooser and writes nothing")
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	jump_gesture.mouse_exited.emit()
+	await create_timer(GamepadGestureCapture.HOVER_CLOSE_SECONDS + 0.1).timeout
+	_expect(capture.is_open() and capture.is_capturing(),
+		"A pointer leaving during a capture never aborts it")
+	_send_key(KEY_ESCAPE, &"ui_cancel")
+	await process_frame
+	_expect(not capture.is_open() and not capture.is_capturing(),
+		"The capture can still be cancelled after the pointer left")
+
+	# A gesture is unique: the same combo cannot be assigned twice.
+	await _activate_button(jump_gesture)
+	await process_frame
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_A, 2)
+	await process_frame
+	_expect(String(_preferences.gesture_for(&"jump").get("kind", "")) == PlayerPreferences.GESTURE_KIND_COMBO,
+		"The duplicate test starts from a stored combo")
+	menu._open_gesture_capture(&"interact")
+	await _settle_gesture_panel()
+	capture._mode_buttons[PlayerPreferences.GESTURE_KIND_COMBO].pressed.emit()
+	_press_pad(JOY_BUTTON_LEFT_SHOULDER, 2)
+	_press_pad(JOY_BUTTON_A, 2)
+	await process_frame
+	_expect(_preferences.gesture_for(&"interact").is_empty()
+		and capture._status.text.contains("refusé") and capture.is_open(),
+		"A duplicate gesture is refused without displacing the first one")
+	_send_key(KEY_ESCAPE, &"ui_cancel")
+	await process_frame
+
+	await _activate_button(jump_gesture)
+	await process_frame
+	# Compare two forced families: Automatic follows the connected pad, so it is
+	# not a stable reference on a machine that actually has a DualSense plugged.
+	menu._glyph_family.select(1)
+	menu._glyph_family.item_selected.emit(1)
+	var xbox_chip := capture._chips.get_child(0) as TextureRect
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	var playstation_chip := capture._chips.get_child(0) as TextureRect
+	_expect(xbox_chip != null and playstation_chip != null
+		and playstation_chip.texture != xbox_chip.texture,
+		"The gesture chips follow the selected glyph family")
+	menu._glyph_family.select(0)
+	menu._glyph_family.item_selected.emit(0)
+	capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE].pressed.emit()
+	await process_frame
+	_expect(_preferences.gesture_for(&"jump").is_empty() and not capture.is_open()
+		and jump_button.text == "Non assignée" and jump_gesture.text == "—"
+		and not _send_pad(JOY_BUTTON_A, &"jump"),
+		"Non assignée clears the gesture and its gamepad binding in one click")
+
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	_preferences.rebind(&"jump", pad)
+	menu._refresh_bindings(InputBindings.Device.GAMEPAD)
+	_expect(jump_button.text != "Non assignée" and _send_pad(JOY_BUTTON_A, &"jump"),
+		"The row shows the simple gamepad binding after reassigning it")
+	menu._open_gesture_capture(&"jump")
+	await _settle_gesture_panel()
+	capture._mode_buttons[GamepadGestureCapture.REMOVE_MODE].pressed.emit()
+	await process_frame
+	_expect(jump_button.text == "Non assignée"
+		and InputBindings.primary_event(&"jump", InputBindings.Device.GAMEPAD) == null,
+		"Non assignée also clears a row that only had a simple gamepad binding")
+
+	_preferences.set_gesture(&"reload", {"kind": PlayerPreferences.GESTURE_KIND_LONG,
+		"source": {"pad_button": int(JOY_BUTTON_Y)}, "hold": PlayerPreferences.GESTURE_LONG_HOLD})
+	_expect(not _preferences.gesture_actions().is_empty(), "A gesture is stored before the reset")
+	menu._glyph_family.select(2)
+	menu._glyph_family.item_selected.emit(2)
+	_expect(int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_PLAYSTATION,
+		"A forced glyph family is stored before the gamepad reset")
+	await _activate_button(page.get_child(0).get_child(0).get_child(0) as Button)
+	await process_frame
+	_expect(_preferences.gesture_actions().is_empty() and menu._gesture_capture != null
+		and int(_preferences.gamepad.get_value(&"glyph_family")) == GamepadSettings.GLYPH_FAMILY_AUTO
+		and menu._glyph_family.selected == GamepadSettings.GLYPH_FAMILY_AUTO
+		and _send_pad(JOY_BUTTON_A, &"jump"),
+		"Resetting the gamepad clears the gestures, restores the bindings and the glyphs")
+	var tilt_panel := menu._tilt_panel as GamepadTiltPanel
+	_expect(tilt_panel != null and tilt_panel._left_choice != null
+		and tilt_panel._right_choice != null and tilt_panel._forward_choice != null
+		and tilt_panel._backward_choice != null
+		and _find_label(tilt_panel, "Incliner en avant") != null
+		and _find_label(tilt_panel, "Incliner en arrière") != null,
+		"The tilt panel assigns the two roll and the two pitch directions")
+	_expect(tilt_panel._forward_choice.get_item_text(0) == GamepadTiltPanel.NONE_LABEL
+		and tilt_panel._backward_choice.get_item_text(0) == GamepadTiltPanel.NONE_LABEL,
+		"The pitch directions start unassigned")
+	menu.queue_free()
+	await process_frame
+	_preferences.reset_controls()
+
+
+## The opening press is also dispatched to the popup viewport one frame later;
+## the chooser debounces that duplicate before accepting a command activation.
+func _settle_gesture_panel() -> void:
+	for frame in 3:
+		await process_frame
+
+
+func _find_label(root_node: Node, text: String) -> Label:
+	for node: Node in root_node.find_children("*", "Label", true, false):
+		if (node as Label).text == text:
+			return node as Label
+	return null
+
+
+## One raw press/release: the capture only reads the press, and the release
+## keeps the injected Input state clean for the next assertion.
+func _press_pad(button: JoyButton, device: int) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = device
+	event.button_index = button
+	event.pressed = true
+	_inject(event)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	_inject(release)
+
+
 func _activate_button(button: Button) -> void:
 	button.grab_focus()
 	await process_frame
@@ -281,7 +656,7 @@ func _check_main_menu_navigation() -> void:
 	await scene_changed
 	var buttons := current_scene.find_children("*", "Button", true, false)
 	var titles := buttons.map(func(button: Button) -> String: return button.text)
-	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Character Lab", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
+	for title in ["Movement Lab et Gunplay Lab", "Arena Lab (solo)", "Harvest Lab (minage)", "Character Lab", "Laboratoire acoustique", "Multijoueur", "Paramètres", "Quitter"]:
 		_expect(title in titles, "Main menu offers « %s »" % title)
 	_expect(titles.count("Character Lab")==1 and "Créer mon personnage" not in titles,"Single character entry")
 	current_scene._show_settings()
@@ -292,6 +667,19 @@ func _check_main_menu_navigation() -> void:
 	await process_frame
 	_expect(not current_scene._settings.visible and current_scene._buttons.get_child(0).has_focus(),
 		"Closing settings returns keyboard focus to the main menu")
+	var harvest_button: Button = null
+	for button: Button in current_scene._buttons.get_children():
+		if button.text == "Harvest Lab (minage)":
+			harvest_button = button
+			break
+	if _expect(harvest_button != null, "Harvest Lab has a dedicated menu action"):
+		harvest_button.pressed.emit()
+		await process_frame
+		await process_frame
+		_expect(current_scene != null and current_scene.scene_file_path == MainMenuScenes.HARVEST,
+			"Harvest Lab button opens the mining scene")
+		if current_scene != null and current_scene.scene_file_path == MainMenuScenes.HARVEST:
+			_expect(current_scene._ready_for_input, "Mining scene initializes its deposits and inventory")
 	for scene in [MainMenuScenes.ARENA, MainMenuScenes.MULTIPLAYER, MainMenuScenes.MOVEMENT]:
 		_expect(change_scene_to_file(scene) == OK, "Main menu target loads: %s" % scene)
 		await scene_changed
@@ -509,9 +897,141 @@ func _check_settings_fills_viewport() -> void:
 	await process_frame
 
 
+## The crosshair page must be editable with a pad, not only with a pointer:
+## raw D-pad steps the focused SpinBox and the hex field accepts any RRGGBB
+## value through the same on-screen keyboard as the profile fields.
+func _check_crosshair_pad_edit() -> void:
+	root.content_scale_size = Vector2i(1280, 720)
+	root.size = Vector2i(1280, 720)
+	MenuFocus.install_gamepad_ui_actions()
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	menu._select_tab(5)
+	await process_frame
+	await process_frame
+	var cross := menu._tabs.get_tab_control(5) as CrosshairSettingsTab
+	if not _expect(cross != null, "Crosshair tab is ready for pad editing"):
+		menu.queue_free()
+		return
+	var spins := cross.find_children("*", "SpinBox", true, false)
+	if not _expect(not spins.is_empty(), "Crosshair exposes numeric SpinBoxes"):
+		menu.queue_free()
+		return
+	var spin := spins[0] as SpinBox
+	var line := spin.get_line_edit()
+	line.grab_focus()
+	await process_frame
+	var before := spin.value
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, clampf(before + spin.step, spin.min_value, spin.max_value)),
+		"A raw D-pad right steps the focused crosshair SpinBox")
+	_expect(root.gui_get_focus_owner() == line,
+		"The numeric step keeps the field focused")
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, before), "A raw D-pad left steps it back")
+	spin.value = spin.max_value
+	line.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	await process_frame
+	_expect(is_equal_approx(spin.value, spin.max_value) and root.gui_get_focus_owner() == line,
+		"The numeric step is consumed at max so the pad cannot escape the field")
+
+	if not _expect(cross._color_fields.size() > 0, "Crosshair exposes hex colour fields"):
+		menu.queue_free()
+		return
+	var hex: LineEdit = cross._color_fields[0]
+	var pickers := cross.find_children("*", "ColorPickerButton", true, false)
+	if not _expect(not pickers.is_empty(), "Crosshair exposes colour pickers"):
+		menu.queue_free()
+		return
+	var picker := pickers[0] as ColorPickerButton
+	hex.text = ""
+	hex.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_A)
+	await process_frame
+	await process_frame
+	_expect(cross._keyboard.is_open(), "Pad A on the hex field opens the on-screen keyboard")
+	for key in ["0", "0", "F", "F", "0", "0"]:
+		await _activate_osk_key(cross._keyboard, key)
+	await _activate_osk_key(cross._keyboard, OnScreenKeyboard.CONFIRM_KEY)
+	_expect(not cross._keyboard.is_open(), "Terminer closes the colour keyboard")
+	_expect(picker.color.r < 0.01 and picker.color.g > 0.99 and picker.color.b < 0.01,
+		"Typing 00FF00 through the pad keyboard sets an arbitrary green colour")
+	menu.queue_free()
+	await process_frame
+
+
+## Rebuilding the gamepad page after a reset frees the focused button. The
+## screen must give the pad a new focus owner inside the page, otherwise
+## D-pad/A stop working until it is closed and reopened.
+func _check_gamepad_reset_focus() -> void:
+	root.content_scale_size = Vector2i(1280, 720)
+	root.size = Vector2i(1280, 720)
+	var menu := SettingsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	menu._select_tab(3)
+	await process_frame
+	await process_frame
+	var page := menu._tabs.get_tab_control(3)
+	var reset: Button = null
+	for node in page.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.text.begins_with("Rétablir"):
+			reset = button
+			break
+	if not _expect(reset != null, "Gamepad reset button exists"):
+		menu.queue_free()
+		return
+	reset.grab_focus()
+	await process_frame
+	menu._reset_device(InputBindings.Device.GAMEPAD)
+	await process_frame
+	await process_frame
+	var focus := root.gui_get_focus_owner()
+	_expect(focus != null and page.is_ancestor_of(focus) and MenuFocus.is_focusable(focus),
+		"Resetting the gamepad restores pad focus inside the settings page")
+	menu.queue_free()
+	await process_frame
+
+
+func _push_pad(button: JoyButton) -> void:
+	var press := InputEventJoypadButton.new()
+	press.device = 0
+	press.button_index = button
+	press.pressed = true
+	root.push_input(press)
+	var release := press.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	root.push_input(release)
+
+
+func _activate_osk_key(keyboard: OnScreenKeyboard, label: String) -> void:
+	var target: Button = null
+	for node in keyboard.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.text == label:
+			target = button
+			break
+	if not _expect(target != null, "On-screen keyboard exposes %s" % label):
+		return
+	target.grab_focus()
+	await process_frame
+	_push_pad(JOY_BUTTON_A)
+	await process_frame
+
+
 class MainMenuScenes:
 	const MOVEMENT := "res://labs/movement_lab/movement_lab.tscn"
 	const ARENA := "res://labs/arena_lab/arena_training_lab.tscn"
+	const HARVEST := "res://labs/harvesting_lab/mining_lab.tscn"
 	const MULTIPLAYER := "res://network/multiplayer_lab.tscn"
 
 
