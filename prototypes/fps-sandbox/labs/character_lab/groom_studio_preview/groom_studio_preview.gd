@@ -657,7 +657,8 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Multicouche · fibres supérieures 6 faces (exp.)",8)
 	fiber_lod_menu.add_item("Multicouche · drapé anti-regroupement (exp.)",9)
 	fiber_lod_menu.add_item("Multicouche · longueur frontale (exp.)",10)
-	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée."
+	fiber_lod_menu.add_item("Rubans GPU · courbes originales (exp.)",11)
+	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée. Rubans GPU : courbes originales, matériau avancé, mode statique expérimental sans attaches ni ombres qualifiées."
 	fiber_lod_menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	controls.add_child(fiber_lod_menu)
 	coherent_core_toggle = CheckBox.new()
@@ -906,10 +907,11 @@ func _toggle_fibers(enabled: bool) -> void:
 		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
+			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id()==11
 			fiber_lod_menu.select(0)
 			_toggle_fibers(true)
 			if fiber_toggle.button_pressed:
-				_set_status("Cartes incompatibles avec la géométrie ou les attaches. Référence conservée." if rejected_cards else "Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée.")
+				_set_status("Cartes incompatibles avec la géométrie ou les attaches. Référence conservée." if rejected_cards else ("Rubans GPU indisponibles pour ces courbes ou attaches. Référence conservée." if rejected_ribbon else "Budget LOD incompatible avec la géométrie ou les attaches. Référence conservée."))
 			return
 		fiber_toggle.set_pressed_no_signal(false)
 		backend.set_fiber_preview(false)
@@ -948,7 +950,8 @@ func _update_fiber_info() -> void:
 		scalp_detail_toggle.disabled = scalp_coverage_menu.disabled or backend.scalp_coverage_stats.is_empty()
 	if hair_panel!=null:
 		hair_panel.set_card_mode(backend.fiber_stats.has("card_count") and fiber_toggle.button_pressed)
-		hair_panel.card_label.text = "Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique"
+		hair_panel.set_ribbon_mode(backend.fiber_stats.has("ribbon_source_points") and fiber_toggle.button_pressed)
+		hair_panel.card_label.text = "Rubans GPU · matériau avancé" if backend.fiber_stats.has("ribbon_source_points") else ("Cartes + fibres protégées" if backend.fiber_stats.has("hybrid_tube_fibers") else "Shader des cartes · automatique")
 	_update_occlusion_feedback()
 	if fiber_info==null or not fiber_toggle.button_pressed:
 		return
@@ -982,10 +985,12 @@ func _update_fiber_info() -> void:
 						fiber_info.text += "\nCouche supérieure : %d fibres 6 faces · finition : %d fibres 3 faces"%[stats.layered_upper_sources,stats.layered_finishing_sources]
 					if stats.get("surface_front_volume",0.0)>0.0:
 						fiber_info.text += "\nRedistribution frontale profonde : %.0f %% · %d racines"%[stats.surface_front_volume*100.0,stats.surface_front_dense_count]
+				elif stats.has("ribbon_source_points"):
+					fiber_info.text += "\nRubans GPU · %d nœuds originaux · %.1f Mo · %.0f ms assemblage"%[stats.ribbon_source_points,float(stats.ribbon_texture_bytes+stats.ribbon_instance_bytes)/1000000.0,stats.ribbon_build_ms]
 				elif stats.has("lod_level"):
 					fiber_info.text += "\nLOD %d · %d / %d fibres source · %d obligatoires"%[stats.lod_level,stats.fibers,stats.lod_source_fibers,stats.lod_mandatory]
 				if stats.get("surface_cache_hit",false):
-					fiber_info.text += "\nCache : maillage réutilisé"
+					fiber_info.text += "\nCache : rubans réutilisés" if stats.get("ribbon_cache_hit",false) else "\nCache : maillage réutilisé"
 				elif stats.get("surface_expand_cache_hit",false):
 					fiber_info.text += "\nCache : expansion réutilisée"
 				elif stats.get("surface_evaluate_cache_hit",false):

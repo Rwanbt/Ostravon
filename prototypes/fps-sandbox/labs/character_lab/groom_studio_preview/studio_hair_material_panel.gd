@@ -17,6 +17,7 @@ var occlusion: SpinBox
 var occlusion_feedback: Label
 var card_label: Label
 var _card_mode: bool = false
+var _ribbon_mode: bool = false
 const CARD_FIELDS: Array[String] = ["melanin","redness","primary_roughness"]
 
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
@@ -98,7 +99,7 @@ func build() -> void:
 	feedback.add_theme_font_size_override("font_size",12)
 	controls.add_child(feedback)
 	controls.hide()
-	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and (_card_mode or enabled.button_pressed))
+	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and (_card_mode or _ribbon_mode or enabled.button_pressed))
 	enabled.toggled.connect(_toggle)
 
 
@@ -148,15 +149,25 @@ func set_card_mode(active: bool) -> void:
 	if _card_mode==active:
 		return
 	_card_mode = active
-	card_label.visible = active
-	enabled.visible = not active
-	advanced.disabled = not active and not enabled.button_pressed
-	controls.visible = advanced.button_pressed and (active or enabled.button_pressed)
-	model_menu.visible = not active
-	model_fields.visible = not active and model_menu.selected==1
+	_sync_render_mode()
+
+func set_ribbon_mode(active: bool) -> void:
+	if _ribbon_mode==active:
+		return
+	_ribbon_mode = active
+	_sync_render_mode()
+
+func _sync_render_mode() -> void:
+	var automatic: bool = _card_mode or _ribbon_mode
+	card_label.visible = automatic
+	enabled.visible = not automatic
+	advanced.disabled = not automatic and not enabled.button_pressed
+	controls.visible = advanced.button_pressed and (automatic or enabled.button_pressed)
+	model_menu.visible = not automatic
+	model_fields.visible = _ribbon_mode or (not _card_mode and model_menu.selected==1)
 	for key: String in fields:
-		fields[key].get_parent().visible = not active or key in CARD_FIELDS
-	feedback.text = "Atlas procédural · pigment et rugosité ajustables." if active else "Aperçu de matériau uniquement, non enregistré."
+		fields[key].get_parent().visible = not _card_mode or key in CARD_FIELDS
+	feedback.text = "Rubans GPU · modèle avancé automatique · ombres non qualifiées." if _ribbon_mode else ("Atlas procédural · pigment et rugosité ajustables." if _card_mode else "Aperçu de matériau uniquement, non enregistré.")
 
 
 func _reset() -> void:

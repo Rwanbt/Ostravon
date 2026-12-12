@@ -43,7 +43,7 @@ var _expanded_strands: Dictionary = {}
 var _clump_key := PackedByteArray()
 var _clumped_strands: Dictionary = {}
 
-# Compact centerlines for lazy optical-density baking, tied to the last mesh.
+# Compact centerlines for lazy bakes, authorized by the last mesh or source token.
 var _optical_mesh: WeakRef
 var _optical_mesh_state: Array = []
 var _optical_curves: Dictionary = {}
@@ -56,10 +56,15 @@ const CoverageBake = preload("res://systems/character/groom/rendering/scalp_cove
 var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
+var _source_revision: int = 0
+var _source_token: int = 0
+var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> Dictionary:
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false) -> Dictionary:
 	if not FiberLod.valid_level(lod_level):
+		return {}
+	if source_only and (not Volume._range(radius,0.00001,0.00015) or not Volume._range(visual_scale,1.0,4.0)):
 		return {}
 	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0:
 		return {}
@@ -94,7 +99,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var clump_key := PackedByteArray()
 	var key := PackedByteArray()
 	if _key_eligible(neutral,fitted,prepared,labels,volume_options):
-		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume])
+		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only])
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -102,9 +107,9 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			expand_key = var_to_bytes([fitted.positions,fitted.normals,neutral.normals,prepared.curves,prepared.pin_fractions,flow_strength,labels,regional_taper])
 			clump_key = var_to_bytes([clump_strength,clump_radius_m,flyaway])
 	var key_ms: float = (Time.get_ticks_usec()-started)/1000.0
-	if sample_hit and not key.is_empty() and key==_last_key and _last_mesh!=null:
+	if sample_hit and not key.is_empty() and key==_last_key:
 		var cached: ArrayMesh = _last_mesh
-		if cached!=null and _surface_state(cached)==_last_mesh_state:
+		if (source_only and _source_token>0) or (not source_only and cached!=null and _surface_state(cached)==_last_mesh_state):
 			var reused: Dictionary = _last_meta.duplicate(true)
 			reused.mesh = cached
 			reused.surface_cache_hit = true
@@ -190,52 +195,20 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = FrontalLength.apply(pre_drape_strands,samples,prepared.curves,labels,regional_taper)
 		if strands.is_empty():
 			return {}
-	var selection_at: int = Time.get_ticks_usec()
-	var render_strands: Dictionary = strands
-	var options: Dictionary = volume_options.duplicate(true)
-	if lod_level == FiberLod.NEAR or lod_level == FiberLod.MID:
-		if not options.get("max_samples",32) is int:
-			return {}
-		render_strands = FiberLod.select(strands,lod_level,options.get("max_samples",32))
-		if render_strands.is_empty():
-			return {}
-		options.max_samples = render_strands.max_samples
-	options.independent_roots = true
-	options.pin_fractions = render_strands.pin_fractions
-	options.width_scales = render_strands.get("width_scales",{})
-	# Root transport already produces unique centerlines. No second bundle spread.
-	options.spread_m = 0.0
-	var selection_ms: float = (Time.get_ticks_usec()-selection_at)/1000.0
-	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
-	if FiberLod.is_layered(lod_level):
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE,FiberLod.LAYERED_FRONTAL_LENGTH],lod_level==FiberLod.LAYERED_UPPER)
-	elif lod_level==FiberLod.HYBRID:
-		result = Hybrid.build(strands,labels,radius,visual_scale,options)
-		result.erase("atlas_image")
-	elif lod_level==FiberLod.CARDS:
-		if not options.get("max_samples",32) is int or not options.get("max_vertices",1200000) is int:
+	var mesh_ms: float = 0.0
+	if source_only:
+		if strands.curves.is_empty():
 			return {}
-		result = HairCards.build(strands,radius,visual_scale,options.get("max_samples",32),options.get("max_vertices",1200000))
-		result.erase("atlas_image")
+		result = {"mesh":null,"fibers":strands.curves.size(),"source_fibers":strands.curves.size(),
+			"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true}
+		if lod_level!=FiberLod.REFERENCE:
+			result.lod_level = lod_level
 	else:
-		if count>Volume.Limits.HIGH_DENSITY_ROOTS and render_strands.curves.size()<=Volume.Limits.HIGH_DENSITY_ROOTS and options.get("max_vertices",0) is int and options.get("max_vertices",0)==Volume.Limits.MASTER_VERTICES:
-			options.max_vertices = Volume.Limits.HIGH_DENSITY_VERTICES
-		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
-	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
-		return {}
-	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID or FiberLod.is_layered(lod_level):
-		result.lod_level = lod_level
-	elif lod_level != FiberLod.REFERENCE:
-		result.lod_level = lod_level
-		result.lod_source_fibers = render_strands.source_fibers
-		result.lod_budget = render_strands.budget
-		result.lod_mandatory = render_strands.mandatory
-		result.lod_selection_ms = selection_ms
-		var anterior_fibers: int = 0
-		for id: int in render_strands.curves:
-			anterior_fibers += int(samples.hairline_weights[id] >= 0.5)
-		result.lod_anterior_fibers = anterior_fibers
+		result = _build_mesh(strands,samples,labels,count,radius,visual_scale,volume_options,lod_level)
+		if result.is_empty():
+			return {}
+		mesh_ms = result.surface_mesh_ms
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
 	result.surface_front_volume = front_volume
@@ -258,7 +231,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	result.surface_key_ms = key_ms
 	result.surface_evaluate_ms = evaluation_ms
 	result.surface_expand_ms = expansion_ms
-	result.surface_mesh_ms = (Time.get_ticks_usec()-mesh_at)/1000.0
+	result.surface_mesh_ms = mesh_ms
 	result.surface_spacing_m = samples.get("min_spacing_m",0.0)
 	result.surface_hairline_shortened = strands.get("hairline_shortened",0)
 	result.surface_omitted_reasons = strands.get("omitted_reasons",{}).duplicate(true)
@@ -307,7 +280,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_flow_labels = labels.duplicate(true)
 		_flow_normals = neutral.normals.duplicate()
 		_flow_ready = true
-	# Publish stages atomically after mesh success. Replace rather than clear
+	# Publish stages atomically after the requested representation succeeds. Replace rather than clear
 	# dictionaries here: local candidates can alias a cached stage.
 	_evaluate_key = evaluate_key
 	_evaluated_samples = samples if not evaluate_key.is_empty() else {}
@@ -316,7 +289,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	_clump_key = clump_key
 	_clumped_strands = pre_drape_strands if clumping and not clump_key.is_empty() else {}
 	_clear_result()
-	if result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS and lod_level!=FiberLod.HYBRID:
+	if source_only:
+		_publish_source(strands,samples,radius,visual_scale,head)
+		result.source_token = _source_token
+	elif result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS and lod_level!=FiberLod.HYBRID:
 		_optical_mesh = weakref(result.mesh)
 		_optical_mesh_state = _surface_state(result.mesh)
 		# LODs retain full-source optical density as a look-development
@@ -333,9 +309,88 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_last_meta = result.duplicate(true)
 		_last_meta.erase("mesh")
 		_last_mesh = result.mesh
-		_last_mesh_state = _surface_state(result.mesh)
-		result.mesh.changed.connect(_on_output_mesh_changed)
+		if _last_mesh!=null:
+			_last_mesh_state = _surface_state(_last_mesh)
+			_last_mesh.changed.connect(_on_output_mesh_changed)
 	return result
+
+static func _build_mesh(strands: Dictionary, samples: Dictionary, labels: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, lod_level: int) -> Dictionary:
+	var selection_at: int = Time.get_ticks_usec()
+	var render_strands: Dictionary = strands
+	var options: Dictionary = volume_options.duplicate(true)
+	if lod_level == FiberLod.NEAR or lod_level == FiberLod.MID:
+		if not options.get("max_samples",32) is int:
+			return {}
+		render_strands = FiberLod.select(strands,lod_level,options.get("max_samples",32))
+		if render_strands.is_empty():
+			return {}
+		options.max_samples = render_strands.max_samples
+	options.independent_roots = true
+	options.pin_fractions = render_strands.pin_fractions
+	options.width_scales = render_strands.get("width_scales",{})
+	# Root transport already produces unique centerlines. No second bundle spread.
+	options.spread_m = 0.0
+	var selection_ms: float = (Time.get_ticks_usec()-selection_at)/1000.0
+	var mesh_at: int = Time.get_ticks_usec()
+	var result: Dictionary
+	if FiberLod.is_layered(lod_level):
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE,FiberLod.LAYERED_FRONTAL_LENGTH],lod_level==FiberLod.LAYERED_UPPER)
+	elif lod_level==FiberLod.HYBRID:
+		result = Hybrid.build(strands,labels,radius,visual_scale,options)
+		result.erase("atlas_image")
+	elif lod_level==FiberLod.CARDS:
+		if not options.get("max_samples",32) is int or not options.get("max_vertices",1200000) is int:
+			return {}
+		result = HairCards.build(strands,radius,visual_scale,options.get("max_samples",32),options.get("max_vertices",1200000))
+		result.erase("atlas_image")
+	else:
+		if count>Volume.Limits.HIGH_DENSITY_ROOTS and render_strands.curves.size()<=Volume.Limits.HIGH_DENSITY_ROOTS and options.get("max_vertices",0) is int and options.get("max_vertices",0)==Volume.Limits.MASTER_VERTICES:
+			options.max_vertices = Volume.Limits.HIGH_DENSITY_VERTICES
+		result = Volume.build(render_strands.curves,1,radius,visual_scale,options)
+	if result.is_empty() or (lod_level != FiberLod.REFERENCE and result.skipped_roots != 0):
+		return {}
+	if lod_level == FiberLod.CARDS or lod_level == FiberLod.HYBRID or FiberLod.is_layered(lod_level):
+		result.lod_level = lod_level
+	elif lod_level != FiberLod.REFERENCE:
+		result.lod_level = lod_level
+		result.lod_source_fibers = render_strands.source_fibers
+		result.lod_budget = render_strands.budget
+		result.lod_mandatory = render_strands.mandatory
+		result.lod_selection_ms = selection_ms
+		var anterior_fibers: int = 0
+		for id: int in render_strands.curves:
+			anterior_fibers += int(samples.hairline_weights[id] >= 0.5)
+		result.lod_anterior_fibers = anterior_fibers
+	result.surface_mesh_ms = (Time.get_ticks_usec()-mesh_at)/1000.0
+	return result
+
+## The token is local to this preview and expires on the next successful build
+## or invalidation. Borrowed source dictionaries are read-only; packed arrays
+## are copy-on-write. No duplicate population is retained for lazy bakes.
+func _publish_source(strands: Dictionary, samples: Dictionary, radius: float, visual_scale: float, head: Transform3D) -> void:
+	_source_revision += 1
+	_source_token = _source_revision
+	_source_data = {"curves":strands.curves,"width_scales":strands.width_scales,
+		"pin_fractions":strands.pin_fractions,"parents":strands.parents,
+		"root_normals":samples.normals,"root_positions":samples.positions,
+		"radius":radius,"visual_scale":visual_scale}
+	for pins: Array in strands.pin_fractions.values():
+		pins.make_read_only()
+	for field: String in ["curves","width_scales","pin_fractions","parents"]:
+		_source_data[field].make_read_only()
+	_source_data.make_read_only()
+	_optical_curves = strands.curves
+	_optical_widths = strands.width_scales
+	_optical_radius = radius
+	_optical_scale = visual_scale
+	_coverage_normals = samples.normals
+	_coverage_head_inverse = head.basis.inverse()
+
+func source_data(token: int) -> Dictionary:
+	return _source_data if _valid_source_token(token) else {}
+
+func _valid_source_token(token: int) -> bool:
+	return token>0 and token==_source_token and not _source_data.is_empty()
 
 ## Guard the public sampler's exposed binding arrays against external edits.
 static func _binding_state(value: Samples) -> PackedByteArray:
@@ -372,8 +427,19 @@ static func _key_eligible(neutral: Dictionary, fitted: Dictionary, prepared: Dic
 ## Lazy, single-volume cache. Only the exact mesh from the last successful
 ## build is accepted; a rejected build never publishes unrelated density.
 func optical_volume(mesh: Mesh) -> Dictionary:
-	if mesh==null or _optical_mesh==null or _optical_mesh.get_ref()!=mesh or not mesh is ArrayMesh or _surface_state(mesh)!=_optical_mesh_state or _optical_curves.is_empty():
+	if not _valid_optical_mesh(mesh):
 		return {}
+	return _bake_optical_volume()
+
+func optical_volume_for_source(token: int) -> Dictionary:
+	if not _valid_source_token(token):
+		return {}
+	return _bake_optical_volume()
+
+func _valid_optical_mesh(mesh: Mesh) -> bool:
+	return mesh!=null and _optical_mesh!=null and _optical_mesh.get_ref()==mesh and mesh is ArrayMesh and _surface_state(mesh)==_optical_mesh_state and not _optical_curves.is_empty()
+
+func _bake_optical_volume() -> Dictionary:
 	if not _optical_result.is_empty():
 		var reused: Dictionary = _optical_result.duplicate()
 		reused.optical_cache_hit = true
@@ -391,7 +457,17 @@ func optical_volume(mesh: Mesh) -> Dictionary:
 ## Root coverage uses neutral UV bindings, not the current screen projection.
 ## Restrict this first prototype to the fibre representations with a valid source.
 func coverage_map(mesh: Mesh) -> Dictionary:
-	if mesh==null or _optical_mesh==null or _optical_mesh.get_ref()!=mesh or not mesh is ArrayMesh or _surface_state(mesh)!=_optical_mesh_state or _optical_curves.is_empty() or sampler==null or _mesh==null:
+	if not _valid_optical_mesh(mesh):
+		return {}
+	return _bake_coverage_map()
+
+func coverage_map_for_source(token: int) -> Dictionary:
+	if not _valid_source_token(token):
+		return {}
+	return _bake_coverage_map()
+
+func _bake_coverage_map() -> Dictionary:
+	if sampler==null or _mesh==null:
 		return {}
 	if _binding_state(sampler)!=_sampler_state:
 		return {}
@@ -421,8 +497,10 @@ func _clear_result() -> void:
 	_last_mesh_state.clear()
 	_optical_mesh = null
 	_optical_mesh_state.clear()
-	_optical_curves.clear()
-	_optical_widths.clear()
+	_optical_curves = {}
+	_optical_widths = {}
+	_source_token = 0
+	_source_data = {}
 	_optical_result.clear()
 	_coverage_result.clear()
 	_coverage_normals = PackedVector3Array()

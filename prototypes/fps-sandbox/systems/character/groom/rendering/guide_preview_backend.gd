@@ -15,6 +15,7 @@ const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.
 const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const GpuRibbon = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
 const AccessoryPreview = preload("res://systems/character/groom/rendering/guide_accessory_preview.gd")
@@ -58,6 +59,10 @@ var _selection: Array[int] = []
 var _group_preview: bool = false
 var _material: StandardMaterial3D
 var fiber_node: MeshInstance3D
+var _ribbon_node: Node3D
+var _ribbon_materials: Array[ShaderMaterial] = []
+var _ribbon_source_token: int = 0
+var _ribbon_metrics: Dictionary = {}
 var fiber_material: StandardMaterial3D
 var hair_material: ShaderMaterial
 var advanced_hair_material: ShaderMaterial
@@ -254,7 +259,7 @@ func set_blend_preview(enabled: bool) -> bool:
 	return true
 
 func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> bool:
-	if not FiberLod.valid_level(lod_level) or (lod_level != FiberLod.REFERENCE and not anatomical):
+	if (not FiberLod.valid_level(lod_level) and lod_level!=FiberLod.GPU_RIBBON) or (lod_level != FiberLod.REFERENCE and not anatomical):
 		return false
 	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or (not anatomical and front_volume>0.0):
 		return false
@@ -292,6 +297,7 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 	_micro_flyaway = flyaway if _anatomical_preview else 0.0
 	if not enabled and is_instance_valid(fiber_node):
 		fiber_node.mesh = null
+		_clear_ribbon()
 		fiber_stats.clear()
 	_fibers_per_root = fibers_per_root
 	_fiber_visual_scale = visual_scale
@@ -322,7 +328,23 @@ func set_advanced_hair(enabled: bool) -> bool:
 	return set_hair_shader(_hair_shader)
 
 
+func _clear_ribbon() -> void:
+	if is_instance_valid(_ribbon_node):
+		_ribbon_node.free()
+	_ribbon_node = null
+	_ribbon_materials.clear()
+	_ribbon_source_token = 0
+	_ribbon_metrics.clear()
+
+func _sync_ribbon_material() -> void:
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in HairAdvanced.DEFAULTS:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+		for key: String in ["density_valid","density_volume","density_min","density_size","density_cell_m","density_decode","occlusion_strength"]:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+
 func _sync_fiber_material() -> void:
+	_sync_ribbon_material()
 	if _anatomical_preview and FiberLod.is_layered(_lod_level) and fiber_node.mesh!=null:
 		var core_surface: int = fiber_stats.get("layered_core_surface",-1)
 		fiber_node.material_override = null
@@ -418,7 +440,7 @@ func _sync_scalp_coverage() -> bool:
 	_skin_surface.set_shader_parameter("studio_scalp_detail_strength",0.0)
 	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or _simulation or _expansion_suspended:
 		return true
-	var baked: Dictionary = _scalp_preview.coverage_map(fiber_node.mesh)
+	var baked: Dictionary = _scalp_preview.coverage_map_for_source(_ribbon_source_token) if is_instance_valid(_ribbon_node) else _scalp_preview.coverage_map(fiber_node.mesh)
 	if baked.is_empty():
 		return false
 	_sync_scalp_color()
@@ -448,9 +470,10 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("density_volume",null)
 	_optical_status = {}
 	_sync_coherent_core()
-	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
+	_sync_ribbon_material()
+	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or (not is_instance_valid(_ribbon_node) and (not _hair_shader or not _advanced_hair)) or _simulation or _expansion_suspended:
 		return true
-	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
+	var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token) if is_instance_valid(_ribbon_node) else _scalp_preview.optical_volume(fiber_node.mesh)
 	if volume.is_empty() or volume.get("texture")==null:
 		return false
 	advanced_hair_material.set_shader_parameter("density_volume",volume.texture)
@@ -462,6 +485,7 @@ func _sync_hair_occlusion() -> bool:
 	_optical_status = volume.duplicate()
 	_optical_status.erase("texture")
 	_sync_coherent_core()
+	_sync_ribbon_material()
 	return true
 
 
@@ -473,6 +497,7 @@ func set_advanced_hair_settings(settings: Dictionary) -> bool:
 	if not HairAdvanced.configure(advanced_hair_material,settings):
 		return false
 	_sync_coherent_core()
+	_sync_ribbon_material()
 	return true
 
 
@@ -519,12 +544,44 @@ func _update_fiber_mesh() -> void:
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
 					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,_lod_level,_front_volume)
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if _lod_level==FiberLod.GPU_RIBBON else _lod_level,_front_volume,_lod_level==FiberLod.GPU_RIBBON)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
 					"attachment_max_error_m":prepared.max_handle_error_m}
 
+		# The GPU path is prepared from the published source token, never a tube mesh.
+		# Keep a single visible child below the legacy container so tool hide/show
+		# semantics (direction, braid, simulation) continue to work unchanged.
+		if not result.is_empty() and _lod_level==FiberLod.GPU_RIBBON:
+			var token: int = result.get("source_token",0)
+			var source: Dictionary = _scalp_preview.source_data(token)
+			var reused: bool = is_instance_valid(_ribbon_node) and token==_ribbon_source_token
+			if not reused:
+				_clear_ribbon()
+				if not source.is_empty() and result.get("surface_omitted",-1)==0:
+					var built: Dictionary = GpuRibbon.build(source.curves,source.width_scales,source.radius,advanced_hair_material,source.visual_scale,float(_volume_options.get("variation",0.5)),source.pin_fractions)
+					if not built.is_empty():
+						_ribbon_node = built.node
+						_ribbon_materials.assign(built.materials)
+						_ribbon_source_token = token
+						fiber_node.add_child(_ribbon_node)
+						_ribbon_metrics = built.duplicate()
+						_ribbon_metrics.erase("node")
+						_ribbon_metrics.erase("materials")
+			if is_instance_valid(_ribbon_node):
+				result.vertices = _ribbon_metrics.vertices
+				result.triangles = _ribbon_metrics.triangles
+				result.ribbon_source_points = _ribbon_metrics.source_points
+				result.ribbon_texture_bytes = _ribbon_metrics.texture_bytes
+				result.ribbon_instance_bytes = _ribbon_metrics.instance_bytes
+				result.ribbon_build_ms = 0.0 if reused else _ribbon_metrics.build_ms
+				result.ribbon_cache_hit = reused
+				result.ribbon_group_count = _ribbon_metrics.group_count
+			else:
+				result = {}
+		else:
+			_clear_ribbon()
 		fiber_stats = {}
 		if fiber_node.mesh!=null:
 			for surface: int in fiber_node.mesh.get_surface_count():
@@ -543,14 +600,14 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
 		_sync_fiber_material()
 		_sync_hair_occlusion()
 		_sync_scalp_coverage()
-	fiber_node.visible = fiber_node.mesh!=null
+	fiber_node.visible = fiber_node.mesh!=null or is_instance_valid(_ribbon_node)
 
 func _prepare_volume_curves() -> Dictionary:
 	var parents: Dictionary = {}

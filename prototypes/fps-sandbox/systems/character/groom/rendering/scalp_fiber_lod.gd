@@ -14,6 +14,7 @@ const LAYERED_COVERAGE: int = 7
 const LAYERED_UPPER: int = 8
 const LAYERED_DRAPE: int = 9
 const LAYERED_FRONTAL_LENGTH: int = 10
+const GPU_RIBBON: int = 11 # Studio renderer selection; not a thinning LOD.
 
 
 static func valid_level(level: int) -> bool:
