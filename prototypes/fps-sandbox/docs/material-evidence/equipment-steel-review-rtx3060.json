@@ -1,0 +1,265 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "baseline_available": true,
+  "cases": [
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_0_a.png",
+      "light": 0,
+      "sha256": "cabb2be6eea009bfc2aaaba61c931245d3fb903d4462064f57033d18784be0d1",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_0_b.png",
+      "light": 0,
+      "sha256": "aa5834be16fbb4d23dd24496b809564041453085c47c3fc8aaa59f80cdbbf68e",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_0_control.png",
+      "light": 0,
+      "sha256": "cabb2be6eea009bfc2aaaba61c931245d3fb903d4462064f57033d18784be0d1",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_2_a.png",
+      "light": 2,
+      "sha256": "9a35d538f448b0d78ec557fe56741f598f92180f0103d585ff9d20edb0643a0a",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_2_b.png",
+      "light": 2,
+      "sha256": "61c8564bef15b7e8898fd12b638e9c9689a295ae9a593341c6a4bd9c856f5295",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (0.297315, 1.05, 0.849472)]",
+      "file": "near_2_control.png",
+      "light": 2,
+      "sha256": "9a35d538f448b0d78ec557fe56741f598f92180f0103d585ff9d20edb0643a0a",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_0_a.png",
+      "light": 0,
+      "sha256": "261b5e37d86761c3098389deffa2bf004dc6400d39942d633c6e8b0b3cd9aafc",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_0_b.png",
+      "light": 0,
+      "sha256": "33588fe500dbdb34810cd003a59b72b04f72910a6723be01480340b7edaef16d",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_0_control.png",
+      "light": 0,
+      "sha256": "261b5e37d86761c3098389deffa2bf004dc6400d39942d633c6e8b0b3cd9aafc",
+      "side": "control",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_2_a.png",
+      "light": 2,
+      "sha256": "22163fe08877e6860651c9e987c58dfe6aa45c2a4998a2377bb60fc4a7636d6c",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_2_b.png",
+      "light": 2,
+      "sha256": "d7b3e8d1f108af5d48647015de8853a7f134065ec0bceaa969a50905c7c7bc56",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.943858, 0.0, -0.33035), Y: (0.0, 1.0, 0.0), Z: (0.33035, 0.0, 0.943858), O: (3.964205, 10.0, 11.3263)]",
+      "file": "wide_2_control.png",
+      "light": 2,
+      "sha256": "22163fe08877e6860651c9e987c58dfe6aa45c2a4998a2377bb60fc4a7636d6c",
+      "side": "control",
+      "view": "wide"
+    }
+  ],
+  "complete": true,
+  "material": "steel_plate",
+  "renderer": "forward_plus",
+  "resolution": [
+    1280,
+    720
+  ],
+  "revision": "equipmentrgb_c93a1f8da649",
+  "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+  "comparisons": [
+    {
+      "view": "near",
+      "light": 0,
+      "mean_abs_rgb_delta": 12.386870298032408,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "view": "near",
+      "light": 2,
+      "mean_abs_rgb_delta": 16.653766637731483,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "view": "wide",
+      "light": 0,
+      "mean_abs_rgb_delta": 8.06018771701389,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    },
+    {
+      "view": "wide",
+      "light": 2,
+      "mean_abs_rgb_delta": 4.909871600115741,
+      "control_mean_abs_rgb": 0.0,
+      "control_pixels_gt8": 0.0
+    }
+  ],
+  "candidate_manifest": {
+    "contract": "equipment-original-rgb-v1",
+    "dependency_hashes": {
+      "prepare_equipment_rgb.py": "c556bacc2c36bd95fd0466add496adfe140e852478083b847accee23b389c19c",
+      "prepare_generated_plaster.py": "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6",
+      "prepare_native_4k.py": "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1",
+      "prepare_organic_rgb.py": "5d2d0483ddc7fbf30e93ada53973f6b41d02770e8857fc1c389854ea2ceb0e00"
+    },
+    "files": {
+      "albedo.png": "92a6d196c4d71c0e183071298708c916e65ab510deebe99853446dc126aa6c06",
+      "depth.png": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+      "height16.png": "da5f4e054925b4904acb06e5ebbba11f06769ebb45613cd6bbaa84f9e99d217a",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "original.png": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "orm.png": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+    },
+    "id": "steel_plate",
+    "metallic_policy": "metal",
+    "metrics": {
+      "albedo.png": {
+        "x": {
+          "edge_p95": 0.050980392156862744,
+          "gradient_edge_p95": 0.06666666666666667,
+          "gradient_interior_p95": 0.058823529411764705,
+          "gradient_ratio": 1.1333333333333333,
+          "interior_p95": 0.043137254901960784,
+          "ratio": 1.1818181818181819
+        },
+        "y": {
+          "edge_p95": 0.15294117647058825,
+          "gradient_edge_p95": 0.23137254901960785,
+          "gradient_interior_p95": 0.19215686274509805,
+          "gradient_ratio": 1.2040816326530612,
+          "interior_p95": 0.12549019607843137,
+          "ratio": 1.21875
+        }
+      },
+      "depth.png": {
+        "x": {
+          "edge_p95": 0.09019607843137255,
+          "gradient_edge_p95": 0.11764705882352941,
+          "gradient_interior_p95": 0.10196078431372549,
+          "gradient_ratio": 1.1538461538461537,
+          "interior_p95": 0.0784313725490196,
+          "ratio": 1.15
+        },
+        "y": {
+          "edge_p95": 0.24647058823529375,
+          "gradient_edge_p95": 0.3568627450980392,
+          "gradient_interior_p95": 0.30196078431372547,
+          "gradient_ratio": 1.1818181818181819,
+          "interior_p95": 0.20392156862745098,
+          "ratio": 1.2086538461538443
+        }
+      },
+      "normal.png": {
+        "x": {
+          "edge_p95": 0.027450980392156862,
+          "gradient_edge_p95": 0.0392156862745098,
+          "gradient_interior_p95": 0.03529411764705882,
+          "gradient_ratio": 1.1111111111111112,
+          "interior_p95": 0.027450980392156862,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.06666666666666667,
+          "gradient_edge_p95": 0.10588235294117647,
+          "gradient_interior_p95": 0.09411764705882353,
+          "gradient_ratio": 1.125,
+          "interior_p95": 0.06274509803921569,
+          "ratio": 1.0625
+        }
+      },
+      "orm.png": {
+        "x": {
+          "edge_p95": 0.00784313725490196,
+          "gradient_edge_p95": 0.00784313725490196,
+          "gradient_interior_p95": 0.00784313725490196,
+          "gradient_ratio": 1.0,
+          "interior_p95": 0.00784313725490196,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.01568627450980392,
+          "gradient_edge_p95": 0.023529411764705882,
+          "gradient_interior_p95": 0.01568627450980392,
+          "gradient_ratio": 1.5,
+          "interior_p95": 0.011764705882352941,
+          "ratio": 1.3333333333333333
+        }
+      }
+    },
+    "origin_declared": "ChatGPT generated RGB 2026-12-12 gen d08b8c84-1b7d-43c1-a0f4-55241617174b",
+    "pattern": "directional",
+    "provisional_seam_gate": true,
+    "qualification": "Artist-assigned material response and RGB-derived relief estimates; review only, not measured PBR",
+    "recipe_sha256": "c556bacc2c36bd95fd0466add496adfe140e852478083b847accee23b389c19c",
+    "relief_m": 0.0005,
+    "rights_declared": "Original generated output; redistribution review pending",
+    "roughness_bounds": [
+      0.25,
+      0.45
+    ],
+    "runtime_size": [
+      1024,
+      1024
+    ],
+    "schema_version": 1,
+    "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "status": "candidate",
+    "tile_meters": [
+      0.5,
+      0.5
+    ],
+    "tool_versions": {
+      "numpy": "2.5.4",
+      "pillow": "13.0.0"
+    }
+  },
+  "qualification": "Review only, original RGB, static diagnostics; not production qualification or measured BRDF"
+}

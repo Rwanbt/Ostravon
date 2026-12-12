@@ -17,7 +17,7 @@ func _expect(condition: bool, message: String) -> void:
 func _run() -> void:
 	var catalog := MaterialCatalog.new()
 	_expect(catalog.load_catalog() == OK, "Logical catalog loads: %s" % catalog.last_error)
-	_expect(catalog.ids().size() == 19, "19 logical IDs including 2 new pilots")
+	_expect(catalog.ids().size() == 23, "23 logical IDs including 4 pending planned materials")
 	for id: StringName in catalog.ids():
 		var surface := catalog.surface(id)
 		var data := catalog.gameplay(id)
@@ -53,7 +53,7 @@ func _check_invalid(catalog: MaterialCatalog) -> void:
 			"Invalid %s rejected" % key)
 	first["tile_meters"] = INF
 	_expect(catalog.load_data({"schema_version": 2, "materials": [first]}) != OK, "Nonfinite scale rejected")
-	_expect(catalog.ids().size() == 19, "Rejected update preserves previously valid catalog")
+	_expect(catalog.ids().size() == 23, "Rejected update preserves previously valid catalog")
 
 
 func _check_migration(catalog: MaterialCatalog) -> void:
@@ -67,7 +67,7 @@ func _check_migration(catalog: MaterialCatalog) -> void:
 	legacy["source"] = "../bad"
 	_expect(catalog.load_data({"schema_version": 1, "materials": [legacy]}) != OK,
 		"Malformed legacy source rejected")
-	_expect(catalog.load_catalog() == OK and catalog.ids().size() == 19, "Reload current catalog")
+	_expect(catalog.load_catalog() == OK and catalog.ids().size() == 23, "Reload current catalog")
 	var original := catalog.entry(&"brick_red")
 	for value: Variant in [INF, -0.01, 0.0, 0.2, "bad"]:
 		var corrupt := original.duplicate()

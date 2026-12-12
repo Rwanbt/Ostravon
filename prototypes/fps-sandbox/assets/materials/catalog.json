@@ -206,6 +206,42 @@
       "tile_meters": 2.0,
       "relief_m": 0.004,
       "pattern": "organic"
+    },
+    {
+      "id": "aluminum_painted",
+      "label": "Aluminium peint",
+      "family": "metal",
+      "surface": "metal",
+      "tile_meters": 0.5,
+      "visual_kind": "pending",
+      "pattern": "organic"
+    },
+    {
+      "id": "carbon_composite",
+      "label": "Composite carbone",
+      "family": "futuristic",
+      "surface": "composite",
+      "tile_meters": 0.2,
+      "visual_kind": "pending",
+      "pattern": "directional"
+    },
+    {
+      "id": "leather",
+      "label": "Cuir",
+      "family": "organic",
+      "surface": "fabric",
+      "tile_meters": 0.35,
+      "visual_kind": "pending",
+      "pattern": "organic"
+    },
+    {
+      "id": "fabric_technical",
+      "label": "Tissu technique",
+      "family": "organic",
+      "surface": "fabric",
+      "tile_meters": 0.1,
+      "visual_kind": "pending",
+      "pattern": "directional"
     }
   ]
 }

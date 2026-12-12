@@ -15,7 +15,7 @@ func _run() -> void:
 	var lab = load("res://labs/material_lab/material_lab.tscn").instantiate()
 	root.add_child(lab)
 	await process_frame
-	_expect(lab._ids.size() == 19, "Complete catalog in UI")
+	_expect(lab._ids.size() == 23, "Complete catalog in UI")
 	_expect(lab._viewports[0].find_world_3d() != lab._viewports[1].find_world_3d(), "A/B separate worlds")
 	for index in lab._ids.size():
 		lab._material_select.select(index)

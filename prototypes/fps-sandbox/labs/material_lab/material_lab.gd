@@ -362,7 +362,7 @@ func _select_material(index: int) -> void:
 
 func _refresh_review_choices() -> void:
 	var supported := OS.has_feature("editor") and _material_select.selected >= 0 \
-		and _material_select.selected < _ids.size() and (_ids[_material_select.selected] in [&"plaster_aged", &"brick_red", &"cobble_stone"] or GeneratedPlasterPreview.ORGANIC_RGB.has(str(_ids[_material_select.selected])))
+		and _material_select.selected < _ids.size() and GeneratedPlasterPreview.supports_review(_ids[_material_select.selected])
 	var old_revision := _review.revision if _review != null else ""
 	_review_select.clear()
 	_review_select.add_item("Maître actuel")
@@ -392,8 +392,6 @@ func _active_review_root() -> String:
 
 
 func _select_review(index: int) -> void:
-	if _production_master == null:
-		return
 	_review_select.select(clampi(index, 0, _review_select.item_count - 1))
 	_review = null
 	_specular_mips.set_pressed_no_signal(false)
@@ -413,7 +411,7 @@ func _select_review(index: int) -> void:
 			_reference_toggle.set_pressed_no_signal(false)
 			_reference_toggle.disabled = true
 			_reference_master = _production_master
-			_reference_title.text = "A / MAÎTRE ACTUEL"
+			_reference_title.text = "A / MAÎTRE ACTUEL" if _production_master != null else "A / AUCUN MAÎTRE"
 			_candidate_title.text = ("B / RELIEF %dK" if review.is_relief_study else "B / CANDIDAT %dK") % (review.runtime_size / 1024)
 			_status.text = "Candidat local • microrelief estimé • non qualifié" if review.has_microdetail else "Candidat local • empreintes vérifiées • non qualifié"
 			if review.is_relief_study:
@@ -428,7 +426,14 @@ func _select_review(index: int) -> void:
 		_reference_master = MaterialVisuals.load_reference(catalog, _ids[_material_select.selected]) \
 			if _reference_toggle.button_pressed else null
 		_reference_title.text = "A / RÉFÉRENCE CC0" if _reference_master != null else "A / MAÎTRE ORIGINAL"
-	_refresh_variant()
+	if _master == null:
+		_reference.set_material(_reference_master)
+		_candidate.set_material(null)
+		_set_previews_available(_reference_master != null, false)
+		_status.text = "Aucun maître original ; sélectionner un candidat local."
+	else:
+		_set_previews_available(_production_master != null or _reference_master != null, true)
+		_refresh_variant()
 	_refresh_map()
 
 
@@ -484,7 +489,7 @@ func _refresh_variant() -> void:
 	_scale.editable = textured
 	_normal.editable = textured
 	_ao.disabled = not textured
-	var supports_wet := flat and textured
+	var supports_wet := flat and textured and not (_review != null and _review.material_id == &"steel_plate")
 	var entry := catalog.entry(_ids[_material_select.selected])
 	var organic: bool = entry.get("pattern") == "organic"
 	var structured: bool = entry.get("pattern") == "structured"
@@ -508,15 +513,19 @@ func _refresh_variant() -> void:
 	# Runoff needs an authored elevated source, not a horizontal floor.
 	_weather_sliders[3].editable = _shape_select.selected in [1, 4]
 	var scale := 20.0 if _shape_select.selected in [4, 6] else (QUAD_METERS if flat else 1.0)
-	var reference_base := _reference_master if _reference_master != null else _master
-	var reference := MaterialVisuals.variant(reference_base, scale, reference_base.normal_scale)
+	var reference_base := _reference_master if _reference_master != null else (_production_master if _review != null else _master)
+	var reference: BaseMaterial3D
+	if reference_base != null:
+		reference = MaterialVisuals.variant(reference_base, scale, reference_base.normal_scale)
 	var candidate := MaterialVisuals.variant(_master, scale * _scale.value, _normal.value, _tint.color)
 	if flat:
-		reference.uv1_triplanar = false
+		if reference != null:
+			reference.uv1_triplanar = false
 		candidate.uv1_triplanar = false
 	# Only lab-local duplicates; custom shader samplers retain their authored policy.
 	var filter := _native_filter()
-	reference.texture_filter = filter
+	if reference != null:
+		reference.texture_filter = filter
 	candidate.texture_filter = filter
 	candidate.ao_enabled = _master.ao_enabled and _ao.button_pressed
 	candidate.normal_enabled = _master.normal_enabled and _normal.value > 0.0

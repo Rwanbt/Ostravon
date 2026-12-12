@@ -548,3 +548,25 @@ godot --display-driver x11 --disable-vsync --path . --rendering-method forward_p
 ```
 
 Sources et preuves visuelles locales : `.godot/material-organic-rgb/`, `assets/materials/source/incoming/`, `assets/materials/source/candidates/`. Les captures et textures ne sont pas publiées.
+
+## Production parallèle par familles — 12 décembre 2026
+
+Premier lot de la roadmap à 18 matériaux. Les trois recettes de maçonnerie et les trois profils organiques existants sont conservés sans changement de leurs empreintes. Nouveaux modules `prepare_terrain_rgb.py` (4 profils terrain) et `prepare_equipment_rgb.py` (8 profils métaux, composites et organiques d'équipement) : source RGB originale 1040–1365 px, reconstruction périodique 1K, hauteur 16 bits, normale métrique, ORM et profondeur, reproduction CPU, SHA-256 et staging atomique. Seuil de raccord 1,5 inchangé. Pas de source externe CC0 ni de texture fixture en revue réelle.
+
+Les profils reprennent les échelles métriques existantes pour les matériaux déjà catalogués. Quatre nouvelles entrées logiques sont ajoutées en statut pending, sans maître : aluminium peint, composite carbone, cuir (surface acoustique/physique provisoire fabric), tissu technique. Le catalogue contient 23 identités logiques au total, dont 18 dans cette roadmap. Les autres identités préexistantes restent disponibles. Le Material Lab accepte les nouveaux contrats à empreinte de recette fixe, affiche un candidat B seul quand A n'a pas encore de maître, et ne promeut rien. Projection directionnelle conservée pour acier, carbone, bois et tissu ; pas de mélange stochastique sur ces matériaux. L'acier brossé utilise l'anisotropie native 0,65 ; les shaders de variation/humidité existants ne sont pas utilisés sur ce candidat pour ne pas supprimer sa réponse anisotrope. Rugosité et metallic sont des choix artistiques ; l'oxydation est estimée par une règle chromatique à vérifier, non une segmentation physiquement mesurée. Aluminium peint intact : metallic 0 ; écaillage avec masque métal explicite à réaliser plus tard.
+
+Source réelle acier brossé `steel_plate_original.png` (1254², SHA256 `9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45`, gen d08b8c84-1b7d-43c1-a0f4-55241617174b), révision locale `equipmentrgb_c93a1f8da649`, ratio maximal de raccord 1,5. Revue RTX3060 Forward+ 1280×720, 2 distances × 2 éclairages × A/B/A = 12 captures ; 4 contrôles A/A pixel-identiques. Deux premières tentatives de la nouvelle sonde écartées (typage GDScript corrigé). Grain directionnel plus crédible de près ; bandes répétitives distantes, pas de qualification master. Aucun nouveau benchmark de performances. Rapport `docs/material-evidence/equipment-steel-review-rtx3060.json` ; captures locales `.godot/material-family-rgb/steel-render-v2/`.
+
+Audit indépendant `audit_family_rgb_batch.py` : 5/18 identités alimentées, 17 révisions avec original, 13 sources manquantes, zéro erreur ou source dupliquée entre IDs. Contrôle en lecture seule des identités, déclarations, fichiers et empreintes ; pas de reproduction des cartes, certification de provenance ou preuve de réalisme. Les 18 profils de préparation sont disponibles, pas 18 matériaux produits. Deux workers maximum dans la configuration Chat On Steroids ; génération d'images indisponible dans leurs sessions. Deux générations hors sujet (maquettes de tableau de bord) ont été rejetées ; leurs visuels et chiffres ne sont pas des preuves.
+
+Tests : 2 équipement, 5 terrain, 4 audit Python, 145 assertions du nouveau loader (fixtures temporaires uniquement), 118 catalogue, 278 MaterialVisuals, 51 MaterialLab, et test réel de chargement du béton lisse réussi. Pas d'export ni remplacement de maître.
+
+```sh
+python3 tools/materials/audit_family_rgb_batch.py
+python tools/materials/prepare_terrain_rgb.py prepare soil_dry assets/materials/source/incoming/soil_dry_original.png /tmp/soil-review --origin "provenance exacte" --rights "déclaration vérifiée"
+python tools/materials/prepare_terrain_rgb.py stage /tmp/soil-review
+python tools/materials/prepare_equipment_rgb.py prepare steel_plate assets/materials/source/incoming/steel_plate_original.png /tmp/steel-review --origin "provenance exacte" --rights "déclaration vérifiée"
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_family_rgb_review_probe.gd -- steel_plate equipmentrgb_c93a1f8da649 9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45 res://.godot/family-steel-review-new
+```
+
+Suite : produire les 13 sources RGB distinctes manquantes (architecture 2, terrain 4, métaux/futuriste 4, organiques 3) et les stagér en parallèle via les recettes disponibles. Qualifier les cartes réelles et la scène mixte avant promotion. Ne pas refaire les cinq sources validées sans motif.
