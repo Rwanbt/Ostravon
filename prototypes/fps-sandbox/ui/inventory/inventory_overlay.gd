@@ -81,6 +81,8 @@ var _drop_selection_button: Button
 var _icons := Art.new()
 var _initialized := false
 var _starting_tool_id := ""
+var _delegated_tool_id := ""
+var _forestry_pickup := Callable()
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
@@ -99,6 +101,14 @@ func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPa
 func setup_tool_lab(view: ToolView, starting_tool_id: String) -> void:
 	_view = view
 	_starting_tool_id = starting_tool_id
+
+
+func delegate_tool_strike(tool_id: String) -> void:
+	_delegated_tool_id = tool_id
+
+
+func delegate_forestry_pickup(handler: Callable) -> void:
+	_forestry_pickup = handler
 
 
 func tool_equipment() -> Equipment:
@@ -185,7 +195,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			# The world field owns the request; the panel only mirrors the result.
 			var result := WorldField.PickupResult.NONE
-			if _forestry != null:
+			if _forestry_pickup.is_valid():
+				result = _forestry_pickup.call(_bag)
+			elif _forestry != null:
 				result = _forestry.pickup_aimed(_bag)
 			if result == WorldField.PickupResult.NONE:
 				result = _world.call("pickup_aimed", _bag)
@@ -340,8 +352,9 @@ func _hands_free_key(event: InputEvent) -> void:
 # weapon is stowed at that moment, so the trigger is refused by the weapon
 # itself and no shot can leave the barrel.
 func _tool_strike(event: InputEvent) -> void:
-	if _equipment != null and not _starting_tool_id.is_empty() \
-			and _equipment.matches_tool(_starting_tool_id):
+	if _equipment != null and (not _starting_tool_id.is_empty() \
+			and _equipment.matches_tool(_starting_tool_id) \
+			or not _delegated_tool_id.is_empty() and _equipment.matches_tool(_delegated_tool_id)):
 		return
 	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped() or not _can_strike():
 		return

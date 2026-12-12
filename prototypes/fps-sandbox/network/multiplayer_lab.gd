@@ -23,6 +23,7 @@ enum BackRelease { NONE, SWALLOW, RESUME }
 var _name_field: LineEdit
 var _address_field: LineEdit
 var _port_field: SpinBox
+var _map_field: OptionButton
 var _host_button: Button
 var _join_button: Button
 var _leave_button: Button
@@ -142,6 +143,13 @@ func _build_connection(parent: VBoxContainer) -> void:
 	_port_field.value = ArenaNetworkSession.DEFAULT_PORT
 	_port_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	port_row.add_child(_port_field)
+	var map_row := _row("Carte de l’hôte", parent)
+	_map_field = OptionButton.new()
+	_map_field.add_item("Arena PvP")
+	_map_field.add_item("Open World Lab")
+	_map_field.tooltip_text = "En rejoignant, la carte active du serveur est chargée automatiquement."
+	_map_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_row.add_child(_map_field)
 	var actions := HFlowContainer.new()
 	parent.add_child(actions)
 	_join_button = _button("Rejoindre", _join, actions, &"PrimaryButton")
@@ -244,6 +252,7 @@ func _button(title: String, action: Callable, parent: Container,
 
 
 func _host() -> void:
+	_session.select_world_lab(_map_field.selected == 1)
 	_session.network_projectiles = _projectile_network_toggle.button_pressed
 	_session.legacy_network = not _prediction_toggle.button_pressed
 	_session.conditions.configure(0, 0, 0)
@@ -381,6 +390,7 @@ func _refresh() -> void:
 	_jitter_field.editable = not running
 	_loss_field.editable = not running
 	_host_button.disabled = running
+	_map_field.disabled = running
 	_join_button.disabled = running
 	_leave_button.visible = running
 	_resume_button.visible = _session.local_id != 0
@@ -424,6 +434,8 @@ func _process(_delta: float) -> void:
 	var role := _session.role if _session.is_running() else "Menu"
 	var id := str(_session.local_id) if _session.local_id != 0 else "—"
 	_status.text = "%s · %s\nID %s · Joueurs %d/2" % [role, _session.message, id, _session.players.size()]
+	if _session.local_id != 0:
+		_status.text += "\nOpen World Lab — récolte en solo" if _session.world_lab_enabled else "\nArena PvP"
 	if _session.local_id != 0:
 		var names := PackedStringArray()
 		for avatar in _session.players.values():
@@ -471,6 +483,12 @@ func _parse_arguments() -> void:
 		return
 	_port_field.value = launch.port
 	_session.version_gate.channel = launch.channel
+	# DEV uses one active map on the existing port. A process started with
+	# --arena can still use the same release as a dedicated Arena.
+	var dedicated_world := args.has("--server") and launch.channel == "dev"
+	if not args.has("--arena") and (args.has("--world-lab") or dedicated_world):
+		_map_field.select(1)
+		_session.select_world_lab(true)
 	if launch.is_probe():
 		_run_probe(launch)
 		return
@@ -506,6 +524,7 @@ func _start_dedicated_server(launch: ServerLaunchConfig) -> void:
 	print("Ostravon server %s · channel %s · release %s · UDP %d" % [
 		BuildInfo.label(), launch.channel, launch.release if not launch.release.is_empty() else "-",
 		launch.port])
+	print("Active map: ", "Open World Lab" if _session.world_lab_enabled else "Arena PvP")
 	add_child(ServerTickMonitor.new())
 
 

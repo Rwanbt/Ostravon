@@ -220,6 +220,8 @@ static func project_radius(camera: Camera3D, degrees: float, center: Vector2) ->
 
 
 func _draw() -> void:
+	if not is_instance_valid(weapon):
+		return
 	if _profile.is_empty():
 		return
 	var viewport_size := get_viewport_rect().size

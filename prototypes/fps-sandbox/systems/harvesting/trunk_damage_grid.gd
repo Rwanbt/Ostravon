@@ -11,6 +11,8 @@ const SECTORS := 8
 const BANDS := 6
 ## Reachable cut zone of the lab trunk, in metres: matches the standing
 ## collider, above which a strike is refused rather than mapped to no cell.
+## Default reachable cut zone of the shipped pine. A tree contract sets the
+## real value per trunk through `top`.
 const TRUNK_TOP := 2.4
 ## A cell saturates on its own while the aggregate below decides the fall:
 ## four points anywhere release the trunk, so chopping one spot still works
@@ -19,13 +21,15 @@ const CELL_CAPACITY := 4.0
 
 var sectors: int
 var bands: int
+var top := TRUNK_TOP
 var _damage := PackedFloat32Array()
 var _points := PackedVector3Array()
 
 
-func _init(sectors: int = SECTORS, bands: int = BANDS) -> void:
+func _init(sectors: int = SECTORS, bands: int = BANDS, top_m: float = TRUNK_TOP) -> void:
 	self.sectors = maxi(sectors, 3)
 	self.bands = maxi(bands, 1)
+	self.top = maxf(top_m, 0.1)
 	_damage.resize(self.sectors * self.bands)
 	_damage.fill(0.0)
 	_points.resize(self.sectors * self.bands)
@@ -36,11 +40,11 @@ func cell_count() -> int:
 
 
 func cell_at(local_point: Vector3) -> int:
-	if local_point.y < 0.0 or local_point.y > TRUNK_TOP:
+	if local_point.y < 0.0 or local_point.y > top:
 		return -1
 	var angle := atan2(local_point.z, local_point.x)
 	var sector := int(floor((angle + PI) / TAU * sectors)) % sectors
-	var band := clampi(int(local_point.y / TRUNK_TOP * bands), 0, bands - 1)
+	var band := clampi(int(local_point.y / top * bands), 0, bands - 1)
 	return band * sectors + sector
 
 

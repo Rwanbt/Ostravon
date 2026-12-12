@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "contract": "tree-v1",
+  "asset_id": "ostravon-pin-eleve",
+  "display_name": "Pin élancé",
+  "models": {
+    "standing": "res://assets/environment/forestry/ostravon-pin-eleve-intact.glb",
+    "falling_reference": "res://assets/environment/forestry/ostravon-pin-eleve-falling.glb"
+  },
+  "nodes": {
+    "standing_trunk": "Trunk eleve intact"
+  },
+  "surfaces": {
+    "bark": 0,
+    "end_grain": 1,
+    "long_grain": 2
+  },
+  "geometry": {
+    "height_m": 10.4,
+    "base_radius_m": 0.19,
+    "chop_zone": {
+      "bottom_m": 0.0,
+      "top_m": 2.4
+    },
+    "hinge_z_m": 0.47,
+    "crown_start_m": 3.4,
+    "fall_body_offset_godot_m": [
+      0.030439,
+      3.28556,
+      0.009722
+    ],
+    "falling_origin_blender_m": [
+      0.030439,
+      -0.009722,
+      3.28556
+    ]
+  },
+  "topology": {
+    "trunk_rings": 14,
+    "trunk_sectors": 32,
+    "axis": "y_up",
+    "root": "ground"
+  },
+  "provenance": {
+    "producer": "Asset Factory",
+    "pack": "harvest-pin-variants-v01",
+    "seed": 51407
+  }
+}
