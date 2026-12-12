@@ -75,6 +75,7 @@ suite|diagnostics_layout_test|60
 suite|player_hud_test|60
 suite|hud_customization_test|60
 suite|settings_menu_test|60
+suite|character_workshop_navigation_test|60
 suite|human_foundation_test|60
 suite|human_adaptive_rig_test|60
 suite|human_groom_test|60
