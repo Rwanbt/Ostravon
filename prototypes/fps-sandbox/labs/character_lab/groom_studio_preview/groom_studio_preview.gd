@@ -54,9 +54,12 @@ var groom_front_lift: SpinBox
 var groom_sweep: SpinBox
 var groom_crown_swirl: SpinBox
 var groom_hairline_flow: SpinBox
+var groom_part_position: SpinBox
+var groom_part_strength: SpinBox
 var hairline_render_row: VBoxContainer
 var hairline_density_menu: OptionButton
 var front_volume_menu: OptionButton
+var front_band_menu: OptionButton
 var hairline_taper_menu: OptionButton
 var scalp_coverage_menu: OptionButton
 var scalp_detail_toggle: CheckBox
@@ -360,6 +363,12 @@ func _build_start_page() -> void:
 	groom_sweep = _groom_start_spin("Balayage latéral",-100.0,100.0,5.0,55.0," %")
 	groom_crown_swirl = _groom_start_spin("Tourbillon du sommet",-100.0,100.0,5.0,45.0," %")
 	groom_hairline_flow = _groom_start_spin("Pousse front / tempes",0.0,100.0,5.0,0.0," %")
+	groom_part_position = _groom_start_spin("Position de la raie",-100.0,100.0,5.0,0.0," %")
+	groom_part_position.tooltip_text = "Position signée sur la largeur du cuir chevelu : 0 = milieu. Agit sur les directions, pas sur le masque d’implantation."
+	groom_part_strength = _groom_start_spin("Raie et retombée (exp.)",0.0,100.0,5.0,0.0," %")
+	groom_part_strength.tooltip_text = "Flux divergent progressif pour les textures lisses à 3A. Appliqué uniquement à la prochaine génération. 0 % conserve la recette historique."
+	profile_menu.item_selected.connect(_sync_part_controls)
+	_sync_part_controls(profile_menu.selected)
 	groom_style_controls.hide()
 	groom_start_menu.item_selected.connect(func(index: int) -> void:
 		groom_density_row.visible = index==1
@@ -368,6 +377,11 @@ func _build_start_page() -> void:
 	length_slider = _slider(controls,"Longueur",0.01,0.4,0.005,0.12,"cm",100.0)
 	_button(controls,"Nouvelle coiffure",_confirm_new_groom)
 	_note(controls,"Nouvelle coiffure remplace tous les guides. Les courbes serrées demandent une résolution suffisante.")
+
+func _sync_part_controls(profile: int) -> void:
+	var supported: bool = profile>=0 and profile<=4
+	groom_part_position.editable = supported
+	groom_part_strength.editable = supported
 
 func _groom_start_spin(label: String, low: float, high: float, step: float, initial: float, suffix: String) -> SpinBox:
 	var row := HBoxContainer.new()
@@ -655,7 +669,9 @@ func generate_groom() -> bool:
 			"front_lift_m":groom_front_lift.value*0.001,
 			"sweep":groom_sweep.value*0.01,
 			"crown_swirl":groom_crown_swirl.value*0.01,
-			"hairline_flow":groom_hairline_flow.value*0.01
+			"hairline_flow":groom_hairline_flow.value*0.01,
+			"part_position":groom_part_position.value*0.01,
+			"part_strength":groom_part_strength.value*0.01 if profile_menu.selected<=4 else 0.0
 		})
 		if generated.size()!=ids.size():
 			_set_status("Génération anatomique refusée : longueur, texture ou anatomie incompatible.")
@@ -721,15 +737,18 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	hairline_render_row = VBoxContainer.new()
 	hairline_density_menu = OptionButton.new()
 	front_volume_menu = OptionButton.new()
+	front_band_menu = OptionButton.new()
 	hairline_taper_menu = OptionButton.new()
 	for strength: int in [0,50,100]:
 		hairline_density_menu.add_item("Densité front / tempes : %d %%"%strength,strength)
 		front_volume_menu.add_item("Densité frontale profonde : %d %% (exp.)"%strength,strength)
+		front_band_menu.add_item("Densité frontale 7–18 mm : %d %% (exp.)"%strength,strength)
 		hairline_taper_menu.add_item("Transition front / tempes : %d %%"%strength,strength)
 	hairline_density_menu.tooltip_text = "Redistribue les racines individuelles vers la bordure antérieure sans augmenter leur nombre; identités des fibres d'aperçu recalculées."
 	hairline_taper_menu.tooltip_text = "Raccourcit la bande de transition du calibre et de la longueur; n'élargit pas le calibre nominal."
 	front_volume_menu.tooltip_text = "Redistribution expérimentale des racines vers la zone frontale dense, à population constante. Peut réduire la densité ailleurs. Comparer à 0 %."
-	for menu: OptionButton in [hairline_density_menu,front_volume_menu,hairline_taper_menu]:
+	front_band_menu.tooltip_text = "Redistribution ciblée des racines vers la bande frontale 7–18 mm, à population et calibre nominaux constants. Peut réduire la densité ailleurs."
+	for menu: OptionButton in [hairline_density_menu,front_volume_menu,front_band_menu,hairline_taper_menu]:
 		hairline_render_row.add_child(menu)
 		menu.item_selected.connect(func(_index: int) -> void: _toggle_fibers(fiber_toggle.button_pressed))
 	scalp_coverage_menu = OptionButton.new()
@@ -1229,7 +1248,8 @@ func _toggle_fibers(enabled: bool) -> void:
 		micro_radius.value*0.001,
 		micro_flyaway.value*0.01 if anatomical_toggle.button_pressed else 0.0,
 		fiber_lod_menu.get_selected_id() if anatomical_toggle.button_pressed else 0,
-		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
+		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
+		float(front_band_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
 			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
@@ -1353,6 +1373,8 @@ func _update_fiber_info() -> void:
 					fiber_info.text += "\nFond racines : %d² · %.0f ms CPU"%[backend.scalp_coverage_stats.resolution,backend.scalp_coverage_stats.bake_ms]
 				elif not scalp_coverage_menu.disabled and scalp_coverage_menu.get_selected_id()>0:
 					fiber_info.text += "\nFond racines indisponible : bake UV refusé."
+				if stats.get("surface_front_band_bias",0.0)>0.0:
+					fiber_info.text += "\nBande frontale ciblée : %.0f %%"%[stats.surface_front_band_bias*100.0]
 				if stats.get("surface_density_bias",0.0)>0.0:
 					fiber_info.text += "\n%d racines dans la bande front / tempes"%stats.get("surface_anterior_samples",0)
 				if stats.has("frontal_length_changed"):

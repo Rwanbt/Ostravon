@@ -165,6 +165,9 @@ suite|human_groom_anatomical_clearance_test|120
 suite|human_groom_coverage_probe_test|60
 suite|human_groom_natural_studio_test|180
 suite|human_groom_hairline_flow_test|120
+suite|human_groom_part_field_test|180
+suite|human_groom_part_band_studio_test|180
+suite|human_groom_front_redistribution_probe|180
 suite|human_groom_regional_sampling_test|120
 suite|human_groom_regional_taper_test|60
 suite|human_groom_hairline_studio_test|180

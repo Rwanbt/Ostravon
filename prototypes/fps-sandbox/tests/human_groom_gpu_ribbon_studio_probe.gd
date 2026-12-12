@@ -206,6 +206,17 @@ func _run() -> void:
 		if arg.begins_with("--length="):
 			length_m = float(arg.trim_prefix("--length="))
 	lab.length_slider.value = length_m
+	for arg: String in args:
+		if arg.begins_with("--part="):
+			lab.groom_part_position.value = float(arg.trim_prefix("--part="))*100.0
+		elif arg.begins_with("--part-strength="):
+			lab.groom_part_strength.value = float(arg.trim_prefix("--part-strength="))*100.0
+		elif arg.begins_with("--hairline-flow="):
+			lab.groom_hairline_flow.value = float(arg.trim_prefix("--hairline-flow="))*100.0
+		elif arg.begins_with("--lift-mm="):
+			lab.groom_front_lift.value = float(arg.trim_prefix("--lift-mm="))
+		elif arg.begins_with("--sweep="):
+			lab.groom_sweep.value = float(arg.trim_prefix("--sweep="))*100.0
 	if not expect(lab.generate_groom(),"Natural groom"):
 		quit(1)
 		return
@@ -214,6 +225,13 @@ func _run() -> void:
 	lab.flow_toggle.button_pressed = true
 	lab.hairline_density_menu.select(2)
 	lab.hairline_taper_menu.select(2)
+	for arg: String in args:
+		if arg.begins_with("--bias="):
+			lab.hairline_density_menu.select(lab.hairline_density_menu.get_item_index(roundi(float(arg.trim_prefix("--bias="))*100.0)))
+		elif arg.begins_with("--front-band="):
+			lab.front_band_menu.select(lab.front_band_menu.get_item_index(roundi(float(arg.trim_prefix("--front-band="))*100.0)))
+		elif arg.begins_with("--front-volume="):
+			lab.front_volume_menu.select(lab.front_volume_menu.get_item_index(roundi(float(arg.trim_prefix("--front-volume="))*100.0)))
 	lab.micro_strength.value = 50
 	lab.micro_flyaway.value = 35
 	lab.fiber_count_menu.select(6 if master else (0 if cpu_only else 3))
@@ -369,7 +387,7 @@ func _run() -> void:
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("debug_coverage",false)
 		backend.body.material_override = skin
-		var row: Dictionary = {"view":name,"all":Metrics.measure(geo,mask.scalp),"dense":Metrics.measure(geo,mask.bands.dense_7_18mm)}
+		var row: Dictionary = {"view":name,"all":Metrics.measure(geo,mask.scalp),"dense":Metrics.measure(geo,mask.bands.dense_7_18mm),"edge":Metrics.measure(geo,mask.bands.edge_0_3mm),"transition":Metrics.measure(geo,mask.bands.transition_3_7mm),"upper":Metrics.measure(geo,mask.bands.upper_18mm_plus)}
 		expect(row.all.get("majority_fraction",0.0)>0.01,"Actual GPU hair coverage "+name)
 		rows.append(row)
 		print("STUDIO RIBBON VIEW ",JSON.stringify(row))
@@ -429,9 +447,20 @@ func _p1_review(before: Dictionary,token: int,profile: int,mode: int,length_m: f
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("debug_coverage",false)
 		backend.body.material_override = skin
-		var row: Dictionary = {"view":name,"all":Metrics.measure(geo,mask.scalp),"dense":Metrics.measure(geo,mask.bands.dense_7_18mm)}
+		var row: Dictionary = {"view":name,"all":Metrics.measure(geo,mask.scalp),"dense":Metrics.measure(geo,mask.bands.dense_7_18mm),"edge":Metrics.measure(geo,mask.bands.edge_0_3mm),"transition":Metrics.measure(geo,mask.bands.transition_3_7mm),"upper":Metrics.measure(geo,mask.bands.upper_18mm_plus)}
 		expect(row.all.get("majority_fraction",0.0)>0.01,"Geometry visible "+name)
 		rows.append(row)
+	# Close-view masks quantify scalp coverage; a wider view is required
+	# to judge the silhouette and tips of long hair independently.
+	if "--part-study" in OS.get_cmdline_user_args():
+		var target: Vector3 = lab.preview.target
+		var distance: float = lab.preview.distance
+		lab.preview.frame(target-Vector3(0,0.06,0),0.85,false)
+		for name: String in ["Front","Left","Back"]:
+			lab.preview.view(name)
+			lab.preview.camera.force_update_transform()
+			await _image_for("portrait-"+name.to_lower())
+		lab.preview.frame(target,distance,false)
 	var hdr: Dictionary = {}
 	if compare_hdr:
 		lab.hair_panel.hdr_tau.button_pressed = true
@@ -449,7 +478,7 @@ func _p1_review(before: Dictionary,token: int,profile: int,mode: int,length_m: f
 		lab.hair_panel.hdr_tau.button_pressed = false
 		expect(not backend._optical_status.get("hdr_tau",true) and backend._optical_status.get("encoded_mass_m2",0.0)==legacy.get("encoded_mass_m2",-1.0),"Return to legacy optical encoding")
 	expect(backend._ribbon_node==original_node and backend._ribbon_source_token==token and backend._scalp_preview.source_data(token).curves==source.curves and lab.identity.groom.to_dictionary()==before,"Optics comparison preserves geometry and authored document")
-	var report: Dictionary = {"profile":profile,"mode":mode,"length_m":length_m,"stats":stats,"cold_ms":cold_ms,"legacy":legacy,"hdr":hdr,"captures":rows,"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures}
+	var report: Dictionary = {"recipe":{"part_position":lab.groom_part_position.value*0.01,"part_strength":lab.groom_part_strength.value*0.01,"hairline_flow":lab.groom_hairline_flow.value*0.01,"lift_mm":lab.groom_front_lift.value,"sweep":lab.groom_sweep.value*0.01,"bias":lab.hairline_density_menu.get_selected_id()*0.01,"front_volume":lab.front_volume_menu.get_selected_id()*0.01,"front_band_bias":lab.front_band_menu.get_selected_id()*0.01},"profile":profile,"mode":mode,"length_m":length_m,"stats":stats,"cold_ms":cold_ms,"legacy":legacy,"hdr":hdr,"captures":rows,"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures}
 	var file := FileAccess.open(output.path_join("p1-review.json"),FileAccess.WRITE)
 	if expect(file!=null,"Write report"):
 		file.store_string(JSON.stringify(report,"\t"))

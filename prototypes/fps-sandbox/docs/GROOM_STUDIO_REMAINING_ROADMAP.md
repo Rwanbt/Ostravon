@@ -73,3 +73,7 @@ P0 d'abord, en parallèle de P1 sur quelques coiffures représentatives. P2 et P
 ### P1 checkpoint — compact 4C and HDR optical encoding
 
 See [GROOM_STUDIO_P1_COMPACT_HDR.md](GROOM_STUDIO_P1_COMPACT_HDR.md). Mode15 and HDR opt-in; geometry and mass metrics improved, four-family review reveals remaining sparse frontal coverage on other profiles.
+
+### P1 — raie et implantation ciblée
+
+See [GROOM_STUDIO_P1_PART_BAND.md](GROOM_STUDIO_P1_PART_BAND.md): explicit part field and separate 7–18mm sampling preference, both opt-in. Real short/long coverage improvements but crown tradeoff remains; no production defaults.
