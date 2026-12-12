@@ -69,18 +69,23 @@ versionnés ; les concepts Gemini et la scène Blender restent hors du dépôt.
 
 | Fichier du dépôt | Provenance | SHA-256 |
 |---|---|---|
-| `lab_smoke_grenade.glb` | concepts Gemini (6 vues) + maillage `grenade fumigène.glb` fourni, correction du double anneau et texturation Blender 5.3 (décembre 2026) | `19C48DD3AA1FA5AE0C3E6878DCF09DE99B59964D5F441AA785D747FBB4B35580` |
+| `lab_smoke_grenade.glb` | concepts Gemini (6 vues) + maillage `grenade fumigène.glb` fourni, correction du double anneau et texturation Blender 5.3 (décembre 2026) | `CBD8642A5AB1AF76CB5C5E4E0C3C019389328471F7E9F5AAD8F1D66282C91BD6` |
 
 Le maillage source portait deux anneaux, un de chaque côté du bouchon, au lieu
-d'un seul. Le surnuméraire (côté +Y) a été retiré en ne supprimant que les faces
-au-dessus de `y = 0.40` dans la région haute, puis l'ouverture a été rebouchée :
-le volume du corps est conservé (37 566 triangles contre 40 000 à l'origine).
-Les vues de contrôle confirment qu'il ne reste qu'un anneau. La texturation suit
-la même chaîne que la grenade HE-FRAG :
-dépliage par projection orthographique, atlas 2048², usure d'origine conservée
-et peinture olive rehaussée. Les textures extraites par Godot
-(`lab_smoke_grenade_atlas.png`, `lab_smoke_grenade_emissive.png`) sont versionnées ;
-les concepts et la scène Blender restent hors du dépôt.
+d'un seul. La face-pont qui reliait le bouchon au vestige d'anneau a été supprimée,
+ainsi que la face oblique qui les reliait encore ; les deux ouvertures sont
+ensuite capées séparément, sans recréer de liaison. Le résultat est fermé et
+manifold : 37 774 triangles, 0 bord ouvert, 0 arête non-manifold.
+
+La texture n'est plus projetée depuis les concepts : elle est peinte à partir de
+la géométrie du maillage (position, normale, courbure, occlusion), si bien que
+chaque zone suit les contours réels du modèle. Le dépliage est un atlas 2048²
+sans chevauchement (1 983 charts, 563 px par unité). Les zones olive, métal
+sombre, acier de l'anneau, bandes blanches et jaunes, bande LED et usure
+d'arêtes sont calculées par texel. Les textures extraites par Godot
+(`lab_smoke_grenade_paint_basecolor.png`, `lab_smoke_grenade_paint_orm.png`,
+`lab_smoke_grenade_paint_emissive.png`) sont versionnées ; les concepts et la
+scène Blender restent hors du dépôt.
 
 ## Chaîne de production
 

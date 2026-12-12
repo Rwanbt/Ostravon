@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwhlvfd6qb8vj"
-path="res://.godot/imported/lab_smoke_grenade_atlas.png-69c9e3ac071c94694c700b800be45d29.ctex"
+uid="uid://c8p8gikqilxj1"
+path="res://.godot/imported/lab_smoke_grenade_paint_emissive.png-55bf5514acfcd30f36bf020790958735.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "bbfd28cab797c2bd2a0319bd01b57e4d"
+"md5": "690e297c93be2525b80dc86cd28d771f"
 }
 
 [deps]
 
-source_file="res://assets/objects/lab_smoke_grenade_atlas.png"
-dest_files=["res://.godot/imported/lab_smoke_grenade_atlas.png-69c9e3ac071c94694c700b800be45d29.ctex"]
+source_file="res://assets/objects/lab_smoke_grenade_paint_emissive.png"
+dest_files=["res://.godot/imported/lab_smoke_grenade_paint_emissive.png-55bf5514acfcd30f36bf020790958735.ctex"]
 
 [params]
 
