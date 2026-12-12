@@ -76,6 +76,11 @@ suite|player_hud_test|60
 suite|hud_customization_test|60
 suite|settings_menu_test|60
 suite|character_workshop_navigation_test|60
+suite|human_character_profile_test|60
+suite|human_preview_avatar_test|60
+suite|character_profile_workshop_test|60
+suite|human_live_pose_bridge_test|60
+suite|character_playable_lab_test|60
 suite|human_foundation_test|60
 suite|human_adaptive_rig_test|60
 suite|human_groom_test|60

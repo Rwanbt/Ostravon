@@ -223,15 +223,112 @@ func _ready() -> void:
 		var mesh: MeshInstance3D = node as MeshInstance3D
 		if mesh.skin!=null:
 			mesh.custom_aabb = AABB(Vector3(-2,-1,-2),Vector3(4,5,4))
-	identity.groom.curves = Set.new()
+	var has_saved_groom: bool = identity.groom.uses_curves()
+	if not has_saved_groom:
+		identity.groom.curves = Set.new()
 	if not appearance.apply_hair(identity) or not backend.error.is_empty() or not pick_surface.fit(backend.body):
 		status.text = "Échec d'implantation : "+backend.error
 		return
 	_capture_head()
 	brush.bind(preview,backend,editor,pick_surface)
 	ready_for_review = true
-	generate_groom()
+	if has_saved_groom:
+		editor.bind(identity.groom.curves)
+		_sync_loaded_groom_controls()
+		_refresh("Coiffure du profil chargée.")
+	else:
+		generate_groom()
 	frame_head()
+
+## Workshop profile bridge; preserve editor history and the actual curve set
+## while refitting anatomy. No regeneration of the authoring document.
+func apply_profile_anatomy(source: RefCounted) -> bool:
+	if not ready_for_review or source==null or _impostor_busy:
+		return false
+	_finish_stroke(true)
+	_stop_physics()
+	_drop_impostor()
+	var old: RefCounted = DNA.from_dictionary(identity.to_dictionary())
+	if old==null:
+		return false
+	identity.morphs = source.morphs.duplicate()
+	identity.skin = source.skin
+	identity.face = source.face
+	identity.surface = source.surface
+	if appearance.apply_anatomy(identity) and appearance.apply_skin(identity) and appearance.apply_face_style(identity.face) and pick_surface.fit(backend.body):
+		_capture_head()
+		if _refresh("Anatomie du profil appliquée · guides conservés."):
+			frame_head()
+			return true
+	identity.morphs = old.morphs
+	identity.skin = old.skin
+	identity.face = old.face
+	identity.surface = old.surface
+	appearance.apply_anatomy(identity)
+	appearance.apply_skin(identity)
+	appearance.apply_face_style(identity.face)
+	pick_surface.fit(backend.body)
+	_capture_head()
+	_refresh("Anatomie refusée · profil précédent restauré.")
+	return false
+
+func _sync_loaded_groom_controls() -> void:
+	var parameters: Dictionary = identity.groom.curves.parameters()
+	profile_menu.select(parameters.profile)
+	for key: String in _physical_sliders:
+		_physical_sliders[key].set_value_no_signal(parameters[key])
+
+func profile_material_settings() -> Dictionary:
+	var result: Dictionary = {}
+	for key: String in HairAdvanced.DEFAULTS:
+		var value: Variant = backend.advanced_hair_material.get_shader_parameter(key)
+		if value is Color:
+			result[key] = [value.r,value.g,value.b,value.a]
+		else:
+			result[key] = value
+	result["advanced_hair"] = backend._advanced_hair
+	result["hair_shader"] = backend._hair_shader
+	result["hair_occlusion"] = backend._occlusion_strength
+	return result
+
+func apply_profile_material_settings(settings: Dictionary) -> bool:
+	if not ready_for_review:
+		return false
+	var common: Dictionary = {}
+	var extra: Dictionary = {}
+	for key: String in HairAdvanced.DEFAULTS:
+		if not settings.has(key):
+			continue
+		var value: Variant = settings[key]
+		if key=="color":
+			value = Color(value[0],value[1],value[2],value[3])
+		if key in ["root_darkening","tip_lightening","ambient_fill"]:
+			extra[key] = value
+		else:
+			common[key] = value
+	if not backend.set_hair_settings(common) or not backend.set_advanced_hair_settings(extra):
+		return false
+	if common.has("color"):
+		fiber_color_picker.color = common.color
+	for key: String in hair_panel.fields:
+		if common.has(key):
+			hair_panel.fields[key].set_value_no_signal(common[key])
+	for key: String in hair_panel.extra_fields:
+		if extra.has(key):
+			hair_panel.extra_fields[key].set_value_no_signal(extra[key])
+	var advanced: bool = settings.get("advanced_hair",false)
+	var enabled: bool = settings.get("hair_shader",false)
+	backend.set_advanced_hair(advanced)
+	backend.set_hair_shader(enabled)
+	hair_panel.model_menu.select(int(advanced))
+	hair_panel.model_fields.visible = advanced
+	hair_panel.enabled.set_pressed_no_signal(enabled)
+	hair_panel.advanced.disabled = not enabled
+	var strength: float = settings.get("hair_occlusion",0.0)
+	hair_panel.occlusion.set_value_no_signal(strength*100.0)
+	backend.set_hair_occlusion(strength)
+	_update_occlusion_feedback()
+	return true
 
 func _build_start_page() -> void:
 	var controls: VBoxContainer = workspace_panel.pages[Workspace.Page.START]

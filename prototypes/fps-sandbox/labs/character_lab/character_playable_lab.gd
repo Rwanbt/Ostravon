@@ -1,0 +1,174 @@
+extends Node3D
+## Local presentation experiment only. Existing FPS controller, collision
+## capsule and animation driver remain authoritative. No multiplayer or FPV
+## body replacement, weapon sockets, gameplay rig or contact qualification.
+const Avatar = preload("res://systems/character/human_preview_avatar.gd")
+const Profile = preload("res://systems/character/human_character_profile.gd")
+const WORKSHOP: String = "res://labs/character_lab/character_workshop.tscn"
+const Bridge = preload("res://systems/character/animation/human_live_pose_bridge.gd")
+@export var profile_path: String = "user://ostravon_character_profile_v1.json"
+@export_range(1,8) var fibers_per_root: int = 4
+@export var use_gpu: bool = true
+@export var capture_on_enter: bool = true
+var profile: RefCounted
+var avatar: Avatar
+var pose_bridge: RefCounted
+var fallback_reason: String = ""
+var _draw_layers: Dictionary = {}
+var _ready_lab: bool = false
+var _status_label: Label
+var _return_button: Button
+var _pose_updates: int = 0
+@onready var player: FpsController = $Player
+@onready var visual: CharacterVisual = $Player/CharacterVisual
+@onready var local_input: LocalFpsInput = $Player/LocalInput
+@onready var presentation: FpsPresentation = $Player/Presentation
+@onready var model_facing: Node3D = $Player/CharacterVisual/Body/RollPivot/ModelFacing
+
+func _ready() -> void:
+	# Presentation samples its AnimationTree at priority 10. Our consumer
+	# must run afterwards, without selecting or advancing donor clips.
+	process_physics_priority = 30
+	process_priority = 30
+	player.set_spawn_transform($Spawn.global_transform)
+	_collect_draw_layers()
+	_build_overlay()
+	_ready_lab = true
+	if profile==null and not profile_path.is_empty():
+		profile = Profile.load_profile(profile_path)
+	if profile!=null:
+		_prepare_avatar(profile)
+	else:
+		fallback_reason = "Aucun profil chargé"
+	if capture_on_enter:
+		local_input.activate()
+	presentation.set_camera_view(FpsPresentation.CameraView.THIRD_PERSON)
+	_sync_visibility()
+	_update_status()
+
+func set_profile(source: RefCounted) -> bool:
+	var candidate: RefCounted = source.snapshot() if source!=null and source.has_method("snapshot") else null
+	if candidate==null:
+		return false
+	if not _ready_lab:
+		profile = candidate
+		return true
+	if not _prepare_avatar(candidate):
+		return false
+	profile = candidate
+	return true
+
+func _prepare_avatar(candidate: RefCounted) -> bool:
+	var next := Avatar.new()
+	model_facing.add_child(next)
+	next.hide()
+	if not next.initialize_profile(candidate,fibers_per_root,use_gpu,true):
+		next.free()
+		fallback_reason = "Préparation du profil refusée"
+		_update_status()
+		return false
+	var bridge: RefCounted = Bridge.new()
+	if not bridge.bind(visual.get_skeleton(),next.skeleton) or not bridge.apply() or not next.publish_pose():
+		next.free()
+		fallback_reason = "Correspondance du squelette refusée"
+		_update_status()
+		return false
+	if is_instance_valid(avatar):
+		avatar.free()
+	avatar = next
+	pose_bridge = bridge
+	fallback_reason = ""
+	_pose_updates = 1
+	_sync_visibility()
+	_update_status()
+	return true
+
+func _collect_draw_layers() -> void:
+	_draw_layers.clear()
+	for node: Node in model_facing.find_children("*","MeshInstance3D",true,false):
+		var mesh: MeshInstance3D = node
+		_draw_layers[mesh] = {"layers":mesh.layers,"shadow":mesh.cast_shadow}
+
+func _sync_visibility() -> void:
+	var shared: bool = is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.THIRD_PERSON
+	if is_instance_valid(avatar):
+		avatar.visible = shared
+	for node: MeshInstance3D in _draw_layers:
+		if is_instance_valid(node):
+			# CharacterVisual uses visible flags to decide whether to sample.
+			# Keep them intact; render layers suppress drawing only.
+			node.layers = 0 if shared else _draw_layers[node].layers
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if shared else _draw_layers[node].shadow
+
+func _physics_process(delta: float) -> void:
+	if not _ready_lab:
+		return
+	if is_instance_valid(avatar) and pose_bridge!=null and presentation.get_camera_view()==FpsPresentation.CameraView.THIRD_PERSON:
+		if pose_bridge.apply() and avatar.publish_pose(delta):
+			_pose_updates += 1
+		else:
+			pose_bridge = null
+			fallback_reason = "Pose refusée · mannequin conservé"
+			_update_status()
+	_sync_visibility()
+
+func _process(_delta: float) -> void:
+	if _ready_lab:
+		_sync_visibility()
+
+func _build_overlay() -> void:
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	var panel := VBoxContainer.new()
+	panel.position = Vector2(16,16)
+	canvas.add_child(panel)
+	var title := Label.new()
+	title.text = "OSTRAVON · ESSAI JOUABLE DU PERSONNAGE"
+	panel.add_child(title)
+	var help := Label.new()
+	var toggle: String = "Vue FPS / TPS"
+	for event: InputEvent in InputMap.action_get_events(&"toggle_character_view"):
+		if event is InputEventKey:
+			toggle = event.as_text()+" : "+toggle
+			break
+	help.text = "Déplacements / saut / sprint : commandes FPS habituelles\n"+toggle+" · Échap : libérer la souris\nProfil visible en TPS uniquement · cheveux rigides"
+	panel.add_child(help)
+	_status_label = Label.new()
+	panel.add_child(_status_label)
+	_return_button = Button.new()
+	_return_button.text = "Retour à l’atelier"
+	_return_button.pressed.connect(return_to_workshop)
+	panel.add_child(_return_button)
+
+func _update_status() -> void:
+	if not is_instance_valid(_status_label):
+		return
+	if is_instance_valid(avatar) and pose_bridge!=null:
+		var report: Dictionary = avatar.status()
+		_status_label.text = "Profil partagé · %s · %d fibres"%[report.hair_mode,report.source_count]
+		if not report.fallback_reason.is_empty():
+			_status_label.text += " · "+report.fallback_reason
+	else:
+		_status_label.text = "Mannequin de secours · "+fallback_reason
+
+func status() -> Dictionary:
+	return {"ready":_ready_lab,"shared_avatar":is_instance_valid(avatar) and pose_bridge!=null,
+		"avatar_visible":is_instance_valid(avatar) and avatar.visible,"fallback_reason":fallback_reason,"pose_updates":_pose_updates}
+
+func return_to_workshop() -> Error:
+	local_input.set_suspended(true)
+	local_input.set_capture(false)
+	var tree: SceneTree = get_tree()
+	var restore: Callable = _restore_workshop.bind(tree,profile_path)
+	tree.scene_changed.connect(restore,CONNECT_ONE_SHOT)
+	var result: Error = tree.change_scene_to_file(WORKSHOP)
+	if result!=OK:
+		tree.scene_changed.disconnect(restore)
+		local_input.set_suspended(false)
+	return result
+
+static func _restore_workshop(tree: SceneTree, path: String) -> void:
+	var hub: Node = tree.current_scene
+	if is_instance_valid(hub) and hub.scene_file_path==WORKSHOP and not path.is_empty() and FileAccess.file_exists(path):
+		hub.profile_path = path
+		hub.load_profile()
