@@ -14,6 +14,16 @@ Cette version pose les fondations du projet et introduit **Movement Lab**, une c
 
 Une unité Godot représente un mètre. La grille trace des lignes tous les mètres et accentue les lignes tous les dix mètres.
 
+## Marchand V0.1 — World Lab
+
+Ouvrir `res://labs/world_lab_v02/world_lab_v02.tscn` puis **F6**. Le marchand est
+à l'intérieur du refuge, à (50, 48) ; viser le PNJ et appuyer sur **E** ouvre le
+comptoir, **Échap** le ferme. Le solde de départ est de 250 crédits.
+Les prix, le stock et les limites se modifient dans
+`systems/merchant/merchant_catalog.json`, sans toucher au code. Le commerce est
+solo uniquement ; la carte multijoueur n'instancie pas le marchand. Voir
+[spécification, tests et limites](docs/MERCHANT_V01.md).
+
 ## Réticules et viseurs
 
 Dans **Paramètres → Réticules et viseurs**, modifiez les couches à distance, la mêlée et les optiques, ou appliquez un profil prédéfini. Le panneau est partagé entre le menu principal, la pause et le laboratoire réseau. Voir le [guide et les résultats de qualification](crosshairs.md).

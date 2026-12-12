@@ -11,6 +11,8 @@ extends "res://labs/harvesting_lab/mining_lab.gd"
 const PvpBlockout = preload("res://labs/world_lab_v02/pvp_blockout.gd")
 const Timber = preload("res://systems/harvesting/physical_timber.gd")
 const Vegetation = preload("res://labs/world_lab_v02/vegetation_builder.gd")
+const MerchantShop = preload("res://systems/merchant/merchant_shop.gd")
+const MerchantBook = preload("res://systems/merchant/merchant_catalog.gd")
 
 const AXE_ID := "lab_axe"
 const TERRAIN_FULL_GAME := 3
@@ -18,6 +20,10 @@ const NETWORK_SPAWN_SPACING := 3.0
 const NETWORK_SPAWN_CLEARANCE := 0.15
 const AXE_SWING_INTERVAL := 0.6
 const MANIFEST_PATH := "res://labs/world_lab_v02/placement_manifest_v02.json"
+const MERCHANT_CATALOG_PATH := "res://systems/merchant/merchant_catalog.json"
+# Local to the Refuge: floor top (0.2), back-right corner, facing the west door.
+const MERCHANT_REFUGE_POSITION := Vector3(2.35, 0.2, 1.15)
+const MERCHANT_REFUGE_YAW := -PI / 2.0
 # Mining deposits and timber logs must never share an instance id: the bag
 # refuses duplicates. Trees start at 3101, away from the mining demo ids.
 const FIRST_STOCK_INSTANCE_ID := 3101
@@ -67,8 +73,9 @@ func _ready() -> void:
 	_build_vegetation()
 	_build_pvp_blockout()
 	_metrics = _world_metrics
-	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables." \
-		% [_harvestable_total, _tree_total]
+	var merchant_ready := _setup_merchant(inventory)
+	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables%s." \
+		% [_harvestable_total, _tree_total, ", comptoir prêt" if merchant_ready else ""]
 
 
 func _ready_network_map() -> void:
@@ -103,6 +110,27 @@ func _build_pvp_blockout() -> void:
 	blockout.name = "PvpBlockout"
 	add_child(blockout)
 	blockout.build($Terrain3D.get("data"), _manifest_placements())
+
+
+# Solo only: the network map path returns before _ready(), so the playtest map
+# keeps exactly the same node set. The merchant lives inside the existing Refuge.
+func _setup_merchant(inventory: InventoryOverlay) -> bool:
+	var book := MerchantBook.new()
+	if book.load_file(MERCHANT_CATALOG_PATH, _catalog) != OK:
+		push_error("Merchant catalog: %s" % book.last_error)
+		return false
+	var merchant := MerchantShop.new()
+	merchant.name = "Merchant"
+	add_child(merchant)
+	merchant.global_transform = $Refuge.global_transform * Transform3D(
+		Basis(Vector3.UP, MERCHANT_REFUGE_YAW), MERCHANT_REFUGE_POSITION)
+	var refreshed := Callable(inventory, "refresh")
+	if merchant.configure(_player, _local_input, $Hud, _bag, _catalog, book, refreshed) != OK:
+		push_error("Merchant initialization failed")
+		merchant.queue_free()
+		return false
+	inventory.delegate_context_interaction(merchant.try_interact)
+	return true
 
 
 func network_spawn(slot: int) -> Transform3D:

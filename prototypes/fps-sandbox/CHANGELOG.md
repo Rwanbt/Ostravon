@@ -2,6 +2,8 @@
 
 ## En cours — Stabilisation P0.7-alpha
 
+- **Marchand V0.1 (World Lab, prototype local)** : PNJ fixe dans le refuge existant, réutilisant le mannequin et son animation `Idle`, ouvert avec **E**. Comptoir cohérent avec l'inventaire V2 : sac du joueur, catalogue, soldes, prix unitaires, stock, quantités, aperçu et messages. Catalogue externe `systems/merchant/merchant_catalog.json` (8 objets, 250 crédits de départ, 5 000 en caisse). Transactions atomiques sur l'inventaire existant : fonds, stock, quantité, capacité et poids vérifiés, transfert et règlement uniques, refus sans effet. Commerce solo uniquement ; la carte multijoueur ne contient pas le marchand. Voir [spécification, tests et limites](docs/MERCHANT_V01.md).
+
 - **Inclinaisons manette** : une action peut être assignée au roulis gauche ou droit d’une manette à capteurs (DualSense, DualShock 4, manettes Pro). Le point neutre est appris à la prise en main, l’activation reste maintenue tant que la manette est inclinée, et un retour au neutre est exigé après une pause ou une perte de focus. Les capteurs ne sont activés que lorsqu’une assignation existe, et les manettes Xbox, sans accéléromètre, sont signalées dans la page Manette. Voir [commandes et réglages](docs/GAMEPAD_INPUT.md).
 
 - **Manette** : réglage indépendant des axes à la hanche et en visée, zones mortes séparées, accélération et boost facultatifs. Les assignations affichent des glyphes Xbox ou PlayStation et acceptent des combinaisons configurables. Les menus joueur et l’inventaire disposent de parcours à la manette ; le clavier à l’écran couvre notamment la saisie dans le salon multijoueur. Voir [commandes et réglages](docs/GAMEPAD_INPUT.md).

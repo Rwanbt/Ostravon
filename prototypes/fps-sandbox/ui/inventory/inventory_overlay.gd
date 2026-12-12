@@ -89,6 +89,7 @@ var _initialized := false
 var _starting_tool_id := ""
 var _delegated_tool_id := ""
 var _forestry_pickup := Callable()
+var _context_interaction := Callable()
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
@@ -115,6 +116,19 @@ func delegate_tool_strike(tool_id: String) -> void:
 
 func delegate_forestry_pickup(handler: Callable) -> void:
 	_forestry_pickup = handler
+
+
+## Optional contextual interaction that owns E before ground pickups. The
+## handler returns true only when it consumed the press (for example an open
+## merchant shop). Without it, the world field keeps its existing priority.
+func delegate_context_interaction(handler: Callable) -> void:
+	_context_interaction = handler
+
+
+## The bag can change from a non-inventory UI (shop). Refresh mirrors only.
+func refresh() -> void:
+	if _initialized:
+		_refresh()
 
 
 func tool_equipment() -> Equipment:
@@ -219,6 +233,8 @@ func _input(event: InputEvent) -> void:
 		if _controls.is_captured() and not _pause.is_open() \
 				and (_calibration == null or not _calibration.is_open()):
 			get_viewport().set_input_as_handled()
+			if _context_interaction.is_valid() and bool(_context_interaction.call()):
+				return
 			# The world field owns the request; the panel only mirrors the result.
 			var result := WorldField.PickupResult.NONE
 			if _forestry_pickup.is_valid():
