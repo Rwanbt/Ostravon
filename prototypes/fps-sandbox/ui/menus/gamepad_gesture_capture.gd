@@ -63,6 +63,12 @@ var _chips: HBoxContainer
 var _mode_buttons: Dictionary[String, Button] = {}
 var _hover_timer: Timer
 var _capturing := false
+## True once the pad owns the chooser: focus lives on the command buttons.
+var _focus_owned := false
+var _focus_index := 0
+## The press that opens the chooser is also dispatched to the popup viewport one
+## frame later; commands stay inert until that duplicate has been consumed.
+var _accept_frame := 0
 var _mode: String = ""
 var _capture_device := -1
 var _steps: Array[Dictionary] = []
@@ -140,6 +146,7 @@ func _build() -> void:
 		button.theme_type_variation = &"CompactButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_on_mode_pressed.bind(String(entry[0])))
+		button.focus_entered.connect(_on_command_focused.bind(String(entry[0])))
 		options.add_child(button)
 		_mode_buttons[String(entry[0])] = button
 	box.add_child(options)
@@ -193,8 +200,9 @@ func action() -> StringName:
 
 
 ## Hovering the row gesture button opens the panel without touching its focus.
+## Once the pad owns the chooser, hovering another row never steals it.
 func hover_open(action: StringName, origin: Control) -> void:
-	if _capturing:
+	if _capturing or _focus_owned:
 		return
 	open(action, origin)
 
@@ -204,28 +212,37 @@ func hover_enter() -> void:
 		_hover_timer.stop()
 
 
-## Leaving the button or the panel closes an idle panel; a running capture is
-## never aborted by a stray mouse move.
+## Leaving the button or the panel closes an idle, pointer-owned panel; a
+## running capture or a pad-owned chooser is never closed by a mouse move.
 func hover_leave() -> void:
-	if _capturing or _hover_timer == null:
+	if _capturing or _focus_owned or _hover_timer == null:
 		return
 	_hover_timer.start()
 
 
 func _on_hover_timeout() -> void:
-	if not _capturing:
+	if not _capturing and not _focus_owned:
 		close()
 
 
-## Pressing the row gesture button (Enter or pad A) opens the same panel.
-func open(action: StringName, origin: Control) -> void:
+## Pressing the row gesture button (Enter or pad A) opens the chooser and gives
+## it the focus on its first command. Hover opens it without taking focus.
+func open(action: StringName, origin: Control, take_focus := false) -> void:
 	if _preferences == null:
 		return
 	if visible and _action == action:
 		_refresh()
+		if take_focus and not _focus_owned:
+			_accept_frame = maxi(_accept_frame, Engine.get_process_frames() + 2)
+			_take_focus_deferred()
 		return
 	if _capturing:
 		_finish_capture()
+	_focus_owned = false
+	_focus_index = 0
+	_accept_frame = maxi(_accept_frame,
+		Engine.get_process_frames() + (2 if take_focus else 0))
+	unfocusable = true
 	_action = action
 	_origin = origin
 	_steps.clear()
@@ -237,21 +254,93 @@ func open(action: StringName, origin: Control) -> void:
 	_hover_timer.stop()
 	_place(origin)
 	show()
+	if take_focus:
+		_take_focus_deferred()
 
 
-## Hides the panel without writing anything. The focus, the page layout and the
-## ScrollContainer position are untouched: nothing here calls grab_focus().
+## The press that opens the chooser is also dispatched to the popup viewport one
+## frame later, so the focus moves in once that duplicate has been consumed.
+func _take_focus_deferred() -> void:
+	unfocusable = false
+	await get_tree().process_frame
+	if visible and _action != &"":
+		_take_focus()
+
+
+## Hands the focus to the first command: a pad press while the hover chooser is
+## open moves into it instead of being ignored.
+func _take_focus() -> void:
+	_focus_owned = true
+	_accept_frame = maxi(_accept_frame, Engine.get_process_frames())
+	_grab_command(_focus_index)
+	_focus_index = clampi(_focus_index, 0, _commands().size() - 1)
+	_grab_command(_focus_index)
+
+
+func _commands() -> Array[String]:
+	return [PlayerPreferences.GESTURE_KIND_COMBO, PlayerPreferences.GESTURE_KIND_LONG,
+		PlayerPreferences.GESTURE_KIND_DOUBLE, REMOVE_MODE]
+
+
+func _grab_command(index: int) -> void:
+	var commands := _commands()
+	var button: Button = _mode_buttons.get(commands[clampi(index, 0, commands.size() - 1)])
+	if button != null:
+		button.grab_focus()
+
+
+func _on_command_focused(mode: String) -> void:
+	var index := _commands().find(mode)
+	if index >= 0:
+		_focus_index = index
+		_focus_owned = true
+
+
+## Left/up moves to the previous command, right/down to the next one; the ends
+## clamp like the rest of the settings focus graph.
+func _move_focus(direction: int) -> void:
+	if not _focus_owned:
+		_take_focus()
+		return
+	_focus_index = clampi(_focus_index + direction, 0, _commands().size() - 1)
+	_grab_command(_focus_index)
+
+
+func _activate_focused() -> void:
+	# A pointer or a test may have moved the focus without going through
+	# _move_focus, so the real focus owner wins over the cached index.
+	var focus := gui_get_focus_owner()
+	for mode in _commands():
+		if _mode_buttons[mode] == focus:
+			_on_mode_pressed(mode)
+			return
+	_on_mode_pressed(_commands()[clampi(_focus_index, 0, _commands().size() - 1)])
+
+
+## Hides the panel without writing anything. Focus returns to the row gesture
+## button only when the pad owned the chooser; a hover close leaves it alone.
 func close() -> void:
+	_close(_focus_owned)
+
+
+func _close(restore_focus: bool) -> void:
 	if _capturing:
 		_finish_capture()
+	var origin := _origin
 	_steps.clear()
 	_mode = ""
 	_action = &""
 	_status.text = ""
+	_focus_owned = false
+	_focus_index = 0
+	unfocusable = true
+	_origin = null
 	if _hover_timer != null:
 		_hover_timer.stop()
 	hide()
 	closed.emit()
+	if restore_focus and is_instance_valid(origin) and origin.is_visible_in_tree():
+		origin.grab_focus()
 
 
 func refresh_glyphs() -> void:
@@ -285,7 +374,7 @@ func _place(origin: Control) -> void:
 # --- Capture -----------------------------------------------------------------
 
 func _on_mode_pressed(mode: String) -> void:
-	if _capturing or _preferences == null:
+	if _capturing or _preferences == null or Engine.get_process_frames() < _accept_frame:
 		return
 	if mode == REMOVE_MODE:
 		_unassign_action()
@@ -309,15 +398,20 @@ func begin_capture(mode: String) -> void:
 	_refresh()
 
 
-## Called by the settings screen for every event while the panel is open.
-## Returns true when the panel consumed the event: while a capture runs it owns
-## every pad entry, otherwise only Escape and pad B close it.
+## Called by the settings screen (or the popup relay while it owns the focus)
+## for every event when the panel is open. Returns true when the panel consumed
+## the event. While a capture runs every pad entry is the primitive, so the
+## navigation never eats it; B still cancels.
 func handle_input(event: InputEvent) -> bool:
 	if not visible:
 		return false
 	if event is InputEventKey:
 		if event.pressed and not event.echo and _is_escape(event):
 			cancel_capture()
+			return true
+		if _focus_owned and event.pressed and not event.echo \
+				and event.is_action_pressed(&"ui_accept"):
+			_activate_focused()
 			return true
 		return false
 	if event is InputEventJoypadButton:
@@ -326,16 +420,36 @@ func handle_input(event: InputEvent) -> bool:
 		if event.button_index == JOY_BUTTON_B:
 			cancel_capture()
 			return true
-		if not _capturing:
-			return false
-		_append_event(event)
-		return true
+		if _capturing:
+			_append_event(event)
+			return true
+		if _focus_owned and event.is_action_pressed(&"ui_accept"):
+			_activate_focused()
+			return true
+		var direction := _direction(event)
+		if direction != 0:
+			_move_focus(direction)
+			return true
+		return false
 	if event is InputEventJoypadMotion:
-		if not _capturing:
-			return false
-		_append_event(event)
-		return true
+		if _capturing:
+			_append_event(event)
+			return true
+		var direction := _direction(event)
+		if direction != 0:
+			_move_focus(direction)
+			return true
+		return false
 	return false
+
+
+## Left/up is previous, right/down is next, matching the four commands in order.
+static func _direction(event: InputEvent) -> int:
+	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_up"):
+		return -1
+	if event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"ui_down"):
+		return 1
+	return 0
 
 
 ## Cancel closes the panel and writes nothing; it is also the way out of an idle
