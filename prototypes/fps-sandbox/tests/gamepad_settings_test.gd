@@ -2,8 +2,8 @@ extends SceneTree
 
 ## Gamepad conditioning: dead zones, curve, per-stage look speed, per-zoom
 ## horizontal/vertical scales, the optional acceleration and sustained boost
-## stages, the movement dead zone and the aim-assist policy, plus their
-## persistence in the player preferences.
+## stages, the movement dead zone, the opt-in stick sprint and the aim-assist
+## policy, plus their persistence in the player preferences.
 
 const PREFERENCES_PATH: String = "user://__gamepad_test.json"
 
@@ -33,8 +33,11 @@ func _run() -> void:
 	_check_axis_scales()
 	_check_time_stages()
 	_check_look_speeds()
+	_check_stick_sprint()
+	_check_stick_sprint_clamping()
 	await _check_no_hidden_slowdown()
 	await _check_axis_scale_and_movement()
+	await _check_stick_sprint_seam()
 	_check_clamping()
 	_check_persistence()
 	_check_legacy_data()
@@ -219,6 +222,137 @@ func _measure_turn(body: FpsController) -> float:
 	return absf(angle_difference(before, body.global_rotation.y))
 
 
+## The opt-in stick sprint: the model threshold, the shipped default that keeps
+## the sprint on its button, and the pad source that excludes the keyboard.
+func _check_stick_sprint() -> void:
+	_expect(not GamepadSettings.new().sprint_from_stick(1.0),
+		"The stick sprint is off at its default, so an untouched profile never sprints")
+	_expect(GamepadSettings.DEFAULTS[&"sprint_stick_enabled"] == false,
+		"The shipped default keeps the sprint on its button")
+	var settings := GamepadSettings.new()
+	settings.set_value(&"sprint_stick_enabled", true)
+	settings.set_value(&"sprint_stick_threshold", 0.75)
+	_expect(not settings.sprint_from_stick(0.749) and settings.sprint_from_stick(0.75),
+		"The stored threshold is the forward travel that starts the sprint")
+	settings.set_value(&"sprint_stick_enabled", false)
+	_expect(not settings.sprint_from_stick(1.0),
+		"Switching the stick sprint off leaves the button as the only trigger")
+
+
+func _check_stick_sprint_clamping() -> void:
+	var settings := GamepadSettings.new()
+	var floor_value: float = GamepadSettings.RANGES[&"sprint_stick_threshold"].x
+	var top: float = GamepadSettings.RANGES[&"sprint_stick_threshold"].y
+	settings.set_value(&"sprint_stick_threshold", 5.0)
+	_expect(is_equal_approx(float(settings.get_value(&"sprint_stick_threshold")), top),
+		"An out-of-range sprint threshold is clamped to %s" % top)
+	settings.set_value(&"sprint_stick_threshold", 0.0)
+	_expect(is_equal_approx(float(settings.get_value(&"sprint_stick_threshold")), floor_value),
+		"A sprint threshold below its floor is clamped to %s" % floor_value)
+	settings.set_value(&"sprint_stick_enabled", 1)
+	_expect(settings.get_value(&"sprint_stick_enabled") == false,
+		"A non-boolean opt-in falls back to off")
+
+
+## Seam: the pad starts the sprint without the button, a partial deflection
+## walks, a keyboard forward input never sprints, a lateral stick event cannot
+## fake a forward one, and the sprint button still works. The body keeps its own
+## sprint eligibility either way.
+func _check_stick_sprint_seam() -> void:
+	var body := (load("res://player/fps_player.tscn") as PackedScene).instantiate() as FpsController
+	root.add_child(body)
+	var controls := LocalFpsInput.new()
+	controls.name = "LocalInput"
+	body.add_child(controls)
+	await process_frame
+	controls.activate()
+	_preferences.reset_gamepad()
+
+	var stick := InputEventJoypadMotion.new()
+	stick.device = 0
+	stick.axis = JOY_AXIS_LEFT_Y
+	stick.axis_value = -0.95
+	Input.parse_input_event(stick)
+	await _settle_input()
+	_expect(not body._sprinting,
+		"A forward stick does not sprint while the stick sprint stays disabled")
+
+	_preferences.set_gamepad_value(&"sprint_stick_enabled", true)
+	_preferences.set_gamepad_value(&"sprint_stick_threshold", 0.75)
+	await _settle_input()
+	_expect(body._sprinting,
+		"A pad stick forward past the threshold starts the sprint without the button")
+
+	stick.axis_value = -0.5
+	Input.parse_input_event(stick)
+	await _settle_input()
+	_expect(not body._sprinting, "A pad stick forward below the threshold walks")
+
+	# A threshold under the movement dead zone must not sprint in place for free.
+	_preferences.set_gamepad_value(&"sprint_stick_threshold", 0.35)
+	_preferences.set_gamepad_value(&"movement_deadzone", 0.8)
+	await _settle_input()
+	_expect(not body._sprinting,
+		"A stick the movement dead zone keeps still never sprints in place")
+	_preferences.set_gamepad_value(&"sprint_stick_threshold", 0.75)
+	_preferences.set_gamepad_value(&"movement_deadzone", 0.2)
+
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_W
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _settle_input()
+	_expect(not body._sprinting,
+		"A keyboard forward input never triggers the pad stick sprint")
+
+	# The key still holds the forward action: a sideways stick event must not be
+	# mistaken for a forward one.
+	var lateral := InputEventJoypadMotion.new()
+	lateral.device = 0
+	lateral.axis = JOY_AXIS_LEFT_X
+	lateral.axis_value = -0.95
+	Input.parse_input_event(lateral)
+	await _settle_input()
+	_expect(not body._sprinting,
+		"A lateral stick event cannot fake a forward stick while a key holds the forward action")
+
+	stick.axis_value = -0.95
+	Input.parse_input_event(stick)
+	await _settle_input()
+	_expect(body._sprinting,
+		"A genuine pad stick forward sprints even while a key holds the same action")
+
+	key.pressed = false
+	Input.parse_input_event(key)
+	await _settle_input()
+	_expect(body._sprinting,
+		"Releasing the key does not stop the sprint of a stick still held forward")
+
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	lateral.axis_value = 0.0
+	Input.parse_input_event(lateral)
+	await _settle_input()
+
+	Input.action_press(&"sprint")
+	await _settle_input()
+	_expect(body._sprinting, "The sprint button still works with the stick sprint enabled")
+	Input.action_release(&"sprint")
+	await _settle_input()
+	controls.set_capture(false)
+	_preferences.reset_gamepad()
+	body.queue_free()
+
+
+## The input node samples one physics tick after the body it feeds, so a source
+## change needs three ticks before the body's sprint flag reflects it.
+func _settle_input() -> void:
+	for _tick in 3:
+		await physics_frame
+
+
 func _check_clamping() -> void:
 	var settings := GamepadSettings.new()
 	settings.set_value(&"deadzone_inner", 5.0)
@@ -245,6 +379,8 @@ func _check_persistence() -> void:
 	_preferences.set_gamepad_value(&"movement_deadzone", 0.27)
 	_preferences.set_gamepad_value(&"look_scale_ads_y", 0.75)
 	_preferences.set_gamepad_value(&"look_boost_multiplier", 1.5)
+	_preferences.set_gamepad_value(&"sprint_stick_enabled", true)
+	_preferences.set_gamepad_value(&"sprint_stick_threshold", 0.6)
 	var reloaded := PlayerPreferences.new()
 	reloaded.path = PREFERENCES_PATH
 	# Mirror the autoload boot sequence without touching the display settings.
@@ -256,6 +392,9 @@ func _check_persistence() -> void:
 		and is_equal_approx(reloaded.gamepad.axis_scale(&"ads", false), 0.75)
 		and is_equal_approx(float(reloaded.gamepad.get_value(&"look_boost_multiplier")), 1.5),
 		"The advanced tuning survives a restart")
+	_expect(bool(reloaded.gamepad.get_value(&"sprint_stick_enabled"))
+		and is_equal_approx(float(reloaded.gamepad.get_value(&"sprint_stick_threshold")), 0.6),
+		"The opt-in stick sprint and its threshold survive a restart")
 	reloaded.free()
 	_preferences.reset_gamepad()
 
@@ -270,7 +409,8 @@ func _check_legacy_data() -> void:
 		"A legacy file keeps its existing tuning")
 	_expect(is_equal_approx(legacy.movement_deadzone(), 0.2)
 		and is_equal_approx(legacy.axis_scale(&"ads", true), 1.0)
-		and is_equal_approx(legacy.time_gain(1.0, 1.0), 1.0),
+		and is_equal_approx(legacy.time_gain(1.0, 1.0), 1.0)
+		and not legacy.sprint_from_stick(1.0),
 		"New keys default to the neutral feel when a legacy file omits them")
 	var stored := legacy.to_data()
 	_expect(stored.has("movement_deadzone") and stored.has("look_scale_ads_y")

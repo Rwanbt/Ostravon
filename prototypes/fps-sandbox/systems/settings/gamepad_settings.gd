@@ -33,6 +33,8 @@ const DEFAULTS := {
 	&"look_scale_ads_x": 1.0,
 	&"look_scale_ads_y": 1.0,
 	&"movement_deadzone": 0.2,
+	&"sprint_stick_enabled": false,
+	&"sprint_stick_threshold": 0.75,
 	&"look_acceleration_enabled": false,
 	&"look_acceleration_floor": 0.35,
 	&"look_acceleration_ramp": 0.25,
@@ -66,6 +68,7 @@ const RANGES := {
 	&"look_scale_ads_x": Vector2(0.2, 3.0),
 	&"look_scale_ads_y": Vector2(0.2, 3.0),
 	&"movement_deadzone": Vector2(0.0, 0.8),
+	&"sprint_stick_threshold": Vector2(0.35, 1.0),
 	&"look_acceleration_floor": Vector2(0.0, 1.0),
 	&"look_acceleration_ramp": Vector2(0.05, 0.6),
 	&"look_boost_threshold": Vector2(0.1, 1.0),
@@ -163,6 +166,20 @@ func axis_scale(stage: StringName, horizontal: bool) -> float:
 ## default matches the project action dead zone, so the feel does not change.
 func movement_deadzone() -> float:
 	return float(get_value(&"movement_deadzone"))
+
+
+## Opt-in sprint from the forward travel of the movement stick: the player
+## reaches it by pushing the stick instead of holding the sprint button. The
+## threshold is a share of the stick's own forward travel, so it is the value
+## the player reads on the slider and a keyboard forward input never reaches it.
+## It is disabled by default, so an untouched profile keeps the sprint on its
+## button.
+func sprint_from_stick(forward: float) -> bool:
+	return stick_sprint_enabled() and forward >= float(get_value(&"sprint_stick_threshold"))
+
+
+func stick_sprint_enabled() -> bool:
+	return bool(get_value(&"sprint_stick_enabled"))
 
 
 ## Gain applied on top of the response curve for the two optional time stages:

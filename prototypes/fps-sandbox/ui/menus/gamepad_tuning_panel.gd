@@ -22,21 +22,21 @@ const TOGGLE: String = "toggle"
 const SECTIONS: Array[Dictionary] = [
 	{
 		"title": "Caméra et zooms",
-		"note": "Les vitesses sont la rotation en degrés par seconde au plein débattement du stick droit. Les axes multiplient la vitesse de leur étage : 1,00 conserve la valeur calibrée.",
+		"note": "Hors visée : quand la commande de visée n’est pas active. En visée (ADS) : quand vous utilisez le viseur de l’arme. La vitesse indique la rotation à fond sur le stick droit. X règle le gauche-droite et Y le haut-bas ; × 1,00 ne change pas la vitesse du mode.",
 		"rows": [
-			{"key": &"look_speed_hip", "label": "Vitesse · hanche", "step": 5.0, "unit": " °/s", "decimals": 0},
-			{"key": &"look_speed_ads", "label": "Vitesse · visée", "step": 5.0, "unit": " °/s", "decimals": 0},
-			{"key": &"look_scale_hip_x", "label": "Axe horizontal · hanche", "step": 0.05, "prefix": "× ", "decimals": 2},
-			{"key": &"look_scale_hip_y", "label": "Axe vertical · hanche", "step": 0.05, "prefix": "× ", "decimals": 2},
-			{"key": &"look_scale_ads_x", "label": "Axe horizontal · visée", "step": 0.05, "prefix": "× ", "decimals": 2},
-			{"key": &"look_scale_ads_y", "label": "Axe vertical · visée", "step": 0.05, "prefix": "× ", "decimals": 2},
-			{"key": &"invert_x", "label": "Inverser l’axe horizontal", "kind": TOGGLE},
-			{"key": &"invert_y", "label": "Inverser l’axe vertical", "kind": TOGGLE},
+			{"key": &"look_speed_hip", "label": "Vitesse hors visée", "step": 5.0, "unit": " °/s", "decimals": 0},
+			{"key": &"look_speed_ads", "label": "Vitesse en visée (ADS)", "step": 5.0, "unit": " °/s", "decimals": 0},
+			{"key": &"look_scale_hip_x", "label": "Axe horizontal (X) · hors visée", "step": 0.05, "prefix": "× ", "decimals": 2},
+			{"key": &"look_scale_hip_y", "label": "Axe vertical (Y) · hors visée", "step": 0.05, "prefix": "× ", "decimals": 2},
+			{"key": &"look_scale_ads_x", "label": "Axe horizontal (X) · en visée (ADS)", "step": 0.05, "prefix": "× ", "decimals": 2},
+			{"key": &"look_scale_ads_y", "label": "Axe vertical (Y) · en visée (ADS)", "step": 0.05, "prefix": "× ", "decimals": 2},
+			{"key": &"invert_x", "label": "Inverser l’axe horizontal (X)", "kind": TOGGLE},
+			{"key": &"invert_y", "label": "Inverser l’axe vertical (Y)", "kind": TOGGLE},
 		],
 	},
 	{
-		"title": "Réponse et zones mortes de visée",
-		"note": "La zone morte interne ignore la dérive du stick droit ; la zone morte externe atteint la vitesse pleine avant la butée. La courbe plie le milieu de la course.",
+		"title": "Réponse et zones mortes de la caméra",
+		"note": "La zone morte interne ignore la dérive du stick droit ; la zone morte externe atteint la vitesse pleine avant la butée. La courbe plie le milieu de la course. Ces réglages s’appliquent aux deux modes, hors visée et en visée (ADS).",
 		"rows": [
 			{"key": &"curve", "label": "Courbe de réponse", "step": 0.05, "decimals": 2},
 			{"key": &"deadzone_inner", "label": "Zone morte interne", "step": 0.02, "unit": " %", "scale": 100.0, "decimals": 0},
@@ -45,9 +45,11 @@ const SECTIONS: Array[Dictionary] = [
 	},
 	{
 		"title": "Déplacement",
-		"note": "Zone morte radiale du stick gauche, indépendante de la visée. 20 % est le réglage du projet, donc les sensations actuelles ne changent pas.",
+		"note": "Zone morte radiale du stick gauche, indépendante de la visée. 20 % est le réglage du projet, donc les sensations actuelles ne changent pas. Le sprint au stick est désactivé par défaut : activé, pousser le stick gauche vers l’avant au-delà du seuil sprinte sans le bouton, qui reste actif.",
 		"rows": [
 			{"key": &"movement_deadzone", "label": "Zone morte de déplacement", "step": 0.02, "unit": " %", "scale": 100.0, "decimals": 0},
+			{"key": &"sprint_stick_enabled", "label": "Sprint au stick avant", "kind": TOGGLE},
+			{"key": &"sprint_stick_threshold", "label": "Seuil de sprint avant", "step": 0.05, "unit": " %", "scale": 100.0, "decimals": 0, "enabled_by": &"sprint_stick_enabled"},
 		],
 	},
 	{

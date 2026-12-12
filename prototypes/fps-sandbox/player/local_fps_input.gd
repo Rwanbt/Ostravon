@@ -8,6 +8,11 @@ enum Press { CROUCH = 1, JUMP = 2, PRONE = 4, DODGE = 8 }
 ## Written by the player preferences; read here so input never depends on UI.
 const INVERT_LOOK_SETTING: String = "input/invert_look_y"
 
+## Headless suites register no pad but still simulate its axis on device 0, so
+## that device is always read; a lone pad uses it, and a missing one reads as a
+## centred axis.
+const PAD_FALLBACK_DEVICE: int = 0
+
 signal move_sampled(direction: Vector2, sprint: bool, crouch: bool, presses: int)
 
 var network_input := false
@@ -182,6 +187,37 @@ func _reset_gamepad_look() -> void:
 	_look_boost_time = 0.0
 
 
+## Forward travel of the movement stick alone, in [0, 1], read from the joypad
+## events the forward action is bound to. The action strengths also carry the
+## keyboard and cannot separate the two sources, so the opt-in stick sprint must
+## read the pad itself: a key never starts it, a lateral stick event never fakes
+## a forward one, and a remapped pad axis is followed like the movement itself.
+func _pad_forward_travel() -> float:
+	var devices: Array[int] = Input.get_connected_joypads()
+	if not devices.has(PAD_FALLBACK_DEVICE):
+		devices.append(PAD_FALLBACK_DEVICE)
+	var travel := 0.0
+	for event: InputEvent in InputMap.action_get_events(&"move_forward"):
+		if event is InputEventJoypadMotion:
+			var motion := event as InputEventJoypadMotion
+			for device: int in devices:
+				travel = maxf(travel, motion.axis_value * Input.get_joy_axis(device, motion.axis))
+		elif event is InputEventJoypadButton:
+			var button := event as InputEventJoypadButton
+			for device: int in devices:
+				if Input.is_joy_button_pressed(device, button.button_index):
+					travel = 1.0
+	return clampf(travel, 0.0, 1.0)
+
+
+## The opt-in stick sprint only fires while the stick actually moves the player:
+## a threshold below the movement dead zone must not sprint in place and drain
+## the endurance budget for nothing.
+func _stick_sprint_requested(direction: Vector2) -> bool:
+	return _gamepad.stick_sprint_enabled() and direction.y < 0.0 \
+		and _gamepad.sprint_from_stick(_pad_forward_travel())
+
+
 func _zoom_stage() -> StringName:
 	var weapon := _weapon
 	if weapon == null:
@@ -206,7 +242,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward",
 		_gamepad.movement_deadzone())
-	var sprint := Input.is_action_pressed(&"sprint")
+	# The button always sprints; the stick adds the opt-in threshold on its own
+	# forward travel, never replacing the button or the body's sprint eligibility.
+	var sprint := Input.is_action_pressed(&"sprint") or _stick_sprint_requested(direction)
 	_sample_lean(delta, direction, sprint)
 	var crouch := Input.is_action_pressed(&"crouch")
 	var jump := jump_tap or Input.is_action_just_pressed(&"jump")
