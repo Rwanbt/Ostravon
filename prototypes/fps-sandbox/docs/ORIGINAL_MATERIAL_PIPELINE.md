@@ -505,3 +505,27 @@ python tools/materials/test_specular_motion.py
 ```
 
 Le probe exige les révisions micro 2K et un dossier neuf, RTX Forward+ réel ; --fixture --root=... permet le test séparé, --stress uniquement avec --fixture. --allow-fixture requis côté comparateur. Preuves docs/material-evidence/specular-motion-rtx3060.json, captures locales .godot/specular-motion-brick_red, -cobble_stone et -stress.
+
+## Sources originales enfin intégrées au poste — 12 décembre 2026
+
+Le blocage de transfert mentionné dans les sections précédentes est levé : ZIP original 12 231 977 octets, SHA256 `17096e6ffd2cf1eee45b532ab1d0f6690ddccd2b48714b9cabfcc19d8a68d46f`, décodage Base64, CRC ZIP et trois empreintes des sources vérifiés. Les sources (1254²) et cartes candidates restent dans l'espace d'auteur local ignoré par Git, pas dans le dépôt public. L'audit CPU réel sur le poste passe les cinq variantes au seuil de raccord inchangé 1,5 ; onze candidats RGB et quatre microreliefs métriques sont préparés, validés et stagés. Aucun master n'est remplacé.
+
+La sonde `material_original_light_probe.gd --controlled` applique désormais A/B/A aux comparaisons RGB et micro normales (48 frames après changement d'éclairage et 12 par capture). `--appearance=macro` compare le même candidat micro 2K, POM 24, macro 0 contre 0,14 ; `--appearance=wet` conserve cette macro et compare humidité 0 contre 0,75. La variation par pierre demandée est 0,10 (sans effet sur la brique). Six éclairages et trois vues à 1280×720, Forward+ RTX3060, sans fixture. Le comparateur vérifie les empreintes, la matrice et les contrôles. L'exploration initiale sans troisième capture est exclue ; les passes micro interrompues sous Wayland sont refaites sous X11. Les écarts ne sont pas un score de réalisme.
+
+Observations : grain argileux et minéral plus convaincant ; brique encore trop orange et uniforme, pavé répétitif à grande échelle malgré la macro, enduit moins artificiel mais vieillissement insuffisant. Microrelief discret. L'humidité est un réglage artistique, pas une mesure de BRDF. Les candidats restent en revue jusqu'aux validations visuelles, compression/mipmaps de production, stabilité et budget en scène mixte. Les valeurs et hashes effectivement collectés sont dans `docs/material-evidence/original-rgb-real-rtx3060.json` ; planches et captures locales `.godot/material-original-real/`.
+
+```sh
+python tools/materials/import_original_sources.py --help
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_original_light_probe.gd -- --controlled --material=brick_red --size=2048 --output=res://.godot/review-brick-rgb
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_original_light_probe.gd -- --appearance=macro --material=brick_red --size=2048 --output=res://.godot/review-brick-macro
+python tools/materials/compare_original_light.py .godot/review-brick-macro /tmp/review-brick-macro-summary.json
+godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_original_performance_probe.gd -- --material=brick_red --size=2048 --output=res://.godot/review-brick-perf
+```
+
+La nouvelle sonde de performance mesure séparément du readback, à 1920×1080, 60 frames de chauffe et 180 échantillons par cas, caméra mobile, surface de 20 m, natif/macro/POM macro/POM humide (enduit natif), CPU/GPU/frame p50/p95/p99, mémoire moteur, draws et compilation. Elle emploie les véritables candidats en ImageTexture non compressée, pas les imports finaux. Ne pas déduire une performance MMORPG ni les autres plateformes de cette scène isolée. 16 tests Python ciblés et vérifications syntaxiques Godot réussis.
+
+Provenance : les conditions européennes OpenAI attribuent à l'utilisateur les droits sur les sorties dans la mesure permise par la loi ; cela n'est pas une garantie d'exclusivité ou de non-contrefaçon. Voir https://openai.com/fr-FR/policies/eu-terms-of-use/. Conserver les sources, leurs empreintes et les métadonnées ; vérifier le contexte et les droits des éléments tiers avant toute distribution. La provenance contractuelle ne transforme pas un candidat en master qualifié.
+
+Campagne réelle terminée : 13 matrices (5 RGB, 4 micro, 2 macro, 2 humidité), 702 captures vérifiées, 234/234 contrôles conformes. Cette étape valide la reproductibilité du diagnostic de revue, non le statut master.
+
+Timing RTX3060 terminé : cinq variantes, 17 cas et 3 060 échantillons valides CPU/GPU. GPU p95 (ms) : brique 1K natif 1,244 / POM macro 1,562 ; 2K 1,160 / 1,625 ; pavé 1K 1,275 / 1,879 ; 2K 1,160 / 1,884 ; enduit 1K natif 1,303. Mémoire vidéo moteur ~197 Mio en 1K structuré et ~249 Mio en 2K, allocations du moteur entier dans la sonde, pas empreinte d'un matériau isolé. Le POM est plus coûteux que le natif, particulièrement sur le sol ; les différences de résolution restent modestes dans ce test unique. Pas de conclusion comparative définitive sans répétitions, matériaux compressés, scènes mixtes et second GPU. Le rapport contient également CPU/frame p50/p95/p99, mémoire, draws et temps de chargement.

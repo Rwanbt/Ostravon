@@ -28,11 +28,18 @@ def compare(folder, *, allow_fixture=False):
     if r["resolution"] != ([320, 180] if fixture else [1280, 720]):
         raise ValueError("Unexpected effective capture size")
     kind = r.get("comparison_kind", "rgb")
-    if kind not in ("rgb", "micro-normal", "roughness-mips"):
+    if kind not in ("rgb", "micro-normal", "roughness-mips", "appearance-macro", "appearance-wet"):
         raise ValueError("Unexpected comparison kind")
     if kind == "roughness-mips":
         if r.get("same_candidate") is not True or r.get("control_capture") is not True or r["baseline"] != r["candidate"]:
             raise ValueError("Mip filter comparison requires the same candidate")
+    elif kind.startswith("appearance-"):
+        if mid == "plaster_aged" or r["size"] != 2048 or r.get("same_candidate") is not True or r.get("control_capture") is not True or r["baseline"] != r["candidate"]:
+            raise ValueError("Appearance comparison requires the same structured 2K candidate and control")
+        wet = kind == "appearance-wet"
+        expected_parameters = {"a_wetness": 0.0, "b_wetness": 0.75 if wet else 0.0, "a_macro": 0.14 if wet else 0.0, "b_macro": 0.14, "a_stone": 0.10 if wet else 0.0, "b_stone": 0.10}
+        if r.get("appearance_parameters") != expected_parameters:
+            raise ValueError("Unexpected appearance parameters")
     elif kind == "micro-normal":
         if mid == "plaster_aged" or r.get("matched_non_normal_maps") is not True or r["matched_data_maps"] is not False:
             raise ValueError("Unexpected micro-normal comparison contract")
@@ -40,7 +47,8 @@ def compare(folder, *, allow_fixture=False):
         raise ValueError("Unexpected comparison contract")
     views = ("near",) if r["smoke"] else VIEWS
     lights = range(1 if r["smoke"] else 6)
-    sides = ("baseline", "rgb", "control") if kind == "roughness-mips" else ("baseline", "rgb")
+    controlled = r.get("control_capture") is True
+    sides = ("baseline", "rgb", "control") if controlled else ("baseline", "rgb")
     expected = {(v, light, side) for v in views for light in lights for side in sides}
     cases = {}
     for c in r["cases"]:
@@ -73,7 +81,7 @@ def compare(folder, *, allow_fixture=False):
                             "mean_abs_rgb_8bit":float(diff.mean()),
                             "central_mean_abs_rgb_8bit":float(crop.mean()),
                             "fraction_pixels_any_channel_gt8":float((diff.max(axis=2)>8).mean())}
-            if kind == "roughness-mips":
+            if controlled:
                 control = cases[view,light,"control"]
                 if control["camera"] != a["camera"] or control["light_name"] != a["light_name"]:
                     raise ValueError("Mismatched A/A camera or light")

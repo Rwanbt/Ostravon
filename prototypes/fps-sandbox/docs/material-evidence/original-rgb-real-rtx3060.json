@@ -1,0 +1,4714 @@
+{
+  "date": "2026-12-12",
+  "base_commit": "6558776",
+  "qualification": "original source review only; not production qualification",
+  "archive_bytes": 12231977,
+  "archive_sha256": "17096e6ffd2cf1eee45b532ab1d0f6690ddccd2b48714b9cabfcc19d8a68d46f",
+  "transfer_verified": true,
+  "audit": {
+    "bundle_sha256": "17096e6ffd2cf1eee45b532ab1d0f6690ddccd2b48714b9cabfcc19d8a68d46f",
+    "cases": [
+      {
+        "data_maps_unchanged": true,
+        "id": "cobble_stone",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.1450980392156863,
+              "gradient_edge_p95": 0.21176470588235294,
+              "gradient_interior_p95": 0.20392156862745098,
+              "gradient_ratio": 1.0384615384615385,
+              "interior_p95": 0.1450980392156863,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.12156862745098039,
+              "gradient_edge_p95": 0.17647058823529413,
+              "gradient_interior_p95": 0.2,
+              "gradient_ratio": 0.8823529411764706,
+              "interior_p95": 0.1411764705882353,
+              "ratio": 0.8611111111111112
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.0196078431372549,
+              "gradient_interior_p95": 0.047058823529411764,
+              "gradient_ratio": 0.4166666666666667,
+              "interior_p95": 0.058823529411764705,
+              "ratio": 0.06666666666666667
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.047058823529411764,
+              "gradient_ratio": 0.3333333333333333,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.07142857142857142
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.054901960784313725,
+              "gradient_interior_p95": 0.12549019607843137,
+              "gradient_ratio": 0.4375,
+              "interior_p95": 0.08235294117647059,
+              "ratio": 0.6666666666666666
+            },
+            "y": {
+              "edge_p95": 0.047058823529411764,
+              "gradient_edge_p95": 0.058823529411764705,
+              "gradient_interior_p95": 0.12156862745098039,
+              "gradient_ratio": 0.4838709677419355,
+              "interior_p95": 0.08235294117647059,
+              "ratio": 0.5714285714285714
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 0.25
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 0.25
+            }
+          }
+        },
+        "pixel_sha256": {
+          "albedo.png": "057bae01b4057e29d8da8e9099a20ca8fc73a04887e2b9ab60dd6041539888cc",
+          "depth.png": "9110f93ea9db7a044785414eaf42aa85bf32155d518dd812c0ad71da4e85b382",
+          "height16.png": "17d6888387ee917367e4ed1eed6cfad50778935884b39523254d2711e036b14c",
+          "mask.png": "6b87b355884920999af3f149818925f6781cc890190f4eaee81f293eecdaab2e",
+          "normal.png": "c8736887e7215d4a45a48beef119381bfcd1703cfb7065c7143d3ce8aa156e35",
+          "orm.png": "521218cbf0249918e94a8e5c24f72939702300356a54f0b90d26f492aaf308e0"
+        },
+        "seam_gate": true,
+        "size": 1024,
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446"
+      },
+      {
+        "data_maps_unchanged": true,
+        "id": "cobble_stone",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.14901960784313725,
+              "gradient_edge_p95": 0.19215686274509805,
+              "gradient_interior_p95": 0.19607843137254902,
+              "gradient_ratio": 0.9800000000000001,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.1568627450980392,
+              "gradient_edge_p95": 0.20784313725490197,
+              "gradient_interior_p95": 0.20392156862745098,
+              "gradient_ratio": 1.0192307692307694,
+              "interior_p95": 0.15294117647058825,
+              "ratio": 1.0256410256410255
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.5,
+              "interior_p95": 0.027450980392156862,
+              "ratio": 0.14285714285714285
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.5,
+              "interior_p95": 0.027450980392156862,
+              "ratio": 0.14285714285714285
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.03529411764705882,
+              "gradient_edge_p95": 0.03137254901960784,
+              "gradient_interior_p95": 0.06274509803921569,
+              "gradient_ratio": 0.5,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.6428571428571429
+            },
+            "y": {
+              "edge_p95": 0.03529411764705882,
+              "gradient_edge_p95": 0.03137254901960784,
+              "gradient_interior_p95": 0.06274509803921569,
+              "gradient_ratio": 0.5,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.6428571428571429
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.00392156862745098,
+              "gradient_interior_p95": 0.00392156862745098,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.00784313725490196,
+              "ratio": 0.0
+            },
+            "y": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.00392156862745098,
+              "gradient_interior_p95": 0.00392156862745098,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.00784313725490196,
+              "ratio": 0.0
+            }
+          }
+        },
+        "pixel_sha256": {
+          "albedo.png": "c03e2176d944e58d40b17048cd07c02e6712c9a50737c52680289daa4dcd6702",
+          "depth.png": "cbd0c3a88373f314a484e1834ce38df5125690beab38d9d932b9857335351df6",
+          "height16.png": "73397b62d85aa6abbc7c87097023fe5fe6be4eac5f4aa727b1e0fec326b5dbb8",
+          "mask.png": "4cc3340b154dc0450b6b70ac54034af603c242a4a9bb6afb401c11da4d5358f6",
+          "normal.png": "fbf452756f1363e478255de9d7b66e63a327e31e742a3c61ff8dbe53a7b86aa1",
+          "orm.png": "d3b4824de3eb39c7d10479cfe8eb15b6fa02725329917c12bcd01d8cadca5ee4"
+        },
+        "seam_gate": true,
+        "size": 2048,
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446"
+      },
+      {
+        "data_maps_unchanged": null,
+        "id": "plaster_aged",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.10980392156862745,
+              "gradient_edge_p95": 0.1411764705882353,
+              "gradient_interior_p95": 0.13333333333333333,
+              "gradient_ratio": 1.0588235294117647,
+              "interior_p95": 0.10588235294117647,
+              "ratio": 1.037037037037037
+            },
+            "y": {
+              "edge_p95": 0.12549019607843137,
+              "gradient_edge_p95": 0.20392156862745098,
+              "gradient_interior_p95": 0.19607843137254902,
+              "gradient_ratio": 1.04,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 0.9142857142857141
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.16470588235294117,
+              "gradient_edge_p95": 0.21176470588235294,
+              "gradient_interior_p95": 0.2,
+              "gradient_ratio": 1.0588235294117647,
+              "interior_p95": 0.15294117647058825,
+              "ratio": 1.0769230769230769
+            },
+            "y": {
+              "edge_p95": 0.1803921568627451,
+              "gradient_edge_p95": 0.2901960784313726,
+              "gradient_interior_p95": 0.27450980392156865,
+              "gradient_ratio": 1.0571428571428572,
+              "interior_p95": 0.19215686274509805,
+              "ratio": 0.9387755102040816
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.10980392156862745,
+              "gradient_edge_p95": 0.15294117647058825,
+              "gradient_interior_p95": 0.14901960784313725,
+              "gradient_ratio": 1.0263157894736843,
+              "interior_p95": 0.10980392156862745,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.13725490196078433,
+              "gradient_edge_p95": 0.2,
+              "gradient_interior_p95": 0.2,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 1.0
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.027450980392156862,
+              "gradient_edge_p95": 0.0392156862745098,
+              "gradient_interior_p95": 0.0392156862745098,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.027450980392156862,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.03529411764705882,
+              "gradient_edge_p95": 0.054901960784313725,
+              "gradient_interior_p95": 0.050980392156862744,
+              "gradient_ratio": 1.0769230769230769,
+              "interior_p95": 0.03529411764705882,
+              "ratio": 1.0
+            }
+          }
+        },
+        "pixel_sha256": {
+          "albedo.png": "35c4d9a537c89171c40cc166cfdf9216ad402bf77e4b45096a593f62c4128ef9",
+          "depth.png": "f96ed9294f6fcc8304adbacd9ae12735ee12969329fb31ea8c4a5e30106a07a1",
+          "height16.png": "6943ebd22b3c516ae64814fcabe5c572992bab5e0e72a356e9faa7c1f7ff8865",
+          "normal.png": "870410dbd1156155e3bf4eba9658ad0d96fe4c34ad91340aa4fd760b95687b73",
+          "orm.png": "7313ad81f32fbb975c73384b8e396fdea290ce2e904e1ec009bcf7eb38c23ce1"
+        },
+        "seam_gate": true,
+        "size": 1024,
+        "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61"
+      },
+      {
+        "data_maps_unchanged": true,
+        "id": "brick_red",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.043137254901960784,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.0784313725490196,
+              "gradient_ratio": 0.8,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.7857142857142857
+            },
+            "y": {
+              "edge_p95": 0.00784313725490196,
+              "gradient_edge_p95": 0.027450980392156862,
+              "gradient_interior_p95": 0.11764705882352941,
+              "gradient_ratio": 0.23333333333333334,
+              "interior_p95": 0.07450980392156863,
+              "ratio": 0.10526315789473684
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.043137254901960784,
+              "gradient_ratio": 0.36363636363636365,
+              "interior_p95": 0.043137254901960784,
+              "ratio": 0.09090909090909091
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.1843137254901961,
+              "gradient_ratio": 0.0425531914893617,
+              "interior_p95": 0.1568627450980392,
+              "ratio": 0.025
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.023529411764705882,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.07450980392156863,
+              "gradient_ratio": 0.3157894736842105,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.42857142857142855
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.17254901960784313,
+              "gradient_ratio": 0.06818181818181818,
+              "interior_p95": 0.13333333333333333,
+              "ratio": 0.11764705882352941
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.011764705882352941,
+              "gradient_ratio": 0.6666666666666666,
+              "interior_p95": 0.011764705882352941,
+              "ratio": 0.3333333333333333
+            },
+            "y": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.0,
+              "gradient_interior_p95": 0.027450980392156862,
+              "gradient_ratio": 0.0,
+              "interior_p95": 0.03137254901960784,
+              "ratio": 0.0
+            }
+          }
+        },
+        "pixel_sha256": {
+          "albedo.png": "50f8e7b398d109ffb4a1306e42654e896255ffc237c3feac626eb90516c5da94",
+          "depth.png": "f52aa418f9228049ddbb45534e29d6af7a836eaa4e1bcb96f29db5c3d8f789d4",
+          "height16.png": "464b36a24be0dc00295771064a8533fd41dfe5a56ca49921dfbaafde845e05aa",
+          "mask.png": "1eaf14a195ba332e2aaecaba8a9f29526020c6c3ba53cef158821ea985535b35",
+          "normal.png": "d77d409be5573636dc12fc0a6b57444061ccbefc6b4d4f4e5e590f1576ce79c7",
+          "orm.png": "7d29a19141b88a638fb40367fc2b02796356bbd8f1fc4014db178269dc93ddbd"
+        },
+        "seam_gate": true,
+        "size": 1024,
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+      },
+      {
+        "data_maps_unchanged": true,
+        "id": "brick_red",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.07450980392156863,
+              "gradient_interior_p95": 0.10588235294117647,
+              "gradient_ratio": 0.7037037037037037,
+              "interior_p95": 0.07450980392156863,
+              "ratio": 0.7368421052631579
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.1411764705882353,
+              "gradient_ratio": 0.08333333333333333,
+              "interior_p95": 0.09411764705882353,
+              "ratio": 0.041666666666666664
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.011764705882352941,
+              "gradient_ratio": 0.6666666666666666,
+              "interior_p95": 0.023529411764705882,
+              "ratio": 0.16666666666666666
+            },
+            "y": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.00392156862745098,
+              "gradient_interior_p95": 0.054901960784313725,
+              "gradient_ratio": 0.07142857142857142,
+              "interior_p95": 0.06666666666666667,
+              "ratio": 0.0
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.0392156862745098,
+              "gradient_ratio": 0.3,
+              "interior_p95": 0.03529411764705882,
+              "ratio": 0.4444444444444444
+            },
+            "y": {
+              "edge_p95": 0.00784313725490196,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.09411764705882353,
+              "gradient_ratio": 0.08333333333333333,
+              "interior_p95": 0.0784313725490196,
+              "ratio": 0.1
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.00392156862745098,
+              "gradient_interior_p95": 0.00392156862745098,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.00784313725490196,
+              "ratio": 0.0
+            },
+            "y": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.0,
+              "gradient_interior_p95": 0.00784313725490196,
+              "gradient_ratio": 0.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 0.0
+            }
+          }
+        },
+        "pixel_sha256": {
+          "albedo.png": "e19c2ec4212a26d3e81d6856f15ec9a516a12525b4d2ddc647b1768be1072405",
+          "depth.png": "cb2b0c920a4984331b029f6cd7e67167c1663471ee4a0324481407b2539ec339",
+          "height16.png": "f9176a13a79e616e9aa9259049efb2e5041ec45cfd75bbb5d4b2919c48ae14dc",
+          "mask.png": "9061c9f79a071e2978dd489d31f1e59892940d69257144f98668f108fd839947",
+          "normal.png": "51c88e20182aaeedfe591a8e09b15fdcd1c270986affb008d27fbdbfa5e6fb38",
+          "orm.png": "dfa049e9971a12237eef14856457034eb51cdc62d8ddc8ae8228ba9a0109d7fd"
+        },
+        "seam_gate": true,
+        "size": 2048,
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+      }
+    ],
+    "fixture": false,
+    "qualification": "CPU raster audit; not Godot or realism qualification",
+    "versions": {
+      "numpy": "2.5.4",
+      "pillow": "13.0.0"
+    }
+  },
+  "import": {
+    "schema_version": 1,
+    "archive_sha256": "17096e6ffd2cf1eee45b532ab1d0f6690ddccd2b48714b9cabfcc19d8a68d46f",
+    "qualification": "review_only",
+    "results": [
+      {
+        "id": "cobble_stone",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "generated",
+        "revision": "generated_231d7017a72a",
+        "status": "staged"
+      },
+      {
+        "id": "cobble_stone",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "micro",
+        "revision": "micro_231d7017a72a",
+        "status": "staged"
+      },
+      {
+        "id": "cobble_stone",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "native2k",
+        "revision": "native2k_231d7017a72a",
+        "status": "staged"
+      },
+      {
+        "id": "cobble_stone",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "reliefrgb_1024",
+        "revision": "reliefrgb_8f25f50d9607",
+        "status": "staged"
+      },
+      {
+        "id": "cobble_stone",
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "reliefrgb_2048",
+        "revision": "reliefrgb_d986a67615f2",
+        "status": "staged"
+      },
+      {
+        "id": "plaster_aged",
+        "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "generated",
+        "revision": "generated_539e0518ac8d",
+        "status": "staged"
+      },
+      {
+        "id": "brick_red",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "generated",
+        "revision": "generated_fca9b733a7c1",
+        "status": "staged"
+      },
+      {
+        "id": "brick_red",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "micro",
+        "revision": "micro_fca9b733a7c1",
+        "status": "staged"
+      },
+      {
+        "id": "brick_red",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "native2k",
+        "revision": "native2k_fca9b733a7c1",
+        "status": "staged"
+      },
+      {
+        "id": "brick_red",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "reliefrgb_1024",
+        "revision": "reliefrgb_9975ed7b4780",
+        "status": "staged"
+      },
+      {
+        "id": "brick_red",
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "variant": "reliefrgb_2048",
+        "revision": "reliefrgb_53846d22d780",
+        "status": "staged"
+      }
+    ]
+  },
+  "micro_candidates": [
+    {
+      "id": "brick_red",
+      "revision": "reliefmicro_c15cf5eaa1db",
+      "size": [
+        1024,
+        1024
+      ],
+      "manifest_sha256": "c15cf5eaa1db3cfcd62147b2ad65cd70438073f99b300618712facecf6677ba8"
+    },
+    {
+      "id": "brick_red",
+      "revision": "reliefmicro_d856c3bc6caa",
+      "size": [
+        2048,
+        2048
+      ],
+      "manifest_sha256": "d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d"
+    },
+    {
+      "id": "cobble_stone",
+      "revision": "reliefmicro_1440663d9a35",
+      "size": [
+        2048,
+        2048
+      ],
+      "manifest_sha256": "1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e"
+    },
+    {
+      "id": "cobble_stone",
+      "revision": "reliefmicro_b3c29baacf63",
+      "size": [
+        1024,
+        1024
+      ],
+      "manifest_sha256": "b3c29baacf6351c59224e98481a57fb20e90ae9b933e83cf65fe4f5dce113181"
+    }
+  ],
+  "render_matrices": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "rgb",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 21.182682291666666,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6684830729166666,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 21.153571686921296,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 18.673217592592593,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.668251953125,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 18.55958912037037,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.163446180555557,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.66666015625,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 16.95152054398148,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.86382233796296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6655588107638889,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 17.698378544560185,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.151069155092593,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6473025173611111,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 9.066749131944444,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.070170717592593,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6523079427083334,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 8.970074508101852,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.914769965277777,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1535894097222222,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 4.57731372974537,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.710853587962964,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15240668402777777,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 4.03362232349537,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.67453414351852,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15310004340277777,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 4.034093967013889,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.943972800925925,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15251844618055554,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 4.151476779513889,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.549835069444445,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.14555013020833332,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 2.1142975983796295,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.142005208333333,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.14469943576388888,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 1.9203801359953703,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 25.130849247685184,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.77080078125,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 19.914865813078702,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 21.407133969907406,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7608170572916667,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 16.97082175925926,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.715159143518518,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7004025607638888,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 8.720707826967592,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.560743634259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.724609375,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 10.1650390625,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.206877893518518,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6317838541666667,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 5.796664134837963,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.194169560185186,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.68888671875,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 8.085696252893518,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 1024,
+      "smoke": false,
+      "source_report_sha256": "6fc104925b68065ee5f0dad7857ba5a37ab6eb0b3e99312a5b636eb098eecc2d",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "6249652c60b0f8517b8548ebe87436e3cc2b1cff7b44f2abad9c84557143fef4",
+      "local_report": "brick-1k-controlled-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "rgb",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 21.455146122685186,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6632291666666666,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 21.387024377893518,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 18.958174189814816,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6627452256944445,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 18.814540653935186,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.458247974537038,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6609375,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 17.212801649305554,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 18.160109953703703,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6597124565972222,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 17.95540870949074,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.326647858796296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6398372395833334,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 9.229159071180556,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.220461516203704,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6448697916666667,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 9.11390697337963,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.005787037037036,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15361219618055555,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 4.619150752314815,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.789956597222222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1523459201388889,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 4.070506365740741,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.756284722222222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15309461805555555,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 4.072061993634259,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.035653935185184,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15250868055555555,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 4.194144603587963,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.599089988425926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.14555772569444445,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 2.1373057725694444,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.176837384259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.14448676215277778,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 1.9368731915509259,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 25.323042534722223,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7710546875,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 20.067076099537037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 21.59601851851852,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.76109375,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 17.119289641203704,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.818583622685185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7007052951388889,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 8.80314597800926,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.681209490740741,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7250336371527778,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 10.260990306712962,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.268537326388889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6327571614583334,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 5.846317997685185,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.281793981481481,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6891786024305555,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 8.154920789930555,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "672f4c0a09441beb3bcaf817cae45ed393dfd2615abc3f92346cc4bbf635df9e",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "77a414d115959588c0831fe312214c41fe5ab591b1b5079fc51f2a3274022a12",
+      "local_report": "brick-2k-controlled-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "appearance-macro",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 5.754398148148148,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.018236762152777777,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 5.065187717013889,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.169602141203704,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.2116525607638889,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 4.559446976273148,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.774470486111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.23434895833333333,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 4.219981915509259,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.014939236111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.10308702256944445,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 4.408181423611111,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.5777256944444447,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 2.281997974537037,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.515257523148148,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 6.727430555555556e-05,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 2.224610821759259,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.2329383680555557,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.003391927083333333,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 1.0141493055555555,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.022478298611111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.04007269965277778,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.9197913049768518,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.0404962384259258,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.048292100694444444,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.9277376302083333,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.0916261574074073,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.028572048611111112,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.9511335358796297,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.0847743055555557,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.4939554398148148,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.9666174768518518,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.4399641927083333,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.60677662037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 2.038345992476852,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.3268518518518517,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 1.807529296875,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.2242390046296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.9549171730324074,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.4219907407407408,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 1.1088802083333333,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.8091579861111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.6289822048611111,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.1299623842592592,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.8734682436342592,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "c3361756875ece86c4ba01b861043dbe4e277fb564a5eca16c5e37a637e33ca9",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "17292de0d45848d33f06f22ba15ecf59192a8fd41a6a5c622cb379b26e429729",
+      "local_report": "brick-macro-2k-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "micro-normal",
+      "fixture": false,
+      "matched_data_maps": false,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 0.7834360532407407,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.001095920138888889,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.724912109375,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.24157118055555554,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.22516167534722223,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.45850115740740743,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.00017252604166666667,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.4245417390046296,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.5164120370370371,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 4.557291666666667e-05,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.4789753327546296,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.23126302083333333,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.21802010995370372,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.08375144675925926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.08335503472222222,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.19285734953703704,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.0923683449074074,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.062734375,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.03029152199074074,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.09121961805555556,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.04230902777777778,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.11007378472222222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.051603732638888886,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.05657696759259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.026705005787037037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.027962962962962964,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.013671513310185185,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.10200665509259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.08917787905092593,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.031140046296296298,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.027230179398148147,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.012268518518518519,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.013169126157407408,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.024152199074074072,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.026119791666666666,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.014037905092592593,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.013199146412037037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.01068142361111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.009769603587962963,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 1024,
+      "smoke": false,
+      "source_report_sha256": "cd9af0420b4a3f6cb5e18b1f8192a7cfceff45fbcdf13f5f27e81e51ed5d355a",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "96af5172b5e120eb88cc08e5923b78c64179a0042a3048c77c7045399185df61",
+      "local_report": "brick-micro-1k-x11-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "micro-normal",
+      "fixture": false,
+      "matched_data_maps": false,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 1.0636964699074074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.008304036458333334,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 1.003757595486111,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.32765046296296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 1.0850694444444444e-06,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.31073169849537036,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.6190870949074074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.002726779513888889,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.5883112702546296,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.6992722800925926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0015874565972222223,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.6654188368055556,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.3162774884259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 5.425347222222222e-05,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.30523654513888887,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.11355613425925926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.11358434606481481,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.2117505787037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 7.595486111111111e-06,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.10124312789351853,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.06822193287037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.03300347222222222,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.10085069444444444,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.046813874421296295,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.12173032407407407,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.056958912037037034,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.06307291666666667,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.029715711805555555,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.0301171875,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.014686414930555556,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.10460358796296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.09109266493055555,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.031802662037037036,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.027646846064814816,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.012505787037037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.013412905092592593,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.024599247685185184,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.026518012152777777,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.0144140625,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.013275101273148147,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.01078414351851852,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.009777199074074074,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "21d04434fa649f283fb9fdd1df0ae536cb4488ebe878e29232db82caf223df65",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "1cd98ac683cbe2cf4571c6ae0e2396d222a2ee792c451dc9361740bedb604fd8",
+      "local_report": "brick-micro-2k-x11-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "appearance-wet",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "brick_red",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 14.320963541666666,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8256868489583333,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 12.670424262152778,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.884654224537037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7346560329861112,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 8.932571614583333,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 13.277194733796296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8429763454861111,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 11.370893735532407,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.513036747685184,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8410384114583334,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 13.153441478587963,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.978988715277778,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6337575954861111,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 5.981524884259259,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.834150752314815,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5871332465277778,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 4.792284794560185,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.903891782407407,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.18328342013888888,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 2.751379123263889,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.6533550347222223,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.16034071180555556,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 1.775921947337963,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.456021412037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.18529730902777777,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 3.0040625,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.6079282407407405,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1852853732638889,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 3.520426070601852,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.4706640625,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.14990234375,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 1.6101226128472221,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.772443576388889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.13007486979166666,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 1.267999855324074,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.349094328703703,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7826291232638889,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 11.988209273726852,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.908482349537037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7750575086805556,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 8.597319516782408,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.218214699074074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5921039496527778,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 4.981577690972222,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.8157335069444445,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6857118055555556,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 6.1266901765046295,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.390949074074074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.30453016493055557,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 3.39730396412037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.821482928240741,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.45900933159722224,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 4.0796108217592595,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "a6c156d31acd253fb13bfbebd50a3730e7e8c1a64de9817ce0d0e65813b57d17",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "summary_sha256": "fcb1a8fc1449285edb4e44840904b65edfb903c85c0c40cc6ecc4b4270ddb76f",
+      "local_report": "brick-wet-2k-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "rgb",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 18.062915219907406,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7342795138888889,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 18.786907552083335,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.09950954861111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.722060546875,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 17.938455946180557,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.363444733796296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6914561631944445,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 15.083929759837963,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 16.05867042824074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.708720703125,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 16.850513237847224,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.916371527777779,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5626139322916667,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 9.395371455439815,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.784286747685185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6942458767361112,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 16.45364040798611,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 11.491122685185186,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.16031901041666666,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 3.434616608796296,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.769858217592592,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15576931423611112,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 3.2199211516203703,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.489061053240741,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15144639756944445,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 2.8460384114583333,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.542388599537038,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1542426215277778,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 3.156246021412037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.871099537037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.11523871527777778,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 1.7604958767361112,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.688233506944444,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1411697048611111,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 2.591773365162037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 16.083872974537037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7702322048611111,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 15.025770037615741,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.610295138888889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7264973958333333,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 13.672957175925927,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.969790219907408,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5553526475694445,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 8.788314163773148,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.357554976851851,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6137478298611111,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 10.128633897569445,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.956630497685185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.38443359375,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 5.913638961226852,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.482057291666667,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7416644965277778,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 13.45282913773148,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 1024,
+      "smoke": false,
+      "source_report_sha256": "d848180e640f9be3e162dff427cfb4c173ff35aa8abb4e626f6c6a860c7254a8",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "756f6f9403dd2726ee7a890d31e5b8b1781fb140912d11dfb2e3b8a3a58f41f3",
+      "local_report": "cobble-1k-controlled-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "rgb",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 19.090101273148147,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7350748697916667,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 19.750819950810186,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 18.169421296296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7228971354166667,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 18.95452763310185,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.297171585648147,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6922330729166667,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 15.99469943576389,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.10909722222222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7106119791666666,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 17.855471281828702,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.545283564814815,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5678830295138889,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 10.016423972800926,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 16.745441261574076,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6962999131944444,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 17.356392867476853,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 11.617918113425926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1605544704861111,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 3.4773448350694443,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.902269965277778,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.155986328125,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 3.2644158709490743,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.615843460648149,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1518825954861111,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 2.8886606626157407,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.681306423611112,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15457465277777777,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 3.2027875434027777,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.954136284722222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.11614149305555556,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 1.7884194155092592,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.85177951388889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1428493923611111,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 2.6446006944444442,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 16.20753472222222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7725065104166666,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 15.143514178240741,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.7352734375,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.72884765625,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 13.792330005787036,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 11.069399594907408,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5590049913194445,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 8.87198097511574,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.470270543981481,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6176508246527778,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 10.224961299189815,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.0242708333333335,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.38802625868055557,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 5.971154513888889,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.609275173611111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7451801215277778,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 13.576089048032408,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "4e1bbe9be4ffa8d26287bfad55977ca3e13de4e7b25f31a7245871d0d3054ab8",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "974ec69e03cf3c77d7c49bbe4ce50ccf85b2d3dd871874f1440d0b7194fd5972",
+      "local_report": "cobble-2k-controlled-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "appearance-macro",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 7.487439236111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.30806315104166665,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 7.339860026041666,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.064111689814815,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.29357313368055554,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 7.001315104166666,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 5.896061921296297,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.2354372829861111,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 5.88093677662037,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.700173611111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.24873263888888889,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 6.65448314525463,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.7157624421296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0039984809027777775,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 3.729777560763889,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.566095196759259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.24421875,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 6.364457103587963,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.748020833333333,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.04876519097222222,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 1.4601410590277777,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.514568865740741,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.048040364583333335,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 1.3869712094907407,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.9316927083333333,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.04333984375,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 1.2103956886574074,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.468383969907407,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.045289713541666665,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 1.373674045138889,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.490302372685185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 2.387152777777778e-05,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.7660850694444444,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.6416261574074076,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.025591362847222222,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 1.1221809895833332,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.842436342592593,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.07961263020833333,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 4.030767505787037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.538693576388889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.07644097222222222,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 3.814675564236111,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.3423162615740742,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.010613064236111112,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 2.4149486400462963,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.840669849537037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.01408420138888889,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 2.810457537615741,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.1694921875,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 1.6549728732638889,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 4.434471932870371,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.06644748263888889,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 3.7048922164351854,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "2414b3fd7016f09d2eac66f628827340b3325c9c0a168c6bcf43db7fa6df72dd",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "15c8c0cee929a1914e1f7a2f2360b200caf764e51e9f5403e27133425dbe746a",
+      "local_report": "cobble-macro-2k-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "micro-normal",
+      "fixture": false,
+      "matched_data_maps": false,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 1.1332118055555556,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0014268663194444444,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 1.0687250434027777,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.333978587962963,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.3183452690972222,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.001199363425926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0027484809027777776,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.9612698929398148,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.2288266782407407,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0023177083333333335,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 1.168414351851852,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.533052662037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.5133000578703704,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 2.5709461805555556,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.07864366319444445,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 2.4839735243055556,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.25581163194444445,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.08279405381944445,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.08030671296296296,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.02546585648148148,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.2560575810185185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.08166847511574074,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.25887297453703706,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.08277126736111111,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.09188657407407408,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.029889684606481483,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.8285850694444444,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0018326822916666667,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.2681857638888889,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.08908275462962963,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.08676323784722222,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.026532118055555557,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.02589445891203704,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.05810474537037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.040986328125,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.07263888888888889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.05644675925925926,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.03097800925925926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.024839771412037037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.19869357638888888,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.1922583912037037,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 1024,
+      "smoke": false,
+      "source_report_sha256": "b8359359468dfd324aaff77894d44fe03df701f0c3c500782ca8d9e4582b065c",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "90e3a7a03b493e9323049919fde859a5d36c48a54df6b4513983ce7cace6dd5f",
+      "local_report": "cobble-micro-1k-x11-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "micro-normal",
+      "fixture": false,
+      "matched_data_maps": false,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 1.455697337962963,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.010655381944444445,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 1.3733485243055557,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.43029947916666667,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.40923900462962964,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.303464988425926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.015852864583333334,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 1.2487738715277779,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 1.591880787037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.014095052083333334,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 1.5071513310185185,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.6961545138888889,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 3.90625e-05,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.6670044849537037,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 3.3250925925925925,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1357834201388889,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 3.189196686921296,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.26859085648148145,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 2.170138888888889e-06,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.08709780092592592,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.08435040509259259,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.026931423611111113,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.2716189236111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 2.170138888888889e-06,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.0870826099537037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.2739872685185185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.08801504629629629,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.09708912037037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.031621455439814816,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.856919849537037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0022005208333333334,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.27817961516203704,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.08860387731481481,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 0.08551287615740741,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.026636284722222223,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 0.025810185185185186,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.0577662037037037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 0.040488642939814815,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.07208188657407408,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 0.05595630787037037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.03131799768518519,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 0.024778284143518518,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 0.19529079861111112,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.0,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 0.18886682581018518,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "fd38a089af3d45fae2727c8764fad765d69d83a0a11f2ab1bc33a0544fc4f0b6",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "1626bd0c8efcffd381511b6c65aa8b023e940e5fe18885c0c3af5a7f9bf28ab0",
+      "local_report": "cobble-micro-2k-x11-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "appearance-wet",
+      "fixture": false,
+      "matched_data_maps": true,
+      "material": "cobble_stone",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 16.924629629629628,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9791634114583333,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 16.84482204861111,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.5435546875,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9326432291666666,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 12.465186993634259,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 13.231248553240741,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9671853298611112,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 13.321275679976852,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.905137442129629,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9722688802083334,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 15.933682002314814,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.174111689814815,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.5549891493055555,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 8.228107638888888,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.260970775462964,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8388953993055556,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 18.340647063078702,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.158667534722222,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.20893880208333335,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 3.714237919560185,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.781734664351852,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.19299479166666667,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 2.388451244212963,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 10.551472800925925,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.20758138020833333,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 3.228150318287037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.894968171296297,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.20829861111111111,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 3.9354875578703705,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 6.618781828703704,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.16069552951388888,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 2.019003544560185,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 11.145953414351851,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.18157769097222223,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 3.9911125578703706,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 17.73009403935185,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9331553819444445,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 16.587236328125,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 13.36933449074074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.9337717013888889,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 12.588060257523148,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 11.511348379629629,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6107552083333333,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 9.049915726273149,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.00285011574074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8579383680555556,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 11.216669560185185,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 7.515144675925926,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.18902235243055557,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 6.396050708912037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 14.662562210648149,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.8319965277777778,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 16.901788917824074,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 2048,
+      "smoke": false,
+      "source_report_sha256": "aebf685402b39691a0e9d6248c0a959158f1da497148b59e66c636f98319fb18",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "summary_sha256": "82d810a4524bdc8d6e90ea1c96084fed17c86e2511445e346f7f4eaef1cb8fc7",
+      "local_report": "cobble-wet-2k-summary.json"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "comparison_kind": "rgb",
+      "fixture": false,
+      "matched_data_maps": false,
+      "material": "plaster_aged",
+      "pairs": [
+        {
+          "central_mean_abs_rgb_8bit": 30.57615306712963,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.755751953125,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 26.57694552951389,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 32.7844068287037,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7644759114583334,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 28.35368851273148,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 31.581087962962965,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7665549045138889,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 27.150058955439814,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 32.69124855324074,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7641644965277777,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 28.20015480324074,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 21.819991319444444,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7160948350694445,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 18.65287326388889,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 21.39482204861111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7086545138888889,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 18.259186921296298,
+          "view": "near"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.243156828703704,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.16317708333333333,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 5.986962890625,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 13.031898148148148,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.16505316840277778,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 6.38897316261574,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 12.887776331018518,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1663454861111111,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 6.313610749421296,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 13.197201967592592,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.1661762152777778,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 6.458250144675926,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 9.049730902777778,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15924153645833333,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 4.434818070023148,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 8.209104456018519,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.15431640625,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 4.012603443287037,
+          "view": "grazing"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 31.78048611111111,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7032302517361111,
+          "light": 0,
+          "light_name": "Soleil direct",
+          "mean_abs_rgb_8bit": 25.12187427662037,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 33.66200231481481,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.7135264756944445,
+          "light": 1,
+          "light_name": "Ciel couvert",
+          "mean_abs_rgb_8bit": 26.618193359375,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 22.110422453703702,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6762771267361111,
+          "light": 2,
+          "light_name": "Intérieur",
+          "mean_abs_rgb_8bit": 17.775341435185187,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 24.9995703125,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.691328125,
+          "light": 3,
+          "light_name": "Industriel",
+          "mean_abs_rgb_8bit": 20.055335648148148,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 15.830745081018518,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6031814236111112,
+          "light": 4,
+          "light_name": "Faible lumière",
+          "mean_abs_rgb_8bit": 12.661446397569444,
+          "view": "wide"
+        },
+        {
+          "central_mean_abs_rgb_8bit": 21.308237847222223,
+          "control_fraction_pixels_any_channel_gt8": 0.0,
+          "control_mean_abs_rgb_8bit": 0.0,
+          "control_stable": true,
+          "fraction_pixels_any_channel_gt8": 0.6662858072916666,
+          "light": 5,
+          "light_name": "Contre-jour",
+          "mean_abs_rgb_8bit": 16.855546875,
+          "view": "wide"
+        }
+      ],
+      "qualification": "A/B screen difference diagnostic, not realism score",
+      "resolution": [
+        1280,
+        720
+      ],
+      "size": 1024,
+      "smoke": false,
+      "source_report_sha256": "f0487d8abc62affd99da99f1142123370d823be60dadf0db410074c73690cc66",
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+      "summary_sha256": "3c104343e2d9409fdaaa39a5b4094bf538a52753b6cbbf1e2b1722dd7eaec3c9",
+      "local_report": "plaster-1k-controlled-summary.json"
+    }
+  ],
+  "render_capture_count": 702,
+  "stable_control_pairs": 234,
+  "expected_render_matrices": 13,
+  "performance": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "candidate_load_ms": 721.255,
+      "complete": true,
+      "display": "X11",
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "fixture": false,
+      "material": "brick_red",
+      "max_fps": 0,
+      "qualification": "Real GPU review candidate, uncompressed ImageTexture, single 20m surface; not production imports or MMO benchmark",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "revision": "reliefmicro_c15cf5eaa1db",
+      "runs": [
+        {
+          "case": "native",
+          "first_frame_ms": 63.272,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.39300000667572,
+              "p50": 0.142000004649162,
+              "p95": 0.259999990463257,
+              "p99": 0.300999999046326,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 115.283517837524,
+              "p50": 115.207712173462,
+              "p95": 115.276205062866,
+              "p99": 115.282705307007,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.914794921875,
+              "p50": 196.914794921875,
+              "p95": 196.914794921875,
+              "p99": 196.914794921875,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 4.389,
+              "p50": 1.171,
+              "p95": 1.64,
+              "p99": 3.044,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.39999997615814,
+              "p50": 0.778999984264374,
+              "p95": 1.24399995803833,
+              "p99": 1.26999998092651,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "macro",
+          "first_frame_ms": 64.479,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.333000004291534,
+              "p50": 0.129999995231628,
+              "p95": 0.216999992728233,
+              "p99": 0.289000004529953,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 115.449419021606,
+              "p50": 115.373613357544,
+              "p95": 115.442106246948,
+              "p99": 115.448606491089,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.914916992188,
+              "p50": 196.914916992188,
+              "p95": 196.914916992188,
+              "p99": 196.914916992188,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.823,
+              "p50": 1.172,
+              "p95": 1.887,
+              "p99": 2.678,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.4190000295639,
+              "p50": 0.796999990940094,
+              "p95": 1.24100005626678,
+              "p99": 1.40400004386902,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_macro",
+          "first_frame_ms": 8.799,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.5,
+              "p50": 0.104999996721745,
+              "p95": 0.197999998927116,
+              "p99": 0.476999998092651,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 115.615934371948,
+              "p50": 115.540128707886,
+              "p95": 115.60862159729,
+              "p99": 115.615121841431,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.915100097656,
+              "p50": 196.915100097656,
+              "p95": 196.915100097656,
+              "p99": 196.915100097656,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 1.877,
+              "p50": 1.224,
+              "p95": 1.658,
+              "p99": 1.818,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.75399994850159,
+              "p50": 0.931999981403351,
+              "p95": 1.56200003623962,
+              "p99": 1.74399995803833,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_wet",
+          "first_frame_ms": 0.882,
+          "pipeline_delta": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.586000025272369,
+              "p50": 0.137999996542931,
+              "p95": 0.263000011444092,
+              "p99": 0.532000005245209,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 115.778078079224,
+              "p50": 115.702272415161,
+              "p95": 115.770765304565,
+              "p99": 115.777265548706,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.915283203125,
+              "p50": 196.915283203125,
+              "p95": 196.915283203125,
+              "p99": 196.915283203125,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 3.426,
+              "p50": 1.251,
+              "p95": 1.654,
+              "p99": 2.972,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.68700003623962,
+              "p50": 0.944999992847443,
+              "p95": 1.56900000572205,
+              "p99": 1.66299998760223,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        }
+      ],
+      "samples": 180,
+      "size": 1024,
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "vsync": 0,
+      "warmup": 60,
+      "source_report_sha256": "d79d1bd230ff714c4e0d55b8171416708c244d68b661efe0363b1f08174cd878"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "candidate_load_ms": 762.312,
+      "complete": true,
+      "display": "X11",
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "fixture": false,
+      "material": "brick_red",
+      "max_fps": 0,
+      "qualification": "Real GPU review candidate, uncompressed ImageTexture, single 20m surface; not production imports or MMO benchmark",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "revision": "reliefmicro_d856c3bc6caa",
+      "runs": [
+        {
+          "case": "native",
+          "first_frame_ms": 2520.506,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.347000002861023,
+              "p50": 0.180999994277954,
+              "p95": 0.282999992370605,
+              "p99": 0.342999994754791,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 119.661975860596,
+              "p50": 119.586170196533,
+              "p95": 119.654663085938,
+              "p99": 119.661163330078,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.914794921875,
+              "p50": 248.914794921875,
+              "p95": 248.914794921875,
+              "p99": 248.914794921875,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 9.299,
+              "p50": 1.188,
+              "p95": 2.062,
+              "p99": 6.922,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.55499994754791,
+              "p50": 0.782999992370605,
+              "p95": 1.1599999666214,
+              "p99": 1.34800004959106,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "macro",
+          "first_frame_ms": 3060.419,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.421999990940094,
+              "p50": 0.136999994516373,
+              "p95": 0.27700001001358,
+              "p99": 0.395000010728836,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 119.827877044678,
+              "p50": 119.752071380615,
+              "p95": 119.82056427002,
+              "p99": 119.82706451416,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.914916992188,
+              "p50": 248.914916992188,
+              "p95": 248.914916992188,
+              "p99": 248.914916992188,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 5.534,
+              "p50": 1.189,
+              "p95": 1.722,
+              "p99": 2.397,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.51699995994568,
+              "p50": 0.870000004768372,
+              "p95": 1.41499996185303,
+              "p99": 1.47899997234344,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_macro",
+          "first_frame_ms": 11.805,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.335999995470047,
+              "p50": 0.133000001311302,
+              "p95": 0.284000009298325,
+              "p99": 0.319000005722046,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 119.99439239502,
+              "p50": 119.918586730957,
+              "p95": 119.987079620361,
+              "p99": 119.993579864502,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.915100097656,
+              "p50": 248.915100097656,
+              "p95": 248.915100097656,
+              "p99": 248.915100097656,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.618,
+              "p50": 1.197,
+              "p95": 1.856,
+              "p99": 2.426,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.76199996471405,
+              "p50": 0.890999972820282,
+              "p95": 1.625,
+              "p99": 1.74800002574921,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_wet",
+          "first_frame_ms": 0.864,
+          "pipeline_delta": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.372999995946884,
+              "p50": 0.140000000596046,
+              "p95": 0.277999997138977,
+              "p99": 0.326999992132187,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 120.156536102295,
+              "p50": 120.080730438232,
+              "p95": 120.149223327637,
+              "p99": 120.155723571777,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.915283203125,
+              "p50": 248.915283203125,
+              "p95": 248.915283203125,
+              "p99": 248.915283203125,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.079,
+              "p50": 1.209,
+              "p95": 1.8,
+              "p99": 2.063,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.7389999628067,
+              "p50": 0.913999974727631,
+              "p95": 1.66600000858307,
+              "p99": 1.72899997234344,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        }
+      ],
+      "samples": 180,
+      "size": 2048,
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "vsync": 0,
+      "warmup": 60,
+      "source_report_sha256": "91e735e3c651a8fb5b993b03d4c980069c2a7fd826747f481c6e416fae47fe10"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "candidate_load_ms": 701.567,
+      "complete": true,
+      "display": "X11",
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "fixture": false,
+      "material": "cobble_stone",
+      "max_fps": 0,
+      "qualification": "Real GPU review candidate, uncompressed ImageTexture, single 20m surface; not production imports or MMO benchmark",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "revision": "reliefmicro_b3c29baacf63",
+      "runs": [
+        {
+          "case": "native",
+          "first_frame_ms": 27.708,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.331000000238419,
+              "p50": 0.138999998569489,
+              "p95": 0.266999989748001,
+              "p99": 0.324999988079071,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 116.890129089355,
+              "p50": 116.814323425293,
+              "p95": 116.882816314697,
+              "p99": 116.889316558838,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.914794921875,
+              "p50": 196.914794921875,
+              "p95": 196.914794921875,
+              "p99": 196.914794921875,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 1.956,
+              "p50": 1.284,
+              "p95": 1.663,
+              "p99": 1.949,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.33800005912781,
+              "p50": 1.00399994850159,
+              "p95": 1.27499997615814,
+              "p99": 1.31299996376038,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "macro",
+          "first_frame_ms": 11.055,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 1.0460000038147,
+              "p50": 0.12899999320507,
+              "p95": 0.256999999284744,
+              "p99": 0.955999970436096,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 117.056121826172,
+              "p50": 116.980316162109,
+              "p95": 117.048809051514,
+              "p99": 117.055309295654,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.914916992188,
+              "p50": 196.914916992188,
+              "p95": 196.914916992188,
+              "p99": 196.914916992188,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 3.145,
+              "p50": 1.324,
+              "p95": 1.811,
+              "p99": 2.485,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.76900005340576,
+              "p50": 1.24800002574921,
+              "p95": 1.35699999332428,
+              "p99": 1.42700004577637,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_macro",
+          "first_frame_ms": 6.518,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 1.02199995517731,
+              "p50": 0.217999994754791,
+              "p95": 0.331999987363815,
+              "p99": 0.365000009536743,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 117.222728729248,
+              "p50": 117.146923065186,
+              "p95": 117.21541595459,
+              "p99": 117.22191619873,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.915100097656,
+              "p50": 196.915100097656,
+              "p95": 196.915100097656,
+              "p99": 196.915100097656,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.779,
+              "p50": 1.761,
+              "p95": 2.004,
+              "p99": 2.178,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 2.07399988174438,
+              "p50": 1.69400000572205,
+              "p95": 1.87899994850159,
+              "p99": 1.94099998474121,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_wet",
+          "first_frame_ms": 1.053,
+          "pipeline_delta": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.541000008583069,
+              "p50": 0.164000004529953,
+              "p95": 0.287999987602234,
+              "p99": 0.333000004291534,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 117.384963989258,
+              "p50": 117.309158325195,
+              "p95": 117.3776512146,
+              "p99": 117.38415145874,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 196.915283203125,
+              "p50": 196.915283203125,
+              "p95": 196.915283203125,
+              "p99": 196.915283203125,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.369,
+              "p50": 1.77,
+              "p95": 1.992,
+              "p99": 2.305,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 2.26699995994568,
+              "p50": 1.69599997997284,
+              "p95": 1.8860000371933,
+              "p99": 2.05200004577637,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        }
+      ],
+      "samples": 180,
+      "size": 1024,
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "vsync": 0,
+      "warmup": 60,
+      "source_report_sha256": "5bd91201d445f6b0a115a01dd9469e4cdd9bb9b289a1046f3ed3f2b9f0f337e4"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "candidate_load_ms": 677.901,
+      "complete": true,
+      "display": "X11",
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "fixture": false,
+      "material": "cobble_stone",
+      "max_fps": 0,
+      "qualification": "Real GPU review candidate, uncompressed ImageTexture, single 20m surface; not production imports or MMO benchmark",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "revision": "reliefmicro_1440663d9a35",
+      "runs": [
+        {
+          "case": "native",
+          "first_frame_ms": 26.383,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.609000027179718,
+              "p50": 0.162000000476837,
+              "p95": 0.266000002622604,
+              "p99": 0.363999992609024,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 121.399639129639,
+              "p50": 121.323833465576,
+              "p95": 121.39232635498,
+              "p99": 121.398826599121,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.914794921875,
+              "p50": 248.914794921875,
+              "p95": 248.914794921875,
+              "p99": 248.914794921875,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 3.657,
+              "p50": 1.299,
+              "p95": 1.664,
+              "p99": 2.144,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.37000000476837,
+              "p50": 1.00300002098083,
+              "p95": 1.1599999666214,
+              "p99": 1.28400003910065,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "macro",
+          "first_frame_ms": 8.942,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 1.02499997615814,
+              "p50": 0.170000001788139,
+              "p95": 0.259999990463257,
+              "p99": 0.423000007867813,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 121.565631866455,
+              "p50": 121.489826202393,
+              "p95": 121.558319091797,
+              "p99": 121.564819335938,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.914916992188,
+              "p50": 248.914916992188,
+              "p95": 248.914916992188,
+              "p99": 248.914916992188,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 3.235,
+              "p50": 1.337,
+              "p95": 1.666,
+              "p99": 2.556,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.43799996376038,
+              "p50": 1.25100004673004,
+              "p95": 1.36000001430511,
+              "p99": 1.41600000858307,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_macro",
+          "first_frame_ms": 10.984,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 1.0440000295639,
+              "p50": 0.17399999499321,
+              "p95": 0.351000010967255,
+              "p99": 0.885999977588654,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 121.732238769531,
+              "p50": 121.656433105469,
+              "p95": 121.724925994873,
+              "p99": 121.731426239014,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.915100097656,
+              "p50": 248.915100097656,
+              "p95": 248.915100097656,
+              "p99": 248.915100097656,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 3.323,
+              "p50": 1.794,
+              "p95": 2.351,
+              "p99": 3.22,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.99300003051758,
+              "p50": 1.70200002193451,
+              "p95": 1.88399994373322,
+              "p99": 1.94200003147125,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        },
+        {
+          "case": "pom_wet",
+          "first_frame_ms": 0.917,
+          "pipeline_delta": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.388000011444092,
+              "p50": 0.14300000667572,
+              "p95": 0.266000002622604,
+              "p99": 0.347000002861023,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 121.894474029541,
+              "p50": 121.818668365479,
+              "p95": 121.887161254883,
+              "p99": 121.893661499023,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 248.915283203125,
+              "p50": 248.915283203125,
+              "p95": 248.915283203125,
+              "p99": 248.915283203125,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 2.408,
+              "p50": 1.782,
+              "p95": 2.002,
+              "p99": 2.209,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.97599995136261,
+              "p50": 1.7059999704361,
+              "p95": 1.9099999666214,
+              "p99": 1.96800005435944,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        }
+      ],
+      "samples": 180,
+      "size": 2048,
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "vsync": 0,
+      "warmup": 60,
+      "source_report_sha256": "de7cac3c661ed8382315b796cffd02c12266a82bd4e837b0a60f651cacd4db6b"
+    },
+    {
+      "adapter": "NVIDIA GeForce RTX 3060",
+      "candidate_load_ms": 153.629,
+      "complete": true,
+      "display": "X11",
+      "engine": {
+        "build": "official",
+        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (official)",
+        "timestamp": 0
+      },
+      "fixture": false,
+      "material": "plaster_aged",
+      "max_fps": 0,
+      "qualification": "Real GPU review candidate, uncompressed ImageTexture, single 20m surface; not production imports or MMO benchmark",
+      "renderer": "forward_plus",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "revision": "generated_539e0518ac8d",
+      "runs": [
+        {
+          "case": "native",
+          "first_frame_ms": 35.293,
+          "pipeline_delta": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "summary": {
+            "cpu_ms": {
+              "max": 0.351999998092651,
+              "p50": 0.164000004529953,
+              "p95": 0.270999997854233,
+              "p99": 0.33500000834465,
+              "valid": 180
+            },
+            "engine_ram_mib": {
+              "max": 114.915580749512,
+              "p50": 114.839775085449,
+              "p95": 114.908267974854,
+              "p99": 114.914768218994,
+              "valid": 180
+            },
+            "engine_vram_mib": {
+              "max": 172.914794921875,
+              "p50": 172.914794921875,
+              "p95": 172.914794921875,
+              "p99": 172.914794921875,
+              "valid": 180
+            },
+            "frame_ms": {
+              "max": 4.174,
+              "p50": 1.263,
+              "p95": 1.608,
+              "p99": 2.0,
+              "valid": 180
+            },
+            "gpu_ms": {
+              "max": 1.39400005340576,
+              "p50": 0.948000013828278,
+              "p95": 1.30299997329712,
+              "p99": 1.36099994182587,
+              "valid": 180
+            },
+            "shadow_draws": {
+              "max": 4.0,
+              "p50": 4.0,
+              "p95": 4.0,
+              "p99": 4.0,
+              "valid": 180
+            },
+            "visible_draws": {
+              "max": 1.0,
+              "p50": 1.0,
+              "p95": 1.0,
+              "p99": 1.0,
+              "valid": 180
+            }
+          }
+        }
+      ],
+      "samples": 180,
+      "size": 1024,
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+      "vsync": 0,
+      "warmup": 60,
+      "source_report_sha256": "f220f994216aaa3b6b97cc79d47050e2cc5dbe2af4fb1cd6d188294b98182d49"
+    }
+  ],
+  "visual_review": {
+    "brick": "More convincing clay grain; too orange/uniform at 20m.",
+    "cobble": "More convincing mineral grain; repeat and uniformity remain visible.",
+    "plaster": "Better than procedural mottling; aging still too uniform.",
+    "macro": "Modest variation; insufficient to remove repetitive large-scale appearance.",
+    "wet": "Darkening visible; physical response not measured."
+  },
+  "limitations": [
+    "Review ImageTextures; production compressed imports and mixed gameplay not qualified",
+    "No master promotion, export, global regression or RTX4070 test",
+    "Initial missing-control run excluded; stalled Wayland micro run excluded and replaced with X11",
+    "No claim of physically measured PBR or artistic realism from numeric differences"
+  ],
+  "targeted_python_tests": 16,
+  "performance_sample_count": 3060
+}

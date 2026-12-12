@@ -83,6 +83,37 @@ class OriginalLightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"same candidate"):
             compare(self.root,allow_fixture=True)
 
+    def test_controlled_rgb_and_micro(self):
+        self.report.update(control_capture=True, comparison_kind="rgb")
+        self.write()
+        with self.assertRaisesRegex(ValueError,"Missing"):
+            compare(self.root,allow_fixture=True)
+        path=self.root/"near_0_control.png"
+        Image.new("RGB",(320,180),(10,20,30)).save(path)
+        self.report["cases"].append(dict(self.report["cases"][0],side="control",file=path.name,
+            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+        self.write()
+        self.assertTrue(compare(self.root,allow_fixture=True)["pairs"][0]["control_stable"])
+        self.report.update(comparison_kind="micro-normal",matched_non_normal_maps=True,matched_data_maps=False)
+        self.write()
+        self.assertTrue(compare(self.root,allow_fixture=True)["pairs"][0]["control_stable"])
+
+    def test_appearance_requires_same_candidate_and_parameters(self):
+        self.report.update(comparison_kind="appearance-wet",control_capture=True,
+            same_candidate=True, baseline="same", candidate="same", size=2048,
+            appearance_parameters={"a_wetness":0.0,"b_wetness":0.75,"a_macro":0.14,
+                "b_macro":0.14,"a_stone":0.10,"b_stone":0.10})
+        path=self.root/"near_0_control.png"
+        Image.new("RGB",(320,180),(10,20,30)).save(path)
+        self.report["cases"].append(dict(self.report["cases"][0],side="control",file=path.name,
+            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+        self.write()
+        self.assertTrue(compare(self.root,allow_fixture=True)["pairs"][0]["control_stable"])
+        self.report["appearance_parameters"]["b_wetness"]=0.5
+        self.write()
+        with self.assertRaisesRegex(ValueError,"parameters"):
+            compare(self.root,allow_fixture=True)
+
     def test_wrong_archive_rejected(self):
         path = self.root/"not-original.zip"
         path.write_bytes(b"fixture")

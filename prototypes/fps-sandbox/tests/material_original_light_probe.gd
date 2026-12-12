@@ -17,6 +17,8 @@ var fixture := false
 var smoke := false
 var micro := false
 var roughness_mips := false
+var controlled := false
+var appearance := ""
 var filtered_orm: ImageTexture
 var viewport: SubViewport
 var stage: MaterialLabStage
@@ -50,13 +52,21 @@ func _parse() -> bool:
 			micro = true
 		elif arg == "--roughness-mips":
 			roughness_mips = true
+		elif arg == "--controlled":
+			controlled = true
+		elif arg.begins_with("--appearance="):
+			appearance = arg.trim_prefix("--appearance=")
+			if appearance not in ["macro", "wet"]:
+				return false
+			controlled = true
 		else:
 			return false
 	return SOURCE_SHA.has(str(id)) and (id != &"plaster_aged" or size == 1024) \
 		and output.begins_with("res://.godot/") and not output.contains("..") \
 		and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(output)) \
 		and (fixture or not smoke) and (not micro or id != &"plaster_aged") \
-		and (not roughness_mips or not micro)
+		and (not roughness_mips or not micro) \
+		and (appearance.is_empty() or (id != &"plaster_aged" and size == 2048 and not micro and not roughness_mips))
 
 
 func _select(folder: String, prefix: String, required_source: String) -> GeneratedPlasterPreview:
@@ -117,6 +127,14 @@ func _materials(a: ORMMaterial3D,b: GeneratedPlasterPreview,base_review: Generat
 		if roughness_mips:
 			right.orm_texture = filtered_orm
 		return [left,right]
+	if not appearance.is_empty():
+		var base_macro := 0.14 if appearance == "wet" else 0.0
+		var base_stone := 0.10 if appearance == "wet" else 0.0
+		var a_finish := b.parallax(left,1.0,1.0,24,0.0,base_macro,base_stone)
+		var b_finish := b.parallax(right,1.0,1.0,24,0.75 if appearance == "wet" else 0.0,0.14,0.10)
+		if a_finish == null or b_finish == null:
+			return []
+		return [a_finish,b_finish]
 	var pom_a := base_review.parallax(left,1.0,1.0,24,0.0,0.0,0.0)
 	var pom_b := b.parallax(right,1.0,1.0,24,0.0,0.0,0.0)
 	if pom_a == null or pom_b == null:
@@ -133,7 +151,7 @@ func _run() -> void:
 		return
 	var candidate_folder := source_root.path_join(str(id))
 	var structured := id != &"plaster_aged"
-	var prefix := "reliefmicro_" if micro or (roughness_mips and structured) else ("reliefrgb_" if structured else "generated_")
+	var prefix := "reliefmicro_" if micro or not appearance.is_empty() or (roughness_mips and structured) else ("reliefrgb_" if structured else "generated_")
 	var candidate := _select(candidate_folder,prefix,"" if fixture else SOURCE_SHA[str(id)])
 	if candidate == null or candidate.source_sha.is_empty():
 		push_error("Missing or ambiguous verified RGB candidate. No substitute.")
@@ -150,6 +168,10 @@ func _run() -> void:
 		if filtered_orm == null:
 			quit(1)
 			return
+	elif not appearance.is_empty():
+		base_review = candidate
+		baseline = candidate.material
+		baseline_id = candidate.revision
 	elif structured:
 		var folder := baseline_root.path_join(str(id))
 		base_review = _select(folder,"reliefrgb_" if micro else "relief_",candidate.source_sha if micro else "")
@@ -196,10 +218,14 @@ func _run() -> void:
 	stage._camera.fov = 48.0
 	report = {"complete":false,"fixture":fixture,"smoke":smoke,"material":id,"size":size,
 		"source_sha256":candidate.source_sha,"candidate":candidate.revision,"candidate_manifest_sha256":candidate.candidate_manifest_sha,
-		"baseline":baseline_id,"matched_data_maps":structured and not micro,"matched_non_normal_maps":micro,"comparison_kind":"roughness-mips" if roughness_mips else ("micro-normal" if micro else "rgb"), "same_candidate":roughness_mips, "control_capture":roughness_mips, "resolution":[resolution.x,resolution.y],
+		"baseline":baseline_id,"matched_data_maps":structured and not micro,"matched_non_normal_maps":micro,"comparison_kind":("appearance-" + appearance) if not appearance.is_empty() else ("roughness-mips" if roughness_mips else ("micro-normal" if micro else "rgb")), "same_candidate":roughness_mips or not appearance.is_empty(), "control_capture":roughness_mips or controlled, "resolution":[resolution.x,resolution.y],
 		"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),
 		"mode":"matched POM (24 layers, macro disabled)" if structured else ("same native world triplanar" if roughness_mips else "native world triplanar; geometry and import differ"),
 		"cases":[]}
+	if not appearance.is_empty():
+		report["appearance_parameters"] = {"a_wetness":0.0,"b_wetness":0.75 if appearance == "wet" else 0.0,
+			"a_macro":0.14 if appearance == "wet" else 0.0,"b_macro":0.14,
+			"a_stone":0.10 if appearance == "wet" else 0.0,"b_stone":0.10}
 	if not _write():
 		quit(1)
 		return
@@ -212,14 +238,14 @@ func _run() -> void:
 		for light in (range(1) if smoke else range(MaterialLabStage.LIGHTS.size())):
 			stage.set_light(light)
 			# The procedural sky radiance may update incrementally after changing lights.
-			# For mip-filter comparisons, settle it and bracket B with unchanged A.
-			if roughness_mips:
+			# Settle it and bracket B with unchanged A for controlled comparisons.
+			if roughness_mips or controlled:
 				stage.set_material(materials[0])
 				for frame in 48:
 					await RenderingServer.frame_post_draw
-			for side in (3 if roughness_mips else 2):
+			for side in (3 if roughness_mips or controlled else 2):
 				stage.set_material(materials[side % 2])
-				for frame in (12 if roughness_mips else 5):
+				for frame in (12 if roughness_mips or controlled else 5):
 					await RenderingServer.frame_post_draw
 				var image := viewport.get_texture().get_image()
 				var side_name: String = ["baseline","rgb","control"][side]
