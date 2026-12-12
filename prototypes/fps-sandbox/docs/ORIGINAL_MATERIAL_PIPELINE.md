@@ -881,3 +881,19 @@ Profil desktop expérimental SDFGI (3 cascades, cellule 15 cm) et SSR (64 pas), 
 RTX3060 Forward+ 1280×720 : 13 captures vérifiées, comparaison sec/usure+poussière/usure avec GI et retour sec pixel-identique. 226 contrôles réussis. Galerie enrichie : 3 états, 5 angles, contrôle indépendant de l'éclairage indirect. Démarrage sans erreur ; pas de test automatisé des boutons. Le rendu reste synthétique. Pas de qualification mobile, gameplay ou promotion de maître.
 
 Rapport : docs/material-evidence/industrial-wear-dust-bounce-rtx3060.json. Captures locales : .godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-wear-balanced/. Suite : comparaison en mouvement, coût GPU, éclairage et matière moins uniforme.
+
+## R6/R7 — Sas industriel parcourable avec le contrôleur FPS
+
+Le chantier ne se limite plus à des vues fixes : `industrial_playable.tscn` utilise le véritable FpsController, LocalFpsInput, PlayerHud et PauseMenu du jeu dans le projet de revue local. Les effets d'humidité, de poussière et d'usure sont combinés. 49 volumes de collision primitifs, répartis en deux corps statiques, correspondent à 116 volumes visuels authentifiés (17 tests). Les collisions de grilles et formes arrondies sont simplifiées ; une limite invisible maintient le joueur dans la cour. Aucun changement des contrôleurs ni des collisions du jeu existant.
+
+F6 : profil indirect desktop SDFGI/SSR ; F7 : ATH ; F8 : comparaison propre/vieilli sur les 186 meshes existants, sans reconstruire ni déplacer les collisions. Les deux ensembles de matériaux sont préparés et vérifiés avant activation. Le profil de référence reste par défaut (GI désactivé). Scène locale uniquement, textures de revue non publiées.
+
+```sh
+godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/material_lab/industrial_playable.tscn
+```
+
+Qualification RTX3060 : six trajets automatisés du vrai joueur, 295 ticks de déplacement, passage de la grille, seuil et collision de porte fermée. Six captures vérifiées, comparaison avant/après sur place, retour pixel-identique, géométrie et collisions conservées. Les commandes de bascule sont testées via API, pas par injection de touches. Aucun test de combat ou de réseau.
+
+Benchmark séparé en caméra mobile à hauteur des yeux, Forward+ 1280×720, 240 images par profil, VSync désactivée. Temps GPU viewport p50/p95 : propre 1,740/1,932 ms ; effets combinés 1,841/2,023 ms ; effets + profil indirect 2,837/4,776 ms. Les résultats décrivent ce petit environnement, pas les performances du jeu complet. Éclairage indirect reste expérimental, trop sombre et plus coûteux ; aucune qualification mobile ni longue durée. Les contrôles statiques après stabilisation ne prouvent pas l'absence de scintillement en mouvement.
+
+Rapport : `docs/material-evidence/industrial-playable-walk-rtx3060.json`. Captures locales : `.godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-playable-toggle/` et `.godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-walk-first/`. La matière reste visuellement trop uniforme ; prochaine priorité : résultats artistiques à hauteur du joueur (sources et lumière), pas accumulation de micro-prototypes. Aucun maître promu ni merge dev.
