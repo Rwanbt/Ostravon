@@ -45,3 +45,7 @@ See [CHARACTER_ASYNC_SOURCE.md](CHARACTER_ASYNC_SOURCE.md). Staging avatar API b
 ## Anatomy preparation, sockets and FPV experiment
 
 See [CHARACTER_ANATOMY_SOCKETS_FPV.md](CHARACTER_ANATOMY_SOCKETS_FPV.md): reused canonical anchors and morph capture, skipped unused rigid-avatar collisions, per-avatar 12 equipment sockets from final poses, optional legs-only true FPV with conservative fallback. No grip alignment, full FPV body or fully asynchronous initialization yet.
+
+## Shared avatar resources and persistent reduced LOD selections
+
+See [CHARACTER_SHARED_RESOURCES.md](CHARACTER_SHARED_RESOURCES.md). Opt-in share_prepared_hair before initialization, shared exact CPU sources and live immutable GPU geometry, independent materials/nodes/LOD. prepare_hair_lods(package_path) stores validated source knot selections. Not a global memory ceiling or persistent GPU upload cache.

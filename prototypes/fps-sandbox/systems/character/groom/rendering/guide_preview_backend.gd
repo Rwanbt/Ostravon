@@ -576,6 +576,9 @@ func _write_ribbon_metrics(result: Dictionary, reused: bool) -> void:
 	result.ribbon_texture_bytes = _ribbon_metrics.texture_bytes
 	result.ribbon_instance_bytes = _ribbon_metrics.instance_bytes
 	result.ribbon_build_ms = 0.0 if reused else _ribbon_metrics.build_ms
+	result.ribbon_pool_shared = _ribbon_metrics.get("pool_shared",false)
+	result.ribbon_pool_hit = _ribbon_metrics.get("pool_hit",false)
+	result.ribbon_pool_fallback = _ribbon_metrics.get("pool_fallback",false)
 	result.ribbon_cache_hit = reused
 	result.ribbon_cache_bytes = _ribbon_metrics.cache_bytes
 	result.ribbon_cached_levels = _ribbon_metrics.cached_levels
@@ -909,7 +912,7 @@ func _update_fiber_mesh() -> void:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_shared_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false

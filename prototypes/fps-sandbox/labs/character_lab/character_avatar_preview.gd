@@ -95,6 +95,7 @@ func set_profile(source: RefCounted) -> bool:
 	if async_toggle.button_pressed and _supports_async(candidate):
 		return _start_async(candidate,key)
 	var next := Avatar.new()
+	next.share_prepared_hair = true
 	preview.pivot.add_child(next)
 	if not next.initialize_profile(candidate,4,true,true):
 		next.free()
@@ -109,7 +110,7 @@ func _install_avatar(next: Avatar,candidate: RefCounted,key: Dictionary) -> void
 	avatar = next
 	avatar.show()
 	lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
-	if lod_toggle.button_pressed and not avatar.prepare_hair_lods():
+	if lod_toggle.button_pressed and not avatar.prepare_hair_lods("user://ostravon_avatar_lod_v1.bin"):
 		lod_toggle.set_pressed_no_signal(false)
 	profile = candidate
 	_profile_key = key
@@ -134,6 +135,7 @@ func _supports_async(candidate: RefCounted) -> bool:
 func _start_async(candidate: RefCounted,key: Dictionary) -> bool:
 	_cancel_pending()
 	var next := Avatar.new()
+	next.share_prepared_hair = true
 	preview.pivot.add_child(next)
 	next.hide()
 	if not next.begin_profile_async(candidate,4):
@@ -211,7 +213,7 @@ func _toggle_lod(enabled: bool) -> void:
 	if not is_instance_valid(avatar):
 		return
 	if enabled:
-		if not avatar.prepare_hair_lods():
+		if not avatar.prepare_hair_lods("user://ostravon_avatar_lod_v1.bin"):
 			lod_toggle.set_pressed_no_signal(false)
 	else:
 		avatar.disable_hair_lods()

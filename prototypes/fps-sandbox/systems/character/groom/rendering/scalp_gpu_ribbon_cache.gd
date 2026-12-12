@@ -3,12 +3,15 @@ extends RefCounted
 ## scoped to the caller's preview; caller must clear on source invalidation.
 ## Budget covers raw ribbon texture and instance buffers, not driver VRAM,
 ## strip meshes, resource overhead or transient CPU packing allocations.
+const SharedPool = preload("res://systems/character/groom/rendering/avatar_shared_ribbon_pool.gd")
 const Lod = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_lod.gd")
 const Ribbon = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_preview.gd")
 const DEFAULT_MAX_BYTES: int = 128*1024*1024
 const LEVELS: Array[int] = [Lod.NEAR,Lod.MID,Lod.FAR]
 const LOD_METRICS: Array[String] = ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]
 
+## Only the rigid avatar may opt in. Studio simulation can mutate bounds.
+var share_geometry: bool = false
 var _entries: Dictionary = {}
 var _parent_id: int = 0
 var _token: int = 0
@@ -179,6 +182,18 @@ func _build_plan(plan: Dictionary, source: Dictionary, material: ShaderMaterial,
 	return staged
 
 func _build_node(selection: Dictionary, source: Dictionary, material: ShaderMaterial, variation: float) -> Dictionary:
+	if share_geometry:
+		var packed: Dictionary = Ribbon.pack(selection.curves,selection.width_scales,source.radius,source.visual_scale,variation,selection.pin_fractions)
+		if packed.is_empty():
+			return {}
+		var shared: Dictionary = SharedPool.build(packed,material)
+		if not shared.is_empty():
+			return shared
+		var private_result: Dictionary = Ribbon.build_packed(packed,material)
+		if not private_result.is_empty():
+			private_result.pool_shared = false
+			private_result.pool_fallback = true
+		return private_result
 	return Ribbon.build(selection.curves,selection.width_scales,source.radius,material,source.visual_scale,variation,selection.pin_fractions)
 
 static func _sum_bytes(entries: Dictionary) -> int:

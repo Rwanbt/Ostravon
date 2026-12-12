@@ -70,6 +70,7 @@ func _request_avatar(candidate: RefCounted) -> bool:
 	_cancel_pending()
 	if prepare_source_async and use_gpu and candidate.advanced_groom!=null and RenderingServer.get_current_rendering_method()=="forward_plus":
 		var next := Avatar.new()
+		next.share_prepared_hair = true
 		model_facing.add_child(next)
 		next.hide()
 		if next.begin_profile_async(candidate,fibers_per_root):
@@ -110,6 +111,7 @@ func _poll_pending() -> void:
 
 func _prepare_avatar(candidate: RefCounted) -> bool:
 	var next := Avatar.new()
+	next.share_prepared_hair = true
 	model_facing.add_child(next)
 	next.hide()
 	if not next.initialize_profile(candidate,fibers_per_root,use_gpu,true):
@@ -134,7 +136,7 @@ func _install_avatar(next: Avatar) -> bool:
 	if _fpv_toggle.button_pressed and not _prepare_fpv():
 		_fpv_toggle.set_pressed_no_signal(false)
 	_lod_toggle.disabled = avatar.hair_mode!="gpu_ribbon_rigid"
-	if _lod_toggle.button_pressed and not avatar.prepare_hair_lods():
+	if _lod_toggle.button_pressed and not avatar.prepare_hair_lods("user://ostravon_avatar_lod_v1.bin"):
 		_lod_toggle.set_pressed_no_signal(false)
 	pose_bridge = bridge
 	fallback_reason = ""
@@ -237,7 +239,7 @@ func _toggle_lod(enabled: bool) -> void:
 		_lod_toggle.set_pressed_no_signal(false)
 		return
 	if enabled:
-		if not avatar.prepare_hair_lods():
+		if not avatar.prepare_hair_lods("user://ostravon_avatar_lod_v1.bin"):
 			_lod_toggle.set_pressed_no_signal(false)
 	else:
 		avatar.disable_hair_lods()

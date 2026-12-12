@@ -80,6 +80,9 @@ suite|human_character_profile_test|60
 suite|human_preview_avatar_test|60
 suite|human_groom_prepared_source_store_test|60
 suite|human_avatar_resident_hair_lod_test|60
+suite|human_avatar_shared_resources_test|90
+suite|human_avatar_shared_ribbon_pool_test|90
+suite|avatar_lod_package_store_test|90
 suite|human_avatar_async_source_test|90
 suite|human_equipment_sockets_test|60
 suite|human_fpv_visibility_test|60

@@ -28,6 +28,8 @@ var hair_mode: String = "none"
 var fallback_reason: String = ""
 var prepare_ms: float = 0.0
 var prepare_stages: Dictionary = {}
+## Explicit opt-in; callers with a custom cache slot retain disk semantics.
+var share_prepared_hair: bool = false
 var pose_updates: int = 0
 var equipment_sockets: EquipmentSockets = EquipmentSockets.new()
 var _fitted: Dictionary = {}
@@ -88,6 +90,7 @@ func _initialize(dna: RefCounted, fibers_per_root: int, use_gpu: bool, allow_ana
 	groom_backend = GuideBackend.new() if identity.groom.uses_curves() else LegacyBackend.new()
 	if groom_backend is GuideBackend:
 		groom_backend.rigid_avatar_only = true
+		groom_backend._ribbon_cache.share_geometry = share_prepared_hair
 	if not _bind_model(groom_backend):
 		if not allow_anatomy_fallback:
 			clear()
@@ -256,7 +259,7 @@ func _begin_source_job(fibers_per_root: int, cache_path: String, shapes: Array) 
 		return false
 	backend.set_dense_preview(true)
 	var prepared: Dictionary = backend._prepare_volume_curves()
-	var data: Dictionary = SourceJob.snapshot(body,backend._neutral_roots,backend.fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,fibers_per_root*Roots.CANONICAL_COUNT,backend._parameters.get("fiber_radius_m",0.00004),AVATAR_VOLUME_OPTIONS.duplicate(),cache_path,shapes)
+	var data: Dictionary = SourceJob.snapshot(body,backend._neutral_roots,backend.fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,fibers_per_root*Roots.CANONICAL_COUNT,backend._parameters.get("fiber_radius_m",0.00004),AVATAR_VOLUME_OPTIONS.duplicate(),cache_path,shapes,share_prepared_hair and (cache_path.is_empty() or cache_path==DEFAULT_PREPARED_CACHE))
 	var job := SourceJob.new()
 	if not job.begin(data):
 		return false
@@ -276,7 +279,7 @@ func poll_profile_async() -> String:
 	if not result.is_empty() and groom_backend is GuideBackend:
 		groom_backend._scalp_preview.async_source_candidate = result
 		if _prepare_curves(_async_fibers,true,true) and groom_backend.fiber_stats.get("surface_async_source",false) and _finish_initialization(_async_started) and _apply_profile_material(snapshot):
-			_async_metrics = {"worker_ms":result.worker_ms,"publish_ms":(Time.get_ticks_usec()-started)/1000.0,"cache_hit":result.meta.get("surface_disk_cache_hit",false)}
+			_async_metrics = {"worker_ms":result.worker_ms,"publish_ms":(Time.get_ticks_usec()-started)/1000.0,"cache_hit":result.meta.get("surface_disk_cache_hit",false),"shared_source_hit":result.meta.get("surface_shared_source_hit",false)}
 			_async_state = "ready"
 			return _async_state
 	clear()
@@ -332,7 +335,7 @@ func publish_pose(delta_seconds: float = 0.0) -> bool:
 
 ## Explicit opt-in. The full prepared renderer stays active while CPU
 ## candidates are packed. The caller pumps once per frame after pose updates.
-func prepare_hair_lods() -> bool:
+func prepare_hair_lods(package_path: String = "") -> bool:
 	if not ready_to_sample or hair_mode!="gpu_ribbon_rigid" or not groom_backend is GuideBackend:
 		return false
 	if _hair_lod!=null:
@@ -340,7 +343,7 @@ func prepare_hair_lods() -> bool:
 	var backend: GuideBackend = groom_backend
 	var source: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
 	var candidate := ResidentLod.new()
-	if not candidate.begin(backend._ribbon_node,source,backend._ribbon_metrics.bounds,backend.advanced_hair_material):
+	if not candidate.begin(backend._ribbon_node,source,backend._ribbon_metrics.bounds,backend.advanced_hair_material,share_prepared_hair,package_path):
 		return false
 	_hair_lod = candidate
 	return true

@@ -3,6 +3,8 @@ extends RefCounted
 ## on the caller's main thread (at most one level per poll). Near remains
 ## authoritative and visible until both candidates are ready. No authoring,
 ## attachment/physics, optical-volume or external asset loading contract.
+const SharedPool = preload("res://systems/character/groom/rendering/avatar_shared_ribbon_pool.gd")
+const PackageStore = preload("res://systems/character/groom/rendering/avatar_lod_package_store.gd")
 const Ribbon = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_preview.gd")
 const Lod = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_lod.gd")
 const MAX_FIBERS: int = 6144
@@ -19,13 +21,18 @@ var _material: ShaderMaterial
 var _active: int = Lod.NEAR
 var _state: String = "idle"
 var _source_count: int = 0
+var _share_geometry: bool = false
+var _package_hit: bool = false
+var _package_saved: bool = false
+var _pool_hits: int = 0
+var _pool_shared: int = 0
 var _worker_ms: float = 0.0
 var _upload_ms: float = 0.0
 var _extra_bytes: int = 0
 var _switches: int = 0
 var _projected_px: float = -1.0
 
-func begin(near: Node3D, source: Dictionary, bounds: AABB, material: ShaderMaterial) -> bool:
+func begin(near: Node3D, source: Dictionary, bounds: AABB, material: ShaderMaterial, share_geometry: bool = false, package_path: String = "") -> bool:
 	clear()
 	if not is_instance_valid(near) or not near.is_inside_tree() or not near.get_parent() is Node3D or material==null or not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.length_squared()<=0.0:
 		return false
@@ -35,6 +42,7 @@ func begin(near: Node3D, source: Dictionary, bounds: AABB, material: ShaderMater
 	_parent = near.get_parent()
 	_bounds = bounds
 	_material = material
+	_share_geometry = share_geometry
 	_source_count = source.curves.size()
 	# Only independent value data crosses the worker boundary. Packed arrays
 	# use copy-on-write; neither the worker nor the caller mutates this snapshot.
@@ -47,7 +55,7 @@ func begin(near: Node3D, source: Dictionary, bounds: AABB, material: ShaderMater
 	snapshot = snapshot.duplicate(true)
 	_thread = Thread.new()
 	_state = "packing"
-	if _thread.start(_prepare.bind(snapshot))!=OK:
+	if _thread.start(_prepare.bind(snapshot,ProjectSettings.globalize_path(package_path) if not package_path.is_empty() else ""))!=OK:
 		_thread = null
 		_state = "failed"
 		return false
@@ -59,14 +67,16 @@ func _is_cancelled() -> bool:
 	_mutex.unlock()
 	return result
 
-func _prepare(source: Dictionary) -> Dictionary:
+func _prepare(source: Dictionary, package_path: String) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var rows: Array = []
 	var bytes: int = 0
+	var cached: Dictionary = PackageStore.load_slot(package_path,source) if not package_path.is_empty() else {}
+	var selections: Dictionary = {}
 	for level: int in [Lod.MID,Lod.FAR]:
 		if _is_cancelled():
 			return {}
-		var selection: Dictionary = Lod.select(source,level)
+		var selection: Dictionary = cached[level] if cached.has(level) else Lod.select(source,level)
 		if selection.is_empty() or selection.pinned_fibers!=0:
 			return {}
 		var packed: Dictionary = Ribbon.pack(selection.curves,selection.width_scales,source.radius,source.visual_scale,0.5,selection.pin_fractions)
@@ -75,8 +85,12 @@ func _prepare(source: Dictionary) -> Dictionary:
 		bytes += packed.texture_bytes+packed.instance_bytes
 		if bytes>MAX_EXTRA_BYTES:
 			return {}
+		selections[level] = selection
 		rows.append({"level":level,"packed":packed})
-	return {"rows":rows,"bytes":bytes,"worker_ms":(Time.get_ticks_usec()-started)/1000.0}
+	var saved: bool = false
+	if cached.is_empty() and not package_path.is_empty() and not _is_cancelled():
+		saved = PackageStore.save_slot(package_path,source,selections[Lod.MID],selections[Lod.FAR])
+	return {"rows":rows,"bytes":bytes,"package_hit":not cached.is_empty(),"package_saved":saved,"worker_ms":(Time.get_ticks_usec()-started)/1000.0}
 
 ## Nonblocking while the worker is alive. GPU upload is still synchronous,
 ## bounded to one candidate per call. Call only once per rendered frame.
@@ -98,13 +112,20 @@ func poll() -> void:
 		_pending = result.rows
 		_worker_ms = result.worker_ms
 		_extra_bytes = result.bytes
+		_package_hit = result.package_hit
+		_package_saved = result.package_saved
 		_state = "uploading"
 	if _pending.is_empty():
 		_state = "ready"
 		return
 	var candidate: Dictionary = _pending.pop_front()
 	var started: int = Time.get_ticks_usec()
-	var built: Dictionary = Ribbon.build_packed(candidate.packed,_material)
+	var built: Dictionary = SharedPool.build(candidate.packed,_material) if _share_geometry else {}
+	if not built.is_empty():
+		_pool_shared += 1
+		_pool_hits += int(built.get("pool_hit",false))
+	else:
+		built = Ribbon.build_packed(candidate.packed,_material)
 	_upload_ms += (Time.get_ticks_usec()-started)/1000.0
 	if built.is_empty():
 		clear()
@@ -149,7 +170,7 @@ func _activate(level: int) -> int:
 func status() -> Dictionary:
 	return {"state":_state,"level":_active,"projected_px":_projected_px,"switches":_switches,
 		"full_fibers":_source_count,"visible_fibers":_source_count if _active==Lod.NEAR else _entries.get(_active,{}).get("source_count",0),
-		"worker_ms":_worker_ms,"upload_ms":_upload_ms,"extra_raw_bytes":_extra_bytes,"prepared_levels":_entries.size()}
+		"worker_ms":_worker_ms,"upload_ms":_upload_ms,"extra_raw_bytes":_extra_bytes,"prepared_levels":_entries.size(),"package_hit":_package_hit,"package_saved":_package_saved,"pool_shared_levels":_pool_shared,"pool_hit_levels":_pool_hits}
 
 ## Cooperative cancellation between packing stages. Join is necessary before
 ## dropping the last reference; closing while a stage runs may block briefly.
@@ -173,6 +194,11 @@ func clear() -> void:
 	_active = Lod.NEAR
 	_state = "idle"
 	_source_count = 0
+	_share_geometry = false
+	_package_hit = false
+	_package_saved = false
+	_pool_hits = 0
+	_pool_shared = 0
 	_worker_ms = 0.0
 	_upload_ms = 0.0
 	_extra_bytes = 0

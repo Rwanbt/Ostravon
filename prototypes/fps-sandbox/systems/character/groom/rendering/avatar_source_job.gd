@@ -1,6 +1,7 @@
 extends RefCounted
 ## Worker owns only value data. Mesh and Node reads are confined to snapshot().
 ## Uses the same neutral sampler and expansion as the bounded avatar renderer.
+const SharedSource = preload("res://systems/character/groom/rendering/avatar_shared_source_cache.gd")
 const Preview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
 const Samples = preload("res://systems/character/groom/anatomy/scalp_surface_samples.gd")
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
@@ -13,7 +14,7 @@ var _thread: Thread
 var _mutex := Mutex.new()
 var _cancelled: bool = false
 
-static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, options: Dictionary, path: String, captured_shapes: Array = []) -> Dictionary:
+static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, options: Dictionary, path: String, captured_shapes: Array = [], share_source: bool = false) -> Dictionary:
 	if not is_instance_valid(body) or not body.mesh is ArrayMesh or count<1 or count>Store.MAX_ROOTS or not head.is_finite() or prepared.is_empty() or not prepared.get("pin_fractions") is Dictionary or not prepared.pin_fractions.is_empty():
 		return {}
 	var mesh: ArrayMesh = body.mesh
@@ -43,7 +44,7 @@ static func snapshot(body: MeshInstance3D, neutral: Dictionary, fitted: Dictiona
 				if target.size()!=vertices.size():
 					return {}
 				active.append({"index":i,"target":target,"weight":morphs[i]})
-	return {"vertices":vertices,"indices":indices,"active":active,"normalized":mesh.get_blend_shape_mode()==Mesh.BLEND_SHAPE_MODE_NORMALIZED,"neutral":neutral.positions,"fitted":fitted.positions,"normals":fitted.normals,"head":head,"curves":prepared.curves.duplicate(true),"count":count,"radius":radius,"input_key":key,"fingerprint":fingerprint,"mode":mesh.get_blend_shape_mode(),"morphs":morphs,"path":ProjectSettings.globalize_path(path) if not path.is_empty() else ""}
+	return {"vertices":vertices,"indices":indices,"active":active,"normalized":mesh.get_blend_shape_mode()==Mesh.BLEND_SHAPE_MODE_NORMALIZED,"neutral":neutral.positions,"fitted":fitted.positions,"normals":fitted.normals,"head":head,"curves":prepared.curves.duplicate(true),"count":count,"radius":radius,"input_key":key,"fingerprint":fingerprint,"mode":mesh.get_blend_shape_mode(),"morphs":morphs,"path":ProjectSettings.globalize_path(path) if not path.is_empty() else "","share_source":share_source}
 
 func begin(data: Dictionary) -> bool:
 	if data.is_empty() or _thread!=null:
@@ -81,10 +82,19 @@ func _stopped() -> bool:
 
 func _run(d: Dictionary) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
-	var disk_key: PackedByteArray = Store.key_from_snapshot(d.fingerprint,d.mode,d.morphs,d.input_key,d.active) if not d.path.is_empty() else PackedByteArray()
+	var disk_key: PackedByteArray = Store.key_from_snapshot(d.fingerprint,d.mode,d.morphs,d.input_key,d.active) if not d.path.is_empty() or d.share_source else PackedByteArray()
+	if d.share_source:
+		var shared: Dictionary = SharedSource.get_source(disk_key)
+		if not shared.is_empty() and shared.source.curves.size()==d.count and shared.source.radius==d.radius and shared.source.visual_scale==1.0:
+			shared.meta.merge({"surface_shared_source_hit":true,"surface_disk_cache_hit":false,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0},true)
+			shared.input_key = d.input_key
+			shared.worker_ms = (Time.get_ticks_usec()-started)/1000.0
+			return shared
 	var loaded: Dictionary = Store.load_slot(d.path,disk_key)
 	if not loaded.is_empty() and loaded.source.curves.size()==d.count and loaded.source.radius==d.radius and loaded.source.visual_scale==1.0:
 		loaded.meta.merge({"surface_disk_cache_hit":true,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0,"surface_disk_cache_ms":(Time.get_ticks_usec()-started)/1000.0})
+		if d.share_source:
+			SharedSource.put_source(disk_key,loaded.source,loaded.meta)
 		loaded.input_key = d.input_key
 		loaded.worker_ms = (Time.get_ticks_usec()-started)/1000.0
 		return loaded
@@ -145,8 +155,10 @@ func _run(d: Dictionary) -> Dictionary:
 	for weight: float in samples.hairline_weights:
 		anterior += int(weight>=0.5)
 	var meta: Dictionary = {"surface_samples":d.count,"surface_omitted":0,"surface_attached":0,"surface_omitted_reasons":{},"surface_pin_error_m":0.0,"surface_anterior_samples":anterior,"surface_front_dense_count":samples.front_dense_count,"surface_hairline_shortened":strands.hairline_shortened,"surface_spacing_m":samples.spacing,"surface_sample_ms":sample_ms,"surface_evaluate_ms":evaluate_ms,"surface_expand_ms":(Time.get_ticks_usec()-expand_at)/1000.0,"surface_mesh_ms":0.0,"surface_disk_cache_hit":false}
-	if not disk_key.is_empty() and not _stopped():
+	if not d.path.is_empty() and not disk_key.is_empty() and not _stopped():
 		var disk_at: int = Time.get_ticks_usec()
 		meta.surface_disk_cache_saved = Store.save_slot(d.path,disk_key,source,meta)
 		meta.surface_disk_cache_ms = (Time.get_ticks_usec()-disk_at)/1000.0
+	if d.share_source and not _stopped():
+		SharedSource.put_source(disk_key,source,meta)
 	return {"source":source,"meta":meta,"input_key":d.input_key,"worker_ms":(Time.get_ticks_usec()-started)/1000.0}
