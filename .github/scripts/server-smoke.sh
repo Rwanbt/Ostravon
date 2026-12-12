@@ -6,6 +6,7 @@ set -euo pipefail
 
 readonly SMOKE_PORT=17950
 readonly CLOSED_PORT=17951
+readonly WORLD_PORT=17952
 readonly TICK_REPORT_WAIT_SECONDS=15
 build="${1:?Usage: $0 <build folder>}"
 work="$(mktemp -d)"
@@ -44,4 +45,22 @@ if grep -qE "SCRIPT ERROR|^ERROR:" "$work/server.log"; then
 	echo "Server logged errors." >&2
 	exit 1
 fi
-echo "Server smoke test passed."
+kill "$server_pid"
+wait "$server_pid" || true
+server_pid=""
+
+OSTRAVON_PORT=$WORLD_PORT OSTRAVON_CHANNEL=dev "$server" --headless -- --server > "$work/world.log" 2>&1 &
+server_pid=$!
+for _ in $(seq 50); do
+	grep -q "^Active map: Open World Lab" "$work/world.log" && break
+	sleep 0.2
+done
+cat "$work/world.log"
+grep -q "^Active map: Open World Lab" "$work/world.log"
+"$server" --headless -- --probe "127.0.0.1:$WORLD_PORT" | tee "$work/world-probe.log"
+grep -q "^PROBE OK .*channel=dev" "$work/world-probe.log"
+if grep -qE "SCRIPT ERROR|^ERROR:" "$work/world.log"; then
+	echo "World Lab server logged errors."
+	exit 1
+fi
+echo "Arena and World Lab smoke tests passed."

@@ -31,6 +31,13 @@ const CATCH_UP_TICKS := 15
 @export_range(0.1, 60.0) var respawn_delay := 3.0
 @export_range(0.0, 15.0) var spawn_protection := 2.0
 const ARENA := preload("res://labs/arena_lab/arena_lab.tscn")
+const WORLD_LAB := "res://labs/world_lab_v02/world_lab_v02.tscn"
+const WORLD_LAB_MANIFEST := "res://labs/world_lab_v02/placement_manifest_v02.json"
+const WORLD_LAB_PROTOCOL := "world-lab-2"
+const WORLD_LAB_RESPAWN_DELAY := 5.0
+const WORLD_LAB_SPAWN_PROTECTION := 3.0
+
+var world_lab_enabled := false
 
 class SnapshotClock extends Node:
 	var session: ArenaNetworkSession
@@ -90,7 +97,7 @@ var _required_view_sequence := 0
 var _authority := false
 var _dedicated := false
 var _peer: ENetMultiplayerPeer
-var _arena: ArenaLab
+var _arena: Node3D
 var _nickname := ""
 var _commands: Dictionary[int, Command] = {}
 var _tick := 0
@@ -109,6 +116,7 @@ func _ready() -> void:
 	add_child(clock)
 	version_gate.name = "VersionGate"
 	version_gate.admitted.connect(_register)
+	version_gate.map_offered.connect(_accept_map)
 	version_gate.refused.connect(disconnect_session)
 	version_gate.has_free_slot = func() -> bool: return players.size() < MAX_PLAYERS
 	version_gate.player_count = func() -> int: return players.size()
@@ -130,7 +138,10 @@ func host(nickname: String, port: int, dedicated: bool = false) -> Error:
 		return result
 	_dedicated = dedicated
 	version_gate.is_server = true
-	_start(peer, nickname, true)
+	if not _start(peer, nickname, true):
+		peer.close()
+		version_gate.is_server = false
+		return ERR_CANT_CREATE
 	role = "Serveur dédié" if dedicated else "Hôte"
 	_set_status("Écoute sur le port UDP %d." % port)
 	if not dedicated:
@@ -146,7 +157,9 @@ func join(nickname: String, address: String, port: int) -> Error:
 	if result != OK:
 		_set_status("Connexion impossible (%s)." % error_string(result))
 		return result
-	_start(peer, nickname, false)
+	if not _start(peer, nickname, false):
+		peer.close()
+		return ERR_CANT_CREATE
 	role = "Client"
 	_set_status("Connexion à %s:%d…" % [address, port])
 	get_tree().create_timer(8.0).timeout.connect(func():
@@ -156,16 +169,52 @@ func join(nickname: String, address: String, port: int) -> Error:
 	return OK
 
 
-func _start(peer: ENetMultiplayerPeer, nickname: String, authority: bool) -> void:
+func _start(peer: ENetMultiplayerPeer, nickname: String, authority: bool) -> bool:
+	if authority and not _load_map():
+		return false
 	_peer = peer
 	_authority = authority
 	_nickname = nickname.strip_escapes().strip_edges().left(24)
 	if _nickname.is_empty():
 		_nickname = "Joueur"
-	_arena = ARENA.instantiate() as ArenaLab
-	_arena.configure_network_mode()
-	add_child(_arena)
 	multiplayer.multiplayer_peer = _peer
+	return true
+
+
+func _load_map() -> bool:
+	var map: PackedScene = load(WORLD_LAB) if world_lab_enabled else ARENA
+	if map == null:
+		_set_status("Impossible de charger la carte.")
+		return false
+	_arena = map.instantiate() as Node3D
+	_arena.call("configure_network_mode")
+	add_child(_arena)
+	if world_lab_enabled and not _arena.get("network_ready"):
+		_arena.free()
+		_arena = null
+		_set_status("Impossible d’initialiser le World Lab.")
+		return false
+	return true
+
+
+func select_world_lab(enabled: bool) -> void:
+	world_lab_enabled = enabled
+	version_gate.world_lab = enabled
+	version_gate.local_version = BuildInfo.version()
+	if enabled:
+		version_gate.local_version += "/%s/%s" % [
+			WORLD_LAB_PROTOCOL, FileAccess.get_sha256(WORLD_LAB_MANIFEST)]
+
+
+func _accept_map(server_world_lab: bool) -> void:
+	if not is_running() or _authority or _arena != null:
+		return
+	select_world_lab(server_world_lab)
+	if not _load_map():
+		disconnect_session(message)
+		return
+	version_gate.request_slot(_nickname)
+	_set_status("Carte chargée. Attribution du spawn…")
 
 
 func disconnect_session(reason: String = "Déconnecté.") -> void:
@@ -175,7 +224,8 @@ func disconnect_session(reason: String = "Déconnecté.") -> void:
 	_peer = null
 	closing.close()
 	multiplayer.multiplayer_peer = null
-	_arena.free()
+	if is_instance_valid(_arena):
+		_arena.free()
 	_arena = null
 	players.clear()
 	_commands.clear()
@@ -209,8 +259,8 @@ func is_running() -> bool:
 func _on_connected() -> void:
 	if not is_running():
 		return
-	version_gate.request_slot(_nickname)
-	_set_status("Connexion établie. Attribution du spawn…")
+	version_gate.request_map()
+	_set_status("Connexion établie. Chargement de la carte…")
 
 
 func _register(id: int, nickname: String) -> void:
@@ -239,16 +289,24 @@ func _register(id: int, nickname: String) -> void:
 func _spawn_peer(id: int, nickname: String, slot: int) -> void:
 	if players.has(id) or _arena == null:
 		return
-	var marker_path := "Spawns/West" if slot == 0 else "Spawns/East"
-	var marker := _arena.get_node(marker_path) as Marker3D
+	var spawn: Transform3D
+	if world_lab_enabled:
+		spawn = _arena.call("network_spawn", slot)
+	else:
+		var marker_path := "Spawns/West" if slot == 0 else "Spawns/East"
+		spawn = (_arena.get_node(marker_path) as Marker3D).global_transform
 	var actor := ArenaNetworkAvatar.new()
 	actor.name = str(id)
 	actor.nickname = nickname
 	actor.slot = slot
 	_arena.add_child(actor)
 	var local := multiplayer.get_unique_id() == id
-	actor.setup(marker.global_transform, _authority, local, not _dedicated,
-		Vector3(maximum_health, respawn_delay, spawn_protection), not legacy_network)
+	var rules := Vector3(maximum_health, respawn_delay, spawn_protection)
+	if world_lab_enabled:
+		rules.y = WORLD_LAB_RESPAWN_DELAY
+		rules.z = WORLD_LAB_SPAWN_PROTECTION
+	actor.setup(spawn, _authority, local, not _dedicated, rules, not legacy_network)
+	actor.duel.preserve_network_loadout = world_lab_enabled
 	players[id] = actor
 	if _authority:
 		actor.weapon.fired.connect(_on_confirmed_shot.bind(id))

@@ -8,6 +8,7 @@ extends "res://labs/harvesting_lab/mining_lab.gd"
 # that the parent builds in _ready(); the placements themselves stay in the
 # versioned manifest, like the deposits.
 
+const PvpBlockout = preload("res://labs/world_lab_v02/pvp_blockout.gd")
 const Timber = preload("res://systems/harvesting/physical_timber.gd")
 const Vegetation = preload("res://labs/world_lab_v02/vegetation_builder.gd")
 
@@ -64,6 +65,7 @@ func _ready() -> void:
 		_status.text = "Initialisation des arbres impossible."
 		return
 	_build_vegetation()
+	_build_pvp_blockout()
 	_metrics = _world_metrics
 	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables." \
 		% [_harvestable_total, _tree_total]
@@ -92,7 +94,15 @@ func _ready_network_map() -> void:
 		push_error("Network World Lab could not initialize map resources")
 		return
 	_build_vegetation()
+	_build_pvp_blockout()
 	network_ready = true
+
+
+func _build_pvp_blockout() -> void:
+	var blockout := PvpBlockout.new()
+	blockout.name = "PvpBlockout"
+	add_child(blockout)
+	blockout.build($Terrain3D.get("data"), _manifest_placements())
 
 
 func network_spawn(slot: int) -> Transform3D:
