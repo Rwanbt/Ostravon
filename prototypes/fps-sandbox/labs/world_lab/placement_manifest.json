@@ -1,0 +1,3438 @@
+{
+	"counts": {
+		"decorative": 196,
+		"harvestable": 12,
+		"iron": 8,
+		"pines": 160,
+		"stones": 40
+	},
+	"generator": "res://labs/world_lab/world_lab_generator.gd",
+	"grid": 385,
+	"map_size_m": 512.0,
+	"path_half_width_m": 2.2,
+	"paths": [
+		[
+			[
+				0.0,
+				12.0
+			],
+			[
+				16.0,
+				28.0
+			],
+			[
+				38.0,
+				44.0
+			]
+		],
+		[
+			[
+				38.0,
+				44.0
+			],
+			[
+				45.0,
+				48.0
+			]
+		],
+		[
+			[
+				38.0,
+				44.0
+			],
+			[
+				52.0,
+				62.0
+			],
+			[
+				72.0,
+				66.0
+			],
+			[
+				98.0,
+				82.0
+			],
+			[
+				128.0,
+				108.0
+			]
+		]
+	],
+	"placements": [
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_001",
+			"kind": "pine",
+			"position": [
+				70.7877349853516,
+				6.05293590419142,
+				85.5721130371094
+			],
+			"resource": "",
+			"rotation_y_deg": 106.294792175293,
+			"scale": 1.16804528236389,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_002",
+			"kind": "pine",
+			"position": [
+				95.1732025146484,
+				4.02351687550239,
+				114.821960449219
+			],
+			"resource": "",
+			"rotation_y_deg": 252.242813110352,
+			"scale": 1.12173581123352,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_003",
+			"kind": "pine",
+			"position": [
+				67.8067092895508,
+				2.97415228042138,
+				29.3815002441406
+			],
+			"resource": "",
+			"rotation_y_deg": 159.889892578125,
+			"scale": 1.15353763103485,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_004",
+			"kind": "pine",
+			"position": [
+				83.1028671264648,
+				3.88689679043422,
+				106.887130737305
+			],
+			"resource": "",
+			"rotation_y_deg": 321.648315429688,
+			"scale": 0.881240606307983,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_005",
+			"kind": "pine",
+			"position": [
+				14.3886756896973,
+				-2.37418418506145,
+				77.5055770874023
+			],
+			"resource": "",
+			"rotation_y_deg": 177.41015625,
+			"scale": 1.07344675064087,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_006",
+			"kind": "pine",
+			"position": [
+				54.0322532653809,
+				5.47158592842313,
+				24.7845993041992
+			],
+			"resource": "",
+			"rotation_y_deg": 344.172027587891,
+			"scale": 0.925647735595703,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_007",
+			"kind": "pine",
+			"position": [
+				69.1012649536133,
+				6.26747317951931,
+				107.530601501465
+			],
+			"resource": "",
+			"rotation_y_deg": 15.4627323150635,
+			"scale": 0.85067343711853,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_008",
+			"kind": "pine",
+			"position": [
+				73.3980026245117,
+				7.36841303983301,
+				125.925765991211
+			],
+			"resource": "",
+			"rotation_y_deg": 15.8811597824097,
+			"scale": 0.848305940628052,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_009",
+			"kind": "pine",
+			"position": [
+				88.9981002807617,
+				4.4198267850691,
+				116.95979309082
+			],
+			"resource": "",
+			"rotation_y_deg": 20.8756351470947,
+			"scale": 0.993355631828308,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_010",
+			"kind": "pine",
+			"position": [
+				45.7971725463867,
+				7.94752482108934,
+				102.68424987793
+			],
+			"resource": "",
+			"rotation_y_deg": 190.430633544922,
+			"scale": 1.18363535404205,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_011",
+			"kind": "pine",
+			"position": [
+				48.9500579833984,
+				6.67456188446314,
+				106.37378692627
+			],
+			"resource": "",
+			"rotation_y_deg": 195.797439575195,
+			"scale": 1.17389154434204,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_012",
+			"kind": "pine",
+			"position": [
+				36.2373657226563,
+				-1.7040638178331,
+				73.5620040893555
+			],
+			"resource": "",
+			"rotation_y_deg": 101.810760498047,
+			"scale": 1.02138662338257,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_013",
+			"kind": "pine",
+			"position": [
+				106.060455322266,
+				6.73071705797094,
+				120.157836914063
+			],
+			"resource": "",
+			"rotation_y_deg": 115.602027893066,
+			"scale": 0.993703126907349,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_014",
+			"kind": "pine",
+			"position": [
+				74.2898941040039,
+				4.08280666264791,
+				39.3100852966309
+			],
+			"resource": "",
+			"rotation_y_deg": 115.688323974609,
+			"scale": 1.0610693693161,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_015",
+			"kind": "pine",
+			"position": [
+				81.7171630859375,
+				4.8593229840823,
+				138.611846923828
+			],
+			"resource": "",
+			"rotation_y_deg": 278.666229248047,
+			"scale": 0.925364017486572,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_016",
+			"kind": "pine",
+			"position": [
+				25.1452465057373,
+				2.17263857215661,
+				113.340881347656
+			],
+			"resource": "",
+			"rotation_y_deg": 254.682540893555,
+			"scale": 0.905228614807129,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_017",
+			"kind": "pine",
+			"position": [
+				17.5624160766602,
+				0.73763645720184,
+				117.043106079102
+			],
+			"resource": "",
+			"rotation_y_deg": 157.805526733398,
+			"scale": 0.914797723293304,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_018",
+			"kind": "pine",
+			"position": [
+				3.07368087768555,
+				-2.7730698460125,
+				112.67098236084
+			],
+			"resource": "",
+			"rotation_y_deg": 163.618515014648,
+			"scale": 1.19760966300964,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_019",
+			"kind": "pine",
+			"position": [
+				74.5828094482422,
+				5.63441426206201,
+				110.904304504395
+			],
+			"resource": "",
+			"rotation_y_deg": 233.998474121094,
+			"scale": 0.997274160385132,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_020",
+			"kind": "pine",
+			"position": [
+				88.8483276367188,
+				5.22553111154829,
+				108.353034973145
+			],
+			"resource": "",
+			"rotation_y_deg": 46.7836380004883,
+			"scale": 0.83087283372879,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_021",
+			"kind": "pine",
+			"position": [
+				82.9000091552734,
+				4.27046643453505,
+				58.6593551635742
+			],
+			"resource": "",
+			"rotation_y_deg": 141.294143676758,
+			"scale": 1.17925477027893,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_022",
+			"kind": "pine",
+			"position": [
+				43.9563903808594,
+				2.88698562722284,
+				84.3498840332031
+			],
+			"resource": "",
+			"rotation_y_deg": 273.882263183594,
+			"scale": 0.901086390018463,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_023",
+			"kind": "pine",
+			"position": [
+				-4.33444976806641,
+				-3.12175258726396,
+				88.8778686523438
+			],
+			"resource": "",
+			"rotation_y_deg": 174.427978515625,
+			"scale": 0.895757079124451,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_024",
+			"kind": "pine",
+			"position": [
+				87.9930114746094,
+				4.96860101038317,
+				129.913696289063
+			],
+			"resource": "",
+			"rotation_y_deg": 32.5795936584473,
+			"scale": 0.883602380752563,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_025",
+			"kind": "pine",
+			"position": [
+				93.4356536865234,
+				-0.905133517454533,
+				44.5936164855957
+			],
+			"resource": "",
+			"rotation_y_deg": 38.8816413879395,
+			"scale": 0.934854984283447,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_026",
+			"kind": "pine",
+			"position": [
+				47.6717529296875,
+				6.44568484619531,
+				94.9438247680664
+			],
+			"resource": "",
+			"rotation_y_deg": 253.444442749023,
+			"scale": 1.12219262123108,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_027",
+			"kind": "pine",
+			"position": [
+				4.18780517578125,
+				-3.55917965522571,
+				118.696319580078
+			],
+			"resource": "",
+			"rotation_y_deg": 153.65266418457,
+			"scale": 1.17762994766235,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_028",
+			"kind": "pine",
+			"position": [
+				20.9420700073242,
+				-0.296032466491945,
+				86.8582534790039
+			],
+			"resource": "",
+			"rotation_y_deg": 187.723388671875,
+			"scale": 0.941528797149658,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_029",
+			"kind": "pine",
+			"position": [
+				55.8634719848633,
+				6.51058955993584,
+				131.572357177734
+			],
+			"resource": "",
+			"rotation_y_deg": 150.763534545898,
+			"scale": 0.904981732368469,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_030",
+			"kind": "pine",
+			"position": [
+				26.2845268249512,
+				2.12505888773068,
+				104.255096435547
+			],
+			"resource": "",
+			"rotation_y_deg": 0.922451555728912,
+			"scale": 1.00412726402283,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_031",
+			"kind": "pine",
+			"position": [
+				77.0848770141602,
+				6.61786281251588,
+				123.000846862793
+			],
+			"resource": "",
+			"rotation_y_deg": 169.162979125977,
+			"scale": 1.18656647205353,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_032",
+			"kind": "pine",
+			"position": [
+				29.8863315582275,
+				0.0613114547850213,
+				133.749328613281
+			],
+			"resource": "",
+			"rotation_y_deg": 182.655380249023,
+			"scale": 0.91848236322403,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_033",
+			"kind": "pine",
+			"position": [
+				19.418815612793,
+				1.09319324954032,
+				100.764137268066
+			],
+			"resource": "",
+			"rotation_y_deg": 17.0422687530518,
+			"scale": 1.18897473812103,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_034",
+			"kind": "pine",
+			"position": [
+				-1.02562713623047,
+				-2.67328168831738,
+				99.6511535644531
+			],
+			"resource": "",
+			"rotation_y_deg": 320.264190673828,
+			"scale": 1.01598930358887,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_035",
+			"kind": "pine",
+			"position": [
+				1.34359741210938,
+				-4.17186680686221,
+				55.3027992248535
+			],
+			"resource": "",
+			"rotation_y_deg": 267.087280273438,
+			"scale": 0.961664915084839,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_036",
+			"kind": "pine",
+			"position": [
+				67.6049499511719,
+				6.72537505534247,
+				143.236434936523
+			],
+			"resource": "",
+			"rotation_y_deg": 4.2140326499939,
+			"scale": 1.05395185947418,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_037",
+			"kind": "pine",
+			"position": [
+				59.9109649658203,
+				4.14836282712695,
+				32.605525970459
+			],
+			"resource": "",
+			"rotation_y_deg": 276.494812011719,
+			"scale": 0.9490807056427,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_038",
+			"kind": "pine",
+			"position": [
+				50.8805732727051,
+				3.49241749915199,
+				82.9848785400391
+			],
+			"resource": "",
+			"rotation_y_deg": 12.9386596679688,
+			"scale": 0.832175731658936,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_039",
+			"kind": "pine",
+			"position": [
+				10.3418731689453,
+				-1.32257672743241,
+				100.784927368164
+			],
+			"resource": "",
+			"rotation_y_deg": 149.38117980957,
+			"scale": 0.979422926902771,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_040",
+			"kind": "pine",
+			"position": [
+				46.1297760009766,
+				3.78410488894058,
+				118.891242980957
+			],
+			"resource": "",
+			"rotation_y_deg": 331.383483886719,
+			"scale": 1.03729629516602,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_041",
+			"kind": "pine",
+			"position": [
+				77.9322052001953,
+				4.0543974365734,
+				55.8892059326172
+			],
+			"resource": "",
+			"rotation_y_deg": 94.3142013549805,
+			"scale": 1.02502477169037,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_042",
+			"kind": "pine",
+			"position": [
+				84.4438552856445,
+				3.40477226052393,
+				112.51301574707
+			],
+			"resource": "",
+			"rotation_y_deg": 283.45947265625,
+			"scale": 0.911773383617401,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_043",
+			"kind": "pine",
+			"position": [
+				80.6325531005859,
+				4.28059966026592,
+				51.3451271057129
+			],
+			"resource": "",
+			"rotation_y_deg": 187.571548461914,
+			"scale": 0.9863520860672,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_044",
+			"kind": "pine",
+			"position": [
+				35.2144622802734,
+				3.66377085564222,
+				108.07349395752
+			],
+			"resource": "",
+			"rotation_y_deg": 274.385406494141,
+			"scale": 1.06841492652893,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_045",
+			"kind": "pine",
+			"position": [
+				81.3828506469727,
+				3.06475707064804,
+				40.4492797851563
+			],
+			"resource": "",
+			"rotation_y_deg": 161.842407226563,
+			"scale": 0.909311830997467,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_046",
+			"kind": "pine",
+			"position": [
+				104.730514526367,
+				7.15329834586721,
+				105.403251647949
+			],
+			"resource": "",
+			"rotation_y_deg": 334.597045898438,
+			"scale": 0.893547892570496,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_047",
+			"kind": "pine",
+			"position": [
+				31.925594329834,
+				1.74100602057175,
+				122.564437866211
+			],
+			"resource": "",
+			"rotation_y_deg": 249.678527832031,
+			"scale": 0.946151733398438,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_048",
+			"kind": "pine",
+			"position": [
+				89.584358215332,
+				-1.4284902863522,
+				37.563419342041
+			],
+			"resource": "",
+			"rotation_y_deg": 339.681335449219,
+			"scale": 0.945437550544739,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_049",
+			"kind": "pine",
+			"position": [
+				9.44390487670898,
+				-3.09242719163601,
+				115.445571899414
+			],
+			"resource": "",
+			"rotation_y_deg": 314.831329345703,
+			"scale": 0.879402220249176,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_050",
+			"kind": "pine",
+			"position": [
+				18.3473129272461,
+				-2.66585741683665,
+				70.7894897460938
+			],
+			"resource": "",
+			"rotation_y_deg": 68.7669982910156,
+			"scale": 1.04415059089661,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_051",
+			"kind": "pine",
+			"position": [
+				-0.254734039306641,
+				-4.45617376869786,
+				69.6814270019531
+			],
+			"resource": "",
+			"rotation_y_deg": 95.4799880981445,
+			"scale": 0.892998933792114,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_052",
+			"kind": "pine",
+			"position": [
+				23.1991691589355,
+				-1.69829806120806,
+				73.5759048461914
+			],
+			"resource": "",
+			"rotation_y_deg": 354.108795166016,
+			"scale": 0.872634470462799,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_053",
+			"kind": "pine",
+			"position": [
+				44.9477767944336,
+				2.92984035803784,
+				146.631881713867
+			],
+			"resource": "",
+			"rotation_y_deg": 73.2035064697266,
+			"scale": 0.830781579017639,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_054",
+			"kind": "pine",
+			"position": [
+				96.1193542480469,
+				5.22664985109206,
+				109.693557739258
+			],
+			"resource": "",
+			"rotation_y_deg": 235.863677978516,
+			"scale": 1.14796364307404,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_055",
+			"kind": "pine",
+			"position": [
+				104.000854492188,
+				6.88270206484414,
+				111.104438781738
+			],
+			"resource": "",
+			"rotation_y_deg": 252.808776855469,
+			"scale": 1.00503730773926,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_056",
+			"kind": "pine",
+			"position": [
+				23.5056972503662,
+				1.3417886009841,
+				120.075744628906
+			],
+			"resource": "",
+			"rotation_y_deg": 170.408660888672,
+			"scale": 1.0566166639328,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_057",
+			"kind": "pine",
+			"position": [
+				66.4572219848633,
+				5.38980528761882,
+				84.6621246337891
+			],
+			"resource": "",
+			"rotation_y_deg": 104.370574951172,
+			"scale": 1.0737236738205,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_058",
+			"kind": "pine",
+			"position": [
+				6.18389511108398,
+				-4.28522239076925,
+				67.339469909668
+			],
+			"resource": "",
+			"rotation_y_deg": 62.4627418518066,
+			"scale": 0.913832128047943,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_059",
+			"kind": "pine",
+			"position": [
+				48.1837730407715,
+				4.10209050476974,
+				140.880432128906
+			],
+			"resource": "",
+			"rotation_y_deg": 48.3432197570801,
+			"scale": 0.974850296974182,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_060",
+			"kind": "pine",
+			"position": [
+				61.3311576843262,
+				5.21619448666078,
+				84.4784774780273
+			],
+			"resource": "",
+			"rotation_y_deg": 15.4543209075928,
+			"scale": 1.12647449970245,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_061",
+			"kind": "pine",
+			"position": [
+				38.9328384399414,
+				2.61836810043596,
+				124.741577148438
+			],
+			"resource": "",
+			"rotation_y_deg": 47.2603073120117,
+			"scale": 1.14460957050323,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_062",
+			"kind": "pine",
+			"position": [
+				69.9596557617188,
+				7.07402448154113,
+				116.580787658691
+			],
+			"resource": "",
+			"rotation_y_deg": 308.762634277344,
+			"scale": 0.992066562175751,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_063",
+			"kind": "pine",
+			"position": [
+				15.9926490783691,
+				-1.08366760275048,
+				122.871810913086
+			],
+			"resource": "",
+			"rotation_y_deg": 352.386840820313,
+			"scale": 0.969134151935577,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_064",
+			"kind": "pine",
+			"position": [
+				21.2973785400391,
+				-2.96872702651318,
+				64.3824462890625
+			],
+			"resource": "",
+			"rotation_y_deg": 110.271621704102,
+			"scale": 1.12067759037018,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_065",
+			"kind": "pine",
+			"position": [
+				15.6091918945313,
+				-0.25488451673277,
+				85.6528472900391
+			],
+			"resource": "",
+			"rotation_y_deg": 114.857437133789,
+			"scale": 0.843535125255585,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_066",
+			"kind": "pine",
+			"position": [
+				55.2452430725098,
+				7.67132640536343,
+				102.418342590332
+			],
+			"resource": "",
+			"rotation_y_deg": 200.430114746094,
+			"scale": 1.01213157176971,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_067",
+			"kind": "pine",
+			"position": [
+				76.7461547851563,
+				5.35192690323396,
+				140.273773193359
+			],
+			"resource": "",
+			"rotation_y_deg": 217.110015869141,
+			"scale": 0.849922895431519,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_068",
+			"kind": "pine",
+			"position": [
+				19.4350204467773,
+				-1.72864342951607,
+				129.523345947266
+			],
+			"resource": "",
+			"rotation_y_deg": 185.864013671875,
+			"scale": 0.948683142662048,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_069",
+			"kind": "pine",
+			"position": [
+				101.489051818848,
+				6.42199761011082,
+				124.249176025391
+			],
+			"resource": "",
+			"rotation_y_deg": 42.3689498901367,
+			"scale": 1.06394124031067,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_070",
+			"kind": "pine",
+			"position": [
+				85.9101638793945,
+				4.80019765229457,
+				125.727935791016
+			],
+			"resource": "",
+			"rotation_y_deg": 216.157424926758,
+			"scale": 1.19935011863709,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_071",
+			"kind": "pine",
+			"position": [
+				51.1809158325195,
+				7.42511765391403,
+				101.141975402832
+			],
+			"resource": "",
+			"rotation_y_deg": 326.993469238281,
+			"scale": 1.02634263038635,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_072",
+			"kind": "pine",
+			"position": [
+				38.9675712585449,
+				0.996000501773456,
+				141.612518310547
+			],
+			"resource": "",
+			"rotation_y_deg": 181.81217956543,
+			"scale": 0.831774592399597,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_073",
+			"kind": "pine",
+			"position": [
+				61.193717956543,
+				6.66687402068019,
+				107.142074584961
+			],
+			"resource": "",
+			"rotation_y_deg": 251.698883056641,
+			"scale": 0.844842493534088,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_074",
+			"kind": "pine",
+			"position": [
+				27.1704139709473,
+				0.204749611948252,
+				126.827560424805
+			],
+			"resource": "",
+			"rotation_y_deg": 162.409683227539,
+			"scale": 0.93775349855423,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_075",
+			"kind": "pine",
+			"position": [
+				19.3567924499512,
+				1.04188068842928,
+				91.8165740966797
+			],
+			"resource": "",
+			"rotation_y_deg": 7.51357841491699,
+			"scale": 1.18070983886719,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_076",
+			"kind": "pine",
+			"position": [
+				46.0567016601563,
+				3.86124917744457,
+				126.664421081543
+			],
+			"resource": "",
+			"rotation_y_deg": 92.7263870239258,
+			"scale": 0.951193273067474,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_077",
+			"kind": "pine",
+			"position": [
+				75.7702331542969,
+				5.53722956835177,
+				117.401275634766
+			],
+			"resource": "",
+			"rotation_y_deg": 29.4519901275635,
+			"scale": 1.12593221664429,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_078",
+			"kind": "pine",
+			"position": [
+				60.9813232421875,
+				4.37227902612302,
+				28.7323150634766
+			],
+			"resource": "",
+			"rotation_y_deg": 183.953399658203,
+			"scale": 1.15516400337219,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_079",
+			"kind": "pine",
+			"position": [
+				27.7361526489258,
+				-0.716419368229583,
+				84.1908187866211
+			],
+			"resource": "",
+			"rotation_y_deg": 133.710815429688,
+			"scale": 1.12495863437653,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_080",
+			"kind": "pine",
+			"position": [
+				29.2195262908936,
+				-1.27446055279941,
+				79.4441070556641
+			],
+			"resource": "",
+			"rotation_y_deg": 249.776321411133,
+			"scale": 0.931263566017151,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_081",
+			"kind": "pine",
+			"position": [
+				28.9172897338867,
+				1.21910513699374,
+				117.554992675781
+			],
+			"resource": "",
+			"rotation_y_deg": 133.196517944336,
+			"scale": 0.885665416717529,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_082",
+			"kind": "pine",
+			"position": [
+				33.86865234375,
+				4.13742794140396,
+				99.2824096679688
+			],
+			"resource": "",
+			"rotation_y_deg": 218.470855712891,
+			"scale": 1.0031886100769,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_083",
+			"kind": "pine",
+			"position": [
+				104.624282836914,
+				6.03709662167186,
+				115.21768951416
+			],
+			"resource": "",
+			"rotation_y_deg": 228.722579956055,
+			"scale": 1.17150926589966,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_084",
+			"kind": "pine",
+			"position": [
+				30.3157997131348,
+				-0.54376335695749,
+				88.3866424560547
+			],
+			"resource": "",
+			"rotation_y_deg": 214.373428344727,
+			"scale": 0.9334636926651,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_085",
+			"kind": "pine",
+			"position": [
+				31.3486557006836,
+				2.58552596458703,
+				112.636367797852
+			],
+			"resource": "",
+			"rotation_y_deg": 240.010772705078,
+			"scale": 0.923536479473114,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_086",
+			"kind": "pine",
+			"position": [
+				42.5806121826172,
+				-2.23708060466599,
+				72.8943099975586
+			],
+			"resource": "",
+			"rotation_y_deg": 267.879089355469,
+			"scale": 0.985038578510284,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_087",
+			"kind": "pine",
+			"position": [
+				81.5399017333984,
+				5.05385214047017,
+				128.114273071289
+			],
+			"resource": "",
+			"rotation_y_deg": 213.388732910156,
+			"scale": 0.996347904205322,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_088",
+			"kind": "pine",
+			"position": [
+				52.1625137329102,
+				2.01379927174391,
+				76.4750900268555
+			],
+			"resource": "",
+			"rotation_y_deg": 322.205047607422,
+			"scale": 1.00951600074768,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_089",
+			"kind": "pine",
+			"position": [
+				73.504638671875,
+				6.4692856688427,
+				120.834518432617
+			],
+			"resource": "",
+			"rotation_y_deg": 126.998603820801,
+			"scale": 1.02843570709229,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_090",
+			"kind": "pine",
+			"position": [
+				68.1497268676758,
+				5.50293009179383,
+				89.4950561523438
+			],
+			"resource": "",
+			"rotation_y_deg": 47.602783203125,
+			"scale": 1.08313179016113,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_091",
+			"kind": "pine",
+			"position": [
+				5.51256942749023,
+				-3.43692986581264,
+				50.1543388366699
+			],
+			"resource": "",
+			"rotation_y_deg": 140.0908203125,
+			"scale": 0.940043985843658,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_092",
+			"kind": "pine",
+			"position": [
+				-0.715988159179688,
+				-3.46319713800277,
+				73.9729156494141
+			],
+			"resource": "",
+			"rotation_y_deg": 148.137023925781,
+			"scale": 1.13268780708313,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_093",
+			"kind": "pine",
+			"position": [
+				73.1583557128906,
+				3.84794834829274,
+				44.1766242980957
+			],
+			"resource": "",
+			"rotation_y_deg": 156.291412353516,
+			"scale": 0.963425874710083,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_094",
+			"kind": "pine",
+			"position": [
+				17.7850532531738,
+				-0.481634701140655,
+				107.898101806641
+			],
+			"resource": "",
+			"rotation_y_deg": 81.3366928100586,
+			"scale": 0.877549111843109,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_095",
+			"kind": "pine",
+			"position": [
+				77.1386871337891,
+				4.84630205405499,
+				107.106384277344
+			],
+			"resource": "",
+			"rotation_y_deg": 211.152465820313,
+			"scale": 0.856917500495911,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_096",
+			"kind": "pine",
+			"position": [
+				52.9323501586914,
+				6.84309167593955,
+				90.9168701171875
+			],
+			"resource": "",
+			"rotation_y_deg": 23.8168067932129,
+			"scale": 0.848958730697632,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_097",
+			"kind": "pine",
+			"position": [
+				94.7726898193359,
+				4.28158988695729,
+				126.359191894531
+			],
+			"resource": "",
+			"rotation_y_deg": 67.441162109375,
+			"scale": 0.846861779689789,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_098",
+			"kind": "pine",
+			"position": [
+				61.9070701599121,
+				6.73035062926186,
+				94.3352813720703
+			],
+			"resource": "",
+			"rotation_y_deg": 351.51025390625,
+			"scale": 0.903106153011322,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_099",
+			"kind": "pine",
+			"position": [
+				11.9055404663086,
+				-1.48454355806369,
+				110.140579223633
+			],
+			"resource": "",
+			"rotation_y_deg": 261.297760009766,
+			"scale": 1.16428256034851,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_100",
+			"kind": "pine",
+			"position": [
+				62.5494995117188,
+				3.68719366237948,
+				49.6656341552734
+			],
+			"resource": "",
+			"rotation_y_deg": 5.40597724914551,
+			"scale": 0.955899596214294,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_101",
+			"kind": "pine",
+			"position": [
+				60.5302581787109,
+				4.54549341822141,
+				78.9323959350586
+			],
+			"resource": "",
+			"rotation_y_deg": 263.610687255859,
+			"scale": 1.04307782649994,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_102",
+			"kind": "pine",
+			"position": [
+				69.7188873291016,
+				4.13033797379928,
+				41.1394958496094
+			],
+			"resource": "",
+			"rotation_y_deg": 339.612854003906,
+			"scale": 0.978557765483856,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_103",
+			"kind": "pine",
+			"position": [
+				72.7652587890625,
+				5.70655086237401,
+				92.9715118408203
+			],
+			"resource": "",
+			"rotation_y_deg": 249.989471435547,
+			"scale": 0.931048274040222,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_104",
+			"kind": "pine",
+			"position": [
+				9.63238143920898,
+				-4.70777783899726,
+				61.7308197021484
+			],
+			"resource": "",
+			"rotation_y_deg": 113.045890808105,
+			"scale": 1.03182733058929,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_105",
+			"kind": "pine",
+			"position": [
+				77.5327606201172,
+				4.86259183595113,
+				113.683135986328
+			],
+			"resource": "",
+			"rotation_y_deg": 28.8950252532959,
+			"scale": 0.867618799209595,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_106",
+			"kind": "pine",
+			"position": [
+				33.401741027832,
+				-0.896826293219617,
+				82.3675537109375
+			],
+			"resource": "",
+			"rotation_y_deg": 310.058013916016,
+			"scale": 1.00250053405762,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_107",
+			"kind": "pine",
+			"position": [
+				30.1133785247803,
+				1.90058641209938,
+				95.8048400878906
+			],
+			"resource": "",
+			"rotation_y_deg": 232.436782836914,
+			"scale": 1.05347371101379,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_108",
+			"kind": "pine",
+			"position": [
+				5.51150894165039,
+				-2.49035244443093,
+				91.1110687255859
+			],
+			"resource": "",
+			"rotation_y_deg": 256.823028564453,
+			"scale": 1.19026041030884,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_109",
+			"kind": "pine",
+			"position": [
+				60.8431968688965,
+				5.60136735134729,
+				140.765655517578
+			],
+			"resource": "",
+			"rotation_y_deg": 74.1101303100586,
+			"scale": 1.08845293521881,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_110",
+			"kind": "pine",
+			"position": [
+				35.2520332336426,
+				1.27614087216868,
+				127.29093170166
+			],
+			"resource": "",
+			"rotation_y_deg": 9.77424621582031,
+			"scale": 0.963563799858093,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_111",
+			"kind": "pine",
+			"position": [
+				18.077507019043,
+				-2.93280463400823,
+				56.6253356933594
+			],
+			"resource": "",
+			"rotation_y_deg": 334.776275634766,
+			"scale": 0.880222141742706,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_112",
+			"kind": "pine",
+			"position": [
+				34.1831588745117,
+				-1.32400167841022,
+				78.0475769042969
+			],
+			"resource": "",
+			"rotation_y_deg": 101.797653198242,
+			"scale": 0.915982306003571,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_113",
+			"kind": "pine",
+			"position": [
+				50.022087097168,
+				5.80809489961078,
+				124.280052185059
+			],
+			"resource": "",
+			"rotation_y_deg": 130.003753662109,
+			"scale": 0.854144394397736,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_114",
+			"kind": "pine",
+			"position": [
+				62.5193099975586,
+				6.70242965824109,
+				100.151008605957
+			],
+			"resource": "",
+			"rotation_y_deg": 177.492889404297,
+			"scale": 0.911815285682678,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_115",
+			"kind": "pine",
+			"position": [
+				17.9460945129395,
+				-3.68396743150428,
+				133.738754272461
+			],
+			"resource": "",
+			"rotation_y_deg": 288.027008056641,
+			"scale": 0.984061598777771,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_116",
+			"kind": "pine",
+			"position": [
+				54.4292297363281,
+				4.85060736028128,
+				84.8919677734375
+			],
+			"resource": "",
+			"rotation_y_deg": 331.510772705078,
+			"scale": 1.15654897689819,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_117",
+			"kind": "pine",
+			"position": [
+				109.315795898438,
+				7.92856510740715,
+				104.173362731934
+			],
+			"resource": "",
+			"rotation_y_deg": 295.824188232422,
+			"scale": 1.19944190979004,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_118",
+			"kind": "pine",
+			"position": [
+				46.0643920898438,
+				2.91128459747129,
+				132.748550415039
+			],
+			"resource": "",
+			"rotation_y_deg": 335.300903320313,
+			"scale": 1.11481142044067,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_119",
+			"kind": "pine",
+			"position": [
+				100.414817810059,
+				-0.919919800449356,
+				45.6051597595215
+			],
+			"resource": "",
+			"rotation_y_deg": 256.0625,
+			"scale": 1.16007995605469,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_120",
+			"kind": "pine",
+			"position": [
+				88.4567260742188,
+				3.00474145219339,
+				50.4830703735352
+			],
+			"resource": "",
+			"rotation_y_deg": 322.306457519531,
+			"scale": 0.852738082408905,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_121",
+			"kind": "pine",
+			"position": [
+				13.0955810546875,
+				-4.24644566575437,
+				71.7854537963867
+			],
+			"resource": "",
+			"rotation_y_deg": 256.513458251953,
+			"scale": 0.964750111103058,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_122",
+			"kind": "pine",
+			"position": [
+				61.7334136962891,
+				6.47164568967689,
+				134.490051269531
+			],
+			"resource": "",
+			"rotation_y_deg": 162.786575317383,
+			"scale": 0.942046999931335,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_123",
+			"kind": "pine",
+			"position": [
+				29.3046474456787,
+				-2.18870473883177,
+				66.0412673950195
+			],
+			"resource": "",
+			"rotation_y_deg": 136.046035766602,
+			"scale": 1.09757268428802,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_124",
+			"kind": "pine",
+			"position": [
+				65.2505722045898,
+				7.19150536240897,
+				113.833511352539
+			],
+			"resource": "",
+			"rotation_y_deg": 155.959564208984,
+			"scale": 0.872686266899109,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_125",
+			"kind": "pine",
+			"position": [
+				28.6004486083984,
+				2.24626908379848,
+				109.220474243164
+			],
+			"resource": "",
+			"rotation_y_deg": 68.5879821777344,
+			"scale": 1.01095759868622,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_126",
+			"kind": "pine",
+			"position": [
+				51.1310997009277,
+				4.25814602263279,
+				132.953887939453
+			],
+			"resource": "",
+			"rotation_y_deg": 287.606231689453,
+			"scale": 1.04592156410217,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_127",
+			"kind": "pine",
+			"position": [
+				14.5949363708496,
+				-4.93852073171811,
+				65.5153961181641
+			],
+			"resource": "",
+			"rotation_y_deg": 185.481491088867,
+			"scale": 0.863329589366913,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_128",
+			"kind": "pine",
+			"position": [
+				36.8120498657227,
+				1.38499482057333,
+				137.305358886719
+			],
+			"resource": "",
+			"rotation_y_deg": 21.2061977386475,
+			"scale": 1.06154108047485,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_129",
+			"kind": "pine",
+			"position": [
+				6.5246696472168,
+				-3.57833199985627,
+				79.1266860961914
+			],
+			"resource": "",
+			"rotation_y_deg": 216.022048950195,
+			"scale": 0.83074951171875,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_130",
+			"kind": "pine",
+			"position": [
+				66.8219375610352,
+				4.71908655798453,
+				46.455924987793
+			],
+			"resource": "",
+			"rotation_y_deg": 102.713737487793,
+			"scale": 1.05674886703491,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_131",
+			"kind": "pine",
+			"position": [
+				84.5586166381836,
+				4.53803311893625,
+				134.941207885742
+			],
+			"resource": "",
+			"rotation_y_deg": 86.6184692382813,
+			"scale": 0.845460414886475,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_132",
+			"kind": "pine",
+			"position": [
+				39.1037406921387,
+				-2.50689515905281,
+				68.4847564697266
+			],
+			"resource": "",
+			"rotation_y_deg": 261.511138916016,
+			"scale": 0.895541787147522,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_133",
+			"kind": "pine",
+			"position": [
+				66.3959884643555,
+				4.02738315911066,
+				36.1168785095215
+			],
+			"resource": "",
+			"rotation_y_deg": 358.493408203125,
+			"scale": 0.846871137619019,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_134",
+			"kind": "pine",
+			"position": [
+				57.8997192382813,
+				4.76023214039226,
+				146.830108642578
+			],
+			"resource": "",
+			"rotation_y_deg": 213.245422363281,
+			"scale": 1.18569159507751,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_135",
+			"kind": "pine",
+			"position": [
+				50.7018623352051,
+				0.510520680831036,
+				69.4651718139648
+			],
+			"resource": "",
+			"rotation_y_deg": 263.321563720703,
+			"scale": 0.913305580615997,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_136",
+			"kind": "pine",
+			"position": [
+				24.6960678100586,
+				-2.21946572590313,
+				137.344131469727
+			],
+			"resource": "",
+			"rotation_y_deg": 302.683502197266,
+			"scale": 1.18017256259918,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_137",
+			"kind": "pine",
+			"position": [
+				38.8342170715332,
+				2.97648721839465,
+				92.7918243408203
+			],
+			"resource": "",
+			"rotation_y_deg": 317.787536621094,
+			"scale": 0.878741443157196,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_138",
+			"kind": "pine",
+			"position": [
+				73.1832580566406,
+				3.77982033760891,
+				33.6729583740234
+			],
+			"resource": "",
+			"rotation_y_deg": 343.217559814453,
+			"scale": 1.05870532989502,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_139",
+			"kind": "pine",
+			"position": [
+				77.6779479980469,
+				3.81326559205636,
+				46.9944686889648
+			],
+			"resource": "",
+			"rotation_y_deg": 296.200317382813,
+			"scale": 1.0068371295929,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_140",
+			"kind": "pine",
+			"position": [
+				57.0995178222656,
+				8.47478929589044,
+				119.032104492188
+			],
+			"resource": "",
+			"rotation_y_deg": 261.705200195313,
+			"scale": 0.89132159948349,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_141",
+			"kind": "pine",
+			"position": [
+				53.8837699890137,
+				7.07584417204037,
+				126.637512207031
+			],
+			"resource": "",
+			"rotation_y_deg": 35.1269111633301,
+			"scale": 0.832724928855896,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_142",
+			"kind": "pine",
+			"position": [
+				66.982048034668,
+				3.08699343898071,
+				53.6556968688965
+			],
+			"resource": "",
+			"rotation_y_deg": 227.717437744141,
+			"scale": 0.930994272232056,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_143",
+			"kind": "pine",
+			"position": [
+				-1.46550750732422,
+				-4.25332603137289,
+				65.1318054199219
+			],
+			"resource": "",
+			"rotation_y_deg": 248.326461791992,
+			"scale": 1.07107877731323,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_144",
+			"kind": "pine",
+			"position": [
+				49.3186492919922,
+				3.92352221155286,
+				146.36083984375
+			],
+			"resource": "",
+			"rotation_y_deg": 257.016235351563,
+			"scale": 1.15166425704956,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_145",
+			"kind": "pine",
+			"position": [
+				44.6680183410645,
+				6.66628147377121,
+				108.475791931152
+			],
+			"resource": "",
+			"rotation_y_deg": 356.454284667969,
+			"scale": 1.11116623878479,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_146",
+			"kind": "pine",
+			"position": [
+				34.5387115478516,
+				-0.150438703383374,
+				86.3518524169922
+			],
+			"resource": "",
+			"rotation_y_deg": 353.531127929688,
+			"scale": 0.890985727310181,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_147",
+			"kind": "pine",
+			"position": [
+				1.02028656005859,
+				-2.09888457050049,
+				103.129257202148
+			],
+			"resource": "",
+			"rotation_y_deg": 257.881286621094,
+			"scale": 0.907431542873383,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_148",
+			"kind": "pine",
+			"position": [
+				5.02878189086914,
+				-1.69672040558241,
+				102.435623168945
+			],
+			"resource": "",
+			"rotation_y_deg": 60.0484580993652,
+			"scale": 0.884153604507446,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_149",
+			"kind": "pine",
+			"position": [
+				94.7944030761719,
+				5.21724674444853,
+				56.9998359680176
+			],
+			"resource": "",
+			"rotation_y_deg": 141.146118164063,
+			"scale": 1.00006473064423,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_150",
+			"kind": "pine",
+			"position": [
+				76.495475769043,
+				7.14177731371904,
+				97.701042175293
+			],
+			"resource": "",
+			"rotation_y_deg": 254.626281738281,
+			"scale": 0.831134557723999,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_151",
+			"kind": "pine",
+			"position": [
+				73.3693084716797,
+				6.00478882509127,
+				75.10791015625
+			],
+			"resource": "",
+			"rotation_y_deg": 114.669509887695,
+			"scale": 1.03466749191284,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_152",
+			"kind": "pine",
+			"position": [
+				60.4363021850586,
+				8.44933158124843,
+				125.347366333008
+			],
+			"resource": "",
+			"rotation_y_deg": 117.080429077148,
+			"scale": 0.830670058727264,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_153",
+			"kind": "pine",
+			"position": [
+				67.4229049682617,
+				8.44569598128509,
+				130.198181152344
+			],
+			"resource": "",
+			"rotation_y_deg": 155.173126220703,
+			"scale": 0.891857743263245,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_154",
+			"kind": "pine",
+			"position": [
+				40.3568420410156,
+				-0.354652294058361,
+				79.2010650634766
+			],
+			"resource": "",
+			"rotation_y_deg": 55.1743927001953,
+			"scale": 1.1635377407074,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_155",
+			"kind": "pine",
+			"position": [
+				78.628791809082,
+				3.30810966620008,
+				36.3659973144531
+			],
+			"resource": "",
+			"rotation_y_deg": 140.784866333008,
+			"scale": 0.949790716171265,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_156",
+			"kind": "pine",
+			"position": [
+				95.6308746337891,
+				0.342014077467232,
+				48.69091796875
+			],
+			"resource": "",
+			"rotation_y_deg": 148.596862792969,
+			"scale": 0.886893272399902,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_157",
+			"kind": "pine",
+			"position": [
+				12.2480773925781,
+				-0.740697805769072,
+				94.8587493896484
+			],
+			"resource": "",
+			"rotation_y_deg": 74.9920501708984,
+			"scale": 1.10907828807831,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_158",
+			"kind": "pine",
+			"position": [
+				73.6431655883789,
+				3.0344039905976,
+				60.2110786437988
+			],
+			"resource": "",
+			"rotation_y_deg": 274.486907958984,
+			"scale": 1.18035268783569,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_159",
+			"kind": "pine",
+			"position": [
+				9.74204635620117,
+				-2.51850496948158,
+				45.0182914733887
+			],
+			"resource": "",
+			"rotation_y_deg": 301.585784912109,
+			"scale": 1.04054892063141,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "pine_160",
+			"kind": "pine",
+			"position": [
+				26.9195785522461,
+				2.45530658146935,
+				99.4115447998047
+			],
+			"resource": "",
+			"rotation_y_deg": 106.777336120605,
+			"scale": 0.920453011989594,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_001",
+			"kind": "stone",
+			"position": [
+				46.8478240966797,
+				-0.900290140774559,
+				66.6662673950195
+			],
+			"resource": "",
+			"rotation_y_deg": 115.186866760254,
+			"scale": 1.13569867610931,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_002",
+			"kind": "stone",
+			"position": [
+				24.215181350708,
+				-1.40414000874484,
+				57.4165077209473
+			],
+			"resource": "",
+			"rotation_y_deg": 77.7505035400391,
+			"scale": 1.06506180763245,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_003",
+			"kind": "stone",
+			"position": [
+				46.4883232116699,
+				-0.659988877692331,
+				61.7033233642578
+			],
+			"resource": "",
+			"rotation_y_deg": 64.6652450561523,
+			"scale": 1.06720995903015,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_004",
+			"kind": "stone",
+			"position": [
+				56.1395111083984,
+				0.166186723914274,
+				41.777229309082
+			],
+			"resource": "",
+			"rotation_y_deg": 239.256774902344,
+			"scale": 1.06235301494598,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_005",
+			"kind": "stone",
+			"position": [
+				110.550308227539,
+				8.52511952984244,
+				99.9472503662109
+			],
+			"resource": "",
+			"rotation_y_deg": 81.3026580810547,
+			"scale": 1.2677161693573,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_006",
+			"kind": "stone",
+			"position": [
+				76.8859329223633,
+				4.11568232007042,
+				64.3242492675781
+			],
+			"resource": "",
+			"rotation_y_deg": 306.308471679688,
+			"scale": 1.39877712726593,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_007",
+			"kind": "stone",
+			"position": [
+				120.800857543945,
+				8.48949537826276,
+				76.9243392944336
+			],
+			"resource": "",
+			"rotation_y_deg": 128.487991333008,
+			"scale": 1.19368839263916,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_008",
+			"kind": "stone",
+			"position": [
+				110.783706665039,
+				10.9590761213264,
+				83.321647644043
+			],
+			"resource": "",
+			"rotation_y_deg": 213.798156738281,
+			"scale": 1.3204345703125,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_009",
+			"kind": "stone",
+			"position": [
+				88.5331420898438,
+				4.33919539390954,
+				55.5242004394531
+			],
+			"resource": "",
+			"rotation_y_deg": 288.031188964844,
+			"scale": 1.23877203464508,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_010",
+			"kind": "stone",
+			"position": [
+				107.351737976074,
+				11.3824486986817,
+				80.6243667602539
+			],
+			"resource": "",
+			"rotation_y_deg": 253.349945068359,
+			"scale": 1.18959426879883,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_011",
+			"kind": "stone",
+			"position": [
+				85.7603759765625,
+				9.22489211768945,
+				94.1102676391602
+			],
+			"resource": "",
+			"rotation_y_deg": 99.3913497924805,
+			"scale": 1.21379005908966,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_012",
+			"kind": "stone",
+			"position": [
+				103.28441619873,
+				10.6168381943277,
+				93.9799194335938
+			],
+			"resource": "",
+			"rotation_y_deg": 164.454406738281,
+			"scale": 1.24378859996796,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_013",
+			"kind": "stone",
+			"position": [
+				95.6700057983398,
+				11.2979819651984,
+				72.8821029663086
+			],
+			"resource": "",
+			"rotation_y_deg": 125.933502197266,
+			"scale": 1.31111693382263,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_014",
+			"kind": "stone",
+			"position": [
+				86.7009048461914,
+				7.67428553019869,
+				99.3880310058594
+			],
+			"resource": "",
+			"rotation_y_deg": 196.47021484375,
+			"scale": 1.20911312103271,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_015",
+			"kind": "stone",
+			"position": [
+				110.587951660156,
+				7.7250705834624,
+				66.996826171875
+			],
+			"resource": "",
+			"rotation_y_deg": 39.450927734375,
+			"scale": 0.986459195613861,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_016",
+			"kind": "stone",
+			"position": [
+				75.318489074707,
+				6.88622355275747,
+				81.869140625
+			],
+			"resource": "",
+			"rotation_y_deg": 133.839645385742,
+			"scale": 1.18787503242493,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_017",
+			"kind": "stone",
+			"position": [
+				88.3229827880859,
+				6.5240466103284,
+				103.534194946289
+			],
+			"resource": "",
+			"rotation_y_deg": 310.191986083984,
+			"scale": 1.16818737983704,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_018",
+			"kind": "stone",
+			"position": [
+				90.1276702880859,
+				11.1391839448698,
+				88.6757278442383
+			],
+			"resource": "",
+			"rotation_y_deg": 75.9443893432617,
+			"scale": 0.98309463262558,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_019",
+			"kind": "stone",
+			"position": [
+				78.9443817138672,
+				5.39509853414224,
+				103.351509094238
+			],
+			"resource": "",
+			"rotation_y_deg": 210.478713989258,
+			"scale": 1.00107097625732,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_020",
+			"kind": "stone",
+			"position": [
+				117.88818359375,
+				9.76299428370131,
+				82.2461776733398
+			],
+			"resource": "",
+			"rotation_y_deg": 306.876281738281,
+			"scale": 1.18914175033569,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_021",
+			"kind": "stone",
+			"position": [
+				81.2340469360352,
+				6.85950059916054,
+				99.0276565551758
+			],
+			"resource": "",
+			"rotation_y_deg": 343.415588378906,
+			"scale": 1.12406420707703,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_022",
+			"kind": "stone",
+			"position": [
+				98.2166290283203,
+				8.00523068993141,
+				101.545227050781
+			],
+			"resource": "",
+			"rotation_y_deg": 278.329925537109,
+			"scale": 1.07167375087738,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_023",
+			"kind": "stone",
+			"position": [
+				82.0488967895508,
+				9.20976475232909,
+				83.4908218383789
+			],
+			"resource": "",
+			"rotation_y_deg": 160.247467041016,
+			"scale": 1.30414581298828,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_024",
+			"kind": "stone",
+			"position": [
+				96.2557144165039,
+				11.1772477512946,
+				92.2851715087891
+			],
+			"resource": "",
+			"rotation_y_deg": 356.883239746094,
+			"scale": 1.27653884887695,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_025",
+			"kind": "stone",
+			"position": [
+				124.783737182617,
+				8.02163743682446,
+				92.6930160522461
+			],
+			"resource": "",
+			"rotation_y_deg": 291.300445556641,
+			"scale": 1.10181224346161,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_026",
+			"kind": "stone",
+			"position": [
+				88.4868698120117,
+				11.2730225768786,
+				80.7643127441406
+			],
+			"resource": "",
+			"rotation_y_deg": 295.745666503906,
+			"scale": 1.14245665073395,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_027",
+			"kind": "stone",
+			"position": [
+				111.874153137207,
+				10.6723543020428,
+				79.1174850463867
+			],
+			"resource": "",
+			"rotation_y_deg": 210.413955688477,
+			"scale": 1.40215528011322,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_028",
+			"kind": "stone",
+			"position": [
+				86.8511657714844,
+				5.92144879153975,
+				62.6716041564941
+			],
+			"resource": "",
+			"rotation_y_deg": 303.257446289063,
+			"scale": 1.32025384902954,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_029",
+			"kind": "stone",
+			"position": [
+				77.1578140258789,
+				7.30005061151189,
+				93.7554626464844
+			],
+			"resource": "",
+			"rotation_y_deg": 80.2481307983398,
+			"scale": 1.07306468486786,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_030",
+			"kind": "stone",
+			"position": [
+				116.287506103516,
+				9.68483521804925,
+				77.8075408935547
+			],
+			"resource": "",
+			"rotation_y_deg": 58.8994483947754,
+			"scale": 1.08805394172668,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_031",
+			"kind": "stone",
+			"position": [
+				81.6698913574219,
+				8.25532359884815,
+				93.3268280029297
+			],
+			"resource": "",
+			"rotation_y_deg": 276.448150634766,
+			"scale": 1.09588539600372,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_032",
+			"kind": "stone",
+			"position": [
+				112.719772338867,
+				10.1818033633257,
+				88.4834518432617
+			],
+			"resource": "",
+			"rotation_y_deg": 165.151092529297,
+			"scale": 1.34654879570007,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_033",
+			"kind": "stone",
+			"position": [
+				115.610305786133,
+				8.26343766746375,
+				104.670295715332
+			],
+			"resource": "",
+			"rotation_y_deg": 35.1284637451172,
+			"scale": 1.14347732067108,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_034",
+			"kind": "stone",
+			"position": [
+				94.4329986572266,
+				9.39127743903435,
+				97.6327438354492
+			],
+			"resource": "",
+			"rotation_y_deg": 257.078491210938,
+			"scale": 1.04897654056549,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_035",
+			"kind": "stone",
+			"position": [
+				104.298866271973,
+				9.61685251151847,
+				68.3405456542969
+			],
+			"resource": "",
+			"rotation_y_deg": 146.823806762695,
+			"scale": 1.18590009212494,
+			"strikes": 0
+		},
+		{
+			"asset": "",
+			"capacity": 0,
+			"harvestable": false,
+			"id": "stone_036",
+			"kind": "stone",
+			"position": [
+				91.2701263427734,
+				9.4113289197053,
+				68.7848129272461
+			],
+			"resource": "",
+			"rotation_y_deg": 204.316452026367,
+			"scale": 1.21223855018616,
+			"strikes": 0
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"harvestable": true,
+			"id": "stone_037",
+			"kind": "stone",
+			"position": [
+				93.7495727539063,
+				6.9652362991764,
+				103.435134887695
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 313.668823242188,
+			"scale": 1.31010437011719,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"harvestable": true,
+			"id": "stone_038",
+			"kind": "stone",
+			"position": [
+				104.746841430664,
+				11.406824144845,
+				76.1100921630859
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 150.015060424805,
+			"scale": 1.03999769687653,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"harvestable": true,
+			"id": "stone_039",
+			"kind": "stone",
+			"position": [
+				99.01416015625,
+				8.3112218819708,
+				64.8063430786133
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 263.766632080078,
+			"scale": 1.07074081897736,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"harvestable": true,
+			"id": "stone_040",
+			"kind": "stone",
+			"position": [
+				105.624000549316,
+				8.38047809201988,
+				100.014549255371
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 108.864616394043,
+			"scale": 1.41581273078918,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_001",
+			"kind": "iron",
+			"position": [
+				121.823837280273,
+				8.50525844747968,
+				115.72021484375
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 145.842025756836,
+			"scale": 1.04194641113281,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_002",
+			"kind": "iron",
+			"position": [
+				139.682479858398,
+				8.0579492584002,
+				104.667045593262
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 313.932250976563,
+			"scale": 1.0069580078125,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_003",
+			"kind": "iron",
+			"position": [
+				133.559371948242,
+				9.0361609520384,
+				101.46573638916
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 223.738677978516,
+			"scale": 0.984408736228943,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_004",
+			"kind": "iron",
+			"position": [
+				118.558586120605,
+				6.64682141186233,
+				121.6318359375
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 0.410289794206619,
+			"scale": 1.042764544487,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_005",
+			"kind": "iron",
+			"position": [
+				111.743896484375,
+				7.35515021669636,
+				111.357643127441
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 1.53733277320862,
+			"scale": 1.15499317646027,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_006",
+			"kind": "iron",
+			"position": [
+				137.21305847168,
+				8.6404589125048,
+				110.087280273438
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 159.792694091797,
+			"scale": 1.04904294013977,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_007",
+			"kind": "iron",
+			"position": [
+				124.837837219238,
+				7.3256827099084,
+				122.070518493652
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 112.49633026123,
+			"scale": 0.982162594795227,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"harvestable": true,
+			"id": "iron_008",
+			"kind": "iron",
+			"position": [
+				140.178298950195,
+				8.26637522248521,
+				114.409072875977
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 321.0830078125,
+			"scale": 1.04710423946381,
+			"strikes": 3
+		}
+	],
+	"scene": "res://labs/world_lab/world_lab.tscn",
+	"schema_version": 1,
+	"seed": 20261212,
+	"zones": {
+		"clearing": {
+			"center": [
+				38.0,
+				44.0
+			],
+			"radius": 24.0
+		},
+		"forest": {
+			"center": [
+				55.0,
+				86.0
+			],
+			"radius": 62.0
+		},
+		"iron": {
+			"center": [
+				128.0,
+				108.0
+			],
+			"radius": 18.0
+		},
+		"refuge": {
+			"center": [
+				50.0,
+				48.0
+			],
+			"radius": 12.0
+		},
+		"rocky": {
+			"center": [
+				98.0,
+				82.0
+			],
+			"radius": 32.0
+		},
+		"spawn": {
+			"center": [
+				0.0,
+				12.0
+			],
+			"radius": 9.0
+		}
+	}
+}

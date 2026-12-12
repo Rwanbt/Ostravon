@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Gradient" id="Gradient_jejrm"]
+colors = PackedColorArray(0.78, 0.78, 0.78, 1, 1.06, 1.06, 1.06, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wd0ry"]
+noise_type = 0
+seed = 20261303
+frequency = 0.09
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_n50vb"]
+noise = SubResource("FastNoiseLite_wd0ry")
+color_ramp = SubResource("Gradient_jejrm")
+seamless = true
+
+[resource]
+resource_name = "WorldLabGround"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("NoiseTexture2D_n50vb")
+roughness = 0.95
+uv1_scale = Vector3(0.22, 0.22, 0.22)
+uv1_triplanar = true
+uv1_world_triplanar = true

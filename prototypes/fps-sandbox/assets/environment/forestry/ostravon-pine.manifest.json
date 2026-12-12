@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "contract": "tree-v1",
+  "asset_id": "ostravon-pine",
+  "display_name": "Pin",
+  "models": {
+    "standing": "res://assets/environment/forestry/ostravon-pine-intact.glb",
+    "falling_reference": "res://assets/environment/forestry/ostravon-pine-falling.glb"
+  },
+  "nodes": {
+    "standing_trunk": "Trunk intact"
+  },
+  "surfaces": {
+    "bark": 0,
+    "end_grain": 1,
+    "long_grain": 2
+  },
+  "geometry": {
+    "height_m": 7.7,
+    "base_radius_m": 0.255,
+    "aim_radius_m": 0.19,
+    "chop_zone": {
+      "bottom_m": 0.0,
+      "top_m": 2.4
+    },
+    "hinge_z_m": 0.47,
+    "crown_start_m": 2.22,
+    "fall_body_offset_godot_m": [
+      0.060719,
+      2.52,
+      0.040492
+    ],
+    "falling_origin_blender_m": [
+      0.060719,
+      -0.040492,
+      2.52
+    ]
+  },
+  "topology": {
+    "trunk_rings": 14,
+    "trunk_sectors": 32,
+    "axis": "y_up",
+    "root": "ground"
+  },
+  "provenance": {
+    "producer": "Asset Factory",
+    "pack": "harvest-construction-v01",
+    "note": "aim_radius_m and chop_zone.top_m pin the legacy constants of physical_timber.gd so the shipped pine keeps its exact feel."
+  }
+}

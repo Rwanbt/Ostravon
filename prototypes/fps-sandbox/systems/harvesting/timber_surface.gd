@@ -1,7 +1,8 @@
 extends RefCounted
 
 const ROW_SPACING := 0.032
-const DENSE_HEIGHT := TrunkDamageGrid.TRUNK_TOP + 0.22
+## Rows are refined near the cut band: follows the trunk's own chop zone.
+var _dense_height := TrunkDamageGrid.TRUNK_TOP + 0.22
 const SEAM_OFFSET := 0.085
 
 var _heights: Array[float] = []
@@ -10,7 +11,9 @@ var _bark: ShaderMaterial
 var _end_grain: Material
 
 
-func _init(source: Mesh, fresh_grain: Material) -> void:
+# Surface indices come from the tree contract: a variant may order its
+# materials differently, and positional guesses would paint the cut wrong.
+func _init(source: Mesh, fresh_grain: Material, bark_index: int = 0, end_index: int = 1) -> void:
 	var rows := {}
 	var vertices: PackedVector3Array = source.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for vertex in vertices:
@@ -25,9 +28,9 @@ func _init(source: Mesh, fresh_grain: Material) -> void:
 		row.sort_custom(func(a: Vector3, b: Vector3) -> bool:
 			return _angle(a - center) < _angle(b - center))
 		_rings.append(PackedVector3Array(row))
-	var bark := source.surface_get_material(0) as StandardMaterial3D
+	var bark := source.surface_get_material(bark_index) as StandardMaterial3D
 	var grain := fresh_grain as StandardMaterial3D
-	_end_grain = source.surface_get_material(1)
+	_end_grain = source.surface_get_material(end_index)
 	_bark = ShaderMaterial.new()
 	_bark.shader = preload("res://systems/harvesting/timber_surface.gdshader")
 	_bark.set_shader_parameter("bark", bark.albedo_texture)
@@ -50,6 +53,19 @@ func top() -> float:
 	return _heights.back()
 
 
+## Structure of the source trunk, checked against the contract before any cut:
+## a different ring layout would make the rebuilt meshes meaningless.
+func topology() -> Dictionary:
+	var sectors := 0
+	var uniform := true
+	for row in _rings:
+		if sectors == 0:
+			sectors = row.size()
+		elif row.size() != sectors:
+			uniform = false
+	return {"rings": _heights.size(), "sectors": sectors, "uniform": uniform}
+
+
 func ring(height: float) -> PackedVector3Array:
 	var upper := clampi(_heights.bsearch(height), 1, _heights.size() - 1)
 	var weight := inverse_lerp(_heights[upper - 1], _heights[upper], height)
@@ -63,7 +79,19 @@ func center(height: float) -> Vector3:
 	return _average(Array(ring(height)))
 
 
+## Real bark distance from the trunk axis at that height: the aim tolerance
+## follows the actual profile instead of a single shipped radius.
+func bark_radius(height: float) -> float:
+	var row := ring(clampf(height, _heights.front(), _heights.back()))
+	var middle := _average(Array(row))
+	var radius := 0.0
+	for point in row:
+		radius = maxf(radius, Vector2(point.x - middle.x, point.z - middle.z).length())
+	return radius
+
+
 func build(bottom: float, limit: float, origin: Vector3, grid: TrunkDamageGrid) -> ArrayMesh:
+	_dense_height = grid.top + 0.22
 	var heights := PackedFloat32Array([bottom])
 	for height in _heights:
 		if height > bottom + 0.0001 and height < limit - 0.0001:
@@ -75,7 +103,7 @@ func build(bottom: float, limit: float, origin: Vector3, grid: TrunkDamageGrid) 
 	for index in range(heights.size() - 1):
 		var height := heights[index]
 		var span := heights[index + 1] - height
-		var steps := ceili(span / ROW_SPACING) if height < DENSE_HEIGHT and not wounds.is_empty() else 1
+		var steps := ceili(span / ROW_SPACING) if height < _dense_height and not wounds.is_empty() else 1
 		for step in steps:
 			_add_row(height + span * step / steps, wounds, points, exposure)
 	_add_row(limit, wounds, points, exposure)

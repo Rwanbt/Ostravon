@@ -147,22 +147,38 @@ func drop_snapshot(drop_id: int) -> Dictionary:
 
 
 # Reuses the active crosshair, plus line of sight and reach from the actor's eye.
-func tool_hit(reach: float) -> Dictionary:
+func tool_hit(reach: float, trace: Variant = null) -> Dictionary:
 	var camera := _aim_camera()
 	if camera == null or _camera == null:
+		if trace != null:
+			trace["result"] = "missing aim camera or actor eye"
 		return {}
 	var origin := _aim_origin(camera)
-	var hit := _ray(origin, origin - camera.global_basis.z * reach, WORLD_LAYER)
+	var end := origin - camera.global_basis.z * reach
+	var hit := _ray(origin, end, WORLD_LAYER)
+	if trace != null:
+		trace.merge({"from": origin, "to": end, "raw_collider": hit.get("collider")}, true)
 	if hit.is_empty():
+		if trace != null:
+			trace["result"] = "ray missed"
 		return {}
 	var point: Vector3 = hit["position"]
 	var eye := _camera.global_position
 	var distance := eye.distance_to(point)
+	if trace != null:
+		trace.merge({"point": point, "eye": eye, "distance": distance}, true)
 	if distance > reach:
+		if trace != null:
+			trace["result"] = "contact beyond reach from actor eye"
 		return {}
 	var sight := _ray(eye, point.lerp(eye, -0.02), WORLD_LAYER)
 	if sight.get("collider") != hit["collider"]:
+		if trace != null:
+			trace["result"] = "actor eye has no clear line to collider"
+			trace["eye_collider"] = sight.get("collider")
 		return {}
+	if trace != null:
+		trace["result"] = "reachable"
 	hit["distance"] = distance
 	return hit
 

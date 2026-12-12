@@ -1,0 +1,8088 @@
+{
+	"counts": {
+		"deposits": 12,
+		"harvestable": 18,
+		"logs": 12,
+		"pines": 380,
+		"stones": 40,
+		"stumps": 8,
+		"timber": 6,
+		"variants": [
+			89,
+			78,
+			213
+		]
+	},
+	"generator": "res://labs/world_lab_v02/world_lab_v02_generator.gd",
+	"map_size_m": 512.0,
+	"placements": [
+		{
+			"center_height": 2.65809392929077,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_001",
+			"kind": "stone",
+			"lowest_height": 2.28386378288269,
+			"position": [
+				58.6615295410156,
+				2.06386378288269,
+				57.9461097717285
+			],
+			"rotation_y_deg": 285.855010986328,
+			"scale": 1.34047210216522
+		},
+		{
+			"center_height": 9.71596717834473,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_002",
+			"kind": "stone",
+			"lowest_height": 9.258620262146,
+			"position": [
+				102.410873413086,
+				9.038620262146,
+				68.0059432983398
+			],
+			"rotation_y_deg": 261.957244873047,
+			"scale": 1.46441125869751
+		},
+		{
+			"center_height": 10.7139682769775,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_003",
+			"kind": "stone",
+			"lowest_height": 10.3947315216064,
+			"position": [
+				86.1210098266602,
+				10.1747315216064,
+				82.7110366821289
+			],
+			"rotation_y_deg": 114.821975708008,
+			"scale": 0.921207785606384
+		},
+		{
+			"center_height": -2.35966539382935,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_004",
+			"kind": "stone",
+			"lowest_height": -2.35966539382935,
+			"position": [
+				14.8044509887695,
+				-2.57966539382935,
+				45.1070709228516
+			],
+			"rotation_y_deg": 351.033874511719,
+			"scale": 1.37323880195618
+		},
+		{
+			"center_height": 11.3326072692871,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_005",
+			"kind": "stone",
+			"lowest_height": 11.3326072692871,
+			"position": [
+				89.8134002685547,
+				11.1126072692871,
+				84.2405395507813
+			],
+			"rotation_y_deg": 155.616851806641,
+			"scale": 1.47595036029816
+		},
+		{
+			"center_height": 4.77575254440308,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_006",
+			"kind": "stone",
+			"lowest_height": 4.57982873916626,
+			"position": [
+				87.1964569091797,
+				4.35982873916626,
+				57.5806884765625
+			],
+			"rotation_y_deg": 269.648284912109,
+			"scale": 1.26787233352661
+		},
+		{
+			"center_height": 3.56534743309021,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_007",
+			"kind": "stone",
+			"lowest_height": 3.48625683784485,
+			"position": [
+				62.9050827026367,
+				3.26625683784485,
+				38.5403366088867
+			],
+			"rotation_y_deg": 54.4600982666016,
+			"scale": 1.14883613586426
+		},
+		{
+			"center_height": 11.5187873840332,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_008",
+			"kind": "stone",
+			"lowest_height": 11.5187873840332,
+			"position": [
+				103.341377258301,
+				11.2987873840332,
+				79.7655868530273
+			],
+			"rotation_y_deg": 118.880599975586,
+			"scale": 1.16933929920197
+		},
+		{
+			"center_height": 8.13785648345947,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_009",
+			"kind": "stone",
+			"lowest_height": 7.96500301361084,
+			"position": [
+				122.329383850098,
+				7.74500301361084,
+				76.686882019043
+			],
+			"rotation_y_deg": 42.3021545410156,
+			"scale": 1.05715847015381
+		},
+		{
+			"center_height": 0.316274791955948,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_010",
+			"kind": "stone",
+			"lowest_height": 0.113385871052742,
+			"position": [
+				15.7674369812012,
+				-0.106614128947258,
+				34.3324890136719
+			],
+			"rotation_y_deg": 101.810760498047,
+			"scale": 0.942278385162354
+		},
+		{
+			"center_height": 10.6680841445923,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_011",
+			"kind": "stone",
+			"lowest_height": 10.6447048187256,
+			"position": [
+				112.129951477051,
+				10.4247048187256,
+				80.0571136474609
+			],
+			"rotation_y_deg": 292.447937011719,
+			"scale": 1.16997945308685
+		},
+		{
+			"center_height": 5.949387550354,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_012",
+			"kind": "stone",
+			"lowest_height": 5.4854154586792,
+			"position": [
+				85.6953353881836,
+				5.2654154586792,
+				103.533020019531
+			],
+			"rotation_y_deg": 236.165069580078,
+			"scale": 1.50761210918427
+		},
+		{
+			"center_height": -2.62475728988647,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_013",
+			"kind": "stone",
+			"lowest_height": -3.07596302032471,
+			"position": [
+				19.3912963867188,
+				-3.29596302032471,
+				55.2666282653809
+			],
+			"rotation_y_deg": 140.334609985352,
+			"scale": 1.00700008869171
+		},
+		{
+			"center_height": 10.4063682556152,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_014",
+			"kind": "stone",
+			"lowest_height": 10.2847166061401,
+			"position": [
+				86.7795715332031,
+				10.0647166061401,
+				87.6602401733398
+			],
+			"rotation_y_deg": 319.137939453125,
+			"scale": 1.14713740348816
+		},
+		{
+			"center_height": 6.54091167449951,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_015",
+			"kind": "stone",
+			"lowest_height": 6.54091167449951,
+			"position": [
+				74.9548721313477,
+				6.32091167449951,
+				81.0508880615234
+			],
+			"rotation_y_deg": 51.8212432861328,
+			"scale": 1.45304691791534
+		},
+		{
+			"center_height": -0.235006436705589,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_016",
+			"kind": "stone",
+			"lowest_height": -0.414431035518646,
+			"position": [
+				36.5706634521484,
+				-0.634431035518646,
+				27.4231758117676
+			],
+			"rotation_y_deg": 159.238616943359,
+			"scale": 1.37924563884735
+		},
+		{
+			"center_height": 6.42878532409668,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_017",
+			"kind": "stone",
+			"lowest_height": 6.03690385818481,
+			"position": [
+				116.596839904785,
+				5.81690385818481,
+				68.7706527709961
+			],
+			"rotation_y_deg": 340.346649169922,
+			"scale": 1.12473857402802
+		},
+		{
+			"center_height": 6.54450511932373,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_018",
+			"kind": "stone",
+			"lowest_height": 6.16821718215942,
+			"position": [
+				72.1204147338867,
+				5.94821718215942,
+				87.2960205078125
+			],
+			"rotation_y_deg": 177.223190307617,
+			"scale": 0.999369621276855
+		},
+		{
+			"center_height": -0.439717561006546,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_019",
+			"kind": "stone",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				43.4210166931152,
+				-0.659717561006546,
+				35.1905479431152
+			],
+			"rotation_y_deg": 312.869140625,
+			"scale": 0.967162311077118
+		},
+		{
+			"center_height": 9.00624179840088,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_020",
+			"kind": "stone",
+			"lowest_height": 8.65154361724854,
+			"position": [
+				82.0465850830078,
+				8.43154361724853,
+				87.4570922851563
+			],
+			"rotation_y_deg": 315.574798583984,
+			"scale": 1.40667057037354
+		},
+		{
+			"center_height": 4.93989896774292,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_021",
+			"kind": "stone",
+			"lowest_height": 4.78572225570679,
+			"position": [
+				69.6228485107422,
+				4.56572225570679,
+				97.82080078125
+			],
+			"rotation_y_deg": 338.807220458984,
+			"scale": 1.14876914024353
+		},
+		{
+			"center_height": -0.58029305934906,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_022",
+			"kind": "stone",
+			"lowest_height": -0.801271140575409,
+			"position": [
+				21.5880737304688,
+				-1.02127114057541,
+				44.415283203125
+			],
+			"rotation_y_deg": 115.132537841797,
+			"scale": 1.21501767635345
+		},
+		{
+			"center_height": 10.3747463226318,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_023",
+			"kind": "stone",
+			"lowest_height": 10.1875171661377,
+			"position": [
+				112.877052307129,
+				9.96751716613769,
+				88.1048355102539
+			],
+			"rotation_y_deg": 150.763534545898,
+			"scale": 1.22833228111267
+		},
+		{
+			"center_height": 11.3297462463379,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_024",
+			"kind": "stone",
+			"lowest_height": 11.2185716629028,
+			"position": [
+				108.539855957031,
+				10.9985716629028,
+				84.1873397827148
+			],
+			"rotation_y_deg": 353.421813964844,
+			"scale": 1.52525401115417
+		},
+		{
+			"center_height": 5.09430408477783,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_025",
+			"kind": "stone",
+			"lowest_height": 4.63447856903076,
+			"position": [
+				54.9189682006836,
+				4.41447856903076,
+				27.7893924713135
+			],
+			"rotation_y_deg": 182.655380249023,
+			"scale": 1.38004302978516
+		},
+		{
+			"center_height": 9.64057350158691,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_026",
+			"kind": "stone",
+			"lowest_height": 9.2155179977417,
+			"position": [
+				106.155181884766,
+				8.9955179977417,
+				69.4689025878906
+			],
+			"rotation_y_deg": 17.0422687530518,
+			"scale": 1.12023937702179
+		},
+		{
+			"center_height": 3.43710422515869,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_027",
+			"kind": "stone",
+			"lowest_height": 3.06396198272705,
+			"position": [
+				70.5083770751953,
+				2.84396198272705,
+				60.7799530029297
+			],
+			"rotation_y_deg": 160.839721679688,
+			"scale": 1.21103286743164
+		},
+		{
+			"center_height": -0.439717561006546,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_028",
+			"kind": "stone",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				33.0137023925781,
+				-0.659717561006546,
+				52.8369598388672
+			],
+			"rotation_y_deg": 261.332214355469,
+			"scale": 1.35027503967285
+		},
+		{
+			"center_height": 7.24242401123047,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_029",
+			"kind": "stone",
+			"lowest_height": 7.10683155059814,
+			"position": [
+				76.3894958496094,
+				6.88683155059814,
+				88.3925704956055
+			],
+			"rotation_y_deg": 77.5802383422852,
+			"scale": 1.40612459182739
+		},
+		{
+			"center_height": 10.0798177719116,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_030",
+			"kind": "stone",
+			"lowest_height": 9.93297481536865,
+			"position": [
+				116.469543457031,
+				9.71297481536865,
+				83.7297210693359
+			],
+			"rotation_y_deg": 269.258972167969,
+			"scale": 1.38521802425385
+		},
+		{
+			"center_height": -0.769368350505829,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_031",
+			"kind": "stone",
+			"lowest_height": -1.05352532863617,
+			"position": [
+				40.6297378540039,
+				-1.27352532863617,
+				63.6540870666504
+			],
+			"rotation_y_deg": 12.9386596679688,
+			"scale": 0.85474568605423
+		},
+		{
+			"center_height": 8.96718978881836,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_032",
+			"kind": "stone",
+			"lowest_height": 8.87537002563477,
+			"position": [
+				120.302490234375,
+				8.65537002563477,
+				89.1539993286133
+			],
+			"rotation_y_deg": 151.032211303711,
+			"scale": 1.14046335220337
+		},
+		{
+			"center_height": 5.37308788299561,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_033",
+			"kind": "stone",
+			"lowest_height": 5.18310213088989,
+			"position": [
+				98.4238739013672,
+				4.96310213088989,
+				110.337768554688
+			],
+			"rotation_y_deg": 157.627624511719,
+			"scale": 0.876052141189575
+		},
+		{
+			"center_height": -0.401037454605103,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_034",
+			"kind": "stone",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				53.4216766357422,
+				-0.659717561006546,
+				38.2539024353027
+			],
+			"rotation_y_deg": 331.383483886719,
+			"scale": 1.06133198738098
+		},
+		{
+			"center_height": 11.2447280883789,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_035",
+			"kind": "stone",
+			"lowest_height": 11.0527305603027,
+			"position": [
+				97.5621566772461,
+				10.8327305603027,
+				92.5730819702148
+			],
+			"rotation_y_deg": 94.3142013549805,
+			"scale": 1.11086940765381
+		},
+		{
+			"center_height": 5.62525796890259,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_036",
+			"kind": "stone",
+			"lowest_height": 5.55977010726929,
+			"position": [
+				69.3128204345703,
+				5.33977010726929,
+				83.380126953125
+			],
+			"rotation_y_deg": 209.006164550781,
+			"scale": 1.41457390785217
+		},
+		{
+			"center_height": -0.439717561006546,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_037",
+			"kind": "stone",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				27.9970703125,
+				-0.659717561006546,
+				47.9849014282227
+			],
+			"rotation_y_deg": 283.45947265625,
+			"scale": 1.13587832450867
+		},
+		{
+			"center_height": 9.10658073425293,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_038",
+			"kind": "stone",
+			"lowest_height": 9.05692672729492,
+			"position": [
+				123.800109863281,
+				8.83692672729492,
+				85.5243835449219
+			],
+			"rotation_y_deg": 103.840797424316,
+			"scale": 1.42325615882874
+		},
+		{
+			"center_height": 9.5339994430542,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_039",
+			"kind": "stone",
+			"lowest_height": 9.39467906951904,
+			"position": [
+				116.209083557129,
+				9.17467906951904,
+				90.4629669189453
+			],
+			"rotation_y_deg": 174.005096435547,
+			"scale": 1.44594991207123
+		},
+		{
+			"center_height": -1.33486723899841,
+			"footprint_m": 0.7,
+			"harvestable": false,
+			"id": "stone_040",
+			"kind": "stone",
+			"lowest_height": -1.9830995798111,
+			"position": [
+				20.0012588500977,
+				-2.2030995798111,
+				50.9200744628906
+			],
+			"rotation_y_deg": 274.385406494141,
+			"scale": 1.01001417636871
+		},
+		{
+			"center_height": -5.11714267730713,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.13498375415802,
+			"id": "pine_001",
+			"kind": "pine",
+			"lowest_height": -5.11714267730713,
+			"position": [
+				-6.54168224334717,
+				-5.16714267730713,
+				67.6733703613281
+			],
+			"rotation_y_deg": 266.872924804688,
+			"scale": 1.27274085168822,
+			"trunk_radius": 0.274459799528122,
+			"variant": 2
+		},
+		{
+			"center_height": 6.58330202102661,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.08859548568726,
+			"id": "pine_002",
+			"kind": "pine",
+			"lowest_height": 6.3715295791626,
+			"position": [
+				-85.3430709838867,
+				6.3215295791626,
+				49.9489555358887
+			],
+			"rotation_y_deg": 34.7085418701172,
+			"scale": 1.47057358540065,
+			"trunk_radius": 0.317121376991272,
+			"variant": 2
+		},
+		{
+			"center_height": 1.58986282348633,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.35672793388367,
+			"id": "pine_003",
+			"kind": "pine",
+			"lowest_height": 1.19788885116577,
+			"position": [
+				-71.1640014648438,
+				1.14788885116577,
+				3.75955200195313
+			],
+			"rotation_y_deg": 275.562866210938,
+			"scale": 1.52619934321157,
+			"trunk_radius": 0.329116775989532,
+			"variant": 2
+		},
+		{
+			"center_height": 11.5678176879883,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.36021327972412,
+			"id": "pine_004",
+			"kind": "pine",
+			"lowest_height": 11.5678176879883,
+			"position": [
+				143.463714599609,
+				11.5178176879883,
+				35.1372413635254
+			],
+			"rotation_y_deg": 68.7669982910156,
+			"scale": 1.52692240006244,
+			"trunk_radius": 0.329272699356079,
+			"variant": 2
+		},
+		{
+			"center_height": -1.87340700626373,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.7977123260498,
+			"id": "pine_005",
+			"kind": "pine",
+			"lowest_height": -1.87691962718964,
+			"position": [
+				-20.8176097869873,
+				-1.92691962718964,
+				125.757698059082
+			],
+			"rotation_y_deg": 252.835433959961,
+			"scale": 2.38695879111869,
+			"trunk_radius": 0.393581867218018,
+			"variant": 1
+		},
+		{
+			"center_height": 6.33888673782349,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.5995897769928,
+			"id": "pine_006",
+			"kind": "pine",
+			"lowest_height": 6.32898664474487,
+			"position": [
+				-61.6072235107422,
+				6.27898664474487,
+				85.8926696777344
+			],
+			"rotation_y_deg": 201.339828491211,
+			"scale": 0.850674382452743,
+			"trunk_radius": 0.295244805812836,
+			"variant": 0
+		},
+		{
+			"center_height": 4.15136384963989,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.63888711929321,
+			"id": "pine_007",
+			"kind": "pine",
+			"lowest_height": 4.13243389129639,
+			"position": [
+				88.3179397583008,
+				4.08243389129639,
+				119.301719665527
+			],
+			"rotation_y_deg": 10.2141485214233,
+			"scale": 1.37727876471465,
+			"trunk_radius": 0.297002844810486,
+			"variant": 2
+		},
+		{
+			"center_height": 5.96193885803223,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.94526557922363,
+			"id": "pine_008",
+			"kind": "pine",
+			"lowest_height": 5.71863985061646,
+			"position": [
+				74.6300964355469,
+				5.66863985061646,
+				118.164947509766
+			],
+			"rotation_y_deg": 179.872085571289,
+			"scale": 1.15302746528425,
+			"trunk_radius": 0.400182933807373,
+			"variant": 0
+		},
+		{
+			"center_height": -0.229837417602539,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.23175895214081,
+			"id": "pine_009",
+			"kind": "pine",
+			"lowest_height": -0.525605201721191,
+			"position": [
+				-63.1840133666992,
+				-0.575605201721191,
+				-11.7938346862793
+			],
+			"rotation_y_deg": 163.42431640625,
+			"scale": 1.29281747337763,
+			"trunk_radius": 0.278789216279984,
+			"variant": 2
+		},
+		{
+			"center_height": -0.247747749090195,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.04901204109192,
+			"id": "pine_010",
+			"kind": "pine",
+			"lowest_height": -0.247747749090195,
+			"position": [
+				15.4575119018555,
+				-0.297747749090195,
+				103.625801086426
+			],
+			"rotation_y_deg": 104.370574951172,
+			"scale": 1.64119283899684,
+			"trunk_radius": 0.270613696575165,
+			"variant": 1
+		},
+		{
+			"center_height": 4.41165494918823,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.87075412273407,
+			"id": "pine_011",
+			"kind": "pine",
+			"lowest_height": 4.41165494918823,
+			"position": [
+				-39.8978652954102,
+				4.36165494918823,
+				79.4256439208984
+			],
+			"rotation_y_deg": 286.419494628906,
+			"scale": 1.86414448973451,
+			"trunk_radius": 0.30737584233284,
+			"variant": 1
+		},
+		{
+			"center_height": 7.64394521713257,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.74756484031677,
+			"id": "pine_012",
+			"kind": "pine",
+			"lowest_height": 7.64394521713257,
+			"position": [
+				52.9088096618652,
+				7.59394521713257,
+				94.5766372680664
+			],
+			"rotation_y_deg": 112.525085449219,
+			"scale": 1.81473718125447,
+			"trunk_radius": 0.391338427066803,
+			"variant": 2
+		},
+		{
+			"center_height": -4.12395429611206,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.54885883331299,
+			"id": "pine_013",
+			"kind": "pine",
+			"lowest_height": -4.41311883926392,
+			"position": [
+				7.9702033996582,
+				-4.46311883926392,
+				62.9769401550293
+			],
+			"rotation_y_deg": 108.54093170166,
+			"scale": 1.3586018322294,
+			"trunk_radius": 0.292975263595581,
+			"variant": 2
+		},
+		{
+			"center_height": 0.475955456495285,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.16980032920837,
+			"id": "pine_014",
+			"kind": "pine",
+			"lowest_height": 0.149440795183182,
+			"position": [
+				112.811981201172,
+				0.0994407951831818,
+				32.5887222290039
+			],
+			"rotation_y_deg": 241.167373657227,
+			"scale": 0.924173421902897,
+			"trunk_radius": 0.320754225254059,
+			"variant": 0
+		},
+		{
+			"center_height": -0.446258187294006,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.68095097541809,
+			"id": "pine_015",
+			"kind": "pine",
+			"lowest_height": -0.724165499210358,
+			"position": [
+				-55.0737495422363,
+				-0.774165499210358,
+				52.4892120361328
+			],
+			"rotation_y_deg": 324.280334472656,
+			"scale": 2.35527958611354,
+			"trunk_radius": 0.388358333110809,
+			"variant": 1
+		},
+		{
+			"center_height": 5.04235076904297,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.97788052558899,
+			"id": "pine_016",
+			"kind": "pine",
+			"lowest_height": 4.72361612319946,
+			"position": [
+				116.200576782227,
+				4.67361612319946,
+				19.9110412597656
+			],
+			"rotation_y_deg": 355.224090576172,
+			"scale": 1.02833339930404,
+			"trunk_radius": 0.356905181407928,
+			"variant": 0
+		},
+		{
+			"center_height": 2.7552969455719,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.85723066329956,
+			"id": "pine_017",
+			"kind": "pine",
+			"lowest_height": 2.66229724884033,
+			"position": [
+				30.9803047180176,
+				2.61229724884033,
+				111.981086730957
+			],
+			"rotation_y_deg": 134.839935302734,
+			"scale": 1.63003177303298,
+			"trunk_radius": 0.351507687568665,
+			"variant": 2
+		},
+		{
+			"center_height": 1.27543818950653,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.14452292919159,
+			"id": "pine_018",
+			"kind": "pine",
+			"lowest_height": 1.09108364582062,
+			"position": [
+				-19.4230003356934,
+				1.04108364582062,
+				97.742431640625
+			],
+			"rotation_y_deg": 28.7932929992676,
+			"scale": 1.27471981336818,
+			"trunk_radius": 0.274886552095413,
+			"variant": 2
+		},
+		{
+			"center_height": 0.373355656862259,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.58996000289917,
+			"id": "pine_019",
+			"kind": "pine",
+			"lowest_height": -0.096918411552906,
+			"position": [
+				-21.4873676300049,
+				-0.146918411552906,
+				112.641632080078
+			],
+			"rotation_y_deg": 320.154449462891,
+			"scale": 1.36712852760151,
+			"trunk_radius": 0.2948140001297,
+			"variant": 2
+		},
+		{
+			"center_height": 0.708801925182343,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.80114965438843,
+			"id": "pine_020",
+			"kind": "pine",
+			"lowest_height": 0.646950721740723,
+			"position": [
+				-12.9590444564819,
+				0.596950721740723,
+				105.185508728027
+			],
+			"rotation_y_deg": 185.864013671875,
+			"scale": 2.387891392776,
+			"trunk_radius": 0.393735642433167,
+			"variant": 1
+		},
+		{
+			"center_height": -3.90845036506653,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.12383534908295,
+			"id": "pine_021",
+			"kind": "pine",
+			"lowest_height": -3.90845036506653,
+			"position": [
+				3.43407821655273,
+				-3.95845036506653,
+				53.1638679504395
+			],
+			"rotation_y_deg": 167.875671386719,
+			"scale": 1.47788431604785,
+			"trunk_radius": 0.318697897195816,
+			"variant": 2
+		},
+		{
+			"center_height": 6.67084121704102,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.95118713378906,
+			"id": "pine_022",
+			"kind": "pine",
+			"lowest_height": 6.57073259353638,
+			"position": [
+				101.504455566406,
+				6.52073259353638,
+				127.316665649414
+			],
+			"rotation_y_deg": 52.1154441833496,
+			"scale": 1.85697990293096,
+			"trunk_radius": 0.400447845458984,
+			"variant": 2
+		},
+		{
+			"center_height": 4.36426448822021,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.10346965789795,
+			"id": "pine_023",
+			"kind": "pine",
+			"lowest_height": 4.10010051727295,
+			"position": [
+				-41.9772872924805,
+				4.05010051727295,
+				97.7340927124023
+			],
+			"rotation_y_deg": 195.482498168945,
+			"scale": 1.88857186750628,
+			"trunk_radius": 0.407260484695435,
+			"variant": 2
+		},
+		{
+			"center_height": 5.59857892990112,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.01131067276001,
+			"id": "pine_024",
+			"kind": "pine",
+			"lowest_height": 5.59857892990112,
+			"position": [
+				65.0557022094727,
+				5.54857892990112,
+				95.6771392822266
+			],
+			"rotation_y_deg": 73.6716842651367,
+			"scale": 1.66199663721634,
+			"trunk_radius": 0.358400740623474,
+			"variant": 2
+		},
+		{
+			"center_height": 3.61252498626709,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.1348947763443,
+			"id": "pine_025",
+			"kind": "pine",
+			"lowest_height": 3.47571778297424,
+			"position": [
+				41.3044738769531,
+				3.42571778297424,
+				117.230697631836
+			],
+			"rotation_y_deg": 228.640747070313,
+			"scale": 1.48017866358581,
+			"trunk_radius": 0.319192661046982,
+			"variant": 2
+		},
+		{
+			"center_height": 4.91049289703369,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.5393346786499,
+			"id": "pine_026",
+			"kind": "pine",
+			"lowest_height": 4.74179172515869,
+			"position": [
+				-31.5266456604004,
+				4.69179172515869,
+				88.345703125
+			],
+			"rotation_y_deg": 287.252990722656,
+			"scale": 1.77153852842553,
+			"trunk_radius": 0.382022867202759,
+			"variant": 2
+		},
+		{
+			"center_height": 6.74321413040161,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.99307851791382,
+			"id": "pine_027",
+			"kind": "pine",
+			"lowest_height": 6.49989414215088,
+			"position": [
+				91.2639236450195,
+				6.44989414215088,
+				142.574523925781
+			],
+			"rotation_y_deg": 331.671142578125,
+			"scale": 1.65821426236143,
+			"trunk_radius": 0.357585091590881,
+			"variant": 2
+		},
+		{
+			"center_height": 3.37666320800781,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.60182032585144,
+			"id": "pine_028",
+			"kind": "pine",
+			"lowest_height": 3.10952353477478,
+			"position": [
+				-45.8477020263672,
+				3.05952353477478,
+				103.8603515625
+			],
+			"rotation_y_deg": 102.40355682373,
+			"scale": 1.36958902597289,
+			"trunk_radius": 0.295344593524933,
+			"variant": 2
+		},
+		{
+			"center_height": 2.1277813911438,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.21401150226593,
+			"id": "pine_029",
+			"kind": "pine",
+			"lowest_height": 1.74093163013458,
+			"position": [
+				42.1754684448242,
+				1.69093163013458,
+				84.7851104736328
+			],
+			"rotation_y_deg": 289.830474853516,
+			"scale": 1.28913565360855,
+			"trunk_radius": 0.27799525141716,
+			"variant": 2
+		},
+		{
+			"center_height": 11.2829360961914,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.34422616958618,
+			"id": "pine_030",
+			"kind": "pine",
+			"lowest_height": 11.1540222167969,
+			"position": [
+				150.393249511719,
+				11.1040222167969,
+				41.4099960327148
+			],
+			"rotation_y_deg": 6.9793062210083,
+			"scale": 1.52360577381071,
+			"trunk_radius": 0.328557486534119,
+			"variant": 2
+		},
+		{
+			"center_height": 2.87577795982361,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.98495469093323,
+			"id": "pine_031",
+			"kind": "pine",
+			"lowest_height": 2.77414870262146,
+			"position": [
+				128.823364257813,
+				2.72414870262146,
+				53.1751556396484
+			],
+			"rotation_y_deg": 40.3992881774902,
+			"scale": 1.44907265260755,
+			"trunk_radius": 0.312484815120697,
+			"variant": 2
+		},
+		{
+			"center_height": -5.08972120285034,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.10862014293671,
+			"id": "pine_032",
+			"kind": "pine",
+			"lowest_height": -5.24499368667603,
+			"position": [
+				-7.85183525085449,
+				-5.29499368667603,
+				127.786994934082
+			],
+			"rotation_y_deg": 194.267715454102,
+			"scale": 0.916287413994279,
+			"trunk_radius": 0.318017216920853,
+			"variant": 0
+		},
+		{
+			"center_height": 4.10762119293213,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.18633103370667,
+			"id": "pine_033",
+			"kind": "pine",
+			"lowest_height": 4.10762119293213,
+			"position": [
+				47.968578338623,
+				4.05762119293213,
+				123.975944519043
+			],
+			"rotation_y_deg": 156.963851928711,
+			"scale": 1.49084943772742,
+			"trunk_radius": 0.321493756771088,
+			"variant": 2
+		},
+		{
+			"center_height": 6.18855762481689,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.91380136013031,
+			"id": "pine_034",
+			"kind": "pine",
+			"lowest_height": 6.18855762481689,
+			"position": [
+				72.3176498413086,
+				6.13855762481689,
+				113.773590087891
+			],
+			"rotation_y_deg": 332.506011962891,
+			"scale": 0.891175648967341,
+			"trunk_radius": 0.309301639795303,
+			"variant": 0
+		},
+		{
+			"center_height": -0.663485288619995,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.04959421157837,
+			"id": "pine_035",
+			"kind": "pine",
+			"lowest_height": -0.887605011463165,
+			"position": [
+				-7.2960262298584,
+				-0.937605011463165,
+				109.149955749512
+			],
+			"rotation_y_deg": 173.547119140625,
+			"scale": 1.03757715499247,
+			"trunk_radius": 0.360113425254822,
+			"variant": 0
+		},
+		{
+			"center_height": -0.953709185123444,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.86463241577148,
+			"id": "pine_036",
+			"kind": "pine",
+			"lowest_height": -1.08752357959747,
+			"position": [
+				-8.53032493591309,
+				-1.13752357959747,
+				83.8086624145508
+			],
+			"rotation_y_deg": 184.040008544922,
+			"scale": 1.83902358390197,
+			"trunk_radius": 0.396575660705566,
+			"variant": 2
+		},
+		{
+			"center_height": -1.72049534320831,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.37042541503906,
+			"id": "pine_037",
+			"kind": "pine",
+			"lowest_height": -1.72049534320831,
+			"position": [
+				26.5560359954834,
+				-1.77049534320831,
+				137.48649597168
+			],
+			"rotation_y_deg": 174.564804077148,
+			"scale": 1.73649724247585,
+			"trunk_radius": 0.374466400146484,
+			"variant": 2
+		},
+		{
+			"center_height": 3.34030342102051,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.44635486602783,
+			"id": "pine_038",
+			"kind": "pine",
+			"lowest_height": 3.34030342102051,
+			"position": [
+				48.5137252807617,
+				3.29030342102051,
+				83.7398376464844
+			],
+			"rotation_y_deg": 212.915679931641,
+			"scale": 1.54479301232668,
+			"trunk_radius": 0.333126401901245,
+			"variant": 2
+		},
+		{
+			"center_height": 3.03916883468628,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.38890399932861,
+			"id": "pine_039",
+			"kind": "pine",
+			"lowest_height": 2.89648914337158,
+			"position": [
+				-77.9391708374023,
+				2.84648914337158,
+				-2.71935844421387
+			],
+			"rotation_y_deg": 9.25054931640625,
+			"scale": 2.27604261277761,
+			"trunk_radius": 0.375293073654175,
+			"variant": 1
+		},
+		{
+			"center_height": 2.55324172973633,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.81320314407349,
+			"id": "pine_040",
+			"kind": "pine",
+			"lowest_height": 2.55324172973633,
+			"position": [
+				-115.290191650391,
+				2.50324172973633,
+				38.6923408508301
+			],
+			"rotation_y_deg": 343.616668701172,
+			"scale": 1.00710680271875,
+			"trunk_radius": 0.349538035392761,
+			"variant": 0
+		},
+		{
+			"center_height": 7.74672079086304,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.78986048698425,
+			"id": "pine_041",
+			"kind": "pine",
+			"lowest_height": 7.58394384384155,
+			"position": [
+				102.555213928223,
+				7.53394384384155,
+				143.191131591797
+			],
+			"rotation_y_deg": 14.9219083786011,
+			"scale": 1.4085991365815,
+			"trunk_radius": 0.30375691652298,
+			"variant": 2
+		},
+		{
+			"center_height": -0.958913266658783,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.82779159545898,
+			"id": "pine_042",
+			"kind": "pine",
+			"lowest_height": -1.18556237220764,
+			"position": [
+				1.35841369628906,
+				-1.23556237220764,
+				40.6409568786621
+			],
+			"rotation_y_deg": 282.311950683594,
+			"scale": 1.41646818289689,
+			"trunk_radius": 0.305453834533691,
+			"variant": 2
+		},
+		{
+			"center_height": 6.84156799316406,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.20918781757355,
+			"id": "pine_043",
+			"kind": "pine",
+			"lowest_height": 6.73685359954834,
+			"position": [
+				-81.1062316894531,
+				6.68685359954834,
+				46.5491371154785
+			],
+			"rotation_y_deg": 206.517684936523,
+			"scale": 1.49559122087328,
+			"trunk_radius": 0.322516297101974,
+			"variant": 2
+		},
+		{
+			"center_height": 6.08168077468872,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.3430116891861,
+			"id": "pine_044",
+			"kind": "pine",
+			"lowest_height": 5.95305347442627,
+			"position": [
+				78.4833908081055,
+				5.90305347442627,
+				128.644638061523
+			],
+			"rotation_y_deg": 126.998603820801,
+			"scale": 0.946500031838036,
+			"trunk_radius": 0.32850315451622,
+			"variant": 0
+		},
+		{
+			"center_height": -1.99603652954102,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.1742084980011,
+			"id": "pine_045",
+			"kind": "pine",
+			"lowest_height": -2.06085824966431,
+			"position": [
+				-5.83408737182617,
+				-2.11085824966431,
+				102.984817504883
+			],
+			"rotation_y_deg": 59.4402236938477,
+			"scale": 2.48910816974758,
+			"trunk_radius": 0.410425117015839,
+			"variant": 1
+		},
+		{
+			"center_height": -4.58331203460693,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.32636346817017,
+			"id": "pine_046",
+			"kind": "pine",
+			"lowest_height": -4.74598169326782,
+			"position": [
+				11.9076614379883,
+				-4.79598169326782,
+				141.187774658203
+			],
+			"rotation_y_deg": 215.917266845703,
+			"scale": 1.7273563152897,
+			"trunk_radius": 0.37249520778656,
+			"variant": 2
+		},
+		{
+			"center_height": 2.85787463188171,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.36657514572144,
+			"id": "pine_047",
+			"kind": "pine",
+			"lowest_height": 2.82725954055786,
+			"position": [
+				-120.659683227539,
+				2.77725954055786,
+				53.4310760498047
+			],
+			"rotation_y_deg": 296.23046875,
+			"scale": 0.94953731589871,
+			"trunk_radius": 0.329557309150696,
+			"variant": 0
+		},
+		{
+			"center_height": 8.13846588134766,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.22835857868195,
+			"id": "pine_048",
+			"kind": "pine",
+			"lowest_height": 8.05505466461182,
+			"position": [
+				58.0008392333984,
+				8.00505466461182,
+				116.401947021484
+			],
+			"rotation_y_deg": 67.0850830078125,
+			"scale": 1.96116824639231,
+			"trunk_radius": 0.323373936414719,
+			"variant": 1
+		},
+		{
+			"center_height": -1.82885932922363,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.38006851673126,
+			"id": "pine_049",
+			"kind": "pine",
+			"lowest_height": -1.82885932922363,
+			"position": [
+				-9.92932319641113,
+				-1.87885932922363,
+				90.3108673095703
+			],
+			"rotation_y_deg": 174.613021850586,
+			"scale": 1.53104149348984,
+			"trunk_radius": 0.33016095995903,
+			"variant": 2
+		},
+		{
+			"center_height": 4.61570119857788,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.77890026569366,
+			"id": "pine_050",
+			"kind": "pine",
+			"lowest_height": 4.61570119857788,
+			"position": [
+				78.36669921875,
+				4.56570119857788,
+				111.628707885742
+			],
+			"rotation_y_deg": 211.152465820313,
+			"scale": 0.87378715830658,
+			"trunk_radius": 0.303266590833664,
+			"variant": 0
+		},
+		{
+			"center_height": 1.95136654376984,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.15928740501404,
+			"id": "pine_051",
+			"kind": "pine",
+			"lowest_height": 1.55637001991272,
+			"position": [
+				32.301025390625,
+				1.50637001991272,
+				120.104194641113
+			],
+			"rotation_y_deg": 27.4346103668213,
+			"scale": 1.27778279646414,
+			"trunk_radius": 0.275547068119049,
+			"variant": 2
+		},
+		{
+			"center_height": 7.10442495346069,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.03457553386688,
+			"id": "pine_052",
+			"kind": "pine",
+			"lowest_height": 6.96491241455078,
+			"position": [
+				65.8712615966797,
+				6.91491241455078,
+				110.240783691406
+			],
+			"rotation_y_deg": 351.51025390625,
+			"scale": 0.777845137213329,
+			"trunk_radius": 0.269967852830887,
+			"variant": 0
+		},
+		{
+			"center_height": 6.0196328163147,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.78909997940063,
+			"id": "pine_053",
+			"kind": "pine",
+			"lowest_height": 6.0196328163147,
+			"position": [
+				89.4624633789063,
+				5.9696328163147,
+				62.8433799743652
+			],
+			"rotation_y_deg": 200.783157348633,
+			"scale": 2.38462212497362,
+			"trunk_radius": 0.393196578025818,
+			"variant": 1
+		},
+		{
+			"center_height": 8.42813110351563,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.98200168609619,
+			"id": "pine_054",
+			"kind": "pine",
+			"lowest_height": 8.03793048858643,
+			"position": [
+				135.200958251953,
+				7.98793048858643,
+				8.11417007446289
+			],
+			"rotation_y_deg": 281.737823486328,
+			"scale": 1.157762678545,
+			"trunk_radius": 0.401826391220093,
+			"variant": 0
+		},
+		{
+			"center_height": 7.08178615570068,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.91943488121033,
+			"id": "pine_055",
+			"kind": "pine",
+			"lowest_height": 6.89038610458374,
+			"position": [
+				108.315017700195,
+				6.84038610458374,
+				135.416885375977
+			],
+			"rotation_y_deg": 7.54227733612061,
+			"scale": 1.8503926990182,
+			"trunk_radius": 0.399027349948883,
+			"variant": 2
+		},
+		{
+			"center_height": 6.03561019897461,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.94964416027069,
+			"id": "pine_056",
+			"kind": "pine",
+			"lowest_height": 5.56872129440308,
+			"position": [
+				-107.754165649414,
+				5.51872129440308,
+				28.9475212097168
+			],
+			"rotation_y_deg": 208.144332885742,
+			"scale": 0.895795716714747,
+			"trunk_radius": 0.310905133485794,
+			"variant": 0
+		},
+		{
+			"center_height": 6.43926382064819,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.20860273838043,
+			"id": "pine_057",
+			"kind": "pine",
+			"lowest_height": 6.22960472106934,
+			"position": [
+				55.0516128540039,
+				6.17960472106934,
+				90.3814544677734
+			],
+			"rotation_y_deg": 45.1125602722168,
+			"scale": 1.28801357162267,
+			"trunk_radius": 0.27775328040123,
+			"variant": 2
+		},
+		{
+			"center_height": 2.17777037620544,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.37736659049988,
+			"id": "pine_058",
+			"kind": "pine",
+			"lowest_height": 1.62382698059082,
+			"position": [
+				-61.0221900939941,
+				1.57382698059082,
+				140.832504272461
+			],
+			"rotation_y_deg": 189.546798706055,
+			"scale": 1.3230246910466,
+			"trunk_radius": 0.285303242206573,
+			"variant": 2
+		},
+		{
+			"center_height": -4.69281530380249,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.63689737319946,
+			"id": "pine_059",
+			"kind": "pine",
+			"lowest_height": -4.7383828163147,
+			"position": [
+				14.6392555236816,
+				-4.7883828163147,
+				138.901809692383
+			],
+			"rotation_y_deg": 292.350158691406,
+			"scale": 1.58432225031302,
+			"trunk_radius": 0.341650671958923,
+			"variant": 2
+		},
+		{
+			"center_height": -1.21914041042328,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.39133968353271,
+			"id": "pine_060",
+			"kind": "pine",
+			"lowest_height": -1.40485012531281,
+			"position": [
+				-50.0725975036621,
+				-1.45485012531281,
+				53.7888565063477
+			],
+			"rotation_y_deg": 83.9098968505859,
+			"scale": 0.823831347410252,
+			"trunk_radius": 0.285928354263306,
+			"variant": 0
+		},
+		{
+			"center_height": -1.35760748386383,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.04992580413818,
+			"id": "pine_061",
+			"kind": "pine",
+			"lowest_height": -1.35760748386383,
+			"position": [
+				14.963981628418,
+				-1.40760748386383,
+				124.051895141602
+			],
+			"rotation_y_deg": 208.483581542969,
+			"scale": 2.1840724558754,
+			"trunk_radius": 0.360128259658814,
+			"variant": 1
+		},
+		{
+			"center_height": 6.23024845123291,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.81103711128235,
+			"id": "pine_062",
+			"kind": "pine",
+			"lowest_height": 5.87918615341187,
+			"position": [
+				-87.3989562988281,
+				5.82918615341187,
+				18.3563442230225
+			],
+			"rotation_y_deg": 244.484146118164,
+			"scale": 1.84794231805836,
+			"trunk_radius": 0.304704291820526,
+			"variant": 1
+		},
+		{
+			"center_height": -0.504401922225952,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.27748818397522,
+			"id": "pine_063",
+			"kind": "pine",
+			"lowest_height": -0.554182529449463,
+			"position": [
+				113.604331970215,
+				-0.604182529449463,
+				41.2597732543945
+			],
+			"rotation_y_deg": 266.694213867188,
+			"scale": 0.938054178502467,
+			"trunk_radius": 0.325571839809418,
+			"variant": 0
+		},
+		{
+			"center_height": 6.4512095451355,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.09678635597229,
+			"id": "pine_064",
+			"kind": "pine",
+			"lowest_height": 6.4512095451355,
+			"position": [
+				44.7687759399414,
+				6.4012095451355,
+				109.317604064941
+			],
+			"rotation_y_deg": 271.877136230469,
+			"scale": 1.67972910370845,
+			"trunk_radius": 0.362224652767181,
+			"variant": 2
+		},
+		{
+			"center_height": -0.86476856470108,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.53023936748505,
+			"id": "pine_065",
+			"kind": "pine",
+			"lowest_height": -0.86476856470108,
+			"position": [
+				117.618576049805,
+				-0.91476856470108,
+				47.8637161254883
+			],
+			"rotation_y_deg": 24.0491065979004,
+			"scale": 0.841735248540736,
+			"trunk_radius": 0.292142287492752,
+			"variant": 0
+		},
+		{
+			"center_height": -1.94419395923615,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.43736653327942,
+			"id": "pine_066",
+			"kind": "pine",
+			"lowest_height": -2.01885151863098,
+			"position": [
+				-19.640079498291,
+				-2.06885151863098,
+				133.419082641602
+			],
+			"rotation_y_deg": 290.570922851563,
+			"scale": 2.01787541709201,
+			"trunk_radius": 0.33272429227829,
+			"variant": 1
+		},
+		{
+			"center_height": 5.08721971511841,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.03029427528381,
+			"id": "pine_067",
+			"kind": "pine",
+			"lowest_height": 5.08721971511841,
+			"position": [
+				94.9880294799805,
+				5.03721971511841,
+				129.874114990234
+			],
+			"rotation_y_deg": 237.473037719727,
+			"scale": 1.2510223627982,
+			"trunk_radius": 0.269776322841644,
+			"variant": 2
+		},
+		{
+			"center_height": 10.5911808013916,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.44601330757141,
+			"id": "pine_068",
+			"kind": "pine",
+			"lowest_height": 10.5911808013916,
+			"position": [
+				154.962448120117,
+				10.5411808013916,
+				80.9104156494141
+			],
+			"rotation_y_deg": 173.510925292969,
+			"scale": 2.02022142400223,
+			"trunk_radius": 0.333111121654511,
+			"variant": 1
+		},
+		{
+			"center_height": 5.10895681381226,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.19007239341736,
+			"id": "pine_069",
+			"kind": "pine",
+			"lowest_height": 4.6572003364563,
+			"position": [
+				53.3294906616211,
+				4.6072003364563,
+				133.462524414063
+			],
+			"rotation_y_deg": 169.899627685547,
+			"scale": 2.49341229600471,
+			"trunk_radius": 0.41113481760025,
+			"variant": 1
+		},
+		{
+			"center_height": -1.55168318748474,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.91149296760559,
+			"id": "pine_070",
+			"kind": "pine",
+			"lowest_height": -1.83144629001617,
+			"position": [
+				21.290111541748,
+				-1.88144629001617,
+				77.350830078125
+			],
+			"rotation_y_deg": 295.824188232422,
+			"scale": 1.14867424084109,
+			"trunk_radius": 0.398672053813934,
+			"variant": 0
+		},
+		{
+			"center_height": 2.58863759040833,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.93170890808105,
+			"id": "pine_071",
+			"kind": "pine",
+			"lowest_height": 2.58427119255066,
+			"position": [
+				-125.492156982422,
+				2.53427119255066,
+				19.7937335968018
+			],
+			"rotation_y_deg": 296.859100341797,
+			"scale": 1.23057021015271,
+			"trunk_radius": 0.265365924835205,
+			"variant": 2
+		},
+		{
+			"center_height": -3.35635375976563,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.03996624946594,
+			"id": "pine_072",
+			"kind": "pine",
+			"lowest_height": -3.35635375976563,
+			"position": [
+				14.7461814880371,
+				-3.40635375976562,
+				74.6532592773438
+			],
+			"rotation_y_deg": 233.022399902344,
+			"scale": 1.03633612926193,
+			"trunk_radius": 0.359682700634003,
+			"variant": 0
+		},
+		{
+			"center_height": 4.58414554595947,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.13042287826538,
+			"id": "pine_073",
+			"kind": "pine",
+			"lowest_height": 4.44361448287964,
+			"position": [
+				-29.4901752471924,
+				4.39361448287964,
+				90.9019012451172
+			],
+			"rotation_y_deg": 261.217742919922,
+			"scale": 1.89416348209254,
+			"trunk_radius": 0.408466286659241,
+			"variant": 2
+		},
+		{
+			"center_height": 12.0645036697388,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.7284285068512,
+			"id": "pine_074",
+			"kind": "pine",
+			"lowest_height": 11.7118225097656,
+			"position": [
+				162.712692260742,
+				11.6618225097656,
+				7.27340698242188
+			],
+			"rotation_y_deg": 249.886871337891,
+			"scale": 1.81076722887495,
+			"trunk_radius": 0.39048232793808,
+			"variant": 2
+		},
+		{
+			"center_height": 4.08009672164917,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.97038507461548,
+			"id": "pine_075",
+			"kind": "pine",
+			"lowest_height": 4.08009672164917,
+			"position": [
+				131.662887573242,
+				4.03009672164917,
+				46.2152976989746
+			],
+			"rotation_y_deg": 222.968200683594,
+			"scale": 1.86096263614382,
+			"trunk_radius": 0.401306700706482,
+			"variant": 2
+		},
+		{
+			"center_height": 2.19792294502258,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.80422005653381,
+			"id": "pine_076",
+			"kind": "pine",
+			"lowest_height": 2.19792294502258,
+			"position": [
+				-74.7388381958008,
+				2.14792294502258,
+				-0.175655364990234
+			],
+			"rotation_y_deg": 198.737640380859,
+			"scale": 1.82649066113807,
+			"trunk_radius": 0.393873002529144,
+			"variant": 2
+		},
+		{
+			"center_height": -1.90617060661316,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.18638048171997,
+			"id": "pine_077",
+			"kind": "pine",
+			"lowest_height": -1.97292852401733,
+			"position": [
+				-29.0019683837891,
+				-2.02292852401733,
+				118.42537689209
+			],
+			"rotation_y_deg": 136.903015136719,
+			"scale": 1.9057722378339,
+			"trunk_radius": 0.410969653129578,
+			"variant": 2
+		},
+		{
+			"center_height": -0.0937834233045578,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.64043345451355,
+			"id": "pine_078",
+			"kind": "pine",
+			"lowest_height": -0.245214968919754,
+			"position": [
+				-26.7180576324463,
+				-0.295214968919754,
+				111.101318359375
+			],
+			"rotation_y_deg": 357.116760253906,
+			"scale": 1.58505583255605,
+			"trunk_radius": 0.341808865070343,
+			"variant": 2
+		},
+		{
+			"center_height": 6.99300861358643,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.72522711753845,
+			"id": "pine_079",
+			"kind": "pine",
+			"lowest_height": 6.99300861358643,
+			"position": [
+				113.77587890625,
+				6.94300861358643,
+				117.19474029541
+			],
+			"rotation_y_deg": 224.449691772461,
+			"scale": 1.39519053878038,
+			"trunk_radius": 0.300865423679352,
+			"variant": 2
+		},
+		{
+			"center_height": -1.35256338119507,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.09786894321442,
+			"id": "pine_080",
+			"kind": "pine",
+			"lowest_height": -1.69759690761566,
+			"position": [
+				-29.3419399261475,
+				-1.74759690761566,
+				113.885971069336
+			],
+			"rotation_y_deg": 333.199920654297,
+			"scale": 1.26504115141459,
+			"trunk_radius": 0.272799400091171,
+			"variant": 2
+		},
+		{
+			"center_height": -1.97631704807281,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.83924856185913,
+			"id": "pine_081",
+			"kind": "pine",
+			"lowest_height": -2.27964067459106,
+			"position": [
+				-3.31201553344727,
+				-2.32964067459106,
+				82.4339294433594
+			],
+			"rotation_y_deg": 39.4317283630371,
+			"scale": 1.62630127332514,
+			"trunk_radius": 0.350703225135803,
+			"variant": 2
+		},
+		{
+			"center_height": -0.956860601902008,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.2368314743042,
+			"id": "pine_082",
+			"kind": "pine",
+			"lowest_height": -1.4536474943161,
+			"position": [
+				-28.2454948425293,
+				-1.5036474943161,
+				125.287521362305
+			],
+			"rotation_y_deg": 309.151672363281,
+			"scale": 1.91623861261878,
+			"trunk_radius": 0.413226671218872,
+			"variant": 2
+		},
+		{
+			"center_height": -3.49378561973572,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.27459943294525,
+			"id": "pine_083",
+			"kind": "pine",
+			"lowest_height": -3.49378561973572,
+			"position": [
+				-11.5365724563599,
+				-3.54378561973572,
+				128.010559082031
+			],
+			"rotation_y_deg": 115.766273498535,
+			"scale": 0.937681824071128,
+			"trunk_radius": 0.325442606210709,
+			"variant": 0
+		},
+		{
+			"center_height": -1.30896866321564,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.32663202285767,
+			"id": "pine_084",
+			"kind": "pine",
+			"lowest_height": -1.6858948469162,
+			"position": [
+				101.778953552246,
+				-1.7358948469162,
+				30.7841262817383
+			],
+			"rotation_y_deg": 226.066101074219,
+			"scale": 1.71651554011584,
+			"trunk_radius": 0.283033537864685,
+			"variant": 1
+		},
+		{
+			"center_height": 3.86651659011841,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.79589853286743,
+			"id": "pine_085",
+			"kind": "pine",
+			"lowest_height": 3.86651659011841,
+			"position": [
+				-25.7303771972656,
+				3.81651659011841,
+				86.9309463500977
+			],
+			"rotation_y_deg": 258.996948242188,
+			"scale": 1.82476430887001,
+			"trunk_radius": 0.393500723838806,
+			"variant": 2
+		},
+		{
+			"center_height": 3.78875923156738,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.47727360725403,
+			"id": "pine_086",
+			"kind": "pine",
+			"lowest_height": 3.78875923156738,
+			"position": [
+				-27.5188102722168,
+				3.73875923156738,
+				93.4500198364258
+			],
+			"rotation_y_deg": 102.713737487793,
+			"scale": 1.55120729908248,
+			"trunk_radius": 0.334509608745575,
+			"variant": 2
+		},
+		{
+			"center_height": 4.54219055175781,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.46756391525268,
+			"id": "pine_087",
+			"kind": "pine",
+			"lowest_height": 3.99576044082642,
+			"position": [
+				-130.960968017578,
+				3.94576044082642,
+				-6.81448364257813
+			],
+			"rotation_y_deg": 71.5659027099609,
+			"scale": 1.75664923349128,
+			"trunk_radius": 0.378812069892883,
+			"variant": 2
+		},
+		{
+			"center_height": -5.2611083984375,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.15460278987884,
+			"id": "pine_088",
+			"kind": "pine",
+			"lowest_height": -5.2611083984375,
+			"position": [
+				17.6985244750977,
+				-5.3111083984375,
+				142.140777587891
+			],
+			"rotation_y_deg": 252.445098876953,
+			"scale": 1.4842672145806,
+			"trunk_radius": 0.320074335336685,
+			"variant": 2
+		},
+		{
+			"center_height": -2.57009720802307,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.3765736579895,
+			"id": "pine_089",
+			"kind": "pine",
+			"lowest_height": -2.6191394329071,
+			"position": [
+				2.02127075195313,
+				-2.6691394329071,
+				149.358764648438
+			],
+			"rotation_y_deg": 4.17160701751709,
+			"scale": 1.53031646312794,
+			"trunk_radius": 0.33000461101532,
+			"variant": 2
+		},
+		{
+			"center_height": 3.06942892074585,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.024587059021,
+			"id": "pine_090",
+			"kind": "pine",
+			"lowest_height": 2.80727362632751,
+			"position": [
+				42.2087135314941,
+				2.75727362632751,
+				88.8257446289063
+			],
+			"rotation_y_deg": 15.2021608352661,
+			"scale": 1.66475090680111,
+			"trunk_radius": 0.35899468421936,
+			"variant": 2
+		},
+		{
+			"center_height": -2.43305921554565,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.14461450576782,
+			"id": "pine_091",
+			"kind": "pine",
+			"lowest_height": -2.62077641487122,
+			"position": [
+				6.04142379760742,
+				-2.67077641487122,
+				85.1701354980469
+			],
+			"rotation_y_deg": 281.675872802734,
+			"scale": 2.20976300137155,
+			"trunk_radius": 0.364364333152771,
+			"variant": 1
+		},
+		{
+			"center_height": 0.397481232881546,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.15903625488281,
+			"id": "pine_092",
+			"kind": "pine",
+			"lowest_height": 0.214704900979996,
+			"position": [
+				121.538421630859,
+				0.164704900979996,
+				43.7203369140625
+			],
+			"rotation_y_deg": 87.2708282470703,
+			"scale": 0.922785953501225,
+			"trunk_radius": 0.320272674560547,
+			"variant": 0
+		},
+		{
+			"center_height": 1.57119679450989,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.40849695205688,
+			"id": "pine_093",
+			"kind": "pine",
+			"lowest_height": 1.33701717853546,
+			"position": [
+				-125.983993530273,
+				1.28701717853546,
+				15.5968742370605
+			],
+			"rotation_y_deg": 27.3347549438477,
+			"scale": 1.74439542157312,
+			"trunk_radius": 0.376169600486755,
+			"variant": 2
+		},
+		{
+			"center_height": 2.64142632484436,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.02290625572205,
+			"id": "pine_094",
+			"kind": "pine",
+			"lowest_height": 2.40786695480347,
+			"position": [
+				-21.4410266876221,
+				2.35786695480347,
+				102.706260681152
+			],
+			"rotation_y_deg": 53.8025093078613,
+			"scale": 1.87185848451961,
+			"trunk_radius": 0.403656332492828,
+			"variant": 2
+		},
+		{
+			"center_height": 1.19821572303772,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.06872329711914,
+			"id": "pine_095",
+			"kind": "pine",
+			"lowest_height": 0.876831769943237,
+			"position": [
+				-129.388977050781,
+				0.826831769943237,
+				20.1677951812744
+			],
+			"rotation_y_deg": 155.682189941406,
+			"scale": 1.67390724616864,
+			"trunk_radius": 0.360969200134277,
+			"variant": 2
+		},
+		{
+			"center_height": 1.19936537742615,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.29780139923096,
+			"id": "pine_096",
+			"kind": "pine",
+			"lowest_height": 0.873242199420929,
+			"position": [
+				124.418029785156,
+				0.823242199420929,
+				46.8635101318359
+			],
+			"rotation_y_deg": 339.904754638672,
+			"scale": 1.51397466407528,
+			"trunk_radius": 0.326480588912964,
+			"variant": 2
+		},
+		{
+			"center_height": -1.33444941043854,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.15959544181824,
+			"id": "pine_097",
+			"kind": "pine",
+			"lowest_height": -1.33444941043854,
+			"position": [
+				-36.5705642700195,
+				-1.38444941043854,
+				120.656761169434
+			],
+			"rotation_y_deg": 204.926727294922,
+			"scale": 1.27784670063084,
+			"trunk_radius": 0.275560848712921,
+			"variant": 2
+		},
+		{
+			"center_height": -1.745685338974,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.39670639038086,
+			"id": "pine_098",
+			"kind": "pine",
+			"lowest_height": -1.745685338974,
+			"position": [
+				-9.35057544708252,
+				-1.795685338974,
+				113.192863464355
+			],
+			"rotation_y_deg": 146.769241333008,
+			"scale": 2.27815952513206,
+			"trunk_radius": 0.375642127990723,
+			"variant": 1
+		},
+		{
+			"center_height": -3.2033360004425,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.92540082931519,
+			"id": "pine_099",
+			"kind": "pine",
+			"lowest_height": -3.36702919006348,
+			"position": [
+				7.76035308837891,
+				-3.41702919006348,
+				122.247901916504
+			],
+			"rotation_y_deg": 251.239486694336,
+			"scale": 1.15046693736782,
+			"trunk_radius": 0.399294247627258,
+			"variant": 0
+		},
+		{
+			"center_height": 7.61488676071167,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.77942600250244,
+			"id": "pine_100",
+			"kind": "pine",
+			"lowest_height": 7.45965147018433,
+			"position": [
+				135.478332519531,
+				7.40965147018433,
+				34.8461456298828
+			],
+			"rotation_y_deg": 296.200317382813,
+			"scale": 1.61389070824513,
+			"trunk_radius": 0.34802695274353,
+			"variant": 2
+		},
+		{
+			"center_height": -0.72566682100296,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.76668207645416,
+			"id": "pine_101",
+			"kind": "pine",
+			"lowest_height": -1.14016389846802,
+			"position": [
+				-12.4390163421631,
+				-1.19016389846802,
+				112.353378295898
+			],
+			"rotation_y_deg": 102.59886932373,
+			"scale": 1.83590809411584,
+			"trunk_radius": 0.302719987630844,
+			"variant": 1
+		},
+		{
+			"center_height": 2.18280577659607,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.99117774963379,
+			"id": "pine_102",
+			"kind": "pine",
+			"lowest_height": 1.98404705524445,
+			"position": [
+				-118.855155944824,
+				1.93404705524445,
+				42.2673797607422
+			],
+			"rotation_y_deg": 142.402755737305,
+			"scale": 2.16813317757629,
+			"trunk_radius": 0.357500057220459,
+			"variant": 1
+		},
+		{
+			"center_height": 3.58091187477112,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.60589165687561,
+			"id": "pine_103",
+			"kind": "pine",
+			"lowest_height": 3.58091187477112,
+			"position": [
+				80.2176132202148,
+				3.53091187477112,
+				41.8759918212891
+			],
+			"rotation_y_deg": 58.051082611084,
+			"scale": 1.57788992002779,
+			"trunk_radius": 0.340263574123383,
+			"variant": 2
+		},
+		{
+			"center_height": 4.59194087982178,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.43103728294373,
+			"id": "pine_104",
+			"kind": "pine",
+			"lowest_height": 4.59194087982178,
+			"position": [
+				64.7642211914063,
+				4.54194087982178,
+				46.2437515258789
+			],
+			"rotation_y_deg": 35.1269111633301,
+			"scale": 1.5416152836608,
+			"trunk_radius": 0.332441141605377,
+			"variant": 2
+		},
+		{
+			"center_height": 7.53762340545654,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.87297043800354,
+			"id": "pine_105",
+			"kind": "pine",
+			"lowest_height": 7.39070701599121,
+			"position": [
+				53.4115371704102,
+				7.34070701599121,
+				102.582969665527
+			],
+			"rotation_y_deg": 339.381011962891,
+			"scale": 1.63329708799792,
+			"trunk_radius": 0.352211835384369,
+			"variant": 2
+		},
+		{
+			"center_height": 3.66501975059509,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.3752688407898,
+			"id": "pine_106",
+			"kind": "pine",
+			"lowest_height": 3.4912703037262,
+			"position": [
+				-35.5411987304688,
+				3.4412703037262,
+				77.5668487548828
+			],
+			"rotation_y_deg": 156.351043701172,
+			"scale": 1.7375020415205,
+			"trunk_radius": 0.374683079719544,
+			"variant": 2
+		},
+		{
+			"center_height": 2.730224609375,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.3607403755188,
+			"id": "pine_107",
+			"kind": "pine",
+			"lowest_height": 2.33770799636841,
+			"position": [
+				122.83283996582,
+				2.28770799636841,
+				34.8197708129883
+			],
+			"rotation_y_deg": 54.1348114013672,
+			"scale": 2.26840137526595,
+			"trunk_radius": 0.374033122062683,
+			"variant": 1
+		},
+		{
+			"center_height": 5.21552467346191,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.98252818584442,
+			"id": "pine_108",
+			"kind": "pine",
+			"lowest_height": 5.08077573776245,
+			"position": [
+				-114.237808227539,
+				5.03077573776245,
+				12.1154193878174
+			],
+			"rotation_y_deg": 114.687942504883,
+			"scale": 1.62315471534956,
+			"trunk_radius": 0.267639418840408,
+			"variant": 1
+		},
+		{
+			"center_height": 9.57325649261475,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.66643266677856,
+			"id": "pine_109",
+			"kind": "pine",
+			"lowest_height": 8.91389751434326,
+			"position": [
+				110.912651062012,
+				8.86389751434326,
+				71.3051452636719
+			],
+			"rotation_y_deg": 39.2205352783203,
+			"scale": 2.08002468963464,
+			"trunk_radius": 0.342971987724304,
+			"variant": 1
+		},
+		{
+			"center_height": 6.1858549118042,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.97772417068481,
+			"id": "pine_110",
+			"kind": "pine",
+			"lowest_height": 6.1858549118042,
+			"position": [
+				-79.7843856811523,
+				6.1358549118042,
+				51.6520843505859
+			],
+			"rotation_y_deg": 5.25196599960327,
+			"scale": 1.24011636493711,
+			"trunk_radius": 0.267424502372742,
+			"variant": 2
+		},
+		{
+			"center_height": 2.82977151870728,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.45880110263824,
+			"id": "pine_111",
+			"kind": "pine",
+			"lowest_height": 2.75280475616455,
+			"position": [
+				-59.1092872619629,
+				2.70280475616455,
+				64.4075317382813
+			],
+			"rotation_y_deg": 265.382537841797,
+			"scale": 0.832526994105907,
+			"trunk_radius": 0.288946365118027,
+			"variant": 0
+		},
+		{
+			"center_height": -1.87326776981354,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.36786036491394,
+			"id": "pine_112",
+			"kind": "pine",
+			"lowest_height": -1.87326776981354,
+			"position": [
+				12.751335144043,
+				-1.92326776981354,
+				117.539169311523
+			],
+			"rotation_y_deg": 105.81909942627,
+			"scale": 2.54164899047611,
+			"trunk_radius": 0.419088490009308,
+			"variant": 1
+		},
+		{
+			"center_height": 9.14584541320801,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.4997474193573,
+			"id": "pine_113",
+			"kind": "pine",
+			"lowest_height": 8.801194190979,
+			"position": [
+				-100.464805603027,
+				8.751194190979,
+				25.7528705596924
+			],
+			"rotation_y_deg": 112.386360168457,
+			"scale": 1.0956010345026,
+			"trunk_radius": 0.380251858234406,
+			"variant": 0
+		},
+		{
+			"center_height": -1.03864336013794,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.13310298919678,
+			"id": "pine_114",
+			"kind": "pine",
+			"lowest_height": -1.19838988780975,
+			"position": [
+				-25.5546035766602,
+				-1.24838988780975,
+				114.376419067383
+			],
+			"rotation_y_deg": 141.146118164063,
+			"scale": 1.68726321700895,
+			"trunk_radius": 0.36384934425354,
+			"variant": 2
+		},
+		{
+			"center_height": 1.64297688007355,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.74514222145081,
+			"id": "pine_115",
+			"kind": "pine",
+			"lowest_height": 1.64297688007355,
+			"position": [
+				-41.3243713378906,
+				1.59297688007355,
+				139.117492675781
+			],
+			"rotation_y_deg": 227.083160400391,
+			"scale": 1.81423459377872,
+			"trunk_radius": 0.391230046749115,
+			"variant": 2
+		},
+		{
+			"center_height": 1.86022424697876,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.03043787479401,
+			"id": "pine_116",
+			"kind": "pine",
+			"lowest_height": 1.55056881904602,
+			"position": [
+				-39.5411262512207,
+				1.50056881904602,
+				106.681419372559
+			],
+			"rotation_y_deg": 245.178344726563,
+			"scale": 1.25105215341709,
+			"trunk_radius": 0.269782747030258,
+			"variant": 2
+		},
+		{
+			"center_height": 3.80097651481628,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.51275646686554,
+			"id": "pine_117",
+			"kind": "pine",
+			"lowest_height": 3.80097651481628,
+			"position": [
+				-41.9899597167969,
+				3.75097651481628,
+				101.227035522461
+			],
+			"rotation_y_deg": 284.441253662109,
+			"scale": 1.35111216991544,
+			"trunk_radius": 0.291360157728195,
+			"variant": 2
+		},
+		{
+			"center_height": 2.0468385219574,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.93280017375946,
+			"id": "pine_118",
+			"kind": "pine",
+			"lowest_height": 2.0468385219574,
+			"position": [
+				42.6255950927734,
+				1.9968385219574,
+				146.28857421875
+			],
+			"rotation_y_deg": 148.640914916992,
+			"scale": 1.23079660006092,
+			"trunk_radius": 0.265414744615555,
+			"variant": 2
+		},
+		{
+			"center_height": -1.96131730079651,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.04156823158264,
+			"id": "pine_119",
+			"kind": "pine",
+			"lowest_height": -2.00498175621033,
+			"position": [
+				21.8176765441895,
+				-2.05498175621033,
+				72.1452331542969
+			],
+			"rotation_y_deg": 203.369125366211,
+			"scale": 0.907644552057278,
+			"trunk_radius": 0.31501752614975,
+			"variant": 0
+		},
+		{
+			"center_height": 6.90582752227783,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.84498529434204,
+			"id": "pine_120",
+			"kind": "pine",
+			"lowest_height": 6.7653956413269,
+			"position": [
+				49.7793235778809,
+				6.7153956413269,
+				104.653457641602
+			],
+			"rotation_y_deg": 155.173126220703,
+			"scale": 1.62749139445322,
+			"trunk_radius": 0.350959868431091,
+			"variant": 2
+		},
+		{
+			"center_height": 5.02060747146606,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.91786317825317,
+			"id": "pine_121",
+			"kind": "pine",
+			"lowest_height": 4.72172880172729,
+			"position": [
+				96.6148986816406,
+				4.6717288017273,
+				57.669677734375
+			],
+			"rotation_y_deg": 24.4102745056152,
+			"scale": 2.14824177238043,
+			"trunk_radius": 0.354220194816589,
+			"variant": 1
+		},
+		{
+			"center_height": 8.30289268493652,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.43376412391663,
+			"id": "pine_122",
+			"kind": "pine",
+			"lowest_height": 7.90665578842163,
+			"position": [
+				139.436401367188,
+				7.85665578842163,
+				56.9335632324219
+			],
+			"rotation_y_deg": 93.326171875,
+			"scale": 1.7496372548234,
+			"trunk_radius": 0.377299973964691,
+			"variant": 2
+		},
+		{
+			"center_height": 8.98098564147949,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.4299706697464,
+			"id": "pine_123",
+			"kind": "pine",
+			"lowest_height": 8.6685266494751,
+			"position": [
+				146.339553833008,
+				8.6185266494751,
+				81.8327484130859
+			],
+			"rotation_y_deg": 60.5359916687012,
+			"scale": 1.33393773716137,
+			"trunk_radius": 0.287656582593918,
+			"variant": 2
+		},
+		{
+			"center_height": 7.62037801742554,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.67628331184387,
+			"id": "pine_124",
+			"kind": "pine",
+			"lowest_height": 7.62037801742554,
+			"position": [
+				63.458927154541,
+				7.57037801742554,
+				114.90299987793
+			],
+			"rotation_y_deg": 140.784866333008,
+			"scale": 2.35401317500693,
+			"trunk_radius": 0.388149516582489,
+			"variant": 1
+		},
+		{
+			"center_height": 2.41443872451782,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.40066919326782,
+			"id": "pine_125",
+			"kind": "pine",
+			"lowest_height": 2.11935377120972,
+			"position": [
+				32.0787887573242,
+				2.06935377120972,
+				96.6834030151367
+			],
+			"rotation_y_deg": 338.196960449219,
+			"scale": 1.74277150392521,
+			"trunk_radius": 0.375819411277771,
+			"variant": 2
+		},
+		{
+			"center_height": -3.10706400871277,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.17558326721191,
+			"id": "pine_126",
+			"kind": "pine",
+			"lowest_height": -3.17381453514099,
+			"position": [
+				-3.56236457824707,
+				-3.22381453514099,
+				88.8009719848633
+			],
+			"rotation_y_deg": 279.961242675781,
+			"scale": 1.94684946794187,
+			"trunk_radius": 0.321012935638428,
+			"variant": 1
+		},
+		{
+			"center_height": 5.14130687713623,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.51955728530884,
+			"id": "pine_127",
+			"kind": "pine",
+			"lowest_height": 5.14130687713623,
+			"position": [
+				87.6708908081055,
+				5.09130687713623,
+				146.464828491211
+			],
+			"rotation_y_deg": 329.984100341797,
+			"scale": 1.35252304234878,
+			"trunk_radius": 0.29166440486908,
+			"variant": 2
+		},
+		{
+			"center_height": -5.17226457595825,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.90075988769531,
+			"id": "pine_128",
+			"kind": "pine",
+			"lowest_height": -5.2338342666626,
+			"position": [
+				12.4139938354492,
+				-5.2838342666626,
+				68.1471939086914
+			],
+			"rotation_y_deg": 154.470291137695,
+			"scale": 1.01839269795268,
+			"trunk_radius": 0.353455047607422,
+			"variant": 0
+		},
+		{
+			"center_height": 7.36833620071411,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.59492709636688,
+			"id": "pine_129",
+			"kind": "pine",
+			"lowest_height": 7.26045989990234,
+			"position": [
+				55.3033790588379,
+				7.21045989990234,
+				105.304130554199
+			],
+			"rotation_y_deg": 292.3671875,
+			"scale": 1.36815898228954,
+			"trunk_radius": 0.295036212205887,
+			"variant": 2
+		},
+		{
+			"center_height": -0.430149614810944,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.63169860839844,
+			"id": "pine_130",
+			"kind": "pine",
+			"lowest_height": -0.794866740703583,
+			"position": [
+				44.0710296630859,
+				-0.844866740703583,
+				77.4995880126953
+			],
+			"rotation_y_deg": 2.90414643287659,
+			"scale": 1.79070000485711,
+			"trunk_radius": 0.386154937744141,
+			"variant": 2
+		},
+		{
+			"center_height": 5.83328199386597,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.52476472854614,
+			"id": "pine_131",
+			"kind": "pine",
+			"lowest_height": 5.60101366043091,
+			"position": [
+				-110.653427124023,
+				5.55101366043091,
+				23.0268268585205
+			],
+			"rotation_y_deg": 240.134262084961,
+			"scale": 0.969927647756758,
+			"trunk_radius": 0.336634211540222,
+			"variant": 0
+		},
+		{
+			"center_height": 4.24005651473999,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.92173447608948,
+			"id": "pine_132",
+			"kind": "pine",
+			"lowest_height": 4.24005651473999,
+			"position": [
+				-116.14005279541,
+				4.19005651473999,
+				6.07375717163086
+			],
+			"rotation_y_deg": 81.3026580810547,
+			"scale": 2.14929211684055,
+			"trunk_radius": 0.354393384456635,
+			"variant": 1
+		},
+		{
+			"center_height": 10.1663208007813,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.90259523391724,
+			"id": "pine_133",
+			"kind": "pine",
+			"lowest_height": 9.73163604736328,
+			"position": [
+				150.191024780273,
+				9.68163604736328,
+				65.7958297729492
+			],
+			"rotation_y_deg": 323.119506835938,
+			"scale": 1.84689920858745,
+			"trunk_radius": 0.398273997306824,
+			"variant": 2
+		},
+		{
+			"center_height": 2.99070501327515,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.61460385322571,
+			"id": "pine_134",
+			"kind": "pine",
+			"lowest_height": 2.96365904808044,
+			"position": [
+				-114.241966247559,
+				2.91365904808044,
+				48.0437278747559
+			],
+			"rotation_y_deg": 213.798156738281,
+			"scale": 0.852609667896098,
+			"trunk_radius": 0.295916488170624,
+			"variant": 0
+		},
+		{
+			"center_height": 2.88701319694519,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.57085039615631,
+			"id": "pine_135",
+			"kind": "pine",
+			"lowest_height": 2.73229932785034,
+			"position": [
+				36.3363838195801,
+				2.68229932785034,
+				120.368835449219
+			],
+			"rotation_y_deg": 73.3883895874023,
+			"scale": 1.36316411984821,
+			"trunk_radius": 0.293959096670151,
+			"variant": 2
+		},
+		{
+			"center_height": 2.69971776008606,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.29616038799286,
+			"id": "pine_136",
+			"kind": "pine",
+			"lowest_height": 2.34820747375488,
+			"position": [
+				-23.1238460540771,
+				2.29820747375488,
+				98.0739364624023
+			],
+			"rotation_y_deg": 125.933502197266,
+			"scale": 1.3061779551003,
+			"trunk_radius": 0.281670333147049,
+			"variant": 2
+		},
+		{
+			"center_height": 7.19923639297485,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.03699071407318,
+			"id": "pine_137",
+			"kind": "pine",
+			"lowest_height": 7.19923639297485,
+			"position": [
+				-60.8818588256836,
+				7.14923639297485,
+				100.46452331543
+			],
+			"rotation_y_deg": 238.587127685547,
+			"scale": 0.907054518886716,
+			"trunk_radius": 0.314812742471695,
+			"variant": 0
+		},
+		{
+			"center_height": -0.884964942932129,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.38770990371704,
+			"id": "pine_138",
+			"kind": "pine",
+			"lowest_height": -1.33607590198517,
+			"position": [
+				99.2416152954102,
+				-1.38607590198517,
+				46.3289604187012
+			],
+			"rotation_y_deg": 139.702072143555,
+			"scale": 2.27571863571268,
+			"trunk_radius": 0.375239653587341,
+			"variant": 1
+		},
+		{
+			"center_height": 7.09812355041504,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.55704309940338,
+			"id": "pine_139",
+			"kind": "pine",
+			"lowest_height": 6.81119394302368,
+			"position": [
+				70.7289047241211,
+				6.76119394302368,
+				117.174057006836
+			],
+			"rotation_y_deg": 330.357055664063,
+			"scale": 0.845190197843274,
+			"trunk_radius": 0.293341401815414,
+			"variant": 0
+		},
+		{
+			"center_height": 1.20448398590088,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.2850878238678,
+			"id": "pine_140",
+			"kind": "pine",
+			"lowest_height": 1.20448398590088,
+			"position": [
+				-28.8216400146484,
+				1.15448398590088,
+				131.867904663086
+			],
+			"rotation_y_deg": 353.653625488281,
+			"scale": 1.30388088223758,
+			"trunk_radius": 0.281174981594086,
+			"variant": 2
+		},
+		{
+			"center_height": 1.95577728748322,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.93488667011261,
+			"id": "pine_141",
+			"kind": "pine",
+			"lowest_height": 1.80424499511719,
+			"position": [
+				-66.3166275024414,
+				1.75424499511719,
+				54.2787055969238
+			],
+			"rotation_y_deg": 169.341430664063,
+			"scale": 1.23122945681359,
+			"trunk_radius": 0.265508087873459,
+			"variant": 2
+		},
+		{
+			"center_height": 8.99722671508789,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.14505681991577,
+			"id": "pine_142",
+			"kind": "pine",
+			"lowest_height": 8.82258033752441,
+			"position": [
+				93.3458023071289,
+				8.77258033752441,
+				67.4864196777344
+			],
+			"rotation_y_deg": 50.8999366760254,
+			"scale": 1.93856715896941,
+			"trunk_radius": 0.319647278785706,
+			"variant": 1
+		},
+		{
+			"center_height": 7.17221641540527,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.62414736747742,
+			"id": "pine_143",
+			"kind": "pine",
+			"lowest_height": 6.96417903900146,
+			"position": [
+				58.5652122497559,
+				6.91417903900147,
+				110.444602966309
+			],
+			"rotation_y_deg": 109.866424560547,
+			"scale": 1.58167718167193,
+			"trunk_radius": 0.341080276966095,
+			"variant": 2
+		},
+		{
+			"center_height": 7.09616279602051,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.21115951538086,
+			"id": "pine_144",
+			"kind": "pine",
+			"lowest_height": 7.09616279602051,
+			"position": [
+				52.5947036743164,
+				7.04616279602051,
+				116.570343017578
+			],
+			"rotation_y_deg": 21.7636337280273,
+			"scale": 1.70345653285075,
+			"trunk_radius": 0.367341346740723,
+			"variant": 2
+		},
+		{
+			"center_height": 6.02011299133301,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.50925552845001,
+			"id": "pine_145",
+			"kind": "pine",
+			"lowest_height": 5.86396789550781,
+			"position": [
+				-84.477424621582,
+				5.81396789550781,
+				53.9365234375
+			],
+			"rotation_y_deg": 325.218078613281,
+			"scale": 1.55784214919011,
+			"trunk_radius": 0.335940378904343,
+			"variant": 2
+		},
+		{
+			"center_height": 5.28509330749512,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.27365674972534,
+			"id": "pine_146",
+			"kind": "pine",
+			"lowest_height": 5.28509330749512,
+			"position": [
+				70.9909362792969,
+				5.23509330749512,
+				93.5286331176758
+			],
+			"rotation_y_deg": 262.935241699219,
+			"scale": 1.50896570512659,
+			"trunk_radius": 0.325400433540344,
+			"variant": 2
+		},
+		{
+			"center_height": -3.11469888687134,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.07728509902954,
+			"id": "pine_147",
+			"kind": "pine",
+			"lowest_height": -3.44514131546021,
+			"position": [
+				91.7217864990234,
+				-3.4951413154602,
+				15.0340976715088
+			],
+			"rotation_y_deg": 206.450119018555,
+			"scale": 1.46822717476217,
+			"trunk_radius": 0.316615386009216,
+			"variant": 2
+		},
+		{
+			"center_height": 2.98360896110535,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.47755012512207,
+			"id": "pine_148",
+			"kind": "pine",
+			"lowest_height": 2.75620198249817,
+			"position": [
+				-55.1511077880859,
+				2.70620198249817,
+				64.899055480957
+			],
+			"rotation_y_deg": 150.576019287109,
+			"scale": 0.834943706911091,
+			"trunk_radius": 0.289785137176514,
+			"variant": 0
+		},
+		{
+			"center_height": -0.559089601039886,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.66907162666321,
+			"id": "pine_149",
+			"kind": "pine",
+			"lowest_height": -1.06954002380371,
+			"position": [
+				-19.1308097839355,
+				-1.11954002380371,
+				114.934196472168
+			],
+			"rotation_y_deg": 154.568008422852,
+			"scale": 2.35205653051768,
+			"trunk_radius": 0.387826888561249,
+			"variant": 1
+		},
+		{
+			"center_height": 7.02564001083374,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.63664660453796,
+			"id": "pine_150",
+			"kind": "pine",
+			"lowest_height": 6.74222898483276,
+			"position": [
+				61.2523460388184,
+				6.69222898483276,
+				94.0600509643555
+			],
+			"rotation_y_deg": 23.7715148925781,
+			"scale": 1.37681395587862,
+			"trunk_radius": 0.296902611255646,
+			"variant": 2
+		},
+		{
+			"center_height": -3.92709398269653,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.18227200508118,
+			"id": "pine_151",
+			"kind": "pine",
+			"lowest_height": -4.04745864868164,
+			"position": [
+				14.4281158447266,
+				-4.09745864868164,
+				52.5653762817383
+			],
+			"rotation_y_deg": 27.7983741760254,
+			"scale": 2.21998007777804,
+			"trunk_radius": 0.366049010753632,
+			"variant": 1
+		},
+		{
+			"center_height": 8.26691246032715,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.28511986732483,
+			"id": "pine_152",
+			"kind": "pine",
+			"lowest_height": 8.15421104431152,
+			"position": [
+				61.714469909668,
+				8.10421104431152,
+				118.793556213379
+			],
+			"rotation_y_deg": 300.035034179688,
+			"scale": 2.51920018210611,
+			"trunk_radius": 0.415386941432953,
+			"variant": 1
+		},
+		{
+			"center_height": 9.06153774261475,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.26913604736328,
+			"id": "pine_153",
+			"kind": "pine",
+			"lowest_height": 9.06153774261475,
+			"position": [
+				139.507461547852,
+				9.01153774261475,
+				28.940502166748
+			],
+			"rotation_y_deg": 139.303695678711,
+			"scale": 1.30057158616967,
+			"trunk_radius": 0.280461349487305,
+			"variant": 2
+		},
+		{
+			"center_height": 5.56620836257935,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.62004432678223,
+			"id": "pine_154",
+			"kind": "pine",
+			"lowest_height": 5.11942672729492,
+			"position": [
+				50.2565307617188,
+				5.06942672729492,
+				127.265487670898
+			],
+			"rotation_y_deg": 184.760208129883,
+			"scale": 1.37336970924692,
+			"trunk_radius": 0.2961598777771,
+			"variant": 2
+		},
+		{
+			"center_height": 1.39296162128448,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.52009525299072,
+			"id": "pine_155",
+			"kind": "pine",
+			"lowest_height": 1.39296162128448,
+			"position": [
+				-50.5990676879883,
+				1.34296162128448,
+				126.676940917969
+			],
+			"rotation_y_deg": 80.5202407836914,
+			"scale": 1.56009091802095,
+			"trunk_radius": 0.336425313949585,
+			"variant": 2
+		},
+		{
+			"center_height": 5.21759986877441,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.51777501106262,
+			"id": "pine_156",
+			"kind": "pine",
+			"lowest_height": 5.15220928192139,
+			"position": [
+				-46.2123718261719,
+				5.10220928192139,
+				74.7218475341797
+			],
+			"rotation_y_deg": 118.509658813477,
+			"scale": 0.969026686666034,
+			"trunk_radius": 0.336321513652802,
+			"variant": 0
+		},
+		{
+			"center_height": 7.19554758071899,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.39067974090576,
+			"id": "pine_157",
+			"kind": "pine",
+			"lowest_height": 6.64710712432861,
+			"position": [
+				136.39778137207,
+				6.59710712432861,
+				42.8143577575684
+			],
+			"rotation_y_deg": 55.9404449462891,
+			"scale": 1.74069912938981,
+			"trunk_radius": 0.375372514724731,
+			"variant": 2
+		},
+		{
+			"center_height": -1.16133427619934,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.35355839729309,
+			"id": "pine_158",
+			"kind": "pine",
+			"lowest_height": -1.16133427619934,
+			"position": [
+				-39.6463623046875,
+				-1.21133427619934,
+				121.648468017578
+			],
+			"rotation_y_deg": 332.616455078125,
+			"scale": 1.94045434477604,
+			"trunk_radius": 0.418448665142059,
+			"variant": 2
+		},
+		{
+			"center_height": 8.13383674621582,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.22768743038177,
+			"id": "pine_159",
+			"kind": "pine",
+			"lowest_height": 7.69706249237061,
+			"position": [
+				69.6890563964844,
+				7.64706249237061,
+				132.89453125
+			],
+			"rotation_y_deg": 152.258605957031,
+			"scale": 0.802736887892253,
+			"trunk_radius": 0.278607069253922,
+			"variant": 0
+		},
+		{
+			"center_height": 4.12331628799438,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.31650693416595,
+			"id": "pine_160",
+			"kind": "pine",
+			"lowest_height": 4.12331628799438,
+			"position": [
+				-42.8218803405762,
+				4.07331628799438,
+				71.5219039916992
+			],
+			"rotation_y_deg": 26.142879486084,
+			"scale": 1.98508429231963,
+			"trunk_radius": 0.327317415475845,
+			"variant": 1
+		},
+		{
+			"center_height": -0.202991619706154,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.1508184671402,
+			"id": "pine_161",
+			"kind": "pine",
+			"lowest_height": -0.382317304611206,
+			"position": [
+				102.069221496582,
+				-0.432317304611206,
+				18.1180248260498
+			],
+			"rotation_y_deg": 204.688980102539,
+			"scale": 1.48348213309734,
+			"trunk_radius": 0.319905036687851,
+			"variant": 2
+		},
+		{
+			"center_height": -1.75014364719391,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.34046449661255,
+			"id": "pine_162",
+			"kind": "pine",
+			"lowest_height": -1.85773408412933,
+			"position": [
+				107.048126220703,
+				-1.90773408412933,
+				46.6466636657715
+			],
+			"rotation_y_deg": 279.808715820313,
+			"scale": 0.946171703632388,
+			"trunk_radius": 0.328389201164246,
+			"variant": 0
+		},
+		{
+			"center_height": -1.48125159740448,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.97936363220215,
+			"id": "pine_163",
+			"kind": "pine",
+			"lowest_height": -1.50691330432892,
+			"position": [
+				107.393684387207,
+				-1.55691330432892,
+				51.5503082275391
+			],
+			"rotation_y_deg": 347.554565429688,
+			"scale": 1.0285245688835,
+			"trunk_radius": 0.356971530914307,
+			"variant": 0
+		},
+		{
+			"center_height": -2.7981550693512,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.83942432403564,
+			"id": "pine_164",
+			"kind": "pine",
+			"lowest_height": -2.84348654747009,
+			"position": [
+				-3.50895118713379,
+				-2.89348654747009,
+				97.0596237182617
+			],
+			"rotation_y_deg": 73.4070510864258,
+			"scale": 2.12696006803492,
+			"trunk_radius": 0.350711088180542,
+			"variant": 1
+		},
+		{
+			"center_height": 7.69747543334961,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.02467384338379,
+			"id": "pine_165",
+			"kind": "pine",
+			"lowest_height": 7.69747543334961,
+			"position": [
+				-88.6373443603516,
+				7.64747543334961,
+				36.1765365600586
+			],
+			"rotation_y_deg": 39.6103172302246,
+			"scale": 1.87222518166441,
+			"trunk_radius": 0.403735408782959,
+			"variant": 2
+		},
+		{
+			"center_height": 1.50195419788361,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.81683416366577,
+			"id": "pine_166",
+			"kind": "pine",
+			"lowest_height": 1.50195419788361,
+			"position": [
+				109.610015869141,
+				1.45195419788361,
+				24.4598979949951
+			],
+			"rotation_y_deg": 67.1429595947266,
+			"scale": 2.39214684873051,
+			"trunk_radius": 0.394437317848206,
+			"variant": 1
+		},
+		{
+			"center_height": 1.06593203544617,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.25134654045105,
+			"id": "pine_167",
+			"kind": "pine",
+			"lowest_height": 0.829472541809082,
+			"position": [
+				36.2232208251953,
+				0.779472541809082,
+				131.288009643555
+			],
+			"rotation_y_deg": 216.118179321289,
+			"scale": 1.7117935832105,
+			"trunk_radius": 0.369139187335968,
+			"variant": 2
+		},
+		{
+			"center_height": -1.43949639797211,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.44612493515015,
+			"id": "pine_168",
+			"kind": "pine",
+			"lowest_height": -1.62136077880859,
+			"position": [
+				104.057205200195,
+				-1.67136077880859,
+				38.3469314575195
+			],
+			"rotation_y_deg": 101.38410949707,
+			"scale": 0.830893060586675,
+			"trunk_radius": 0.288379273414612,
+			"variant": 0
+		},
+		{
+			"center_height": 10.6696147918701,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.11227951049805,
+			"id": "pine_169",
+			"kind": "pine",
+			"lowest_height": 10.4752779006958,
+			"position": [
+				156.700012207031,
+				10.4252779006958,
+				67.9812393188477
+			],
+			"rotation_y_deg": 64.3956832885742,
+			"scale": 2.47230585391056,
+			"trunk_radius": 0.407654609680176,
+			"variant": 1
+		},
+		{
+			"center_height": -3.33980965614319,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.68866567611694,
+			"id": "pine_170",
+			"kind": "pine",
+			"lowest_height": -3.45666980743408,
+			"position": [
+				6.87782287597656,
+				-3.50666980743408,
+				115.015853881836
+			],
+			"rotation_y_deg": 245.374145507813,
+			"scale": 2.08605685744446,
+			"trunk_radius": 0.3439666223526,
+			"variant": 1
+		},
+		{
+			"center_height": 3.28533482551575,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.76565022468567,
+			"id": "pine_171",
+			"kind": "pine",
+			"lowest_height": 3.28533482551575,
+			"position": [
+				52.8209609985352,
+				3.23533482551575,
+				82.6355514526367
+			],
+			"rotation_y_deg": 326.628967285156,
+			"scale": 1.81848910765349,
+			"trunk_radius": 0.392147510051727,
+			"variant": 2
+		},
+		{
+			"center_height": 7.26551055908203,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.7780622959137,
+			"id": "pine_172",
+			"kind": "pine",
+			"lowest_height": 7.02568769454956,
+			"position": [
+				-81.029655456543,
+				6.97568769454956,
+				43.0783996582031
+			],
+			"rotation_y_deg": 94.9326477050781,
+			"scale": 1.82106406966464,
+			"trunk_radius": 0.392702786922455,
+			"variant": 2
+		},
+		{
+			"center_height": 6.46665573120117,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.90145115852356,
+			"id": "pine_173",
+			"kind": "pine",
+			"lowest_height": 6.14685106277466,
+			"position": [
+				-82.4466247558594,
+				6.09685106277466,
+				38.1978340148926
+			],
+			"rotation_y_deg": 0.0871709212660789,
+			"scale": 1.63920559206963,
+			"trunk_radius": 0.353485972881317,
+			"variant": 2
+		},
+		{
+			"center_height": 5.29074192047119,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.28462247848511,
+			"id": "pine_174",
+			"kind": "pine",
+			"lowest_height": 5.25964689254761,
+			"position": [
+				-49.9456253051758,
+				5.20964689254761,
+				99.4049911499023
+			],
+			"rotation_y_deg": 307.567749023438,
+			"scale": 2.51906523263066,
+			"trunk_radius": 0.415364689826965,
+			"variant": 1
+		},
+		{
+			"center_height": 1.03350412845612,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.907381772995,
+			"id": "pine_175",
+			"kind": "pine",
+			"lowest_height": 1.03350412845612,
+			"position": [
+				34.9385986328125,
+				0.983504128456116,
+				127.388229370117
+			],
+			"rotation_y_deg": 70.6352767944336,
+			"scale": 1.64043593523204,
+			"trunk_radius": 0.353751289844513,
+			"variant": 2
+		},
+		{
+			"center_height": 6.13801097869873,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.45101230144501,
+			"id": "pine_176",
+			"kind": "pine",
+			"lowest_height": 5.96422529220581,
+			"position": [
+				-99.2874526977539,
+				5.91422529220581,
+				7.08778190612793
+			],
+			"rotation_y_deg": 215.90251159668,
+			"scale": 0.831523032667545,
+			"trunk_radius": 0.288597918748856,
+			"variant": 0
+		},
+		{
+			"center_height": 0.635973513126373,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.97126426696777,
+			"id": "pine_177",
+			"kind": "pine",
+			"lowest_height": 0.635973513126373,
+			"position": [
+				-61.5053863525391,
+				0.585973513126373,
+				43.6886558532715
+			],
+			"rotation_y_deg": 158.675216674805,
+			"scale": 1.4462324883046,
+			"trunk_radius": 0.3118723487854,
+			"variant": 2
+		},
+		{
+			"center_height": 1.36446762084961,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.42304301261902,
+			"id": "pine_178",
+			"kind": "pine",
+			"lowest_height": 1.36446762084961,
+			"position": [
+				19.5796852111816,
+				1.31446762084961,
+				99.1650848388672
+			],
+			"rotation_y_deg": 288.922760009766,
+			"scale": 1.74267336967909,
+			"trunk_radius": 0.287346661090851,
+			"variant": 1
+		},
+		{
+			"center_height": 0.244765073060989,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.40510129928589,
+			"id": "pine_179",
+			"kind": "pine",
+			"lowest_height": -0.0663007944822311,
+			"position": [
+				-58.051456451416,
+				-0.116300794482231,
+				41.2981262207031
+			],
+			"rotation_y_deg": 158.721725463867,
+			"scale": 2.28043719697093,
+			"trunk_radius": 0.376017689704895,
+			"variant": 1
+		},
+		{
+			"center_height": -2.46546292304993,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.51588304042816,
+			"id": "pine_180",
+			"kind": "pine",
+			"lowest_height": -2.65387940406799,
+			"position": [
+				24.6998519897461,
+				-2.70387940406799,
+				64.7071762084961
+			],
+			"rotation_y_deg": 219.96272277832,
+			"scale": 0.839884745696456,
+			"trunk_radius": 0.291500030755997,
+			"variant": 0
+		},
+		{
+			"center_height": -2.85310506820679,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.45162210464478,
+			"id": "pine_181",
+			"kind": "pine",
+			"lowest_height": -2.87998676300049,
+			"position": [
+				7.88931465148926,
+				-2.92998676300049,
+				126.580337524414
+			],
+			"rotation_y_deg": 141.631866455078,
+			"scale": 2.29305902878424,
+			"trunk_radius": 0.378098883628845,
+			"variant": 1
+		},
+		{
+			"center_height": 8.75679588317871,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.51951107978821,
+			"id": "pine_182",
+			"kind": "pine",
+			"lowest_height": 8.74199199676514,
+			"position": [
+				81.7115631103516,
+				8.69199199676514,
+				81.2344970703125
+			],
+			"rotation_y_deg": 102.666015625,
+			"scale": 0.840352392966425,
+			"trunk_radius": 0.291662337779999,
+			"variant": 0
+		},
+		{
+			"center_height": 1.77336752414703,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.97924857139587,
+			"id": "pine_183",
+			"kind": "pine",
+			"lowest_height": 1.77336752414703,
+			"position": [
+				-26.1678791046143,
+				1.72336752414703,
+				106.386009216309
+			],
+			"rotation_y_deg": 225.045654296875,
+			"scale": 1.65534515323002,
+			"trunk_radius": 0.356966383457184,
+			"variant": 2
+		},
+		{
+			"center_height": -0.26498144865036,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.83354425430298,
+			"id": "pine_184",
+			"kind": "pine",
+			"lowest_height": -0.582533478736877,
+			"position": [
+				14.0139198303223,
+				-0.632533478736877,
+				99.3261642456055
+			],
+			"rotation_y_deg": 27.7564640045166,
+			"scale": 1.13862680216804,
+			"trunk_radius": 0.395184874534607,
+			"variant": 0
+		},
+		{
+			"center_height": -2.69381093978882,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.50584020614624,
+			"id": "pine_185",
+			"kind": "pine",
+			"lowest_height": -2.77247095108032,
+			"position": [
+				3.63740921020508,
+				-2.82247095108032,
+				112.057739257813
+			],
+			"rotation_y_deg": 284.487884521484,
+			"scale": 1.09638638295822,
+			"trunk_radius": 0.380524430274963,
+			"variant": 0
+		},
+		{
+			"center_height": -2.67688989639282,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.28517875671387,
+			"id": "pine_186",
+			"kind": "pine",
+			"lowest_height": -2.8574481010437,
+			"position": [
+				-2.22023773193359,
+				-2.9074481010437,
+				85.4618530273438
+			],
+			"rotation_y_deg": 344.979400634766,
+			"scale": 2.51921615973071,
+			"trunk_radius": 0.415389575958252,
+			"variant": 1
+		},
+		{
+			"center_height": 3.76710200309753,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.10462226867676,
+			"id": "pine_187",
+			"kind": "pine",
+			"lowest_height": 3.76710200309753,
+			"position": [
+				64.2020950317383,
+				3.71710200309753,
+				75.6791152954102
+			],
+			"rotation_y_deg": 126.261116027832,
+			"scale": 1.68135471293724,
+			"trunk_radius": 0.362575206756592,
+			"variant": 2
+		},
+		{
+			"center_height": 2.91593885421753,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.50526218414307,
+			"id": "pine_188",
+			"kind": "pine",
+			"lowest_height": 2.78955173492432,
+			"position": [
+				43.313159942627,
+				2.73955173492432,
+				131.361328125
+			],
+			"rotation_y_deg": 78.6932220458984,
+			"scale": 1.76446997577478,
+			"trunk_radius": 0.380498571395874,
+			"variant": 2
+		},
+		{
+			"center_height": -2.07330083847046,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.42136273384094,
+			"id": "pine_189",
+			"kind": "pine",
+			"lowest_height": -2.30314564704895,
+			"position": [
+				96.8088531494141,
+				-2.35314564704895,
+				41.9328956604004
+			],
+			"rotation_y_deg": 1.74924063682556,
+			"scale": 1.95452077958731,
+			"trunk_radius": 0.421482017040253,
+			"variant": 2
+		},
+		{
+			"center_height": -1.33140766620636,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.16408553123474,
+			"id": "pine_190",
+			"kind": "pine",
+			"lowest_height": -1.418581366539,
+			"position": [
+				10.3994941711426,
+				-1.468581366539,
+				100.261627197266
+			],
+			"rotation_y_deg": 190.858154296875,
+			"scale": 0.794538725868859,
+			"trunk_radius": 0.275761721134186,
+			"variant": 0
+		},
+		{
+			"center_height": -1.49597704410553,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.25633020401001,
+			"id": "pine_191",
+			"kind": "pine",
+			"lowest_height": -1.55769646167755,
+			"position": [
+				111.597694396973,
+				-1.60769646167755,
+				48.3218078613281
+			],
+			"rotation_y_deg": 152.213455200195,
+			"scale": 1.19312309494225,
+			"trunk_radius": 0.414098982810974,
+			"variant": 0
+		},
+		{
+			"center_height": 3.03985047340393,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.35804324150085,
+			"id": "pine_192",
+			"kind": "pine",
+			"lowest_height": 2.97991132736206,
+			"position": [
+				47.7328567504883,
+				2.92991132736206,
+				134.282104492188
+			],
+			"rotation_y_deg": 295.412933349609,
+			"scale": 2.26766960005936,
+			"trunk_radius": 0.373912460803986,
+			"variant": 1
+		},
+		{
+			"center_height": -3.97725033760071,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.16308493614197,
+			"id": "pine_193",
+			"kind": "pine",
+			"lowest_height": -4.11935424804688,
+			"position": [
+				1.21063995361328,
+				-4.16935424804687,
+				74.3380584716797
+			],
+			"rotation_y_deg": 108.848815917969,
+			"scale": 2.21477432187436,
+			"trunk_radius": 0.365190641880035,
+			"variant": 1
+		},
+		{
+			"center_height": 6.40736150741577,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.29657158851624,
+			"id": "pine_194",
+			"kind": "pine",
+			"lowest_height": 6.36665058135986,
+			"position": [
+				70.4513854980469,
+				6.31665058135986,
+				109.842018127441
+			],
+			"rotation_y_deg": 125.40274810791,
+			"scale": 1.19831013172342,
+			"trunk_radius": 0.415899255275726,
+			"variant": 0
+		},
+		{
+			"center_height": -1.96507370471954,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.0306300163269,
+			"id": "pine_195",
+			"kind": "pine",
+			"lowest_height": -1.96507370471954,
+			"position": [
+				7.83682632446289,
+				-2.01507370471954,
+				94.8350448608398
+			],
+			"rotation_y_deg": 38.3236236572266,
+			"scale": 1.03513270683291,
+			"trunk_radius": 0.359265027046204,
+			"variant": 0
+		},
+		{
+			"center_height": 3.84666800498962,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.242103099823,
+			"id": "pine_196",
+			"kind": "pine",
+			"lowest_height": 3.48132967948914,
+			"position": [
+				37.6341934204102,
+				3.43132967948914,
+				110.883628845215
+			],
+			"rotation_y_deg": 305.573974609375,
+			"scale": 1.29496343168145,
+			"trunk_radius": 0.279251980781555,
+			"variant": 2
+		},
+		{
+			"center_height": 6.04475879669189,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.40317497253418,
+			"id": "pine_197",
+			"kind": "pine",
+			"lowest_height": 6.03625059127808,
+			"position": [
+				67.1629333496094,
+				5.98625059127808,
+				101.955276489258
+			],
+			"rotation_y_deg": 198.366729736328,
+			"scale": 2.5512304032332,
+			"trunk_radius": 0.420668354034424,
+			"variant": 1
+		},
+		{
+			"center_height": -1.1546835899353,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.4511559009552,
+			"id": "pine_198",
+			"kind": "pine",
+			"lowest_height": -1.31179416179657,
+			"position": [
+				116.218879699707,
+				-1.36179416179657,
+				50.7908401489258
+			],
+			"rotation_y_deg": 54.3288307189941,
+			"scale": 0.831541542367206,
+			"trunk_radius": 0.28860434293747,
+			"variant": 0
+		},
+		{
+			"center_height": 2.25403213500977,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.01442437171936,
+			"id": "pine_199",
+			"kind": "pine",
+			"lowest_height": 1.96163773536682,
+			"position": [
+				117.506164550781,
+				1.91163773536682,
+				31.8277168273926
+			],
+			"rotation_y_deg": 3.91993808746338,
+			"scale": 1.1619419001333,
+			"trunk_radius": 0.403276879787445,
+			"variant": 0
+		},
+		{
+			"center_height": -3.44422817230225,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.13214535713196,
+			"id": "pine_200",
+			"kind": "pine",
+			"lowest_height": -3.44422817230225,
+			"position": [
+				3.57962226867676,
+				-3.49422817230225,
+				126.458358764648
+			],
+			"rotation_y_deg": 116.289352416992,
+			"scale": 1.04821783829818,
+			"trunk_radius": 0.363806502819061,
+			"variant": 0
+		},
+		{
+			"center_height": 13.0469789505005,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.88708848953247,
+			"id": "pine_201",
+			"kind": "pine",
+			"lowest_height": 12.6037626266479,
+			"position": [
+				150.595993041992,
+				12.5537626266479,
+				15.3683586120605
+			],
+			"rotation_y_deg": 191.666946411133,
+			"scale": 1.63622596632053,
+			"trunk_radius": 0.352843432426453,
+			"variant": 2
+		},
+		{
+			"center_height": -3.73805832862854,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.56965429782867,
+			"id": "pine_202",
+			"kind": "pine",
+			"lowest_height": -3.73805832862854,
+			"position": [
+				9.97061920166016,
+				-3.78805832862854,
+				78.909065246582
+			],
+			"rotation_y_deg": 37.9731826782227,
+			"scale": 0.975713826582768,
+			"trunk_radius": 0.338642429113388,
+			"variant": 0
+		},
+		{
+			"center_height": 1.33514797687531,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.40834584236145,
+			"id": "pine_203",
+			"kind": "pine",
+			"lowest_height": 0.964293420314789,
+			"position": [
+				53.372257232666,
+				0.914293420314789,
+				68.3352203369141
+			],
+			"rotation_y_deg": 96.8447647094727,
+			"scale": 1.53690780201619,
+			"trunk_radius": 0.331425998210907,
+			"variant": 2
+		},
+		{
+			"center_height": 9.75561332702637,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.08529379367828,
+			"id": "pine_204",
+			"kind": "pine",
+			"lowest_height": 9.75561332702637,
+			"position": [
+				139.552612304688,
+				9.70561332702637,
+				12.4803657531738
+			],
+			"rotation_y_deg": 38.4004592895508,
+			"scale": 1.65103665351176,
+			"trunk_radius": 0.272236827611923,
+			"variant": 1
+		},
+		{
+			"center_height": 1.6664080619812,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.26187705993652,
+			"id": "pine_205",
+			"kind": "pine",
+			"lowest_height": 1.6664080619812,
+			"position": [
+				-58.7491035461426,
+				1.6164080619812,
+				59.7155685424805
+			],
+			"rotation_y_deg": 325.869689941406,
+			"scale": 0.936041934749483,
+			"trunk_radius": 0.324873447418213,
+			"variant": 0
+		},
+		{
+			"center_height": -3.46920919418335,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.98063058853149,
+			"id": "pine_206",
+			"kind": "pine",
+			"lowest_height": -3.46920919418335,
+			"position": [
+				-12.8695640563965,
+				-3.51920919418335,
+				135.863082885742
+			],
+			"rotation_y_deg": 115.401847839355,
+			"scale": 0.77089173789454,
+			"trunk_radius": 0.267554526329041,
+			"variant": 0
+		},
+		{
+			"center_height": 8.94390487670898,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.36326556205749,
+			"id": "pine_207",
+			"kind": "pine",
+			"lowest_height": 8.39545726776123,
+			"position": [
+				-104.68327331543,
+				8.34545726776123,
+				18.74875831604
+			],
+			"rotation_y_deg": 119.254692077637,
+			"scale": 0.949110716953225,
+			"trunk_radius": 0.329409248828888,
+			"variant": 0
+		},
+		{
+			"center_height": 2.19147396087646,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.3382661819458,
+			"id": "pine_208",
+			"kind": "pine",
+			"lowest_height": 2.19147396087646,
+			"position": [
+				25.4564361572266,
+				2.14147396087647,
+				116.014877319336
+			],
+			"rotation_y_deg": 285.477966308594,
+			"scale": 1.93728187880624,
+			"trunk_radius": 0.417764539718628,
+			"variant": 2
+		},
+		{
+			"center_height": -4.12857580184937,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.70144557952881,
+			"id": "pine_209",
+			"kind": "pine",
+			"lowest_height": -4.41706943511963,
+			"position": [
+				7.06041717529297,
+				-4.46706943511963,
+				69.1012344360352
+			],
+			"rotation_y_deg": 206.345001220703,
+			"scale": 2.08952424779187,
+			"trunk_radius": 0.344538354873657,
+			"variant": 1
+		},
+		{
+			"center_height": 6.75383043289185,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.30557363033295,
+			"id": "pine_210",
+			"kind": "pine",
+			"lowest_height": 6.38681697845459,
+			"position": [
+				-64.444221496582,
+				6.33681697845459,
+				106.6962890625
+			],
+			"rotation_y_deg": 295.572479248047,
+			"scale": 0.812776268714987,
+			"trunk_radius": 0.282091451883316,
+			"variant": 0
+		},
+		{
+			"center_height": 8.36016368865967,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.71428780555725,
+			"id": "pine_211",
+			"kind": "pine",
+			"lowest_height": 8.33617210388184,
+			"position": [
+				-89.6333160400391,
+				8.28617210388184,
+				46.1939697265625
+			],
+			"rotation_y_deg": 51.0473518371582,
+			"scale": 1.80783365171655,
+			"trunk_radius": 0.389849717617035,
+			"variant": 2
+		},
+		{
+			"center_height": 3.59762263298035,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.37677795886993,
+			"id": "pine_212",
+			"kind": "pine",
+			"lowest_height": 3.23343515396118,
+			"position": [
+				114.129508972168,
+				3.18343515396118,
+				8.00273132324219
+			],
+			"rotation_y_deg": 261.782775878906,
+			"scale": 2.00143677657181,
+			"trunk_radius": 0.33001375079155,
+			"variant": 1
+		},
+		{
+			"center_height": 8.88077163696289,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.31011672019958,
+			"id": "pine_213",
+			"kind": "pine",
+			"lowest_height": 8.88077163696289,
+			"position": [
+				143.673233032227,
+				8.83077163696289,
+				66.6444854736328
+			],
+			"rotation_y_deg": 188.181655883789,
+			"scale": 1.30907328373539,
+			"trunk_radius": 0.28229469537735,
+			"variant": 2
+		},
+		{
+			"center_height": 5.4361367225647,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.56111559867859,
+			"id": "pine_214",
+			"kind": "pine",
+			"lowest_height": 5.34566831588745,
+			"position": [
+				122.298828125,
+				5.29566831588745,
+				25.3187427520752
+			],
+			"rotation_y_deg": 187.038803100586,
+			"scale": 1.10351127435241,
+			"trunk_radius": 0.38299727678299,
+			"variant": 0
+		},
+		{
+			"center_height": -1.42504119873047,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.95036196708679,
+			"id": "pine_215",
+			"kind": "pine",
+			"lowest_height": -1.55301940441132,
+			"position": [
+				108.310165405273,
+				-1.60301940441132,
+				42.961498260498
+			],
+			"rotation_y_deg": 21.12184715271,
+			"scale": 1.02478631023474,
+			"trunk_radius": 0.355674088001251,
+			"variant": 0
+		},
+		{
+			"center_height": -0.41725081205368,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.72944250106811,
+			"id": "pine_216",
+			"kind": "pine",
+			"lowest_height": -0.41725081205368,
+			"position": [
+				29.3892154693604,
+				-0.46725081205368,
+				89.5277099609375
+			],
+			"rotation_y_deg": 88.8689880371094,
+			"scale": 2.09712025633544,
+			"trunk_radius": 0.345790848731995,
+			"variant": 1
+		},
+		{
+			"center_height": 5.02993202209473,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.47246797084808,
+			"id": "pine_217",
+			"kind": "pine",
+			"lowest_height": 4.59649467468262,
+			"position": [
+				-78.4328155517578,
+				4.54649467468262,
+				3.12692451477051
+			],
+			"rotation_y_deg": 320.320953369141,
+			"scale": 1.34275406877137,
+			"trunk_radius": 0.289557777643204,
+			"variant": 2
+		},
+		{
+			"center_height": 6.02030086517334,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.72752244472504,
+			"id": "pine_218",
+			"kind": "pine",
+			"lowest_height": 6.02030086517334,
+			"position": [
+				-84.4530563354492,
+				5.97030086517334,
+				9.84483242034912
+			],
+			"rotation_y_deg": 191.323272705078,
+			"scale": 1.8252834653773,
+			"trunk_radius": 0.300968109369278,
+			"variant": 1
+		},
+		{
+			"center_height": 7.32848834991455,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.91236200332642,
+			"id": "pine_219",
+			"kind": "pine",
+			"lowest_height": 6.99453210830688,
+			"position": [
+				92.4041900634766,
+				6.94453210830688,
+				102.72386932373
+			],
+			"rotation_y_deg": 304.427429199219,
+			"scale": 2.14674921643336,
+			"trunk_radius": 0.353974089622498,
+			"variant": 1
+		},
+		{
+			"center_height": 7.44287109375,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.9539947271347,
+			"id": "pine_220",
+			"kind": "pine",
+			"lowest_height": 7.15650653839111,
+			"position": [
+				-101.507209777832,
+				7.10650653839111,
+				30.8878059387207
+			],
+			"rotation_y_deg": 28.0746917724609,
+			"scale": 0.896356496385215,
+			"trunk_radius": 0.311099764108658,
+			"variant": 0
+		},
+		{
+			"center_height": 1.66912043094635,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.95002150535584,
+			"id": "pine_221",
+			"kind": "pine",
+			"lowest_height": 1.26401460170746,
+			"position": [
+				23.1833457946777,
+				1.21401460170746,
+				103.481880187988
+			],
+			"rotation_y_deg": 329.865753173828,
+			"scale": 1.4418255441969,
+			"trunk_radius": 0.310922014713287,
+			"variant": 2
+		},
+		{
+			"center_height": 8.52336120605469,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.88928914070129,
+			"id": "pine_222",
+			"kind": "pine",
+			"lowest_height": 8.44590282440186,
+			"position": [
+				81.7542037963867,
+				8.39590282440185,
+				90.8775100708008
+			],
+			"rotation_y_deg": 90.127685546875,
+			"scale": 2.1404891831158,
+			"trunk_radius": 0.352941882610321,
+			"variant": 1
+		},
+		{
+			"center_height": 7.55176258087158,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.03700022697449,
+			"id": "pine_223",
+			"kind": "pine",
+			"lowest_height": 7.3788857460022,
+			"position": [
+				107.234710693359,
+				7.3288857460022,
+				104.726943969727
+			],
+			"rotation_y_deg": 48.1057281494141,
+			"scale": 1.45986982543182,
+			"trunk_radius": 0.314813168048859,
+			"variant": 2
+		},
+		{
+			"center_height": 6.01006078720093,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.44800395965576,
+			"id": "pine_224",
+			"kind": "pine",
+			"lowest_height": 6.01006078720093,
+			"position": [
+				80.4504547119141,
+				5.96006078720093,
+				150.549377441406
+			],
+			"rotation_y_deg": 331.875366210938,
+			"scale": 1.33767885623808,
+			"trunk_radius": 0.288463335037231,
+			"variant": 2
+		},
+		{
+			"center_height": 5.08312320709229,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.6542197227478,
+			"id": "pine_225",
+			"kind": "pine",
+			"lowest_height": 4.79046821594238,
+			"position": [
+				88.2319793701172,
+				4.74046821594238,
+				131.449523925781
+			],
+			"rotation_y_deg": 278.556213378906,
+			"scale": 1.79537215125661,
+			"trunk_radius": 0.387162461280823,
+			"variant": 2
+		},
+		{
+			"center_height": 4.5809473991394,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.71460852622986,
+			"id": "pine_226",
+			"kind": "pine",
+			"lowest_height": 4.5809473991394,
+			"position": [
+				-52.1753730773926,
+				4.5309473991394,
+				76.9153060913086
+			],
+			"rotation_y_deg": 121.692581176758,
+			"scale": 1.1232962164121,
+			"trunk_radius": 0.389864065647125,
+			"variant": 0
+		},
+		{
+			"center_height": -1.91593301296234,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.18667957782745,
+			"id": "pine_227",
+			"kind": "pine",
+			"lowest_height": -1.96969401836395,
+			"position": [
+				-9.74897193908691,
+				-2.01969401836395,
+				95.0047225952148
+			],
+			"rotation_y_deg": 306.901763916016,
+			"scale": 1.67854422363913,
+			"trunk_radius": 0.276772507429123,
+			"variant": 1
+		},
+		{
+			"center_height": -2.03219223022461,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.86948671340942,
+			"id": "pine_228",
+			"kind": "pine",
+			"lowest_height": -2.19100189208984,
+			"position": [
+				97.4568252563477,
+				-2.24100189208984,
+				14.1020088195801
+			],
+			"rotation_y_deg": 50.0597724914551,
+			"scale": 1.84003063838779,
+			"trunk_radius": 0.396792826652527,
+			"variant": 2
+		},
+		{
+			"center_height": 5.97396326065063,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.80312762260437,
+			"id": "pine_229",
+			"kind": "pine",
+			"lowest_height": 5.58175420761108,
+			"position": [
+				-44.2599945068359,
+				5.53175420761108,
+				82.2373275756836
+			],
+			"rotation_y_deg": 135.51188659668,
+			"scale": 1.61880775796584,
+			"trunk_radius": 0.349087288379669,
+			"variant": 2
+		},
+		{
+			"center_height": 2.92808294296265,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.98243584632873,
+			"id": "pine_230",
+			"kind": "pine",
+			"lowest_height": 2.5428454875946,
+			"position": [
+				-21.0536689758301,
+				2.4928454875946,
+				85.3844146728516
+			],
+			"rotation_y_deg": 256.341918945313,
+			"scale": 1.65600637340194,
+			"trunk_radius": 0.357108972072601,
+			"variant": 2
+		},
+		{
+			"center_height": 13.300030708313,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.44882342815399,
+			"id": "pine_231",
+			"kind": "pine",
+			"lowest_height": 13.2488107681274,
+			"position": [
+				155.906356811523,
+				13.1988107681274,
+				17.663969039917
+			],
+			"rotation_y_deg": 290.756530761719,
+			"scale": 1.33784886011685,
+			"trunk_radius": 0.288499995470047,
+			"variant": 2
+		},
+		{
+			"center_height": 2.27573847770691,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.56441223621368,
+			"id": "pine_232",
+			"kind": "pine",
+			"lowest_height": 2.25181531906128,
+			"position": [
+				123.988883972168,
+				2.20181531906128,
+				38.9784927368164
+			],
+			"rotation_y_deg": 3.6303858757019,
+			"scale": 0.975038134959835,
+			"trunk_radius": 0.338407915830612,
+			"variant": 0
+		},
+		{
+			"center_height": -1.21575033664703,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.48945989608765,
+			"id": "pine_233",
+			"kind": "pine",
+			"lowest_height": -1.42696785926819,
+			"position": [
+				89.8491363525391,
+				-1.47696785926819,
+				28.5409278869629
+			],
+			"rotation_y_deg": 146.998397827148,
+			"scale": 1.76119169202307,
+			"trunk_radius": 0.379791626930237,
+			"variant": 2
+		},
+		{
+			"center_height": 12.7898397445679,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.25311303138733,
+			"id": "pine_234",
+			"kind": "pine",
+			"lowest_height": 12.7415370941162,
+			"position": [
+				156.747894287109,
+				12.6915370941162,
+				13.5821971893311
+			],
+			"rotation_y_deg": 27.0303688049316,
+			"scale": 1.91961632373574,
+			"trunk_radius": 0.413955056667328,
+			"variant": 2
+		},
+		{
+			"center_height": 3.21666026115417,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.13410837650299,
+			"id": "pine_235",
+			"kind": "pine",
+			"lowest_height": 3.21666026115417,
+			"position": [
+				-30.8735427856445,
+				3.16666026115418,
+				81.6748504638672
+			],
+			"rotation_y_deg": 157.917785644531,
+			"scale": 1.4800155200073,
+			"trunk_radius": 0.31915748000145,
+			"variant": 2
+		},
+		{
+			"center_height": -2.22891426086426,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.98294022083282,
+			"id": "pine_236",
+			"kind": "pine",
+			"lowest_height": -2.40463852882385,
+			"position": [
+				10.1900787353516,
+				-2.45463852882385,
+				44.1827011108398
+			],
+			"rotation_y_deg": 32.8778266906738,
+			"scale": 1.44865473815268,
+			"trunk_radius": 0.31239469408989,
+			"variant": 2
+		},
+		{
+			"center_height": -3.78870677947998,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.21671776771545,
+			"id": "pine_237",
+			"kind": "pine",
+			"lowest_height": -3.81571817398071,
+			"position": [
+				4.21405792236328,
+				-3.86571817398071,
+				65.2471008300781
+			],
+			"rotation_y_deg": 328.298004150391,
+			"scale": 2.22932575911991,
+			"trunk_radius": 0.367590005397797,
+			"variant": 1
+		},
+		{
+			"center_height": 7.15004682540894,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.47262024879456,
+			"id": "pine_238",
+			"kind": "pine",
+			"lowest_height": 6.98993062973022,
+			"position": [
+				62.4922485351563,
+				6.93993062973022,
+				111.283004760742
+			],
+			"rotation_y_deg": 131.457504272461,
+			"scale": 2.29875615809672,
+			"trunk_radius": 0.379038274288177,
+			"variant": 1
+		},
+		{
+			"center_height": 9.00754451751709,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.93222494125366,
+			"id": "pine_239",
+			"kind": "pine",
+			"lowest_height": 8.84564113616943,
+			"position": [
+				142.359802246094,
+				8.79564113616943,
+				74.5467681884766
+			],
+			"rotation_y_deg": 6.39496231079102,
+			"scale": 1.6455898062764,
+			"trunk_radius": 0.354862694740295,
+			"variant": 2
+		},
+		{
+			"center_height": 5.08238983154297,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.69203324317932,
+			"id": "pine_240",
+			"kind": "pine",
+			"lowest_height": 4.95541334152222,
+			"position": [
+				-65.0905303955078,
+				4.90541334152222,
+				113.616668701172
+			],
+			"rotation_y_deg": 268.652496337891,
+			"scale": 0.991488236399012,
+			"trunk_radius": 0.344117276668549,
+			"variant": 0
+		},
+		{
+			"center_height": -0.292896240949631,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.83450117111206,
+			"id": "pine_241",
+			"kind": "pine",
+			"lowest_height": -0.474304348230362,
+			"position": [
+				27.6106624603271,
+				-0.524304348230362,
+				133.733123779297
+			],
+			"rotation_y_deg": 162.578231811523,
+			"scale": 1.62531639734424,
+			"trunk_radius": 0.35049084186554,
+			"variant": 2
+		},
+		{
+			"center_height": 1.04669594764709,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.67134385108948,
+			"id": "pine_242",
+			"kind": "pine",
+			"lowest_height": 1.04669594764709,
+			"position": [
+				-70.6984405517578,
+				0.996695947647095,
+				-1.24026679992676
+			],
+			"rotation_y_deg": 293.623504638672,
+			"scale": 1.79892465906484,
+			"trunk_radius": 0.387928540706635,
+			"variant": 2
+		},
+		{
+			"center_height": 3.36637830734253,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.98094186782837,
+			"id": "pine_243",
+			"kind": "pine",
+			"lowest_height": 3.15216040611267,
+			"position": [
+				-24.6736640930176,
+				3.10216040611267,
+				81.6645812988281
+			],
+			"rotation_y_deg": 345.493133544922,
+			"scale": 1.65569643819344,
+			"trunk_radius": 0.357042136192322,
+			"variant": 2
+		},
+		{
+			"center_height": -3.24573493003845,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.27386403083801,
+			"id": "pine_244",
+			"kind": "pine",
+			"lowest_height": -3.29734086990356,
+			"position": [
+				1.98066711425781,
+				-3.34734086990356,
+				81.7801361083984
+			],
+			"rotation_y_deg": 269.168792724609,
+			"scale": 2.24483044602994,
+			"trunk_radius": 0.370146548748016,
+			"variant": 1
+		},
+		{
+			"center_height": 3.11795687675476,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.27464447021484,
+			"id": "pine_245",
+			"kind": "pine",
+			"lowest_height": 2.92210841178894,
+			"position": [
+				55.9030227661133,
+				2.87210841178894,
+				75.2560729980469
+			],
+			"rotation_y_deg": 278.317718505859,
+			"scale": 1.30171434303302,
+			"trunk_radius": 0.280707778930664,
+			"variant": 2
+		},
+		{
+			"center_height": -0.296449393033981,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.6631872177124,
+			"id": "pine_246",
+			"kind": "pine",
+			"lowest_height": -0.56388384103775,
+			"position": [
+				119.123085021973,
+				-0.61388384103775,
+				56.5152587890625
+			],
+			"rotation_y_deg": 45.4067192077637,
+			"scale": 1.79723251432131,
+			"trunk_radius": 0.387563638687134,
+			"variant": 2
+		},
+		{
+			"center_height": 3.9474630355835,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.72032480239868,
+			"id": "pine_247",
+			"kind": "pine",
+			"lowest_height": 3.9474630355835,
+			"position": [
+				129.766983032227,
+				3.8974630355835,
+				43.4160385131836
+			],
+			"rotation_y_deg": 208.657791137695,
+			"scale": 1.39417352276269,
+			"trunk_radius": 0.300646109580994,
+			"variant": 2
+		},
+		{
+			"center_height": -3.09672474861145,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.83118543624878,
+			"id": "pine_248",
+			"kind": "pine",
+			"lowest_height": -3.09672474861145,
+			"position": [
+				11.3985366821289,
+				-3.14672474861145,
+				131.511810302734
+			],
+			"rotation_y_deg": 16.1990432739258,
+			"scale": 1.41717225645118,
+			"trunk_radius": 0.305605664253235,
+			"variant": 2
+		},
+		{
+			"center_height": 3.59416961669922,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.56433477401733,
+			"id": "pine_249",
+			"kind": "pine",
+			"lowest_height": 3.59416961669922,
+			"position": [
+				-64.7769622802734,
+				3.54416961669922,
+				132.353088378906
+			],
+			"rotation_y_deg": 129.040298461914,
+			"scale": 1.56926868407966,
+			"trunk_radius": 0.338404450416565,
+			"variant": 2
+		},
+		{
+			"center_height": 6.58802843093872,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.41812348365784,
+			"id": "pine_250",
+			"kind": "pine",
+			"lowest_height": 6.24380445480347,
+			"position": [
+				95.7237396240234,
+				6.19380445480347,
+				61.2548904418945
+			],
+			"rotation_y_deg": 127.177978515625,
+			"scale": 0.827283727543121,
+			"trunk_radius": 0.287126576900482,
+			"variant": 0
+		},
+		{
+			"center_height": 7.27624273300171,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.41149034500122,
+			"id": "pine_251",
+			"kind": "pine",
+			"lowest_height": 7.27624273300171,
+			"position": [
+				97.9882888793945,
+				7.22624273300171,
+				143.830703735352
+			],
+			"rotation_y_deg": 258.420532226563,
+			"scale": 1.7450164197107,
+			"trunk_radius": 0.376303515434265,
+			"variant": 2
+		},
+		{
+			"center_height": 4.18420696258545,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.82167415618896,
+			"id": "pine_252",
+			"kind": "pine",
+			"lowest_height": 4.05259895324707,
+			"position": [
+				-32.2910919189453,
+				4.00259895324707,
+				94.3607177734375
+			],
+			"rotation_y_deg": 30.1504039764404,
+			"scale": 1.62265535266148,
+			"trunk_radius": 0.349917001724243,
+			"variant": 2
+		},
+		{
+			"center_height": 0.615364015102386,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.52382340431213,
+			"id": "pine_253",
+			"kind": "pine",
+			"lowest_height": 0.615364015102386,
+			"position": [
+				-42.7716751098633,
+				0.565364015102386,
+				62.9627990722656
+			],
+			"rotation_y_deg": 64.6870193481445,
+			"scale": 0.96980631288012,
+			"trunk_radius": 0.336592099666595,
+			"variant": 0
+		},
+		{
+			"center_height": 5.04601383209229,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.43871665000916,
+			"id": "pine_254",
+			"kind": "pine",
+			"lowest_height": 4.73808765411377,
+			"position": [
+				42.2772674560547,
+				4.68808765411377,
+				113.011833190918
+			],
+			"rotation_y_deg": 217.448654174805,
+			"scale": 1.33575214561207,
+			"trunk_radius": 0.288047850131989,
+			"variant": 2
+		},
+		{
+			"center_height": 8.09112644195557,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.60700492858887,
+			"id": "pine_255",
+			"kind": "pine",
+			"lowest_height": 7.64552640914917,
+			"position": [
+				137.133499145508,
+				7.59552640914917,
+				65.1358871459961
+			],
+			"rotation_y_deg": 29.0166149139404,
+			"scale": 1.78557714612895,
+			"trunk_radius": 0.385050220489502,
+			"variant": 2
+		},
+		{
+			"center_height": 3.8258810043335,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.99559891223907,
+			"id": "pine_256",
+			"kind": "pine",
+			"lowest_height": 3.8258810043335,
+			"position": [
+				-47.5394744873047,
+				3.7758810043335,
+				67.7789077758789
+			],
+			"rotation_y_deg": 74.730712890625,
+			"scale": 0.7728211259257,
+			"trunk_radius": 0.268224161863327,
+			"variant": 0
+		},
+		{
+			"center_height": -2.03919219970703,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.02488079071045,
+			"id": "pine_257",
+			"kind": "pine",
+			"lowest_height": -2.12383341789246,
+			"position": [
+				34.1163635253906,
+				-2.17383341789246,
+				72.3259124755859
+			],
+			"rotation_y_deg": 69.4051895141602,
+			"scale": 1.90596149754718,
+			"trunk_radius": 0.31427098274231,
+			"variant": 1
+		},
+		{
+			"center_height": 7.69625186920166,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.38440866470337,
+			"id": "pine_258",
+			"kind": "pine",
+			"lowest_height": 7.63470125198364,
+			"position": [
+				105.021667480469,
+				7.58470125198364,
+				140.799987792969
+			],
+			"rotation_y_deg": 86.7284927368164,
+			"scale": 1.5319418844033,
+			"trunk_radius": 0.330355124473572,
+			"variant": 2
+		},
+		{
+			"center_height": -1.22793829441071,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.80968627929687,
+			"id": "pine_259",
+			"kind": "pine",
+			"lowest_height": -1.22793829441071,
+			"position": [
+				-24.4993190765381,
+				-1.27793829441071,
+				126.865982055664
+			],
+			"rotation_y_deg": 276.749237060547,
+			"scale": 1.41271212152238,
+			"trunk_radius": 0.304643859863281,
+			"variant": 2
+		},
+		{
+			"center_height": 5.51086950302124,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.98256340026856,
+			"id": "pine_260",
+			"kind": "pine",
+			"lowest_height": 5.36865234375,
+			"position": [
+				60.6126441955566,
+				5.31865234375,
+				88.3562622070313
+			],
+			"rotation_y_deg": 118.267906188965,
+			"scale": 1.86348910616965,
+			"trunk_radius": 0.40185152053833,
+			"variant": 2
+		},
+		{
+			"center_height": -0.425571084022522,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.01891574859619,
+			"id": "pine_261",
+			"kind": "pine",
+			"lowest_height": -0.860486507415771,
+			"position": [
+				94.4723052978516,
+				-0.910486507415772,
+				46.0592765808105
+			],
+			"rotation_y_deg": 206.953323364258,
+			"scale": 1.90434308708019,
+			"trunk_radius": 0.314004125595093,
+			"variant": 1
+		},
+		{
+			"center_height": 6.67880392074585,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.01260352134705,
+			"id": "pine_262",
+			"kind": "pine",
+			"lowest_height": 6.6081862449646,
+			"position": [
+				109.327377319336,
+				6.5581862449646,
+				130.78857421875
+			],
+			"rotation_y_deg": 324.883209228516,
+			"scale": 1.66226484676305,
+			"trunk_radius": 0.358458578586578,
+			"variant": 2
+		},
+		{
+			"center_height": 1.90516698360443,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.65180163383484,
+			"id": "pine_263",
+			"kind": "pine",
+			"lowest_height": 1.90516698360443,
+			"position": [
+				-19.6912460327148,
+				1.85516698360443,
+				106.184844970703
+			],
+			"rotation_y_deg": 43.0032234191895,
+			"scale": 1.79487050354802,
+			"trunk_radius": 0.387054283618927,
+			"variant": 2
+		},
+		{
+			"center_height": 7.81772565841675,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.9165687084198,
+			"id": "pine_264",
+			"kind": "pine",
+			"lowest_height": 7.79806041717529,
+			"position": [
+				99.3568954467773,
+				7.74806041717529,
+				102.439750671387
+			],
+			"rotation_y_deg": 236.359344482422,
+			"scale": 1.43488555169328,
+			"trunk_radius": 0.309425442218781,
+			"variant": 2
+		},
+		{
+			"center_height": -0.622902154922485,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.63098669052124,
+			"id": "pine_265",
+			"kind": "pine",
+			"lowest_height": -0.712380290031433,
+			"position": [
+				22.2638893127441,
+				-0.762380290031433,
+				85.1626892089844
+			],
+			"rotation_y_deg": 144.951690673828,
+			"scale": 0.983619453605221,
+			"trunk_radius": 0.341386246681213,
+			"variant": 0
+		},
+		{
+			"center_height": 6.84834289550781,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.92364087104797,
+			"id": "pine_266",
+			"kind": "pine",
+			"lowest_height": 6.84834289550781,
+			"position": [
+				-91.8202667236328,
+				6.79834289550781,
+				11.7836875915527
+			],
+			"rotation_y_deg": 150.027145385742,
+			"scale": 0.892443942930506,
+			"trunk_radius": 0.30974182844162,
+			"variant": 0
+		},
+		{
+			"center_height": 1.9348611831665,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.94435136318207,
+			"id": "pine_267",
+			"kind": "pine",
+			"lowest_height": 1.9348611831665,
+			"position": [
+				-33.9476127624512,
+				1.8848611831665,
+				69.6763153076172
+			],
+			"rotation_y_deg": 278.088806152344,
+			"scale": 1.44064923764604,
+			"trunk_radius": 0.310668350458145,
+			"variant": 2
+		},
+		{
+			"center_height": 14.3277177810669,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.41901524066925,
+			"id": "pine_268",
+			"kind": "pine",
+			"lowest_height": 13.9429531097412,
+			"position": [
+				161.375579833984,
+				13.8929531097412,
+				52.3897094726563
+			],
+			"rotation_y_deg": 11.3026132583618,
+			"scale": 1.5391212356019,
+			"trunk_radius": 0.331903313398361,
+			"variant": 2
+		},
+		{
+			"center_height": -1.81747996807098,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.75935196876526,
+			"id": "pine_269",
+			"kind": "pine",
+			"lowest_height": -1.88286983966827,
+			"position": [
+				36.5625152587891,
+				-1.93286983966827,
+				67.3267517089844
+			],
+			"rotation_y_deg": 276.502624511719,
+			"scale": 2.10523516896403,
+			"trunk_radius": 0.347128903865814,
+			"variant": 1
+		},
+		{
+			"center_height": -1.75403809547424,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.38787641525269,
+			"id": "pine_270",
+			"kind": "pine",
+			"lowest_height": -1.91125464439392,
+			"position": [
+				4.08052635192871,
+				-1.96125464439392,
+				102.665565490723
+			],
+			"rotation_y_deg": 297.897094726563,
+			"scale": 1.21007914763555,
+			"trunk_radius": 0.419983944892883,
+			"variant": 0
+		},
+		{
+			"center_height": 4.43170022964478,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.60116212368011,
+			"id": "pine_271",
+			"kind": "pine",
+			"lowest_height": 4.43170022964478,
+			"position": [
+				-39.4035110473633,
+				4.38170022964478,
+				73.837516784668
+			],
+			"rotation_y_deg": 171.391098022461,
+			"scale": 1.79099990756265,
+			"trunk_radius": 0.295315147638321,
+			"variant": 1
+		},
+		{
+			"center_height": 0.584538459777832,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.63134799003601,
+			"id": "pine_272",
+			"kind": "pine",
+			"lowest_height": 0.159522354602814,
+			"position": [
+				35.0553283691406,
+				0.109522354602814,
+				135.604705810547
+			],
+			"rotation_y_deg": 252.049774169922,
+			"scale": 1.79062726687913,
+			"trunk_radius": 0.386139252185822,
+			"variant": 2
+		},
+		{
+			"center_height": 4.19668960571289,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.98108384609222,
+			"id": "pine_273",
+			"kind": "pine",
+			"lowest_height": 3.95957493782043,
+			"position": [
+				81.8589630126953,
+				3.90957493782043,
+				51.0984344482422
+			],
+			"rotation_y_deg": 174.76171875,
+			"scale": 1.44826962157159,
+			"trunk_radius": 0.312311645746231,
+			"variant": 2
+		},
+		{
+			"center_height": 12.4330263137817,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.52914175987244,
+			"id": "pine_274",
+			"kind": "pine",
+			"lowest_height": 12.4110288619995,
+			"position": [
+				156.899017333984,
+				12.3610288619995,
+				59.1712036132813
+			],
+			"rotation_y_deg": 74.2610549926758,
+			"scale": 1.35451140170031,
+			"trunk_radius": 0.292093183994293,
+			"variant": 2
+		},
+		{
+			"center_height": 4.19955635070801,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.88082246780395,
+			"id": "pine_275",
+			"kind": "pine",
+			"lowest_height": 3.92751526832581,
+			"position": [
+				91.9756317138672,
+				3.87751526832581,
+				120.733703613281
+			],
+			"rotation_y_deg": 193.681640625,
+			"scale": 1.84238231172235,
+			"trunk_radius": 0.397299952507019,
+			"variant": 2
+		},
+		{
+			"center_height": 4.34850692749023,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.42335047721863,
+			"id": "pine_276",
+			"kind": "pine",
+			"lowest_height": 3.95461940765381,
+			"position": [
+				47.158203125,
+				3.90461940765381,
+				87.6041259765625
+			],
+			"rotation_y_deg": 55.7036781311035,
+			"scale": 1.95493314941595,
+			"trunk_radius": 0.421570942401886,
+			"variant": 2
+		},
+		{
+			"center_height": 0.0400832816958427,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.52278714179993,
+			"id": "pine_277",
+			"kind": "pine",
+			"lowest_height": -0.208521291613579,
+			"position": [
+				100.662582397461,
+				-0.258521291613579,
+				50.0300559997559
+			],
+			"rotation_y_deg": 230.93896484375,
+			"scale": 0.840774671035648,
+			"trunk_radius": 0.291808898448944,
+			"variant": 0
+		},
+		{
+			"center_height": 2.61868071556091,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.93496277332306,
+			"id": "pine_278",
+			"kind": "pine",
+			"lowest_height": 2.58042597770691,
+			"position": [
+				-28.5390949249268,
+				2.53042597770691,
+				79.2243194580078
+			],
+			"rotation_y_deg": 213.827789306641,
+			"scale": 1.23124524490184,
+			"trunk_radius": 0.265511492490768,
+			"variant": 2
+		},
+		{
+			"center_height": 5.45846939086914,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.0484082698822,
+			"id": "pine_279",
+			"kind": "pine",
+			"lowest_height": 5.40549325942993,
+			"position": [
+				66.4907531738281,
+				5.35549325942993,
+				92.2413558959961
+			],
+			"rotation_y_deg": 220.578231811523,
+			"scale": 1.66969276637477,
+			"trunk_radius": 0.360060369968414,
+			"variant": 2
+		},
+		{
+			"center_height": 5.5509238243103,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.46746878623962,
+			"id": "pine_280",
+			"kind": "pine",
+			"lowest_height": 4.99140882492065,
+			"position": [
+				132.044311523438,
+				4.94140882492065,
+				65.5565338134766
+			],
+			"rotation_y_deg": 247.118865966797,
+			"scale": 1.75662949838098,
+			"trunk_radius": 0.378807814121246,
+			"variant": 2
+		},
+		{
+			"center_height": -2.65865850448608,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.49683828353882,
+			"id": "pine_281",
+			"kind": "pine",
+			"lowest_height": -2.65865850448608,
+			"position": [
+				11.1769371032715,
+				-2.70865850448608,
+				128.010070800781
+			],
+			"rotation_y_deg": 33.7892837524414,
+			"scale": 2.3053268947603,
+			"trunk_radius": 0.380121712684631,
+			"variant": 1
+		},
+		{
+			"center_height": -0.485670566558838,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.38027443885803,
+			"id": "pine_282",
+			"kind": "pine",
+			"lowest_height": -0.704157054424286,
+			"position": [
+				-42.2538146972656,
+				-0.754157054424286,
+				114.495124816895
+			],
+			"rotation_y_deg": 45.4853630065918,
+			"scale": 1.73854048422937,
+			"trunk_radius": 0.374907014369965,
+			"variant": 2
+		},
+		{
+			"center_height": 3.44613814353943,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.53236489295959,
+			"id": "pine_283",
+			"kind": "pine",
+			"lowest_height": 3.44613814353943,
+			"position": [
+				-28.8927459716797,
+				3.39613814353943,
+				84.5512008666992
+			],
+			"rotation_y_deg": 62.8412246704102,
+			"scale": 1.77009260267723,
+			"trunk_radius": 0.381711061000824,
+			"variant": 2
+		},
+		{
+			"center_height": 6.64903259277344,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.85677042007446,
+			"id": "pine_284",
+			"kind": "pine",
+			"lowest_height": 6.36196231842041,
+			"position": [
+				127.175788879395,
+				6.31196231842041,
+				20.0708045959473
+			],
+			"rotation_y_deg": 195.662017822266,
+			"scale": 1.01272254049331,
+			"trunk_radius": 0.351487097740173,
+			"variant": 0
+		},
+		{
+			"center_height": 4.23907947540283,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.76602096557617,
+			"id": "pine_285",
+			"kind": "pine",
+			"lowest_height": 4.05630111694336,
+			"position": [
+				79.1895523071289,
+				4.00630111694336,
+				56.1861228942871
+			],
+			"rotation_y_deg": 293.02783203125,
+			"scale": 1.61110974927309,
+			"trunk_radius": 0.347427253723145,
+			"variant": 2
+		},
+		{
+			"center_height": 0.882381677627563,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.8215772151947,
+			"id": "pine_286",
+			"kind": "pine",
+			"lowest_height": 0.839145004749298,
+			"position": [
+				-16.784818649292,
+				0.789145004749298,
+				95.3918609619141
+			],
+			"rotation_y_deg": 310.052185058594,
+			"scale": 1.62263524164431,
+			"trunk_radius": 0.349912664890289,
+			"variant": 2
+		},
+		{
+			"center_height": 5.62586450576782,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.29877967834473,
+			"id": "pine_287",
+			"kind": "pine",
+			"lowest_height": 5.60615015029907,
+			"position": [
+				-81.9810028076172,
+				5.55615015029907,
+				3.69867706298828
+			],
+			"rotation_y_deg": 309.443115234375,
+			"scale": 2.25159045609261,
+			"trunk_radius": 0.371261196136475,
+			"variant": 1
+		},
+		{
+			"center_height": -4.21472930908203,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.86540560722351,
+			"id": "pine_288",
+			"kind": "pine",
+			"lowest_height": -4.21472930908203,
+			"position": [
+				1.14459991455078,
+				-4.26472930908203,
+				56.1087493896484
+			],
+			"rotation_y_deg": 194.691925048828,
+			"scale": 1.42427144551126,
+			"trunk_radius": 0.307136566638947,
+			"variant": 2
+		},
+		{
+			"center_height": 8.39017963409424,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.55442032814026,
+			"id": "pine_289",
+			"kind": "pine",
+			"lowest_height": 8.39017963409424,
+			"position": [
+				-89.7024917602539,
+				8.34017963409424,
+				30.4561328887939
+			],
+			"rotation_y_deg": 111.422393798828,
+			"scale": 2.32094981609237,
+			"trunk_radius": 0.382697751522064,
+			"variant": 1
+		},
+		{
+			"center_height": 6.74256324768066,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.89937119483948,
+			"id": "pine_290",
+			"kind": "pine",
+			"lowest_height": 6.6372652053833,
+			"position": [
+				77.53271484375,
+				6.5872652053833,
+				124.412712097168
+			],
+			"rotation_y_deg": 159.377487182617,
+			"scale": 0.889315628517242,
+			"trunk_radius": 0.308656079769135,
+			"variant": 0
+		},
+		{
+			"center_height": -0.686936259269714,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.1391058921814,
+			"id": "pine_291",
+			"kind": "pine",
+			"lowest_height": -0.902441501617432,
+			"position": [
+				102.055732727051,
+				-0.952441501617432,
+				27.3790893554688
+			],
+			"rotation_y_deg": 38.2160873413086,
+			"scale": 1.89596482777975,
+			"trunk_radius": 0.408854737281799,
+			"variant": 2
+		},
+		{
+			"center_height": 11.3355207443237,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.25722751617432,
+			"id": "pine_292",
+			"kind": "pine",
+			"lowest_height": 11.0737638473511,
+			"position": [
+				91.0891418457031,
+				11.0237638473511,
+				88.8363494873047
+			],
+			"rotation_y_deg": 12.2800846099854,
+			"scale": 0.935442617533981,
+			"trunk_radius": 0.324665441513062,
+			"variant": 0
+		},
+		{
+			"center_height": 14.1099557876587,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.43579392433166,
+			"id": "pine_293",
+			"kind": "pine",
+			"lowest_height": 14.0854902267456,
+			"position": [
+				154.456420898438,
+				14.0354902267456,
+				29.6269989013672
+			],
+			"rotation_y_deg": 221.399826049805,
+			"scale": 1.33514580784215,
+			"trunk_radius": 0.287917096614838,
+			"variant": 2
+		},
+		{
+			"center_height": -4.06600284576416,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.23125185966492,
+			"id": "pine_294",
+			"kind": "pine",
+			"lowest_height": -4.06600284576416,
+			"position": [
+				0.770002365112305,
+				-4.11600284576416,
+				62.8515815734863
+			],
+			"rotation_y_deg": 166.119827270508,
+			"scale": 1.5001685447666,
+			"trunk_radius": 0.32350337266922,
+			"variant": 2
+		},
+		{
+			"center_height": 8.3948860168457,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.94690036773682,
+			"id": "pine_295",
+			"kind": "pine",
+			"lowest_height": 8.37818241119385,
+			"position": [
+				104.957908630371,
+				8.32818241119385,
+				100.076942443848
+			],
+			"rotation_y_deg": 105.651664733887,
+			"scale": 1.44117804462549,
+			"trunk_radius": 0.310782384872437,
+			"variant": 2
+		},
+		{
+			"center_height": -0.25579559803009,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.59529020786285,
+			"id": "pine_296",
+			"kind": "pine",
+			"lowest_height": -0.25579559803009,
+			"position": [
+				16.9127349853516,
+				-0.30579559803009,
+				119.477386474609
+			],
+			"rotation_y_deg": 292.484344482422,
+			"scale": 2.06072261297685,
+			"trunk_radius": 0.339789298772812,
+			"variant": 1
+		},
+		{
+			"center_height": -0.328039765357971,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.7766284942627,
+			"id": "pine_297",
+			"kind": "pine",
+			"lowest_height": -0.328039765357971,
+			"position": [
+				107.833587646484,
+				-0.378039765357971,
+				31.3188171386719
+			],
+			"rotation_y_deg": 65.2255172729492,
+			"scale": 0.87349433135454,
+			"trunk_radius": 0.303164958953857,
+			"variant": 0
+		},
+		{
+			"center_height": 0.200495272874832,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.82928609848022,
+			"id": "pine_298",
+			"kind": "pine",
+			"lowest_height": -0.0429780259728432,
+			"position": [
+				-56.6989250183105,
+				-0.0929780259728432,
+				56.3198661804199
+			],
+			"rotation_y_deg": 334.37060546875,
+			"scale": 1.1380779341024,
+			"trunk_radius": 0.394994378089905,
+			"variant": 0
+		},
+		{
+			"center_height": -2.62234401702881,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.44775805473328,
+			"id": "pine_299",
+			"kind": "pine",
+			"lowest_height": -2.62234401702881,
+			"position": [
+				-2.41694068908691,
+				-2.67234401702881,
+				77.668212890625
+			],
+			"rotation_y_deg": 140.732528686523,
+			"scale": 1.7525403835259,
+			"trunk_radius": 0.377926018238068,
+			"variant": 2
+		},
+		{
+			"center_height": 4.42555141448975,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.50569343566895,
+			"id": "pine_300",
+			"kind": "pine",
+			"lowest_height": 4.41875171661377,
+			"position": [
+				-56.7306861877441,
+				4.36875171661377,
+				112.672256469727
+			],
+			"rotation_y_deg": 305.789916992188,
+			"scale": 2.30772943788064,
+			"trunk_radius": 0.380517864227295,
+			"variant": 1
+		},
+		{
+			"center_height": 6.83398246765137,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.03181667327881,
+			"id": "pine_301",
+			"kind": "pine",
+			"lowest_height": 6.82464599609375,
+			"position": [
+				67.6475982666016,
+				6.77464599609375,
+				139.634292602539
+			],
+			"rotation_y_deg": 138.128982543945,
+			"scale": 2.4504750108981,
+			"trunk_radius": 0.404054956436157,
+			"variant": 1
+		},
+		{
+			"center_height": 1.1261168718338,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.28789854049683,
+			"id": "pine_302",
+			"kind": "pine",
+			"lowest_height": 1.03632426261902,
+			"position": [
+				-16.2408103942871,
+				0.986324262619019,
+				105.120124816895
+			],
+			"rotation_y_deg": 260.112701416016,
+			"scale": 1.92683279573706,
+			"trunk_radius": 0.415511250495911,
+			"variant": 2
+		},
+		{
+			"center_height": 4.96243667602539,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.83589251041412,
+			"id": "pine_303",
+			"kind": "pine",
+			"lowest_height": 4.87930154800415,
+			"position": [
+				79.7962417602539,
+				4.82930154800415,
+				117.951850891113
+			],
+			"rotation_y_deg": 251.907989501953,
+			"scale": 1.85468598178201,
+			"trunk_radius": 0.305816243886948,
+			"variant": 1
+		},
+		{
+			"center_height": -3.84179902076721,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.97938892841339,
+			"id": "pine_304",
+			"kind": "pine",
+			"lowest_height": -3.84179902076721,
+			"position": [
+				9.26312255859375,
+				-3.89179902076721,
+				75.3634185791016
+			],
+			"rotation_y_deg": 276.104095458984,
+			"scale": 0.770731690302208,
+			"trunk_radius": 0.267498978376389,
+			"variant": 0
+		},
+		{
+			"center_height": -0.509353339672089,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.22725787162781,
+			"id": "pine_305",
+			"kind": "pine",
+			"lowest_height": -0.597813725471497,
+			"position": [
+				39.3168258666992,
+				-0.647813725471497,
+				79.6178588867188
+			],
+			"rotation_y_deg": 5.67989683151245,
+			"scale": 1.91425250870843,
+			"trunk_radius": 0.41279837846756,
+			"variant": 2
+		},
+		{
+			"center_height": 0.372596472501755,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.61412076950073,
+			"id": "pine_306",
+			"kind": "pine",
+			"lowest_height": 0.0926932096481323,
+			"position": [
+				-39.3225021362305,
+				0.0426932096481323,
+				125.657829284668
+			],
+			"rotation_y_deg": 16.1168460845947,
+			"scale": 1.57959710104584,
+			"trunk_radius": 0.340631718635559,
+			"variant": 2
+		},
+		{
+			"center_height": 3.05448198318481,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.47179391384125,
+			"id": "pine_307",
+			"kind": "pine",
+			"lowest_height": 2.94204163551331,
+			"position": [
+				106.966926574707,
+				2.89204163551331,
+				9.84189605712891
+			],
+			"rotation_y_deg": 7.73810338973999,
+			"scale": 1.34261423141835,
+			"trunk_radius": 0.289527622461319,
+			"variant": 2
+		},
+		{
+			"center_height": -1.74640679359436,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.67915639877319,
+			"id": "pine_308",
+			"kind": "pine",
+			"lowest_height": -1.85076463222504,
+			"position": [
+				25.8598251342773,
+				-1.90076463222504,
+				72.8856735229492
+			],
+			"rotation_y_deg": 345.349548339844,
+			"scale": 0.989828436012432,
+			"trunk_radius": 0.343541207313538,
+			"variant": 0
+		},
+		{
+			"center_height": -1.15983402729034,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.17572712898254,
+			"id": "pine_309",
+			"kind": "pine",
+			"lowest_height": -1.31157672405243,
+			"position": [
+				-37.1247024536133,
+				-1.36157672405243,
+				117.186019897461
+			],
+			"rotation_y_deg": 325.097961425781,
+			"scale": 1.69610586209936,
+			"trunk_radius": 0.365756213665009,
+			"variant": 2
+		},
+		{
+			"center_height": 6.30741214752197,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.47770187854767,
+			"id": "pine_310",
+			"kind": "pine",
+			"lowest_height": 6.30741214752197,
+			"position": [
+				-94.9952163696289,
+				6.25741214752197,
+				6.99642753601074
+			],
+			"rotation_y_deg": 50.4760551452637,
+			"scale": 0.834963267634707,
+			"trunk_radius": 0.289791926145554,
+			"variant": 0
+		},
+		{
+			"center_height": 5.6306791305542,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.92788162231445,
+			"id": "pine_311",
+			"kind": "pine",
+			"lowest_height": 5.35198593139648,
+			"position": [
+				-79.4478607177734,
+				5.30198593139648,
+				10.3702764511108
+			],
+			"rotation_y_deg": 172.237228393555,
+			"scale": 1.64468875752593,
+			"trunk_radius": 0.354668388366699,
+			"variant": 2
+		},
+		{
+			"center_height": -2.01882123947144,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.36619696617126,
+			"id": "pine_312",
+			"kind": "pine",
+			"lowest_height": -2.24680185317993,
+			"position": [
+				3.28596878051758,
+				-2.29680185317993,
+				135.318023681641
+			],
+			"rotation_y_deg": 133.826950073242,
+			"scale": 1.20728470849881,
+			"trunk_radius": 0.419014074802399,
+			"variant": 0
+		},
+		{
+			"center_height": -4.06696605682373,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.03598480224609,
+			"id": "pine_313",
+			"kind": "pine",
+			"lowest_height": -4.06696605682373,
+			"position": [
+				88.9515533447266,
+				-4.11696605682373,
+				6.8426399230957
+			],
+			"rotation_y_deg": 161.939376831055,
+			"scale": 1.25220289830127,
+			"trunk_radius": 0.270030899047852,
+			"variant": 2
+		},
+		{
+			"center_height": -2.82247304916382,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.54306211471558,
+			"id": "pine_314",
+			"kind": "pine",
+			"lowest_height": -2.86451578140259,
+			"position": [
+				-28.744291305542,
+				-2.91451578140259,
+				55.9155235290527
+			],
+			"rotation_y_deg": 141.271041870117,
+			"scale": 1.56485553750873,
+			"trunk_radius": 0.337452778816223,
+			"variant": 2
+		},
+		{
+			"center_height": -4.0725736618042,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.74003915786743,
+			"id": "pine_315",
+			"kind": "pine",
+			"lowest_height": -4.20778179168701,
+			"position": [
+				3.9105110168457,
+				-4.25778179168701,
+				71.6703491210938
+			],
+			"rotation_y_deg": 83.7047576904297,
+			"scale": 1.82867944803323,
+			"trunk_radius": 0.301528067588806,
+			"variant": 1
+		},
+		{
+			"center_height": 5.27309322357178,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.05779051780701,
+			"id": "pine_316",
+			"kind": "pine",
+			"lowest_height": 5.26193761825562,
+			"position": [
+				66.1059875488281,
+				5.21193761825562,
+				87.3381652832031
+			],
+			"rotation_y_deg": 305.932067871094,
+			"scale": 1.87909544344496,
+			"trunk_radius": 0.405216944217682,
+			"variant": 2
+		},
+		{
+			"center_height": -0.937048971652985,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.80600938796997,
+			"id": "pine_317",
+			"kind": "pine",
+			"lowest_height": -1.22711372375488,
+			"position": [
+				-60.9705200195313,
+				-1.27711372375488,
+				29.1037311553955
+			],
+			"rotation_y_deg": 96.3829803466797,
+			"scale": 1.82686186916522,
+			"trunk_radius": 0.393953051567078,
+			"variant": 2
+		},
+		{
+			"center_height": 3.61619806289673,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.25460176467895,
+			"id": "pine_318",
+			"kind": "pine",
+			"lowest_height": 3.26147437095642,
+			"position": [
+				-63.3213157653809,
+				3.21147437095642,
+				62.799991607666
+			],
+			"rotation_y_deg": 310.426818847656,
+			"scale": 2.2396042879287,
+			"trunk_radius": 0.369284815788269,
+			"variant": 1
+		},
+		{
+			"center_height": 6.25052165985107,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.11378183364868,
+			"id": "pine_319",
+			"kind": "pine",
+			"lowest_height": 6.05728435516357,
+			"position": [
+				-85.4424819946289,
+				6.00728435516357,
+				6.54005813598633
+			],
+			"rotation_y_deg": 282.316345214844,
+			"scale": 2.20139760875118,
+			"trunk_radius": 0.362984976768494,
+			"variant": 1
+		},
+		{
+			"center_height": 5.54109859466553,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.81612114906311,
+			"id": "pine_320",
+			"kind": "pine",
+			"lowest_height": 5.15638542175293,
+			"position": [
+				-60.7071647644043,
+				5.10638542175293,
+				107.570861816406
+			],
+			"rotation_y_deg": 33.6430511474609,
+			"scale": 2.39195339656807,
+			"trunk_radius": 0.394405419826508,
+			"variant": 1
+		},
+		{
+			"center_height": 0.468179970979691,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.00250120162964,
+			"id": "pine_321",
+			"kind": "pine",
+			"lowest_height": 0.468179970979691,
+			"position": [
+				-58.6059875488281,
+				0.418179970979691,
+				50.8785934448242
+			],
+			"rotation_y_deg": 37.1361083984375,
+			"scale": 1.62857371108923,
+			"trunk_radius": 0.268532948493958,
+			"variant": 1
+		},
+		{
+			"center_height": 1.34169256687164,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.59347007274628,
+			"id": "pine_322",
+			"kind": "pine",
+			"lowest_height": 1.13465332984924,
+			"position": [
+				37.9024505615234,
+				1.08465332984924,
+				138.852462768555
+			],
+			"rotation_y_deg": 256.663940429688,
+			"scale": 1.57531298450561,
+			"trunk_radius": 0.339707871675491,
+			"variant": 2
+		},
+		{
+			"center_height": 5.64267873764038,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.2279294013977,
+			"id": "pine_323",
+			"kind": "pine",
+			"lowest_height": 5.64267873764038,
+			"position": [
+				77.1803131103516,
+				5.59267873764038,
+				103.008857727051
+			],
+			"rotation_y_deg": 161.83821105957,
+			"scale": 1.06056421670319,
+			"trunk_radius": 0.368091578483582,
+			"variant": 0
+		},
+		{
+			"center_height": 4.80802249908447,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.41224756240845,
+			"id": "pine_324",
+			"kind": "pine",
+			"lowest_height": 4.33196449279785,
+			"position": [
+				88.0345687866211,
+				4.28196449279785,
+				109.386871337891
+			],
+			"rotation_y_deg": 223.463165283203,
+			"scale": 1.21322054145804,
+			"trunk_radius": 0.421074233055115,
+			"variant": 0
+		},
+		{
+			"center_height": 3.42453598976135,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.30788488388061,
+			"id": "pine_325",
+			"kind": "pine",
+			"lowest_height": 3.0708122253418,
+			"position": [
+				-59.017219543457,
+				3.0208122253418,
+				127.909873962402
+			],
+			"rotation_y_deg": 335.399932861328,
+			"scale": 1.72352281710143,
+			"trunk_radius": 0.37166853427887,
+			"variant": 2
+		},
+		{
+			"center_height": -1.62148129940033,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.74529914855957,
+			"id": "pine_326",
+			"kind": "pine",
+			"lowest_height": -1.62148129940033,
+			"position": [
+				44.838550567627,
+				-1.67148129940033,
+				72.7846832275391
+			],
+			"rotation_y_deg": 150.023162841797,
+			"scale": 1.60681087838849,
+			"trunk_radius": 0.346500225067139,
+			"variant": 2
+		},
+		{
+			"center_height": -2.96507835388184,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.38099055290222,
+			"id": "pine_327",
+			"kind": "pine",
+			"lowest_height": -3.05839490890503,
+			"position": [
+				-4.36118698120117,
+				-3.10839490890503,
+				92.2079010009766
+			],
+			"rotation_y_deg": 17.6076602935791,
+			"scale": 1.73126387085836,
+			"trunk_radius": 0.285465366840363,
+			"variant": 1
+		},
+		{
+			"center_height": 4.33471632003784,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.87689700126648,
+			"id": "pine_328",
+			"kind": "pine",
+			"lowest_height": 3.88891911506653,
+			"position": [
+				-80.3233795166016,
+				3.83891911506653,
+				16.623929977417
+			],
+			"rotation_y_deg": 123.80834197998,
+			"scale": 1.63411167816991,
+			"trunk_radius": 0.352387497425079,
+			"variant": 2
+		},
+		{
+			"center_height": 13.5134935379028,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.40834546089172,
+			"id": "pine_329",
+			"kind": "pine",
+			"lowest_height": 13.5121936798096,
+			"position": [
+				149.570922851563,
+				13.4621936798096,
+				19.7870330810547
+			],
+			"rotation_y_deg": 1.75961112976074,
+			"scale": 1.95182026468394,
+			"trunk_radius": 0.420899665355682,
+			"variant": 2
+		},
+		{
+			"center_height": 1.69535291194916,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.16224999427795,
+			"id": "pine_330",
+			"kind": "pine",
+			"lowest_height": 1.25076985359192,
+			"position": [
+				46.9066696166992,
+				1.20076985359192,
+				80.3786392211914
+			],
+			"rotation_y_deg": 126.778533935547,
+			"scale": 1.27839740418505,
+			"trunk_radius": 0.275679605007172,
+			"variant": 2
+		},
+		{
+			"center_height": 8.32348442077637,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.6436603307724,
+			"id": "pine_331",
+			"kind": "pine",
+			"lowest_height": 8.28093814849854,
+			"position": [
+				97.2244415283203,
+				8.23093814849853,
+				65.7396087646484
+			],
+			"rotation_y_deg": 327.966522216797,
+			"scale": 0.856354991761447,
+			"trunk_radius": 0.297216383218765,
+			"variant": 0
+		},
+		{
+			"center_height": 4.3177695274353,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.082630443573,
+			"id": "pine_332",
+			"kind": "pine",
+			"lowest_height": 4.164381980896,
+			"position": [
+				58.124195098877,
+				4.114381980896,
+				79.4089889526367
+			],
+			"rotation_y_deg": 80.5061569213867,
+			"scale": 1.46933610000784,
+			"trunk_radius": 0.316854519844055,
+			"variant": 2
+		},
+		{
+			"center_height": -0.977413296699524,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.01378493309021,
+			"id": "pine_333",
+			"kind": "pine",
+			"lowest_height": -0.977413296699524,
+			"position": [
+				-42.5188102722168,
+				-1.02741329669952,
+				118.537696838379
+			],
+			"rotation_y_deg": 302.491363525391,
+			"scale": 1.66250993803769,
+			"trunk_radius": 0.358511431217194,
+			"variant": 2
+		},
+		{
+			"center_height": 7.52830266952515,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.24099721908569,
+			"id": "pine_334",
+			"kind": "pine",
+			"lowest_height": 7.43900489807129,
+			"position": [
+				65.3859710693359,
+				7.38900489807129,
+				118.753921508789
+			],
+			"rotation_y_deg": 264.289794921875,
+			"scale": 1.19114670278419,
+			"trunk_radius": 0.413413033485413,
+			"variant": 0
+		},
+		{
+			"center_height": 3.7639422416687,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.88030779361725,
+			"id": "pine_335",
+			"kind": "pine",
+			"lowest_height": 3.62357926368713,
+			"position": [
+				-57.5635795593262,
+				3.57357926368713,
+				73.5413970947266
+			],
+			"rotation_y_deg": 250.159469604492,
+			"scale": 0.886858392899553,
+			"trunk_radius": 0.307803243398666,
+			"variant": 0
+		},
+		{
+			"center_height": -1.4604811668396,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.56785798072815,
+			"id": "pine_336",
+			"kind": "pine",
+			"lowest_height": -1.6798323392868,
+			"position": [
+				27.7710018157959,
+				-1.7298323392868,
+				77.2693176269531
+			],
+			"rotation_y_deg": 141.502487182617,
+			"scale": 1.10438035438315,
+			"trunk_radius": 0.383298909664154,
+			"variant": 0
+		},
+		{
+			"center_height": -3.36188054084778,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.11508464813232,
+			"id": "pine_337",
+			"kind": "pine",
+			"lowest_height": -3.36188054084778,
+			"position": [
+				7.51941299438477,
+				-3.41188054084778,
+				147.880935668945
+			],
+			"rotation_y_deg": 146.875961303711,
+			"scale": 1.68352519916386,
+			"trunk_radius": 0.363043260574341,
+			"variant": 2
+		},
+		{
+			"center_height": 10.1328248977661,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.89184041023254,
+			"id": "pine_338",
+			"kind": "pine",
+			"lowest_height": 9.84844303131104,
+			"position": [
+				90.5991592407227,
+				9.79844303131103,
+				94.8865127563477
+			],
+			"rotation_y_deg": 57.5573425292969,
+			"scale": 1.01724299452582,
+			"trunk_radius": 0.353056018352509,
+			"variant": 0
+		},
+		{
+			"center_height": 2.47653317451477,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.11460537910461,
+			"id": "pine_339",
+			"kind": "pine",
+			"lowest_height": 2.04290652275085,
+			"position": [
+				-65.9736633300781,
+				1.99290652275085,
+				58.4364814758301
+			],
+			"rotation_y_deg": 103.77254486084,
+			"scale": 1.68342577179862,
+			"trunk_radius": 0.363021819591522,
+			"variant": 2
+		},
+		{
+			"center_height": -0.295533508062363,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.80423092842102,
+			"id": "pine_340",
+			"kind": "pine",
+			"lowest_height": -0.295533508062363,
+			"position": [
+				-33.4915008544922,
+				-0.345533508062363,
+				109.167572021484
+			],
+			"rotation_y_deg": 40.3480186462402,
+			"scale": 1.82649291657924,
+			"trunk_radius": 0.393873488903046,
+			"variant": 2
+		},
+		{
+			"center_height": -1.59229600429535,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.47393774986267,
+			"id": "pine_341",
+			"kind": "pine",
+			"lowest_height": -1.64385867118835,
+			"position": [
+				-32.6430206298828,
+				-1.69385867118835,
+				119.832397460938
+			],
+			"rotation_y_deg": 236.923904418945,
+			"scale": 1.55051525454781,
+			"trunk_radius": 0.334360373020172,
+			"variant": 2
+		},
+		{
+			"center_height": 3.15757870674133,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.29755096435547,
+			"id": "pine_342",
+			"kind": "pine",
+			"lowest_height": 3.15757870674133,
+			"position": [
+				-71.7999725341797,
+				3.10757870674133,
+				39.7573623657227
+			],
+			"rotation_y_deg": 106.21711730957,
+			"scale": 1.92883525159595,
+			"trunk_radius": 0.415943069458008,
+			"variant": 2
+		},
+		{
+			"center_height": -0.965537548065186,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.63893151283264,
+			"id": "pine_343",
+			"kind": "pine",
+			"lowest_height": -1.40415513515472,
+			"position": [
+				18.1453437805176,
+				-1.45415513515472,
+				127.781372070313
+			],
+			"rotation_y_deg": 322.187957763672,
+			"scale": 1.37728797443279,
+			"trunk_radius": 0.29700483083725,
+			"variant": 2
+		},
+		{
+			"center_height": -3.05107188224792,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.25384790897369,
+			"id": "pine_344",
+			"kind": "pine",
+			"lowest_height": -3.05107188224792,
+			"position": [
+				16.7206230163574,
+				-3.10107188224792,
+				58.8700637817383
+			],
+			"rotation_y_deg": 257.581939697266,
+			"scale": 0.806108923082748,
+			"trunk_radius": 0.279777406454086,
+			"variant": 0
+		},
+		{
+			"center_height": 3.03882503509521,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.62018365859985,
+			"id": "pine_345",
+			"kind": "pine",
+			"lowest_height": 3.03882503509521,
+			"position": [
+				-130.521133422852,
+				2.98882503509522,
+				27.7930679321289
+			],
+			"rotation_y_deg": 290.289337158203,
+			"scale": 1.58085488540924,
+			"trunk_radius": 0.340902953147888,
+			"variant": 2
+		},
+		{
+			"center_height": 8.80337715148926,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.2917736530304,
+			"id": "pine_346",
+			"kind": "pine",
+			"lowest_height": 8.80295372009277,
+			"position": [
+				143.817428588867,
+				8.75295372009277,
+				60.1682968139648
+			],
+			"rotation_y_deg": 159.778228759766,
+			"scale": 1.72018044122958,
+			"trunk_radius": 0.370947768688202,
+			"variant": 2
+		},
+		{
+			"center_height": 11.9734115600586,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.48720126152038,
+			"id": "pine_347",
+			"kind": "pine",
+			"lowest_height": 11.1741552352905,
+			"position": [
+				156.306274414063,
+				11.1241552352905,
+				10.154167175293
+			],
+			"rotation_y_deg": 237.492141723633,
+			"scale": 1.76072312411841,
+			"trunk_radius": 0.379690582752228,
+			"variant": 2
+		},
+		{
+			"center_height": 1.31405758857727,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.34335150718689,
+			"id": "pine_348",
+			"kind": "pine",
+			"lowest_height": 1.19858050346375,
+			"position": [
+				107.565361022949,
+				1.14858050346375,
+				20.7502307891846
+			],
+			"rotation_y_deg": 353.107482910156,
+			"scale": 2.53499934892797,
+			"trunk_radius": 0.417992041110992,
+			"variant": 1
+		},
+		{
+			"center_height": 1.06268000602722,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.28448567390442,
+			"id": "pine_349",
+			"kind": "pine",
+			"lowest_height": 0.829603791236877,
+			"position": [
+				-18.887996673584,
+				0.779603791236877,
+				109.909881591797
+			],
+			"rotation_y_deg": 68.979621887207,
+			"scale": 1.92612477516071,
+			"trunk_radius": 0.41535856962204,
+			"variant": 2
+		},
+		{
+			"center_height": 8.5253438949585,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.08750538825989,
+			"id": "pine_350",
+			"kind": "pine",
+			"lowest_height": 8.49135875701904,
+			"position": [
+				59.6032867431641,
+				8.44135875701904,
+				121.612030029297
+			],
+			"rotation_y_deg": 42.1522445678711,
+			"scale": 2.19426839265549,
+			"trunk_radius": 0.361809451580048,
+			"variant": 1
+		},
+		{
+			"center_height": 1.48535239696503,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.66965074539185,
+			"id": "pine_351",
+			"kind": "pine",
+			"lowest_height": 1.48535239696503,
+			"position": [
+				-23.1365699768066,
+				1.43535239696503,
+				108.11457824707
+			],
+			"rotation_y_deg": 245.289947509766,
+			"scale": 1.59111714276755,
+			"trunk_radius": 0.343115954399109,
+			"variant": 2
+		},
+		{
+			"center_height": 3.94833612442017,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.87013902664185,
+			"id": "pine_352",
+			"kind": "pine",
+			"lowest_height": 3.94833612442017,
+			"position": [
+				-53.2252655029297,
+				3.89833612442017,
+				67.5759429931641
+			],
+			"rotation_y_deg": 68.8396148681641,
+			"scale": 1.14334379768022,
+			"trunk_radius": 0.396822009086609,
+			"variant": 0
+		},
+		{
+			"center_height": 10.3461751937866,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.35479772090912,
+			"id": "pine_353",
+			"kind": "pine",
+			"lowest_height": 9.86936950683594,
+			"position": [
+				150.117156982422,
+				9.81936950683594,
+				56.8047485351563
+			],
+			"rotation_y_deg": 137.365142822266,
+			"scale": 1.52579890842582,
+			"trunk_radius": 0.329030424356461,
+			"variant": 2
+		},
+		{
+			"center_height": 1.30526328086853,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.68460502624512,
+			"id": "pine_354",
+			"kind": "pine",
+			"lowest_height": 1.30526328086853,
+			"position": [
+				-18.9472160339355,
+				1.25526328086853,
+				91.1229782104492
+			],
+			"rotation_y_deg": 182.500778198242,
+			"scale": 1.5942195021074,
+			"trunk_radius": 0.343784961700439,
+			"variant": 2
+		},
+		{
+			"center_height": 6.91507244110107,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.0777405500412,
+			"id": "pine_355",
+			"kind": "pine",
+			"lowest_height": 6.69217395782471,
+			"position": [
+				-49.982479095459,
+				6.64217395782471,
+				83.2777252197266
+			],
+			"rotation_y_deg": 35.6858367919922,
+			"scale": 0.783409024472755,
+			"trunk_radius": 0.271898919343948,
+			"variant": 0
+		},
+		{
+			"center_height": -4.44508695602417,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.95548987388611,
+			"id": "pine_356",
+			"kind": "pine",
+			"lowest_height": -4.61160945892334,
+			"position": [
+				-2.97436904907227,
+				-4.66160945892334,
+				63.4638137817383
+			],
+			"rotation_y_deg": 197.308624267578,
+			"scale": 1.65041626244314,
+			"trunk_radius": 0.355903494358063,
+			"variant": 2
+		},
+		{
+			"center_height": 3.34648156166077,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.6940628528595,
+			"id": "pine_357",
+			"kind": "pine",
+			"lowest_height": 3.15116143226624,
+			"position": [
+				44.0619735717773,
+				3.10116143226624,
+				137.345977783203
+			],
+			"rotation_y_deg": 63.6383285522461,
+			"scale": 1.38872531664465,
+			"trunk_radius": 0.299471232891083,
+			"variant": 2
+		},
+		{
+			"center_height": 12.662992477417,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.92439336776733,
+			"id": "pine_358",
+			"kind": "pine",
+			"lowest_height": 12.2543926239014,
+			"position": [
+				146.31022644043,
+				12.2043926239014,
+				18.7281055450439
+			],
+			"rotation_y_deg": 39.0351448059082,
+			"scale": 1.85142136814864,
+			"trunk_radius": 0.399249176979065,
+			"variant": 2
+		},
+		{
+			"center_height": 1.40795052051544,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.90504703521728,
+			"id": "pine_359",
+			"kind": "pine",
+			"lowest_height": 0.898352861404419,
+			"position": [
+				-139.316879272461,
+				0.848352861404419,
+				2.94936943054199
+			],
+			"rotation_y_deg": 271.405639648438,
+			"scale": 1.63995157923914,
+			"trunk_radius": 0.353646841049194,
+			"variant": 2
+		},
+		{
+			"center_height": 3.69464659690857,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.5963454246521,
+			"id": "pine_360",
+			"kind": "pine",
+			"lowest_height": 3.564945936203,
+			"position": [
+				-128.801391601563,
+				3.514945936203,
+				46.4905624389648
+			],
+			"rotation_y_deg": 175.860015869141,
+			"scale": 0.850256191698902,
+			"trunk_radius": 0.295099663734436,
+			"variant": 0
+		},
+		{
+			"center_height": -1.49576187133789,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.04380240440369,
+			"id": "pine_361",
+			"kind": "pine",
+			"lowest_height": -1.49576187133789,
+			"position": [
+				-23.6582584381104,
+				-1.54576187133789,
+				69.6529998779297
+			],
+			"rotation_y_deg": 72.5490570068359,
+			"scale": 1.4612809797953,
+			"trunk_radius": 0.315117475986481,
+			"variant": 2
+		},
+		{
+			"center_height": 1.22041010856628,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.70512590408325,
+			"id": "pine_362",
+			"kind": "pine",
+			"lowest_height": 1.22041010856628,
+			"position": [
+				-47.5054473876953,
+				1.17041010856628,
+				123.148468017578
+			],
+			"rotation_y_deg": 74.689582824707,
+			"scale": 1.39102041599634,
+			"trunk_radius": 0.299966158866882,
+			"variant": 2
+		},
+		{
+			"center_height": 4.97724056243896,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.15229439735413,
+			"id": "pine_363",
+			"kind": "pine",
+			"lowest_height": 4.6833758354187,
+			"position": [
+				37.6172637939453,
+				4.6333758354187,
+				99.1677169799805
+			],
+			"rotation_y_deg": 95.9722518920898,
+			"scale": 1.89870086588167,
+			"trunk_radius": 0.409444749355316,
+			"variant": 2
+		},
+		{
+			"center_height": -2.95746922492981,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.74863753318787,
+			"id": "pine_364",
+			"kind": "pine",
+			"lowest_height": -3.02314710617065,
+			"position": [
+				-55.9900360107422,
+				-3.07314710617065,
+				31.2239227294922
+			],
+			"rotation_y_deg": 240.288864135742,
+			"scale": 1.81495971811734,
+			"trunk_radius": 0.391386415958405,
+			"variant": 2
+		},
+		{
+			"center_height": 4.99888134002686,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.4325935125351,
+			"id": "pine_365",
+			"kind": "pine",
+			"lowest_height": 4.97981262207031,
+			"position": [
+				-78.0053787231445,
+				4.92981262207031,
+				59.2944602966309
+			],
+			"rotation_y_deg": 237.022155761719,
+			"scale": 1.33448186234548,
+			"trunk_radius": 0.287773920297623,
+			"variant": 2
+		},
+		{
+			"center_height": 8.7288703918457,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.36927642822266,
+			"id": "pine_366",
+			"kind": "pine",
+			"lowest_height": 8.59485912322998,
+			"position": [
+				110.569473266602,
+				8.54485912322998,
+				143.632049560547
+			],
+			"rotation_y_deg": 215.392684936523,
+			"scale": 1.94371514885862,
+			"trunk_radius": 0.419151840209961,
+			"variant": 2
+		},
+		{
+			"center_height": 11.0052309036255,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.44643795490265,
+			"id": "pine_367",
+			"kind": "pine",
+			"lowest_height": 10.888708114624,
+			"position": [
+				94.4119186401367,
+				10.838708114624,
+				72.628303527832
+			],
+			"rotation_y_deg": 76.0941162109375,
+			"scale": 0.830933408228522,
+			"trunk_radius": 0.288393276929855,
+			"variant": 0
+		},
+		{
+			"center_height": 4.4359335899353,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.18692264556885,
+			"id": "pine_368",
+			"kind": "pine",
+			"lowest_height": 4.36291980743408,
+			"position": [
+				91.3988952636719,
+				4.31291980743408,
+				56.8808135986328
+			],
+			"rotation_y_deg": 274.166748046875,
+			"scale": 1.94992602101064,
+			"trunk_radius": 0.321520223617554,
+			"variant": 1
+		},
+		{
+			"center_height": 1.64989018440247,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.67611660957336,
+			"id": "pine_369",
+			"kind": "pine",
+			"lowest_height": 1.29300463199615,
+			"position": [
+				23.700569152832,
+				1.24300463199615,
+				119.570358276367
+			],
+			"rotation_y_deg": 107.653793334961,
+			"scale": 1.79991479774183,
+			"trunk_radius": 0.388142058849335,
+			"variant": 2
+		},
+		{
+			"center_height": 3.32401609420776,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.44583728313446,
+			"id": "pine_370",
+			"kind": "pine",
+			"lowest_height": 3.21388363838196,
+			"position": [
+				-129.619812011719,
+				3.16388363838196,
+				1.24156188964844
+			],
+			"rotation_y_deg": 315.036224365234,
+			"scale": 1.33722936560672,
+			"trunk_radius": 0.288366404771805,
+			"variant": 2
+		},
+		{
+			"center_height": -0.667409062385559,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.1347371339798,
+			"id": "pine_371",
+			"kind": "pine",
+			"lowest_height": -1.02590012550354,
+			"position": [
+				-37.4584541320801,
+				-1.07590012550354,
+				111.757377624512
+			],
+			"rotation_y_deg": 147.595260620117,
+			"scale": 1.48014595968874,
+			"trunk_radius": 0.319185608625412,
+			"variant": 2
+		},
+		{
+			"center_height": 3.7819299697876,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.10045471191406,
+			"id": "pine_372",
+			"kind": "pine",
+			"lowest_height": 3.66190791130066,
+			"position": [
+				-28.0231647491455,
+				3.61190791130066,
+				98.4910736083984
+			],
+			"rotation_y_deg": 43.5558166503906,
+			"scale": 1.68049012715247,
+			"trunk_radius": 0.362388763427734,
+			"variant": 2
+		},
+		{
+			"center_height": -4.11413097381592,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 5.95402617454529,
+			"id": "pine_373",
+			"kind": "pine",
+			"lowest_height": -4.23279523849487,
+			"position": [
+				10.7551536560059,
+				-4.28279523849487,
+				51.7250022888184
+			],
+			"rotation_y_deg": 7.5127420425415,
+			"scale": 1.23520006703013,
+			"trunk_radius": 0.266364328861237,
+			"variant": 2
+		},
+		{
+			"center_height": 8.22422885894775,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 6.80227165222168,
+			"id": "pine_374",
+			"kind": "pine",
+			"lowest_height": 7.78764295578003,
+			"position": [
+				87.4511032104492,
+				7.73764295578003,
+				69.3713302612305
+			],
+			"rotation_y_deg": 343.424987792969,
+			"scale": 1.84556411008933,
+			"trunk_radius": 0.304312152862549,
+			"variant": 1
+		},
+		{
+			"center_height": 10.261549949646,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.37606539726257,
+			"id": "pine_375",
+			"kind": "pine",
+			"lowest_height": 10.1691379547119,
+			"position": [
+				157.137878417969,
+				10.1191379547119,
+				72.5576705932617
+			],
+			"rotation_y_deg": 227.430038452148,
+			"scale": 2.00124344731417,
+			"trunk_radius": 0.329981873035431,
+			"variant": 1
+		},
+		{
+			"center_height": 7.69743490219116,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.16358070373535,
+			"id": "pine_376",
+			"kind": "pine",
+			"lowest_height": 7.69743490219116,
+			"position": [
+				58.0854148864746,
+				7.64743490219116,
+				94.9525299072266
+			],
+			"rotation_y_deg": 254.498291015625,
+			"scale": 1.48612973910976,
+			"trunk_radius": 0.320475978851318,
+			"variant": 2
+		},
+		{
+			"center_height": -0.274526447057724,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 7.85655841827393,
+			"id": "pine_377",
+			"kind": "pine",
+			"lowest_height": -0.274526447057724,
+			"position": [
+				20.9058647155762,
+				-0.324526447057724,
+				108.859909057617
+			],
+			"rotation_y_deg": 41.0984115600586,
+			"scale": 1.62989231158682,
+			"trunk_radius": 0.351477613449097,
+			"variant": 2
+		},
+		{
+			"center_height": 2.54166698455811,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.26685166358948,
+			"id": "pine_378",
+			"kind": "pine",
+			"lowest_height": 2.54166698455811,
+			"position": [
+				-45.8298492431641,
+				2.49166698455811,
+				109.40087890625
+			],
+			"rotation_y_deg": 152.512542724609,
+			"scale": 1.71501021823669,
+			"trunk_radius": 0.369832837581635,
+			"variant": 2
+		},
+		{
+			"center_height": 5.50598001480103,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 8.32228016853333,
+			"id": "pine_379",
+			"kind": "pine",
+			"lowest_height": 5.50598001480103,
+			"position": [
+				122.854034423828,
+				5.45598001480103,
+				15.8914756774902
+			],
+			"rotation_y_deg": 335.614074707031,
+			"scale": 1.07272584845292,
+			"trunk_radius": 0.372312533855438,
+			"variant": 0
+		},
+		{
+			"center_height": -0.115807138383389,
+			"footprint_m": 0.45,
+			"harvestable": false,
+			"height": 9.06528396606445,
+			"id": "pine_380",
+			"kind": "pine",
+			"lowest_height": -0.233119428157806,
+			"position": [
+				115.599250793457,
+				-0.283119428157806,
+				38.6127395629883
+			],
+			"rotation_y_deg": 232.606338500977,
+			"scale": 1.16849760366538,
+			"trunk_radius": 0.405552177429199,
+			"variant": 0
+		},
+		{
+			"center_height": -1.57614433765411,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_001",
+			"kind": "timber",
+			"tree_contract": "ostravon-pine",
+			"lowest_height": -1.57614433765411,
+			"position": [
+				30.1209506988525,
+				-1.57614433765411,
+				63.9969635009766
+			],
+			"rotation_y_deg": 149.154815673828,
+			"scale": 1.0
+		},
+		{
+			"center_height": 2.13932037353516,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_002",
+			"kind": "timber",
+			"tree_contract": "ostravon-pin-eleve",
+			"lowest_height": 2.13932037353516,
+			"position": [
+				20.0731010437012,
+				2.13932037353516,
+				23.4499473571777
+			],
+			"rotation_y_deg": 10.6217269897461,
+			"scale": 1.0
+		},
+		{
+			"center_height": -0.439717561006546,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_003",
+			"kind": "timber",
+			"tree_contract": "ostravon-pin-trapu",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				48.4326171875,
+				-0.439717561006546,
+				37.264347076416
+			],
+			"rotation_y_deg": 44.3221664428711,
+			"scale": 1.0
+		},
+		{
+			"center_height": -0.630451083183289,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_004",
+			"kind": "timber",
+			"tree_contract": "ostravon-pine",
+			"lowest_height": -0.630451083183289,
+			"position": [
+				25.5809860229492,
+				-0.630451083183289,
+				55.4874267578125
+			],
+			"rotation_y_deg": 38.2500076293945,
+			"scale": 1.0
+		},
+		{
+			"center_height": -0.439717561006546,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_005",
+			"kind": "timber",
+			"tree_contract": "ostravon-pin-eleve",
+			"lowest_height": -0.439717561006546,
+			"position": [
+				39.0542831420898,
+				-0.439717561006546,
+				58.63623046875
+			],
+			"rotation_y_deg": 108.523025512695,
+			"scale": 1.0
+		},
+		{
+			"center_height": -0.1825060993433,
+			"footprint_m": 0.0,
+			"harvestable": false,
+			"id": "timber_006",
+			"kind": "timber",
+			"tree_contract": "ostravon-pin-trapu",
+			"lowest_height": -0.1825060993433,
+			"position": [
+				46.7516860961914,
+				-0.1825060993433,
+				29.9953231811523
+			],
+			"rotation_y_deg": 321.238677978516,
+			"scale": 1.0
+		},
+		{
+			"center_height": 2.70303821563721,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_001",
+			"kind": "stump",
+			"lowest_height": 2.6337583065033,
+			"position": [
+				25.9807453155518,
+				2.5737583065033,
+				100.337768554688
+			],
+			"rotation_y_deg": 268.112152099609,
+			"scale": 0.953242361545563
+		},
+		{
+			"center_height": -4.43216705322266,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_002",
+			"kind": "stump",
+			"lowest_height": -4.64538860321045,
+			"position": [
+				16.9195022583008,
+				-4.70538860321045,
+				67.2306976318359
+			],
+			"rotation_y_deg": 174.870422363281,
+			"scale": 1.03865575790405
+		},
+		{
+			"center_height": -2.86354637145996,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_001",
+			"kind": "log",
+			"lowest_height": -3.37493586540222,
+			"position": [
+				8.8748664855957,
+				-3.47493586540222,
+				135.248397827148
+			],
+			"rotation_y_deg": 204.769744873047,
+			"scale": 0.941461324691772
+		},
+		{
+			"center_height": 3.83369612693787,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_002",
+			"kind": "log",
+			"lowest_height": 3.62941265106201,
+			"position": [
+				76.4889526367188,
+				3.52941265106201,
+				52.3946228027344
+			],
+			"rotation_y_deg": 319.336547851563,
+			"scale": 1.09087514877319
+		},
+		{
+			"center_height": 4.9759840965271,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_003",
+			"kind": "stump",
+			"lowest_height": 4.8918285369873,
+			"position": [
+				59.7750015258789,
+				4.83182853698731,
+				84.2867050170898
+			],
+			"rotation_y_deg": 347.520172119141,
+			"scale": 1.04165256023407
+		},
+		{
+			"center_height": 10.1125202178955,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_003",
+			"kind": "log",
+			"lowest_height": 9.38619518280029,
+			"position": [
+				101.09342956543,
+				9.28619518280029,
+				96.9408569335938
+			],
+			"rotation_y_deg": 191.486053466797,
+			"scale": 0.927361190319061
+		},
+		{
+			"center_height": 8.50431632995605,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_004",
+			"kind": "log",
+			"lowest_height": 8.25457572937012,
+			"position": [
+				110.129844665527,
+				8.15457572937012,
+				100.244110107422
+			],
+			"rotation_y_deg": 90.9388122558594,
+			"scale": 1.14397037029266
+		},
+		{
+			"center_height": -2.88616967201233,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_004",
+			"kind": "stump",
+			"lowest_height": -3.1524384021759,
+			"position": [
+				21.3211555480957,
+				-3.2124384021759,
+				133.054122924805
+			],
+			"rotation_y_deg": 108.087173461914,
+			"scale": 0.914446473121643
+		},
+		{
+			"center_height": -1.83800327777863,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_005",
+			"kind": "log",
+			"lowest_height": -2.38700532913208,
+			"position": [
+				-3.28681945800781,
+				-2.48700532913208,
+				110.427017211914
+			],
+			"rotation_y_deg": 214.726867675781,
+			"scale": 0.953018665313721
+		},
+		{
+			"center_height": 3.63631820678711,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_006",
+			"kind": "log",
+			"lowest_height": 3.2805438041687,
+			"position": [
+				33.8399124145508,
+				3.1805438041687,
+				103.176475524902
+			],
+			"rotation_y_deg": 280.870727539063,
+			"scale": 1.06947410106659
+		},
+		{
+			"center_height": 4.17690467834473,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_005",
+			"kind": "stump",
+			"lowest_height": 4.04943943023682,
+			"position": [
+				87.289421081543,
+				3.98943943023682,
+				114.756851196289
+			],
+			"rotation_y_deg": 281.572021484375,
+			"scale": 1.21326231956482
+		},
+		{
+			"center_height": 8.85026931762695,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_007",
+			"kind": "log",
+			"lowest_height": 8.43412208557129,
+			"position": [
+				95.9017639160156,
+				8.33412208557129,
+				99.0868225097656
+			],
+			"rotation_y_deg": 353.315887451172,
+			"scale": 1.05409264564514
+		},
+		{
+			"center_height": 2.95666170120239,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_008",
+			"kind": "log",
+			"lowest_height": 2.69812798500061,
+			"position": [
+				38.494255065918,
+				2.59812798500061,
+				93.9647750854492
+			],
+			"rotation_y_deg": 261.352294921875,
+			"scale": 0.878117561340332
+		},
+		{
+			"center_height": -1.08159756660461,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_006",
+			"kind": "stump",
+			"lowest_height": -1.34046626091003,
+			"position": [
+				12.2437057495117,
+				-1.40046626091003,
+				107.238037109375
+			],
+			"rotation_y_deg": 307.565826416016,
+			"scale": 1.03034126758575
+		},
+		{
+			"center_height": 0.0996766462922096,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_007",
+			"kind": "stump",
+			"lowest_height": -0.239386439323425,
+			"position": [
+				56.3514862060547,
+				-0.299386439323425,
+				42.8829116821289
+			],
+			"rotation_y_deg": 31.0595760345459,
+			"scale": 1.01447248458862
+		},
+		{
+			"center_height": 2.38646101951599,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_009",
+			"kind": "log",
+			"lowest_height": 2.18456482887268,
+			"position": [
+				64.6712341308594,
+				2.08456482887268,
+				58.9548301696777
+			],
+			"rotation_y_deg": 234.269454956055,
+			"scale": 0.970281541347504
+		},
+		{
+			"center_height": 4.35084438323975,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_010",
+			"kind": "log",
+			"lowest_height": 4.14034986495972,
+			"position": [
+				52.7754783630371,
+				4.04034986495972,
+				138.955703735352
+			],
+			"rotation_y_deg": 65.7771224975586,
+			"scale": 0.920776605606079
+		},
+		{
+			"center_height": 6.61550092697144,
+			"footprint_m": 0.55,
+			"harvestable": false,
+			"id": "stump_008",
+			"kind": "stump",
+			"lowest_height": 6.59663772583008,
+			"position": [
+				106.300277709961,
+				6.53663772583008,
+				123.018753051758
+			],
+			"rotation_y_deg": 302.088073730469,
+			"scale": 1.16194581985474
+		},
+		{
+			"center_height": 5.63466310501099,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_011",
+			"kind": "log",
+			"lowest_height": 5.38208961486816,
+			"position": [
+				69.6619491577148,
+				5.28208961486816,
+				105.753837585449
+			],
+			"rotation_y_deg": 43.3389320373535,
+			"scale": 0.997726261615753
+		},
+		{
+			"center_height": -0.565767526626587,
+			"footprint_m": 1.1,
+			"harvestable": false,
+			"id": "log_012",
+			"kind": "log",
+			"lowest_height": -0.929530441761017,
+			"position": [
+				16.0539283752441,
+				-1.02953044176102,
+				84.0202560424805
+			],
+			"rotation_y_deg": 289.910308837891,
+			"scale": 1.14964711666107
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 8.17780113220215,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_001",
+			"kind": "deposit",
+			"lowest_height": 8.01765918731689,
+			"position": [
+				130.475433349609,
+				8.01765918731689,
+				94.025634765625
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 50.6080627441406,
+			"scale": 1.00465738773346,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 8.65049076080322,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_002",
+			"kind": "deposit",
+			"lowest_height": 8.36144542694092,
+			"position": [
+				123.694580078125,
+				8.36144542694092,
+				116.112899780273
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 287.906829833984,
+			"scale": 1.17478215694427,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 8.36051940917969,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_003",
+			"kind": "deposit",
+			"lowest_height": 8.00354957580566,
+			"position": [
+				138.832443237305,
+				8.00354957580566,
+				105.459510803223
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 157.803955078125,
+			"scale": 1.12734460830688,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 7.95510387420654,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_004",
+			"kind": "deposit",
+			"lowest_height": 7.70058965682983,
+			"position": [
+				128.741546630859,
+				7.70058965682983,
+				121.492691040039
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 159.537857055664,
+			"scale": 0.986977994441986,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 7.42327785491943,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_005",
+			"kind": "deposit",
+			"lowest_height": 7.15807008743286,
+			"position": [
+				140.342178344727,
+				7.15807008743286,
+				96.4182662963867
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 153.771408081055,
+			"scale": 1.01840114593506,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 8.3452262878418,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_006",
+			"kind": "deposit",
+			"lowest_height": 8.16929340362549,
+			"position": [
+				134.856140136719,
+				8.16929340362549,
+				119.35319519043
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 15.6999778747559,
+			"scale": 1.07426154613495,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 8.55459308624268,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_007",
+			"kind": "deposit",
+			"lowest_height": 8.20145988464355,
+			"position": [
+				135.996551513672,
+				8.20145988464355,
+				100.30989074707
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 89.8929061889648,
+			"scale": 1.14898538589478,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-fer-cellulaire-v01",
+			"capacity": 23,
+			"center_height": 5.78324174880981,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_008",
+			"kind": "deposit",
+			"lowest_height": 5.6881365776062,
+			"position": [
+				112.383010864258,
+				5.6881365776062,
+				123.848037719727
+			],
+			"resource": "lab_iron_ore",
+			"rotation_y_deg": 123.070747375488,
+			"scale": 1.08799910545349,
+			"strikes": 3
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"center_height": 3.58645510673523,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_009",
+			"kind": "deposit",
+			"lowest_height": 3.51877951622009,
+			"position": [
+				80.5391082763672,
+				3.51877951622009,
+				62.4491958618164
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 159.694686889648,
+			"scale": 1.15702617168427,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"center_height": 8.81176280975342,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_010",
+			"kind": "deposit",
+			"lowest_height": 8.50939273834229,
+			"position": [
+				85.6803283691406,
+				8.50939273834229,
+				95.0139770507813
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 217.513397216797,
+			"scale": 1.11726939678192,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"center_height": 3.30099058151245,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_011",
+			"kind": "deposit",
+			"lowest_height": 3.09607911109924,
+			"position": [
+				75.6969604492188,
+				3.09607911109924,
+				59.3431396484375
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 128.277542114258,
+			"scale": 1.1540732383728,
+			"strikes": 1
+		},
+		{
+			"asset": "ostravon-stone-cell-deposit",
+			"capacity": 24,
+			"center_height": 7.00301837921143,
+			"footprint_m": 1.2,
+			"harvestable": true,
+			"id": "deposit_012",
+			"kind": "deposit",
+			"lowest_height": 6.03249406814575,
+			"position": [
+				76.0642776489258,
+				6.03249406814575,
+				95.6407012939453
+			],
+			"resource": "lab_stone",
+			"rotation_y_deg": 110.56046295166,
+			"scale": 0.983693301677704,
+			"strikes": 1
+		}
+	],
+	"scene": "res://labs/world_lab_v02/world_lab_v02.tscn",
+	"schema_version": 2,
+	"seed": 20261212,
+	"terrain": "terrain3d"
+}
