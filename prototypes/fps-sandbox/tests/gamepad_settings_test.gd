@@ -1,7 +1,9 @@
 extends SceneTree
 
-## Gamepad conditioning: dead zones, curve, per-stage look speed and the
-## aim-assist policy, plus their persistence in the player preferences.
+## Gamepad conditioning: dead zones, curve, per-stage look speed, per-zoom
+## horizontal/vertical scales, the optional acceleration and sustained boost
+## stages, the movement dead zone and the aim-assist policy, plus their
+## persistence in the player preferences.
 
 const PREFERENCES_PATH: String = "user://__gamepad_test.json"
 
@@ -28,10 +30,14 @@ func _run() -> void:
 
 	_check_dead_zone()
 	_check_curve()
+	_check_axis_scales()
+	_check_time_stages()
 	_check_look_speeds()
 	await _check_no_hidden_slowdown()
+	await _check_axis_scale_and_movement()
 	_check_clamping()
 	_check_persistence()
+	_check_legacy_data()
 	_check_gamepad_rebinding()
 	_check_multi_event_survives_a_save()
 	_check_inventory_binding_migration()
@@ -72,6 +78,51 @@ func _check_curve() -> void:
 		"A bent curve slows the middle of the travel")
 	_expect(is_equal_approx(absf(bent.response(1.0)), 1.0),
 		"The curve still reaches full speed at the edge")
+
+
+func _check_axis_scales() -> void:
+	var settings := GamepadSettings.new()
+	for stage in GamepadSettings.AIM_STAGES:
+		_expect(is_equal_approx(settings.axis_scale(stage, true), 1.0)
+			and is_equal_approx(settings.axis_scale(stage, false), 1.0),
+			"Axis scales are neutral at their defaults (%s)" % stage)
+	settings.set_value(&"look_scale_ads_y", 0.5)
+	_expect(is_equal_approx(settings.axis_scale(&"ads", false), 0.5)
+		and is_equal_approx(settings.axis_scale(&"ads", true), 1.0)
+		and is_equal_approx(settings.axis_scale(&"hip", false), 1.0),
+		"A vertical scale only narrows the vertical axis of its zoom stage")
+	_expect(is_equal_approx(settings.axis_scale(&"scoped", false), 1.0),
+		"An unknown stage falls back to the hip scale")
+
+
+func _check_time_stages() -> void:
+	var neutral := GamepadSettings.new()
+	_expect(is_equal_approx(neutral.time_gain(0.0, 0.0), 1.0)
+		and is_equal_approx(neutral.time_gain(1.0, 1.0), 1.0),
+		"Acceleration and boost are neutral at their defaults")
+	var accelerated := GamepadSettings.new()
+	accelerated.set_value(&"look_acceleration_enabled", true)
+	accelerated.set_value(&"look_acceleration_floor", 0.4)
+	accelerated.set_value(&"look_acceleration_ramp", 0.2)
+	_expect(is_equal_approx(accelerated.time_gain(0.0, 0.0), 0.4),
+		"Acceleration starts at its floor")
+	_expect(is_equal_approx(accelerated.time_gain(0.1, 0.0), 0.7),
+		"Acceleration ramps towards the full gain")
+	_expect(is_equal_approx(accelerated.time_gain(0.2, 0.0), 1.0)
+		and is_equal_approx(accelerated.time_gain(2.0, 0.0), 1.0),
+		"Acceleration reaches and holds the full gain")
+	var boosted := GamepadSettings.new()
+	boosted.set_value(&"look_boost_multiplier", 1.5)
+	boosted.set_value(&"look_boost_delay", 0.2)
+	boosted.set_value(&"look_boost_ramp", 0.2)
+	_expect(is_equal_approx(boosted.time_gain(0.0, 0.1), 1.0)
+		and is_equal_approx(boosted.time_gain(0.0, 0.2), 1.0),
+		"The boost waits for its delay")
+	_expect(is_equal_approx(boosted.time_gain(0.0, 0.3), 1.25),
+		"The boost ramps after the delay")
+	_expect(is_equal_approx(boosted.time_gain(0.0, 0.4), 1.5)
+		and is_equal_approx(boosted.time_gain(0.0, 5.0), 1.5),
+		"The boost caps at its multiplier")
 
 
 func _check_look_speeds() -> void:
@@ -116,6 +167,58 @@ func _check_no_hidden_slowdown() -> void:
 	body.queue_free()
 
 
+func _check_axis_scale_and_movement() -> void:
+	var body := (load("res://player/fps_player.tscn") as PackedScene).instantiate() as FpsController
+	root.add_child(body)
+	var controls := LocalFpsInput.new()
+	controls.name = "LocalInput"
+	body.add_child(controls)
+	await process_frame
+	controls.activate()
+	var look := InputEventJoypadMotion.new()
+	look.axis = JOY_AXIS_RIGHT_X
+	look.axis_value = 0.6
+	Input.parse_input_event(look)
+	await physics_frame
+	var full_turn := await _measure_turn(body)
+	_preferences.set_gamepad_value(&"look_scale_hip_x", 0.5)
+	await physics_frame
+	var half_turn := await _measure_turn(body)
+	_expect(is_equal_approx(snappedf(half_turn, 0.0001), snappedf(full_turn * 0.5, 0.0001)),
+		"A half horizontal scale halves the turn of its zoom stage (%.5f vs %.5f rad)"
+		% [half_turn, full_turn * 0.5])
+	_preferences.set_gamepad_value(&"look_scale_hip_x", 1.0)
+	look.axis_value = 0.0
+	Input.parse_input_event(look)
+	await physics_frame
+
+	var move := InputEventJoypadMotion.new()
+	move.axis = JOY_AXIS_LEFT_X
+	move.axis_value = 0.5
+	Input.parse_input_event(move)
+	await physics_frame
+	_preferences.set_gamepad_value(&"movement_deadzone", 0.8)
+	await physics_frame
+	_expect(body._input_direction.is_zero_approx(),
+		"A movement dead zone above the deflection cancels the move intent")
+	_preferences.set_gamepad_value(&"movement_deadzone", 0.2)
+	await physics_frame
+	_expect(is_equal_approx(body._input_direction.length(), 0.375),
+		"The default movement dead zone passes the same deflection (%.3f)"
+		% body._input_direction.length())
+	move.axis_value = 0.0
+	Input.parse_input_event(move)
+	await physics_frame
+	controls.set_capture(false)
+	body.queue_free()
+
+
+func _measure_turn(body: FpsController) -> float:
+	var before := body.global_rotation.y
+	await physics_frame
+	return absf(angle_difference(before, body.global_rotation.y))
+
+
 func _check_clamping() -> void:
 	var settings := GamepadSettings.new()
 	settings.set_value(&"deadzone_inner", 5.0)
@@ -125,11 +228,23 @@ func _check_clamping() -> void:
 		"An out-of-range dead zone is clamped to %s" % top)
 	settings.set_value(&"curve", -3.0)
 	_expect(float(settings.get_value(&"curve")) >= 1.0, "A curve below the range is clamped")
+	settings.set_value(&"look_scale_hip_x", 0.0)
+	_expect(is_equal_approx(settings.axis_scale(&"hip", true), 0.2),
+		"An out-of-range axis scale is clamped")
+	settings.set_value(&"look_boost_multiplier", 0.5)
+	_expect(is_equal_approx(float(settings.get_value(&"look_boost_multiplier")), 1.0),
+		"A boost multiplier below 1 is clamped")
+	settings.set_value(&"movement_deadzone", 0.95)
+	_expect(is_equal_approx(settings.movement_deadzone(), 0.8),
+		"An out-of-range movement dead zone is clamped")
 
 
 func _check_persistence() -> void:
 	_preferences.reset_gamepad()
 	_preferences.set_gamepad_value(&"deadzone_inner", 0.31)
+	_preferences.set_gamepad_value(&"movement_deadzone", 0.27)
+	_preferences.set_gamepad_value(&"look_scale_ads_y", 0.75)
+	_preferences.set_gamepad_value(&"look_boost_multiplier", 1.5)
 	var reloaded := PlayerPreferences.new()
 	reloaded.path = PREFERENCES_PATH
 	# Mirror the autoload boot sequence without touching the display settings.
@@ -137,7 +252,33 @@ func _check_persistence() -> void:
 		PlayerPreferences.FORMAT_VERSION, PlayerPreferences.LABEL).get("gamepad", {}))
 	_expect(is_equal_approx(float(reloaded.gamepad.get_value(&"deadzone_inner")), 0.31),
 		"The dead zone survives a restart")
+	_expect(is_equal_approx(reloaded.gamepad.movement_deadzone(), 0.27)
+		and is_equal_approx(reloaded.gamepad.axis_scale(&"ads", false), 0.75)
+		and is_equal_approx(float(reloaded.gamepad.get_value(&"look_boost_multiplier")), 1.5),
+		"The advanced tuning survives a restart")
 	reloaded.free()
+	_preferences.reset_gamepad()
+
+
+## A file saved before the advanced keys existed must keep its tuning and take
+## the neutral defaults for everything it does not know.
+func _check_legacy_data() -> void:
+	var legacy := GamepadSettings.new()
+	legacy.load_data({"deadzone_inner": 0.22, "curve": 2.0})
+	_expect(is_equal_approx(float(legacy.get_value(&"deadzone_inner")), 0.22)
+		and is_equal_approx(float(legacy.get_value(&"curve")), 2.0),
+		"A legacy file keeps its existing tuning")
+	_expect(is_equal_approx(legacy.movement_deadzone(), 0.2)
+		and is_equal_approx(legacy.axis_scale(&"ads", true), 1.0)
+		and is_equal_approx(legacy.time_gain(1.0, 1.0), 1.0),
+		"New keys default to the neutral feel when a legacy file omits them")
+	var stored := legacy.to_data()
+	_expect(stored.has("movement_deadzone") and stored.has("look_scale_ads_y")
+		and stored.has("look_boost_multiplier"),
+		"A saved profile persists the advanced keys")
+	_expect(is_equal_approx(float(GamepadSettings.DEFAULTS[&"look_speed_hip"]), 190.0)
+		and is_equal_approx(float(GamepadSettings.DEFAULTS[&"deadzone_inner"]), 0.18),
+		"The shipped tuning defaults are unchanged")
 
 
 ## The controller must be rebindable from the settings screen: a pad button is

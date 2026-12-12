@@ -1,9 +1,10 @@
 class_name GamepadSettings
 extends RefCounted
 
-## Controller conditioning: dead zones, response curve and look speed, kept
-## apart from the key bindings. There is no aim assist: the former policy only
-## damped partial deflections whatever the target (a hidden slowdown).
+## Controller conditioning: dead zones, response curve, look speed, per-zoom
+## axis scales and the optional time-based look stages, kept apart from the key
+## bindings. There is no aim assist: the former policy only damped partial
+## deflections whatever the target (a hidden slowdown).
 ##
 ## WHY a separate owner: the bindings live in the InputMap and are rebindable
 ## per action, while these values describe how an analogue stick is turned into
@@ -11,15 +12,10 @@ extends RefCounted
 ## change rewrite the bindings.
 ##
 ## The structure follows the reference settings model recovered from the
-## analysed games: sensitivity per zoom stage, per device, with a response curve
-## per channel (see docs/GAMEPAD_INPUT.md for the sources and their limits).
-
-## Look sensitivity in degrees per second at full stick deflection, split by
-## zoom stage so a scoped shot does not inherit the hip-fire speed.
-const LOOK_SPEEDS: Dictionary[StringName, float] = {
-	&"hip": 190.0,
-	&"ads": 110.0,
-}
+## analysed games: sensitivity per zoom stage, per device, with independent
+## horizontal/vertical axes, a response curve per channel and optional
+## acceleration and sustained-deflection boost stages. Every time-based stage
+## is neutral at its default, so an untouched profile keeps the direct feel.
 
 const DEFAULTS := {
 	&"deadzone_inner": 0.18,
@@ -29,6 +25,18 @@ const DEFAULTS := {
 	&"look_speed_ads": 110.0,
 	&"invert_x": false,
 	&"invert_y": false,
+	&"look_scale_hip_x": 1.0,
+	&"look_scale_hip_y": 1.0,
+	&"look_scale_ads_x": 1.0,
+	&"look_scale_ads_y": 1.0,
+	&"movement_deadzone": 0.2,
+	&"look_acceleration_enabled": false,
+	&"look_acceleration_floor": 0.35,
+	&"look_acceleration_ramp": 0.25,
+	&"look_boost_threshold": 0.6,
+	&"look_boost_delay": 0.35,
+	&"look_boost_ramp": 0.2,
+	&"look_boost_multiplier": 1.0,
 }
 
 const RANGES := {
@@ -37,6 +45,17 @@ const RANGES := {
 	&"curve": Vector2(1.0, 3.0),
 	&"look_speed_hip": Vector2(40.0, 600.0),
 	&"look_speed_ads": Vector2(20.0, 400.0),
+	&"look_scale_hip_x": Vector2(0.2, 3.0),
+	&"look_scale_hip_y": Vector2(0.2, 3.0),
+	&"look_scale_ads_x": Vector2(0.2, 3.0),
+	&"look_scale_ads_y": Vector2(0.2, 3.0),
+	&"movement_deadzone": Vector2(0.0, 0.8),
+	&"look_acceleration_floor": Vector2(0.0, 1.0),
+	&"look_acceleration_ramp": Vector2(0.05, 0.6),
+	&"look_boost_threshold": Vector2(0.1, 1.0),
+	&"look_boost_delay": Vector2(0.0, 0.6),
+	&"look_boost_ramp": Vector2(0.05, 0.6),
+	&"look_boost_multiplier": Vector2(1.0, 2.0),
 }
 
 var _values: Dictionary = {}
@@ -108,6 +127,39 @@ func response(axis: float) -> float:
 func look_rate(stage: StringName) -> float:
 	var key: StringName = StringName("look_speed_%s" % stage)
 	return deg_to_rad(float(get_value(key if DEFAULTS.has(key) else &"look_speed_hip")))
+
+
+## Per-stage horizontal or vertical scale, so each zoom axis has its own
+## sensitivity without duplicating the stage speed.
+func axis_scale(stage: StringName, horizontal: bool) -> float:
+	var axis := "x" if horizontal else "y"
+	var key: StringName = StringName("look_scale_%s_%s" % [stage, axis])
+	var fallback: StringName = StringName("look_scale_hip_%s" % axis)
+	return float(get_value(key if DEFAULTS.has(key) else fallback))
+
+
+## Radial dead zone of the movement stick, forwarded to Input.get_vector. The
+## default matches the project action dead zone, so the feel does not change.
+func movement_deadzone() -> float:
+	return float(get_value(&"movement_deadzone"))
+
+
+## Gain applied on top of the response curve for the two optional time stages:
+## acceleration ramps from its floor to 1 while the stick stays deflected, and
+## the boost adds up to its multiplier after a sustained deflection. Both are
+## neutral at their defaults, so an untouched profile keeps the direct feel.
+func time_gain(deflected_for: float, boosted_for: float) -> float:
+	var gain := 1.0
+	if bool(get_value(&"look_acceleration_enabled")):
+		var accel_ramp := float(get_value(&"look_acceleration_ramp"))
+		var floor_gain := float(get_value(&"look_acceleration_floor"))
+		gain *= lerpf(floor_gain, 1.0, clampf(deflected_for / accel_ramp, 0.0, 1.0))
+	var boost := float(get_value(&"look_boost_multiplier"))
+	if boost > 1.0:
+		var boost_delay := float(get_value(&"look_boost_delay"))
+		var boost_ramp := float(get_value(&"look_boost_ramp"))
+		gain *= lerpf(1.0, boost, clampf((boosted_for - boost_delay) / boost_ramp, 0.0, 1.0))
+	return gain
 
 
 ## Only these stages exist in play; add one with the zoom that uses it.

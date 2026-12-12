@@ -39,6 +39,10 @@ var _crouch_release_pending := false
 var _jump_tap_pending := false
 # A dodge tap shorter than one physics tick must still start the roll.
 var _dodge_tap_pending := false
+# Time-based look stages read these; they restart when the stick recentres or
+# the capture drops, so a boost never survives a pause or a release.
+var _look_deflected_time := 0.0
+var _look_boost_time := 0.0
 
 
 ## Every local avatar (solo, host, client) owns one LocalFpsInput, so applying
@@ -87,6 +91,7 @@ func set_suspended(suspended: bool) -> void:
 	_suspended = suspended
 	if suspended:
 		_reset_lean_input()
+		_reset_gamepad_look()
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
@@ -141,22 +146,40 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The right stick is a rate, not a delta: a held deflection turns the view by a
 ## speed, with the inner dead zone removing drift and the curve shaping the
-## middle of the travel.
+## middle of the travel. The response curve stays the single owner of the
+## deflection profile; the per-zoom axis scale and the optional time stages
+## (acceleration, sustained boost) are applied on top of the resulting turn.
 func _sample_gamepad_look(delta: float) -> void:
 	if not _captured or _suspended or not InputMap.has_action(&"look_left"):
+		_reset_gamepad_look()
 		return
 	# Read raw strength so the configurable radial dead zone is applied once.
 	var stick := Vector2(
 		Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
 		Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
-	var strength := _gamepad.response(stick.length())
+	var magnitude := stick.length()
+	var strength := _gamepad.response(magnitude)
 	if is_zero_approx(strength):
+		_reset_gamepad_look()
 		return
+	_look_deflected_time += delta
+	if magnitude >= float(_gamepad.get_value(&"look_boost_threshold")):
+		_look_boost_time += delta
+	else:
+		_look_boost_time = 0.0
 	var stage := _zoom_stage()
 	var rate := _gamepad.look_rate(stage)
-	var turn := stick.normalized() * strength * rate * delta
-	_player.apply_look(turn.x if _gamepad.get_value(&"invert_x") else -turn.x,
-		turn.y if _gamepad.get_value(&"invert_y") else -turn.y)
+	var turn := stick.normalized() * strength * _gamepad.time_gain(
+		_look_deflected_time, _look_boost_time) * rate * delta
+	var horizontal := turn.x * _gamepad.axis_scale(stage, true)
+	var vertical := turn.y * _gamepad.axis_scale(stage, false)
+	_player.apply_look(horizontal if _gamepad.get_value(&"invert_x") else -horizontal,
+		vertical if _gamepad.get_value(&"invert_y") else -vertical)
+
+
+func _reset_gamepad_look() -> void:
+	_look_deflected_time = 0.0
+	_look_boost_time = 0.0
 
 
 func _zoom_stage() -> StringName:
@@ -181,7 +204,8 @@ func _physics_process(delta: float) -> void:
 		if network_input:
 			move_sampled.emit(Vector2.ZERO, false, false, 0)
 		return
-	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
+	var direction := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward",
+		_gamepad.movement_deadzone())
 	var sprint := Input.is_action_pressed(&"sprint")
 	_sample_lean(delta, direction, sprint)
 	var crouch := Input.is_action_pressed(&"crouch")
@@ -211,6 +235,7 @@ func _set_capture(captured: bool) -> void:
 		capture_changed.emit(captured)
 	if not captured:
 		_reset_lean_input()
+		_reset_gamepad_look()
 		_crouch_tap_pending = false
 		_crouch_release_pending = false
 		_jump_tap_pending = false
