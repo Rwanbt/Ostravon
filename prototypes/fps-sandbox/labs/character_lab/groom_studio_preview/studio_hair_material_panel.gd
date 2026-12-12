@@ -5,6 +5,7 @@ signal settings_requested(settings: Dictionary)
 signal model_requested(advanced_model: bool)
 signal advanced_settings_requested(settings: Dictionary)
 signal occlusion_requested(strength: float)
+signal hdr_requested(enabled: bool)
 var enabled: CheckBox
 var advanced: Button
 var controls: VBoxContainer
@@ -14,6 +15,7 @@ var model_menu: OptionButton
 var model_fields: VBoxContainer
 var extra_fields: Dictionary = {}
 var occlusion: SpinBox
+var hdr_tau: CheckBox
 var occlusion_feedback: Label
 var card_label: Label
 var _card_mode: bool = false
@@ -79,6 +81,11 @@ func build() -> void:
 	occlusion.tooltip_text = "Volume de densité des racines individuelles. Premier calcul à l'activation, intensité sans reconstruction."
 	occlusion_row.add_child(occlusion)
 	occlusion.value_changed.connect(func(value: float) -> void: occlusion_requested.emit(value*0.01))
+	hdr_tau = CheckBox.new()
+	hdr_tau.text = "Densité optique HDR (exp.)"
+	hdr_tau.tooltip_text = "Conserve la profondeur optique des cellules denses sans épaissir les fibres. Comparaison avec le volume historique."
+	hdr_tau.toggled.connect(func(active: bool) -> void: hdr_requested.emit(active))
+	model_fields.add_child(hdr_tau)
 	occlusion_feedback = Label.new()
 	occlusion_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	occlusion_feedback.add_theme_font_size_override("font_size",12)
@@ -187,6 +194,8 @@ func _reset() -> void:
 	advanced_settings_requested.emit(extra)
 	occlusion.set_value_no_signal(0.0)
 	occlusion_requested.emit(0.0)
+	hdr_tau.set_pressed_no_signal(false)
+	hdr_requested.emit(false)
 
 
 func reject_shader() -> void:

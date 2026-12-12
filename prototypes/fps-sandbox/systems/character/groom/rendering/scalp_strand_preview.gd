@@ -67,8 +67,8 @@ var _source_token: int = 0
 var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}) -> Dictionary:
-	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only):
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false) -> Dictionary:
+	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only) or (compact_coils and coil_parents.is_empty()):
 		return {}
 	if coil_parents.size()>768:
 		return {}
@@ -111,6 +111,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var key := PackedByteArray()
 	if _key_eligible(neutral,fitted,prepared,labels,volume_options):
 		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only,coil_parents])
+		if compact_coils:
+			key.append(1)
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -238,7 +240,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if strands.is_empty():
 			return {}
 	if not coil_parents.is_empty():
-		strands = IndependentCoils.apply(strands,coil_parents)
+		strands = IndependentCoils.apply(strands,coil_parents,compact_coils)
 		if strands.is_empty() or strands.coil_accepted==0:
 			return {}
 	var result: Dictionary
@@ -480,25 +482,25 @@ static func _key_eligible(neutral: Dictionary, fitted: Dictionary, prepared: Dic
 
 ## Lazy, single-volume cache. Only the exact mesh from the last successful
 ## build is accepted; a rejected build never publishes unrelated density.
-func optical_volume(mesh: Mesh) -> Dictionary:
+func optical_volume(mesh: Mesh, hdr_tau: bool = false) -> Dictionary:
 	if not _valid_optical_mesh(mesh):
 		return {}
-	return _bake_optical_volume()
+	return _bake_optical_volume(hdr_tau)
 
-func optical_volume_for_source(token: int) -> Dictionary:
+func optical_volume_for_source(token: int, hdr_tau: bool = false) -> Dictionary:
 	if not _valid_source_token(token):
 		return {}
-	return _bake_optical_volume()
+	return _bake_optical_volume(hdr_tau)
 
 func _valid_optical_mesh(mesh: Mesh) -> bool:
 	return mesh!=null and _optical_mesh!=null and _optical_mesh.get_ref()==mesh and mesh is ArrayMesh and _surface_state(mesh)==_optical_mesh_state and not _optical_curves.is_empty()
 
-func _bake_optical_volume() -> Dictionary:
-	if not _optical_result.is_empty():
+func _bake_optical_volume(hdr_tau: bool = false) -> Dictionary:
+	if not _optical_result.is_empty() and _optical_result.get("hdr_tau",false)==hdr_tau:
 		var reused: Dictionary = _optical_result.duplicate()
 		reused.optical_cache_hit = true
 		return reused
-	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale,{"adaptive_resolution":true})
+	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale,{"adaptive_resolution":true,"hdr_tau":hdr_tau})
 	if baked.is_empty():
 		return {}
 	# Keep texture and diagnostics, not the CPU image slices.

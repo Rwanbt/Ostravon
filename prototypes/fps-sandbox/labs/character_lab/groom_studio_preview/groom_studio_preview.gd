@@ -773,6 +773,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	hair_panel.model_requested.connect(_change_hair_model)
 	hair_panel.advanced_settings_requested.connect(_update_advanced_hair_settings)
 	hair_panel.occlusion_requested.connect(_change_hair_occlusion)
+	hair_panel.hdr_requested.connect(_change_optical_hdr)
 	fiber_filter_menu = OptionButton.new()
 	for label: String in ["Filtrage · MSAA 4× (référence)","Filtrage · Spatial 150 % (exp.)","Filtrage · Spatial 200 %","Filtrage · Temporel (TAA)"]:
 		fiber_filter_menu.add_item(label)
@@ -799,6 +800,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	fiber_lod_menu.add_item("Rubans GPU · LOD moyen 50 % (exp.)",12)
 	fiber_lod_menu.add_item("Rubans GPU · LOD distant 25 % (exp.)",13)
 	fiber_lod_menu.add_item("Rubans GPU · 4C indépendantes, 42 points (exp.)",14)
+	fiber_lod_menu.add_item("Rubans GPU · 4C compactes indépendantes (exp.)",15)
 	fiber_lod_menu.tooltip_text = "LOD de fibres : attaches et parents conservés. Cartes : projection originale sur rubans. Hybride : les parents attachés ou protégés restent en fibres. Multicouche : sélection intérieure projetée, fibres extérieures conservées. La densité source reste inchangée. Rubans GPU : courbes originales, matériau avancé, mode statique expérimental sans attaches ni ombres qualifiées."
 	fiber_lod_menu.item_selected.connect(_change_ribbon_lod_selection)
 	controls.add_child(fiber_lod_menu)
@@ -951,12 +953,20 @@ func _change_hair_occlusion(strength: float) -> void:
 		_set_status("Volume d'occultation indisponible · matériau de référence sans auto-ombrage.")
 
 
+func _change_optical_hdr(enabled: bool) -> void:
+	_drop_impostor()
+	_update_impostor_controls()
+	if not backend.set_optical_hdr(enabled):
+		_set_status("Volume HDR indisponible.")
+	_update_occlusion_feedback()
+
+
 func _update_occlusion_feedback() -> void:
 	if hair_panel==null or hair_panel.occlusion_feedback==null:
 		return
 	var info: Dictionary = backend._optical_status
 	if not info.is_empty():
-		hair_panel.occlusion_feedback.text = "Volume %s · %.1f ms%s"%[info.get("resolution",Vector3i.ZERO),info.get("bake_ms",0.0)," · cache" if info.get("optical_cache_hit",false) else ""]
+		hair_panel.occlusion_feedback.text = "Volume %s · %s · perte masse %.2f %% · %.0f ms%s"%[info.get("resolution",Vector3i.ZERO),"HDR" if info.get("hdr_tau",false) else "référence",info.get("encoded_mass_relative_error",0.0)*100.0,info.get("bake_ms",0.0)," · cache" if info.get("optical_cache_hit",false) else ""]
 	elif hair_panel.occlusion.value>0:
 		hair_panel.occlusion_feedback.text = "En attente de racines individuelles et du modèle avancé."
 	else:
@@ -1087,10 +1097,10 @@ func _volume_options() -> Dictionary:
 ## The O(N) source hash is calculated only on explicit bake/load; periodic
 ## validation is a small appearance snapshot and identity/token checks.
 func _impostor_eligible() -> bool:
-	return ready_for_review and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+	return ready_for_review and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
 
 func _impostor_appearance_key() -> String:
-	var data: Array = ["studio-atlas-v1",identity.morphs,backend._lod_level,backend._volume_options.get("variation",0.5),backend._occlusion_strength,backend._optical_status.get("strands",0)]
+	var data: Array = ["studio-atlas-v1",identity.morphs,backend._lod_level,backend._volume_options.get("variation",0.5),backend._occlusion_strength,backend._hdr_tau,backend._optical_status.get("strands",0)]
 	for key: String in HairAdvanced.DEFAULTS:
 		var value: Variant = backend.advanced_hair_material.get_shader_parameter(key)
 		data.append(value)
@@ -1119,7 +1129,7 @@ func _drop_impostor() -> void:
 func _update_impostor_controls() -> void:
 	if impostor_bake_button==null:
 		return
-	var visible_mode: bool = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14]
+	var visible_mode: bool = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15]
 	var eligible: bool = _impostor_eligible()
 	for control: Control in [impostor_bake_button,impostor_load_button,impostor_auto_toggle,impostor_info]:
 		control.visible = visible_mode
@@ -1202,7 +1212,7 @@ func _toggle_fibers(enabled: bool) -> void:
 	fiber_lod_menu.visible = flow_row.visible
 	ribbon_prewarm_button.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13]
 	ribbon_coverage_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [12,13]
-	ribbon_shadow_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13,14]
+	ribbon_shadow_toggle.visible = enabled and flow_row.visible and fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
 	volume_controls.visible = enabled and volume_toggle.button_pressed and not anatomical_toggle.button_pressed
 	if enabled and not dense_toggle.button_pressed:
 		dense_toggle.button_pressed = true
@@ -1222,7 +1232,7 @@ func _toggle_fibers(enabled: bool) -> void:
 		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
-			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14]
+			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
 			fiber_lod_menu.select(0)
 			_toggle_fibers(true)
 			if fiber_toggle.button_pressed:
@@ -1268,7 +1278,7 @@ func _change_scalp_coverage(_index: int) -> void:
 func _update_fiber_info() -> void:
 	_update_impostor_controls()
 	if ribbon_shadow_toggle!=null:
-		ribbon_shadow_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13,14]
+		ribbon_shadow_toggle.visible = fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,12,13,14,15]
 		ribbon_shadow_toggle.set_pressed_no_signal(backend._ribbon_shadows_enabled)
 		ribbon_shadow_toggle.disabled = RenderingServer.get_current_rendering_method()!="forward_plus" or backend.simulating()
 	if ribbon_prewarm_button!=null:

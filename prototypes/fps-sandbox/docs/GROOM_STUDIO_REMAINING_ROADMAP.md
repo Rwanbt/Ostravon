@@ -69,3 +69,7 @@ Porte : scénario de jeu reproductible avec identité sauvegardée et groom rend
 ## Ordre recommandé
 
 P0 d'abord, en parallèle de P1 sur quelques coiffures représentatives. P2 et P3 avancent sur le personnage intégré, P4 mesure les vrais coûts et sert de porte de livraison. Chaque itération doit produire une fonction utilisable ou résoudre un blocage mesuré. Limiter les comparateurs à ceux qui changent une décision technique. Conserver les références historiques et documenter les échecs. Ne pas attendre un réalisme parfait d'une coiffure pour démarrer le jeu.
+
+### P1 checkpoint — compact 4C and HDR optical encoding
+
+See [GROOM_STUDIO_P1_COMPACT_HDR.md](GROOM_STUDIO_P1_COMPACT_HDR.md). Mode15 and HDR opt-in; geometry and mass metrics improved, four-family review reveals remaining sparse frontal coverage on other profiles.

@@ -18,9 +18,10 @@ const GPU_RIBBON: int = 11 # Studio renderer selection; not a thinning LOD.
 const GPU_RIBBON_MID: int = 12
 const GPU_RIBBON_FAR: int = 13
 const GPU_RIBBON_COILS: int = 14
+const GPU_RIBBON_COMPACT_COILS: int = 15
 
 static func is_gpu(level: int) -> bool:
-	return level>=GPU_RIBBON and level<=GPU_RIBBON_COILS
+	return level>=GPU_RIBBON and level<=GPU_RIBBON_COMPACT_COILS
 
 static func gpu_density_level(level: int) -> int:
 	return level-GPU_RIBBON if level in [GPU_RIBBON_MID,GPU_RIBBON_FAR] else 0

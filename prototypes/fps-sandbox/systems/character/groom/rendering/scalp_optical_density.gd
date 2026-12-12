@@ -1,7 +1,8 @@
 extends RefCounted
 ## Render-only isotropic optical-density proxy from pre-mesh centerlines.
 ## Each voxel stores tau = projected fibre area / cell area, not exact
-## directional extinction. The texture's red channel decodes as tau=R*4;
+## directional extinction. The texture's red channel decodes as
+## tau=R*density_scale (4 for legacy, adaptive peak for HDR);
 ## for a path of length ds, use tau*ds/cell_size_m. BODY-local coordinates:
 ## uvw=(point-bounds_min)/bounds_size; outside [0,1] contributes zero.
 ## This is not directional visibility or multiple scattering.
@@ -23,6 +24,8 @@ const TAPER_INTEGRAL: float = 0.86
 ## Options: resolution (integer 8..64), create_texture (bool, default true).
 ## adaptive_resolution (bool, default false): largest grid within the sample
 ## cap, preserving the requested resolution exactly when it already fits.
+## hdr_tau (bool, default false): linear half-float encoding with a global
+## decode scale >=4, large enough to retain the peak without clipping.
 ## Missing widths default to 1, provided widths must be in [.25,1].
 ## Empty curves or invalid/oversize input return {} atomically.
 static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, visual_scale: float = 1.0, options: Dictionary = {}) -> Dictionary:
@@ -32,12 +35,13 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 	if curves.is_empty() or curves.size()>MAX_STRANDS or width_scales.size()>curves.size():
 		return {}
 	for key: Variant in options:
-		if key not in ["resolution","create_texture","adaptive_resolution"]:
+		if key not in ["resolution","create_texture","adaptive_resolution","hdr_tau"]:
 			return {}
 	var resolution: Variant = options.get("resolution",DEFAULT_RESOLUTION)
 	var make_texture: Variant = options.get("create_texture",true)
 	var adaptive: Variant = options.get("adaptive_resolution",false)
-	if not resolution is int or resolution<MIN_RESOLUTION or resolution>MAX_RESOLUTION or not make_texture is bool or not adaptive is bool:
+	var hdr: Variant = options.get("hdr_tau",false)
+	if not resolution is int or resolution<MIN_RESOLUTION or resolution>MAX_RESOLUTION or not make_texture is bool or not adaptive is bool or not hdr is bool:
 		return {}
 	for id: Variant in width_scales:
 		if not id is int or not curves.has(id) or not _range(width_scales[id],0.25,1.0):
@@ -157,7 +161,17 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 	var encoded_sum: float = 0.0
 	var occupied: int = 0
 	var clipped: int = 0
+	var clipped_sum: float = 0.0
 	var maximum_depth: float = 0.0
+	var maximum_encoded: float = 0.0
+	var decode_scale: float = DENSITY_SCALE
+	if hdr:
+		# A single linear scale across the whole texture preserves the
+		# trilinear interpolation semantics. No log encoding or tau=4 cap.
+		for tau: float in values:
+			if not is_finite(tau) or tau<0.0:
+				return {}
+			decode_scale = maxf(decode_scale,tau)
 	for z: int in n:
 		var bytes := PackedByteArray()
 		if bytes.resize(plane*2)!=OK:
@@ -168,8 +182,9 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 				return {}
 			deposited_sum += tau
 			maximum_depth = maxf(maximum_depth,tau)
-			clipped += int(tau>DENSITY_SCALE)
-			var normalized: float = minf(tau/DENSITY_SCALE,1.0)
+			clipped += int(tau>decode_scale)
+			clipped_sum += maxf(tau-decode_scale,0.0)
+			var normalized: float = minf(tau/decode_scale,1.0)
 			# Godot's encode_half flushes subnormal inputs to zero.
 			# Preserve IEEE binary16 subnormals explicitly to retain the
 			# tiny optical contributions at sparse strand boundaries.
@@ -177,8 +192,11 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 				bytes.encode_u16(i*2,roundi(normalized*16777216.0))
 			else:
 				bytes.encode_half(i*2,normalized)
-			var encoded: float = bytes.decode_half(i*2)*DENSITY_SCALE
+			var encoded: float = bytes.decode_half(i*2)*decode_scale
+			if not is_finite(encoded) or encoded<0.0:
+				return {}
 			encoded_sum += encoded
+			maximum_encoded = maxf(maximum_encoded,encoded)
 			occupied += int(encoded>0.0)
 		var slice: Image = Image.create_from_data(n,n,false,Image.FORMAT_RH,bytes)
 		if slice==null or slice.is_empty():
@@ -192,12 +210,15 @@ static func bake(curves: Dictionary, width_scales: Dictionary, radius: float, vi
 			return {}
 	var deposited_mass: float = deposited_sum*cell*cell
 	var encoded_mass: float = encoded_sum*cell*cell
+	var clipped_mass: float = clipped_sum*cell*cell
 	return {"texture":texture,"slices":slices,"bounds_min":bounds_min,"bounds_size":bounds_size,
-		"resolution":Vector3i(n,n,n),"cell_size_m":cell,"density_scale":DENSITY_SCALE,
+		"resolution":Vector3i(n,n,n),"cell_size_m":cell,"density_scale":decode_scale,"hdr_tau":hdr,
 		"optical_mass_m2":optical_mass,"deposited_mass_m2":deposited_mass,"encoded_mass_m2":encoded_mass,
 		"mass_relative_error":absf(deposited_mass/optical_mass-1.0),
 		"encoded_mass_relative_error":absf(encoded_mass/optical_mass-1.0),
 		"line_length_m":line_length,"clipped_voxels":clipped,"occupied_voxels":occupied,
+		"clipped_mass_m2":clipped_mass,"clipped_mass_fraction":clipped_mass/deposited_mass,
+		"max_encoded_optical_depth":maximum_encoded,
 		"coverage":float(occupied)/voxel_count,"max_optical_depth":maximum_depth,
 		"samples":sample_count,"strands":ids.size(),
 		"requested_resolution":resolution,"requested_samples":plan.requested_samples,"resolution_reduced":n!=resolution,

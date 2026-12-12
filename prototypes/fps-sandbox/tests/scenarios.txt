@@ -182,6 +182,8 @@ suite|human_groom_impostor_lod_test|60
 suite|human_groom_tressfx_export_test|60
 suite|human_groom_advanced_shader_studio_test|120
 suite|human_groom_scalp_optical_density_test|120
+suite|human_groom_optical_hdr_test|60
+suite|human_groom_independent_coils_test|90
 suite|human_groom_optical_studio_test|120
 suite|human_groom_stage_cache_test|180
 suite|human_groom_fiber_lod_test|180

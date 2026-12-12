@@ -174,8 +174,8 @@ func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var cpu_only: bool = "--cpu" in args or (args.is_empty() and DisplayServer.get_name()=="headless")
 	var master: bool = "--master" in args
-	var coils: bool = "--coils" in args
-	var requested_mode: int = 14 if coils else 11
+	var coils: bool = "--coils" in args or "--compact" in args
+	var requested_mode: int = 15 if "--compact" in args else 14 if coils else 11
 	var count: int = 98304 if master else (3072 if cpu_only else 18432)
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if not cpu_only and (DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
@@ -201,7 +201,11 @@ func _run() -> void:
 		if arg.begins_with("--profile="):
 			profile = int(arg.trim_prefix("--profile="))
 	lab.profile_menu.select(profile)
-	lab.length_slider.value = 0.12
+	var length_m: float = 0.12
+	for arg: String in args:
+		if arg.begins_with("--length="):
+			length_m = float(arg.trim_prefix("--length="))
+	lab.length_slider.value = length_m
 	if not expect(lab.generate_groom(),"Natural groom"):
 		quit(1)
 		return
@@ -293,6 +297,19 @@ func _run() -> void:
 					identical_roots = false
 					break
 			expect(identical_roots and regenerated.curves!=source.curves,"Independent coils retain exact first edge, shape changes")
+			var old_coils: Dictionary = regenerated
+			var old_token: int = backend._ribbon_source_token
+			lab.fiber_lod_menu.select(15)
+			lab.fiber_lod_menu.item_selected.emit(15)
+			var compact: Dictionary = backend._scalp_preview.source_data(backend._ribbon_source_token)
+			expect(lab.fiber_lod_menu.get_selected_id()==15 and backend.fiber_stats.get("coil_compact",false) and backend.fiber_stats.get("coil_accepted",0)==count and compact.curves.size()==count,"Compact independent mode published")
+			expect(backend._ribbon_source_token!=old_token and compact.width_scales==source.width_scales and compact.parents==source.parents and compact.curves!=old_coils.curves,"Compact exact source identity and cache separation")
+			var compact_roots: bool = true
+			for id: int in source.curves:
+				if compact.curves[id][0]!=source.curves[id][0] or compact.curves[id][1]!=source.curves[id][1]:
+					compact_roots = false
+					break
+			expect(compact_roots and lab.identity.groom.to_dictionary()==before,"Compact mode preserves exact first edges and document")
 		lab.fiber_lod_menu.select(0)
 		lab.fiber_lod_menu.item_selected.emit(0)
 		expect(container.mesh!=null and backend._ribbon_node==null and not lab.hair_panel._ribbon_mode,"Return to historical reference")
@@ -320,6 +337,9 @@ func _run() -> void:
 		bounds = bounds.expand(point)
 	lab.preview.frame(backend.body.to_global(bounds.get_center()-Vector3(0,0.028,0)),0.43,false)
 	backend.node.hide()
+	if "--p1-review" in args:
+		await _p1_review(before,token,profile,requested_mode,length_m,cold_ms,stats,optical,"--hdr-comparison" in args)
+		return
 	if "--lod-cache-comparison" in args:
 		await _compare_cached_lods(before,token)
 		return
@@ -378,4 +398,62 @@ func _run() -> void:
 		file.store_string(JSON.stringify(report,"\t"))
 		file.close()
 	print("Human groom GPU ribbon Studio: %d passed, %d failed"%[checks-failures,failures])
+	quit(0 if failures==0 else 1)
+
+## P1 paired qualification: same published curves, material, camera and
+## physical radius. Geometry masks use the existing independent scalp probe.
+func _p1_review(before: Dictionary,token: int,profile: int,mode: int,length_m: float,cold_ms: float,stats: Dictionary,legacy: Dictionary,compare_hdr: bool) -> void:
+	var backend = lab.backend
+	var original_node: Node3D = backend._ribbon_node
+	var source: Dictionary = backend._scalp_preview.source_data(token)
+	var skin: ShaderMaterial = backend._skin_surface
+	var bare: ShaderMaterial = Coverage.material()
+	var bands: ShaderMaterial = Coverage.band_material()
+	var rows: Array[Dictionary] = []
+	for name: String in ["Front","Left","Back","Top"]:
+		lab.preview.view(name)
+		lab.preview.camera.force_update_transform()
+		var stem: String = name.to_lower()
+		backend.fiber_node.hide()
+		backend.body.material_override = bare
+		var mask: Dictionary = Coverage.mask_pixels(await _image_for(stem+"-mask"))
+		backend.body.material_override = bands
+		mask.bands = Coverage.band_masks(await _image_for(stem+"-bands"),mask)
+		backend.body.material_override = skin
+		backend.fiber_node.show()
+		await _image_for(stem+"-legacy")
+		backend.body.material_override = bare
+		for m: ShaderMaterial in materials:
+			m.set_shader_parameter("debug_coverage",true)
+		var geo: Image = await _image_for(stem+"-geometry")
+		for m: ShaderMaterial in materials:
+			m.set_shader_parameter("debug_coverage",false)
+		backend.body.material_override = skin
+		var row: Dictionary = {"view":name,"all":Metrics.measure(geo,mask.scalp),"dense":Metrics.measure(geo,mask.bands.dense_7_18mm)}
+		expect(row.all.get("majority_fraction",0.0)>0.01,"Geometry visible "+name)
+		rows.append(row)
+	var hdr: Dictionary = {}
+	if compare_hdr:
+		lab.hair_panel.hdr_tau.button_pressed = true
+		hdr = backend._optical_status.duplicate()
+		expect(hdr.get("hdr_tau",false) and hdr.get("clipped_voxels",-1)==0 and hdr.get("encoded_mass_relative_error",1.0)<0.001,"HDR mass retained")
+		expect(hdr.get("deposited_mass_m2",0.0)==legacy.get("deposited_mass_m2",-1.0),"Same deposited mass")
+		for m: ShaderMaterial in materials:
+			expect(m.get_shader_parameter("density_decode")==hdr.get("density_scale",-1.0) and m.get_shader_parameter("density_valid")==true,"Material receives HDR decode")
+		for name: String in ["Front","Left","Back","Top"]:
+			lab.preview.view(name)
+			lab.preview.camera.force_update_transform()
+			await _image_for(name.to_lower()+"-hdr")
+		expect(backend.set_hair_occlusion(0.65) and backend._optical_status.get("optical_cache_hit",false),"Strength update retains HDR volume")
+		backend.set_hair_occlusion(0.5)
+		lab.hair_panel.hdr_tau.button_pressed = false
+		expect(not backend._optical_status.get("hdr_tau",true) and backend._optical_status.get("encoded_mass_m2",0.0)==legacy.get("encoded_mass_m2",-1.0),"Return to legacy optical encoding")
+	expect(backend._ribbon_node==original_node and backend._ribbon_source_token==token and backend._scalp_preview.source_data(token).curves==source.curves and lab.identity.groom.to_dictionary()==before,"Optics comparison preserves geometry and authored document")
+	var report: Dictionary = {"profile":profile,"mode":mode,"length_m":length_m,"stats":stats,"cold_ms":cold_ms,"legacy":legacy,"hdr":hdr,"captures":rows,"adapter":RenderingServer.get_video_adapter_name(),"checks":checks,"failures":failures}
+	var file := FileAccess.open(output.path_join("p1-review.json"),FileAccess.WRITE)
+	if expect(file!=null,"Write report"):
+		file.store_string(JSON.stringify(report,"\t"))
+		file.close()
+	print("P1 REVIEW ",JSON.stringify(report))
+	print("Human groom P1 review: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

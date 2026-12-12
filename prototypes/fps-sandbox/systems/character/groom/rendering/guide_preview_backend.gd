@@ -87,6 +87,7 @@ var advanced_hair_material: ShaderMaterial
 var _advanced_hair: bool = false
 var _coherent_core: bool = false
 var _occlusion_strength: float = 0.0
+var _hdr_tau: bool = false
 var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
 var _skin_surface: ShaderMaterial
@@ -635,7 +636,7 @@ func _sync_ribbon_lod_coverage() -> bool:
 		return true
 	if _ribbon_coverage_token!=_ribbon_source_token or not is_instance_valid(_ribbon_coverage.get("node")):
 		_clear_ribbon_coverage()
-		var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token)
+		var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token,_hdr_tau)
 		var built: Dictionary = LodVolume.build(volume,advanced_hair_material.get_shader_parameter("color"),fraction)
 		if built.is_empty():
 			return false
@@ -772,6 +773,13 @@ func set_hair_occlusion(strength: float) -> bool:
 	return _sync_hair_occlusion()
 
 
+func set_optical_hdr(enabled: bool) -> bool:
+	if _hdr_tau==enabled:
+		return true
+	_hdr_tau = enabled
+	return _sync_hair_occlusion()
+
+
 func _sync_hair_occlusion() -> bool:
 	if advanced_hair_material==null:
 		return false
@@ -783,7 +791,7 @@ func _sync_hair_occlusion() -> bool:
 	_sync_ribbon_material()
 	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or (not is_instance_valid(_ribbon_node) and (not _hair_shader or not _advanced_hair)) or _simulation or _expansion_suspended:
 		return true
-	var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token) if is_instance_valid(_ribbon_node) else _scalp_preview.optical_volume(fiber_node.mesh)
+	var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token,_hdr_tau) if is_instance_valid(_ribbon_node) else _scalp_preview.optical_volume(fiber_node.mesh,_hdr_tau)
 	if volume.is_empty() or volume.get("texture")==null:
 		return false
 	advanced_hair_material.set_shader_parameter("density_volume",volume.texture)
@@ -856,12 +864,12 @@ func _update_fiber_mesh() -> void:
 				var options: Dictionary = _volume_options.duplicate(true)
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
-					var coil_parents: Dictionary = _coil_eligible_parents(prepared.curves) if _lod_level==FiberLod.GPU_RIBBON_COILS else {}
-					if _lod_level==FiberLod.GPU_RIBBON_COILS and coil_parents.is_empty():
+					var coil_parents: Dictionary = _coil_eligible_parents(prepared.curves) if _lod_level in [FiberLod.GPU_RIBBON_COILS,FiberLod.GPU_RIBBON_COMPACT_COILS] else {}
+					if _lod_level in [FiberLod.GPU_RIBBON_COILS,FiberLod.GPU_RIBBON_COMPACT_COILS] and coil_parents.is_empty():
 						result = {}
 					else:
 						result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents)
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents,_lod_level==FiberLod.GPU_RIBBON_COMPACT_COILS)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,

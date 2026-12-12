@@ -43,7 +43,10 @@ float cell_tau(vec3 position) {
 	if (any(lessThan(uvw, vec3(0.0))) || any(greaterThan(uvw, vec3(1.0)))) {
 		return 0.0;
 	}
-	return clamp(texture(density_volume, uvw).r * density_decode, 0.0, 4.0);
+	// The historical normalized volume decodes with scale 4. HDR stores
+	// the same linear quantity with a larger scale; keep the ray integral
+	// bounded separately, rather than clipping each dense cell.
+	return clamp(texture(density_volume, uvw).r, 0.0, 1.0) * max(density_decode, 0.0);
 }
 
 float local_visibility(vec3 direction) {
