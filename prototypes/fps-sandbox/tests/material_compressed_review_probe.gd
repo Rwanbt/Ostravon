@@ -24,6 +24,12 @@ func _run() -> void:
 		_fail("Unknown review project")
 		return
 	for entry: Dictionary in manifest["materials"]:
+		var size: Array = entry.get("runtime_size", [1024,1024])
+		if size.size() != 2 or float(size[0]) not in [1024.0, 2048.0] or float(size[0]) != float(size[1]):
+			_fail("Unsupported review dimensions")
+			return
+		var dimension := int(size[0])
+		var mip_count := int(log(float(dimension)) / log(2.0) + 0.5)
 		for key: String in ["albedo.png", "normal.png", "orm.png", "depth.png"]:
 			var row: Dictionary = entry["maps"][key]
 			var source_path: String = "res://" + row["path"]
@@ -31,11 +37,11 @@ func _run() -> void:
 				_fail("Runtime source identity mismatch")
 				return
 			var texture := ResourceLoader.load(source_path, "CompressedTexture2D", ResourceLoader.CACHE_MODE_IGNORE) as CompressedTexture2D
-			if texture == null or texture.get_size() != Vector2(1024, 1024):
+			if texture == null or texture.get_size() != Vector2(dimension, dimension):
 				_fail("Invalid imported texture: " + source_path)
 				return
 			var img := texture.get_image()
-			if img == null or not img.has_mipmaps() or img.get_mipmap_count() != 10:
+			if img == null or not img.has_mipmaps() or img.get_mipmap_count() != mip_count:
 				_fail("Missing full mip chain: " + source_path)
 				return
 			var compressed := img.is_compressed()
@@ -66,9 +72,9 @@ func _run() -> void:
 					abs_sum += delta
 					sq_sum += delta * delta
 					max_error = maxi(max_error, delta)
-			var samples := 1024 * 1024 * channels
+			var samples := dimension * dimension * channels
 			_rows.append({"id":entry["id"],"revision":entry["revision"],"map":key,
-				"format":format,"mip_levels":11,"payload_bytes":encoded_size,"channels_compared":channels,
+				"format":format,"mip_levels":mip_count + 1,"payload_bytes":encoded_size,"channels_compared":channels,
 				"mean_absolute_error_8bit":abs_sum/samples,"rmse_8bit":sqrt(sq_sum/samples),"max_error_8bit":max_error})
 			print("VERIFIED ",entry["id"],"/",key," ",format," ",encoded_size)
 	if _rows.size() != manifest["expected_sidecar_count"]:

@@ -97,6 +97,35 @@ class CompressedReviewTests(unittest.TestCase):
             report=stage(self.output,["soil_dry"],root=self.root,project=self.project,revisions={"soil_dry":other.name})
         self.assertEqual(report["materials"][0]["revision"],other.name)
 
+    def test_legacy_2k_explicit_selection(self):
+        mid="brick_red"
+        parent=self.root/"candidates"/mid/"temporary"
+        parent.mkdir(parents=True)
+        names=BASE_FILES|{"mask.png","micro_delta16.png"}
+        for name in names:
+            mode="I;16" if name in {"height16.png","micro_delta16.png"} else "L" if name in {"depth.png","mask.png"} else "RGB"
+            Image.new(mode,(2048,2048)).save(parent/name)
+        hashes={name:hashlib.sha256((parent/name).read_bytes()).hexdigest() for name in names}
+        manifest={"id":mid,"schema_version":1,"status":"offline_candidate",
+                  "contract":"structured-relief-rgb-micro-v1","size":[2048,2048],
+                  "tile_meters":[1.6,1.6],"relief_m":.012,"source_sha256":hashes["original.png"],
+                  "origin_declared":"Explicit synthetic fixture","rights_declared":"test only",
+                  "provisional_seam_gate":True,"files":hashes}
+        payload=json.dumps(manifest).encode()
+        revision="reliefmicro_"+hashlib.sha256(payload).hexdigest()[:12]
+        (parent/"manifest.json").write_bytes(payload)
+        folder=parent.rename(parent.parent/revision)
+        with patch("audit_family_rgb_batch.FIXTURE_WORDS",re.compile(r"(?!)")), patch.dict("audit_family_rgb_batch.LEGACY_SHA",{mid:hashes["original.png"]}):
+            with self.assertRaisesRegex(ValueError,"explicit original revision"):
+                stage(self.output,[mid],root=self.root,project=self.project)
+            report=stage(self.output,[mid],root=self.root,project=self.project,revisions={mid:revision})
+        entry=report["materials"][0]
+        self.assertEqual(entry["runtime_size"],[2048,2048])
+        self.assertEqual(entry["pattern"],"structured")
+        self.assertIsNone(entry["parent_revision"])
+        self.assertEqual(entry["source_contract"],"structured-relief-rgb-micro-v1")
+        self.assertEqual((self.output/"textures"/mid/"normal.png").read_bytes(),(folder/"normal.png").read_bytes())
+
     def test_remaps_expected(self):
         for name, suffixes in (("normal.png",(".s3tc.ctex",".etc2.ctex")),
                               ("albedo.png",(".bptc.ctex",".astc.ctex")),

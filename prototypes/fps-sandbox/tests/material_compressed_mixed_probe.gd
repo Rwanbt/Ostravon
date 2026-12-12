@@ -14,7 +14,11 @@ const METRICS := ["frame_ms", "gpu_ms", "cpu_ms", "visible_draws", "shadow_draws
 	"visible_primitives", "engine_video_bytes", "engine_texture_bytes"]
 const CAPTURE_POSES := [0, 60, 120]
 
+const LEGACY_IDS := ["brick_red","cobble_stone","plaster_aged"]
 var _mode := ""
+var _tag := ""
+var _architecture := false
+var _patterns: Dictionary = {}
 var _viewport: SubViewport
 var _camera: Camera3D
 var _world: Node3D
@@ -35,9 +39,13 @@ func _fail(message: String) -> void:
 
 func _parse() -> bool:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] != "--mode" or args[1] not in ["compressed", "raw"]:
+	if args.size() not in [2,4] or args[0] != "--mode" or args[1] not in ["compressed", "raw"]:
 		return false
 	_mode = args[1]
+	if args.size() == 4:
+		if args[2] != "--tag" or RegEx.create_from_string("^[a-zA-Z0-9_-]{1,32}$").search(args[3]) == null:
+			return false
+		_tag = "_" + args[3]
 	for arg: String in OS.get_cmdline_args():
 		if arg.begins_with("--fixed-fps") or arg == "--disable-render-loop":
 			return false
@@ -47,10 +55,10 @@ func _parse() -> bool:
 
 
 func _output(suffix: String) -> String:
-	return "res://mixed_" + _mode + "_" + suffix
+	return "res://mixed_" + _mode + _tag + "_" + suffix
 
 
-func _load_texture(mid: String, key: String, entry: Dictionary) -> Texture2D:
+func _load_texture(mid: String, key: String, entry: Dictionary, dimension: int) -> Texture2D:
 	var path := "res://textures/" + mid + "/" + key
 	if entry.get("path") != path.trim_prefix("res://") \
 			or FileAccess.get_sha256(path) != entry.get("sha256"):
@@ -69,31 +77,34 @@ func _load_texture(mid: String, key: String, entry: Dictionary) -> Texture2D:
 		if pixels.generate_mipmaps(key == "normal.png") != OK:
 			return null
 		texture = ImageTexture.create_from_image(pixels)
-	if pixels == null or pixels.get_size() != Vector2i(1024, 1024) \
-			or not pixels.has_mipmaps() or pixels.get_mipmap_count() != 10:
+	if pixels == null or pixels.get_size() != Vector2i(dimension, dimension) \
+			or not pixels.has_mipmaps() or pixels.get_mipmap_count() != int(log(float(dimension)) / log(2.0) + 0.5):
 		return null
 	if pixels.is_compressed() != (_mode == "compressed" and key != "depth.png"):
 		return null
 	_payload.append({"id": mid, "map": key, "sha256": entry["sha256"],
 		"format": pixels.get_format(), "payload_bytes": pixels.get_data().size(),
-		"mip_levels": 11, "sampled_by_material": key != "depth.png"})
+		"mip_levels": pixels.get_mipmap_count() + 1, "sampled_by_material": key != "depth.png"})
 	_textures.append(texture)
 	return texture
 
 
 func _load_material(entry: Dictionary) -> bool:
 	var mid: String = entry.get("id", "")
-	if mid not in IDS or _materials.has(mid):
+	if (mid not in IDS and not (_architecture and mid in LEGACY_IDS)) or _materials.has(mid):
 		return false
 	var tile: Array = entry.get("tile_meters", [])
 	if tile.size() != 2 or float(tile[0]) <= 0.0 or tile[0] != tile[1]:
+		return false
+	var size: Array = entry.get("runtime_size",[1024,1024])
+	if size.size() != 2 or float(size[0]) not in [1024.0, 2048.0] or float(size[0]) != float(size[1]):
 		return false
 	var maps: Dictionary = entry.get("maps", {})
 	var loaded: Dictionary = {}
 	for key: String in MAPS:
 		if not maps.has(key):
 			return false
-		var texture := _load_texture(mid, key, maps[key])
+		var texture := _load_texture(mid, key, maps[key], int(size[0]))
 		if texture == null:
 			return false
 		loaded[key] = texture
@@ -108,6 +119,17 @@ func _load_material(entry: Dictionary) -> bool:
 	material.uv1_scale = Vector3.ONE / float(tile[0])
 	material.uv1_triplanar = true
 	material.uv1_world_triplanar = true
+	if _architecture:
+		var pattern: String = entry.get("pattern","organic")
+		if pattern not in ["organic","directional","structured"]:
+			return false
+		_patterns[mid] = pattern
+		if pattern != "organic":
+			material.uv1_triplanar = false
+			material.uv1_world_triplanar = false
+		if mid == "steel_plate":
+			material.anisotropy_enabled = true
+			material.anisotropy = 0.65
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_materials[mid] = material
 	return true
@@ -117,7 +139,28 @@ func _box(mid: String, position: Vector3, dimensions: Vector3) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
+	if _architecture and _patterns[mid] != "organic":
+		# UVs in metres on every face, with tangents recomputed for the new mapping.
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var uvs := PackedVector2Array()
+		for i in vertices.size():
+			var n := normals[i]
+			var v := vertices[i]
+			var axis_u := Vector3.RIGHT if absf(n.x) < 0.5 else Vector3.FORWARD
+			var axis_v := n.cross(axis_u)
+			uvs.append(Vector2(v.dot(axis_u), -v.dot(axis_v)))
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_TANGENT] = null
+		var metric := ArrayMesh.new()
+		metric.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var surface := SurfaceTool.new()
+		surface.create_from(metric,0)
+		surface.generate_tangents()
+		instance.mesh = surface.commit()
+	else:
+		instance.mesh = mesh
 	instance.material_override = _materials[mid]
 	instance.position = position
 	_world.add_child(instance)
@@ -146,6 +189,14 @@ func _build_geometry() -> void:
 		_box("wood_oak", Vector3(7.5, 0.45, z + 3.0), Vector3(1.8, 0.9, 1.0))
 		_box("leather", Vector3(7.5, 0.98, z + 3.0), Vector3(1.8, 0.16, 1.0))
 		_box("fabric_technical", Vector3(7.5, 1.35, z + 3.42), Vector3(1.8, 0.7, 0.16))
+
+
+func _build_architecture() -> void:
+	# Two masonry structures and a paved sidewalk; deliberately simple geometry.
+	for z: float in [-10.0,10.0]:
+		_box("brick_red",Vector3(-8.8,1.5,z),Vector3(0.35,3.0,6.0))
+		_box("plaster_aged",Vector3(-6.0,1.5,z+3.0),Vector3(5.6,3.0,0.35))
+		_box("cobble_stone",Vector3(3.55,0.02,z),Vector3(1.0,0.08,18.0))
 
 
 func _build_scene() -> void:
@@ -180,6 +231,8 @@ func _build_scene() -> void:
 	sun.shadow_enabled = true
 	_world.add_child(sun)
 	_build_geometry()
+	if _architecture:
+		_build_architecture()
 	_camera = Camera3D.new()
 	_camera.fov = 70.0
 	_camera.near = 0.08
@@ -272,12 +325,14 @@ func _run() -> void:
 	if not manifest is Dictionary or manifest.get("contract") != "compressed-review-project-v1":
 		_fail("Unknown review project")
 		return
+	_architecture = manifest["materials"].size() == 18
 	for entry: Dictionary in manifest["materials"]:
 		if not _load_material(entry):
 			_fail("Invalid texture/material: " + str(entry.get("id")))
 			return
-	if _materials.size() != IDS.size() or _payload.size() != IDS.size()*MAPS.size():
-		_fail("Expected all 15 materials and 60 textures")
+	var count := IDS.size() + (LEGACY_IDS.size() if _architecture else 0)
+	if _materials.size() != count or _payload.size() != count*MAPS.size():
+		_fail("Incomplete material selection")
 		return
 	_build_scene()
 	var frames := await _measure()
@@ -295,13 +350,13 @@ func _run() -> void:
 		payload_bytes += int(entry["payload_bytes"])
 		if entry["sampled_by_material"]:
 			sampled_bytes += int(entry["payload_bytes"])
-	var report := {"completed": true, "mode": _mode, "manifest_sha256": FileAccess.get_sha256(MANIFEST),
+	var report := {"completed": true, "mode": _mode, "tag": _tag, "architecture": _architecture, "manifest_sha256": FileAccess.get_sha256(MANIFEST),
 		"adapter": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(),
 		"engine": Engine.get_version_info(), "resolution": [SIZE.x, SIZE.y], "warmup": WARMUP,
 		"samples": SAMPLES, "mesh_instances": _mesh_count, "material_count": _materials.size(),
 		"texture_payload_bytes": payload_bytes, "sampled_texture_payload_bytes": sampled_bytes,
 		"texture_payload": _payload, "summary": summary, "frames": frames, "captures": captures,
-		"qualification": "Mixed native triplanar PBR baseline; depth resident but not sampled. Image mip payload is not total VRAM. Separate processes; capture after timing."}
+		"qualification": ("Mixed architectural metric UV PBR, structured/directional UV and organic triplanar; " if _architecture else "Mixed native triplanar PBR baseline; ") + "depth resident but not sampled. Image mip payload is not total VRAM. Separate processes; capture after timing."}
 	var file := FileAccess.open(_output("report.json"), FileAccess.WRITE)
 	if file == null:
 		_fail("Cannot write benchmark report")
