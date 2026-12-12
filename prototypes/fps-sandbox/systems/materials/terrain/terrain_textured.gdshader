@@ -29,6 +29,10 @@ uniform float macro_strength : hint_range(0.0, 1.0) = 0.14;
 // Optional natural breakup of existing automatic transition bands.
 // Painted coverage is unchanged; no new material texture fetches.
 uniform float patch_strength : hint_range(0.0, 1.0) = 0.0;
+// Optional multi-scale albedo breakup, including homogeneous/painted surfaces.
+// Material identity, paint, normal gradients and all PBR data remain unchanged.
+uniform float breakup_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float breakup_scale_m : hint_range(2.0, 64.0) = 8.0;
 varying vec3 terrain_world_position;
 varying vec3 terrain_world_normal;
 varying vec4 terrain_paint;
@@ -45,6 +49,21 @@ float terrain_noise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(terrain_hash(cell), terrain_hash(cell + vec2(1.0, 0.0)), f.x),
 		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), f.x), f.y);
+}
+
+float breakup_band(vec2 q, float pixel_footprint) {
+	float signal = 2.0 * smoothstep(0.12, 0.88, terrain_noise(q)) - 1.0;
+	return signal * (1.0 - smoothstep(0.15, 0.65, pixel_footprint));
+}
+
+float breakup_gain(vec2 p, float footprint) {
+	float frequency = 1.0 / clamp(breakup_scale_m, 2.0, 64.0);
+	vec2 q = p * frequency;
+	float broad = breakup_band(q + vec2(19.0, 43.0), footprint * frequency);
+	// Rotate only the noise domain (orthonormal basis), never the texture UVs.
+	vec2 secondary = vec2(dot(q, vec2(0.8, -0.6)), dot(q, vec2(0.6, 0.8)));
+	float medium = breakup_band(secondary * 2.7 + vec2(67.0, 11.0), footprint * frequency * 2.7);
+	return 1.0 + 0.42 * clamp(breakup_strength, 0.0, 1.0) * (0.7 * broad + 0.3 * medium);
 }
 
 // Keep weights identical to terrain_reference.gdshader and CPU fixture.
@@ -125,6 +144,9 @@ void fragment() {
 	float macro_noise = mix(terrain_noise(p * 0.23), 0.5, smoothstep(0.25, 0.85, footprint * 0.23));
 	float patch_noise = mix(terrain_noise(p * 1.7 + vec2(17.0, 9.0)), 0.5, smoothstep(0.25, 0.85, footprint * 1.7));
 	color *= 1.0 + (macro_noise * 2.0 - 1.0) * clamp(macro_strength, 0.0, 1.0);
+	if (breakup_strength > 0.0) {
+		color *= breakup_gain(p, footprint);
+	}
 	float local_wet = clamp(wetness, 0.0, 1.0) * mix(0.35, 1.0,
 		1.0 - smoothstep(-0.45, 0.9, terrain_world_position.y + (patch_noise - 0.5) * 0.4));
 	ALBEDO = color * mix(1.0, 0.58, local_wet * (1.0 - metal));

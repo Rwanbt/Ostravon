@@ -33,8 +33,8 @@ static func _create_shader_material(shader: Shader, wetness: float, macro_streng
 
 
 ## Fails closed until every original map is available as an imported resource.
-static func create_textured_material(wetness: float = 0.0, macro_strength: float = 0.14) -> ShaderMaterial:
-	if not _valid_amount(wetness) or not _valid_amount(macro_strength):
+static func create_textured_material(wetness: float = 0.0, macro_strength: float = 0.14, breakup_strength: float = 0.0, breakup_scale_m: float = 8.0) -> ShaderMaterial:
+	if not _valid_amount(wetness) or not _valid_amount(macro_strength) or not _valid_breakup(breakup_strength, breakup_scale_m):
 		return null
 	var catalog := MaterialCatalog.new()
 	if catalog.load_catalog() != OK:
@@ -48,14 +48,15 @@ static func create_textured_material(wetness: float = 0.0, macro_strength: float
 			return null
 		layers.append(master)
 		tiles[index] = float(catalog.entry(id)["tile_meters"])
-	return create_layered_material(layers, tiles, wetness, macro_strength)
+	return create_layered_material(layers, tiles, wetness, macro_strength, 0.0, breakup_strength, breakup_scale_m)
 
 
 ## Explicit layer binding for review or runtime callers. No implicit fallback.
 ## Order: soil, rock, sand, grass. Caller owns provenance verification.
-static func create_layered_material(layers: Array[ORMMaterial3D], tile_meters: Vector4, wetness: float = 0.0, macro_strength: float = 0.14, patch_strength: float = 0.0) -> ShaderMaterial:
+static func create_layered_material(layers: Array[ORMMaterial3D], tile_meters: Vector4, wetness: float = 0.0, macro_strength: float = 0.14, patch_strength: float = 0.0, breakup_strength: float = 0.0, breakup_scale_m: float = 8.0) -> ShaderMaterial:
 	if layers.size() != 4 or not tile_meters.is_finite() or not _valid_amount(wetness) \
-			or not _valid_amount(macro_strength) or not _valid_amount(patch_strength):
+			or not _valid_amount(macro_strength) or not _valid_amount(patch_strength) \
+			or not _valid_breakup(breakup_strength, breakup_scale_m):
 		return null
 	var material := _create_shader_material(TEXTURED_SHADER, wetness, macro_strength)
 	var tile_scales := Vector4.ZERO
@@ -87,6 +88,7 @@ static func create_layered_material(layers: Array[ORMMaterial3D], tile_meters: V
 	material.set_shader_parameter("roughness_factors", roughness_factors)
 	material.set_shader_parameter("metallic_factors", metallic_factors)
 	material.set_shader_parameter("patch_strength", patch_strength)
+	set_breakup(material, breakup_strength, breakup_scale_m)
 	return material
 
 
@@ -95,6 +97,47 @@ static func set_patch_strength(material: ShaderMaterial, strength: float) -> boo
 		return false
 	material.set_shader_parameter("patch_strength", strength)
 	return true
+
+
+## Albedo-only modulation: no change to paint coverage, weights or texture UVs.
+static func set_breakup(material: ShaderMaterial, strength: float, scale_m: float = 8.0) -> bool:
+	if material == null or material.shader != TEXTURED_SHADER or not _valid_breakup(strength, scale_m):
+		return false
+	material.set_shader_parameter("breakup_strength", strength)
+	material.set_shader_parameter("breakup_scale_m", scale_m)
+	return true
+
+
+static func _valid_breakup(strength: float, scale_m: float) -> bool:
+	return _valid_amount(strength) and is_finite(scale_m) and scale_m >= 2.0 and scale_m <= 64.0
+
+
+static func _breakup_hash(p: Vector2) -> float:
+	var h := Vector3(fposmod(p.x * 0.1031, 1.0), fposmod(p.y * 0.1030, 1.0), fposmod(p.x * 0.0973, 1.0))
+	h += Vector3.ONE * h.dot(Vector3(h.y, h.z, h.x) + Vector3.ONE * 33.33)
+	return fposmod((h.x + h.y) * h.z, 1.0)
+
+
+static func _breakup_band(q: Vector2, pixel_footprint: float) -> float:
+	var cell := q.floor()
+	var f := q - cell
+	f = f * f * (Vector2.ONE * 3.0 - f * 2.0)
+	var noise := lerpf(lerpf(_breakup_hash(cell), _breakup_hash(cell + Vector2.RIGHT), f.x), \
+		lerpf(_breakup_hash(cell + Vector2.DOWN), _breakup_hash(cell + Vector2.ONE), f.x), f.y)
+	return (2.0 * smoothstep(0.12, 0.88, noise) - 1.0) * (1.0 - smoothstep(0.15, 0.65, pixel_footprint))
+
+
+## CPU reference of the shader equation. Zero is the invalid-input sentinel.
+static func breakup_gain(world_xz: Vector2, footprint_m: float, strength: float, scale_m: float = 8.0) -> float:
+	if not world_xz.is_finite() or not is_finite(footprint_m) or footprint_m < 0.0 or not _valid_breakup(strength, scale_m):
+		return 0.0
+	if strength == 0.0:
+		return 1.0
+	var q := world_xz / scale_m
+	var broad := _breakup_band(q + Vector2(19.0, 43.0), footprint_m / scale_m)
+	var secondary := Vector2(q.dot(Vector2(0.8, -0.6)), q.dot(Vector2(0.6, 0.8)))
+	var medium := _breakup_band(secondary * 2.7 + Vector2(67.0, 11.0), footprint_m / scale_m * 2.7)
+	return 1.0 + 0.42 * strength * (0.7 * broad + 0.3 * medium)
 
 
 ## CPU reference for the normalized patch modulation (noise supplied by caller).
@@ -183,8 +226,8 @@ static func build(wetness: float = 0.0, macro_strength: float = 0.14) -> Node3D:
 	return _build_fixture(create_material(wetness, macro_strength))
 
 
-static func build_textured(wetness: float = 0.0, macro_strength: float = 0.14) -> Node3D:
-	return _build_fixture(create_textured_material(wetness, macro_strength))
+static func build_textured(wetness: float = 0.0, macro_strength: float = 0.14, breakup_strength: float = 0.0, breakup_scale_m: float = 8.0) -> Node3D:
+	return _build_fixture(create_textured_material(wetness, macro_strength, breakup_strength, breakup_scale_m))
 
 
 static func _build_fixture(material: ShaderMaterial) -> Node3D:

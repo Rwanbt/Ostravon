@@ -18,6 +18,7 @@ func _expect(condition: bool, message: String) -> void:
 func _run() -> void:
 	_test_weights()
 	_test_patch_weights()
+	_test_breakup()
 	_test_material()
 	var fixture: Node3D = Terrain.build()
 	root.add_child(fixture)
@@ -90,6 +91,51 @@ func _test_patch_weights() -> void:
 	_expect(Terrain.patch_weights(Vector4.ZERO, Vector4.ZERO, noise, 1.0) == Vector4.ZERO, "Invalid automatic weights rejected")
 
 
+func _test_breakup() -> void:
+	var bounded := true
+	var neutral := true
+	var distant := true
+	var max_delta := 0.0
+	var minimum := 1.0
+	var maximum := 1.0
+	var sum := 0.0
+	var sum_sq := 0.0
+	var count := 0
+	for z: int in range(-32, 33):
+		for x: int in range(-32, 33):
+			var p := Vector2(x, z) * 1.25
+			var gain := Terrain.breakup_gain(p, 0.01, 1.0)
+			bounded = bounded and gain >= 0.58 - 0.00001 and gain <= 1.42 + 0.00001
+			neutral = neutral and Terrain.breakup_gain(p, 0.01, 0.0) == 1.0
+			distant = distant and Terrain.breakup_gain(p, 8.0, 1.0) == 1.0
+			minimum = minf(minimum, gain)
+			maximum = maxf(maximum, gain)
+			sum += gain
+			sum_sq += gain * gain
+			count += 1
+			max_delta = maxf(max_delta, absf(Terrain.breakup_gain(p + Vector2(0.001, 0), 0.01, 1.0) - gain))
+	var stddev := sqrt(maxf(0.0, sum_sq / count - pow(sum / count, 2.0)))
+	_expect(bounded, "Macro breakup gain bounded across 4225 world points")
+	_expect(neutral, "Disabled breakup is exactly neutral")
+	_expect(distant, "Both breakup bands fade to neutral at large footprints")
+	_expect(maximum - minimum > 0.45 and stddev > 0.07, "Homogeneous material receives substantial macro contrast: range %.3f, std %.3f" % [maximum - minimum, stddev])
+	_expect(max_delta < 0.002, "World-coordinate continuity: max gain delta %.6f over 1 mm" % max_delta)
+	for scale_m: float in [2.0, 8.0, 64.0]:
+		_expect(Terrain.breakup_gain(Vector2(-17, 8), scale_m, 0.9, scale_m) == 1.0, "Derivative fade scales with macro size")
+	_expect(Terrain.breakup_gain(Vector2.ZERO, -0.01, 1.0) == 0.0 and Terrain.breakup_gain(Vector2.ZERO, 0.01, NAN) == 0.0, "Invalid footprint or strength rejected")
+	_expect(Terrain.breakup_gain(Vector2.ZERO, 0.01, 0.5, 1.0) == 0.0, "Invalid breakup scale rejected")
+	var material := ShaderMaterial.new()
+	material.shader = Terrain.TEXTURED_SHADER
+	_expect(Terrain.set_breakup(material, 0.8, 12.0), "Opt-in breakup setter accepted")
+	_expect(not Terrain.set_breakup(material, 0.4, INF) and not Terrain.set_breakup(material, -0.1), "Invalid breakup parameters rejected")
+	_expect(is_equal_approx(float(material.get_shader_parameter("breakup_strength")), 0.8) and is_equal_approx(float(material.get_shader_parameter("breakup_scale_m")), 12.0), "Invalid values preserve both breakup settings")
+	_expect(not Terrain.set_breakup(Terrain.create_material(), 0.8), "Procedural terrain unaffected")
+	# Check the actual shader source contract, not just the CPU equation.
+	var shader_code := Terrain.TEXTURED_SHADER.code
+	_expect(shader_code.count("textureGrad(") == 12, "Unchanged twelve textureGrad fetches")
+	_expect(shader_code.contains("color *= breakup_gain(p, footprint);") and shader_code.contains("if (breakup_strength > 0.0)"), "Optional gain applied only to blended albedo")
+
+
 func _test_material() -> void:
 	var material: ShaderMaterial = Terrain.create_material(0.35, 0.22)
 	_expect(material != null and material.shader == Terrain.TERRAIN_SHADER, "Adapter uses terrain shader")
@@ -154,6 +200,7 @@ func _test_textured(procedural: Node3D) -> void:
 	var material := (fixture.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
 	_expect(material.shader == Terrain.TEXTURED_SHADER, "Textured adapter binds the dedicated shader")
 	_expect(float(material.get_shader_parameter("patch_strength")) == 0.0, "Patch modulation opt-in")
+	_expect(float(material.get_shader_parameter("breakup_strength")) == 0.0 and float(material.get_shader_parameter("breakup_scale_m")) == 8.0, "Macro breakup defaults unchanged")
 	_expect(Terrain.set_patch_strength(material, 0.7), "Patch modulation setter accepted")
 	_expect(not Terrain.set_patch_strength(material, 1.1) and not Terrain.set_patch_strength(material, NAN), "Invalid patch strength rejected")
 	_expect(is_equal_approx(float(material.get_shader_parameter("patch_strength")), 0.7), "Invalid patch strength leaves previous value")

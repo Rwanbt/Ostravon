@@ -30,6 +30,15 @@ const REFINED_ALGORITHMS := {
 	"refine_rgb_environment": "2fcd646680a91d41740cfc7d66fd18b2275bb7aa9bd54fc7ec343beb07ce7436",
 }
 const REFINED_SEAM_SHA := "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1"
+const ARTISTIC_PARENTS := {
+	"brick_red": ["reliefmicro_d856c3bc6caa","d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d"],
+	"cobble_stone": ["reliefmicro_1440663d9a35","1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e"],
+	"plaster_aged": ["generated_539e0518ac8d","37b2cde3746754621efd3e8125e63a34f9edf94707c324e12419f814b4070b8a"],
+	"carbon_composite": ["refinedrgb_9c4421a887be","9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb"],
+	"fabric_technical": ["refinedrgb_e91dd70d8359","e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6"],
+}
+const ARTISTIC_MASONRY_SHA := "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e"
+const ARTISTIC_DIRECTIONAL_SHA := "c555af22f97de1da0bdd124da48183306571236e3df0363df46d8b1632be3d61"
 const ROOT := "res://assets/materials/source/candidates/plaster_aged"
 const RECIPE_SHA := "a7dcb6e4e4b7539f4a070f794712b8d50fa45f687d188cfbd4b91a00eb7565f6"
 const STRUCTURED := {
@@ -85,7 +94,7 @@ static func available(root: String = ROOT) -> PackedStringArray:
 	var dir := DirAccess.open(root)
 	if dir == null:
 		return result
-	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro|organicrgb|equipmentrgb|terrainrgb|refinedrgb)_[0-9a-f]{12}$")
+	var pattern := RegEx.create_from_string("^(generated|micro|native2k|relief|reliefrgb|reliefmicro|organicrgb|equipmentrgb|terrainrgb|refinedrgb|artisticrgb)_[0-9a-f]{12}$")
 	for name: String in dir.get_directories():
 		if pattern.search(name) != null and not dir.is_link(name):
 			result.append(name)
@@ -139,6 +148,8 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	var data: Variant = JSON.parse_string(manifest_bytes.get_string_from_utf8())
 	if not data is Dictionary:
 		return _reject("Manifeste JSON invalide.")
+	if name.begins_with("artisticrgb_"):
+		return _load_artistic(name,root,id,path,dir,data,manifest_bytes)
 	if organic_rgb and not refined and not name.begins_with(family_profile[4]):
 		return _reject("Révision organique invalide.")
 	if name.begins_with("relief_") or name.begins_with("reliefrgb_") or name.begins_with("reliefmicro_"):
@@ -291,6 +302,79 @@ func load_candidate(name: String, root: String = ROOT, id: StringName = &"plaste
 	runtime_size = expected_size
 	return OK
 
+
+
+## Albedo-only child of a pinned, independently verified candidate.
+## Parent geometry, depth and material settings are inherited unchanged.
+func _load_artistic(name: String, root: String, id: StringName, path: String, dir: DirAccess, data: Dictionary, manifest_bytes: PackedByteArray) -> Error:
+	var key := str(id)
+	if not ARTISTIC_PARENTS.has(key):
+		return _reject("Variante artistique inconnue.")
+	var pinned: Array = ARTISTIC_PARENTS[key]
+	var directional := key in ["carbon_composite","fabric_technical"]
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(manifest_bytes)
+	var digest := hash.finish().hex_encode()
+	if name != "artisticrgb_" + digest.substr(0,12) or data.get("contract") != "artistic-albedo-rgb-v1" \
+			or data.get("schema_version") != 1 or data.get("status") != "candidate" or data.get("id") != key \
+			or data.get("parent_revision") != pinned[0] or data.get("parent_manifest_sha256") != pinned[1] \
+			or data.get("recipe_sha256") != (ARTISTIC_DIRECTIONAL_SHA if directional else ARTISTIC_MASONRY_SHA) \
+			or data.get("provisional_seam_gate") != true:
+		return _reject("Contrat artistique invalide.")
+	var parent := GeneratedPlasterPreview.new()
+	var parent_path := root.path_join(pinned[0]).path_join("manifest.json")
+	if FileAccess.get_sha256(parent_path) != pinned[1] or parent.load_candidate(pinned[0],root,id) != OK:
+		return _reject("Parent artistique invalide.")
+	var parent_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(parent_path))
+	if not parent_data is Dictionary or FileAccess.get_sha256(parent_path) != pinned[1]:
+		return _reject("Manifeste parent modifié.")
+	for field: String in ["source_sha256","origin_declared","rights_declared","tile_meters","relief_m"]:
+		if data.get(field) != parent_data.get(field):
+			return _reject("Filiation artistique incohérente.")
+	if data.get("pattern") != ("directional" if directional else ("organic" if key == "plaster_aged" else "structured")) \
+			or not _pair_matches(data.get("runtime_size"),float(parent.runtime_size)):
+		return _reject("Profil artistique invalide.")
+	var hashes: Variant = data.get("files")
+	var original_hashes: Dictionary = parent_data["files"]
+	if not hashes is Dictionary or hashes.size() != original_hashes.size() or dir.get_files().size() != hashes.size()+1 or not dir.get_directories().is_empty():
+		return _reject("Cartes artistiques incomplètes.")
+	var albedo: Image
+	for map: String in original_hashes:
+		var expected: Variant = hashes.get(map)
+		if not expected is String or RegEx.create_from_string("^[0-9a-f]{64}$").search(expected) == null or dir.is_link(map) \
+				or (map != "albedo.png" and expected != original_hashes[map]):
+			return _reject("Carte artistique incohérente.")
+		var file := FileAccess.open(path.path_join(map),FileAccess.READ)
+		if file == null or file.get_length() <= 0 or file.get_length() > MAX_BYTES:
+			return _reject("Carte artistique absente.")
+		var bytes := file.get_buffer(file.get_length())
+		hash.start(HashingContext.HASH_SHA256)
+		hash.update(bytes)
+		if hash.finish().hex_encode() != expected:
+			return _reject("Empreinte artistique incorrecte.")
+		if map == "albedo.png":
+			if bytes.size() < 33 or bytes.slice(0,8).hex_encode() != "89504e470d0a1a0a" or bytes.slice(12,16).get_string_from_ascii() != "IHDR" \
+					or bytes.slice(16,24).hex_encode() != ("0000080000000800" if parent.runtime_size == 2048 else "0000040000000400") or bytes[24] != 8 or bytes[25] != 2:
+				return _reject("En-tête albédo artistique invalide.")
+			albedo = Image.new()
+			if albedo.load_png_from_buffer(bytes) != OK or albedo.generate_mipmaps() != OK:
+				return _reject("Albédo artistique illisible.")
+	if albedo == null:
+		return _reject("Albédo artistique absent.")
+	material = parent.material.duplicate() as ORMMaterial3D
+	material.albedo_texture = ImageTexture.create_from_image(albedo)
+	material.resource_name = name
+	depth = parent.depth
+	relief_depth_image = parent.relief_depth_image
+	revision = name
+	source_sha = parent.source_sha
+	material_id = id
+	has_microdetail = parent.has_microdetail
+	is_relief_study = parent.is_relief_study
+	runtime_size = parent.runtime_size
+	candidate_manifest_sha = digest
+	return OK
 
 
 func _load_relief_study(name: String, id: StringName, path: String, dir: DirAccess,

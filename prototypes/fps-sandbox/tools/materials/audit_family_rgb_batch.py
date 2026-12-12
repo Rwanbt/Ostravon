@@ -32,6 +32,18 @@ LEGACY_VARIANTS = {
     "reliefrgb": ("structured-relief-rgb-v1", 1, "offline_candidate", "manifest", set()),
     "reliefmicro": ("structured-relief-rgb-micro-v1", 1, "offline_candidate", "manifest", {"micro_delta16.png"}),
 }
+ARTISTIC_CONTRACT = "artistic-albedo-rgb-v1"
+# Exact audited parents, not arbitrary candidates or previous artistic revisions.
+# Values: family, revision, full manifest SHA, pattern, recipe filename.
+ARTISTIC_PARENTS = {
+    "brick_red": ("legacy", "reliefmicro_d856c3bc6caa", "d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d", "structured", "masonry_artistic_review.py"),
+    "cobble_stone": ("legacy", "reliefmicro_1440663d9a35", "1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e", "structured", "masonry_artistic_review.py"),
+    "plaster_aged": ("legacy", "generated_539e0518ac8d", "37b2cde3746754621efd3e8125e63a34f9edf94707c324e12419f814b4070b8a", "organic", "masonry_artistic_review.py"),
+    "carbon_composite": ("equipment", "refinedrgb_9c4421a887be", "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb", "directional", "directional_albedo_review.py"),
+    "fabric_technical": ("equipment", "refinedrgb_e91dd70d8359", "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6", "directional", "directional_albedo_review.py"),
+}
+ARTISTIC_INHERITED = ("source_sha256", "source_size", "origin_declared", "rights_declared",
+                      "tile_meters", "relief_m")
 FIXTURE_WORDS = re.compile(r"\b(?:fixture|synthetic|procedural|cc0|polyhaven|test only)\b", re.I)
 PROVENANCE = "Declared provenance and rights unverified; metadata/hash audit only."
 # Metric contract values from the three family recipes and legacy stage recipes.
@@ -138,8 +150,8 @@ def validate_metadata(m, family, mid, prefix):
     validate_seam_claim(m.get("metrics"))
 
 
-def validate_seam_claim(metrics):
-    require(isinstance(metrics,dict) and set(metrics)==BASE_FILES-{"original.png","height16.png"},
+def validate_seam_claim(metrics, names=BASE_FILES-{"original.png","height16.png"}):
+    require(isinstance(metrics,dict) and set(metrics)==names,
             "Unexpected seam metric maps")
     for axes in metrics.values():
         require(isinstance(axes,dict) and set(axes)=={"x","y"}, "Invalid seam metric axes")
@@ -156,9 +168,64 @@ def validate_seam_claim(metrics):
                         "Declared seam threshold failed")
 
 
+def artistic_parent(folder, family, mid):
+    """Audit the exact non-artistic parent and its lineage before use."""
+    require(mid in ARTISTIC_PARENTS, "Unsupported artistic material")
+    expected_family, revision, expected_sha, pattern, recipe = ARTISTIC_PARENTS[mid]
+    require(family == expected_family, "Unexpected artistic family")
+    parent = folder.parent/revision
+    require(not revision.startswith("artisticrgb_"), "Recursive artistic parent")
+    record = inspect_candidate(parent, family, mid)
+    m, digest = read_manifest(parent/"manifest.json")
+    require(digest == expected_sha == record["manifest_sha256"], "Pinned artistic parent mismatch")
+    require(m.get("pattern", pattern) == pattern, "Pinned parent pattern mismatch")
+    return parent, m, digest
+
+
+def inspect_artistic(folder, family, mid):
+    m, digest = read_manifest(folder/"manifest.json")
+    require(folder.name == "artisticrgb_"+digest[:12], "Artistic revision digest mismatch")
+    require((m.get("id"),m.get("contract"),m.get("schema_version"),m.get("status")) ==
+            (mid,ARTISTIC_CONTRACT,1,"candidate"), "Artistic contract or identity mismatch")
+    parent, pm, pd = artistic_parent(folder,family,mid)
+    _, revision, _, pattern, recipe = ARTISTIC_PARENTS[mid]
+    require(m.get("parent_revision") == revision and m.get("parent_manifest_sha256") == pd,
+            "Artistic lineage mismatch")
+    require(all(m.get(k) == pm.get(k) for k in ARTISTIC_INHERITED),
+            "Artistic inherited metadata mismatch")
+    size = pm.get("runtime_size",pm.get("size"))
+    require(size in ([1024,1024],[2048,2048]) and m.get("runtime_size") == size
+            and m.get("pattern") == pattern, "Artistic runtime or pattern mismatch")
+    require(m.get("recipe_sha256") == sha(Path(__file__).with_name(recipe)),
+            "Artistic recipe digest mismatch")
+    if "dependency_hashes" in m:
+        deps = m["dependency_hashes"]
+        require(isinstance(deps,dict) and len(deps)<=32 and all(
+            isinstance(k,str) and re.fullmatch(r"[a-zA-Z0-9_]+[.]py",k) and is_digest(v)
+            and sha(Path(__file__).with_name(k))==v for k,v in deps.items()),
+            "Artistic dependency digest mismatch")
+    require(m.get("provisional_seam_gate") is True,"Artistic seam gate not passed")
+    validate_seam_claim(m.get("metrics"),{"albedo.png"})
+    files = m.get("files")
+    names = set(pm["files"])
+    require(isinstance(files,dict) and set(files)==names
+            and {p.name for p in folder.iterdir()}==names|{"manifest.json"}, "Unexpected artistic files")
+    require(files["albedo.png"] != pm["files"]["albedo.png"], "Artistic albedo identical to parent")
+    for name in sorted(names):
+        require(is_digest(files[name]) and sha(folder/name)==files[name], "Artistic file hash mismatch: "+name)
+        if name != "albedo.png":
+            require(files[name] == pm["files"][name], "Artistic non-albedo changed: "+name)
+    require(sha(parent/"manifest.json")==pd, "Artistic parent changed during audit")
+    return {"revision":folder.name,"contract":ARTISTIC_CONTRACT,"manifest_sha256":digest,
+            "source_sha256":m["source_sha256"],"origin_declared":m["origin_declared"],
+            "rights_declared":m["rights_declared"],"provenance":"unverified","status":"metadata_hash_pass"}
+
+
 def inspect_candidate(folder, family, mid):
     safe_path(folder, directory=True)
     prefix, _, suffix = folder.name.rpartition("_")
+    if prefix == "artisticrgb":
+        return inspect_artistic(folder,family,mid)
     contract, schema, status, basis, names = spec(family, mid, prefix)
     m, manifest_sha = read_manifest(folder/"manifest.json")
     require((m.get("id"),m.get("contract"),m.get("schema_version"),m.get("status")) ==

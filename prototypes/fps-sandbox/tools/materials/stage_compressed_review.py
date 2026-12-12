@@ -96,7 +96,7 @@ def selected_candidates(root, ids, revisions=None):
             require(mid in revisions, "Legacy material requires explicit original revision: "+mid)
         if mid in revisions:
             revision = revisions[mid]
-            pattern = (r"(?:generated|native2k|reliefrgb|reliefmicro)_[0-9a-f]{12}" if family == "legacy" else r"refinedrgb_[0-9a-f]{12}")
+            pattern = (r"(?:generated|native2k|reliefrgb|reliefmicro|artisticrgb)_[0-9a-f]{12}" if family == "legacy" else r"(?:refinedrgb|artisticrgb)_[0-9a-f]{12}")
             require(isinstance(revision,str) and re.fullmatch(pattern,revision) is not None, "Invalid selected revision: "+mid)
             candidates = [safe_path(directory/revision,directory=True)]
         else:
@@ -105,7 +105,7 @@ def selected_candidates(root, ids, revisions=None):
         folder = candidates[0]
         record = inspect_candidate(folder,family,mid)
         m,digest = read_manifest(folder/"manifest.json")
-        require((family=="legacy" or record["contract"]==CONTRACT) and record["manifest_sha256"]==digest,
+        require((family=="legacy" or record["contract"] in (CONTRACT,"artistic-albedo-rgb-v1")) and record["manifest_sha256"]==digest,
                 "Refined candidate changed: "+mid)
         require(record["source_sha256"] not in seen, "Duplicate source across selected IDs")
         seen.add(record["source_sha256"])
