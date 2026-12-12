@@ -16,6 +16,7 @@ import build_candidate_transfer as transfer
 SELECTION_SHA = "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53"
 TRANSFER_SHA = "3ec27c124aec7f0095a6bc2fc99fbf14634750a74215027ddd3005c0de01826c"
 EVIDENCE = {
+    "android_soak": ("final18-android-soak-mi10pro.json","93477e7850a74a48fe61fe4487be38774ec9c6d8bde25e0c962bf50b7f73a3b2"),
     "training": ("final18-training-three-bots-rtx3060.json","3398286253f02b4e6d23ceb2df597806f76c607542ae3a3f448c6133fed0e96e"),
     "android": ("final18-android-mi10pro.json","c5ab110f27b639e5658232cb8bea3b6248405f87601fee25a8b1a8d2d9b13907"),
     "compressed_export": ("final18-compressed-export-rtx3060.json","1d12f1d4be7b551738acc26fc696160c8bb8fe028068f71b1897da38d158edfb"),
@@ -231,6 +232,24 @@ def android_check(data,ev):
             "scope":"physical Android local APK load/draw smoke only; not full mobile qualification"}
 
 
+def android_soak_check(ev):
+    rt=ev["runtime"]
+    require(rt["completed"] is True and rt["selection_sha256"]==SELECTION_SHA
+            and rt["model"]=="Mi 10 Pro" and rt["renderer"]=="mobile"
+            and rt["wall_seconds"]>=60 and rt["target_fps"]==60
+            and ev["signature_verified"] is True and is_digest(ev["apk_sha256"])
+            and is_digest(ev["runtime_sha256"]),"Invalid Android animated gallery evidence")
+    bins=rt["bins"]
+    require(len(bins)==6 and sum(b["frames"] for b in bins)==rt["frames"]
+            and all(b["frames"]>0 and 0<b["p50_ms"]<=b["p95_ms"]<=b["p99_ms"]<=b["max_ms"] for b in bins),
+            "Invalid Android frame samples")
+    samples=ev["host_samples"]
+    require(len(samples)>=8 and all(s["thermal_status"]==0 and 0<s["battery_c"]<42 for s in samples),
+            "Missing or abnormal host thermal samples")
+    return {"seconds":rt["wall_seconds"],"frames":rt["frames"],
+            "scope":"physical Android animated gallery, not sustained gameplay or iOS qualification"}
+
+
 def training_check(ev):
     runs=ev["runs"]
     require(len(runs)==2 and {r["mode"] for r in runs}=={"baseline","candidate"},
@@ -281,11 +300,12 @@ def assess(*,review,evidence_dir,root,quarantine,archive):
     else:
         gates["physical_android_smoke"]={"status":"blocked","reason":"Exact final18 selection unavailable"}
     gate("arena_training_smoke",lambda:training_check(evidence(evidence_dir,"training")))
+    gate("physical_android_gallery_60s",lambda:android_soak_check(evidence(evidence_dir,"android_soak")))
     # Current scope explicitly excludes these qualifications. Do not infer
     # device tests from import formats, or production integration from Lab tests.
     gates.update({
         "physical_rtx4070":{"status":"missing","reason":"No qualified physical RTX4070 evidence in reviewed snapshot"},
-        "physical_mobile":{"status":"missing","reason":"Android smoke test passed separately; sustained mobile gameplay, additional device and iOS qualification are missing"},
+        "physical_mobile":{"status":"missing","reason":"Android smoke and 60-second animated gallery passed separately; sustained mobile gameplay, additional device and iOS qualification are missing"},
         "full_game_integration":{"status":"missing","reason":"Optional solo Arena Lab review is not production gameplay, streaming, multiplayer or full game export"},
         "owner_release_decision":{"status":"blocked","reason":"No explicit approved asset license and release decision in reviewed snapshot"},
     })

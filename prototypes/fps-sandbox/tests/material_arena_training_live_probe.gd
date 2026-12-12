@@ -20,6 +20,9 @@ var _focus_lost := false
 var _size_changed := false
 var _overflow := false
 var _capture_size := Vector2i.ZERO
+var _arena: ArenaLab
+var _owned_connections: Array[Dictionary] = []
+var _finishing := false
 
 
 func _initialize() -> void:
@@ -28,7 +31,64 @@ func _initialize() -> void:
 
 func _fail(reason: String) -> void:
 	push_error(reason)
-	quit(1)
+	_finish.call_deferred(1)
+
+
+func _connect_owned(source: Signal, callback: Callable) -> void:
+	source.connect(callback)
+	_owned_connections.append({"signal":source, "callback":callback})
+
+
+func _disconnect_owned() -> void:
+	for connection: Dictionary in _owned_connections:
+		var source: Signal = connection["signal"]
+		var callback: Callable = connection["callback"]
+		if not source.is_null() and is_instance_valid(source.get_object()) and source.is_connected(callback):
+			source.disconnect(callback)
+	_owned_connections.clear()
+
+
+## Run outside the measurement and after _run returns, releasing its local refs.
+func _finish(exit_code: int) -> void:
+	if _finishing:
+		return
+	_finishing = true
+	_recording = false
+	if process_frame.is_connected(_record_frame):
+		process_frame.disconnect(_record_frame)
+	if root.focus_exited.is_connected(_lost_focus):
+		root.focus_exited.disconnect(_lost_focus)
+	if root.size_changed.is_connected(_changed_size):
+		root.size_changed.disconnect(_changed_size)
+	_disconnect_owned()
+	if is_instance_valid(_arena):
+		# Freeze the complete subtree, including bots and projectile processing.
+		# ArenaTrainingSession._exit_tree already clears coordinator/bot references.
+		_arena.process_mode = Node.PROCESS_MODE_DISABLED
+		if is_instance_valid(_arena.training):
+			_arena.training.set_physics_process(false)
+			var player := _arena.training.player
+			if is_instance_valid(player):
+				player.set_move_intent(Vector2.ZERO, false, false)
+				var weapon := player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+				if weapon != null:
+					weapon.cancel_input()
+		if not _arena.set_candidate_materials_enabled(false) or _arena.candidate_materials_report()["enabled"]:
+			push_error("Candidate material restoration failed during teardown")
+			exit_code = 1
+		_arena.queue_free()
+		# Allow queued deletion, exit_tree cleanup and renderer resource retirement.
+		for i in 4:
+			await process_frame
+		if is_instance_valid(_arena):
+			push_error("Arena survived deferred teardown")
+			exit_code = 1
+		_arena = null
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			await process_frame
+		print("TRAINING MATERIAL teardown complete")
+	quit(exit_code)
 
 
 func _parse() -> bool:
@@ -77,9 +137,9 @@ func _disable_input(controls: LocalFpsInput, weapon_input: GunplayWeaponInput) -
 
 func _connect_actor(actor: String, state: ArenaDuelState, weapon: GunplayWeapon) -> void:
 	_actors[actor] = {"shots":0,"deaths":0,"respawns":0}
-	weapon.fired.connect(func(_result: Dictionary): _count(actor, "shots"))
-	state.died.connect(func(_state: ArenaDuelState): _count(actor, "deaths"))
-	state.revived.connect(func(_state: ArenaDuelState): _count(actor, "respawns"))
+	_connect_owned(weapon.fired, func(_result: Dictionary): _count(actor, "shots"))
+	_connect_owned(state.died, func(_state: ArenaDuelState): _count(actor, "deaths"))
+	_connect_owned(state.revived, func(_state: ArenaDuelState): _count(actor, "respawns"))
 
 
 func _count(actor: String, key: String) -> void:
@@ -159,6 +219,7 @@ func _run() -> void:
 	Engine.max_fps = 0
 	seed(_seed)
 	var arena := ARENA.instantiate() as ArenaLab
+	_arena = arena
 	root.add_child(arena)
 	var requested := _mode == "candidate"
 	if not arena.set_candidate_materials_enabled(requested):
@@ -188,7 +249,7 @@ func _run() -> void:
 	var controls := player.get_node("LocalInput") as LocalFpsInput
 	var weapon_input := weapon.get_node("Input") as GunplayWeaponInput
 	_disable_input(controls, weapon_input)
-	session.player_state.revived.connect(func(_state: ArenaDuelState): _disable_input(controls, weapon_input))
+	_connect_owned(session.player_state.revived, func(_state: ArenaDuelState): _disable_input(controls, weapon_input))
 	_connect_actor("player", session.player_state, weapon)
 	for bot: BotController in session.bots:
 		_connect_actor(String(bot.body.name), bot.combat, bot.weapon)
@@ -197,6 +258,9 @@ func _run() -> void:
 	presentation.set_camera_view(FpsPresentation.CameraView.FIRST_PERSON)
 	weapon.select_weapon(GunplayWeapon.Slot.SMG)
 	await _physics_frames(WARMUP)
+	# Preferences may apply their default resolution during scene initialization.
+	DisplayServer.window_set_size(SIZE)
+	await _physics_frames(12)
 	await process_frame
 	_capture_size = Vector2i(root.get_texture().get_size())
 	if root.size != SIZE or _capture_size.x < 1 or _capture_size.y < 1:
@@ -286,4 +350,4 @@ func _run() -> void:
 	file.store_string(JSON.stringify(report,"\t")+"\n")
 	file.close()
 	print("TRAINING MATERIAL ",_mode," valid=",valid," ",stats," bot_shots=",bot_shots)
-	quit(0 if valid else 1)
+	_finish.call_deferred(0 if valid else 1)

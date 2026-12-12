@@ -717,3 +717,17 @@ python tools/materials/material_release_readiness.py --review .godot/material-co
 ```
 
 Le contrôle de préparation à la publication est en lecture seule et fermé par défaut : identité exacte de sélection et preuves épinglées, inventaire et filiation des sources, imports, PCK, transfert local, droits et rapports de revue. Les huit contrôles techniques disponibles passent, dont les nouvelles preuves Android et entraînement. Quatre tests Python ciblés réussis. La promotion et la publication restent interdites par ce contrôle : droits/licence et décision propriétaire, RTX4070, qualification mobile complète (dont iOS), intégration production du jeu restent ouverts. Le code de sortie --report-only indique seulement le succès de la revue technique desktop historique ; lire chaque statut de contrôle. Aucun maître promu ni merge dev.
+
+## P5 — Galerie Android 60 s et fermeture des sondes
+
+Le Mi 10 Pro (Adreno 650, Vulkan Mobile, 2340×1080) a rendu les 18 matériaux dans la galerie animée pendant 60,001 s, 2701 frames, environ 45 FPS malgré une limite de 60 demandée. Six fenêtres de mesure : p95 22,363–22,521 ms, mémoire vidéo moteur constante 204826688 octets. Batterie USB en charge : 30,5–30,7 °C, statut thermique Android 0 aux neuf mesures. PSS après chargement 282626–291092 Kio ; pas de température GPU interne disponible. Le premier polling hôte a expiré avant récupération, mais le rapport complet a été récupéré ensuite depuis les données privées de l'application et son log a confirmé la fin. APK debug signé, installation locale, application arrêtée après test. Ce test n'est ni un benchmark du jeu ni une qualification thermique de longue durée.
+
+Nouvel outil `prepare_android_review.py` : clonage isolé neuf de la sélection épinglée, 72 cartes et 126 imports vérifiés (54 mobiles), preset ARM64/Mobile, documentation de préparation SDK/JDK/signature locale, aucune clé ou réglage global copié. Quatre tests réussis, répétition réelle de préparation réussie. Exemple :
+
+```sh
+python tools/materials/prepare_android_review.py --source .godot/material-compressed-review/run04-final18 --out .godot/material-compressed-review/android-fresh
+```
+
+La sonde d'entraînement libère maintenant explicitement ses connexions, restaure les matériaux, arrête les entrées, libère la scène et attend la fin de son nettoyage avant de quitter. Les premières répétitions de 12 s ont néanmoins signalé 27/7 instances/ressources côté candidat et 50/23 côté origine. La dernière paire de 10 s avec logs verbeux ne présente aucun avertissement dans les deux modes. La résolution est réappliquée après initialisation des préférences. Ce résultat ne démontre pas la cause du problème intermittent ni sa résolution définitive ; aucune modification du gameplay de production. Rapports : `docs/material-evidence/{final18-android-soak-mi10pro,arena-training-teardown-rtx3060}.json`.
+
+Le contrôle de préparation à la publication reconnaît le test Android 60 s ; promotion toujours bloquée par les droits/licence, RTX4070, iOS et intégration de production. Aucun maître promu ni merge dev.

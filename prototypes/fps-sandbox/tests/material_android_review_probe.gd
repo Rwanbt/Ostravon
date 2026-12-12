@@ -3,6 +3,8 @@ extends Node3D
 ## No gameplay, network, authoring PNGs or model weights.
 var textures: Array[Texture2D] = []
 var rows: Array[Dictionary] = []
+const SOAK_SECONDS := 60
+const TARGET_FPS := 60
 
 func _fail(reason: String) -> void:
 	push_error("MATERIAL_ANDROID_FAIL " + reason)
@@ -89,3 +91,43 @@ func _ready() -> void:
 		file.store_string(JSON.stringify(report))
 		file.close()
 	print("MATERIAL_ANDROID_OK ",JSON.stringify(report))
+	# A bounded second phase; keep the original smoke report contract intact.
+	# Rotate the light and meshes while sampling actual frame intervals.
+	Engine.max_fps = TARGET_FPS
+	var meshes: Array[MeshInstance3D] = []
+	for child in get_children():
+		if child is MeshInstance3D:
+			meshes.append(child)
+	var bins: Array[Dictionary] = []
+	var intervals: Array[float] = []
+	var soak_start := Time.get_ticks_usec()
+	var prev := soak_start
+	var last_bin := soak_start
+	var total_frames := 0
+	var peak_static := 0
+	while Time.get_ticks_usec()-soak_start < SOAK_SECONDS*1000000:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		var dt := float(now-prev)/1000000.0
+		prev = now
+		intervals.append(dt*1000.0)
+		total_frames += 1
+		var t := float(now-soak_start)/1000000.0
+		light.rotation_degrees.y = -25.0 + 25.0*sin(t*0.4)
+		for mesh in meshes:
+			mesh.rotation.y = t*0.25
+		peak_static = maxi(peak_static,OS.get_static_memory_usage())
+		if now-last_bin >= 10000000 or t >= SOAK_SECONDS:
+			intervals.sort()
+			var n := intervals.size()
+			bins.append({"elapsed_seconds":t,"frames":n,"p50_ms":intervals[ceili(n*0.5)-1],"p95_ms":intervals[ceili(n*0.95)-1],"p99_ms":intervals[ceili(n*0.99)-1],"max_ms":intervals[-1],"engine_static_bytes":OS.get_static_memory_usage(),"engine_video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)})
+			intervals.clear()
+			last_bin = now
+	var soak := {"completed":true,"selection_sha256":manifest["selection_sha256"],"model":OS.get_model_name(),"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"resolution":[get_viewport().size.x,get_viewport().size.y],"target_fps":TARGET_FPS,"wall_seconds":float(Time.get_ticks_usec()-soak_start)/1000000.0,"frames":total_frames,"bins":bins,"peak_engine_static_bytes":peak_static,"qualification":"60s animated material gallery at 60 FPS cap; not a mobile game or thermal stress benchmark"}
+	var soak_file := FileAccess.open("user://material_android_soak.json",FileAccess.WRITE)
+	if soak_file == null:
+		_fail("Unable to write soak report")
+		return
+	soak_file.store_string(JSON.stringify(soak))
+	soak_file.close()
+	print("MATERIAL_ANDROID_SOAK_OK ",JSON.stringify(soak))
