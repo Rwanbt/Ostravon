@@ -1,0 +1,333 @@
+extends Control
+## Player-facing subset of the shared character profile. Editing is local;
+## explicit Apply prepares a staging avatar, Save writes only validated data.
+const Profile = preload("res://systems/character/human_character_profile.gd")
+const Avatar = preload("res://systems/character/human_preview_avatar.gd")
+const Stage = preload("res://labs/shared/human_preview_stage.gd")
+const Catalog = preload("res://systems/character/anatomy/human_catalog.gd")
+const Presets = preload("res://systems/character/groom/legacy/human_groom_presets.gd")
+const PROFILE_PATH = "user://ostravon_character_profile_v1.json"
+const MENU = "res://ui/menus/main_menu.tscn"
+const PLAY = "res://labs/character_lab/character_playable_lab.tscn"
+const MORPHS: Array = [["gender","Silhouette"],["height","Taille"],["weight","Corpulence"],["muscle","Musculature"],["shoulders","Épaules"],["head_width","Largeur du visage"],["jaw_width","Mâchoire"],["nose_width","Nez"],["mouth_width","Bouche"],["face_age","Âge apparent"]]
+const HAIR_NAMES: Array[String] = ["Bald","Buzz cut","Crew cut","Side part","Undercut / swept back","Fringe","Curly crop","Long hair"]
+const HAIR_LABELS: Array[String] = ["Rasé","Très court","Court","Raie latérale","Plaqué arrière","Frange","Bouclé","Long"]
+var profile_path: String = PROFILE_PATH
+var profile: RefCounted
+var preview := Stage.new()
+var avatar: Avatar
+var _pending: Avatar
+var _pending_profile: RefCounted
+var _shown: Dictionary = {}
+var _saved: Dictionary = {}
+var _sliders: Dictionary = {}
+var _values: Dictionary = {}
+var _skin: ColorPickerButton
+var _pigment: ColorPickerButton
+var _hair: OptionButton
+var _status: Label
+var _apply: Button
+var _save: Button
+var _play: Button
+var _exit: ConfirmationDialog
+var _replace: ConfirmationDialog
+var _choice: int = -1
+var _syncing: bool = false
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if profile==null:
+		profile = Profile.load_profile(profile_path) if FileAccess.file_exists(profile_path) else null
+	if profile==null:
+		profile = Profile.new()
+	else:
+		_saved = profile.to_dictionary()
+	var bg := ColorRect.new()
+	bg.color = Color("#171b1e")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var layout := VBoxContainer.new()
+	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layout.offset_left = 20
+	layout.offset_right = -20
+	layout.offset_top = 16
+	layout.offset_bottom = -16
+	layout.add_theme_constant_override("separation",12)
+	add_child(layout)
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	_button(header,"‹ Menu principal",request_exit)
+	var title := Label.new()
+	title.text = "CRÉER MON PERSONNAGE"
+	title.theme_type_variation = &"HeadingLabel"
+	title.add_theme_font_size_override("font_size",24)
+	header.add_child(title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	_button(header,"Corps",func(): preview.frame(Vector3(0,0.9,0),3.2,true))
+	_button(header,"Visage",func(): preview.frame(Vector3(0,1.58,0),0.72,true))
+	_button(header,"Tourner",func(): preview.yaw += PI/2; preview.frame(preview.target,preview.distance))
+	var split := HSplitContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(split)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 340
+	split.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var fields := VBoxContainer.new()
+	fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fields.add_theme_constant_override("separation",8)
+	scroll.add_child(fields)
+	_heading(fields,"01   Morphologie")
+	for row: Array in MORPHS:
+		if row[0]=="head_width":
+			_heading(fields,"02   Visage")
+		var line := HBoxContainer.new()
+		fields.add_child(line)
+		var label := Label.new()
+		label.text = row[1]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(label)
+		var value := Label.new()
+		value.theme_type_variation = &"MetricLabel"
+		line.add_child(value)
+		var slider := HSlider.new()
+		slider.min_value = 0.0 if Catalog.META[row[0]].one_sided else -1.0
+		slider.max_value = 1.0
+		slider.step = 0.01
+		slider.custom_minimum_size.y = 20
+		fields.add_child(slider)
+		_sliders[row[0]] = slider
+		_values[row[0]] = value
+		slider.value_changed.connect(_morph_changed.bind(row[0]))
+	_heading(fields,"03   Peau et coiffure")
+	_skin = _color_row(fields,"Teint")
+	_skin.color_changed.connect(_skin_changed)
+	_hair = OptionButton.new()
+	fields.add_child(_hair)
+	_hair.item_selected.connect(_hair_selected)
+	_pigment = _color_row(fields,"Couleur des cheveux")
+	_pigment.color_changed.connect(_pigment_changed)
+	var help := Label.new()
+	help.text = "Les coiffures avancées importées sont conservées. Les coupes proposées utilisent les préréglages classiques ; leur remplacement est confirmé."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.theme_type_variation = &"MutedLabel"
+	fields.add_child(help)
+	var view := VBoxContainer.new()
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(view)
+	preview.build(view)
+	preview.model.free()
+	preview.model = null
+	preview.container.gui_input.connect(func(event: InputEvent):
+		if preview.handle_input(event):
+			preview.container.accept_event()
+	)
+	var tip := Label.new()
+	tip.text = "Clic droit : orbite   ·   Molette : zoom   ·   Clic milieu : déplacement"
+	tip.theme_type_variation = &"MutedLabel"
+	view.add_child(tip)
+	var footer := HBoxContainer.new()
+	layout.add_child(footer)
+	_status = Label.new()
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.add_child(_status)
+	_apply = _button(footer,"Actualiser l’aperçu",refresh_preview)
+	_save = _button(footer,"Enregistrer",save_profile)
+	_play = _button(footer,"Tester en jeu",test_game)
+	_play.theme_type_variation = &"PrimaryButton"
+	_exit = ConfirmationDialog.new()
+	_exit.title = "Quitter la création ?"
+	_exit.dialog_text = "Les modifications non enregistrées seront perdues."
+	_exit.confirmed.connect(_leave)
+	add_child(_exit)
+	_replace = ConfirmationDialog.new()
+	_replace.title = "Remplacer la coiffure avancée ?"
+	_replace.dialog_text = "Le brouillon utilisera une coupe classique. La sauvegarde reste intacte tant que vous n’enregistrez pas."
+	_replace.confirmed.connect(_confirm_hair)
+	_replace.canceled.connect(func(): _choice = -1; _sync_controls())
+	add_child(_replace)
+	_sync_controls()
+	refresh_preview()
+
+func _heading(parent: Control, title: String) -> void:
+	var label := Label.new()
+	label.text = title
+	label.theme_type_variation = &"HeadingLabel"
+	label.add_theme_font_size_override("font_size",16)
+	parent.add_child(label)
+
+func _button(parent: Control,title: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+func _color_row(parent: Control,title: String) -> ColorPickerButton:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = title
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var button := ColorPickerButton.new()
+	button.edit_alpha = false
+	button.custom_minimum_size = Vector2(70,32)
+	row.add_child(button)
+	return button
+
+func _sync_controls() -> void:
+	_syncing = true
+	for key: String in _sliders:
+		_sliders[key].set_value_no_signal(profile.dna.morphs[key])
+		_values[key].text = "%+.2f"%profile.dna.morphs[key]
+	_skin.color = profile.dna.skin
+	_pigment.color = profile.material_settings().get("color",profile.dna.hair.colors.hair_color) if profile.advanced_groom!=null else profile.dna.hair.colors.hair_color
+	_hair.clear()
+	_hair.add_item("Coiffure avancée conservée" if profile.advanced_groom!=null else "Coupe actuelle",0)
+	for i: int in HAIR_LABELS.size():
+		_hair.add_item(HAIR_LABELS[i],i+1)
+	_hair.select(0)
+	_syncing = false
+
+func _morph_changed(value: float,key: String) -> void:
+	if not _syncing and profile.dna.set_morph(key,value):
+		_values[key].text = "%+.2f"%value
+		_changed()
+
+func _skin_changed(value: Color) -> void:
+	if not _syncing:
+		profile.dna.skin = Color(value.r,value.g,value.b)
+		_changed()
+
+func _pigment_changed(value: Color) -> void:
+	if _syncing:
+		return
+	var color := Color(value.r,value.g,value.b)
+	profile.dna.hair.colors.hair_color = color
+	profile.dna.hair.colors.hair_tip_color = color
+	if profile.advanced_groom!=null:
+		var settings: Dictionary = profile.render_settings.duplicate(true)
+		settings.color = color
+		profile.set_render_settings(settings)
+	_changed()
+
+func _hair_selected(index: int) -> void:
+	if _syncing or index<=0 or index>HAIR_NAMES.size():
+		return
+	_choice = index-1
+	if profile.advanced_groom!=null:
+		_replace.popup_centered(Vector2i(500,180))
+	else:
+		_confirm_hair()
+
+func _confirm_hair() -> void:
+	if _choice<0 or _choice>=HAIR_NAMES.size():
+		return
+	if Presets.apply(profile.dna.hair,"Hair",HAIR_NAMES[_choice]):
+		profile.advanced_groom = null
+		_changed()
+	_choice = -1
+	_sync_controls()
+
+func _changed() -> void:
+	_status.text = "Brouillon modifié · actualisez l’aperçu avant de tester."
+	_update_actions()
+
+func _update_actions() -> void:
+	var pending: bool = is_instance_valid(_pending)
+	var current: bool = is_instance_valid(avatar) and _shown==profile.to_dictionary()
+	_apply.disabled = pending
+	_save.disabled = pending or not current
+	_play.disabled = pending or not current
+	if pending:
+		_status.text = "Préparation du personnage…"
+
+func refresh_preview() -> bool:
+	if is_instance_valid(_pending):
+		return false
+	var candidate: RefCounted = profile.snapshot()
+	if candidate==null:
+		return false
+	var next := Avatar.new()
+	next.share_prepared_hair = true
+	preview.pivot.add_child(next)
+	next.hide()
+	if candidate.advanced_groom!=null and next.begin_profile_async(candidate,4):
+		_pending = next
+		_pending_profile = candidate
+		_update_actions()
+		return true
+	if not next.initialize_profile(candidate,4,true,false):
+		next.free()
+		_status.text = "Aperçu indisponible · brouillon conservé."
+		_update_actions()
+		return false
+	_publish(next,candidate)
+	return true
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_pending):
+		return
+	var state: String = _pending.poll_profile_async()
+	if state=="preparing":
+		return
+	var next: Avatar = _pending
+	var candidate: RefCounted = _pending_profile
+	_pending = null
+	_pending_profile = null
+	if state=="ready":
+		_publish(next,candidate)
+	else:
+		next.free()
+		_status.text = "Préparation refusée · aperçu précédent conservé."
+		_update_actions()
+
+func _publish(next: Avatar,candidate: RefCounted) -> void:
+	if is_instance_valid(avatar):
+		avatar.free()
+	avatar = next
+	avatar.show()
+	_shown = candidate.to_dictionary()
+	_status.text = "Aperçu prêt · profil non enregistré" if _shown!=_saved else "Profil enregistré · aperçu prêt"
+	if _shown!=profile.to_dictionary():
+		_status.text = "Nouvelle modification · actualisez l’aperçu."
+	_update_actions()
+
+func save_profile() -> bool:
+	if is_instance_valid(_pending) or not is_instance_valid(avatar) or _shown!=profile.to_dictionary() or not profile.save(profile_path):
+		_status.text = "Enregistrement refusé · actualisez l’aperçu."
+		return false
+	_saved = profile.to_dictionary()
+	_status.text = "Personnage enregistré."
+	return true
+
+func test_game() -> bool:
+	if profile_path!=PROFILE_PATH or not save_profile():
+		return false
+	var tree: SceneTree = get_tree()
+	var callback: Callable = _configure_playable.bind(tree)
+	tree.scene_changed.connect(callback,CONNECT_ONE_SHOT)
+	if tree.change_scene_to_file(PLAY)!=OK:
+		tree.scene_changed.disconnect(callback)
+		return false
+	return true
+
+static func _configure_playable(tree: SceneTree) -> void:
+	if is_instance_valid(tree.current_scene) and tree.current_scene.scene_file_path==PLAY:
+		tree.current_scene.return_scene = "res://labs/character_lab/player_character_creator.tscn"
+
+func request_exit() -> void:
+	if profile.to_dictionary()!=_saved:
+		_exit.popup_centered(Vector2i(480,160))
+	else:
+		_leave()
+
+func _leave() -> void:
+	get_tree().change_scene_to_file(MENU)

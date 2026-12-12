@@ -32,9 +32,14 @@ func _resources() -> void:
 	expect(code.contains("depth_draw_opaque") and code.contains("cull_back") and not code.contains("ALPHA") and not code.contains("DEPTH =") and not code.contains("shadows_disabled"),"Opaque geometry and shadow contract")
 	for term: String in ["TANGENT","COLOR.rgb","UV.x","dFdx(t)","dFdy(t)","ATTENUATION","SPECULAR_AMOUNT","void fragment()","void light()","attenuation_color","pigment_depth","longitudinal","DIFFUSE_LIGHT = min(","SPECULAR_LIGHT = min("]:
 		expect(code.contains(term),"Shader contract "+term)
+	# Shader.code is the raw wrapper, not preprocessed include contents.
+	# Shared optics moved these declarations into a separate include in H2.
+	var common_path: String = "res://systems/character/groom/rendering/hair_optics_common.gdshaderinc"
+	var common: String = FileAccess.get_file_as_string(common_path)
+	expect(code.contains('#include "'+common_path+'"') and not common.is_empty(),"Shared optics include is present")
 	for key: String in Hair.DEFAULTS:
 		var type: String = "vec4" if key=="color" else "float"
-		expect(code.contains("uniform "+type+" "+key+" "),"Declared uniform "+key)
+		expect((code+common).contains("uniform "+type+" "+key+" "),"Declared uniform "+key)
 	for key: String in Baseline.DEFAULTS:
 		expect(Hair.DEFAULTS[key]==Baseline.DEFAULTS[key],"Compatible default "+key)
 		if Baseline.RANGES.has(key):

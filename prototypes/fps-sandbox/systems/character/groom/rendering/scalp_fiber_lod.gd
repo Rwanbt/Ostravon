@@ -10,14 +10,29 @@ const CARDS: int = 3
 const HYBRID: int = 4
 const LAYERED: int = 5
 const LAYERED_ADAPTIVE: int = 6
+const LAYERED_COVERAGE: int = 7
+const LAYERED_UPPER: int = 8
+const LAYERED_DRAPE: int = 9
+const LAYERED_FRONTAL_LENGTH: int = 10
+const GPU_RIBBON: int = 11 # Studio renderer selection; not a thinning LOD.
+const GPU_RIBBON_MID: int = 12
+const GPU_RIBBON_FAR: int = 13
+const GPU_RIBBON_COILS: int = 14
+const GPU_RIBBON_COMPACT_COILS: int = 15
+
+static func is_gpu(level: int) -> bool:
+	return level>=GPU_RIBBON and level<=GPU_RIBBON_COMPACT_COILS
+
+static func gpu_density_level(level: int) -> int:
+	return level-GPU_RIBBON if level in [GPU_RIBBON_MID,GPU_RIBBON_FAR] else 0
 
 
 static func valid_level(level: int) -> bool:
-	return level >= REFERENCE and level <= LAYERED_ADAPTIVE
+	return level >= REFERENCE and level <= LAYERED_FRONTAL_LENGTH
 
 
 static func is_layered(level: int) -> bool:
-	return level==LAYERED or level==LAYERED_ADAPTIVE
+	return level in [LAYERED,LAYERED_ADAPTIVE,LAYERED_COVERAGE,LAYERED_UPPER,LAYERED_DRAPE,LAYERED_FRONTAL_LENGTH]
 
 
 static func select(strands: Dictionary, level: int, max_samples: int) -> Dictionary:

@@ -68,6 +68,17 @@ func _run() -> void:
 	expect(material.get_shader_parameter("density_valid")==false and material.get_shader_parameter("density_volume")==null,"Hidden fibres release material binding")
 	lab.fiber_toggle.button_pressed = true
 	expect(material.get_shader_parameter("density_volume")==texture and lab.backend.fiber_node.mesh==mesh,"Off/on reuses mesh and volume")
+	lab.hair_panel.hdr_tau.button_pressed = true
+	var hdr: Dictionary = lab.backend._optical_status.duplicate()
+	var hdr_texture: Texture3D = material.get_shader_parameter("density_volume")
+	expect(hdr.get("hdr_tau",false) and hdr_texture!=null and hdr_texture!=texture,"UI HDR invalidates only optical encoding")
+	expect(hdr.deposited_mass_m2==first.deposited_mass_m2 and hdr.clipped_voxels==0 and hdr.encoded_mass_relative_error<0.001,"Exact deposition and bounded encoding error")
+	expect(material.get_shader_parameter("density_decode")==hdr.density_scale and material.get_shader_parameter("density_valid")==true,"Material decodes HDR")
+	lab.hair_panel.occlusion.value = 60
+	expect(material.get_shader_parameter("density_volume")==hdr_texture and lab.backend._optical_status.optical_cache_hit,"Strength reuses HDR texture")
+	lab.hair_panel.hdr_tau.button_pressed = false
+	expect(not lab.backend._optical_status.hdr_tau and lab.backend._optical_status.encoded_mass_m2==first.encoded_mass_m2 and material.get_shader_parameter("density_decode")==4.0,"Return to identical historical encoding")
+	expect(mesh==lab.backend.fiber_node.mesh and doc==lab.identity.groom.to_dictionary(),"HDR comparison leaves geometry/document untouched")
 	lab.micro_strength.value = 50
 	lab._toggle_fibers(true)
 	expect(lab.backend.fiber_node.mesh!=mesh and material.get_shader_parameter("density_volume")!=texture and not lab.backend._optical_status.get("optical_cache_hit",true),"Geometry edit invalidates and rebakes volume")
