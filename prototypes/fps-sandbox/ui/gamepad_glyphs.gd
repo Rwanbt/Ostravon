@@ -203,7 +203,8 @@ func _button_body(button: int) -> String:
 	match button:
 		JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y:
 			var faces := _PLAYSTATION_FACE if visual == Family.PLAYSTATION else _XBOX_FACE
-			return faces.get(button, "")
+
+			return '<circle cx="32" cy="32" r="26" fill="%s"/>' % _CAP_COLOR + _mark_path(faces[button])
 		JOY_BUTTON_BACK:
 			return _BACK_BODY
 		JOY_BUTTON_GUIDE:
@@ -219,7 +220,7 @@ func _button_body(button: int) -> String:
 		JOY_BUTTON_RIGHT_SHOULDER:
 			return _shoulder_body("right", visual)
 		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
-			return _DPAD_SHAPE + _DPAD_ARROWS.get(button, "")
+			return _DPAD_SHAPE + _DPAD_HIGHLIGHTS.get(button, "")
 		JOY_BUTTON_TOUCHPAD:
 			return _TOUCHPAD_BODY
 	return ""
@@ -253,28 +254,24 @@ func _stick_motion_body(side: String, axis: int, direction: float) -> String:
 			arrow = _ARROW_LEFT if direction < 0.0 else _ARROW_RIGHT
 		else:
 			arrow = _ARROW_UP if direction < 0.0 else _ARROW_DOWN
-	return _STICK_SHAPE + '<path d="%s" %s/>' % [letter, _SYMBOL_STYLE] + arrow
+	return _STICK_SHAPE + _mark_path(letter, 3.8) + arrow
 
 
 func _stick_click_body(side: String) -> String:
-	var letter := _STICK_CLICK_L if side == "left" else _STICK_CLICK_R
-	return _STICK_CLICK_SHAPE + '<path d="%s" %s/>' % [letter, _STICK_CLICK_STYLE]
+	var letter := _STICK_LETTER_L if side == "left" else _STICK_LETTER_R
+	return _STICK_CLICK_SHAPE + '<g transform="translate(0 6)">%s</g>' % _mark_path(letter, 3.8)
 
 
 func _shoulder_body(side: String, visual: Family) -> String:
 	var letter := _LETTER_L if side == "left" else _LETTER_R
 	var mark := _MARK_B if visual == Family.XBOX else _MARK_1
-	return _SHOULDER_SHAPE + _two_marks(letter, mark, _MARK_STYLE)
+	return _SHOULDER_SHAPE + _mark_path(letter + mark, 4.0)
 
 
 func _trigger_body(side: String, visual: Family) -> String:
 	var letter := _TRIGGER_LETTER_L if side == "left" else _TRIGGER_LETTER_R
 	var mark := _TRIGGER_MARK_T if visual == Family.XBOX else _TRIGGER_MARK_2
-	return _TRIGGER_SHAPE + _two_marks(letter, mark, _TRIGGER_MARK_STYLE)
-
-
-func _two_marks(first: String, second: String, style: String) -> String:
-	return '<path d="%s" %s/><path d="%s" %s/>' % [first, style, second, style]
+	return _TRIGGER_SHAPE + _mark_path(letter + mark, 4.0)
 
 
 # --- Textes d'accessibilité --------------------------------------------------
@@ -321,71 +318,73 @@ static func _guid_vendor(joy_guid: String) -> int:
 
 # --- Art original ------------------------------------------------------------
 
+const _CAP_COLOR := "#F4F7FA"
+const _INK_COLOR := "#16202A"
+
 const _XBOX_FACE: Dictionary[int, String] = {
-	JOY_BUTTON_A: '<circle cx="32" cy="32" r="27" fill="#107C10"/><path d="M20 48L32 14L44 48M25 37H39" fill="none" stroke="#D6D2C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-	JOY_BUTTON_B: '<circle cx="32" cy="32" r="27" fill="#C42B1C"/><path d="M23 16V48M23 16H34Q43 16 43 25Q43 32 34 32H23M23 32H35Q45 32 45 40Q45 48 35 48H23" fill="none" stroke="#D6D2C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-	JOY_BUTTON_X: '<circle cx="32" cy="32" r="27" fill="#0A5CD8"/><path d="M20 16L44 48M44 16L20 48" fill="none" stroke="#D6D2C4" stroke-width="5" stroke-linecap="round"/>',
-	JOY_BUTTON_Y: '<circle cx="32" cy="32" r="27" fill="#F2B90D"/><path d="M20 15L32 32L44 15M32 32V49" fill="none" stroke="#111417" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+	JOY_BUTTON_A: "M21 45L32 19L43 45M25 36H39",
+	JOY_BUTTON_B: "M23 19H33C46 19 46 32 33 32H23M33 32C47 32 47 45 33 45H23V19",
+	JOY_BUTTON_X: "M22 19L42 45M42 19L22 45",
+	JOY_BUTTON_Y: "M21 19L32 33L43 19M32 33V45",
 }
 
 const _PLAYSTATION_FACE: Dictionary[int, String] = {
-	JOY_BUTTON_A: '<circle cx="32" cy="32" r="28" fill="#252B2E" stroke="#929DA2" stroke-width="2"/><path d="M18 18L46 46M46 18L18 46" fill="none" stroke="#D6D2C4" stroke-width="5" stroke-linecap="round"/>',
-	JOY_BUTTON_B: '<circle cx="32" cy="32" r="28" fill="#252B2E" stroke="#929DA2" stroke-width="2"/><circle cx="32" cy="32" r="16" fill="none" stroke="#D6D2C4" stroke-width="5"/>',
-	JOY_BUTTON_X: '<circle cx="32" cy="32" r="28" fill="#252B2E" stroke="#929DA2" stroke-width="2"/><rect x="17" y="17" width="30" height="30" rx="2" fill="none" stroke="#D6D2C4" stroke-width="5"/>',
-	JOY_BUTTON_Y: '<circle cx="32" cy="32" r="28" fill="#252B2E" stroke="#929DA2" stroke-width="2"/><path d="M32 14L50 46H14Z" fill="none" stroke="#D6D2C4" stroke-width="5" stroke-linejoin="round"/>',
+	JOY_BUTTON_A: "M22 22L42 42M42 22L22 42",
+	JOY_BUTTON_B: "M32 20A12 12 0 1 1 32 44A12 12 0 1 1 32 20Z",
+	JOY_BUTTON_X: "M21 21H43V43H21Z",
+	JOY_BUTTON_Y: "M32 19L45 42H19Z",
 }
 
-const _BACK_BODY := '<g fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2" stroke-linejoin="round"><rect x="14" y="20" width="24" height="26" rx="4"/><rect x="26" y="14" width="24" height="26" rx="4"/></g><path d="M20 30H32M20 36H28" fill="none" stroke="#D6D2C4" stroke-width="2.4" stroke-linecap="round"/>'
 
-const _START_BODY := '<rect x="12" y="17" width="40" height="30" rx="7" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><path d="M21 26H43M21 32H43M21 38H43" fill="none" stroke="#D6D2C4" stroke-width="3" stroke-linecap="round"/>'
+static func _mark_path(path: String, width: float = 4.5) -> String:
+	return '<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % [path, _INK_COLOR, width]
 
-const _GUIDE_BODY := '<rect x="11" y="11" width="42" height="42" rx="11" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><path d="M19 32L32 18L45 32M23 29V46H41V29M28 46V37H36V46" fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
 
-const _TOUCHPAD_BODY := '<rect x="7" y="20" width="50" height="24" rx="5" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><circle cx="32" cy="33" r="4.5" fill="none" stroke="#D6D2C4" stroke-width="2"/><path d="M32 20V15" fill="none" stroke="#D6D2C4" stroke-width="2" stroke-linecap="round"/>'
+const _BACK_BODY := '<circle cx="32" cy="32" r="26" fill="%s"/><path d="M22 33V24H34V28M30 30H43V40H30Z" fill="none" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % [_CAP_COLOR, _INK_COLOR]
 
-const _DPAD_SHAPE := '<path d="M25 8H39V25H56V39H39V56H25V39H8V25H25Z" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2" stroke-linejoin="round"/>'
+const _START_BODY := '<rect x="9" y="17" width="46" height="30" rx="8" fill="%s"/><path d="M23 24H41M23 32H41M23 40H41" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % [_CAP_COLOR, _INK_COLOR]
 
-const _DPAD_ARROWS: Dictionary[int, String] = {
-	JOY_BUTTON_DPAD_UP: '<path d="M32 12L39 23H25Z" fill="#D6D2C4"/>',
-	JOY_BUTTON_DPAD_DOWN: '<path d="M32 52L25 41H39Z" fill="#D6D2C4"/>',
-	JOY_BUTTON_DPAD_LEFT: '<path d="M12 32L23 25V39Z" fill="#D6D2C4"/>',
-	JOY_BUTTON_DPAD_RIGHT: '<path d="M52 32L41 25V39Z" fill="#D6D2C4"/>',
+const _GUIDE_BODY := '<circle cx="32" cy="32" r="24" fill="%s"/><path d="M21 31L32 21L43 31M24 29V42H40V29" fill="none" stroke="%s" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' % [_CAP_COLOR, _INK_COLOR]
+
+const _TOUCHPAD_BODY := '<rect x="6" y="19" width="52" height="26" rx="6" fill="%s"/><path d="M15 38H49" stroke="%s" stroke-width="2.5" stroke-linecap="round"/>' % [_CAP_COLOR, _INK_COLOR]
+
+const _DPAD_SHAPE := '<path d="M24 8H40V24H56V40H40V56H24V40H8V24H24Z" fill="none" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % _CAP_COLOR
+
+const _DPAD_HIGHLIGHTS: Dictionary[int, String] = {
+	JOY_BUTTON_DPAD_UP: '<path d="M24 8H40V24H24Z" fill="%s"/>' % _CAP_COLOR,
+	JOY_BUTTON_DPAD_DOWN: '<path d="M24 40H40V56H24Z" fill="%s"/>' % _CAP_COLOR,
+	JOY_BUTTON_DPAD_LEFT: '<path d="M8 24H24V40H8Z" fill="%s"/>' % _CAP_COLOR,
+	JOY_BUTTON_DPAD_RIGHT: '<path d="M40 24H56V40H40Z" fill="%s"/>' % _CAP_COLOR,
 }
 
-const _STICK_SHAPE := '<circle cx="32" cy="32" r="23" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="#252B2E" stroke="#D6D2C4" stroke-width="2"/>'
+const _STICK_SHAPE := '<circle cx="32" cy="32" r="16" fill="%s"/><circle cx="32" cy="32" r="19" fill="none" stroke="%s" stroke-width="2.6"/>' % [_CAP_COLOR, _CAP_COLOR]
 
-const _STICK_CLICK_SHAPE := '<circle cx="32" cy="32" r="23" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><circle cx="32" cy="32" r="13" fill="#252B2E" stroke="#D6D2C4" stroke-width="2"/>'
+const _STICK_CLICK_SHAPE := '<path d="M11 26H53Q55 26 55 28V37H44V50H20V37H9V28Q9 26 11 26ZM23 11H41L32 21Z" fill="%s"/>' % _CAP_COLOR
 
-const _SHOULDER_SHAPE := '<rect x="6" y="21" width="52" height="22" rx="11" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2"/><path d="M12 24.5H52" fill="none" stroke="#929DA2" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>'
+const _SHOULDER_SHAPE := '<path d="M5 45V28Q5 17 17 17H47Q59 17 59 28V45Z" fill="%s"/>' % _CAP_COLOR
 
-const _TRIGGER_SHAPE := '<path d="M20 10H44L49 28Q51 47 32 54Q13 47 15 28Z" fill="#111417" fill-opacity="0.72" stroke="#929DA2" stroke-width="2" stroke-linejoin="round"/><path d="M22 20Q32 15 42 20" fill="none" stroke="#929DA2" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/><path d="M28 45L32 49L36 45" fill="none" stroke="#D6D2C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+const _TRIGGER_SHAPE := '<path d="M10 7H54V42Q54 55 42 55H22Q10 55 10 42Z" fill="%s"/>' % _CAP_COLOR
 
-const _SYMBOL_STYLE := 'fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'
-const _MARK_STYLE := 'fill="none" stroke="#D6D2C4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"'
-const _TRIGGER_MARK_STYLE := 'fill="none" stroke="#D6D2C4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
-const _STICK_CLICK_STYLE := 'fill="none" stroke="#D6D2C4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"'
 
 const _LETTER_L := "M18 26V38H26"
-const _LETTER_R := "M16 38V26H22Q27 26 27 31Q27 36 22 36H16M22 36L27 38"
+const _LETTER_R := "M16 39V25H22Q27 25 27 29Q27 33 22 33H16M22 33L27 39"
 
 const _MARK_B := "M33 26V38M33 26H37Q41 26 41 29Q41 32 37 32H33M33 32H37Q41 32 41 35Q41 38 37 38H33"
 const _MARK_1 := "M36 26L38 24V38"
 
 const _TRIGGER_LETTER_L := "M20 29V41H27"
-const _TRIGGER_LETTER_R := "M18 41V29H24Q29 29 29 34Q29 39 24 39H18M24 39L29 41"
+const _TRIGGER_LETTER_R := "M18 41V28H24Q29 28 29 32Q29 36 24 36H18M24 36L29 41"
 const _TRIGGER_MARK_T := "M34 29H42M38 29V41"
 const _TRIGGER_MARK_2 := "M34 32Q34 29 38 29Q42 29 42 32Q42 34 38 37L34 41H42"
 
-const _STICK_LETTER_L := "M28 27V37H35"
-const _STICK_LETTER_R := "M26 37V27H31Q35 27 35 31.5Q35 37 31 37H26M31 37L35 38"
+const _STICK_LETTER_L := "M26 24V40H38"
+const _STICK_LETTER_R := "M25 40V24H32Q39 24 39 28.5Q39 33 32 33H25M32 33L39 40"
 
-const _STICK_CLICK_L := "M25 26V38H33"
-const _STICK_CLICK_R := "M23 38V26H29Q34 26 34 32Q34 38 29 38H23M28.5 38L34 39"
 
-const _ARROW_LEFT := '<path d="M21 32H12M17 27L12 32L17 37" fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-const _ARROW_RIGHT := '<path d="M43 32H52M47 27L52 32L47 37" fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-const _ARROW_UP := '<path d="M32 21V12M27 17L32 12L37 17" fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-const _ARROW_DOWN := '<path d="M32 43V52M27 47L32 52L37 47" fill="none" stroke="#D6D2C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+const _ARROW_LEFT := '<path d="M2 32L9 23V41Z" fill="%s"/>' % _CAP_COLOR
+const _ARROW_RIGHT := '<path d="M62 32L55 23V41Z" fill="%s"/>' % _CAP_COLOR
+const _ARROW_UP := '<path d="M32 2L23 9H41Z" fill="%s"/>' % _CAP_COLOR
+const _ARROW_DOWN := '<path d="M32 62L23 55H41Z" fill="%s"/>' % _CAP_COLOR
 
 # --- Dictionnaires de textes -------------------------------------------------
 
