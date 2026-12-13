@@ -1,0 +1,59 @@
+{
+	"checks": 27,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"renderer": "mobile",
+	"results": [
+		{
+			"bounded_buffer_bytes": 11190638,
+			"capacities": [
+				2048,
+				2048,
+				768
+			],
+			"legacy_buffer_bytes": 12677486,
+			"legacy_delta_fraction": 0.0,
+			"restored_delta_fraction": 0.0,
+			"tier": 0,
+			"visible_counts": [
+				2048,
+				2048,
+				768
+			]
+		},
+		{
+			"bounded_buffer_bytes": 11826542,
+			"capacities": [
+				8192,
+				8192,
+				1728
+			],
+			"legacy_buffer_bytes": 12677486,
+			"legacy_delta_fraction": 0.0,
+			"restored_delta_fraction": 0.0,
+			"tier": 1,
+			"visible_counts": [
+				8192,
+				8192,
+				1728
+			]
+		},
+		{
+			"bounded_buffer_bytes": 12677486,
+			"capacities": [
+				16384,
+				16384,
+				3072
+			],
+			"legacy_buffer_bytes": 12677486,
+			"legacy_delta_fraction": 0.0,
+			"restored_delta_fraction": 0.0,
+			"tier": 2,
+			"visible_counts": [
+				16384,
+				16384,
+				3072
+			]
+		}
+	]
+}

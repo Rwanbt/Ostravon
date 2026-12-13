@@ -1,4 +1,5 @@
 extends CanvasLayer
+const MemoryMetrics=preload("res://labs/shader_light_weather_lab/memory_metrics.gd")
 const Budget=preload("res://labs/shader_light_weather_lab/render_budget.gd")
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
 const Store=preload("res://labs/shader_light_weather_lab/profile_store.gd")
@@ -394,6 +395,8 @@ func _process(delta:float)->void:
 	var gpu:=RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	var hdr:Dictionary=_scene.HdrOutput.capabilities(get_window())
 	_metrics.text=RenderingServer.get_current_rendering_method()+" · %d FPS  ·  GPU %s\nCache %s  ·  HDR %s"%[Engine.get_frames_per_second(),"%.2f ms"%gpu if gpu>0.0 else "—",("calcul" if cache.pending else "prêt") if cache.ready else "inactif", "actif" if hdr.get("enabled",false) else "SDR"]
+	var memory:=MemoryMetrics.engine()
+	_metrics.text+="\nGPU moteur : %s · textures %s · buffers %s"%[MemoryMetrics.display_mib(memory.video_bytes),MemoryMetrics.display_mib(memory.texture_bytes),MemoryMetrics.display_mib(memory.buffer_bytes)]
 	if _scene.extended_cloud_receivers:
 		var state:Dictionary=_scene.cloud_receivers.state()
 		_metrics.text+="\nPBR : %d récepteurs · %d exclus"%[state.architecture+state.grass+state.solids+state.orm_uv+state.orm_tri,state.unsupported]

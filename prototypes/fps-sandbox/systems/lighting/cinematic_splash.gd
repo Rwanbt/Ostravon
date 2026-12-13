@@ -1,6 +1,7 @@
 extends RefCounted
 ## Local statistical impact field. One draw, no per-frame CPU collision queries.
 const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
+const InstanceBatch=preload("res://systems/lighting/cinematic_instance_batch.gd")
 const SHADER=preload("res://systems/lighting/cinematic_splash.gdshader")
 const GRIDS:=[16,24,32]
 const PARTICLES_PER_EVENT:=3
@@ -36,8 +37,6 @@ func start(parent:Node3D)->bool:
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.mesh=quad
-	mm.instance_count=32*32*PARTICLES_PER_EVENT
-	for i in mm.instance_count: mm.set_instance_transform(i,Transform3D.IDENTITY)
 	mm.visible_instance_count=0
 	_node.multimesh=mm
 	_node.custom_aabb=AABB(Vector3(-52,-10,-52),Vector3(104,100,104))
@@ -65,6 +64,7 @@ func configure(enabled:bool,rate:float,grid:int,wetness:float,strength:float,win
 			for x in 101: image.set_pixel(x,z,Color(Terrain.height_at(x-50,z-50),0,0))
 		_height_map=ImageTexture.create_from_image(image)
 		_material.set_shader_parameter("impact_heights",_height_map)
+	InstanceBatch.resize(_node.multimesh,grid*grid*PARTICLES_PER_EVENT if enabled else 0)
 	_node.multimesh.visible_instance_count=grid*grid*PARTICLES_PER_EVENT if active else 0
 	_node.visible=active
 	for pair in [["impact_grid",grid],["impact_rate",rate],["impact_wetness",wetness],["impact_strength",strength],["impact_wind",wind],["impact_speed",speed],["impact_shelter",shelter],["impact_snow",snow],["impact_phase",_phase]]:
@@ -90,7 +90,7 @@ func tick(delta:float,position:Vector3)->void:
 	_material.set_shader_parameter("impact_center",position)
 
 func state()->Dictionary:
-	return {"active":is_instance_valid(_node) and _node.visible,"slots":_node.multimesh.visible_instance_count if is_instance_valid(_node) else 0,"grid":_grid,"phase":_phase,"height_ready":_height_map!=null}
+	return {"active":is_instance_valid(_node) and _node.visible,"slots":_node.multimesh.visible_instance_count if is_instance_valid(_node) else 0,"capacity":_node.multimesh.instance_count if is_instance_valid(_node) else 0,"grid":_grid,"phase":_phase,"height_ready":_height_map!=null}
 
 func stop()->void:
 	if is_instance_valid(_node): _node.free()
