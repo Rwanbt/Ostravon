@@ -73,6 +73,7 @@ func _ready()->void:
 		p.y=Terrain.height_at(p.x,p.z)+float(profile.size.y)*0.52
 		profile.position=p
 	landscape_ready=true
+	if RenderingServer.get_current_rendering_method()=="gl_compatibility": clouds_enabled=false
 	set_cinematic_state(0,0.0)
 	_refresh_notice()
 

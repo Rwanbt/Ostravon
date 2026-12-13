@@ -1,4 +1,6 @@
 extends RefCounted
+const Budget=preload("res://labs/shader_light_weather_lab/render_budget.gd")
+var capability_changes:Array[String]=[]
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
 const Cold=preload("res://systems/lighting/cinematic_cold.gd")
 var cold:=Cold.new()
@@ -40,7 +42,7 @@ func start(scene:Node3D)->bool:
 
 func apply(data:Dictionary,restore_phase:bool=false)->bool:
 	last_error=""
-	var checked:=Profile.normalized(data)
+	var checked:=Budget.adapt(data,RenderingServer.get_current_rendering_method())
 	if checked.is_empty() or not is_instance_valid(_scene) or not _scene.cinematic.active:
 		last_error="Profil invalide ou scène indisponible."
 		return false
@@ -50,6 +52,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 		if not previous.is_empty() and not _apply(previous,{}): reason+=" Restauration incomplète."
 		last_error=reason
 		return false
+	capability_changes=Budget.changes(data,checked)
 	settings=checked
 	if restore_phase or previous.is_empty() or not checked.rain_simulation or previous.rain_simulation!=checked.rain_simulation:
 		climate.seed(_manual_soil(checked) if not checked.rain_simulation else checked.wetness,checked.surface_wetness)

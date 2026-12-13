@@ -56,6 +56,16 @@ func _run()->void:
 	check(scene.editing and not scene.controls.is_captured(),"Editing releases FPS input")
 	check(panel._widgets.size()==Profile.defaults().size(),"Every profile field has a control")
 	await capture("light")
+	for tier in [0,2,1]:
+		var button:Button
+		for node in panel._tabs.find_children("*","Button",true,false):
+			if node.text==["Économique","Équilibré","Cinématique"][tier]: button=node
+		check(button!=null,"Budget button")
+		if button!=null: button.pressed.emit()
+		await frames(6)
+		check(controller.settings.cloud_steps==[8,16,24][tier] and controller.settings.splash_quality==[16,24,32][tier],"Budget applies via UI")
+	panel._reset()
+	await frames(10)
 	panel._remember_reference()
 	panel._widgets.sun_energy.value=1.3
 	_select(panel._widgets.cloud_shape,2)

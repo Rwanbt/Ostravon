@@ -257,6 +257,7 @@ suite|cinematic_cold_test|60
 suite|cinematic_snow_test|60
 suite|cinematic_melt_test|60
 suite|cinematic_splash_test|60
+suite|shader_light_weather_budget_test|60
 suite|cinematic_cloud_field_test|60
 suite|cinematic_cloud_layer_test|60
 suite|cinematic_cloud_native_shadow_test|60

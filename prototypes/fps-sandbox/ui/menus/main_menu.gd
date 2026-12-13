@@ -202,8 +202,8 @@ func _open_shader_weather_lab() -> void:
 		_status.text = "Shader, Light & Météo : ressources du lab local requises."
 		_status.show()
 		return
-	if RenderingServer.get_current_rendering_method() != "forward_plus":
-		_status.text = "Shader, Light & Météo nécessite Forward+."
+	if RenderingServer.get_current_rendering_method() not in ["forward_plus","mobile","gl_compatibility"]:
+		_status.text = "Shader, Light & Météo : moteur non pris en charge."
 		_status.show()
 		return
 	_open(SHADER_WEATHER_LAB)

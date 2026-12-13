@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Budget=preload("res://labs/shader_light_weather_lab/render_budget.gd")
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
 const Store=preload("res://labs/shader_light_weather_lab/profile_store.gd")
 const THEME=preload("res://ui/design_system/ostravon_theme.tres")
@@ -81,6 +82,9 @@ func _build_panel()->void:
 	column.add_child(_tabs)
 	for section in Profile.SECTIONS:
 		var content:=_tab(section)
+		if section=="Rendu":
+			_label(content,"Budgets de revue · moteur actif",&"MutedLabel")
+			for tier in Budget.NAMES.size(): _button(content,Budget.NAMES[tier],_apply_budget.bind(tier))
 		for key in Profile.SECTIONS[section]: _add_control(content,key)
 	_build_profiles(_tab("Profils"))
 	_metrics=_label(column,"Diagnostics en attente",&"MetricLabel")
@@ -224,8 +228,8 @@ func _flush()->bool:
 		_status.text=_controller.last_error
 		refresh_from_controller()
 		return false
-	_pending=_controller.settings.duplicate(true)
-	_status.text="Réglages appliqués."
+	refresh_from_controller()
+	_status.text=_capability_status("Réglages appliqués.")
 	return true
 
 func refresh_from_controller()->void:
@@ -250,8 +254,23 @@ func _apply_loaded(data:Dictionary,message:String)->bool:
 		_status.text=_controller.last_error if not data.is_empty() else _store.last_error
 		return false
 	refresh_from_controller()
-	_status.text=message
+	_status.text=_capability_status(message)
 	return true
+
+func _capability_status(message:String)->String:
+	if _controller.capability_changes.is_empty(): return message
+	var labels:Array[String]=[]
+	for key in _controller.capability_changes:
+		var spec:Variant=Profile.OPTIONS.get(key,Profile.FLAGS.get(key,Profile.NUMBERS.get(key,[])))
+		labels.append(str(spec[0]) if not spec.is_empty() else key)
+	return message+" Repli moteur : "+", ".join(labels)
+
+func _apply_budget(tier:int)->void:
+	if not _flush(): return
+	var data:=Budget.preset(_controller.snapshot(),tier,RenderingServer.get_current_rendering_method())
+	if _apply_loaded(data,"Budget %s appliqué."%Budget.NAMES[tier]):
+		_showing_reference=false
+		_compare.text="Voir A"
 
 func _refresh_profiles(select_name:String="")->void:
 	_profile_list.clear()
@@ -374,7 +393,7 @@ func _process(delta:float)->void:
 	var cache:Dictionary=cloud.projection.state()
 	var gpu:=RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	var hdr:Dictionary=_scene.HdrOutput.capabilities(get_window())
-	_metrics.text="%d FPS  ·  GPU %s\nCache %s  ·  HDR %s"%[Engine.get_frames_per_second(),"%.2f ms"%gpu if gpu>0.0 else "—",("calcul" if cache.pending else "prêt") if cache.ready else "inactif", "actif" if hdr.get("enabled",false) else "SDR"]
+	_metrics.text=RenderingServer.get_current_rendering_method()+" · %d FPS  ·  GPU %s\nCache %s  ·  HDR %s"%[Engine.get_frames_per_second(),"%.2f ms"%gpu if gpu>0.0 else "—",("calcul" if cache.pending else "prêt") if cache.ready else "inactif", "actif" if hdr.get("enabled",false) else "SDR"]
 	if _scene.extended_cloud_receivers:
 		var state:Dictionary=_scene.cloud_receivers.state()
 		_metrics.text+="\nPBR : %d récepteurs · %d exclus"%[state.architecture+state.grass+state.solids+state.orm_uv+state.orm_tri,state.unsupported]

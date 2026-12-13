@@ -1,6 +1,6 @@
 # Shader, Light & Météo — laboratoire local
 
-Depuis le menu principal du projet de revue local, sélectionner **Shader, Light & Météo**. Le laboratoire réutilise le paysage et le sas FPS existants. Il ne modifie ni les matériaux maîtres, ni les préférences joueur, ni les scènes de production. Il nécessite le moteur Forward+ et la bibliothèque graphique locale vérifiée ; ces ressources ne sont pas incluses dans les exports publics.
+Depuis le menu principal du projet de revue local, sélectionner **Shader, Light & Météo**. Le laboratoire réutilise le paysage et le sas FPS existants. Il ne modifie ni les matériaux maîtres, ni les préférences joueur, ni les scènes de production. Il prend en charge Forward+, Mobile et Compatibility avec les replis décrits ci-dessous, et nécessite la bibliothèque graphique locale vérifiée ; ces ressources ne sont pas incluses dans les exports publics.
 
 ## Démarrage Linux
 
@@ -10,7 +10,7 @@ Depuis `prototypes/fps-sandbox`, avec le runtime importé `game-runtime-linux-p5
 bash tools/materials/run_shader_light_weather_lab.sh
 ```
 
-Le lanceur prépare un runtime isolé par révision Git à partir du projet courant et de la bibliothèque de revue locale vérifiée. Il conserve les captures des anciens runtimes, réimporte les ressources lors de la première utilisation, synchronise les scripts de revue et ouvre explicitement le menu principal. `--check` vérifie le menu et le lab sans ouvrir de fenêtre. Aucun téléchargement de ressources ni régénération des textures. Le runtime local est sous `.godot/material-compressed-review/`. Si celui-ci est absent, il faut d'abord préparer/importer la bibliothèque de revue avec les outils existants. Les profils persistants du lanceur sont écrits dans `.local_profiles/shader-light-weather/` du projet source, hors Git et hors du cache Godot. Le dossier peut être configuré via `OSTRAVON_SHADER_LAB_PROFILE_DIR` (chemin absolu).
+Le lanceur prépare un runtime isolé par révision Git à partir du projet courant et de la bibliothèque de revue locale vérifiée. Il conserve les captures des anciens runtimes, réimporte les ressources lors de la première utilisation, synchronise les scripts de revue et ouvre explicitement le menu principal. `--renderer mobile` ou `--renderer gl_compatibility` sélectionne explicitement le backend pour cette session (Forward+ par défaut). `--check` vérifie le menu et le lab sans ouvrir de fenêtre. Aucun téléchargement de ressources ni régénération des textures. Le runtime local est sous `.godot/material-compressed-review/`. Si celui-ci est absent, il faut d'abord préparer/importer la bibliothèque de revue avec les outils existants. Les profils persistants du lanceur sont écrits dans `.local_profiles/shader-light-weather/` du projet source, hors Git et hors du cache Godot. Le dossier peut être configuré via `OSTRAVON_SHADER_LAB_PROFILE_DIR` (chemin absolu).
 
 ## Utilisation
 
@@ -28,7 +28,7 @@ Les profils ne modifient pas les presets intégrés. Ils contiennent les paramè
 
 ## Qualification
 
-Tests : `tests/shader_light_weather_profile_test.gd` (31 contrôles), `tests/shader_light_weather_lab_probe.gd` (26 contrôles : parcours menu, signaux UI et rendu Forward+), `tests/cinematic_lighting_test.gd` (37), `tests/cinematic_cloud_layer_test.gd` (30). Le test GPU écrit des captures 1280×720 et un rapport dans un dossier de revue distinct. Les tests ne modifient pas les profils utilisateur. Le rapport final est `docs/material-evidence/shader-light-weather-lab-rtx3060.json`.
+Tests : `tests/shader_light_weather_profile_test.gd` (31 contrôles), `tests/shader_light_weather_lab_probe.gd` (32 contrôles : parcours menu, budgets, signaux UI et rendu Forward+), `tests/cinematic_lighting_test.gd` (37), `tests/cinematic_cloud_layer_test.gd` (30). Le test GPU écrit des captures 1280×720 et un rapport dans un dossier de revue distinct. Les tests ne modifient pas les profils utilisateur. Le rapport final est `docs/material-evidence/shader-light-weather-lab-rtx3060.json`.
 
 Limites : contrôles de matériaux centrés sur le terrain, pas d'édition de code shader ni de matériaux individuels dans ce panneau (le Material & Shader Lab reste disponible pour ces derniers). Les modes indirects, la transmission PBR et le HDR gardent leurs limites de qualification précédentes. Pas d'export public, pas de validation Windows/macOS/mobile. La qualité artistique du ciel et du paysage reste à améliorer.
 
@@ -81,3 +81,7 @@ Le biais de l'ombre directionnelle du paysage est calibré à 0,10 pour sa port�
 ### C6.8 — Éclaboussures 3D
 
 94 paramètres, profils v12 migrables v1–v11. Dans Météo, activer les éclaboussures 3D, régler la visibilité, l'animation et la phase. Les impacts suivent l'intensité de pluie et l'humidité effective ; ils sont indépendants du bouton de visibilité des gouttes. Dans Rendu, choisir 256, 576 ou 1024 cellules d'événements. La protection sous abri est partagée avec les précipitations. Les projections sont des gouttelettes balistiques visuelles sur le terrain proche et les dalles connues du sas, sans collision individuelle ni couplage aux anneaux des flaques. Les dépôts de neige réduisent l'effet globalement. Phase sauvegardable, hauteur du terrain mise en cache à la première activation.
+
+### C7.1 — Budgets et moteurs
+
+Onglet Rendu : trois boutons reproductibles Économique / Équilibré / Cinématique. Sur Forward+, respectivement 8/16/24 échantillons nuageux, forme référence/détail/volume, récepteur natif/natif/PBR continu, indirect désactivé/SSIL/rebonds + SSIL, profondeur et brumes locales seulement en Cinématique. Budgets pluie et neige 2048/8192/16384, éclaboussures 256/576/1024 cellules, découpage de cuisson 4/2/1 bandes. Les niveaux de précipitation, humidité, température et couvertures sont conservés. Mobile utilise un ciel optique monocouche sans passe volumétrique, Compatibility le ciel physique natif sans nuages personnalisés ; les récepteurs PBR continus, l'indirect expérimental, l'exposition automatique, le HDR, les brumes locales et le cache avancé sont neutralisés sur ces deux moteurs. Les profils chargés sont adaptés en mémoire et les replis sont signalés ; un nouvel enregistrement contient les réglages effectifs, pas les réglages refusés. Aucun changement de format (94 paramètres, v12), de moteur global ni de préférence joueur. La sélection du moteur est faite au démarrage, pas à chaud. Qualification fonctionnelle des trois backends Linux sur RTX 3060, pas sur appareil mobile. Le rendu Compatibility garde des stries résiduelles et le ciel simplifié Mobile reste plat ; ces deux backends ne sont pas artistiquement validés.

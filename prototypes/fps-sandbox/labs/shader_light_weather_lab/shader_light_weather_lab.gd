@@ -18,7 +18,7 @@ func _ready()->void:
 		if is_instance_valid(controls):
 			controls.set_suspended(true)
 			controls.set_capture(false)
-		lab_panel.show_unavailable("Bibliothèque graphique locale absente ou non validée. Utiliser le projet de développement Forward+ avec ses ressources importées.")
+		lab_panel.show_unavailable("Bibliothèque graphique locale absente ou non validée. Utiliser le projet de développement avec ses ressources importées.")
 		return
 	_notice.hide()
 	hud.hide()
