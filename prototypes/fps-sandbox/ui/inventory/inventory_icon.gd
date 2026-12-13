@@ -65,5 +65,9 @@ func _shape(id: String) -> String:
 			return '<path d="M20 24H107V39H66L55 76H34L42 41H20Z" fill="#647780"/><path d="M66 39L71 53H60" fill="none"/><path d="M30 29H100M38 64L54 64" stroke="#a9b8bd"/>'
 		"smg":
 			return '<path d="M10 31H111V43H91L82 57H65L55 73H36L42 53H20L10 46Z" fill="#647780"/><path d="M27 29H92V23H36Z" fill="#93a2a7"/><path d="M49 45H65V57H57Z" fill="#14252c"/>'
+		"lab_frag_grenade":
+			return '<path d="M40 34H88Q96 34 96 42V72Q96 82 86 82H42Q32 82 32 72V42Q32 34 40 34Z" fill="#63665c"/><path d="M46 30H82V38H46Z" fill="#3f423e"/><path d="M58 18H70V30H58Z" fill="#8f9490"/><path d="M70 20Q86 22 88 34L80 36Q78 28 68 28Z" fill="#a9aeaa"/><path d="M52 24Q44 30 46 38" fill="none"/><path d="M40 48H88M40 60H88" stroke="#7d8177"/>'
+		"lab_smoke_grenade":
+			return '<path d="M42 34H86Q94 34 94 42V74Q94 84 84 84H44Q34 84 34 74V42Q34 34 42 34Z" fill="#5d6357"/><path d="M48 30H80V38H48Z" fill="#3f423e"/><path d="M58 16H70V30H58Z" fill="#8f9490"/><path d="M70 18Q86 20 88 32L80 34Q78 26 68 26Z" fill="#a9aeaa"/><path d="M46 60H82M46 68H82" stroke="#c8c4b4" stroke-width="4"/><path d="M46 76H82" stroke="#c8961a" stroke-width="4"/>'
 		_:
 			return '<rect x="34" y="20" width="60" height="56" rx="6" fill="#637f88"/><path d="M34 34H94M49 20V34M79 20V34"/>'
