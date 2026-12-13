@@ -32,7 +32,7 @@ func _run()->void:
 	details.add_child(node)
 	var v:=Vegetation.new()
 	check(v.attach(details) and v.state().instances==2,"Attach vegetation")
-	check(node.multimesh==mm and node.extra_cull_margin>=0.349,"Preserve geometry and expand bounds")
+	check(node.multimesh==mm and node.extra_cull_margin>=1.7*1.16*0.25-0.0001,"Preserve geometry and bound tallest wet gust")
 	var local:ShaderMaterial=node.material_override
 	v.configure(true,false,0.8,Vector2(4,3),0.5,1.2,true)
 	v.publish(null,0.5)

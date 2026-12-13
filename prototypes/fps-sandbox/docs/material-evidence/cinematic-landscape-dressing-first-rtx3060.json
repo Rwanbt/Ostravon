@@ -1,0 +1,96 @@
+{
+	"batches": 239,
+	"checks": 33,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"geometry_triangles": 3970928,
+	"grass": 41457,
+	"legacy_grass": 10853,
+	"legacy_rocks": 426,
+	"placement_max_error_m": 0.000000925723611544527,
+	"placement_samples": 1561,
+	"rocks": 649,
+	"rows": [
+		{
+			"case": "w0_v0",
+			"changed_fraction": 0.0746701388888889,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 4.09899997711182,
+					"p95_ms": 9.66199970245361
+				},
+				{
+					"count": 60,
+					"modern": true,
+					"p50_ms": 6.24300003051758,
+					"p95_ms": 6.63199996948242
+				},
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 5.04099988937378,
+					"p95_ms": 5.23699998855591
+				}
+			]
+		},
+		{
+			"case": "w2_v1",
+			"changed_fraction": 0.0841666666666667,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 6.32299995422363,
+					"p95_ms": 7.18300008773804
+				},
+				{
+					"count": 60,
+					"modern": true,
+					"p50_ms": 7.26999998092651,
+					"p95_ms": 7.41800022125244
+				},
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 4.52199983596802,
+					"p95_ms": 4.63399982452393
+				}
+			]
+		},
+		{
+			"case": "w1_v2",
+			"changed_fraction": 0.113090277777778,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 6.42799997329712,
+					"p95_ms": 7.28499984741211
+				},
+				{
+					"count": 60,
+					"modern": true,
+					"p50_ms": 6.37799978256226,
+					"p95_ms": 6.73699998855591
+				},
+				{
+					"count": 60,
+					"modern": false,
+					"p50_ms": 6.11899995803833,
+					"p95_ms": 6.50600004196167
+				}
+			]
+		}
+	],
+	"species": [
+		12220,
+		15233,
+		13128,
+		876
+	]
+}

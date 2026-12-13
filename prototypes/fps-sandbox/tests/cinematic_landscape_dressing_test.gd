@@ -1,0 +1,82 @@
+extends SceneTree
+const Details=preload("res://labs/material_lab/cinematic_landscape_details.gd")
+const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
+const Vegetation=preload("res://systems/lighting/cinematic_vegetation.gd")
+var checks:=0
+var failures:=0
+var signatures:Dictionary={}
+var repeated:Dictionary={}
+var grounded:=true
+var clear:=true
+var samples:=0
+var max_error:=0.0
+var validated_meshes:Dictionary={}
+var geometry_valid:=true
+func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh:ArrayMesh,repeat:bool)->void:
+	var digest:=HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	digest.update(var_to_bytes([transforms,colors,mesh.surface_get_arrays(0)]))
+	if repeat:
+		repeated[label]=digest.finish().hex_encode()
+		return
+	signatures[label]=digest.finish().hex_encode()
+	if not label.begins_with("Grass_"): return
+	if not validated_meshes.has(mesh):
+		validated_meshes[mesh]=true
+		var arrays:=mesh.surface_get_arrays(0)
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+		geometry_valid=geometry_valid and vertices.size()==normals.size() and vertices.size()%3==0
+		for i in range(0,vertices.size(),3):
+			geometry_valid=geometry_valid and (vertices[i+1]-vertices[i]).cross(vertices[i+2]-vertices[i]).length_squared()>1.0e-18
+			for j in range(i,i+3):
+				geometry_valid=geometry_valid and vertices[j].is_finite() and normals[j].is_finite() and normals[j].length_squared()>0.9
+
+	for i in range(0,transforms.size(),13):
+		var p:=transforms[i].origin
+		var error:=absf(p.y+0.025-Terrain.surface_height_at(p.x,p.z))
+		max_error=maxf(max_error,error)
+		grounded=grounded and error<0.0002
+		clear=clear and (absf(p.x)>10.0 or absf(p.z)>13.0)
+		samples+=1
+func _initialize()->void: _run.call_deferred()
+func check(ok:bool,label:String)->void:
+	checks+=1
+	failures+=int(not ok)
+	print(("PASS " if ok else "FAIL ")+label)
+func _run()->void:
+	var a:=Node3D.new()
+	var b:=Node3D.new()
+	var rock:=ORMMaterial3D.new()
+	var started:=Time.get_ticks_msec()
+	var success:=Details.populate(a,rock,inspect.bind(false))
+	var elapsed:=Time.get_ticks_msec()-started
+	check(success,"Bounded procedural dressing")
+	check(Details.populate(b,rock,inspect.bind(true)),"Second deterministic dressing")
+	var counts:Array=a.get_meta("species_counts")
+	var grass_count:int=a.get_meta("grass_count")
+	check(counts.size()==4 and counts.min()>0 and grass_count>=20000,"Four vegetation morphologies and dense cover")
+	var exact:=a.get_child_count()==b.get_child_count() and signatures==repeated and signatures.size()==a.get_child_count()
+	var mesh_valid:=true
+	var material:Material
+	for j in a.get_child_count():
+		var node:MultiMeshInstance3D=a.get_child(j)
+		var other:MultiMeshInstance3D=b.get_child(j)
+		exact=exact and node.name==other.name and node.multimesh.instance_count==other.multimesh.instance_count
+		if not String(node.name).begins_with("Grass_"): continue
+		if material==null: material=node.material_override
+		mesh_valid=mesh_valid and material==node.material_override
+	check(exact,"Deterministic source geometry, colors and transforms before GPU upload")
+	check(grounded and clear,"Ground contact and clear pad")
+	check(mesh_valid,"One shared weather-compatible vegetation material")
+	check(a.get_meta("grass_triangles")<=Details.GRASS_TRIANGLE_LIMIT,"Bounded full geometry")
+	check(geometry_valid and validated_meshes.size()==8,"Eight finite nondegenerate plant meshes")
+	check(Details.uses_refined_dressing("forward_plus") and not Details.uses_refined_dressing("mobile") and not Details.uses_refined_dressing("gl_compatibility"),"Reduced backends retain legacy dressing")
+	var adapter:=Vegetation.new()
+	check(adapter.attach(a) and adapter.state().instances==grass_count,"All species attached to weather adapter")
+	adapter.restore()
+	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," samples=",samples," max_error=",max_error)
+	a.free()
+	b.free()
+	print("Landscape dressing: %d passed, %d failed"%[checks-failures,failures])
+	quit(0 if failures==0 else 1)

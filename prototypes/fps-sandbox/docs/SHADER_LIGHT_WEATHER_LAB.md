@@ -133,3 +133,7 @@ Dans Météo → Densité des nuages, choisir « Volume atmosphérique (exp.) »
 ### C8.3 — Relief du laboratoire
 
 Le paysage de revue utilise par défaut le maillage affiné de 172400 triangles (ancienne version conservée pour les bancs). La zone jouable et sa collision restent identiques. Le placement des détails suit désormais les triangles rendus. Aucun nouveau paramètre de profil ; C8.3 reste une amélioration locale du laboratoire, sans qualification mobile. Voir la roadmap pour les mesures et les limites visuelles.
+
+### C8.4a — Végétation et détails naturels
+
+Sur Forward+, le laboratoire utilise quatre morphologies végétales et une distribution spatiale plus dense (43431 éléments), avec 649 rochers. Mobile et Compatibility conservent le dressing léger. Les réglages Végétation réactive, vent, humidité, phase et récepteurs PBR restent les mêmes ; aucun champ de profil supplémentaire. La densité et les deux niveaux géométriques sont fixes dans le monde pour cette itération. Les anciennes instances restent disponibles pour le banc A/B/A. La qualification de coût sur appareils modestes et l'extension du couvert lointain restent ouvertes.

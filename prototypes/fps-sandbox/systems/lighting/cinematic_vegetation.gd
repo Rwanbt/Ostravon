@@ -15,7 +15,7 @@ var _instances:=0
 func attach(details:Node3D)->bool:
 	if not _nodes.is_empty() or not is_instance_valid(details): return false
 	for node in details.find_children("*","MultiMeshInstance3D",true,false):
-		if not String(node.name).begins_with("Grass_") or node.multimesh==null: continue
+		if not String(node.name).begins_with("Grass_") or node.multimesh==null or node.multimesh.mesh==null: continue
 		var base:Material=node.material_override
 		if not base is StandardMaterial3D or not base.vertex_color_use_as_albedo or base.cull_mode!=BaseMaterial3D.CULL_DISABLED: continue
 		if not _materials.has(base):
@@ -25,7 +25,11 @@ func attach(details:Node3D)->bool:
 			_materials[base]=local
 		_nodes[node]=[base,_materials[base],node.extra_cull_margin]
 		node.material_override=_materials[base]
-		node.extra_cull_margin=maxf(node.extra_cull_margin,0.35)
+		# The shader bend uses local height squared but a world-space
+		# direction. Bound the maximum wet gust, including taller seed heads.
+		var h:=maxf(0.0,node.multimesh.mesh.get_aabb().end.y)
+		var bend_margin:=1.7*1.16*h*h
+		node.extra_cull_margin=maxf(node.extra_cull_margin,maxf(0.35,bend_margin))
 		_instances+=node.multimesh.instance_count
 	return not _nodes.is_empty()
 
