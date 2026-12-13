@@ -36,7 +36,7 @@ func _run()->void:
 	s.stop()
 	check(parent.get_child_count()==0,"Cleanup")
 	var old:=Profile.defaults()
-	for key in Profile.SPLASH_FIELDS: old.erase(key)
+	for key in Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: old.erase(key)
 	old.melt_enabled=true
 	var migrated:=Profile.migrate_v11(old)
 	check(not migrated.is_empty() and migrated.melt_enabled and not migrated.splash_visible,"Version 11 migration")

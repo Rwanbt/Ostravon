@@ -48,7 +48,7 @@ func _run()->void:
 	b=m.last_balance
 	check(m.water==1.0 and b.overflow>0.0 and absf(b.before+b.captured-b.drained-b.overflow-b.after)<0.00001,"Saturation accounts for overflow")
 	var old:=Profile.defaults()
-	for key in Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: old.erase(key)
+	for key in Profile.MELT_FIELDS+Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: old.erase(key)
 	old.snow_relief=true
 	var migrated:=Profile.migrate_v10(old)
 	check(not migrated.is_empty() and migrated.snow_relief and not migrated.melt_enabled,"Version 10 migration")

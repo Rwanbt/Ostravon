@@ -114,6 +114,7 @@ func _apply_clouds(data:Dictionary,previous:Dictionary)->bool:
 func _apply_lighting(data:Dictionary)->bool:
 	var director=_scene.cinematic
 	if director.key_fill_profile!=data.key_fill and not director.set_key_fill_profile(data.key_fill): return _fail("Modelé indisponible.")
+	if director.daylight_profile!=data.daylight_balance and not director.set_daylight_profile(data.daylight_balance): return _fail("Irradiance indisponible.")
 	if director.depth_profile!=data.depth and not director.set_depth_profile(data.depth): return _fail("Profondeur indisponible.")
 	if director.soft_grade_active()!=data.grade and not director.set_soft_grade(data.grade): return _fail("Étalonnage indisponible.")
 	if _scene.indirect_mode!=data.indirect and not _scene.set_indirect_mode(data.indirect): return _fail("Éclairage indirect indisponible.")

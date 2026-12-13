@@ -1,6 +1,7 @@
 extends RefCounted
 ## Independent lighting director. The caller owns the world and sun.
 ## No scene, material, camera DOF, global project settings or render backend changes.
+const Daylight=preload("res://systems/lighting/cinematic_daylight_balance.gd")
 const Presets=preload("res://systems/lighting/cinematic_presets.gd")
 const Atmosphere=preload("res://systems/lighting/cinematic_atmosphere.gd")
 const Clouds=preload("res://systems/lighting/cinematic_cloud_layer.gd")
@@ -31,6 +32,7 @@ var _cloud_parent:Node3D
 var _grade_reference:Dictionary={}
 var depth_profile:=false
 var key_fill_profile:=false
+var daylight_profile:=false
 var _contact_reference:Dictionary={}
 const CONTACT_KEYS:=["ssao_enabled","ssao_radius","ssao_intensity","ssao_power","ssao_detail","ssao_horizon","ssao_sharpness","ssao_light_affect","ssao_ao_channel_affect"]
 
@@ -137,8 +139,9 @@ func _apply_profile()->bool:
 			data["fog_density"]=float(data.fog_density)*1.12
 			data["fog_sun_scatter"]=0.26
 	var key:Dictionary={"sun_color":_current.sun_color,"sun_energy":_current.sun_energy}
-	if key_fill_profile:
-		var shaped:=key_fill(_current)
+	if key_fill_profile or daylight_profile:
+		# Independent opt-in mode; no stacking of two light balance curves.
+		var shaped:=Daylight.evaluate(_current) if daylight_profile else key_fill(_current)
 		data["ambient_energy"]=shaped.ambient_energy
 		data["ambient_color"]=shaped.ambient_color
 		data["ambient_sky_contribution"]=shaped.sky_contribution
@@ -173,6 +176,15 @@ func set_key_fill_profile(enabled:bool)->bool:
 	if enabled==key_fill_profile: return true
 	key_fill_profile=enabled
 	return _apply_profile()
+
+func set_daylight_profile(enabled:bool)->bool:
+	if not active: return false
+	if enabled==daylight_profile: return true
+	daylight_profile=enabled
+	if _apply_profile(): return true
+	daylight_profile=not enabled
+	_apply_profile()
+	return false
 
 ## Independent reversible depth/contact-lighting experiment. No production settings.
 func set_depth_profile(enabled:bool)->bool:
@@ -248,6 +260,7 @@ func stop()->void:
 	# Stop cloud projection before restoring profiles: at scene exit the sun
 	# may already be detached, so do not reapply cloud world transforms.
 	clouds.stop()
+	set_daylight_profile(false)
 	set_key_fill_profile(false)
 	set_depth_profile(false)
 	set_soft_grade(false)

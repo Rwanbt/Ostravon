@@ -32,7 +32,7 @@ func _run()->void:
 	c.tick(-1,0,15,90)
 	check(c.soil==1.0 and c.surfaces==1.0,"Negative delta rejected")
 	var data:=Profile.defaults()
-	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: data.erase(key)
+	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: data.erase(key)
 	var migrated:=Profile.migrate_v1(data)
 	check(not migrated.is_empty() and not migrated.rain_simulation and migrated.surface_wetness==0.0,"Old profile dry defaults")
 	var path:="res://.godot/climate-profile-test-%d"%Time.get_ticks_usec()
@@ -49,14 +49,14 @@ func _run()->void:
 	store.remove("Old")
 	DirAccess.remove_absolute(path)
 	var version3:=Profile.defaults()
-	for key in Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: version3.erase(key)
+	for key in Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: version3.erase(key)
 	version3.wetness=0.8
 	var migrated3:=Profile.migrate_v3(version3)
 	check(not migrated3.is_empty() and not migrated3.puddles and is_equal_approx(migrated3.wetness,0.8),"Version 3 migration retains moisture")
 	version3["unknown"]=1
 	check(Profile.migrate_v3(version3).is_empty(),"Reject malformed previous profile")
 	var version4:=Profile.defaults()
-	for key in Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: version4.erase(key)
+	for key in Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: version4.erase(key)
 	version4.puddles=true
 	var migrated4:=Profile.migrate_v4(version4)
 	check(not migrated4.is_empty() and migrated4.puddles and not migrated4.ripples,"Version 4 migration preserves puddles")
@@ -72,7 +72,7 @@ func _run()->void:
 	ripple.configure(false,true,1.0,0.0,false)
 	check(ripple.rate==0.0 and not ripple.tick(1.0),"Disabled ripple is inert")
 	var version5:=Profile.defaults()
-	for key in Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: version5.erase(key)
+	for key in Profile.RUNOFF_FIELDS+Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS+Profile.DAYLIGHT_FIELDS: version5.erase(key)
 	version5.ripples=true
 	var migrated5:=Profile.migrate_v5(version5)
 	check(not migrated5.is_empty() and migrated5.ripples and not migrated5.runoff,"Version 5 preserves ripples")
