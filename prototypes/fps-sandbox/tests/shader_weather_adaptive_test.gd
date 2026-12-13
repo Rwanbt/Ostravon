@@ -63,5 +63,5 @@ func _initialize()->void:
 	a.stop()
 	feed(a,20.0,40.0)
 	check(not a.enabled and a.tier==2,"Stop ignores samples")
-	print("ADAPTIVE QUALITY ",checks-failures,"/",checks)
+	print("Adaptive quality: %d passed, %d failed." % [checks - failures, failures])
 	quit(0 if failures==0 else 1)

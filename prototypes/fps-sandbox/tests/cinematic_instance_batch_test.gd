@@ -32,5 +32,5 @@ func _run()->void:
 	splash.stop()
 	check(parent.get_child_count()==0,"Cleanup")
 	parent.free()
-	print("INSTANCE BATCH ",checks-failures,"/",checks)
+	print("Instance batch: %d passed, %d failed." % [checks - failures, failures])
 	quit(0 if failures==0 else 1)

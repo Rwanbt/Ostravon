@@ -52,5 +52,5 @@ func _run()->void:
 	check(w.environment==original,"Original environment restored")
 	w.free()
 	sun.free()
-	print("DAYLIGHT BALANCE ",checks-failures,"/",checks)
+	print("Daylight balance: %d passed, %d failed." % [checks - failures, failures])
 	quit(0 if failures==0 else 1)

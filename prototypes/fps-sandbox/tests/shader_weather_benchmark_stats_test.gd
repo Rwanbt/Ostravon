@@ -15,5 +15,5 @@ func _initialize()->void:
 	checks.append(s.samples==0 and s.missing==12 and s.p50_ms==null)
 	checks.append(Stats.order(0)==[0,1,2] and Stats.order(1)==[1,2,0] and Stats.order(2)==[2,0,1])
 	var passed:=checks.count(true)
-	print("BENCHMARK STATS ",passed,"/",checks.size())
+	print("Benchmark stats: %d passed, %d failed." % [passed, checks.size() - passed])
 	quit(0 if passed==checks.size() else 1)

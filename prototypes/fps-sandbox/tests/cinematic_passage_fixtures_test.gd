@@ -38,5 +38,5 @@ func _run()->void:
 	var partial:=Bounce.sky_visibility(Vector3.ZERO,boxes)
 	check(partial>0.0 and partial<1.0,"Partial sky view")
 	stage.free()
-	print("PASSAGE FIXTURES ",checks-failures,"/",checks)
+	print("Passage fixtures: %d passed, %d failed." % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
