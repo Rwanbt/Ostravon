@@ -384,3 +384,6 @@ func _process(delta:float)->void:
 	if _controller.settings.cold_enabled:
 		var cover:Vector3=_controller.cold.cover
 		_metrics.text+="\nNeige %.0f %% · Givre %.0f %% · Rosée %.0f %%"%[cover.x*100.0,cover.y*100.0,cover.z*100.0]
+
+		if _controller.settings.melt_enabled:
+			_metrics.text+="\nFonte %.0f %% · Sol effectif %.0f %%"%[_controller.melt.water*100.0,_controller.effective_soil()*100.0]

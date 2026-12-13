@@ -54,7 +54,7 @@ func _run()->void:
 	v.restore()
 	check(node.material_override==base and node.multimesh==mm and node.extra_cull_margin==0.0,"Restore original material and bounds")
 	var old:=Profile.defaults()
-	for key in Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS: old.erase(key)
+	for key in Profile.VEGETATION_FIELDS+Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS: old.erase(key)
 	old.runoff=true
 	var migrated:=Profile.migrate_v6(old)
 	check(not migrated.is_empty() and migrated.runoff and not migrated.vegetation,"Previous profile migration")

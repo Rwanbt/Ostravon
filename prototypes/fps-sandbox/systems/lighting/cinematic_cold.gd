@@ -1,5 +1,6 @@
 extends RefCounted
 ## Bounded optical cover states, not a mass or heat-transfer simulation.
+const Melt=preload("res://systems/lighting/cinematic_melt.gd")
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
 var cover:=Vector3.ZERO # snow, frost, condensation
 var _published:Dictionary={}
@@ -23,7 +24,7 @@ func tick(delta:float,air:float,surface:float,humidity:float,snowfall:float)->vo
 	var target:=targets(air,surface,humidity,snowfall)
 	# Existing snow persists in freezing conditions after snowfall ends.
 	if surface<=0.0: target.x=maxf(target.x,cover.x)
-	cover.x=Climate.integrate(cover.x,target.x,40.0 if target.x>cover.x else 90.0,delta)
+	cover.x=Climate.integrate(cover.x,target.x,40.0 if target.x>cover.x else Melt.THAW_SECONDS,delta)
 	cover.y=Climate.integrate(cover.y,target.y,25.0 if target.y>cover.y else 60.0,delta)
 	cover.z=Climate.integrate(cover.z,target.z,12.0 if target.z>cover.z else 30.0,delta)
 
