@@ -36,6 +36,7 @@ func _run() -> void:
 	var catalog: Catalog = world.get("_catalog")
 	_expect(not catalog.definition("lab_bandage").is_empty(), "Shared catalog is loaded")
 	var bag: Bag = overlay.get("_bag")
+	var initial_weight := bag.weight_grams()
 	var camera: Camera3D = _find(current_scene, "fps_controller.gd").get("first_person_camera")
 	# The lab opens on the character view; the reticle follows whichever camera
 	# is current, so the test has to aim that one.
@@ -93,6 +94,9 @@ func _run() -> void:
 
 	# Invalid placement refuses without removing anything from the bag.
 	var weight_before := bag.weight_grams()
+	var collected_weight := _stack_weight(catalog, bandage["stack"]) + _stack_weight(catalog, wood["stack"])
+	_expect(weight_before == initial_weight + collected_weight,
+		"Pickups add exactly their catalog weight to the seeded bag")
 	_expect(world.call("request_drop", bag, 1001, Vector3(INF, 0.0, 0.0)) == 0,
 		"Invalid placement is refused")
 	_expect(bag.find_instance(1001) >= 0 and bag.weight_grams() == weight_before,
@@ -111,6 +115,8 @@ func _run() -> void:
 	overlay.call("_drop_world", {"quick": false, "index": 0, "id": 1001})
 	_expect(world.call("drop_count") == 1, "Drop zone registers the body in the world")
 	_expect(bag.find_instance(1001) < 0, "Drop zone removes the stack from the bag")
+	_expect(bag.weight_grams() == weight_before - _stack_weight(catalog, bandage["stack"]),
+		"Drop subtracts exactly the bandage weight")
 
 	var dropped: Dictionary = world.call("drop_snapshot", 4)
 	_expect(dropped.get("stack", {}).get("instance_id") == 1001
@@ -119,8 +125,12 @@ func _run() -> void:
 	_expect(bag.find_instance(1001) >= 0
 		and bag.slot(bag.find_instance(1001))["quantity"] == 5, "Round trip preserves the stack")
 	_expect(world.call("drop_count") == 0, "Round trip clears the world again")
-	_expect(bag.weight_grams() == 12370 + 250 + 2000, "Round trip preserves total weight")
+	_expect(bag.weight_grams() == weight_before, "Round trip preserves total weight")
 	_finish()
+
+
+func _stack_weight(catalog: Catalog, stack: Dictionary) -> int:
+	return int(catalog.definition(stack["item_id"])["weight_grams"]) * int(stack["quantity"])
 
 
 func _aim_at(camera: Camera3D, target: Vector3) -> void:
