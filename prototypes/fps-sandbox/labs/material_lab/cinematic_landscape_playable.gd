@@ -10,6 +10,9 @@ const Exposure=preload("res://systems/lighting/cinematic_exposure.gd")
 const HdrOutput=preload("res://systems/lighting/cinematic_hdr_output.gd")
 const CloudReceivers=preload("res://systems/lighting/cinematic_cloud_receivers.gd")
 const OUTDOOR_SPAWN:=Vector2(-16,15)
+# The landscape expands the passage shadow range from 24 m to 110 m.
+# Qualify its bias separately: the passage value causes terrain self-shadowing.
+const LANDSCAPE_SHADOW_BIAS:=0.10
 var landscape_ready:=false
 var indirect:=Indirect.new()
 var balanced_bounce:=BounceBalance.new()
@@ -50,6 +53,7 @@ func _ready()->void:
 	_create_boundary()
 	player.first_person_camera.far=1800.0
 	sun.directional_shadow_max_distance=110.0
+	sun.shadow_bias=LANDSCAPE_SHADOW_BIAS
 	var y:=Terrain.height_at(OUTDOOR_SPAWN.x,OUTDOOR_SPAWN.y)
 	player.set_spawn_transform(Transform3D(Basis(Vector3.UP,-0.18),Vector3(OUTDOOR_SPAWN.x,y+0.04,OUTDOOR_SPAWN.y)))
 	cinematic.landscape_scale=true

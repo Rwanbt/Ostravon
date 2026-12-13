@@ -73,3 +73,7 @@ Après intégration de dev (004dae1), préparation d’un nouveau runtime local 
 ### C6.7d — Eau de fonte
 
 89 paramètres, profils v11 migrables v1–v10. Dans Shader, activer les effets froids, l'évolution thermique et l'eau de fonte ; choisir la fraction retenue et la constante de drainage. Activer les flaques pour voir l'eau stagnante. La réserve peut également être réglée manuellement pour une comparaison statique. Le diagnostic affiche la réserve et l'humidité effective du sol ; le curseur d'humidité du sol reste sa valeur de base. La réserve est sauvegardée séparément et n'est alimentée que par la fonte simulée, pas par l'édition de la couverture. Les valeurs sont normalisées, pas des volumes physiques. Pas de re-gel ni de drainage spatialisé. Désactiver l'eau de fonte masque sa contribution sans effacer la réserve ; la simulation de cette réserve est suspendue lorsque les effets froids, la fonte ou l'évolution thermique sont désactivés.
+
+### Correction des ombres du paysage
+
+Le biais de l'ombre directionnelle du paysage est calibré à 0,10 pour sa portée de 110 m, contre 0,025 hérité du passage industriel. Ce réglage interne ne change pas les 89 champs du profil v11. Les stries observées sur la neige et le sol sec à 37° disparaissent dans les vues testées, en conservant les ombres. Les angles extrêmes et le risque de décollement des ombres sur d'autres géométries restent à qualifier.
