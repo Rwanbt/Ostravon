@@ -31,7 +31,7 @@ func _run()->void:
 	for i in 150: d.tick(0.1,-4,-9,0.95,1.0)
 	check(c.cover.distance_to(d.cover)<0.0001,"Time step independence")
 	var old:=Profile.defaults()
-	for key in Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS: old.erase(key)
+	for key in Profile.COLD_FIELDS+Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS+Profile.MELT_FIELDS+Profile.SPLASH_FIELDS: old.erase(key)
 	old.vegetation=true
 	var migrated:=Profile.migrate_v7(old)
 	check(not migrated.is_empty() and migrated.vegetation and not migrated.cold_enabled,"Migrate previous profile")

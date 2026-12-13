@@ -1,0 +1,16 @@
+{
+	"checks": 31,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 1,
+	"resolution": "(1280, 720)",
+	"results": {
+		"dry": 0.000173611111111111,
+		"on": 0.000347222222222222,
+		"phase": 0.0009375,
+		"restored": 0.0,
+		"roof_off": 0.000260416666666667,
+		"roof_on": 0.000260416666666667,
+		"zero_rate": 0.0,
+		"zero_strength": 0.0
+	}
+}

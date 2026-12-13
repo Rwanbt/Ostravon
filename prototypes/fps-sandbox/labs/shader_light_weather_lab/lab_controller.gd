@@ -15,6 +15,8 @@ var climate:=Climate.new()
 var rain:=Rain.new()
 const Snow=preload("res://systems/lighting/cinematic_snow.gd")
 var snow:=Snow.new()
+const Splash=preload("res://systems/lighting/cinematic_splash.gd")
+var splash:=Splash.new()
 var _climate_elapsed:=0.0
 var settings:Dictionary={}
 var last_error:=""
@@ -33,7 +35,7 @@ func start(scene:Node3D)->bool:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
 	if not vegetation.attach(scene.details): return false
-	if not rain.start(scene) or not snow.start(scene): return false
+	if not rain.start(scene) or not snow.start(scene) or not splash.start(scene): return false
 	return apply(Profile.defaults())
 
 func apply(data:Dictionary,restore_phase:bool=false)->bool:
@@ -67,6 +69,9 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 		_cold_elapsed=0.0
 	_publish_climate()
 	_publish_rain()
+	splash.configure(checked.splash_visible,checked.rain_rate,checked.splash_quality,effective_soil(),checked.splash_strength,Vector2(checked.wind_x,checked.wind_z),checked.rain_speed,checked.rain_shelter,cold.cover.x if checked.cold_enabled else 0.0,checked.splash_animation,checked.splash_phase,restore_phase or previous.is_empty() or checked.splash_phase!=previous.splash_phase)
+	splash.set_light(_scene.sun,_scene.cinematic._env)
+	splash.tick(0.0,_scene.player.first_person_camera.global_position)
 	ripples.configure(checked.puddles and checked.ripples,checked.ripple_animation,checked.rain_rate,checked.ripple_phase,restore_phase or previous.is_empty() or checked.ripple_phase!=previous.ripple_phase)
 	_publish_ripples()
 	return true
@@ -138,11 +143,13 @@ func _publish_climate()->void:
 
 func _publish_cold()->void:
 	cold.publish([_base_material,_terrain.material_override]+climate._published.keys()+vegetation._published,settings.cold_enabled,settings.rain_shelter)
+	splash.set_surface(effective_soil(),cold.cover.x if settings.cold_enabled else 0.0)
 
 func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
 	rain.tick(delta,_scene.player.first_person_camera.global_position)
 	snow.tick(delta,_scene.player.first_person_camera.global_position)
+	splash.tick(delta,_scene.player.first_person_camera.global_position)
 	if ripples.tick(delta): _publish_ripples()
 	climate.tick_runoff(delta)
 	vegetation.tick(delta)
@@ -175,6 +182,7 @@ func snapshot()->Dictionary:
 		result.runoff_phase=climate.runoff_phase
 		result.vegetation_phase=vegetation.phase
 		result.melt_water=melt.water
+		result.splash_phase=splash.state().phase
 	if not result.is_empty() and result.rain_simulation:
 		result.wetness=climate.soil
 		result.surface_wetness=climate.surfaces
@@ -194,6 +202,7 @@ func _publish_ripples()->void:
 func restore()->void:
 	rain.stop()
 	snow.stop()
+	splash.stop()
 	cold.restore()
 	vegetation.restore()
 	climate.restore()

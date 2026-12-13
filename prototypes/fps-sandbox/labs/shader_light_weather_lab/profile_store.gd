@@ -56,7 +56,7 @@ func load_profile(name:String)->Dictionary:
 		return {}
 	var document:Variant=JSON.parse_string(file.get_as_text())
 	file.close()
-	if not document is Dictionary or (document.get("version")!=1 and document.get("version")!=2 and document.get("version")!=3 and document.get("version")!=4 and document.get("version")!=5 and document.get("version")!=6 and document.get("version")!=7 and document.get("version")!=8 and document.get("version")!=9 and document.get("version")!=10 and document.get("version")!=Profile.VERSION):
+	if not document is Dictionary or (document.get("version")!=1 and document.get("version")!=2 and document.get("version")!=3 and document.get("version")!=4 and document.get("version")!=5 and document.get("version")!=6 and document.get("version")!=7 and document.get("version")!=8 and document.get("version")!=9 and document.get("version")!=10 and document.get("version")!=11 and document.get("version")!=Profile.VERSION):
 		_fail("Version de profil non prise en charge.")
 		return {}
 	var result:Dictionary
@@ -71,6 +71,7 @@ func load_profile(name:String)->Dictionary:
 		8: result=Profile.migrate_v8(document.get("settings"))
 		9: result=Profile.migrate_v9(document.get("settings"))
 		10: result=Profile.migrate_v10(document.get("settings"))
+		11: result=Profile.migrate_v11(document.get("settings"))
 		_: result=Profile.normalized(document.get("settings"))
 	if result.is_empty(): _fail("Paramètres de profil invalides.")
 	return result

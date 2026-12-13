@@ -18,7 +18,7 @@ Le lanceur prépare un runtime isolé par révision Git à partir du projet cour
 - **Météo** : nuages, couverture, qualité de densité, phase et vent, pluie visible, vitesse de chute et visibilité des gouttes, ombres, brumes, diffusion et profondeur.
 - **Shader** : récepteurs natifs/terrain/PBR, ombres progressives expérimentales, humidité du terrain et des surfaces, accumulation/séchage, protection sous abri, variations, anti-répétition, normales, rugosité et répétition des textures.
 - **Rendu** : échantillons des nuages, projection préintégrée, découpage de cuisson, demande HDR. Les diagnostics affichent FPS, temps GPU lorsqu'il est disponible, état du cache et nombre de récepteurs.
-- **Profils** : sauvegarde JSON version 11 (lecture et migration des versions 1 à 10), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
+- **Profils** : sauvegarde JSON version 12 (lecture et migration des versions 1 à 11), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
 
 Les champs numériques associent un curseur à une saisie précise. Les modifications sont regroupées sur 150 ms afin d'éviter une recuisson à chaque événement de glissement. F2 passe du panneau à la navigation FPS ; F2 ou Échap reviennent aux réglages. Les trois boutons de vue permettent de se placer dans le paysage, à l'entrée et dans le sas. La scène de revue FPS historique conserve ses propres raccourcis.
 
@@ -77,3 +77,7 @@ Après intégration de dev (004dae1), préparation d’un nouveau runtime local 
 ### Correction des ombres du paysage
 
 Le biais de l'ombre directionnelle du paysage est calibré à 0,10 pour sa portée de 110 m, contre 0,025 hérité du passage industriel. Ce réglage interne ne change pas les 89 champs du profil v11. Les stries observées sur la neige et le sol sec à 37° disparaissent dans les vues testées, en conservant les ombres. Les angles extrêmes et le risque de décollement des ombres sur d'autres géométries restent à qualifier.
+
+### C6.8 — Éclaboussures 3D
+
+94 paramètres, profils v12 migrables v1–v11. Dans Météo, activer les éclaboussures 3D, régler la visibilité, l'animation et la phase. Les impacts suivent l'intensité de pluie et l'humidité effective ; ils sont indépendants du bouton de visibilité des gouttes. Dans Rendu, choisir 256, 576 ou 1024 cellules d'événements. La protection sous abri est partagée avec les précipitations. Les projections sont des gouttelettes balistiques visuelles sur le terrain proche et les dalles connues du sas, sans collision individuelle ni couplage aux anneaux des flaques. Les dépôts de neige réduisent l'effet globalement. Phase sauvegardable, hauteur du terrain mise en cache à la première activation.
