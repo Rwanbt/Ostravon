@@ -1,0 +1,37 @@
+# Shader, Light & Météo — laboratoire local
+
+Depuis le menu principal du projet de revue local, sélectionner **Shader, Light & Météo**. Le laboratoire réutilise le paysage et le sas FPS existants. Il ne modifie ni les matériaux maîtres, ni les préférences joueur, ni les scènes de production. Il nécessite le moteur Forward+ et la bibliothèque graphique locale vérifiée ; ces ressources ne sont pas incluses dans les exports publics.
+
+## Démarrage Linux
+
+Depuis `prototypes/fps-sandbox`, avec le runtime importé `game-runtime-linux-p5` déjà préparé :
+
+```bash
+bash tools/materials/run_shader_light_weather_lab.sh
+```
+
+Le lanceur synchronise uniquement les scripts de revue et ouvre le menu principal du runtime. `--check` vérifie la compilation sans ouvrir de fenêtre. Il ne télécharge aucune ressource et ne reconstruit pas la bibliothèque. Le runtime local est sous `.godot/material-compressed-review/`. Si celui-ci est absent, il faut d'abord préparer/importer la bibliothèque de revue avec les outils existants. Les profils persistants du lanceur sont écrits dans `.local_profiles/shader-light-weather/` du projet source, hors Git et hors du cache Godot. Le dossier peut être configuré via `OSTRAVON_SHADER_LAB_PROFILE_DIR` (chemin absolu).
+
+## Utilisation
+
+- **Lumière** : ambiance de départ, orientation, énergie et taille solaire, couleurs, ambiance, éclairage indirect, exposition et modelé.
+- **Météo** : nuages, couverture, qualité de densité, phase et vent, pluie visible, vitesse de chute et visibilité des gouttes, ombres, brumes, diffusion et profondeur.
+- **Shader** : récepteurs natifs/terrain/PBR, ombres progressives expérimentales, humidité du terrain et des surfaces, accumulation/séchage, protection sous abri, variations, anti-répétition, normales, rugosité et répétition des textures.
+- **Rendu** : échantillons des nuages, projection préintégrée, découpage de cuisson, demande HDR. Les diagnostics affichent FPS, temps GPU lorsqu'il est disponible, état du cache et nombre de récepteurs.
+- **Profils** : sauvegarde JSON version 3 (lecture et migration des versions 1 et 2), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
+
+Les champs numériques associent un curseur à une saisie précise. Les modifications sont regroupées sur 150 ms afin d'éviter une recuisson à chaque événement de glissement. F2 passe du panneau à la navigation FPS ; F2 ou Échap reviennent aux réglages. Les trois boutons de vue permettent de se placer dans le paysage, à l'entrée et dans le sas. La scène de revue FPS historique conserve ses propres raccourcis.
+
+Le modèle C6 enregistre aussi les niveaux réels de mouillage lorsqu’une simulation est active. Les curseurs humidité sont les valeurs manuelles ou initiales ; les diagnostics montrent les valeurs courantes. En simulation, la pluie relative 0–1 pilote le mouillage indépendamment du preset ; le temps de mouillage/séchage est une constante de temps exponentielle (63 % du changement en une constante), pas la durée de saturation complète. L’option humidité selon météo concerne le sol en mode manuel.
+
+Les profils ne modifient pas les presets intégrés. Ils contiennent les paramètres de revue et la phase du ciel (bornée à 7200 s), pas une copie de textures ni la position du joueur. Un fichier invalide est refusé ; les valeurs inconnues, non finies ou hors limites sont rejetées. Les noms utilisent les lettres ASCII, chiffres, espaces, tirets et underscores. La demande HDR peut rester en SDR si l'écran ne la prend pas en charge.
+
+## Qualification
+
+Tests : `tests/shader_light_weather_profile_test.gd` (31 contrôles), `tests/shader_light_weather_lab_probe.gd` (26 contrôles : parcours menu, signaux UI et rendu Forward+), `tests/cinematic_lighting_test.gd` (37), `tests/cinematic_cloud_layer_test.gd` (30). Le test GPU écrit des captures 1280×720 et un rapport dans un dossier de revue distinct. Les tests ne modifient pas les profils utilisateur. Le rapport final est `docs/material-evidence/shader-light-weather-lab-rtx3060.json`.
+
+Limites : contrôles de matériaux centrés sur le terrain, pas d'édition de code shader ni de matériaux individuels dans ce panneau (le Material & Shader Lab reste disponible pour ces derniers). Les modes indirects, la transmission PBR et le HDR gardent leurs limites de qualification précédentes. Pas d'export public, pas de validation Windows/macOS/mobile. La qualité artistique du ciel et du paysage reste à améliorer.
+
+C6.1 : 49 paramètres, 11 contrôles du modèle et de la migration, 41 contrôles GPU sur le climat, 26 de non-régression du lab. Les profils v1 et v2 restent lisibles. Voir `docs/CINEMATIC_LIGHTING_ROADMAP.md` pour les limites de la protection sous abri et du film d’eau. Les flaques et les impacts ne sont pas encore implémentés.
+
+C6.2 : 53 paramètres. Dans Météo, activer « Pluie visible (3D) », régler son intensité relative, le vent, la vitesse de chute et la visibilité. Dans Rendu, choisir un budget 2048/8192/16384. La protection par le toit de Shader agit aussi sur les gouttes. L’accumulation et le séchage restent indépendamment activables. Le profil enregistre les réglages, pas la phase exacte des gouttes ; les comparaisons A/B pluie animée ne sont donc pas pixel-identiques. La pluie utilise une enveloppe statique du toit du sas et n’est pas encore un système général de collision.

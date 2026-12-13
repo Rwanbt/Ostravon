@@ -1,0 +1,124 @@
+{
+  "camera_restored": true,
+  "captures": [
+    {
+      "file": "outside_fixed.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "3ca660476044561e444b3a5e5662fe552c05e80b718afdbf599774dd1fe410da"
+    },
+    {
+      "file": "outside_auto.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "b6e02e8e343b3d6ad122f17a9eda14a563831c82262e0152b95481b76f3ff504"
+    },
+    {
+      "file": "outside_restored.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "cafeb760427e9cc5e16d1961e2bd39eba7c24cbdb0b71de592ed6fca021184b4"
+    },
+    {
+      "file": "inside_fixed.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "31f904eaa7421d7f34b153482fa662e65e017fa1bd5f2ad1a448f751f98c794c"
+    },
+    {
+      "file": "inside_auto.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "1a3435c5324e5f83422bf84d1aa0709d5b0528ea9a6055ce8e1ee3d1fc8cb37c"
+    },
+    {
+      "file": "inside_restored.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "34f20554fbe5b4a5c088b999ca82e9238f7424019857b2d1a9ae1d25d569629b"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "capture_metrics": {
+    "outside": {
+      "mean_rgb": [
+        106.217,
+        77.539,
+        106.218
+      ],
+      "changed_auto_pct": 100.0,
+      "changed_restored_pct": 0.0
+    },
+    "inside": {
+      "mean_rgb": [
+        97.457,
+        130.552,
+        97.519
+      ],
+      "changed_auto_pct": 100.0,
+      "changed_restored_pct": 0.0
+    }
+  }
+}

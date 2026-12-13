@@ -2,6 +2,8 @@ extends RefCounted
 ## Original cloud review. The visible volume and direct terrain treatment share
 ## one linear periodic density field and the same wind phase.
 const Field=preload("res://systems/lighting/cinematic_cloud_field.gd")
+const Volume=preload("res://systems/lighting/cinematic_cloud_volume.gd")
+const CloudProjection=preload("res://systems/lighting/cinematic_cloud_projection.gd")
 const SkyShader=preload("res://systems/lighting/cinematic_cloud_sky.gdshader")
 const NativeShadow=preload("res://systems/lighting/cinematic_cloud_native_shadow.gd")
 const TerrainCloud=preload("res://systems/lighting/cinematic_cloud_terrain.gd")
@@ -15,6 +17,15 @@ var native_shadow:=NativeShadow.new()
 var _native_enabled:=false
 var shadows_enabled:=true
 var animation_enabled:=true
+var wind:=WIND
+var render_steps:=16
+var refined_shape:=false
+var shape_mode:=0
+var _volume_texture:ImageTexture3D
+var projection:=CloudProjection.new()
+var cached_projection:=true
+var soft_projection:=false
+var cinematic_scatter:=false
 var _physical:Sky
 var _sky:Sky
 var _material:ShaderMaterial
@@ -49,6 +60,9 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 	_sun=sun
 	_parent=parent
 	_desktop=desktop
+	if not desktop:
+		refined_shape=false
+		shape_mode=0
 	_physical=env.sky
 	_sky=Sky.new()
 	_sky.resource_local_to_scene=true
@@ -60,7 +74,11 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 	_material.set_shader_parameter("cloud_period_m",PERIOD)
 	_material.set_shader_parameter("cloud_base_m",BASE)
 	_material.set_shader_parameter("cloud_thickness_m",THICKNESS)
-	_material.set_shader_parameter("cloud_steps",16 if desktop else 6)
+	_material.set_shader_parameter("cloud_steps",render_steps if desktop else 6)
+	_material.set_shader_parameter("cloud_refined_shape",refined_shape and desktop)
+	_material.set_shader_parameter("cloud_volume_shape",shape_mode==2)
+	_material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter and desktop)
+	if _volume_texture!=null: _material.set_shader_parameter("cloud_volume",_volume_texture)
 	_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
 	_sky.sky_material=_material
 	active=true
@@ -99,8 +117,22 @@ func set_time(seconds:float)->bool:
 	_set_phase()
 	return true
 
+func set_wind(value:Vector2)->bool:
+	if not value.is_finite() or absf(value.x)>20.0 or absf(value.y)>20.0: return false
+	wind=value
+	_set_phase()
+	return true
+
+func set_render_steps(value:int)->bool:
+	if value not in [8,12,16,24]: return false
+	render_steps=value
+	if active: _material.set_shader_parameter("cloud_steps",value if _desktop else 6)
+	return true
+
 func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
 	if not active or not is_finite(delta) or delta<0.0 or not camera_position.is_finite(): return
+	if shape_mode==2 and cached_projection:
+		_sync_projection()
 	if animation_enabled: _time+=delta
 	_interval+=delta
 	# Bound radiance invalidation instead of coupling it to every camera frame.
@@ -114,7 +146,7 @@ func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
 		if animation_enabled: _set_phase()
 
 func _set_phase()->void:
-	_phase=Field.wind_phase(WIND,_time,PERIOD)
+	_phase=Field.wind_phase(wind,_time,PERIOD)
 	if active:
 		_material.set_shader_parameter("cloud_phase",_phase)
 		_update_terrain()
@@ -123,6 +155,59 @@ func set_shadows(enabled:bool)->void:
 	shadows_enabled=enabled
 	_update_terrain()
 
+func set_refined_shape(enabled:bool)->bool:
+	return set_shape_mode(1 if enabled else 0)
+
+func set_shape_mode(mode:int)->bool:
+	if mode<0 or mode>2 or (mode>0 and not _desktop): return false
+	if mode==2 and _volume_texture==null:
+		var texture:=ImageTexture3D.new()
+		if texture.create(Image.FORMAT_R8,Volume.SIZE,Volume.SIZE,Volume.SIZE,false,Volume.generate())!=OK: return false
+		_volume_texture=texture
+	shape_mode=mode
+	refined_shape=mode>0
+	if active:
+		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
+		_material.set_shader_parameter("cloud_volume_shape",mode==2)
+		if mode==2: _material.set_shader_parameter("cloud_volume",_volume_texture)
+		_sync_volume_shadow()
+	return true
+
+func _sync_volume_shadow()->void:
+	if _native_enabled:
+		native_shadow.set_volume(_volume_texture if shape_mode==2 else null,BASE,THICKNESS)
+	_sync_projection()
+
+func set_cached_projection(enabled:bool)->void:
+	cached_projection=enabled
+	_sync_projection()
+
+func set_soft_projection(enabled:bool)->void:
+	soft_projection=enabled
+	native_shadow.set_soft_projection(enabled)
+
+func set_cinematic_scatter(enabled:bool)->void:
+	cinematic_scatter=enabled and _desktop
+	if active: _material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
+
+func _sync_projection()->void:
+	if not active: return
+	if shape_mode==2 and cached_projection and _desktop and _volume_texture!=null:
+		if not projection.active():
+			projection.start(_parent,_texture,_volume_texture,PERIOD,BASE,THICKNESS)
+		projection.update(_sun.global_basis.z.normalized(),_coverage)
+	else:
+		if _native_enabled: native_shadow.set_projection(null)
+		if _terrain_material!=null: _terrain_material.set_shader_parameter("cloud_projection",null)
+		projection.stop()
+	var map:=projection.texture()
+	if _native_enabled: native_shadow.set_projection(map,projection.published_sun())
+	if _terrain_material!=null:
+		_terrain_material.set_shader_parameter("cloud_cached_projection",map!=null)
+		_terrain_material.set_shader_parameter("cloud_projection",map)
+		_terrain_material.set_shader_parameter("cloud_projection_sun",projection.published_sun())
+		_terrain_material.set_shader_parameter("cloud_base_m",BASE)
+
 func attach_native(terrain_height:Callable,center:Vector2)->bool:
 	if not active: return false
 	if _native_enabled: return true
@@ -130,6 +215,7 @@ func attach_native(terrain_height:Callable,center:Vector2)->bool:
 	if not native_shadow.start(_parent,_texture,PERIOD,BASE+THICKNESS*0.5,terrain_height,center,3,1<<19):
 		return false
 	_native_enabled=true
+	_sync_volume_shadow()
 	_update_terrain()
 	return true
 
@@ -153,6 +239,7 @@ func attach_terrain(mesh:MeshInstance3D)->bool:
 func _update_terrain()->void:
 	if _native_enabled and active:
 		native_shadow.update(_sun.global_basis.z.normalized(),_coverage,_phase,shadows_enabled)
+	_sync_projection()
 	if _terrain_material==null or not active: return
 	_terrain_material.set_shader_parameter("cloud_period_m",PERIOD)
 	_terrain_material.set_shader_parameter("cloud_altitude_m",BASE+THICKNESS*0.5)
@@ -170,6 +257,9 @@ func _restore_terrain()->void:
 
 func state()->Dictionary:
 	return {"active":active,"shadows":shadows_enabled,"animation":animation_enabled,
+		"refined_shape":refined_shape,
+		"shape_mode":shape_mode,
+		"projection":projection.state(),
 		"time":_time,"phase":_phase,"coverage":_coverage,"altitude":BASE+THICKNESS*0.5,"period":PERIOD,
 		"field_sha256":_field_hash,"native":native_shadow.state()}
 
@@ -181,6 +271,7 @@ func stop()->void:
 	if not active: return
 	restore_physical()
 	native_shadow.stop()
+	projection.stop()
 	_native_enabled=false
 	_restore_terrain()
 	_material=null

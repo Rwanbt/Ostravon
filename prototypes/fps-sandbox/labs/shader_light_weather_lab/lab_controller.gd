@@ -1,0 +1,148 @@
+extends RefCounted
+const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
+const Climate=preload("res://systems/lighting/cinematic_climate.gd")
+const Rain=preload("res://systems/lighting/cinematic_rain.gd")
+var climate:=Climate.new()
+var rain:=Rain.new()
+var _climate_elapsed:=0.0
+var settings:Dictionary={}
+var last_error:=""
+var _scene:Node3D
+var _terrain:MeshInstance3D
+var _base_material:ShaderMaterial
+var _base_uniforms:Dictionary={}
+
+func start(scene:Node3D)->bool:
+	if not is_instance_valid(scene) or not scene.landscape_ready: return false
+	_scene=scene
+	_terrain=scene.terrain.get_node_or_null("Landscape") as MeshInstance3D
+	if _terrain==null or not _terrain.material_override is ShaderMaterial: return false
+	_base_material=_terrain.material_override
+	for key in ["normal_strengths","roughness_factors","tile_scales"]:
+		_base_uniforms[key]=_base_material.get_shader_parameter(key)
+	if not climate.attach(scene.stage): return false
+	if not rain.start(scene): return false
+	return apply(Profile.defaults())
+
+func apply(data:Dictionary,restore_phase:bool=false)->bool:
+	last_error=""
+	var checked:=Profile.normalized(data)
+	if checked.is_empty() or not is_instance_valid(_scene) or not _scene.cinematic.active:
+		last_error="Profil invalide ou scène indisponible."
+		return false
+	var previous:=settings.duplicate(true)
+	if not _apply(checked,previous) or (restore_phase and not _scene.cinematic.clouds.set_time(checked.cloud_time)):
+		var reason:=last_error
+		if not previous.is_empty() and not _apply(previous,{}): reason+=" Restauration incomplète."
+		last_error=reason
+		return false
+	settings=checked
+	if restore_phase or previous.is_empty() or not checked.rain_simulation or previous.rain_simulation!=checked.rain_simulation:
+		climate.seed(_manual_soil(checked) if not checked.rain_simulation else checked.wetness,checked.surface_wetness)
+	elif checked.wetness!=previous.wetness or checked.surface_wetness!=previous.surface_wetness:
+		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
+	_publish_climate()
+	_publish_rain()
+	return true
+
+func _apply(data:Dictionary,previous:Dictionary)->bool:
+	if previous.is_empty() or data.preset!=previous.preset:
+		if not _scene.set_cinematic_state(data.preset,0.0): return _fail("Ambiance indisponible.")
+	if previous.is_empty() or data.preset!=previous.preset or Profile.weather_overrides(data)!=Profile.weather_overrides(previous):
+		if not _scene.cinematic.set_manual_overrides(data.preset,Profile.weather_overrides(data)): return _fail("Réglages météo refusés.")
+	if not _apply_clouds(data,previous): return false
+	if not _apply_lighting(data): return false
+	_apply_terrain(data)
+	return true
+
+func _apply_clouds(data:Dictionary,previous:Dictionary)->bool:
+	var clouds=_scene.cinematic.clouds
+	if _scene.clouds_enabled!=data.clouds and not _scene.set_clouds_enabled(data.clouds): return _fail("Nuages indisponibles.")
+	if clouds.shape_mode!=data.cloud_shape and not clouds.set_shape_mode(data.cloud_shape): return _fail("Densité indisponible.")
+	if clouds.cached_projection!=data.cached: clouds.set_cached_projection(data.cached)
+	if clouds.soft_projection!=data.soft_shadows: clouds.set_soft_projection(data.soft_shadows)
+	if clouds.shadows_enabled!=data.cloud_shadows: clouds.set_shadows(data.cloud_shadows)
+	clouds.animation_enabled=data.cloud_animation
+	var wind:=Vector2(data.wind_x,data.wind_z)
+	if clouds.wind!=wind and not clouds.set_wind(wind): return _fail("Vent refusé.")
+	if clouds.render_steps!=data.cloud_steps and not clouds.set_render_steps(data.cloud_steps): return _fail("Qualité des nuages refusée.")
+	if previous.is_empty() or not is_equal_approx(float(data.cloud_time),float(previous.cloud_time)):
+		if not clouds.set_time(data.cloud_time): return _fail("Phase refusée.")
+	if data.clouds:
+		if not _scene.set_native_cloud_shadows(data.receiver==0): return _fail("Projection indisponible.")
+		if _scene.extended_cloud_receivers!=(data.receiver==2) and not _scene.set_extended_cloud_receivers(data.receiver==2): return _fail("Récepteurs PBR indisponibles.")
+	return true
+
+func _apply_lighting(data:Dictionary)->bool:
+	var director=_scene.cinematic
+	if director.key_fill_profile!=data.key_fill and not director.set_key_fill_profile(data.key_fill): return _fail("Modelé indisponible.")
+	if director.depth_profile!=data.depth and not director.set_depth_profile(data.depth): return _fail("Profondeur indisponible.")
+	if director.soft_grade_active()!=data.grade and not director.set_soft_grade(data.grade): return _fail("Étalonnage indisponible.")
+	if _scene.indirect_mode!=data.indirect and not _scene.set_indirect_mode(data.indirect): return _fail("Éclairage indirect indisponible.")
+	if _scene.exposure_meter.mode!=data.exposure_mode and not _scene.set_adaptive_exposure(data.exposure_mode!=0,data.exposure_mode): return _fail("Exposition indisponible.")
+	if _scene.local_fog_enabled!=data.local_fog and not _scene.set_local_fog(data.local_fog): return _fail("Brume indisponible.")
+	if _scene.hdr_output.active()!=data.hdr:
+		if data.hdr:
+			if not _scene.hdr_output.apply(_scene.get_window(),true): return _fail("Demande HDR refusée.")
+		else: _scene.hdr_output.restore()
+	return true
+
+func _apply_terrain(data:Dictionary)->void:
+	var materials:Array[ShaderMaterial]=[_base_material]
+	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
+	var values:Dictionary={"macro_strength":data.macro,"patch_strength":data.patch,"breakup_strength":data.breakup,"breakup_scale_m":data.breakup_scale,
+		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
+	for material in materials:
+		for key in values: material.set_shader_parameter(key,values[key])
+
+func _manual_soil(data:Dictionary)->float:
+	return float(_scene.cinematic.state().profile.wetness) if data.weather_wetness else float(data.wetness)
+
+func _publish_climate()->void:
+	for material in [_base_material,_terrain.material_override]:
+		if material is ShaderMaterial and material.get_shader_parameter("wetness")!=climate.soil:
+			material.set_shader_parameter("wetness",climate.soil)
+	climate.publish(_scene.cloud_receivers,settings.rain_shelter)
+
+func tick(delta:float)->void:
+	if settings.is_empty() or not is_instance_valid(_scene): return
+	rain.tick(delta,_scene.player.first_person_camera.global_position)
+	if settings.rain_simulation:
+		_climate_elapsed+=delta
+		if _climate_elapsed>=0.1:
+			climate.tick(_climate_elapsed,settings.rain_rate,settings.wet_time,settings.dry_time)
+			_climate_elapsed=0.0
+			_publish_climate()
+	var projection=_scene.cinematic.clouds.projection
+	if projection.state().strips!=settings.projection_strips and not projection.state().pending:
+		if not projection.set_strips(settings.projection_strips): last_error="Découpage de projection refusé."
+
+func snapshot()->Dictionary:
+	var result:=settings.duplicate(true)
+	if not result.is_empty(): result.cloud_time=clampf(float(_scene.cinematic.clouds.state().time),0.0,7200.0)
+	if not result.is_empty() and result.rain_simulation:
+		result.wetness=climate.soil
+		result.surface_wetness=climate.surfaces
+	return result
+
+func restore()->void:
+	rain.stop()
+	climate.restore()
+
+func _publish_rain()->void:
+	rain.configure(settings.rain_visible,settings.rain_rate,settings.rain_quality,Vector2(settings.wind_x,settings.wind_z),settings.rain_speed,settings.rain_opacity,settings.rain_shelter)
+	rain.set_light(_scene.sun,_scene.cinematic._env)
+	rain.tick(0.0,_scene.player.first_person_camera.global_position)
+
+func change_preset(data:Dictionary,index:int)->Dictionary:
+	var result:=data.duplicate(true)
+	var defaults:=Profile.defaults(index)
+	if defaults.is_empty(): return {}
+	for key in Profile.WEATHER_NUMBERS: result[key]=defaults[key]
+	for key in Profile.COLORS: result[key]=defaults[key]
+	result.preset=index
+	return result
+
+func _fail(reason:String)->bool:
+	last_error=reason
+	return false

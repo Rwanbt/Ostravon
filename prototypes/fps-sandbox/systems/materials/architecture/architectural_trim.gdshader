@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://systems/materials/architecture/climate_wetness.gdshaderinc"
 
 uniform sampler2D trim_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D trim_normal : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -25,4 +26,13 @@ void fragment() {
 	AO = orm.r;
 	ROUGHNESS = orm.g;
 	METALLIC = orm.b;
+	if (climate_wetness > 0.0) {
+		vec3 world_p=(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz;
+		vec3 world_n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
+		float film=climate_local_film(world_p,world_n);
+		vec3 response=climate_film_response(film,ROUGHNESS,METALLIC);
+		ALBEDO*=response.x;
+		ROUGHNESS=response.y;
+		NORMAL_MAP_DEPTH*=response.z;
+	}
 }

@@ -1,0 +1,46 @@
+{
+	"cases": [
+		{
+			"front_preserved": true,
+			"max_error": 0.0,
+			"pass": true,
+			"pixels_over_threshold": 0,
+			"strips": 2
+		},
+		{
+			"front_preserved": true,
+			"max_error": 0.0,
+			"pass": true,
+			"pixels_over_threshold": 0,
+			"strips": 4
+		},
+		{
+			"front_preserved": true,
+			"max_error": 0.0,
+			"pass": true,
+			"pixels_over_threshold": 0,
+			"strips": 8
+		}
+	],
+	"device": "NVIDIA GeForce RTX 3060",
+	"final": {
+		"completed": 10,
+		"jobs": 10,
+		"pending": false,
+		"published_coverage": 0.67,
+		"ready": true,
+		"size": 512,
+		"strip": 4,
+		"strips": 4,
+		"updates": 12
+	},
+	"projection_timings": [
+		{
+			"available": false,
+			"count": 0,
+			"expected": 16,
+			"strips": 1
+		}
+	],
+	"queue_coalesced": true
+}

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://systems/materials/architecture/climate_wetness.gdshaderinc"
 #include "res://systems/materials/surface_variation_common.gdshaderinc"
 #include "res://systems/materials/architecture/industrial_surface_finish.gdshaderinc"
 
@@ -133,4 +134,13 @@ void fragment() {
 	AO = ao_enabled ? orm.r : 1.0;
 	NORMAL_MAP = normal*0.5+0.5;
 	NORMAL_MAP_DEPTH = output_normal_depth;
+	if (climate_wetness > 0.0) {
+		vec3 world_p=(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz;
+		vec3 world_n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
+		float film=climate_local_film(world_p,world_n);
+		vec3 response=climate_film_response(film,ROUGHNESS,METALLIC);
+		ALBEDO*=response.x;
+		ROUGHNESS=response.y;
+		NORMAL_MAP_DEPTH*=response.z;
+	}
 }

@@ -22,6 +22,35 @@ var _enabled := false
 var _sun_direction := Vector3.UP
 var _coverage := 0.0
 var _phase := Vector2.ZERO
+var _volume_enabled := false
+var _cached := false
+var _projection_texture:Texture2D
+var _soft_projection:=false
+
+func set_soft_projection(enabled:bool)->void:
+	_soft_projection=enabled
+	if is_instance_valid(_material): _material.set_shader_parameter("cloud_soft_projection",enabled)
+
+func set_projection(texture:Texture2D, baked_sun:Vector3=Vector3.ZERO)->bool:
+	if not is_instance_valid(_group): return false
+	_material.set_shader_parameter("cloud_projection_sun",baked_sun)
+	if texture==_projection_texture: return true
+	_projection_texture=texture
+	_cached=texture!=null
+	_material.set_shader_parameter("cloud_cached_projection",_cached)
+	_material.set_shader_parameter("cloud_projection",texture)
+	return true
+
+func set_volume(texture: Texture3D, base: float = 160.0, thickness: float = 100.0) -> bool:
+	if not is_instance_valid(_group): return false
+	if texture != null and (not is_finite(base) or not is_finite(thickness) or thickness <= 0.0): return false
+	_volume_enabled = texture != null
+	_material.set_shader_parameter("cloud_volume_shape", _volume_enabled)
+	if _volume_enabled:
+		_material.set_shader_parameter("cloud_volume", texture)
+		_material.set_shader_parameter("cloud_base_m", base)
+		_material.set_shader_parameter("cloud_thickness_m", thickness)
+	return true
 
 
 ## terrain_height is a pure Callable(x:float,z:float)->float; absent means flat y=0.
@@ -55,6 +84,7 @@ func start(parent: Node3D, texture: Texture2D, period: float, altitude: float, t
 	_material.set_shader_parameter("cloud_field", texture)
 	_material.set_shader_parameter("cloud_period_m", period)
 	_material.set_shader_parameter("cloud_altitude_m", altitude)
+	_material.set_shader_parameter("cloud_soft_projection",_soft_projection)
 	_mesh = PlaneMesh.new()
 	_mesh.size = Vector2.ONE * TILE_SIZE
 	_group = Node3D.new()
@@ -116,6 +146,9 @@ func recenter(center: Vector2) -> bool:
 func state() -> Dictionary:
 	return {
 		"active": is_instance_valid(_group),
+		"volume_enabled": _volume_enabled,
+		"cached_projection": _cached,
+		"soft_projection": _soft_projection,
 		"visible": is_instance_valid(_group) and _group.visible,
 		"tile_count": _group.get_child_count() if is_instance_valid(_group) else 0,
 		"center": _center, "coverage": _coverage, "phase": _phase,
@@ -138,6 +171,9 @@ func stop() -> void:
 	_mesh = null
 	_height_at = Callable()
 	_enabled = false
+	_volume_enabled = false
+	_cached = false
+	_projection_texture = null
 	_coverage = 0.0
 	_phase = Vector2.ZERO
 	_sun_direction = Vector3.UP

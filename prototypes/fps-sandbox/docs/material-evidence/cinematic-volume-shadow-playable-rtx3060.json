@@ -1,0 +1,173 @@
+{
+  "captures": [
+    {
+      "file": "view_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "7f623e4fa8ac00204673573d2b4272d85f23c5f548564291d30f80aa5d59caf4"
+    },
+    {
+      "file": "view_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "4e912e70666bcef4559164c60bab50090e157e40fafd043ab728f2c9de77b7a3"
+    },
+    {
+      "file": "view_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "a23ee8dd230f8bf48eeea5ed2b08ac111b3c745f5579d24acf474d04c686b509"
+    },
+    {
+      "file": "view_0_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "adaccae784263d864a8bfbf062ff4c037d51a812d06dc855dd0f36144f708067"
+    },
+    {
+      "file": "view_1_0.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e694714d8e041e7f69d452caebe7190d0e011566c45966be73d8d3bba7cc246b"
+    },
+    {
+      "file": "view_1_1.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "0023f55511746ace991dd4886d420e01e19fe698b166deae3c4b3edde521ad76"
+    },
+    {
+      "file": "view_1_2.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "9e0bf37a61abcfea01899ae163a173675c952bebd64b9c5b5083ce1fafb302ef"
+    },
+    {
+      "file": "view_1_3.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "5bd7c21faf2af866d1c8c6eadd2886d93af0c4e72dafcd01fdeb07755be85071"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "sky_preserved": true,
+  "timings": [
+    {
+      "count": 120,
+      "mode": 1,
+      "p50_ms": 4.89699983596802,
+      "p95_ms": 5.60400009155273,
+      "p99_ms": 5.65500020980835
+    },
+    {
+      "count": 120,
+      "mode": 2,
+      "p50_ms": 6.91800022125244,
+      "p95_ms": 7.10900020599365,
+      "p99_ms": 7.16400003433228
+    },
+    {
+      "count": 120,
+      "mode": 3,
+      "p50_ms": 4.80100011825562,
+      "p95_ms": 5.27500009536743,
+      "p99_ms": 5.43400001525879
+    }
+  ],
+  "capture_metrics": [
+    {
+      "view": 0,
+      "reference_vs_off_pct": 46.905,
+      "volume_vs_off_pct": 43.215,
+      "volume_vs_reference_pct": 27.248,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        121.979,
+        106.148,
+        109.096,
+        106.14
+      ]
+    },
+    {
+      "view": 1,
+      "reference_vs_off_pct": 0.0,
+      "volume_vs_off_pct": 0.0,
+      "volume_vs_reference_pct": 0.0,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        97.543,
+        97.585,
+        97.597,
+        97.601
+      ]
+    }
+  ]
+}

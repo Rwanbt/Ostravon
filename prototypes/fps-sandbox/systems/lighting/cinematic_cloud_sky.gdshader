@@ -17,11 +17,16 @@ uniform vec3 cloud_sun_direction = vec3(0.0);
 // Caller updates the world-space camera origin at a bounded cadence.
 // The radiance cubemap always uses the world origin.
 uniform vec3 cloud_camera_origin = vec3(0.0);
+uniform bool cloud_refined_shape = false;
+uniform bool cloud_volume_shape = false;
+uniform bool cloud_cinematic_scatter = false;
+uniform sampler3D cloud_volume : repeat_enable, filter_linear;
+#include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
 
 const float COVERAGE_FEATHER = 0.12;
 const float MAX_CLOUD_DISTANCE = 3000.0;
-const float EXTINCTION_PER_METER = 0.075;
-const int MAX_VIEW_STEPS = 48;
+const float EXTINCTION_PER_METER = CLOUD_EXTINCTION_PER_METER;
+const int MAX_VIEW_STEPS = 72;
 
 float field_density(vec2 world_xz) {
 	float coverage = clamp(cloud_coverage, 0.0, 1.0);
@@ -30,14 +35,40 @@ float field_density(vec2 world_xz) {
 	return smoothstep(threshold, threshold + COVERAGE_FEATHER, field);
 }
 
+// Orthogonal slices of the periodic field remove the extrusion-like vertical
+// correlation of a single horizontal density map. The original footprint
+// still limits the volume so the existing projected shadow remains relevant.
+float refined_density(vec3 position, float height_fraction, float horizontal) {
+	vec3 p = position / max(cloud_period_m, 1.0);
+	p.xz += cloud_phase;
+	vec2 drift = vec2(0.052, -0.037) * (height_fraction - 0.5);
+	float body = field_density(position.xz + drift * cloud_period_m);
+	float a = textureLod(cloud_field, p.xy * 8.0 + vec2(0.27, 0.43), 0.0).r;
+	float b = textureLod(cloud_field, p.zy * 8.0 + vec2(0.61, 0.18), 0.0).r;
+	float c = textureLod(cloud_field, p.xz * 19.0 + height_fraction * vec2(0.71, -0.63), 0.0).r;
+	float billow = a * 0.42 + b * 0.42 + c * 0.16;
+	float bottom = 0.03 + (1.0 - body) * 0.19 + (billow - 0.5) * 0.13;
+	float top = 0.38 + body * 0.58 + (billow - 0.5) * 0.22;
+	float envelope = smoothstep(bottom, bottom + 0.22, height_fraction)
+		* (1.0 - smoothstep(top * 0.62, top, height_fraction));
+	float erosion = smoothstep(0.04, 0.40, body + (billow - 0.55) * 0.65);
+	return horizontal * envelope * erosion * mix(0.65, 1.25, billow);
+}
+
 float volume_density(vec3 world_position, float thickness) {
 	float height_fraction = (world_position.y - cloud_base_m) / thickness;
 	if (height_fraction <= 0.0 || height_fraction >= 1.0) {
 		return 0.0;
 	}
+	if (cloud_volume_shape) {
+		return cloud_density_3d(world_position,thickness);
+	}
 	float horizontal = field_density(world_position.xz);
 	if (horizontal <= 0.001) {
 		return 0.0;
+	}
+	if (cloud_refined_shape) {
+		return refined_density(world_position, height_fraction, horizontal);
 	}
 	// Reuse the periodic field at a finer scale for continuous billows.
 	// It shapes the vertical envelope only: the shadow's base footprint
@@ -82,6 +113,12 @@ float sunlight_transmission(vec3 position, vec3 sun, float thickness, float loca
 		* light_distance * (local_density * 0.18 + density_near * 0.42 + density_far * 0.40));
 }
 
+// Henyey-Greenstein phase relative to isotropic scattering; a bounded
+// two-lobe approximation, not a full multiple-scattering transport solver.
+float relative_phase(float cosine, float g) {
+	return (1.0-g*g)/pow(max(1.0+g*g-2.0*g*cosine,0.001),1.5);
+}
+
 vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_energy, int steps, bool adaptive) {
 	float thickness = max(cloud_thickness_m, 1.0);
 	// The horizontal limit and fade avoid both a singularity and a visible
@@ -105,12 +142,18 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 	float span = exit_distance - entry;
 	float step_length = span / float(steps);
 	int max_steps = steps;
+	float sample_offset = 0.5;
 	if (adaptive) {
-		// Target a constant metric interval through the slab. Long
-		// oblique rays spend more samples, capped at 48. A fractional
-		// final interval avoids jumps when the integer sample count changes.
-		step_length = max(thickness / float(steps), span / float(MAX_VIEW_STEPS));
-		max_steps = MAX_VIEW_STEPS;
+		// Keep the reference cost unchanged. The detailed profile uses more
+		// samples plus a deterministic direction-space offset to break bands.
+		max_steps = cloud_refined_shape ? MAX_VIEW_STEPS : 48;
+		float target_steps = cloud_refined_shape ? 28.0 : float(steps);
+		step_length = max(thickness / target_steps, span / float(max_steps));
+		if (cloud_refined_shape) {
+			vec3 cell = floor(ray * 2048.0);
+			float noise = fract(52.9829189 * fract(dot(cell, vec3(0.06711056, 0.00583715, 0.01382471))));
+			sample_offset = mix(0.16, 0.84, noise);
+		}
 	}
 	float transmission = 1.0;
 	vec3 radiance = vec3(0.0);
@@ -124,14 +167,37 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 		if (index >= max_steps || interval <= 0.0 || transmission < 0.015) {
 			break;
 		}
-		vec3 position = origin + ray * (entry + distance_along + interval * 0.5);
+		vec3 position = origin + ray * (entry + distance_along + interval * sample_offset);
 		float density = volume_density(position, thickness);
 		if (density > 0.001) {
 			float opacity = 1.0 - exp(-density * EXTINCTION_PER_METER * cloud_strength * interval);
 			float light = sunlight_transmission(position, sun, thickness, density);
 			vec3 direct = sun_color * min(sun_energy, 2.0) * sun_visible
 				* (0.34 + forward_glow) * light;
-			radiance += transmission * opacity * (ambient + direct);
+			vec3 sample_ambient = ambient;
+			if (cloud_refined_shape) {
+				float height = clamp((position.y - cloud_base_m) / thickness, 0.0, 1.0);
+				// A bounded approximation of top-down skylight and multiple scattering.
+				sample_ambient *= mix(0.72, 1.24, height);
+				direct += sun_color * min(sun_energy, 2.0) * sun_visible * 0.065 * sqrt(light);
+			}
+			if (cloud_cinematic_scatter) {
+				float cosine=dot(ray,sun);
+				float phase=clamp(0.82*relative_phase(cosine,0.55)+0.18*relative_phase(cosine,-0.22),0.25,2.4);
+				// Effective secondary scattering: weaker extinction and a broader lobe.
+				float diffuse_light=pow(max(light,0.0),0.35);
+				vec3 solar=sun_color*min(sun_energy,2.0)*sun_visible;
+				direct=solar*(0.30*phase*light+0.13*diffuse_light);
+				float height=clamp((position.y-cloud_base_m)/thickness,0.0,1.0);
+				sample_ambient=ambient*mix(0.70,1.22,height);
+				// Aerial perspective between camera and cloud: in-scattered sky
+				// light reduces distant contrast without a full-screen filter.
+				float air=exp(-0.00055*(entry+distance_along));
+				vec3 air_light=clear_atmosphere(ray,sun,sun_color,sun_energy);
+				sample_ambient=mix(air_light,sample_ambient,air);
+				direct*=air;
+			}
+			radiance += transmission * opacity * (sample_ambient + direct);
 			transmission *= 1.0 - opacity;
 		}
 	}

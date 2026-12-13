@@ -1,0 +1,20 @@
+{
+	"cases": [
+		{
+			"case": "low",
+			"changed_fraction": 0.0,
+			"opacity": 0.0,
+			"pass": true,
+			"updates": 1
+		},
+		{
+			"case": "high",
+			"changed_fraction": 0.0,
+			"opacity": 0.99755859375,
+			"pass": true,
+			"updates": 1
+		}
+	],
+	"device": "NVIDIA GeForce RTX 3060",
+	"passed": true
+}

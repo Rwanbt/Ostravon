@@ -42,6 +42,16 @@ func _run()->void:
 	check(variant!=base and variant.shader!=base.shader,"Native terrain shader preserved")
 	check(is_equal_approx(variant.get_shader_parameter("macro_strength"),0.32),"Base parameters preserved")
 	check(c._material.get_shader_parameter("cloud_field")==variant.get_shader_parameter("cloud_field"),"One shared texture")
+	var footprint:String=c.state().field_sha256
+	check(c.set_refined_shape(true) and c._material.get_shader_parameter("cloud_refined_shape"),"Refined shape selectable")
+	check(c.state().field_sha256==footprint and world.environment.sky==sky and mesh.material_override==variant,"Shared resources unaffected")
+	check(c.set_refined_shape(false) and not c._material.get_shader_parameter("cloud_refined_shape"),"Reference shape restored")
+	check(c.set_shape_mode(2) and c.state().shape_mode==2,"Volume mode available")
+	var volume:ImageTexture3D=c._volume_texture
+	check(volume!=null and c._material.get_shader_parameter("cloud_volume")==volume,"Volume bound to sky")
+	check(not c.set_shape_mode(3) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	check(c.set_shape_mode(0) and c.set_shape_mode(2) and c._volume_texture==volume,"Volume reused")
+	check(c.set_shape_mode(0) and c.state().field_sha256==footprint,"Volume reference restored")
 	check(c.set_time(0.0) and c.state().phase==Vector2.ZERO,"Origin phase")
 	check(c.set_time(40.0) and c.state().phase!=Vector2.ZERO,"Wind phase")
 	check(c._material.get_shader_parameter("cloud_phase")==variant.get_shader_parameter("cloud_phase"),"Synchronized phase")

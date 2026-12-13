@@ -3,16 +3,25 @@ extends "res://labs/material_lab/industrial_playable.gd"
 const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
 const Details=preload("res://labs/material_lab/cinematic_landscape_details.gd")
 const BounceBalance=preload("res://systems/lighting/cinematic_bounce_balance.gd")
+const LocalBounce=preload("res://systems/lighting/cinematic_local_bounce.gd")
 const Indirect=preload("res://systems/lighting/cinematic_indirect.gd")
 const LocalFog=preload("res://systems/lighting/cinematic_local_fog.gd")
+const Exposure=preload("res://systems/lighting/cinematic_exposure.gd")
+const HdrOutput=preload("res://systems/lighting/cinematic_hdr_output.gd")
+const CloudReceivers=preload("res://systems/lighting/cinematic_cloud_receivers.gd")
 const OUTDOOR_SPAWN:=Vector2(-16,15)
 var landscape_ready:=false
 var indirect:=Indirect.new()
 var balanced_bounce:=BounceBalance.new()
+var local_bounce:=LocalBounce.new()
 var indirect_mode:=0
+var exposure_meter:=Exposure.new()
+var hdr_output:=HdrOutput.new()
 var native_cloud_shadows:=true
+var extended_cloud_receivers:=false
+var cloud_receivers:=CloudReceivers.new()
 var _light_masks:Dictionary={}
-const INDIRECT_NAMES:=["OFF","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR"]
+const INDIRECT_NAMES:=["OFF","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","REBONDS LOCAUX","REBONDS + SSIL"]
 var terrain:Node3D
 var details:Node3D
 var local_fog_enabled:=true
@@ -81,10 +90,66 @@ func _refresh_notice()->void:
 	super._refresh_notice()
 	if is_instance_valid(_notice):
 		_notice.text+="   F11 : brume "+("ON" if local_fog_enabled else "OFF")+"   F12 : nuages "+("ON" if clouds_enabled else "OFF")+"   F5 : "+INDIRECT_NAMES[indirect_mode]
+		_notice.text+="   Maj+F10 : expo "+(["FIXE/ZONE","AUTO DOUX","AUTO LARGE"][exposure_meter.mode] if exposure_meter.active() else "FIXE/ZONE")
+		_notice.text+="   Ctrl+F10 : étalonnage "+("DOUX" if cinematic.soft_grade_active() else "RÉF")
+		_notice.text+="   Maj+F12 : nuages "+["RÉF","DÉTAIL","VOLUME 3D"][cinematic.clouds.shape_mode]
+		_notice.text+="   Ctrl+F12 : ombre "+("DIFFUSE" if cinematic.clouds.soft_projection else "NETTE")+"   Ctrl+F11 : profondeur "+("ON" if cinematic.depth_profile else "OFF")
+		var hdr:=HdrOutput.capabilities(get_window())
+		_notice.text+="   Maj+F11 : HDR "+("ACTIF" if hdr.get("enabled",false) else ("SDR (repli)" if hdr_output.active() else "RÉF"))
+		_notice.text+="   Ctrl+Maj+F12 : projection "+("CACHE" if cinematic.clouds.cached_projection else "DIRECTE")
+		_notice.text+="   Ctrl+Maj+F11 : récepteur "+("NATIF" if native_cloud_shadows else ("PBR CONTINU" if extended_cloud_receivers else "TERRAIN CONTINU"))
+		_notice.text+="   Ctrl+F5 : lumière "+("MODELÉ" if cinematic.key_fill_profile else "RÉF")
 
 func _unhandled_key_input(event:InputEvent)->void:
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.physical_keycode==KEY_F5:
+		cinematic.set_key_fill_profile(not cinematic.key_fill_profile)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.shift_pressed and event.physical_keycode==KEY_F11:
+		if native_cloud_shadows: set_native_cloud_shadows(false)
+		elif not extended_cloud_receivers: set_extended_cloud_receivers(true)
+		else: set_native_cloud_shadows(true)
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.shift_pressed and event.physical_keycode==KEY_F12:
+		cinematic.clouds.set_cached_projection(not cinematic.clouds.cached_projection)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and not event.ctrl_pressed and event.physical_keycode==KEY_F11:
+		if hdr_output.active(): hdr_output.restore()
+		else: hdr_output.apply(get_window(),RenderingServer.get_current_rendering_method()=="forward_plus")
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.physical_keycode==KEY_F12:
+		cinematic.clouds.set_soft_projection(not cinematic.clouds.soft_projection)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.physical_keycode==KEY_F11:
+		cinematic.set_depth_profile(not cinematic.depth_profile)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F12 and event.shift_pressed:
+		cinematic.clouds.set_shape_mode((cinematic.clouds.shape_mode+1)%3)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F10 and event.ctrl_pressed:
+		cinematic.set_soft_grade(not cinematic.soft_grade_active())
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F10 and event.shift_pressed:
+		var next_mode: int=(exposure_meter.mode+1)%3 if exposure_meter.active() else Exposure.Mode.COMFORT
+		set_adaptive_exposure(next_mode!=Exposure.Mode.FIXED,next_mode)
+		get_viewport().set_input_as_handled()
+		return
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F5:
-		set_indirect_mode((indirect_mode+1)%6)
+		set_indirect_mode((indirect_mode+1)%INDIRECT_NAMES.size())
 		get_viewport().set_input_as_handled()
 		return
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F11:
@@ -99,6 +164,9 @@ func _unhandled_key_input(event:InputEvent)->void:
 
 func set_cinematic_state(index:int,seconds:float=2.5)->bool:
 	if index<0:
+		cloud_receivers.restore()
+		extended_cloud_receivers=false
+		exposure_meter.restore()
 		set_indirect_mode(0)
 		_set_cloud_light_masks(false)
 	var ok:=super.set_cinematic_state(index,seconds)
@@ -109,9 +177,21 @@ func set_cinematic_state(index:int,seconds:float=2.5)->bool:
 			clouds_enabled=false
 	return ok
 
+func set_adaptive_exposure(enabled:bool,profile:int=Exposure.Mode.COMFORT)->bool:
+	if not enabled:
+		exposure_meter.restore()
+		_refresh_notice()
+		return true
+	if not landscape_ready or not cinematic.active: return false
+	if profile not in [Exposure.Mode.COMFORT,Exposure.Mode.WIDE]: return false
+	var ok:=exposure_meter.select(profile) if exposure_meter.active() else exposure_meter.apply(player.first_person_camera,RenderingServer.get_current_rendering_method()=="forward_plus",profile)
+	_refresh_notice()
+	return ok
+
 func set_indirect_mode(mode:int)->bool:
 	if mode<0 or mode>=INDIRECT_NAMES.size(): return false
 	if mode==0:
+		local_bounce.restore()
 		balanced_bounce.restore()
 		indirect.restore()
 		indirect_mode=0
@@ -124,9 +204,17 @@ func set_indirect_mode(mode:int)->bool:
 	if world==null: return false
 	var desktop:=RenderingServer.get_current_rendering_method()=="forward_plus"
 	if not desktop: return false
+	local_bounce.restore()
 	balanced_bounce.restore()
 	indirect.restore()
-	var ok:=balanced_bounce.apply(world.environment,mode==5,desktop) if mode>=4 else indirect.apply(world.environment,mode,desktop)
+	var ok:bool
+	if mode>=6:
+		ok=local_bounce.start(stage,desktop)
+		if ok and mode==7: ok=balanced_bounce.apply(world.environment,false,desktop)
+		if ok: local_bounce.tick(0.1,sun,world.environment,cinematic.clouds)
+		else: local_bounce.restore()
+	else:
+		ok=balanced_bounce.apply(world.environment,mode==5,desktop) if mode>=4 else indirect.apply(world.environment,mode,desktop)
 	indirect_mode=mode if ok else 0
 	_refresh_notice()
 	return ok
@@ -159,10 +247,47 @@ func _activate_clouds()->bool:
 		return false
 	return true
 
+## Explicit terrain-only comparison: never combine its direct attenuation
+## with native cloud casters. Other meshes keep their ordinary lighting.
+func set_native_cloud_shadows(enabled:bool)->bool:
+	if not landscape_ready or not cinematic.active or not clouds_enabled: return false
+	if native_cloud_shadows==enabled: return true
+	if enabled:
+		cloud_receivers.restore()
+		extended_cloud_receivers=false
+	var previous:=native_cloud_shadows
+	native_cloud_shadows=enabled
+	if not enabled: _set_cloud_light_masks(false)
+	if not _activate_clouds():
+		native_cloud_shadows=previous
+		_activate_clouds()
+		return false
+	_refresh_notice()
+	return true
+
+func set_extended_cloud_receivers(enabled:bool)->bool:
+	if not enabled:
+		cloud_receivers.restore()
+		extended_cloud_receivers=false
+		_refresh_notice()
+		return true
+	if not landscape_ready or not cinematic.active or not clouds_enabled or native_cloud_shadows or RenderingServer.get_current_rendering_method()!="forward_plus": return false
+	if extended_cloud_receivers: return true
+	if not cloud_receivers.attach(stage,details):
+		cloud_receivers.restore()
+		return false
+	extended_cloud_receivers=true
+	cloud_receivers.update(cinematic.clouds)
+	_refresh_notice()
+	return true
+
 func set_clouds_enabled(enabled:bool)->bool:
 	if enabled and not cinematic.active: return false
 	if not (_activate_clouds() if enabled else cinematic.set_clouds(self,false)): return false
-	if not enabled: _set_cloud_light_masks(false)
+	if not enabled:
+		cloud_receivers.restore()
+		extended_cloud_receivers=false
+		_set_cloud_light_masks(false)
 	clouds_enabled=enabled
 	_refresh_notice()
 	return true
@@ -191,9 +316,15 @@ func _update_local_fog()->void:
 
 func _process(delta:float)->void:
 	super._process(delta)
+	if local_bounce.active() and cinematic.active: local_bounce.tick(delta,sun,cinematic._env,cinematic.clouds)
+	if extended_cloud_receivers: cloud_receivers.update(cinematic.clouds)
 	_update_local_fog()
 
 func _exit_tree()->void:
+	local_bounce.restore()
+	cloud_receivers.restore()
+	hdr_output.restore()
+	exposure_meter.restore()
 	_set_cloud_light_masks(false)
 	balanced_bounce.restore()
 	indirect.restore()

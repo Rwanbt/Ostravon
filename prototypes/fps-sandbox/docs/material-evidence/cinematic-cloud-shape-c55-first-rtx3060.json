@@ -1,0 +1,111 @@
+{
+	"captures": [
+		{
+			"file": "weather_0_0.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "583d4c61432fb07283228b5e9babdbd555efaeb7e3fbe93db9fceefacb93c012"
+		},
+		{
+			"file": "weather_0_1.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "32a26adb86d3a71a42a94255320115a65747bf41dc0970c83d11b314349e6c83"
+		},
+		{
+			"file": "weather_0_2.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "1130a72ce80fdd2dc1cf333165d62eca450861ae38c301cad0874d37c987bb47"
+		},
+		{
+			"file": "weather_1_0.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "262c3fdb8511063ea451564c427ec4cb003db8c7df0536f31ff0b212a5f75a7a"
+		},
+		{
+			"file": "weather_1_1.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "7c461462d89985326ce46e5c727c2f4ae80f6041d2e2ae96a8cf985298d5b5d7"
+		},
+		{
+			"file": "weather_1_2.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "37c2788a06c4aabe07d8046280b0bd96efd2024eef7a4f404ac6312147d0e592"
+		},
+		{
+			"file": "weather_2_0.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "cfcaf0e8bf00e6f5e23b2c4044a9b92f205b6a40a592ec917dfaa89e7b7422a5"
+		},
+		{
+			"file": "weather_2_1.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "c2d1d463812bd6a2c0e0e676b39e6065a623ed9599be8c156eeaed584c0b0e5c"
+		},
+		{
+			"file": "weather_2_2.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "6d9edf4949f8e09ae756325650f0cd8856a5845c43c9d7b335de5013b8cbaf06"
+		}
+	],
+	"completed": true,
+	"device": "NVIDIA GeForce RTX 3060",
+	"shared_footprint_preserved": true,
+	"timings": [
+		{
+			"count": 120,
+			"mode": 0,
+			"p50_ms": 4.80399990081787,
+			"p95_ms": 5.18599987030029,
+			"p99_ms": 11.5089998245239
+		},
+		{
+			"count": 120,
+			"mode": 1,
+			"p50_ms": 4.94700002670288,
+			"p95_ms": 5.76700019836426,
+			"p99_ms": 7.03499984741211
+		},
+		{
+			"count": 120,
+			"mode": 2,
+			"p50_ms": 4.48600006103516,
+			"p95_ms": 5.19600009918213,
+			"p99_ms": 6.09800004959106
+		}
+	]
+}

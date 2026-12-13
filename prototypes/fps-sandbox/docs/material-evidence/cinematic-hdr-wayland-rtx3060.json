@@ -1,0 +1,34 @@
+{
+	"before": {
+		"display_driver": "Wayland",
+		"enabled": false,
+		"hdr_2d": false,
+		"output_max_linear": 1.0,
+		"renderer": "forward_plus",
+		"requested": false,
+		"supported": false
+	},
+	"checks": {
+		"request_applied": true,
+		"sdr_fallback": true,
+		"state_restored": true
+	},
+	"requested": {
+		"display_driver": "Wayland",
+		"enabled": false,
+		"hdr_2d": false,
+		"output_max_linear": 1.0,
+		"renderer": "forward_plus",
+		"requested": true,
+		"supported": false
+	},
+	"restored": {
+		"display_driver": "Wayland",
+		"enabled": false,
+		"hdr_2d": false,
+		"output_max_linear": 1.0,
+		"renderer": "forward_plus",
+		"requested": false,
+		"supported": false
+	}
+}

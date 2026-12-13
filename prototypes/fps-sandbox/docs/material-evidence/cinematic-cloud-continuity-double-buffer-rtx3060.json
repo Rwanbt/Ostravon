@@ -1,0 +1,2163 @@
+{
+  "captures": [
+    {
+      "file": "receiver_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "8a058c864ea10b993b379ba80273a3436c85e7d82814e0eb4b85dc21332047ab"
+    },
+    {
+      "file": "receiver_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "fbc4876d392af549be4e9ed2c81369c1bc39ff49dbcbe9d05eec511f6aace3c6"
+    },
+    {
+      "file": "receiver_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "da26f3be6096f6eccedf61d9ed5874b8516caad1e15d68b1b145557f00f21695"
+    },
+    {
+      "file": "receiver_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "9337fc8859e16669c45c0ba7a59bffdca4a1b0331336e002d25edc53917b276c"
+    },
+    {
+      "file": "receiver_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "10be2330c5f7da3666904184879c411bd283923cbf33c8688ccbbc894be8df86"
+    },
+    {
+      "file": "weather_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "d73592d1707c2bc16e0e9d11a1368beeeccea7319ff9fa2f93380b290b7a09f2"
+    },
+    {
+      "file": "weather_50.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "f53cf9358329baeb0694ec30514c9a60cf614be661ecc5a527cbc4a6a6572f1b"
+    },
+    {
+      "file": "weather_100.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "da170908b628f5cf3a2715f2e0d57032376297443fffb31bfd0b1d01bf0c343e"
+    },
+    {
+      "file": "weather_150.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "0450a4393cb7a35de931f516a1c988b4836821ea85e7fc2fb2540011eba278de"
+    },
+    {
+      "file": "weather_final.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "26cbba8686233327aa44746c3a69444cfec954afcfa597e94b984aa1e7923398"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "final_cache": {
+    "completed": 26,
+    "pending": false,
+    "ready": true,
+    "size": 512,
+    "updates": 26
+  },
+  "initial_updates": 1,
+  "timings": [
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 6.83300018310547,
+      "p95_ms": 8.35200023651123,
+      "p99_ms": 9.00300025939941
+    },
+    {
+      "count": 60,
+      "mode": 1,
+      "p50_ms": 7.05200004577637,
+      "p95_ms": 7.45699977874756,
+      "p99_ms": 7.87900018692017
+    },
+    {
+      "count": 60,
+      "mode": 2,
+      "p50_ms": 4.11199998855591,
+      "p95_ms": 4.3899998664856,
+      "p99_ms": 4.47200012207031
+    },
+    {
+      "count": 60,
+      "mode": 3,
+      "p50_ms": 5.23999977111816,
+      "p95_ms": 7.31199979782104,
+      "p99_ms": 8.11100006103516
+    },
+    {
+      "count": 60,
+      "mode": 4,
+      "p50_ms": 4.24900007247925,
+      "p95_ms": 4.96199989318848,
+      "p99_ms": 5.92700004577637
+    }
+  ],
+  "weather_frames": [
+    {
+      "completed": 1,
+      "coverage": 0.43,
+      "gpu_ms": 4.17000007629395,
+      "ms": 39,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 1
+    },
+    {
+      "completed": 7,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 4.76800012588501,
+      "ms": 1774,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 4.68900012969971,
+      "ms": 1793,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 4.70300006866455,
+      "ms": 1813,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 4.29199981689453,
+      "ms": 1821,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 4.72399997711182,
+      "ms": 1830,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.487325832091263,
+      "gpu_ms": 5.19199991226196,
+      "ms": 1842,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 8
+    },
+    {
+      "completed": 8,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.44399976730347,
+      "ms": 1865,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.37799978256226,
+      "ms": 1887,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.42700004577637,
+      "ms": 1902,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.65700006484985,
+      "ms": 1917,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.89599990844727,
+      "ms": 1940,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.500968613082041,
+      "gpu_ms": 4.7810001373291,
+      "ms": 1951,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 9
+    },
+    {
+      "completed": 9,
+      "coverage": 0.514425962306255,
+      "gpu_ms": 4.63700008392334,
+      "ms": 1986,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 10
+    },
+    {
+      "completed": 10,
+      "coverage": 0.514425962306255,
+      "gpu_ms": 5.01399993896484,
+      "ms": 2000,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 10
+    },
+    {
+      "completed": 10,
+      "coverage": 0.514425962306255,
+      "gpu_ms": 5.17700004577637,
+      "ms": 2053,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 10
+    },
+    {
+      "completed": 10,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.39599990844727,
+      "ms": 2072,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.51599979400635,
+      "ms": 2077,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.64300012588501,
+      "ms": 2118,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.53800010681152,
+      "ms": 2135,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.62799978256226,
+      "ms": 2151,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.528715296468557,
+      "gpu_ms": 4.66699981689453,
+      "ms": 2166,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 11
+    },
+    {
+      "completed": 11,
+      "coverage": 0.544929740123445,
+      "gpu_ms": 4.66099977493286,
+      "ms": 2199,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 12
+    },
+    {
+      "completed": 12,
+      "coverage": 0.544929740123445,
+      "gpu_ms": 4.68400001525879,
+      "ms": 2226,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 12
+    },
+    {
+      "completed": 12,
+      "coverage": 0.544929740123445,
+      "gpu_ms": 4.82000017166138,
+      "ms": 2270,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 12
+    },
+    {
+      "completed": 12,
+      "coverage": 0.560385865961041,
+      "gpu_ms": 4.66099977493286,
+      "ms": 2307,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 13
+    },
+    {
+      "completed": 13,
+      "coverage": 0.560385865961041,
+      "gpu_ms": 4.42199993133545,
+      "ms": 2333,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 13
+    },
+    {
+      "completed": 13,
+      "coverage": 0.560385865961041,
+      "gpu_ms": 4.45599985122681,
+      "ms": 2357,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 13
+    },
+    {
+      "completed": 13,
+      "coverage": 0.560385865961041,
+      "gpu_ms": 4.43599987030029,
+      "ms": 2398,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 13
+    },
+    {
+      "completed": 13,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 4.67899990081787,
+      "ms": 2411,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 4.46700000762939,
+      "ms": 2420,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 4.74599981307983,
+      "ms": 2458,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 4.71099996566772,
+      "ms": 2471,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 8.33899974822998,
+      "ms": 2489,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.579436351179077,
+      "gpu_ms": 4.7020001411438,
+      "ms": 2514,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 14
+    },
+    {
+      "completed": 14,
+      "coverage": 0.596809401080271,
+      "gpu_ms": 4.48000001907349,
+      "ms": 2534,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 15
+    },
+    {
+      "completed": 15,
+      "coverage": 0.596809401080271,
+      "gpu_ms": 4.64300012588501,
+      "ms": 2549,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 15
+    },
+    {
+      "completed": 15,
+      "coverage": 0.596809401080271,
+      "gpu_ms": 4.51100015640259,
+      "ms": 2567,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 15
+    },
+    {
+      "completed": 15,
+      "coverage": 0.596809401080271,
+      "gpu_ms": 4.51399993896484,
+      "ms": 2583,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 15
+    },
+    {
+      "completed": 15,
+      "coverage": 0.596809401080271,
+      "gpu_ms": 4.88700008392334,
+      "ms": 2618,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 15
+    },
+    {
+      "completed": 15,
+      "coverage": 0.61224322569646,
+      "gpu_ms": 4.4850001335144,
+      "ms": 2633,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 16
+    },
+    {
+      "completed": 16,
+      "coverage": 0.61224322569646,
+      "gpu_ms": 4.70300006866455,
+      "ms": 2667,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 16
+    },
+    {
+      "completed": 16,
+      "coverage": 0.61224322569646,
+      "gpu_ms": 4.75500011444092,
+      "ms": 2686,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 16
+    },
+    {
+      "completed": 16,
+      "coverage": 0.61224322569646,
+      "gpu_ms": 4.55700016021729,
+      "ms": 2701,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 16
+    },
+    {
+      "completed": 16,
+      "coverage": 0.61224322569646,
+      "gpu_ms": 4.95800018310547,
+      "ms": 2852,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 16
+    },
+    {
+      "completed": 16,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.91599988937378,
+      "ms": 2870,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 17,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.89799976348877,
+      "ms": 2880,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 17,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.72399997711182,
+      "ms": 2918,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 17,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.81400012969971,
+      "ms": 2937,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 17,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.76000022888184,
+      "ms": 2951,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 17,
+      "coverage": 0.643250789603277,
+      "gpu_ms": 4.74300003051758,
+      "ms": 2967,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 17
+    },
+    {
+      "completed": 24,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 4.48299980163574,
+      "ms": 4401,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 4.15899991989136,
+      "ms": 4413,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 10.7220001220703,
+      "ms": 4425,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 6.62099981307983,
+      "ms": 4432,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 4.25500011444092,
+      "ms": 4449,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 4.20800018310547,
+      "ms": 4466,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.729217145144216,
+      "gpu_ms": 4.21999979019165,
+      "ms": 4482,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 25
+    },
+    {
+      "completed": 25,
+      "coverage": 0.73,
+      "gpu_ms": 4.21000003814697,
+      "ms": 4531,
+      "native_cached": true,
+      "pending": true,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.18400001525879,
+      "ms": 4547,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.66599988937378,
+      "ms": 4564,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.94399976730347,
+      "ms": 4580,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.95900011062622,
+      "ms": 4614,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.88299989700317,
+      "ms": 4631,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.69799995422363,
+      "ms": 4647,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.55299997329712,
+      "ms": 4664,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.65000009536743,
+      "ms": 4698,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.89300012588501,
+      "ms": 4714,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.98899984359741,
+      "ms": 4731,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.82600021362305,
+      "ms": 4748,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.77299976348877,
+      "ms": 4781,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.68499994277954,
+      "ms": 4799,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.46799993515015,
+      "ms": 4814,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.78800010681152,
+      "ms": 4831,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.63299989700317,
+      "ms": 4864,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.69600009918213,
+      "ms": 4881,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.50400018692017,
+      "ms": 4898,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.4210000038147,
+      "ms": 4914,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.18900012969971,
+      "ms": 4947,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.53200006484985,
+      "ms": 4966,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.77699995040894,
+      "ms": 4982,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.20599985122681,
+      "ms": 4998,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.40199995040894,
+      "ms": 5033,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.70100021362305,
+      "ms": 5049,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.30499982833862,
+      "ms": 5064,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.15100002288818,
+      "ms": 5081,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.5770001411438,
+      "ms": 5117,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.69700002670288,
+      "ms": 5134,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.39200019836426,
+      "ms": 5148,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.43300008773804,
+      "ms": 5164,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.70100021362305,
+      "ms": 5199,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.55399990081787,
+      "ms": 5217,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.6100001335144,
+      "ms": 5233,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.36800003051758,
+      "ms": 5252,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.3600001335144,
+      "ms": 5282,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.38000011444092,
+      "ms": 5298,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.44700002670288,
+      "ms": 5317,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.15299987792969,
+      "ms": 5332,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.58300018310547,
+      "ms": 5366,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.1269998550415,
+      "ms": 5381,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.57499980926514,
+      "ms": 5400,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.56899976730347,
+      "ms": 7542,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.00600004196167,
+      "ms": 7558,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.48099994659424,
+      "ms": 7570,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 8.92700004577637,
+      "ms": 7580,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.21500015258789,
+      "ms": 7589,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 8.93000030517578,
+      "ms": 7607,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 8.50100040435791,
+      "ms": 7622,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 8.57299995422363,
+      "ms": 7639,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 8.8100004196167,
+      "ms": 7650,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.30599975585938,
+      "ms": 7670,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.32999992370605,
+      "ms": 7687,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.45600032806396,
+      "ms": 7701,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.04500007629395,
+      "ms": 7721,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 9.31700038909912,
+      "ms": 7734,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 7.77199983596802,
+      "ms": 7752,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.55200004577637,
+      "ms": 7775,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 7.02099990844727,
+      "ms": 7795,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.20300006866455,
+      "ms": 7806,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 7.64599990844727,
+      "ms": 7820,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.91400003433228,
+      "ms": 7837,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.6269998550415,
+      "ms": 7853,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.60599994659424,
+      "ms": 7868,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.34600019454956,
+      "ms": 7906,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.59700012207031,
+      "ms": 7930,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.32800006866455,
+      "ms": 7948,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.15000009536743,
+      "ms": 7974,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.19199991226196,
+      "ms": 7987,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.5479998588562,
+      "ms": 8004,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.90000009536743,
+      "ms": 8023,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.93300008773804,
+      "ms": 8045,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.70800018310547,
+      "ms": 8062,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.67899990081787,
+      "ms": 8075,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.77699995040894,
+      "ms": 8090,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.75400018692017,
+      "ms": 8098,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.03700017929077,
+      "ms": 8107,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.28200006484985,
+      "ms": 8129,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.78399991989136,
+      "ms": 8157,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.13800001144409,
+      "ms": 8171,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.34999990463257,
+      "ms": 8185,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.76900005340576,
+      "ms": 8207,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.96500015258789,
+      "ms": 8224,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.97800016403198,
+      "ms": 8237,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.71000003814697,
+      "ms": 8250,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.9689998626709,
+      "ms": 8270,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.16099977493286,
+      "ms": 8287,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.14599990844727,
+      "ms": 8306,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.06300020217896,
+      "ms": 8321,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.18699979782104,
+      "ms": 8335,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.76800012588501,
+      "ms": 8359,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.07800006866455,
+      "ms": 8386,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.87400007247925,
+      "ms": 10049,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.26300001144409,
+      "ms": 10057,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.86800003051758,
+      "ms": 10062,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.18100023269653,
+      "ms": 10085,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.31300020217896,
+      "ms": 10101,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.51399993896484,
+      "ms": 10118,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.13299989700317,
+      "ms": 10135,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.0770001411438,
+      "ms": 10157,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.8730001449585,
+      "ms": 10169,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.15999984741211,
+      "ms": 10181,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 4.82800006866455,
+      "ms": 10201,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.26700019836426,
+      "ms": 10236,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.03700017929077,
+      "ms": 10246,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.40899991989136,
+      "ms": 10259,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.07600021362305,
+      "ms": 10265,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.07200002670288,
+      "ms": 10301,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.29099988937378,
+      "ms": 10318,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.35200023651123,
+      "ms": 10331,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.32600021362305,
+      "ms": 10350,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.01399993896484,
+      "ms": 10383,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.09700012207031,
+      "ms": 10398,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.85099983215332,
+      "ms": 10419,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.14900016784668,
+      "ms": 10440,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.19799995422363,
+      "ms": 10466,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 13.5979995727539,
+      "ms": 10501,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.03499984741211,
+      "ms": 10508,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.76900005340576,
+      "ms": 10537,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.67999982833862,
+      "ms": 10555,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.93800020217896,
+      "ms": 10567,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.18300008773804,
+      "ms": 10606,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.66499996185303,
+      "ms": 10633,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.82000017166138,
+      "ms": 10644,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.50299978256226,
+      "ms": 10670,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.81500005722046,
+      "ms": 10684,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.76900005340576,
+      "ms": 10699,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.76999998092651,
+      "ms": 10740,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.98000001907349,
+      "ms": 10764,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.74900007247925,
+      "ms": 10778,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.70800018310547,
+      "ms": 10798,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.69799995422363,
+      "ms": 10815,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.68499994277954,
+      "ms": 10831,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.46700000762939,
+      "ms": 10851,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.67600011825562,
+      "ms": 10865,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 6.46500015258789,
+      "ms": 10887,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.78499984741211,
+      "ms": 10943,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.51800012588501,
+      "ms": 10968,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.51800012588501,
+      "ms": 10998,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.52899980545044,
+      "ms": 11022,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    },
+    {
+      "completed": 26,
+      "coverage": 0.73,
+      "gpu_ms": 5.49399995803833,
+      "ms": 11044,
+      "native_cached": true,
+      "pending": false,
+      "ready": true,
+      "updates": 26
+    }
+  ],
+  "metrics": {
+    "resolution": [
+      1600,
+      900
+    ],
+    "restored_pct": 0.0,
+    "continuous_vs_off_pct": 52.88,
+    "mean_rgb": [
+      109.539,
+      108.68,
+      122.054,
+      113.935,
+      109.54
+    ],
+    "weather_not_ready_samples": 0,
+    "weather_native_cache_missing": 0,
+    "weather_pending_samples": 12,
+    "weather_gpu_median_ms": 5.009999990463255,
+    "weather_gpu_max_ms": 13.5979995727539
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "camera_restored": true,
+  "captures": [
+    {
+      "file": "outside_fixed.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "b96951cd73fd4a069be0f851095636c9fa6c867d9ba32b81cbddb8898707cce4"
+    },
+    {
+      "file": "outside_auto.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "8289a82f29ac0d8d92e35fc548ae1a2b9e48b5c132320467ad6cff645098e595"
+    },
+    {
+      "file": "outside_restored.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "09c2d70e742ea1e335a1886eab6bb0f4c38ecb8b760bb20bf268d4a42ac23741"
+    },
+    {
+      "file": "outside_grade.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "1610d1c33f6e32ce76378751c1a0c581ebfc8570223d7acec8796431f249ed48"
+    },
+    {
+      "file": "outside_grade_restored.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "09c2d70e742ea1e335a1886eab6bb0f4c38ecb8b760bb20bf268d4a42ac23741"
+    },
+    {
+      "file": "inside_fixed.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "0f593ae46d0ea7c92ffb233de9d60375cc09200b17cf5f92499f4246b2f68a11"
+    },
+    {
+      "file": "inside_auto.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "1bb694a204ee1847a7890c54d30d852bcd21aecbf790c85061cafe12e0711e55"
+    },
+    {
+      "file": "inside_restored.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "bfd8db1e59225312ad6bf3ce8175290db572d3fbbb5b11c9612c1b63dc74bb78"
+    },
+    {
+      "file": "inside_grade.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "01b474e9bc604be49646a0ae2dcf501cb812679a8024de2c9138bf853f0b53e2"
+    },
+    {
+      "file": "inside_grade_restored.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "bfd8db1e59225312ad6bf3ce8175290db572d3fbbb5b11c9612c1b63dc74bb78"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "grade_capture_metrics": {
+    "outside": {
+      "mean_rgb": [
+        106.217,
+        107.765,
+        106.217
+      ],
+      "changed_grade_pct": 90.607,
+      "changed_restored_pct": 0.0
+    },
+    "inside": {
+      "mean_rgb": [
+        97.454,
+        99.58,
+        97.519
+      ],
+      "changed_grade_pct": 62.494,
+      "changed_restored_pct": 0.0
+    }
+  }
+}

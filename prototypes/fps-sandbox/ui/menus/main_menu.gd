@@ -7,13 +7,14 @@ const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
+const SHADER_WEATHER_LAB := "res://labs/shader_light_weather_lab/shader_light_weather_lab.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
 const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
 const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
 const TITLE_SIZE_LARGE := 74
 const TITLE_SIZE_COMPACT := 62
-const COMPACT_HEIGHT := 700.0
+const COMPACT_HEIGHT := 780.0
 const ACTION_MARKER := Color("a0a9ad")
 
 var _buttons: VBoxContainer
@@ -70,23 +71,28 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 8
 	_menu_column.add_child(gap)
+	var actions_scroll := ScrollContainer.new()
+	actions_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	actions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	actions_scroll.follow_focus = true
+	_menu_column.add_child(actions_scroll)
 	_buttons = VBoxContainer.new()
+	_buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buttons.add_theme_constant_override("separation", 8)
-	_menu_column.add_child(_buttons)
+	actions_scroll.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
 	if not OS.has_feature("dedicated_server"):
 		_button("Material & Shader Lab", func(): _open(MATERIAL_LAB))
+		_button("Shader, Light & Météo", _open_shader_weather_lab)
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
 	_button("Paramètres", _show_settings)
 	_button("Quitter", func(): get_tree().quit())
 	_status = Label.new()
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.modulate = Color(1, 0.6, 0.5)
 	_menu_column.add_child(_status)
-	var fill := Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_menu_column.add_child(fill)
 	var help := Label.new()
 	var prompt := BindingPrompt.new()
 	prompt.template = "{pause} : pause · {toggle_settings} : calibration · {toggle_character_view} : caméra · {toggle_fullscreen} : plein écran"
@@ -163,6 +169,16 @@ func _button(title: String, action: Callable) -> void:
 
 func _show_settings() -> void:
 	_settings.show()
+
+
+func _open_shader_weather_lab() -> void:
+	if not OS.has_feature("editor") or not FileAccess.file_exists("res://runtime_manifest.json"):
+		_status.text = "Shader, Light & Météo : ressources du lab local requises."
+		return
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		_status.text = "Shader, Light & Météo nécessite Forward+."
+		return
+	_open(SHADER_WEATHER_LAB)
 
 
 func _open(scene: String) -> void:

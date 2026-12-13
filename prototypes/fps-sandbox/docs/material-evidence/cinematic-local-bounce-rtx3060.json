@@ -1,0 +1,390 @@
+{
+  "captures": [
+    {
+      "file": "view_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "429600b86770f43edae3022a25b0be4bdd8d5f6719eb448a082183d0621a0e7b"
+    },
+    {
+      "file": "view_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "fe2e3ee4050b76dc46266a1702cbed92b4314a82b9c96eacfbb8b3c0deedee6a"
+    },
+    {
+      "file": "view_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e20a1426b9c87c3229a73d22449887c4d67ff3f522f20d917c2692f911e3f574"
+    },
+    {
+      "file": "view_0_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "423b4f1dfc625ad01c681be24c937eb794e7198ab4515576a5c975482f5ab5d6"
+    },
+    {
+      "file": "view_1_0.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "98d79c9f8af9322f156214e6dcd2bd8ba6307ab35a52c5e8a1a5e14358eaefd5"
+    },
+    {
+      "file": "view_1_1.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "5612723f87f0cf3f70f496bd03d778c69df88f72acd494d7a0f7ed2213c5e0bc"
+    },
+    {
+      "file": "view_1_2.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "6914334dfa6e0fb465c0cf9039f9882d1f5bd8ac30274619aadbf70a21c77a32"
+    },
+    {
+      "file": "view_1_3.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "f54ffb31d1204dd601d028a4a4cd86ce816aa1ba72dc212b5c970a67ce0a0824"
+    },
+    {
+      "file": "overcast_bounce.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "dc00a576e7b58e5b3ce2d99deb60d58d2d6b71a8a8de8fd7bda3a4eee8edc657"
+    },
+    {
+      "file": "overcast_reference.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "9bb6e79a6eaf9be2b77d2349aaec8098e7f1b17ef17ed956509ff3c83913cfdd"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "patches": [
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 0
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231630086899,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375013917684555,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332315206528,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 0
+    },
+    {
+      "mode": 7,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.43723201751709,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375014245510101,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332583427429,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 0
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 0
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 1
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231749296188,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375014007091522,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332374811172,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1
+    },
+    {
+      "mode": 7,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231868505478,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375014126300812,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332494020462,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 1
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.0638812631368637,
+            "target": 0.0635540246963501,
+            "transmission": 0.15,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.0548047311604023,
+            "target": 0.0545103399455547,
+            "transmission": 0.15,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.046258881688118,
+            "target": 0.0460133609175682,
+            "transmission": 0.15,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1,
+      "weather": 1
+    }
+  ],
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 6.0149998664856,
+      "p95_ms": 6.58199977874756,
+      "p99_ms": 7.31699991226196
+    },
+    {
+      "count": 60,
+      "mode": 6,
+      "p50_ms": 6.15899991989136,
+      "p95_ms": 6.57399988174438,
+      "p99_ms": 7.0770001411438
+    },
+    {
+      "count": 60,
+      "mode": 7,
+      "p50_ms": 5.97200012207031,
+      "p95_ms": 6.18499994277954,
+      "p99_ms": 7.3600001335144
+    },
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 6.32600021362305,
+      "p95_ms": 7.2189998626709,
+      "p99_ms": 7.39200019836426
+    }
+  ],
+  "metrics": [
+    {
+      "view": 0,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        113.683,
+        113.686,
+        113.605,
+        113.685
+      ],
+      "bounce_diff_pct": 0.0,
+      "ssil_diff_pct": 0.067,
+      "restore_diff_pct": 0.0
+    },
+    {
+      "view": 1,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        97.52,
+        100.407,
+        99.082,
+        97.542
+      ],
+      "bounce_diff_pct": 46.427,
+      "ssil_diff_pct": 63.066,
+      "restore_diff_pct": 0.0
+    },
+    {
+      "view": "overcast",
+      "mean_rgb": [
+        103.003,
+        103.51
+      ],
+      "bounce_diff_pct": 0.0
+    }
+  ]
+}
