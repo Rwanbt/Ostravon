@@ -85,3 +85,7 @@ See [GROOM_STUDIO_P1_CROWN_EDGE.md](GROOM_STUDIO_P1_CROWN_EDGE.md): opt-in crown
 ### P1 — première bibliothèque avancée
 
 Voir [GROOM_STUDIO_P1_ADVANCED_LIBRARY.md](GROOM_STUDIO_P1_ADVANCED_LIBRARY.md) : huit recettes anatomiques, guides persistants et miniatures réelles, longueur 75–125%, création unifiée. Qualification visuelle encore insuffisante au budget avatar actuel de 3 072 fibres ; priorité suivante : densité d’aperçu/rendu exploitable et préparation plus fluide, avant extension de la bibliothèque.
+
+### Réorientation artistique — huit portraits approuvés
+
+La première bibliothèque P1 est refusée visuellement. Les huit nouvelles cibles (parité 4 hommes/4 femmes) et les deux premiers prototypes sont détaillés dans [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md). Aucun prototype accepté visuellement ni ajouté au créateur ; priorité à la reconstruction de chaque silhouette.
