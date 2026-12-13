@@ -43,3 +43,17 @@ F10 : clair → couvert → fin de journée → retour Art V2. F6/F8/F9 quittent
 RTX3060, Forward+, 1280×720 : 88 contrôles ciblés, 177 ticks de déplacement, six trajets et sept captures FPS. Zone sous couverture +0,449 EV, retour extérieur +0,005 EV, restauration de l'environnement validée. Benchmark séparé, 480 images par cas : Art V2 p50/p95 GPU 2,193/2,367 ms ; couvert C1 2,551/2,834 ms. Le coût des transitions actives n'est pas mesuré par ce benchmark. Pas de benchmark du jeu complet, de photométrie réelle ou de qualification mobile. Le sas reste un prototype, le ciel couvert encore trop plat ; un panorama original et une scène plus riche sont indispensables pour juger l'atmosphère à grande distance.
 
 Rapport : `docs/material-evidence/industrial-cinematic-v1-rtx3060.json`. Captures locales : `.godot/material-compressed-review/game-runtime-linux-p5/.godot/industrial-playable-cinematic-first/` (outside.jpg, inside.jpg et PNG originaux).
+
+## C2 — Panorama extérieur et brumes locales
+
+Prototype local original de 1,6 × 1,6 km, relief total 169,77 m, 41 401 sommets et 82 400 triangles. Grilles imbriquées à pas 1/2/4/8/16 m, transitions cousues par indices partagés ; pas de streaming ni LOD dynamique. Terrain physique central 100 × 100 m, limite de revue ±48 m ; sas Art V2 et vrai contrôleur FPS réutilisés, 426 rochers et 10 853 touffes statiques. Quatre familles PBR importées et vérifiées via manifeste existant. Les détails de végétation et rochers n'ont pas de collisions. Deuxième version : reliefs intermédiaires, teintes minérales/vertes et répartition de végétation améliorés ; pas de nouvelle source.
+
+Profil extérieur indépendant : ciel physique plus lumineux, diffusion Rayleigh/Mie ajustée, brouillard distant à densité réduite par rapport au sas, longueur volumétrique 240 m. Trois volumes ellipsoïdes natifs avec densités bornées, centrés z -55/-115/-180 m, alignés sur le terrain. F10 cycle les ambiances, F11 désactive/réactive uniquement les volumes locaux. Pas de nuages, météo dynamique ou densité volumétrique interpolée. Paramètres artistiques originaux, non mesurés.
+
+RTX3060 Forward+, 1280×720 : trois trajets FPS, 909 ticks, 7 captures vérifiées ; retour du profil lumineux validé. 143 contrôles ciblés (14 terrain dont cartes importées, 28 atmosphère, 34 zones, 8 presets, 22 directeur, 37 fog). A/B/A brume : 1,69 % des pixels avec écart maximal canal >2/255, retour activé aucun pixel >2/255 ; effet discret. Rotation caméra 240 images/état, GPU p50/p95 : volumes désactivés 5,550/5,962 ms, activés 5,338/6,435 ms. Pas de conclusion causale sur la médiane (variabilité, pas de répétitions). Pas de benchmark complet ni mobile. Essais intermédiaires avec avertissement de cache shader et menu pause après perte de focus ; dernier essai sans erreur, pause retirée uniquement du test. Le paysage est encore trop simple, ciel sans nuages, premier plan répétitif. C2 prototype réalisé, pas de validation artistique définitive. Suite C3 : couverture nuageuse, cohérence lumière du ciel et ombres au sol, puis profil de relief/éclairage plus convaincant.
+
+```sh
+godot --path .godot/material-compressed-review/game-runtime-linux-p5 res://labs/material_lab/cinematic_landscape_playable.tscn
+```
+
+Rapport `docs/material-evidence/cinematic-landscape-c2-rtx3060.json` ; captures locales `.godot/material-compressed-review/game-runtime-linux-p5/.godot/cinematic-landscape-qualified/`.

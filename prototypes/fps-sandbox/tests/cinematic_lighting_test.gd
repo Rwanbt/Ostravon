@@ -44,6 +44,12 @@ func _run()->void:
 	check(d.start(world,sun,1,false) and not world.environment.volumetric_fog_enabled,"mobile fallback")
 	d.stop()
 	check(world.environment==original,"repeat restore")
+	d.landscape_scale=true
+	check(d.start(world,sun,1,true),"landscape profile")
+	check(is_equal_approx(world.environment.volumetric_fog_length,240.0),"landscape range")
+	check(is_equal_approx(world.environment.fog_density,0.00228),"distance-scaled fog")
+	d.stop()
+	check(world.environment==original,"landscape restore")
 	world.free()
 	sun.free()
 	print("CINEMATIC LIGHTING ",checks," checks, ",failures," failures")

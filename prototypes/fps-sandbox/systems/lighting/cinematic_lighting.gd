@@ -21,6 +21,8 @@ var _zone:Dictionary={"weight":0.0,"exposure_ev":0.0,"fog_multiplier":1.0}
 var zones:Array=[]
 var preset_index:=0
 var active:=false
+## Outdoor scale for kilometre-sized review scenes; set before start.
+var landscape_scale:=false
 
 func start(world:WorldEnvironment,sun:DirectionalLight3D,index:int,desktop:bool)->bool:
 	if active or not is_instance_valid(world) or not is_instance_valid(sun) or world.environment==null:
@@ -88,6 +90,17 @@ func _apply_profile()->bool:
 		data[k]=_current[k]
 	data.merge({"fog_enabled":true,"fog_height":1.0,"volumetric_enabled":true,"volumetric_length":64.0,
 		"ambient_sky_contribution":0.6},true)
+	if landscape_scale:
+		# Distance fog remains visible over hundreds of metres, not just the sas.
+		data["sky_energy"]=minf(float(data.sky_energy)*2.65,4.0)
+		data["rayleigh_coefficient"]=3.0
+		data["mie_coefficient"]=0.015
+		data["fog_aerial_perspective"]=0.28
+		data["fog_density"]=float(data.fog_density)*0.19
+		data["fog_height_density"]=float(data.fog_height_density)*0.06
+		data["volumetric_density"]=float(data.volumetric_density)*0.15
+		data["volumetric_length"]=240.0
+		data["fog_sun_scatter"]=0.18
 	if not Atmosphere.apply_environment(_env,data,_desktop): return false
 	_sun.rotation_degrees=Vector3(-float(_current.sun_elevation),float(_current.sun_azimuth),0)
 	_sun.light_color=_current.sun_color

@@ -30,7 +30,7 @@ const LIMITS := {
 	"fog_sun_scatter":Vector2(0.0,1.0),"fog_sky_affect":Vector2(0.0,1.0),
 	"fog_depth_begin":Vector2(0.0,1000.0),"fog_depth_end":Vector2(1.0,2000.0),
 	"fog_depth_curve":Vector2(0.1,4.0),"volumetric_density":Vector2(0.0,0.025),
-	"volumetric_anisotropy":Vector2(-0.5,0.85),"volumetric_length":Vector2(8.0,160.0)
+	"volumetric_anisotropy":Vector2(-0.5,0.85),"volumetric_length":Vector2(8.0,400.0)
 }
 const COLOR_KEYS := ["rayleigh_color","mie_color","ground_color","ambient_color","fog_color","volumetric_albedo"]
 
