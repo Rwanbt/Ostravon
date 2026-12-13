@@ -29,6 +29,11 @@ func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh
 		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
 		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+		var optics:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2]
+		uv_valid=uv_valid and optics.size()==vertices.size()
+		for k in optics.size():
+			var o:=optics[k]
+			uv_valid=uv_valid and o.is_finite() and o.x>=0 and o.x<=1 and o.y>=0 and o.y<=1 and ((uv[k].y<0)==(o.x==0))
 		uv_valid=uv_valid and uv.size()==vertices.size()
 		for coordinate in uv:
 			uv_valid=uv_valid and coordinate.is_finite() and (coordinate==Vector2(-1,-1) or (coordinate.x>=0 and coordinate.x<=1 and coordinate.y>=0 and coordinate.y<=1))

@@ -35,7 +35,7 @@ func _variant(base:Material,grass:bool)->ShaderMaterial:
 		var source:Shader=base.shader
 		if not _shaders.has(source):
 			var shader:=Shader.new()
-			shader.code=source.code+"\n#include \""+INCLUDE+"\"\n"
+			shader.code=source.code+"\n#define CLOUD_LEAF_BRDF\n#include \""+INCLUDE+"\"\n"
 			_shaders[source]=shader
 		result.shader=_shaders[source]
 		for uniform in source.get_shader_uniform_list():

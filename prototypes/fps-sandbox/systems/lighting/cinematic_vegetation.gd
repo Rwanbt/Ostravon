@@ -50,10 +50,12 @@ func publish(receivers:RefCounted,moisture:float)->void:
 	for base in _materials:
 		var local:ShaderMaterial=_materials[base]
 		var detail:=1.0 if _enabled and base.get_meta("leaf_detail",false) else 0.0
-		if local.get_shader_parameter("vegetation_leaf_detail")!=detail: local.set_shader_parameter("vegetation_leaf_detail",detail)
+		for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
+			if local.get_shader_parameter(key)!=detail: local.set_shader_parameter(key,detail)
 		if receivers!=null and receivers._variants.has(local):
 			var variant:ShaderMaterial=receivers._variants[local]
-			if variant.get_shader_parameter("vegetation_leaf_detail")!=detail: variant.set_shader_parameter("vegetation_leaf_detail",detail)
+			for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
+				if variant.get_shader_parameter(key)!=detail: variant.set_shader_parameter(key,detail)
 	for mat in current:
 		for key in values:
 			if not _published.has(mat) or _values.get(key)!=values[key]: mat.set_shader_parameter(key,values[key])

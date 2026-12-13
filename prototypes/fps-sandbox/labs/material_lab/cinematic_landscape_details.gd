@@ -174,6 +174,7 @@ static func _scrub_mesh(near:bool)->ArrayMesh:
 		for k in [base-side*0.003,tip,base+side*0.003]:
 			st.set_color(Color(0.19,0.14,0.073))
 			st.set_uv(Vector2(-1,-1))
+			st.set_uv2(Vector2.ZERO)
 			st.add_vertex(k)
 		for row in (3 if near else 2):
 			var t:=0.30+float(row)*0.27
@@ -191,6 +192,7 @@ static func _scrub_mesh(near:bool)->ArrayMesh:
 					c.a=1.0
 					st.set_color(c)
 					st.set_uv([Vector2(0.5,0),Vector2(0,0.48),Vector2(0.5,0.48),Vector2(1,0.48),Vector2(0.5,1)][j])
+					st.set_uv2(Vector2(0.68,1.0))
 					st.add_vertex(points[j])
 	st.generate_normals()
 	return st.commit()
@@ -232,6 +234,8 @@ static func _meadow_mesh(species:int,near:bool)->ArrayMesh:
 				# Retain a tapered but non-degenerate tip and per-half normals.
 				st.set_color(Color(shades[index].r,shades[index].g,shades[index].b,1.0))
 				st.set_uv(Vector2(float(index%3)*0.5,float(j+index/3)/float(segments)))
+				# Normalized optical thickness and morphology, not metric measurements.
+				st.set_uv2(Vector2([0.38,0.53,0.27][species],float(species)/3.0))
 				st.add_vertex(rows[index])
 		# Two taller stems with small crossed, tapered seed heads.
 		if species==1 and near and i<2:
@@ -241,12 +245,14 @@ static func _meadow_mesh(species:int,near:bool)->ArrayMesh:
 			for p in [base-side*0.0025,stalk,base+side*0.0025]:
 				st.set_color(Color(0.17,0.19,0.065))
 				st.set_uv(Vector2(-1,-1))
+				st.set_uv2(Vector2.ZERO)
 				st.add_vertex(p)
 			for cross_axis in [side,axis]:
 				var mid:=stalk.lerp(top,0.46)
 				for p in [stalk,mid-cross_axis*0.008,top,stalk,top,mid+cross_axis*0.008]:
 					st.set_color(seed_color)
 					st.set_uv(Vector2(-1,-1))
+					st.set_uv2(Vector2.ZERO)
 					st.add_vertex(p)
 	st.generate_normals()
 	return st.commit()
@@ -389,6 +395,7 @@ static func _distant_scrub_mesh()->ArrayMesh:
 				var tone:=shade*lerpf(0.66,1.18,clampf(v.y/0.55,0.0,1.0))
 				st.set_color(Color(tone.r,tone.g,tone.b,1.0))
 				st.set_uv(Vector2(-1,-1))
+				st.set_uv2(Vector2.ZERO)
 				st.add_vertex(v)
 	st.generate_normals()
 	return st.commit()

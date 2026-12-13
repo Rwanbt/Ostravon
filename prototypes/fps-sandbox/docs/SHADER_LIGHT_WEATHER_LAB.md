@@ -141,3 +141,7 @@ Sur Forward+, le laboratoire utilise quatre morphologies végétales et une dist
 ### C8.4b — Couvert distant et matériau des feuilles
 
 Forward+ ajoute des arbustes distants jusqu'aux zones de ±512 m, avec un budget fixe. Dans Shader, activer « Végétation réactive » pour bénéficier des nervures et variations de rugosité des feuilles en plus du vent et de l'humidité. Les anciens matériaux sans UV dédiées et le repli Mobile/Compatibility sont préservés. Le couvert est actuellement statique en distance ; le prochain lot traite les LOD dynamiques et les coûts en déplacement.
+
+### C8.4c — Optique foliaire
+
+Le réglage existant « Végétation réactive » active la réponse optique des feuilles UV2 du dressing affiné : transmission en contre-jour, pigmentation, microrelief des nervures, rugosité sèche/humide. Les tiges et masses lointaines ne reçoivent pas cette transmission fine. La variante PBR continue tient compte des ombres nuageuses ; les ombres natives restent prises en charge. Aucun nouveau champ de profil. Le réglage désactivé restitue le matériau historique ; voir C8.4c pour les comparatifs GPU et les limites de l'approximation.
