@@ -68,14 +68,14 @@ font_size = 100
 
 [node name="Commands" type="Label3D" parent="."]
 position = Vector3(3.0, 2.05, 1.0)
-text = "1 Équiper   0 Ranger   Clic G Tirer   Clic D Viser   R Recharger\nF1 Réglages   F4 Statistiques   T Réinitialiser les statistiques"
+text = "1 Équiper   0 Ranger   Clic G Tirer   Clic D Viser   R Recharger\nG Grenade   G + clic G Lancer   F1 Réglages   F4 Statistiques   T Réinitialiser les statistiques"
 billboard = 1
 pixel_size = 0.0045
 font_size = 56
 
 [node name="Prompt" type="Node" parent="Commands"]
 script = ExtResource("binding_prompt")
-template = "{weapon_slot_1} Équiper   {holster_weapon} Ranger   {fire} Tirer   {aim} Viser   {reload} Recharger\n{toggle_settings} Réglages   {gunplay_statistics} Statistiques   {gunplay_reset_statistics} Réinitialiser les statistiques"
+template = "{weapon_slot_1} Équiper   {holster_weapon} Ranger   {fire} Tirer   {aim} Viser   {reload} Recharger\n{grenade} Grenade   {toggle_settings} Réglages   {gunplay_statistics} Statistiques   {gunplay_reset_statistics} Réinitialiser les statistiques"
 
 [node name="FiringLine" type="Marker3D" parent="."]
 position = Vector3(0, 0.05, -3.4)

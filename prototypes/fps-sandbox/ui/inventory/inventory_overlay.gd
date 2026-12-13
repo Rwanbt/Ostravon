@@ -11,10 +11,13 @@ const DropZone = preload("res://ui/inventory/inventory_drop_zone.gd")
 const WorldField = preload("res://systems/inventory/world_item_field.gd")
 const Equipment = preload("res://systems/inventory/inventory_tool_equipment.gd")
 const ToolView = preload("res://labs/harvesting_lab/tool_view.gd")
+const GrenadeHandling = preload("res://systems/inventory/grenade_handling.gd")
 const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const HOLSTER: StringName = &"holster_weapon"
 const FIRE: StringName = &"fire"
+const GRENADE: StringName = &"grenade"
+const GRENADE_VIEW_PATH := "res://ui/inventory/grenade_view.gd"
 # The quickbar has independent bindings; firearm selection remains owned by
 # GunplayWeaponInput. Default digits 4–9 select these six slots.
 const QUICKBAR_ACTIONS = InputBindings.QUICKBAR_ACTIONS
@@ -25,6 +28,7 @@ const DEFAULT_ROWS := 4
 const CATEGORY_NAMES: Dictionary = {
 	"resource": "Ressource", "medical": "Soin", "tool": "Outil", "weapon": "Arme",
 	"ammo": "Munition", "shield": "Bouclier", "consumable": "Consommable",
+	"grenade": "Grenade",
 }
 const DETAIL_KEYS: Array[String] = ["CATÉGORIE", "POIDS UNITAIRE", "QUANTITÉ", "POIDS TOTAL"]
 
@@ -39,6 +43,8 @@ var _bag := Bag.new()
 var _quickbar: Quickbar
 var _equipment: Equipment
 var _view: ToolView
+var _grenades: GrenadeHandling
+var _grenade_view: Node3D
 var _swing_cooldown := 0.0
 var _forestry: PhysicalTimber
 var _strike_instance := 0
@@ -142,10 +148,12 @@ func _ready() -> void:
 	if not _seed():
 		push_error("Inventory overlay initialization failed")
 		return
+	_grenades = GrenadeHandling.new(_bag)
 	_build()
 	_build_hud()
 	_connect_weapon()
 	_build_tool_view()
+	_build_grenade_view()
 	_overlay.hide()
 	_initialized = true
 	var preferences := get_node_or_null("/root/Preferences") as PlayerPreferences
@@ -167,6 +175,24 @@ func _seed() -> bool:
 	# A tuned grid can be smaller than the fixture: seed only what fits.
 	for index in range(mini(ids.size(), capacity())):
 		if _bag.insert(index, index + 1, ids[index], amounts[index]) != Bag.Result.ACCEPTED:
+			return false
+	# Grenades live in the bag, never in the six shortcut cells: the player draws
+	# one by hand, so a seeded binding can never collide with the tool cells.
+	# They take the last free cells so the historical fixture keeps its indices.
+	var grenade_ids: Array[String] = ["lab_frag_grenade", "lab_smoke_grenade"]
+	var grenade_slots: Array[int] = []
+	for index in range(capacity() - 1, -1, -1):
+		if grenade_slots.size() >= grenade_ids.size():
+			break
+		if _bag.slot(index).is_empty():
+			grenade_slots.append(index)
+	grenade_slots.reverse()
+	var next_instance := 1
+	for index in range(capacity()):
+		next_instance = maxi(next_instance, int(_bag.slot(index).get("instance_id", 0)) + 1)
+	for index in range(mini(grenade_ids.size(), grenade_slots.size())):
+		if _bag.insert(grenade_slots[index], next_instance + index,
+				grenade_ids[index], 1) != Bag.Result.ACCEPTED:
 			return false
 	_quickbar = Quickbar.new(_bag)
 	_equipment = Equipment.new(_bag, _quickbar)
@@ -210,6 +236,10 @@ func _input(event: InputEvent) -> void:
 	if _quickbar_slot_key(event):
 		return
 	_hands_free_key(event)
+	if _grenade_key(event):
+		return
+	if _grenade_strike(event):
+		return
 	_tool_strike(event)
 
 
@@ -339,12 +369,92 @@ func _build_tool_view() -> void:
 	_view.impact.connect(func() -> void: _impact_pending = true)
 
 
+# The hand view belongs to the throwing lab: resolve it at runtime so this
+# overlay never pins a file it does not own, and keep working without it.
+func _build_grenade_view() -> void:
+	if _grenade_view != null or not is_instance_valid(_weapon) or _weapon.camera == null:
+		return
+	if not ResourceLoader.exists(GRENADE_VIEW_PATH):
+		return
+	var view_script := load(GRENADE_VIEW_PATH) as Script
+	if view_script == null:
+		return
+	var view := Node3D.new()
+	view.set_script(view_script)
+	view.name = "GrenadeView"
+	_weapon.camera.add_child(view)
+	_grenade_view = view
+	view.connect("released", _release_grenade)
+
+
 # 0 frees the hands. The firearm half stays owned by GunplayWeaponInput, so the
 # event is never marked handled here.
 func _hands_free_key(event: InputEvent) -> void:
-	if not event.is_action_pressed(HOLSTER, false, true) or not _tool_equipped():
+	if not event.is_action_pressed(HOLSTER, false, true):
 		return
-	_equipment.holster()
+	if not _tool_equipped() and not _grenade_held():
+		return
+	if _equipment != null:
+		_equipment.holster()
+	if _grenades != null:
+		_grenades.holster()
+	_refresh()
+
+
+func _grenade_held() -> bool:
+	return _grenades != null and _grenades.holds_grenade()
+
+
+# One key holds a grenade in hand or puts it back. A held grenade means free
+# hands: the tool and the firearm are stowed so nothing else owns the trigger.
+func _grenade_key(event: InputEvent) -> bool:
+	if not event.is_action_pressed(GRENADE, false, true):
+		return false
+	if not _can_strike():
+		return false
+	get_viewport().set_input_as_handled()
+	if _grenade_held():
+		_grenades.holster()
+		_flash("GRENADE RANGÉE")
+		_refresh()
+		return true
+	if _grenades == null or _grenades.draw() != GrenadeHandling.Result.ACCEPTED:
+		_flash("AUCUNE GRENADE")
+		_refresh()
+		return true
+	if _equipment != null:
+		_equipment.holster()
+	# A grenade means free hands: a stowed firearm cannot answer the trigger.
+	if is_instance_valid(_weapon):
+		_weapon.set_equipped(false)
+	_flash("GRENADE EN MAIN")
+	# Present first: the view only animates a grenade that is already in hand.
+	_refresh()
+	if _grenade_view != null and _grenade_view.has_method("play_draw"):
+		_grenade_view.call("play_draw")
+	return true
+
+
+# Left button launches the held grenade; the view gates the release so an
+# interrupted animation never eats an object.
+func _grenade_strike(event: InputEvent) -> bool:
+	if not _grenade_held() or not event.is_action_pressed(FIRE, false, true):
+		return false
+	if not _can_strike():
+		return false
+	get_viewport().set_input_as_handled()
+	if _grenade_view != null:
+		_grenade_view.call("play_throw")
+	return true
+
+
+func _release_grenade() -> void:
+	if not _grenade_held() or not _grenade_view.call("launch"):
+		return
+	if not _grenades.consume():
+		_refresh()
+		return
+	_flash("GRENADE LANCÉE")
 	_refresh()
 
 
@@ -1234,6 +1344,9 @@ func _update_details() -> void:
 
 
 func _update_view() -> void:
+	if _grenade_view != null and _grenades != null:
+		var grenade := _grenades.held()
+		_grenade_view.call("present", str(grenade.get("item_id", "")))
 	if _view == null or _equipment == null:
 		return
 	_view.present(str(_equipment.active_tool().get("item_id", "")))
