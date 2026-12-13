@@ -73,5 +73,5 @@ func _run() -> void:
 	repeat.free()
 	if no_ties!=null:
 		no_ties.free()
-	print("MINERAL JOINTS ",checks," checks, ",failures," failures")
+	print("MINERAL JOINTS "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

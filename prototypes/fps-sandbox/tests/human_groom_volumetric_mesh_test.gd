@@ -30,6 +30,8 @@ func _curve(count: int = 16) -> PackedVector3Array:
 
 func _run() -> void:
 	_small()
+	_upper()
+	_upper_batches()
 	_rejections()
 	_scalp()
 	print("Human groom volumetric mesh: %d passed, %d failed"%[checks-failures,failures])
@@ -65,6 +67,58 @@ func _small() -> void:
 		var tip_b: Vector3 = _center(vertices,first*2-3)
 		expect(absf(tip_a.y-tip_b.y)>0.000001,"Terminal length variance")
 		expect(absf(vertices[0].distance_to(vertices[1])-vertices[first].distance_to(vertices[first+1]))>0.0000001,"Width variance")
+
+func _upper() -> void:
+	var points: PackedVector3Array = _curve()
+	var curves: Dictionary[int,PackedVector3Array] = {0:points,1:points}
+	var options: Dictionary = {"independent_roots":true,"spread_m":0.0,"variation":0.0,"pin_fractions":{1:[0.5]}}
+	var base: Dictionary = Volume.build(curves,1,RADIUS,1.0,options)
+	var mixed: Dictionary = Volume.build(curves,1,RADIUS,1.0,options.merged({"upper_ids":{0:true}}))
+	if not expect(not base.is_empty() and not mixed.is_empty(),"Mixed upper and finishing mesh"):
+		return
+	expect(mixed.vertices-base.vertices==points.size()*3 and mixed.triangles-base.triangles==(points.size()-1)*6,"Exact additional radial topology")
+	expect(mixed.fibers==base.fibers and mixed.pin_samples==base.pin_samples and mixed.max_pin_offset_m==0.0,"No duplicated roots or lost pins")
+	var a: Array = base.mesh.surface_get_arrays(0)
+	var b: Array = mixed.mesh.surface_get_arrays(0)
+	var va: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var vb: PackedVector3Array = b[Mesh.ARRAY_VERTEX]
+	var worst_center: float = 0.0
+	var worst_radius: float = 0.0
+	for i: int in points.size():
+		var center: Vector3 = _center(va,i*3)
+		var upper_center := Vector3.ZERO
+		for j: int in 6:
+			upper_center += vb[i*6+j]/6.0
+		worst_center = maxf(worst_center,center.distance_to(upper_center))
+		for j: int in 6:
+			worst_radius = maxf(worst_radius,absf(vb[i*6+j].distance_to(upper_center)-va[i*3].distance_to(center)))
+	expect(worst_center<0.000001 and worst_radius<0.000001,"Same centers and physical radius")
+	for attribute: int in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_COLOR]:
+		expect(a[attribute].slice(points.size()*3)==b[attribute].slice(points.size()*6),"Finishing attribute unchanged")
+	_verify_arrays(b)
+	expect(Volume.build(curves,1,RADIUS,1.0,options.merged({"upper_ids":{1:true}})).is_empty(),"Reject upper conversion of pinned root")
+	expect(Volume.build(curves,1,RADIUS,1.0,options.merged({"upper_ids":{99:true}})).is_empty(),"Reject unknown upper ID")
+	expect(Volume.build(curves,1,RADIUS,1.0,options.merged({"upper_ids":{0:1}})).is_empty(),"Reject non-boolean upper ID flag")
+	var repeated: Dictionary = Volume.build(curves,1,RADIUS,1.0,options.merged({"upper_ids":{0:true}}))
+	expect(repeated.mesh.surface_get_arrays(0)==b,"Deterministic mixed mesh")
+	print("Upper tube center error m=",worst_center," radius error m=",worst_radius)
+
+func _upper_batches() -> void:
+	var count: int = Volume.Limits.HIGH_DENSITY_ROOTS+1
+	var curves: Dictionary[int,PackedVector3Array] = {}
+	var points: PackedVector3Array = _curve(4)
+	for id: int in count:
+		curves[id] = points
+	var upper: Dictionary = {0:true,Volume.Limits.MASTER_BATCH_ROOTS:true,count-1:true}
+	var budget: int = (count+upper.size())*4*3
+	var built: Dictionary = Volume.build(curves,1,RADIUS,1.0,{"independent_roots":true,"spread_m":0.0,"variation":0.0,"max_samples":4,"max_vertices":budget,"upper_ids":upper})
+	if not expect(not built.is_empty(),"Master mixed batch geometry"):
+		return
+	expect(built.fibers==count and built.skipped_roots==0,"Master mixed source accounting")
+	expect(built.vertices==budget and built.triangles==(count+upper.size())*3*6,"Master weighted budget and topology")
+	expect(built.master_batches==3 and built.mesh.get_surface_count()==3 and built.sample_cap==4,"Master mixed batch partition")
+	expect(built.mesh.surface_get_array_len(0)==(Volume.Limits.MASTER_BATCH_ROOTS+1)*12 and built.mesh.surface_get_array_len(2)==24,"Upper IDs preserved across batch boundaries")
+	expect(Volume.build(curves,1,RADIUS,1.0,{"independent_roots":true,"spread_m":0.0,"max_samples":4,"max_vertices":budget-1,"upper_ids":upper}).is_empty(),"Reject insufficient master mixed budget")
 
 func _verify_arrays(arrays: Array) -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

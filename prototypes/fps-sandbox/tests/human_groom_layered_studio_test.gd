@@ -28,10 +28,24 @@ func _adaptive_mode() -> bool:
 	return false
 
 
+func _coverage_mode() -> bool:
+	return false
+
+
+func _upper_mode() -> bool:
+	return false
+
+
+func _drape_mode() -> bool:
+	return false
+
+
 func _run() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	if "--front-only" in OS.get_cmdline_user_args():
 		capture_views = ["Front"]
+	elif "--front-side" in OS.get_cmdline_user_args():
+		capture_views = ["Front","Left"]
 	output = OS.get_environment("OSTRAVON_HUMAN_CAPTURE_DIR")
 	if capture and (DisplayServer.get_name()=="headless" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output)!=OK):
 		quit(1)
@@ -99,7 +113,8 @@ func _run() -> void:
 			masks[view] = Coverage.mask_pixels(await _image())
 			lab.backend.fiber_node.show()
 		lab.backend.body.material_override = skin
-		await _capture("reference",masks,skin)
+		if not _drape_mode():
+			await _capture("reference",masks,skin)
 	lab.fiber_lod_menu.select(5)
 	lab.fiber_lod_menu.item_selected.emit(5)
 	var stats: Dictionary = lab.backend.fiber_stats.duplicate()
@@ -118,8 +133,12 @@ func _run() -> void:
 	var baseline_layered: Dictionary = stats.duplicate()
 	var adaptive_stats: Dictionary = {}
 	var adaptive_mode: bool = _adaptive_mode()
+	var coverage_mode: bool = _coverage_mode()
+	var upper_mode: bool = _upper_mode()
+	var drape_mode: bool = _drape_mode()
+	var coverage_stats: Dictionary = {}
 	if adaptive_mode:
-		if capture:
+		if capture and not coverage_mode:
 			await _capture("layered",masks,skin)
 		var old_binding: PackedByteArray = lab.backend._scalp_preview._sampler_state.duplicate()
 		lab.fiber_lod_menu.select(6)
@@ -133,20 +152,73 @@ func _run() -> void:
 		expect(lab.backend._scalp_preview._sampler_state==old_binding and stats.surface_sample_cache_hit and stats.surface_expand_cache_hit,"Adaptive reuses source stages")
 		adaptive_stats = stats.duplicate()
 		print("ADAPTIVE METRICS ",JSON.stringify(stats))
-		if capture:
+		if capture and not drape_mode:
 			await _capture("adaptive",masks,skin)
-		lab.front_volume_menu.select(2)
-		lab.front_volume_menu.item_selected.emit(2)
-		stats = lab.backend.fiber_stats.duplicate()
-		if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_core_fibers",0)>0,"Frontal adaptive mesh published"):
-			quit(1)
-			return
-		expect(stats.surface_front_volume==1.0 and stats.surface_front_dense_count>adaptive_stats.surface_front_dense_count and stats.surface_samples==reference.surface_samples,"Frontal density increased at fixed count")
-		expect(not stats.surface_sample_cache_hit and lab.backend._scalp_preview._sampler_state!=old_binding,"Front option invalidates root cache")
-		expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0 and stats.surface_omitted==0,"Redistributed sources preserved")
-		expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Backing rebaked for front distribution")
-		expect(lab.identity.groom.to_dictionary()==before,"Adaptive and front options remain preview-only")
-		print("FRONT METRICS ",JSON.stringify(stats))
+		if coverage_mode:
+			lab.fiber_lod_menu.select(7)
+			lab.fiber_lod_menu.item_selected.emit(7)
+			stats = lab.backend.fiber_stats.duplicate()
+			if not expect(lab.fiber_lod_menu.get_selected_id()==7 and stats.get("layered_core_fibers",0)>0,"Coverage mode published"):
+				quit(1)
+				return
+			expect(stats.layered_inner_sources>0 and stats.layered_middle_sources>0,"Interior and intermediate layers present")
+			expect(stats.layered_inner_sources+stats.layered_middle_sources==stats.layered_core_fibers,"Tier source accounting")
+			expect(stats.layered_inner_cards+stats.layered_middle_cards==stats.layered_card_count,"Tier card accounting")
+			expect(stats.layered_core_fibers+stats.layered_tube_fibers==reference.fibers and stats.skipped_roots==0,"Coverage partition exhaustive")
+			expect(stats.layered_coverage_rejected_fits>0 and stats.triangles<reference.triangles,"Poor projections rejected within budget")
+			expect(stats.surface_front_volume==0.0 and lab.backend._scalp_preview._sampler_state==old_binding and stats.surface_sample_cache_hit and stats.surface_expand_cache_hit,"Identical source distribution, cache reuse")
+			expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Full source backing preserved")
+			expect(lab.identity.groom.to_dictionary()==before,"Coverage remains preview-only")
+			print("COVERAGE METRICS ",JSON.stringify(stats))
+			coverage_stats = stats.duplicate()
+			if upper_mode:
+				if capture:
+					lab.coherent_core_toggle.button_pressed = true
+					await _capture("coverage-coherent",masks,skin)
+				lab.fiber_lod_menu.select(8)
+				lab.fiber_lod_menu.item_selected.emit(8)
+				stats = lab.backend.fiber_stats.duplicate()
+				if not expect(lab.fiber_lod_menu.get_selected_id()==8 and stats.get("layered_upper_sources",0)>0,"Upper mode published"):
+					quit(1)
+					return
+				expect(stats.layered_upper_sources+stats.layered_finishing_sources==stats.layered_tube_fibers,"Upper and finishing source partition")
+				expect(stats.layered_tube_fibers==coverage_stats.layered_tube_fibers and stats.layered_core_fibers==coverage_stats.layered_core_fibers and stats.skipped_roots==0,"Identical core and full source population")
+				expect(stats.vertices<=stats.max_vertices and stats.triangles>coverage_stats.triangles,"Additional topology within joint budget")
+				expect(stats.effective_samples_min==coverage_stats.effective_samples_min and stats.effective_samples_max==coverage_stats.effective_samples_max,"Same longitudinal detail")
+				expect(stats.surface_sample_cache_hit and stats.surface_expand_cache_hit and lab.identity.groom.to_dictionary()==before,"Upper mode reuses unchanged source geometry")
+				print("UPPER METRICS ",JSON.stringify(stats))
+			if drape_mode:
+				var clump_before: Dictionary = lab.backend._scalp_preview._clumped_strands.curves
+				if capture:
+					lab.coherent_core_toggle.button_pressed = true
+					await _capture("coverage-coherent",masks,skin)
+				lab.fiber_lod_menu.select(9)
+				lab.fiber_lod_menu.item_selected.emit(9)
+				stats = lab.backend.fiber_stats.duplicate()
+				if not expect(lab.fiber_lod_menu.get_selected_id()==9 and stats.has("drape_changed"),"Drape mode published"):
+					quit(1)
+					return
+				expect(stats.drape_candidates>0 and stats.drape_energy_after<=stats.drape_energy_before,"Projected overlap objective nonincreasing")
+				expect(stats.drape_changed>0 and stats.drape_max_displacement_m<=0.003002,"Bounded selective relaxation")
+				expect(absf(stats.drape_mass_after-stats.drape_mass_before)<=stats.drape_mass_before*0.005,"Projection mass retained")
+				expect(stats.fibers==reference.fibers and stats.skipped_roots==0 and stats.layered_core_fibers+stats.layered_tube_fibers==reference.fibers,"Full source partition")
+				expect(stats.vertices<=stats.max_vertices and stats.surface_clump_cache_hit and stats.surface_expand_cache_hit,"Budget and pre-drape caches")
+				expect(lab.backend._scalp_preview._clumped_strands.curves==clump_before,"Original clump cache retained")
+				expect(lab.identity.groom.to_dictionary()==before and lab.backend.scalp_coverage_stats.active_roots==reference.fibers,"Authored groom and backing preserved")
+				print("DRAPE METRICS ",JSON.stringify(stats))
+		else:
+			lab.front_volume_menu.select(2)
+			lab.front_volume_menu.item_selected.emit(2)
+			stats = lab.backend.fiber_stats.duplicate()
+			if not expect(lab.fiber_lod_menu.get_selected_id()==6 and stats.get("layered_core_fibers",0)>0,"Frontal adaptive mesh published"):
+				quit(1)
+				return
+			expect(stats.surface_front_volume==1.0 and stats.surface_front_dense_count>adaptive_stats.surface_front_dense_count and stats.surface_samples==reference.surface_samples,"Frontal density increased at fixed count")
+			expect(not stats.surface_sample_cache_hit and lab.backend._scalp_preview._sampler_state!=old_binding,"Front option invalidates root cache")
+			expect(stats.layered_tube_fibers+stats.layered_core_fibers==reference.fibers and stats.skipped_roots==0 and stats.surface_omitted==0,"Redistributed sources preserved")
+			expect(lab.backend.scalp_coverage_stats.active_roots==reference.fibers and skin.get_shader_parameter("studio_scalp_strength")==1.0,"Backing rebaked for front distribution")
+			expect(lab.identity.groom.to_dictionary()==before,"Adaptive and front options remain preview-only")
+			print("FRONT METRICS ",JSON.stringify(stats))
 		mesh = lab.backend.fiber_node.mesh
 		surface = stats.layered_core_surface
 	# Snapshot cache state around diagnostic-only material overrides. Do not
@@ -158,14 +230,38 @@ func _run() -> void:
 	var labels: Dictionary = lab.backend._flow_labels(prepared.curves)
 	print("H2 KEY ",{"size":key_before.size(),"eligible":lab.backend._scalp_preview._key_eligible(lab.backend._neutral_roots,lab.backend.fitted,prepared,labels,lab.backend._volume_options),"curves":prepared.curves.size(),"options":lab.backend._volume_options,"mesh_retained":lab.backend._scalp_preview._last_mesh==mesh})
 	if capture:
-		await _capture("front-adaptive" if adaptive_mode else "layered",masks,skin)
+		await _capture("drape-coherent" if drape_mode else ("upper-coherent" if upper_mode else ("coverage" if coverage_mode else ("front-adaptive" if adaptive_mode else "layered"))),masks,skin)
+		if upper_mode or drape_mode:
+			lab.coherent_core_toggle.button_pressed = false
+		if coverage_mode and not upper_mode and not drape_mode and "--coherent" in OS.get_cmdline_user_args():
+			lab.coherent_core_toggle.button_pressed = true
+			await _capture("coverage-coherent",masks,skin)
+			lab.coherent_core_toggle.button_pressed = false
 		var file := FileAccess.open(output.path_join("layered-review.json"),FileAccess.WRITE)
 		if file!=null:
-			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"final":stats,"captures":records},"\t"))
+			file.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"reference":reference,"layered":baseline_layered,"adaptive":adaptive_stats,"coverage":coverage_stats,"final":stats,"captures":records},"\t"))
 			file.close()
 		else:
 			expect(false,"Manifest")
 	var material: ShaderMaterial = mesh.surface_get_material(surface) as ShaderMaterial
+	if coverage_mode:
+		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
+		var arcs: PackedVector2Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_TEX_UV2]
+		expect(arcs.size()==mesh.surface_get_array_len(surface) and is_equal_approx(arcs[0].x,0.0) and is_equal_approx(arcs[-1].x,1.0),"Independent normalized arc coordinate")
+		expect(lab.coherent_core_toggle.visible and not lab.coherent_core_toggle.button_pressed,"Coherent shading opt-in")
+		lab.coherent_core_toggle.button_pressed = true
+		expect(material.shader==lab.backend.CORE_COHERENT and material.get_shader_parameter("strand_atlas")==atlas and lab.backend.fiber_node.mesh==mesh,"Material-only switch retains atlas and mesh")
+		expect(lab.backend.set_advanced_hair_settings({"root_darkening":0.31,"ambient_fill":0.025}) and is_equal_approx(material.get_shader_parameter("root_darkening"),0.31) and is_equal_approx(material.get_shader_parameter("ambient_fill"),0.025),"Advanced optical settings mirrored")
+		expect(lab.backend.set_hair_settings({"melanin":0.6,"primary_roughness":0.4}) and is_equal_approx(material.get_shader_parameter("melanin"),0.6) and is_equal_approx(material.get_shader_parameter("primary_roughness"),0.4),"Common optics mirrored")
+		expect(lab.backend.set_hair_occlusion(0.5) and material.get_shader_parameter("density_valid")==true and material.get_shader_parameter("density_volume")==lab.backend.advanced_hair_material.get_shader_parameter("density_volume"),"Shared source density volume")
+		expect(lab.backend.set_hair_occlusion(0.0) and material.get_shader_parameter("density_valid")==false,"Density clear mirrored")
+		lab.backend.set_advanced_hair(false)
+		expect(material.shader==lab.backend.CORE_LEGACY and material.get_shader_parameter("strand_atlas")==atlas,"Basic shader uses legacy core")
+		lab.backend.set_advanced_hair(true)
+		expect(material.shader==lab.backend.CORE_COHERENT and material.get_shader_parameter("strand_atlas")==atlas,"Advanced shader restores coherent core")
+		lab.coherent_core_toggle.button_pressed = false
+		expect(material.shader==lab.backend.CORE_LEGACY and material.get_shader_parameter("strand_atlas")==atlas and lab.backend.fiber_node.mesh==mesh,"Reversible material switch")
+		expect(lab.identity.groom.to_dictionary()==before,"Optics leave authored groom unchanged")
 	lab.backend.set_fiber_color(Color("#20150f"))
 	expect(material.get_shader_parameter("color")==Color("#20150f") and lab.backend.fiber_node.mesh==mesh,"Material-only color")
 	lab._toggle_fibers(true)
@@ -194,7 +290,7 @@ func _run() -> void:
 				lab.fiber_toggle.button_pressed = true
 				var tied_reference: Dictionary = lab.backend.fiber_stats.duplicate()
 				var tied_doc: Dictionary = lab.identity.groom.to_dictionary()
-				var target: int = 6 if adaptive_mode else 5
+				var target: int = 9 if drape_mode else (8 if upper_mode else (7 if coverage_mode else (6 if adaptive_mode else 5)))
 				lab.fiber_lod_menu.select(target)
 				lab.fiber_lod_menu.item_selected.emit(target)
 				var result: Dictionary = lab.backend.fiber_stats
@@ -236,7 +332,22 @@ func _capture(name: String, masks: Dictionary, skin: ShaderMaterial) -> void:
 		var metrics: Dictionary = Coverage.measure_layers(geometry,combined,masks[view])
 		expect(not metrics.is_empty(),"Diagnostic "+stem)
 		expect(geometry.save_png(output.path_join(stem+"-geometry.png"))==OK and combined.save_png(output.path_join(stem+"-layers.png"))==OK,"Save diagnostic "+stem)
-		records.append({"mode":name,"view":view,"size":[color.get_width(),color.get_height()],"metrics":metrics})
+		var record: Dictionary = {"mode":name,"view":view,"size":[color.get_width(),color.get_height()],"metrics":metrics}
+		if _drape_mode():
+			var regional: Dictionary = Coverage.regions(geometry,combined,masks[view])
+			var total: int = 0
+			for tile: Dictionary in regional.get("cells",[]):
+				total += tile.pixels
+			expect(total==metrics.scalp_pixels,"Regional diagnostic accounts for all scalp pixels")
+			record.regions = regional
+		if masks[view].has("bands"):
+			var bands: Dictionary = Coverage.measure_bands(geometry,combined,masks[view])
+			var total: int = 0
+			for band: Dictionary in bands.values():
+				total += band.get("scalp_pixels",0)
+			expect(total==metrics.scalp_pixels,"Anatomical diagnostic accounts for all scalp pixels")
+			record.bands = bands
+		records.append(record)
 		print("H2 CAPTURE ",stem," ",metrics)
 		if surface>=0:
 			mesh.surface_get_material(surface).set_shader_parameter("debug_coverage",false)

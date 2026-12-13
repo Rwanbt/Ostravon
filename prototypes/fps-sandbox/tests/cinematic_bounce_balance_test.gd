@@ -79,5 +79,5 @@ func _run() -> void:
 	check(control.restore() and _snapshot(env) == enabled_baseline, "enabled baseline restored")
 	check(control.apply(other, true) and control.restore() and _snapshot(other) == other_baseline, "reusable")
 	world.free()
-	print("CINEMATIC BOUNCE BALANCE ", checks, " checks, ", failures, " failures")
+	print("CINEMATIC BOUNCE BALANCE "," ",checks-failures," passed, ",failures," failed")
 	quit(1 if failures > 0 else 0)

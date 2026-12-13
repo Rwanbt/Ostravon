@@ -96,5 +96,5 @@ func _run() -> void:
 		[vertices.size(),indices.size()/3,b.size.y,slope_max])
 	terrain.queue_free()
 	await process_frame
-	print("CINEMATIC LANDSCAPE %d checks, %d failures" % [checks,failed])
+	print("CINEMATIC LANDSCAPE %d passed, %d failed" % [checks-failed,failed])
 	quit(0 if failed==0 else 1)

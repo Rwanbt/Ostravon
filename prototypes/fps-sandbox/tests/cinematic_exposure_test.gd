@@ -53,5 +53,5 @@ func _run() -> void:
 	exposure.restore()
 	check(camera.attributes == reference, "External replacement preserved")
 	camera.free()
-	print("CINEMATIC EXPOSURE ", checks, " checks, ", failures, " failures")
+	print("CINEMATIC EXPOSURE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures == 0 else 1)

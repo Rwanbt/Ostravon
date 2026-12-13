@@ -67,7 +67,7 @@ func _run() -> void:
 		_expect(Realism.create_material(native,null,options)==null,"invalid mineral control "+str(options))
 	_check_weathering(native,baseline)
 	_check_dust(native,baseline)
-	print("REALISM SURFACE ",checks," checks, ",failures," failures")
+	print("REALISM SURFACE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)
 
 func _check_dust(native: ORMMaterial3D, baseline: ShaderMaterial) -> void:

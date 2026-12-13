@@ -71,5 +71,5 @@ func _run()->void:
 	check(world.environment==original and not d.soft_grade_active(),"landscape and grade restore")
 	world.free()
 	sun.free()
-	print("CINEMATIC LIGHTING ",checks," checks, ",failures," failures")
+	print("CINEMATIC LIGHTING "," ",checks-failures," passed, ",failures," failed")
 	quit(1 if failures>0 else 0)

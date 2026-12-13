@@ -47,5 +47,5 @@ func _run()->void:
 	check(store.save("Old",migrated,true) and is_equal_approx(store.load_profile("Old").surface_wetness,0.4),"Current version write/read")
 	store.remove("Old")
 	DirAccess.remove_absolute(path)
-	print("CLIMATE ",checks," checks, ",failures," failures")
+	print("CLIMATE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

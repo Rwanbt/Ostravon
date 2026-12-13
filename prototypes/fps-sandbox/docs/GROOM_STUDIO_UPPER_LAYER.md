@@ -1,0 +1,19 @@
+# H2 — Explicit upper fibres and finishing partition
+
+Mode 8 is an optional authoring profile based on mode 7. The existing core/intermediate ribbons remain identical. Remaining independent tubes are partitioned by parent: rank eligible strands using relative mid/tip displacement along their posed root normal, then consider at most the outer half of each eligible group. Protect whole pinned/accessory-labelled parents and thin fibres (width scale below 0.70). Select deterministically by depth, then ID, within spare vertex budget. This is a local geometric heuristic, not a visibility solution or a physical shell.
+
+Upper tubes use an inscribed hexagonal cross section instead of the original triangle, preserving exact source centerline, radius, taper, deterministic width/tone/shortening, and authored document. Other fibres use the original emitter. No duplicated source, artificial widening, extra root or changed source curve. Upper and finishing use the same material; coherent core remains separately optional. Counts are exhaustive; both tube classes are batched together. Added upper vertices and indices are charged to the existing joint budget; no additional longitudinal simplification is intended to make room. Master batches use a weighted side-count reservation, with a conservative sample cap and per-batch upper IDs. If no spare capacity exists, no upper conversions are allocated. Modes 0–7 retain their defaults.
+
+## Qualification
+
+Godot 4.7.2 import successful. Volumetric mesh 5361/5361: same centres (max synthetic deviation 7.45 nm) and radius (3.67 nm), unchanged finishing attributes, valid outward winding, pins and deterministic arrays. Synthetic mixed-batch test at 49153 roots verifies exact weighted budget, three batches and rejection one vertex below required minimum. This does not qualify the actual 98304-source groom.
+
+Headless studio 50/50, 18432 source hairs: 2114 core, 1526 intermediate, 6749 upper and 8043 finishing. Mode 7: 725928 vertices, 1345866 triangles; mode 8: 1049880 vertices, 1953276 triangles (joint ceiling 1200000 vertices). Zero omissions, unchanged longitudinal sample counts, unchanged document, source-stage cache and pinned reference restoration. The new topology is deliberately more expensive; it is not an FPS optimization. Mode 8 is experimental and disabled by default.
+
+## Actual GPU comparison
+
+RTX 3060 Forward+, 49152 source hairs, 798x571 viewport, same pose, radius, illumination, optical occlusion 0.5 and coherent core in both modes 7/8. All 55 assertions passed. Reference: 4423680 triangles, 66.70% geometry-majority proxy. Mode 7: 3379676 triangles, 1819704 vertices, 66.72% geometry and 13.80% skin majority. Mode 8: 4467686 triangles, 2399976 vertices (ceiling 2400000), 67.54% geometry and 13.75% skin majority. Mode 8 adds 12089 hexagonal tubes and retains 25120 finishing tubes; 6096 interior and 5847 intermediate sources unchanged; zero omissions. +32.19% triangles for +0.81 percentage points of frontal geometry proxy versus mode 7. Visual inspection: small difference, scalp still visible; the added cost is not justified for the default profile. Retain mode 8 as an experimental comparator. This does not establish improved photorealism, runtime performance, temporal stability or multi-view coverage.
+
+Reproduce: OSTRAVON_HUMAN_CAPTURE_DIR=<absolute path> godot --path . --rendering-method forward_plus --script res://tests/human_groom_upper_studio_test.gd -- --capture --front-only. Evidence: build/human/groom-upper-layer/front-review/ including JSON manifest.
+
+Next: investigate actual drape and root/shaft projected overlap at fixed source radius; diagnose sparse regions rather than simply increasing radial tessellation. Keep coherent mode 7 as comparison, qualify master and multiple views before H3.

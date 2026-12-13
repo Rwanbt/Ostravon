@@ -30,6 +30,8 @@ var _spawn_selector: Callable
 var _restore_ammo := true
 var _respawn_health_fraction := 1.0
 var auto_respawn := true
+var preserve_network_loadout := false
+var _equipped_before_death := false
 var _body_processing := true
 var _weapon_processing := true
 var _weapon_input_enabled := true
@@ -263,6 +265,7 @@ func _die() -> void:
 	deaths += 1
 	respawn_remaining = _respawn_delay
 	_spawn_retry_remaining = 0.0
+	_equipped_before_death = _weapon.equipped
 	_weapon.set_equipped(false)
 	_body.set_move_intent(Vector2.ZERO, false, false)
 	_body.lean.reset()
@@ -295,7 +298,7 @@ func _respawn_at(spawn: Transform3D, fresh_session: bool = false) -> void:
 	protection_remaining = _protection_time
 	_body.set_move_intent(Vector2.ZERO, false, false)
 	_body.set_spawn_transform(spawn)
-	if not _solo or _restore_ammo or fresh_session:
+	if fresh_session or (_restore_ammo if _solo else not preserve_network_loadout):
 		_weapon.restock()
 	_weapon.cooldown = 0.0
 	if _solo:
@@ -305,6 +308,8 @@ func _respawn_at(spawn: Transform3D, fresh_session: bool = false) -> void:
 		_weapon.select_weapon(_weapon.current_slot)
 		if was_dead:
 			_resume_solo_actor()
+	elif preserve_network_loadout:
+		_weapon.set_equipped(_equipped_before_death)
 	else:
 		_weapon.select_weapon(GunplayWeapon.Slot.PISTOL)
 	_set_targetable(true)

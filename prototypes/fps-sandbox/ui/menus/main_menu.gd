@@ -5,16 +5,19 @@ extends Control
 
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
+const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
 const SHADER_WEATHER_LAB := "res://labs/shader_light_weather_lab/shader_light_weather_lab.tscn"
+
+const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
 const INDUSTRIAL_SCENE := "res://ui/design_system/assets/industrial_scene.svg"
 const MENU_THEME := "res://ui/design_system/ostravon_theme.tres"
 const TITLE_SIZE_LARGE := 74
 const TITLE_SIZE_COMPACT := 62
-const COMPACT_HEIGHT := 780.0
+const COMPACT_HEIGHT := 800.0
 const ACTION_MARKER := Color("a0a9ad")
 
 var _buttons: VBoxContainer
@@ -22,9 +25,12 @@ var _settings: SettingsMenu
 var _status: Label
 var _menu_column: VBoxContainer
 var _headline: Label
+var _settings_opener: Control
+var _suspended_focus: Dictionary[Control, int] = {}
 
 
 func _ready() -> void:
+	MenuFocus.install_gamepad_ui_actions()
 	if _wants_multiplayer(OS.get_cmdline_user_args()):
 		# Release builds refuse a scene path argument: forward the session flags.
 		_open.call_deferred(MULTIPLAYER_LAB)
@@ -82,9 +88,14 @@ func _ready() -> void:
 	actions_scroll.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
+		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
+		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
-	if not OS.has_feature("dedicated_server"):
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(MATERIAL_LAB):
 		_button("Material & Shader Lab", func(): _open(MATERIAL_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(SHADER_WEATHER_LAB):
 		_button("Shader, Light & Météo", _open_shader_weather_lab)
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
 	_button("Paramètres", _show_settings)
@@ -92,6 +103,7 @@ func _ready() -> void:
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.modulate = Color(1, 0.6, 0.5)
+	_status.hide()
 	_menu_column.add_child(_status)
 	var help := Label.new()
 	var prompt := BindingPrompt.new()
@@ -108,9 +120,10 @@ func _ready() -> void:
 		header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		header.offset_bottom = 66.0
 		add_child(header)
+	_update_title_size()
 	_settings = SettingsMenu.new()
 	_settings.hide()
-	_settings.closed.connect(func(): _buttons.get_child(0).grab_focus())
+	_settings.closed.connect(_close_settings)
 	add_child(_settings)
 	_buttons.get_child(0).grab_focus()
 
@@ -125,6 +138,13 @@ func _update_title_size() -> void:
 	_menu_column.offset_top = 82.0 if compact else 132.0
 	var font_size := TITLE_SIZE_COMPACT if compact else TITLE_SIZE_LARGE
 	_headline.add_theme_font_size_override("font_size", font_size)
+	# An additional lab action must remain visible on small client windows.
+	_menu_column.offset_top = 72.0 if compact else 132.0
+	_menu_column.add_theme_constant_override("separation",5 if compact else 7)
+	if _buttons != null:
+		_buttons.add_theme_constant_override("separation", 3 if compact else 8)
+		for button: Button in _buttons.get_children():
+			button.custom_minimum_size.y = 38 if compact else 44
 
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:
@@ -168,17 +188,31 @@ func _button(title: String, action: Callable) -> void:
 
 
 func _show_settings() -> void:
+	if _settings.visible:
+		return
+	# The settings overlay keeps its own focus graph; the actions behind it
+	# leave the focus graph so D-pad and Tab cannot reach them.
+	_settings_opener = get_viewport().gui_get_focus_owner()
+	_suspended_focus = MenuFocus.suspend_focus(_buttons)
 	_settings.show()
 
 
 func _open_shader_weather_lab() -> void:
 	if not OS.has_feature("editor") or not FileAccess.file_exists("res://runtime_manifest.json"):
 		_status.text = "Shader, Light & Météo : ressources du lab local requises."
+		_status.show()
 		return
 	if RenderingServer.get_current_rendering_method() != "forward_plus":
 		_status.text = "Shader, Light & Météo nécessite Forward+."
+		_status.show()
 		return
 	_open(SHADER_WEATHER_LAB)
+
+func _close_settings() -> void:
+	MenuFocus.restore_focus_modes(_suspended_focus)
+	_suspended_focus.clear()
+	MenuFocus.restore(_settings_opener, _buttons)
+	_settings_opener = null
 
 
 func _open(scene: String) -> void:
@@ -187,3 +221,4 @@ func _open(scene: String) -> void:
 		push_error("Cannot open %s (%s)." % [scene, error_string(result)])
 		if _status != null:
 			_status.text = "Impossible d'ouvrir la scène (%s)." % error_string(result)
+			_status.show()

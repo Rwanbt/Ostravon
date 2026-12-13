@@ -62,7 +62,9 @@ func _run()->void:
 	checks["reattach_sync"]=_matches(adapter,source)
 	adapter.restore()
 	print("RECEIVER SYNC ",checks," old_us_per_update=",old_us/4000.0," new_us_per_update=",new_us/4000.0)
-	quit(0 if not checks.values().has(false) else 1)
+	var failed:=checks.values().count(false)
+	print("Receiver sync: %d passed, %d failed" % [checks.size()-failed,failed])
+	quit(0 if failed==0 else 1)
 
 func _matches(adapter:RefCounted,source:Source)->bool:
 	for variant in adapter._variants.values():

@@ -149,6 +149,16 @@ func _synthetic() -> void:
 	expect(Density.bake({0:PackedVector3Array([start,Vector3(INF,0,0)])},{},RADIUS).is_empty(),"Reject nonfinite point")
 	expect(Density.bake({0:_line(start,start+Vector3.UP*2.0)},{},RADIUS).is_empty(),"Reject excessive length")
 	expect(Density.bake({0:source[0],1:_line(start+Vector3.RIGHT*3.0,end+Vector3.RIGHT*3.0)},{},RADIUS).is_empty(),"Reject oversized bounds")
+	expect(Density.bake(source,{},RADIUS,1.0,{"adaptive_resolution":1}).is_empty(),"Reject invalid adaptive flag")
+	var adaptive: Dictionary = Density.bake(source,{},RADIUS,1.0,options.merged({"adaptive_resolution":true}))
+	expect(not adaptive.is_empty() and not adaptive.resolution_reduced and adaptive.requested_resolution==32 and adaptive.requested_samples==result.samples and _difference(result,adaptive)==0.0,"Adaptive option retains valid grid byte-for-byte")
+	var lengths := PackedFloat64Array([0.11,0.12,0.09,0.12])
+	var extent: float = 0.2
+	var budget: int = Density._sample_count(lengths,extent,40)
+	var plan: Dictionary = Density._sample_plan(lengths,extent,48,true,budget)
+	expect(not plan.is_empty() and plan.resolution==40 and plan.requested_samples>budget and Density._sample_count(lengths,extent,41)>budget,"Choose largest admissible resolution by exact counts")
+	expect(Density._sample_plan(lengths,extent,48,false,budget).is_empty(),"Strict grid retains previous rejection")
+	expect(Density._sample_plan(lengths,extent,48,true,1).is_empty(),"Reject when even minimum resolution exceeds cap")
 	var reordered: Dictionary = {1:_line(start+Vector3.RIGHT*0.003,end+Vector3.RIGHT*0.003),0:source[0]}
 	var ordered: Dictionary = {0:source[0],1:reordered[1]}
 	var a: Dictionary = Density.bake(ordered,{},RADIUS,1.0,options)

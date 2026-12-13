@@ -543,7 +543,7 @@ Revue réelle RTX3060 Forward+ 1280×720 : deux vues béton A maître procédura
 ```sh
 python tools/materials/prepare_organic_rgb.py prepare concrete_smooth assets/materials/source/incoming/concrete_smooth_original.png /tmp/concrete-review --origin "provenance exacte" --rights "déclaration vérifiée"
 python tools/materials/prepare_organic_rgb.py stage /tmp/concrete-review
-godot --headless --path . --script res://tests/material_organic_rgb_test.gd -- organicrgb_44952cbeccf5
+godot --headless --path . --script res://tests/material_organic_rgb_probe.gd -- organicrgb_44952cbeccf5
 godot --display-driver x11 --disable-vsync --path . --rendering-method forward_plus --script res://tests/material_organic_brick_review_probe.gd -- res://.godot/organic-brick-review-new
 ```
 

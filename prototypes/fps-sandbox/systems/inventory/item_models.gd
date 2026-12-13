@@ -12,6 +12,10 @@ const PATH_BY_ID: Dictionary = {
 	"lab_wood": "res://assets/objects/lab_wood.glb",
 	"lab_stone": "res://assets/objects/lab_stone.glb",
 	"lab_iron_ore": "res://assets/objects/lab_iron_ore.glb",
+	# Grenades are ordinary catalogue items: the ground field, the bag icon and
+	# the hand view share the same authored GLB.
+	"lab_frag_grenade": "res://assets/objects/lab_frag_grenade.glb",
+	"lab_smoke_grenade": "res://assets/objects/lab_smoke_grenade.glb",
 }
 
 

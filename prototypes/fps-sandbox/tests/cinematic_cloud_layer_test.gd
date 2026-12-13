@@ -76,5 +76,5 @@ func _run()->void:
 	d.stop()
 	check(world.environment==env and env.sky==original and mesh.material_override==base,"Full restoration")
 	parent.free()
-	print("CINEMATIC CLOUD LAYER ",checks," checks, ",failures," failures")
+	print("CINEMATIC CLOUD LAYER "," ",checks-failures," passed, ",failures," failed")
 	quit(1 if failures>0 else 0)

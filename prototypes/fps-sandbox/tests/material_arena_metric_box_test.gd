@@ -129,5 +129,5 @@ func _run() -> void:
 	arena.queue_free()
 	await process_frame
 	await process_frame
-	print("METRIC BOX checks=",_checks," failures=",_failures)
+	print("METRIC BOX: %d passed, %d failed" % [_checks-_failures,_failures])
 	quit(0 if _failures == 0 else 1)

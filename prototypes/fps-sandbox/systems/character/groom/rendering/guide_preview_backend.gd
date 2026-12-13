@@ -11,8 +11,14 @@ const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_sur
 const FiberMesh = preload("res://systems/character/groom/rendering/fiber_preview_mesh.gd")
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
 const HairAdvanced = preload("res://systems/character/groom/rendering/hair_fiber_advanced_material.gd")
+const CORE_LEGACY = preload("res://systems/character/groom/rendering/scalp_core.gdshader")
+const CORE_COHERENT = preload("res://systems/character/groom/rendering/scalp_core_coherent.gdshader")
 const VolumeMesh = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const ScalpPreview = preload("res://systems/character/groom/rendering/scalp_strand_preview.gd")
+const MacroMotion = preload("res://systems/character/groom/rendering/scalp_ribbon_macro_motion.gd")
+const GuideMotion = preload("res://systems/character/groom/rendering/scalp_ribbon_guide_motion.gd")
+const RibbonCache = preload("res://systems/character/groom/rendering/scalp_gpu_ribbon_cache.gd")
+const LodVolume = preload("res://systems/character/groom/rendering/scalp_lod_volume_preview.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const AttachedExpansion = preload("res://systems/character/groom/rendering/attached_follicle_expansion.gd")
 const AccessoryPreview = preload("res://systems/character/groom/rendering/guide_accessory_preview.gd")
@@ -41,6 +47,8 @@ var _lod_level: int = FiberLod.REFERENCE
 var _flow_strength: float = 0.0
 var _hairline_density_bias: float = 0.0
 var _front_volume: float = 0.0
+var _front_band_bias: float = 0.0
+var _hairline_irregularity: float = 0.0
 var _hairline_taper: float = 0.0
 var _micro_clump: float = 0.0
 var _micro_radius_m: float = 0.006
@@ -51,16 +59,37 @@ var _parameters: Dictionary = {}
 var _morphs: Dictionary = {}
 var _frame: PoseFrame
 var _needs_refit: bool = true
+# Dedicated rigid avatar backend only: no solver or collider diagnostics.
+# Studio instances keep their original full pose/contact path.
+var rigid_avatar_only: bool = false
+var initial_shape_arrays: Array = []
 var _simulation: bool = false
 var _selection: Array[int] = []
 var _group_preview: bool = false
 var _material: StandardMaterial3D
 var fiber_node: MeshInstance3D
+var _ribbon_node: Node3D
+var _ribbon_materials: Array[ShaderMaterial] = []
+var _ribbon_source_token: int = 0
+var _ribbon_metrics: Dictionary = {}
+var _ribbon_cache: RibbonCache = RibbonCache.new()
+var _guide_motion: GuideMotion
+var _macro_motion: MacroMotion
+var macro_motion_metrics: Dictionary = {}
+var _macro_guide_visible: bool = true
+var ribbon_motion_requested: bool = false
+var ribbon_motion_metrics: Dictionary = {}
+var _ribbon_coverage_enabled: bool = false
+var _ribbon_shadows_enabled: bool = false
+var _ribbon_coverage: Dictionary = {}
+var _ribbon_coverage_token: int = 0
 var fiber_material: StandardMaterial3D
 var hair_material: ShaderMaterial
 var advanced_hair_material: ShaderMaterial
 var _advanced_hair: bool = false
+var _coherent_core: bool = false
 var _occlusion_strength: float = 0.0
+var _hdr_tau: bool = false
 var _optical_status: Dictionary = {}
 var _hair_shader: bool = false
 var _skin_surface: ShaderMaterial
@@ -114,10 +143,11 @@ func canonical_neutral_positions() -> PackedVector3Array:
 	return _neutral_roots.get("positions",PackedVector3Array()).duplicate()
 
 func apply(document: GroomDocument, morphs: Dictionary) -> bool:
+	_release_ribbon_motion()
 	if not is_instance_valid(body) or document == null or not document.uses_curves():
 		return false
 	if fitted.is_empty() or morphs!=_morphs:
-		var candidate: Dictionary = root_set.evaluate(body)
+		var candidate: Dictionary = root_set.evaluate(body,initial_shape_arrays)
 		if candidate.is_empty():
 			return false
 		fitted = candidate
@@ -148,6 +178,8 @@ func apply(document: GroomDocument, morphs: Dictionary) -> bool:
 	return true
 
 func enable_simulation(document: GroomDocument, selected: Array[int], surface: PickSurface = null, attachment: Dictionary = {}) -> bool:
+	if rigid_avatar_only:
+		return false
 	if _frame == null or colliders.is_empty() or document == null or not document.uses_curves() or not dynamics.configure(document.curves,fitted,selected):
 		return false
 	if surface!=null and not dynamics.enable_static_surface(surface):
@@ -158,13 +190,20 @@ func enable_simulation(document: GroomDocument, selected: Array[int], surface: P
 		dynamics.disable_static_surface()
 		dynamics.disable_attachment()
 		return false
+	if ribbon_motion_requested and surface==null and attachment.is_empty():
+		_prepare_ribbon_motion(selected)
 	_simulation = true
 	_update_simulated_curves()
+	if ribbon_motion_active():
+		_sync_hair_occlusion()
+		_sync_scalp_coverage()
 	_rebuild()
 	return true
 
 ## Use an independent BVH: brush picking remains attached to the rest mesh.
 func enable_posed_simulation(document: GroomDocument, selected: Array[int], attachment: Dictionary = {}) -> bool:
+	if rigid_avatar_only:
+		return false
 	if _frame==null or document==null or not document.uses_curves():
 		return false
 	var surface := PickSurface.new()
@@ -186,6 +225,7 @@ func enable_posed_simulation(document: GroomDocument, selected: Array[int], atta
 	return true
 
 func stop_simulation() -> void:
+	_release_ribbon_motion()
 	_simulation = false
 	dynamics.disable_static_surface()
 	dynamics.disable_posed_surface()
@@ -230,6 +270,8 @@ func _blend_labels() -> Dictionary:
 ## Dense interpolation is an authoring preview, not a per-pointer-event job.
 ## Defer its rebuild until the edit transaction closes.
 func suspend_blend_preview(suspended: bool) -> bool:
+	if macro_motion_active():
+		stop_simulation()
 	if (not _blend_preview and not _fiber_preview) or _expansion_suspended==suspended:
 		return true
 	_expansion_suspended = suspended
@@ -250,10 +292,10 @@ func set_blend_preview(enabled: bool) -> bool:
 	_rebuild()
 	return true
 
-func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> bool:
-	if not FiberLod.valid_level(lod_level) or (lod_level != FiberLod.REFERENCE and not anatomical):
+func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: float = 1.0, volume_options: Dictionary = {}, anatomical: bool = false, flow_strength: float = 0.0, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> bool:
+	if (not FiberLod.valid_level(lod_level) and not FiberLod.is_gpu(lod_level)) or (lod_level != FiberLod.REFERENCE and not anatomical):
 		return false
-	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or (not anatomical and front_volume>0.0):
+	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0 or (not anatomical and (front_volume>0.0 or front_band_bias>0.0 or hairline_irregularity>0.0)):
 		return false
 	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0 or (not anatomical and (clump_strength>0.0 or flyaway>0.0)):
 		return false
@@ -268,6 +310,9 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 		maximum = VolumeMesh.MAX_INDEPENDENT_ROOTS/Roots.CANONICAL_COUNT
 	if fibers_per_root<1 or fibers_per_root>maximum or not is_finite(visual_scale) or visual_scale<1.0 or visual_scale>4.0:
 		return false
+	if macro_motion_active():
+		stop_simulation()
+	_release_ribbon_motion()
 	var previous: Dictionary = _volume_options
 	_volume_options = volume_options.duplicate(true) if enabled else {}
 	if _blend_preview and previous.is_empty()!=_volume_options.is_empty():
@@ -283,12 +328,15 @@ func set_fiber_preview(enabled: bool, fibers_per_root: int = 4, visual_scale: fl
 	_flow_strength = flow_strength if _anatomical_preview else 0.0
 	_hairline_density_bias = density_bias if _anatomical_preview else 0.0
 	_front_volume = front_volume if _anatomical_preview else 0.0
+	_front_band_bias = front_band_bias if _anatomical_preview else 0.0
+	_hairline_irregularity = hairline_irregularity if _anatomical_preview else 0.0
 	_hairline_taper = regional_taper if _anatomical_preview else 0.0
 	_micro_clump = clump_strength if _anatomical_preview else 0.0
 	_micro_radius_m = clump_radius_m
 	_micro_flyaway = flyaway if _anatomical_preview else 0.0
 	if not enabled and is_instance_valid(fiber_node):
 		fiber_node.mesh = null
+		_clear_ribbon()
 		fiber_stats.clear()
 	_fibers_per_root = fibers_per_root
 	_fiber_visual_scale = visual_scale
@@ -319,18 +367,305 @@ func set_advanced_hair(enabled: bool) -> bool:
 	return set_hair_shader(_hair_shader)
 
 
+## Bounded secondary motion, independent of the diagnostic XPBD solver.
+## A rigid rotation around each source first edge preserves every segment.
+func macro_motion_active() -> bool:
+	return _macro_motion!=null and is_instance_valid(_ribbon_node)
+
+func enable_macro_motion() -> bool:
+	if _simulation or _frame==null or _fiber_dirty or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or not FiberLod.is_gpu(_lod_level) or not _accessories.is_empty() or RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	for group: Variant in _groups.values():
+		if int(group)>=0:
+			return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty() or not source.pin_fractions.is_empty():
+		return false
+	var motion := MacroMotion.new()
+	if not motion.configure(_frame.skin_transform(&"head").orthonormalized()):
+		return false
+	_macro_motion = motion
+	_simulation = true
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_enabled",true)
+		material.set_shader_parameter("macro_motion_angle",0.0)
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			# Source lengths <=1 m and angle <=0.12 rad.
+			child.multimesh.custom_aabb = _ribbon_metrics.bounds.grow(0.121)
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.hide()
+	_sync_hair_occlusion()
+	# Root coverage is a skin-UV bake. Roots remain rigidly anchored;
+	# unlike the 3D rest density, that texture is still valid.
+	_macro_guide_visible = node.visible
+	node.hide()
+	macro_motion_metrics = motion.metrics()
+	return true
+
+func _advance_macro_motion(frame: PoseFrame) -> bool:
+	if not macro_motion_active() or _fiber_dirty or _expansion_suspended or not _fiber_preview or _scalp_preview.source_data(_ribbon_source_token).is_empty():
+		return false
+	if not _macro_motion.update(frame.skin_transform(&"head").orthonormalized(),frame.delta_seconds):
+		return false
+	_ribbon_node.transform = _macro_motion.rigid_transform()
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_angle",_macro_motion.angle())
+	macro_motion_metrics = _macro_motion.metrics()
+	return true
+
+func _release_macro_motion() -> void:
+	if _macro_motion==null:
+		return
+	if is_instance_valid(_ribbon_node):
+		_ribbon_node.transform = Transform3D.IDENTITY
+		for child: Node in _ribbon_node.get_children():
+			if child is MultiMeshInstance3D:
+				child.multimesh.custom_aabb = _ribbon_metrics.bounds
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("macro_motion_enabled",false)
+		material.set_shader_parameter("macro_motion_angle",0.0)
+	_macro_motion = null
+	_simulation = false
+	macro_motion_metrics = {}
+	node.visible = _macro_guide_visible
+	_sync_ribbon_shadows()
+
+## Experimental capsule-mode motion only. All source knots and GPU buffers
+## remain resident; a sparse guide residual texture changes each pose.
+func ribbon_motion_active() -> bool:
+	return _guide_motion!=null and is_instance_valid(_ribbon_node)
+
+func _prepare_ribbon_motion(selected: Array[int]) -> bool:
+	_release_ribbon_motion()
+	if _fiber_dirty or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or not FiberLod.is_gpu(_lod_level) or not _accessories.is_empty() or RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	for group: Variant in _groups.values():
+		if int(group)>=0:
+			return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty():
+		return false
+	var rest: Dictionary = {}
+	for id: int in selected:
+		rest[id] = dynamics.points(id)
+	var motion := GuideMotion.new()
+	if not motion.prepare(source.curves,rest,_frame.skin_transform(&"head").orthonormalized(),source.pin_fractions):
+		return false
+	_guide_motion = motion
+	var uniforms: Dictionary = motion.uniforms()
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in uniforms:
+			material.set_shader_parameter(key,uniforms[key])
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			child.multimesh.custom_aabb = _ribbon_metrics.bounds.grow(0.35)
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.hide()
+	_sync_hair_occlusion_disabled_for_motion()
+	ribbon_motion_metrics = motion.metrics()
+	return true
+
+func _sync_hair_occlusion_disabled_for_motion() -> void:
+	# Static optical density is not spatially valid for moving fibres.
+	for material: ShaderMaterial in _ribbon_materials:
+		material.set_shader_parameter("density_valid",false)
+
+func _advance_ribbon_motion() -> bool:
+	if not ribbon_motion_active() or _fiber_dirty or _scalp_preview.source_data(_ribbon_source_token).is_empty():
+		return false
+	var current: Dictionary = {}
+	for id: int in dynamics.ids():
+		current[id] = dynamics.points(id)
+	if not _guide_motion.update(current,_frame.skin_transform(&"head").orthonormalized()):
+		return false
+	_ribbon_node.transform = _guide_motion.rigid_transform()
+	var uniforms: Dictionary = _guide_motion.uniforms()
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in uniforms:
+			material.set_shader_parameter(key,uniforms[key])
+		material.set_shader_parameter("density_valid",false)
+	ribbon_motion_metrics = _guide_motion.metrics()
+	return true
+
+func _release_ribbon_motion() -> void:
+	_release_macro_motion()
+	if _guide_motion==null:
+		return
+	if is_instance_valid(_ribbon_node):
+		_ribbon_node.transform = Transform3D.IDENTITY
+		for child: Node in _ribbon_node.get_children():
+			if child is MultiMeshInstance3D:
+				child.multimesh.custom_aabb = _ribbon_metrics.bounds
+		for material: ShaderMaterial in _ribbon_materials:
+			material.set_shader_parameter("guide_motion_enabled",false)
+			material.set_shader_parameter("guide_motion_map",null)
+			material.set_shader_parameter("guide_motion_delta",null)
+	_guide_motion = null
+	ribbon_motion_metrics = {}
+	_sync_ribbon_shadows()
+
+func _clear_ribbon() -> void:
+	_release_ribbon_motion()
+	_clear_ribbon_coverage()
+	_ribbon_cache.clear()
+	_ribbon_node = null
+	_ribbon_materials.clear()
+	_ribbon_source_token = 0
+	_ribbon_metrics.clear()
+
+## Explicit authoring-time prebuild. No synchronous runtime auto-LOD.
+func prewarm_ribbon_lods() -> Dictionary:
+	if not _fiber_preview or _simulation or _expansion_suspended or _fiber_dirty or _lod_level not in [FiberLod.GPU_RIBBON,FiberLod.GPU_RIBBON_MID,FiberLod.GPU_RIBBON_FAR] or not is_instance_valid(_ribbon_node):
+		return {}
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty():
+		return {}
+	var built: Dictionary = _ribbon_cache.prewarm(fiber_node,_ribbon_source_token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,FiberLod.gpu_density_level(_lod_level))
+	if built.is_empty():
+		return {}
+	_publish_ribbon(built,_ribbon_source_token)
+	_sync_ribbon_material()
+	fiber_stats.ribbon_cache_bytes = built.cache_bytes
+	fiber_stats.ribbon_cached_levels = built.cached_levels
+	return {"cache_bytes":built.cache_bytes,"cached_levels":built.cached_levels,"prewarm_ms":built.get("prewarm_ms",0.0)}
+
+func _publish_ribbon(built: Dictionary, token: int) -> void:
+	_ribbon_node = built.node
+	_ribbon_materials.assign(built.materials)
+	_ribbon_source_token = token
+	_ribbon_metrics = built.duplicate()
+	_ribbon_metrics.erase("node")
+	_ribbon_metrics.erase("materials")
+	_sync_ribbon_shadows()
+
+## Fast path for a previously prepared source, without preparation, selection,
+## optical rebake or guide mesh rebuild. A miss returns false (never builds).
+func switch_prebuilt_ribbon_lod(level: int) -> bool:
+	if level<0 or level>2 or _fiber_dirty or _simulation or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or _lod_level not in [FiberLod.GPU_RIBBON,FiberLod.GPU_RIBBON_MID,FiberLod.GPU_RIBBON_FAR]:
+		return false
+	var source: Dictionary = _scalp_preview.source_data(_ribbon_source_token)
+	if source.is_empty() or (_ribbon_coverage_enabled and level>0 and (_ribbon_coverage_token!=_ribbon_source_token or not is_instance_valid(_ribbon_coverage.get("node")))):
+		return false
+	var started: int = Time.get_ticks_usec()
+	var built: Dictionary = _ribbon_cache.activate_cached(fiber_node,_ribbon_source_token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,level)
+	if built.is_empty():
+		return false
+	_publish_ribbon(built,_ribbon_source_token)
+	_lod_level = FiberLod.GPU_RIBBON+level
+	_write_ribbon_metrics(fiber_stats,true)
+	fiber_stats.surface_cache_hit = true
+	fiber_stats.surface_build_ms = 0.0
+	fiber_stats.surface_expand_ms = 0.0
+	fiber_stats.surface_mesh_ms = 0.0
+	fiber_stats.ribbon_fast_switch = true
+	_sync_ribbon_material()
+	if not _sync_ribbon_lod_coverage():
+		_ribbon_coverage_enabled = false
+		_clear_ribbon_coverage()
+	fiber_stats.build_ms = (Time.get_ticks_usec()-started)/1000.0
+	return true
+
+func _write_ribbon_metrics(result: Dictionary, reused: bool) -> void:
+	result.fibers = _ribbon_metrics.source_count
+	result.ribbon_lod_level = _ribbon_metrics.density_level
+	result.ribbon_full_source_fibers = _ribbon_metrics.full_source_fibers
+	result.ribbon_full_source_points = _ribbon_metrics.full_source_points
+	for metric: String in ["select_ms","mandatory","max_error_m","max_relative_length_error","coarsened_fibers","unsafe_fibers"]:
+		result["ribbon_lod_"+metric] = 0 if reused and metric=="select_ms" else _ribbon_metrics[metric]
+	result.vertices = _ribbon_metrics.vertices
+	result.triangles = _ribbon_metrics.triangles
+	result.ribbon_source_points = _ribbon_metrics.source_points
+	result.ribbon_texture_bytes = _ribbon_metrics.texture_bytes
+	result.ribbon_instance_bytes = _ribbon_metrics.instance_bytes
+	result.ribbon_build_ms = 0.0 if reused else _ribbon_metrics.build_ms
+	result.ribbon_pool_shared = _ribbon_metrics.get("pool_shared",false)
+	result.ribbon_pool_hit = _ribbon_metrics.get("pool_hit",false)
+	result.ribbon_pool_fallback = _ribbon_metrics.get("pool_fallback",false)
+	result.ribbon_cache_hit = reused
+	result.ribbon_cache_bytes = _ribbon_metrics.cache_bytes
+	result.ribbon_cached_levels = _ribbon_metrics.cached_levels
+	result.ribbon_group_count = _ribbon_metrics.group_count
+	result.ribbon_shadows_enabled = _ribbon_shadows_enabled
+
+## Experimental opaque light-facing ribbon shadow pass. Does not enable
+## light shadow maps itself, change optical density or rebuild geometry.
+func set_ribbon_shadows(enabled: bool) -> bool:
+	if enabled and RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	_ribbon_shadows_enabled = enabled
+	_sync_ribbon_shadows()
+	if fiber_stats.has("ribbon_source_points"):
+		fiber_stats.ribbon_shadows_enabled = enabled
+	return true
+
+func _sync_ribbon_shadows() -> void:
+	if ribbon_motion_active() or macro_motion_active():
+		return
+	if not is_instance_valid(_ribbon_node):
+		return
+	for child: Node in _ribbon_node.get_children():
+		if child is MultiMeshInstance3D:
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _ribbon_shadows_enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _clear_ribbon_coverage() -> void:
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.node.free()
+	_ribbon_coverage = {}
+	_ribbon_coverage_token = 0
+
+func set_ribbon_lod_coverage(enabled: bool) -> bool:
+	if enabled and RenderingServer.get_current_rendering_method()!="forward_plus":
+		return false
+	_ribbon_coverage_enabled = enabled
+	if _sync_ribbon_lod_coverage():
+		return true
+	_ribbon_coverage_enabled = false
+	_clear_ribbon_coverage()
+	return false
+
+## The volume approximates missing projected area from the full density field.
+## Independent of the occlusion strength, and never modifies fibre radii.
+func _sync_ribbon_lod_coverage() -> bool:
+	if not _ribbon_coverage_enabled or _simulation or _expansion_suspended or not _fiber_preview or not is_instance_valid(_ribbon_node) or _ribbon_metrics.get("density_level",0)==0:
+		if is_instance_valid(_ribbon_coverage.get("node")):
+			_ribbon_coverage.node.hide()
+		return true
+	var fraction: float = 1.0-float(_ribbon_metrics.source_count)/float(_ribbon_metrics.full_source_fibers)
+	if fraction<=0.0:
+		if is_instance_valid(_ribbon_coverage.get("node")):
+			_ribbon_coverage.node.hide()
+		return true
+	if _ribbon_coverage_token!=_ribbon_source_token or not is_instance_valid(_ribbon_coverage.get("node")):
+		_clear_ribbon_coverage()
+		var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token,_hdr_tau)
+		var built: Dictionary = LodVolume.build(volume,advanced_hair_material.get_shader_parameter("color"),fraction)
+		if built.is_empty():
+			return false
+		_ribbon_coverage = built
+		_ribbon_coverage_token = _ribbon_source_token
+		fiber_node.add_child(built.node)
+	return LodVolume.set_fraction(_ribbon_coverage,fraction)
+
+func _sync_ribbon_material() -> void:
+	if is_instance_valid(_ribbon_coverage.get("node")):
+		_ribbon_coverage.material.set_shader_parameter("pigment",advanced_hair_material.get_shader_parameter("color"))
+	for material: ShaderMaterial in _ribbon_materials:
+		for key: String in HairAdvanced.DEFAULTS:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+		for key: String in ["density_valid","density_volume","density_min","density_size","density_cell_m","density_decode","occlusion_strength"]:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+
 func _sync_fiber_material() -> void:
+	_sync_ribbon_material()
 	if _anatomical_preview and FiberLod.is_layered(_lod_level) and fiber_node.mesh!=null:
 		var core_surface: int = fiber_stats.get("layered_core_surface",-1)
 		fiber_node.material_override = null
 		for surface: int in fiber_node.mesh.get_surface_count():
 			if surface==core_surface:
-				var core_material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
-				if core_material!=null:
-					core_material.set_shader_parameter("color",fiber_material.albedo_color)
-					for key: String in ["melanin","redness"]:
-						core_material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
-					core_material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
+				_sync_coherent_core()
 				fiber_node.set_surface_override_material(surface,null)
 			else:
 				fiber_node.set_surface_override_material(surface,(advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material)
@@ -348,6 +683,42 @@ func _sync_fiber_material() -> void:
 	else:
 		fiber_node.material_override = (advanced_hair_material if _advanced_hair else hair_material) if _hair_shader else fiber_material
 	_sync_scalp_color()
+
+
+## Preview-only material toggle. No geometry, atlas or authored changes.
+func set_coherent_core(enabled: bool) -> bool:
+	_coherent_core = enabled
+	_sync_coherent_core()
+	return true
+
+
+func _sync_coherent_core() -> void:
+	if not is_instance_valid(fiber_node) or fiber_node.mesh==null or not FiberLod.is_layered(_lod_level):
+		return
+	var surface: int = fiber_stats.get("layered_core_surface",-1)
+	if surface<0 or surface>=fiber_node.mesh.get_surface_count():
+		return
+	var material: ShaderMaterial = fiber_node.mesh.surface_get_material(surface) as ShaderMaterial
+	if material==null or hair_material==null or advanced_hair_material==null:
+		return
+	var active: bool = _coherent_core and _lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE,FiberLod.LAYERED_FRONTAL_LENGTH] and _hair_shader and _advanced_hair
+	var shader: Shader = CORE_COHERENT if active else CORE_LEGACY
+	if material.shader!=shader:
+		var atlas: Texture2D = material.get_shader_parameter("strand_atlas")
+		var debug: bool = material.get_shader_parameter("debug_coverage")
+		material.shader = shader
+		material.set_shader_parameter("strand_atlas",atlas)
+		material.set_shader_parameter("debug_coverage",debug)
+	if active:
+		for key: String in HairAdvanced.DEFAULTS:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+		for key: String in ["density_valid","density_volume","density_min","density_size","density_cell_m","density_decode","occlusion_strength"]:
+			material.set_shader_parameter(key,advanced_hair_material.get_shader_parameter(key))
+	else:
+		material.set_shader_parameter("color",fiber_material.albedo_color)
+		for key: String in ["melanin","redness"]:
+			material.set_shader_parameter(key,hair_material.get_shader_parameter(key))
+		material.set_shader_parameter("roughness",hair_material.get_shader_parameter("primary_roughness"))
 
 
 func _sync_scalp_color() -> void:
@@ -382,9 +753,9 @@ func _sync_scalp_coverage() -> bool:
 	_skin_surface.set_shader_parameter("studio_scalp_coverage",null)
 	_skin_surface.set_shader_parameter("studio_scalp_detail",null)
 	_skin_surface.set_shader_parameter("studio_scalp_detail_strength",0.0)
-	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or _simulation or _expansion_suspended:
+	if _scalp_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or (_simulation and not macro_motion_active()) or _expansion_suspended:
 		return true
-	var baked: Dictionary = _scalp_preview.coverage_map(fiber_node.mesh)
+	var baked: Dictionary = _scalp_preview.coverage_map_for_source(_ribbon_source_token) if is_instance_valid(_ribbon_node) else _scalp_preview.coverage_map(fiber_node.mesh)
 	if baked.is_empty():
 		return false
 	_sync_scalp_color()
@@ -406,6 +777,13 @@ func set_hair_occlusion(strength: float) -> bool:
 	return _sync_hair_occlusion()
 
 
+func set_optical_hdr(enabled: bool) -> bool:
+	if _hdr_tau==enabled:
+		return true
+	_hdr_tau = enabled
+	return _sync_hair_occlusion()
+
+
 func _sync_hair_occlusion() -> bool:
 	if advanced_hair_material==null:
 		return false
@@ -413,9 +791,11 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("occlusion_strength",_occlusion_strength)
 	advanced_hair_material.set_shader_parameter("density_volume",null)
 	_optical_status = {}
-	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or not _hair_shader or not _advanced_hair or _simulation or _expansion_suspended:
+	_sync_coherent_core()
+	_sync_ribbon_material()
+	if _occlusion_strength==0.0 or not _fiber_preview or not _anatomical_preview or _lod_level==FiberLod.CARDS or _lod_level==FiberLod.HYBRID or (not is_instance_valid(_ribbon_node) and (not _hair_shader or not _advanced_hair)) or _simulation or _expansion_suspended:
 		return true
-	var volume: Dictionary = _scalp_preview.optical_volume(fiber_node.mesh)
+	var volume: Dictionary = _scalp_preview.optical_volume_for_source(_ribbon_source_token,_hdr_tau) if is_instance_valid(_ribbon_node) else _scalp_preview.optical_volume(fiber_node.mesh,_hdr_tau)
 	if volume.is_empty() or volume.get("texture")==null:
 		return false
 	advanced_hair_material.set_shader_parameter("density_volume",volume.texture)
@@ -426,6 +806,8 @@ func _sync_hair_occlusion() -> bool:
 	advanced_hair_material.set_shader_parameter("density_valid",true)
 	_optical_status = volume.duplicate()
 	_optical_status.erase("texture")
+	_sync_coherent_core()
+	_sync_ribbon_material()
 	return true
 
 
@@ -434,7 +816,11 @@ func set_advanced_hair_settings(settings: Dictionary) -> bool:
 	for key: Variant in settings:
 		if key not in ["root_darkening","tip_lightening","ambient_fill"]:
 			return false
-	return HairAdvanced.configure(advanced_hair_material,settings)
+	if not HairAdvanced.configure(advanced_hair_material,settings):
+		return false
+	_sync_coherent_core()
+	_sync_ribbon_material()
+	return true
 
 
 func set_hair_settings(settings: Dictionary) -> bool:
@@ -458,6 +844,9 @@ func set_hair_settings(settings: Dictionary) -> bool:
 func _update_fiber_mesh() -> void:
 	if not is_instance_valid(fiber_node):
 		return
+	if _simulation and (ribbon_motion_active() or macro_motion_active()) and _fiber_preview and not _expansion_suspended and not _fiber_dirty:
+		fiber_node.show()
+		return
 	if not _fiber_preview or _simulation or _expansion_suspended:
 		fiber_node.hide()
 		_sync_hair_occlusion()
@@ -479,13 +868,44 @@ func _update_fiber_mesh() -> void:
 				var options: Dictionary = _volume_options.duplicate(true)
 				options.pin_fractions = prepared.pin_fractions
 				if _anatomical_preview:
-					result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
-						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,_lod_level,_front_volume)
+					var coil_parents: Dictionary = _coil_eligible_parents(prepared.curves) if _lod_level in [FiberLod.GPU_RIBBON_COILS,FiberLod.GPU_RIBBON_COMPACT_COILS] else {}
+					if _lod_level in [FiberLod.GPU_RIBBON_COILS,FiberLod.GPU_RIBBON_COMPACT_COILS] and coil_parents.is_empty():
+						result = {}
+					else:
+						result = _scalp_preview.build(body,_neutral_roots,fitted,_frame.skin_transform(&"head").orthonormalized(),prepared,
+						_fibers_per_root*Roots.CANONICAL_COUNT,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,_volume_options,_flow_strength,_flow_labels(prepared.curves) if (_flow_strength>0.0 or _micro_clump>0.0 or _micro_flyaway>0.0 or _lod_level==FiberLod.HYBRID or FiberLod.is_layered(_lod_level)) else {},_hairline_density_bias,_hairline_taper,_micro_clump,_micro_radius_m,_micro_flyaway,FiberLod.REFERENCE if FiberLod.is_gpu(_lod_level) else _lod_level,_front_volume,FiberLod.is_gpu(_lod_level),coil_parents,_lod_level==FiberLod.GPU_RIBBON_COMPACT_COILS,_front_band_bias,_hairline_irregularity)
 				else:
 					result = VolumeMesh.build(prepared.curves,_fibers_per_root,_parameters.get("fiber_radius_m",0.00004),_fiber_visual_scale,options)
 				attachment_stats = {"attached_corrected":prepared.corrected,"attached_omitted":prepared.omitted,
 					"attachment_max_error_m":prepared.max_handle_error_m}
 
+		# The GPU path is prepared from the published source token, never a tube mesh.
+		# Keep a single visible child below the legacy container so tool hide/show
+		# semantics (direction, braid, simulation) continue to work unchanged.
+		if not result.is_empty() and FiberLod.is_gpu(_lod_level):
+			var token: int = result.get("source_token",0)
+			var source: Dictionary = _scalp_preview.source_data(token)
+			var density_level: int = FiberLod.gpu_density_level(_lod_level)
+			var built: Dictionary = {}
+			# A replaced publication is no longer authorized; release stale nodes
+			# before staging a new generation (including the old raw budget).
+			if token!=_ribbon_source_token:
+				_clear_ribbon()
+			if not source.is_empty() and result.get("surface_omitted",-1)==0:
+				built = _ribbon_cache.activate(fiber_node,token,source,float(_volume_options.get("variation",0.5)),advanced_hair_material,density_level)
+			var reused: bool = built.get("cache_hit",false)
+			if built.is_empty():
+				_clear_ribbon()
+			else:
+				if _ribbon_coverage_token!=token:
+					_clear_ribbon_coverage()
+				_publish_ribbon(built,token)
+			if is_instance_valid(_ribbon_node):
+				_write_ribbon_metrics(result,reused)
+			else:
+				result = {}
+		else:
+			_clear_ribbon()
 		fiber_stats = {}
 		if fiber_node.mesh!=null:
 			for surface: int in fiber_node.mesh.get_surface_count():
@@ -500,18 +920,21 @@ func _update_fiber_mesh() -> void:
 		fiber_node.mesh = result.mesh if result.fibers>0 else null
 		fiber_stats = {"fibers":result.fibers,"vertices":result.vertices,"triangles":result.triangles,"skipped_roots":result.skipped_roots,"build_ms":(Time.get_ticks_usec()-started)/1000.0}
 		if not _volume_options.is_empty():
-			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_density_bias","surface_regional_taper","surface_anterior_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_cache_hit","surface_sample_cache_hit","surface_flow_cache_hit","surface_evaluate_cache_hit","surface_expand_cache_hit","surface_clump_cache_hit","surface_key_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
+			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","frame_recovered_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_density_bias","surface_regional_taper","surface_anterior_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_cache_hit","surface_sample_cache_hit","surface_flow_cache_hit","surface_evaluate_cache_hit","surface_expand_cache_hit","surface_clump_cache_hit","surface_key_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
 				if result.has(key):
 					fiber_stats[key] = result[key]
 			for metric: Variant in result:
-				if str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_front_"):
+				if str(metric).begins_with("frontal_length_") or str(metric).begins_with("drape_") or str(metric).begins_with("clump_") or str(metric).begins_with("lod_") or str(metric).begins_with("card_") or str(metric).begins_with("hybrid_") or str(metric).begins_with("master_") or str(metric).begins_with("layered_") or str(metric).begins_with("surface_shared_") or str(metric).begins_with("surface_async_") or str(metric).begins_with("surface_disk_cache_") or str(metric).begins_with("surface_front_") or str(metric).begins_with("surface_hairline_") or str(metric).begins_with("ribbon_") or str(metric).begins_with("coil_"):
 					fiber_stats[metric] = result[metric]
 			fiber_stats.merge(attachment_stats)
 		_fiber_dirty = false
 		_sync_fiber_material()
 		_sync_hair_occlusion()
 		_sync_scalp_coverage()
-	fiber_node.visible = fiber_node.mesh!=null
+		if not _sync_ribbon_lod_coverage():
+			_ribbon_coverage_enabled = false
+			_clear_ribbon_coverage()
+	fiber_node.visible = fiber_node.mesh!=null or is_instance_valid(_ribbon_node)
 
 func _prepare_volume_curves() -> Dictionary:
 	var parents: Dictionary = {}
@@ -530,6 +953,15 @@ func _prepare_volume_curves() -> Dictionary:
 
 ## Groups are deliberately protected in this first flow pass: a sculpted
 ## braid has no persistent procedural recipe from which to infer safe blends.
+func _coil_eligible_parents(curves: Dictionary) -> Dictionary:
+	var eligible: Dictionary = {}
+	var labels: Dictionary = _flow_labels(curves)
+	for id: int in curves:
+		var authored: int = id if posed_curves.has(id) else _expansion.parent_of(id)
+		if labels.get(id,768)<768 and _profiles.get(authored,-1)==9:
+			eligible[id] = true
+	return eligible
+
 func _flow_labels(curves: Dictionary) -> Dictionary:
 	var memberships: Dictionary = {}
 	for record: Dictionary in _accessories.values():
@@ -598,6 +1030,17 @@ func publish_pose(frame: PoseFrame) -> void:
 		accessory_preview.invalidate("head_pose_unavailable")
 		return
 	_frame = frame
+	if rigid_avatar_only:
+		_update_rest_curves(frame)
+		_rebuild()
+		return
+	# Do not fit/update collision geometry or run the XPBD solver every frame
+	# in the rigid secondary-motion preview. No contact claim is made.
+	if macro_motion_active():
+		if not _advance_macro_motion(frame):
+			error = "Mouvement secondaire GPU interrompu."
+			stop_simulation()
+		return
 	if _needs_refit:
 		if not body_colliders.fit(body,frame):
 			error = "Anatomical collision fit failed"
@@ -619,6 +1062,9 @@ func publish_pose(frame: PoseFrame) -> void:
 			stop_simulation()
 			return
 		_update_simulated_curves()
+		if ribbon_motion_active() and not _advance_ribbon_motion():
+			_release_ribbon_motion()
+			error = "Déformation GPU refusée; aperçu des guides CPU conservé."
 	else:
 		_update_rest_curves(frame)
 	_rebuild()

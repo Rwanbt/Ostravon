@@ -81,5 +81,5 @@ func _run() -> void:
 		_expect(Wear.create_material(master,h,invalid)==null,"Reject invalid finish control")
 	print("Color %.4f–%.4f; roughness delta %.4f–%.4f; scuff peak %.4f" %
 		[min_color,max_color,min_rough,max_rough,max_scuff])
-	print("INDUSTRIAL SURFACE FINISH %d checks, %d failures" % [checks,failed])
+	print("INDUSTRIAL SURFACE FINISH %d passed, %d failed" % [checks-failed,failed])
 	quit(0 if failed==0 else 1)

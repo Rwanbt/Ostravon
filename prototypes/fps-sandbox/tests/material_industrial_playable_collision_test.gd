@@ -85,5 +85,5 @@ func _run() -> void:
 	missing.free()
 	scene.queue_free()
 	await process_frame
-	print("INDUSTRIAL COLLISION %d checks, %d failures" % [checks,failed])
+	print("INDUSTRIAL COLLISION %d passed, %d failed" % [checks-failed,failed])
 	quit(0 if failed==0 else 1)

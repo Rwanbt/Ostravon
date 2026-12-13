@@ -74,5 +74,5 @@ func _run()->void:
 	director.stop()
 	world.free()
 	sun.free()
-	print("SHADER WEATHER PROFILE ",checks," checks, ",failures," failures")
+	print("SHADER WEATHER PROFILE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

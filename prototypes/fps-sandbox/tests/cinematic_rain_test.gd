@@ -39,5 +39,5 @@ func _run()->void:
 	old.rain_rate=0.8
 	check(is_equal_approx(Profile.migrate_v2(old).rain_rate,0.8),"Preserve previous rain rate")
 	parent.free()
-	print("RAIN ",checks," checks, ",failures," failures")
+	print("RAIN "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

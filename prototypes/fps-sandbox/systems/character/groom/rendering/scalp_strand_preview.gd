@@ -1,10 +1,13 @@
 extends RefCounted
 ## Render-only independent scalp sampling. Never replaces canonical guide IDs.
+const PreparedStore = preload("res://systems/character/groom/rendering/scalp_prepared_source_store.gd")
 const Samples = preload("res://systems/character/groom/anatomy/scalp_surface_samples.gd")
 const Strands = preload("res://systems/character/groom/rendering/scalp_strand_expansion.gd")
 const Volume = preload("res://systems/character/groom/rendering/volumetric_fiber_mesh.gd")
 const FlowField = preload("res://systems/character/groom/rendering/scalp_flow_field.gd")
 const FlowExpansion = preload("res://systems/character/groom/rendering/scalp_flow_expansion.gd")
+const FrontalLength = preload("res://systems/character/groom/rendering/scalp_frontal_length.gd")
+const Drape = preload("res://systems/character/groom/rendering/scalp_drape_relaxation.gd")
 const MicroClump = preload("res://systems/character/groom/rendering/scalp_micro_clump.gd")
 const FiberLod = preload("res://systems/character/groom/rendering/scalp_fiber_lod.gd")
 const HairCards = preload("res://systems/character/groom/rendering/scalp_hair_cards.gd")
@@ -20,6 +23,8 @@ var _mesh: ArrayMesh
 var _count: int = 0
 var _density_bias: float = 0.0
 var _front_volume: float = 0.0
+var _front_band_bias: float = 0.0
+var _hairline_irregularity: float = 0.0
 var _neutral_positions := PackedVector3Array()
 var _sampler_id: int = 0
 var _sampler_state := PackedByteArray()
@@ -41,7 +46,7 @@ var _expanded_strands: Dictionary = {}
 var _clump_key := PackedByteArray()
 var _clumped_strands: Dictionary = {}
 
-# Compact centerlines for lazy optical-density baking, tied to the last mesh.
+# Compact centerlines for lazy bakes, authorized by the last mesh or source token.
 var _optical_mesh: WeakRef
 var _optical_mesh_state: Array = []
 var _optical_curves: Dictionary = {}
@@ -50,16 +55,31 @@ var _optical_radius: float = 0.0
 var _optical_scale: float = 1.0
 var _optical_result: Dictionary = {}
 const OpticalDensity = preload("res://systems/character/groom/rendering/scalp_optical_density.gd")
+const IndependentCoils = preload("res://systems/character/groom/rendering/scalp_independent_coils.gd")
 const CoverageBake = preload("res://systems/character/groom/rendering/scalp_coverage_bake.gd")
 var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
+var prepared_cache_path: String = ""
+# Internal one-shot candidate from the bounded avatar worker. Never loaded
+# from a profile or exposed as a general authoring cache.
+var async_source_candidate: Dictionary = {}
+var _source_revision: int = 0
+var _source_token: int = 0
+var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0) -> Dictionary:
-	if not FiberLod.valid_level(lod_level):
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> Dictionary:
+	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only) or (compact_coils and coil_parents.is_empty()):
 		return {}
-	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0:
+	if coil_parents.size()>768:
+		return {}
+	for parent: Variant in coil_parents:
+		if not parent is int or parent<0 or parent>=768 or coil_parents[parent]!=true:
+			return {}
+	if source_only and (not Volume._range(radius,0.00001,0.00015) or not Volume._range(visual_scale,1.0,4.0)):
+		return {}
+	if not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0:
 		return {}
 	if not is_finite(clump_strength) or clump_strength<0.0 or clump_strength>1.0 or not is_finite(clump_radius_m) or clump_radius_m<0.003 or clump_radius_m>0.012 or not is_finite(flyaway) or flyaway<0.0 or flyaway>1.0:
 		return {}
@@ -84,7 +104,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh: ArrayMesh = body.mesh
 	var mesh_state: Array = _surface_state(mesh)
 	var morphs: PackedFloat32Array = SkinSurface.morph_weights(body)
-	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
+	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and front_band_bias==_front_band_bias and hairline_irregularity==_hairline_irregularity and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
 	# Exact typed bytes, not a hash or approximate vector equality. No
 	# object references in the key: only inputs consumed by the pipeline.
 	var evaluate_key := PackedByteArray()
@@ -92,7 +112,13 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var clump_key := PackedByteArray()
 	var key := PackedByteArray()
 	if _key_eligible(neutral,fitted,prepared,labels,volume_options):
-		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume])
+		key = var_to_bytes([neutral.positions,neutral.normals,fitted.positions,fitted.normals,head,morphs,prepared.curves,prepared.pin_fractions,count,radius,visual_scale,volume_options,flow_strength,labels,density_bias,regional_taper,clump_strength,clump_radius_m,flyaway,lod_level,front_volume,source_only,coil_parents])
+		if compact_coils:
+			key.append(1)
+		if front_band_bias>0.0:
+			key.append_array(var_to_bytes(["front_band_bias",front_band_bias]))
+		if hairline_irregularity>0.0:
+			key.append_array(var_to_bytes(["hairline_irregularity",hairline_irregularity]))
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -100,9 +126,9 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			expand_key = var_to_bytes([fitted.positions,fitted.normals,neutral.normals,prepared.curves,prepared.pin_fractions,flow_strength,labels,regional_taper])
 			clump_key = var_to_bytes([clump_strength,clump_radius_m,flyaway])
 	var key_ms: float = (Time.get_ticks_usec()-started)/1000.0
-	if sample_hit and not key.is_empty() and key==_last_key and _last_mesh!=null:
+	if sample_hit and not key.is_empty() and key==_last_key:
 		var cached: ArrayMesh = _last_mesh
-		if cached!=null and _surface_state(cached)==_last_mesh_state:
+		if (source_only and _source_token>0) or (not source_only and cached!=null and _surface_state(cached)==_last_mesh_state):
 			var reused: Dictionary = _last_meta.duplicate(true)
 			reused.mesh = cached
 			reused.surface_cache_hit = true
@@ -112,16 +138,47 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","lod_selection_ms","card_build_ms","layered_build_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms","coil_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
 			return reused
+	# A worker result is accepted only for the identical typed input key.
+	# Consume once; an outdated candidate cannot silently replace geometry.
+	if not async_source_candidate.is_empty():
+		var candidate: Dictionary = async_source_candidate
+		async_source_candidate = {}
+		if source_only and not key.is_empty() and candidate.get("input_key")==key and prepared.pin_fractions.is_empty() and candidate.source.curves.size()==count:
+			_clear_result()
+			var source: Dictionary = candidate.source
+			_publish_source(source,{"normals":source.root_normals,"positions":source.root_positions},radius,visual_scale,head)
+			var restored: Dictionary = candidate.meta
+			restored.merge({"mesh":null,"fibers":count,"source_fibers":count,"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true,"surface_density_bias":0.0,"surface_front_volume":0.0,"surface_regional_taper":0.0,"source_token":_source_token,"surface_cache_hit":false,"surface_async_source":true,"surface_key_ms":key_ms})
+			restored.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
+			return restored
+		# Never silently fall through to a synchronous cold build on a stale
+		# worker result. Caller may explicitly retry through its normal path.
+		return {}
+	# Avatar-only cache: full, independent, unpinned reference source. No
+	# cached authoring diagnostics or mesh are accepted from disk.
+	var disk_key := PackedByteArray()
+	var disk_at: int = Time.get_ticks_usec()
+	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0:
+		disk_key = PreparedStore.key_for(mesh,morphs,key)
+		var loaded: Dictionary = PreparedStore.load_slot(prepared_cache_path,disk_key)
+		if not loaded.is_empty() and loaded.source.curves.size()==count and loaded.source.radius==radius and loaded.source.visual_scale==visual_scale:
+			var source: Dictionary = loaded.source
+			_clear_result()
+			_publish_source(source,{"normals":source.root_normals,"positions":source.root_positions},radius,visual_scale,head)
+			var restored: Dictionary = loaded.meta
+			restored.merge({"mesh":null,"fibers":count,"source_fibers":count,"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true,"surface_density_bias":0.0,"surface_front_volume":0.0,"surface_regional_taper":0.0,"source_token":_source_token,"surface_cache_hit":false,"surface_disk_cache_hit":true,"surface_disk_cache_ms":(Time.get_ticks_usec()-disk_at)/1000.0,"surface_sample_ms":0.0,"surface_evaluate_ms":0.0,"surface_expand_ms":0.0,"surface_mesh_ms":0.0,"surface_key_ms":key_ms})
+			restored.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
+			return restored
 	var sample_at: int = Time.get_ticks_usec()
 	var candidate_sampler: Samples = sampler
 	if not sample_hit:
 		candidate_sampler = Samples.new()
-		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume):
+		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume,front_band_bias,hairline_irregularity):
 			return {}
 	var sample_ms: float = 0.0 if sample_hit else (Time.get_ticks_usec()-sample_at)/1000.0
 	var evaluated_at: int = Time.get_ticks_usec()
@@ -179,6 +236,152 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if strands.is_empty():
 			return {}
 	var expansion_ms: float = 0.0 if expand_hit and (not clumping or clump_hit) else (Time.get_ticks_usec()-expanded_at)/1000.0
+	var pre_drape_strands: Dictionary = strands
+	if lod_level==FiberLod.LAYERED_DRAPE:
+		strands = Drape.apply(pre_drape_strands,base_strands,labels,head)
+		if strands.is_empty():
+			return {}
+	if lod_level==FiberLod.LAYERED_FRONTAL_LENGTH:
+		strands = FrontalLength.apply(pre_drape_strands,samples,prepared.curves,labels,regional_taper)
+		if strands.is_empty():
+			return {}
+	if not coil_parents.is_empty():
+		strands = IndependentCoils.apply(strands,coil_parents,compact_coils)
+		if strands.is_empty() or strands.coil_accepted==0:
+			return {}
+	var result: Dictionary
+	var mesh_ms: float = 0.0
+	if source_only:
+		if strands.curves.is_empty():
+			return {}
+		result = {"mesh":null,"fibers":strands.curves.size(),"source_fibers":strands.curves.size(),
+			"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true}
+		if lod_level!=FiberLod.REFERENCE:
+			result.lod_level = lod_level
+	else:
+		result = _build_mesh(strands,samples,labels,count,radius,visual_scale,volume_options,lod_level)
+		if result.is_empty():
+			return {}
+		mesh_ms = result.surface_mesh_ms
+	for metric: Variant in strands:
+		if str(metric).begins_with("coil_"):
+			result[metric] = strands[metric]
+	result.surface_samples = count
+	result.surface_density_bias = density_bias
+	result.surface_front_volume = front_volume
+	result.surface_front_band_bias = front_band_bias
+	result.surface_hairline_irregularity = hairline_irregularity
+	result.surface_front_band_count = samples.get("front_band_count",0)
+	result.surface_front_dense_count = samples.front_dense_count
+	result.surface_regional_taper = regional_taper
+	var anterior_count: int = 0
+	for weight: float in samples.hairline_weights:
+		anterior_count += int(weight>=0.5)
+	result.surface_anterior_samples = anterior_count
+	result.surface_omitted = strands.omitted
+	result.surface_attached = strands.attached
+	result.surface_pin_error_m = strands.get("max_pin_error_m",0.0)
+	result.surface_sample_ms = sample_ms
+	result.surface_cache_hit = false
+	result.surface_sample_cache_hit = sample_hit
+	result.surface_flow_cache_hit = flow_hit
+	result.surface_evaluate_cache_hit = evaluate_hit
+	result.surface_expand_cache_hit = expand_hit
+	result.surface_clump_cache_hit = clump_hit
+	result.surface_key_ms = key_ms
+	result.surface_evaluate_ms = evaluation_ms
+	result.surface_expand_ms = expansion_ms
+	result.surface_mesh_ms = mesh_ms
+	result.surface_spacing_m = samples.get("min_spacing_m",0.0)
+	result.surface_hairline_shortened = strands.get("hairline_shortened",0)
+	result.surface_omitted_reasons = strands.get("omitted_reasons",{}).duplicate(true)
+	if flow_strength>0.0:
+		result.flow_blended = strands.get("blended",0)
+		result.flow_rejected = strands.get("blend_rejected",0)
+		result.flow_skipped_pins = strands.get("blend_skipped_pins",0)
+		result.flow_reasons = strands.get("blend_reasons",{}).duplicate(true)
+		result.flow_weights_ms = flow_weights_ms
+		result.flow_ms = 0.0 if expand_hit else strands.get("flow_ms",0.0)
+		result.flow_strength = flow_strength
+	if clumping:
+		for metric: Variant in strands:
+			if str(metric).begins_with("clump_"):
+				result[metric] = strands[metric]
+		if clump_hit:
+			result.clump_ms = 0.0
+	if lod_level==FiberLod.LAYERED_DRAPE:
+		for metric: Variant in strands:
+			if str(metric).begins_with("drape_"):
+				result[metric] = strands[metric]
+	if lod_level==FiberLod.LAYERED_FRONTAL_LENGTH:
+		for metric: Variant in strands:
+			if str(metric).begins_with("frontal_length_"):
+				result[metric] = strands[metric]
+	# Publish only after every stage succeeds. A rejected build leaves
+	# the previous successful sampling, stencils and result intact.
+	if not sample_hit:
+		if _mesh!=null and _mesh.changed.is_connected(_on_input_mesh_changed):
+			_mesh.changed.disconnect(_on_input_mesh_changed)
+		_mesh = mesh
+		_mesh.changed.connect(_on_input_mesh_changed)
+		_mesh_state = mesh_state
+		_mesh_dirty = false
+		_count = count
+		_density_bias = density_bias
+		_front_volume = front_volume
+		_front_band_bias = front_band_bias
+		_hairline_irregularity = hairline_irregularity
+		_neutral_positions = neutral.positions.duplicate()
+		sampler = candidate_sampler
+		_sampler_id = sampler.get_instance_id()
+		_sampler_state = _binding_state(sampler)
+		_flow_weights.clear()
+		_flow_ready = false
+	if flow_strength>0.0 and not flow_hit:
+		_flow_weights = candidate_weights
+		_flow_labels = labels.duplicate(true)
+		_flow_normals = neutral.normals.duplicate()
+		_flow_ready = true
+	# Publish stages atomically after the requested representation succeeds. Replace rather than clear
+	# dictionaries here: local candidates can alias a cached stage.
+	_evaluate_key = evaluate_key
+	_evaluated_samples = samples if not evaluate_key.is_empty() else {}
+	_expand_key = expand_key
+	_expanded_strands = base_strands if not expand_key.is_empty() else {}
+	_clump_key = clump_key
+	_clumped_strands = pre_drape_strands if clumping and not clump_key.is_empty() else {}
+	_clear_result()
+	if source_only:
+		_publish_source(strands,samples,radius,visual_scale,head)
+		result.source_token = _source_token
+	elif result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS and lod_level!=FiberLod.HYBRID:
+		_optical_mesh = weakref(result.mesh)
+		_optical_mesh_state = _surface_state(result.mesh)
+		# LODs retain full-source optical density as a look-development
+		# approximation, without artificially increasing visible fibre widths.
+		_optical_curves = strands.curves.duplicate()
+		_optical_widths = strands.get("width_scales",{}).duplicate()
+		_optical_radius = radius
+		_optical_scale = visual_scale
+		_coverage_normals = samples.normals
+		_coverage_head_inverse = head.basis.inverse()
+	if not disk_key.is_empty() and source_only:
+		var write_at: int = Time.get_ticks_usec()
+		result.surface_disk_cache_hit = false
+		result.surface_disk_cache_saved = PreparedStore.save_slot(prepared_cache_path,disk_key,_source_data,result)
+		result.surface_disk_cache_ms = (Time.get_ticks_usec()-write_at)/1000.0
+	result.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
+	if not key.is_empty():
+		_last_key = key
+		_last_meta = result.duplicate(true)
+		_last_meta.erase("mesh")
+		_last_mesh = result.mesh
+		if _last_mesh!=null:
+			_last_mesh_state = _surface_state(_last_mesh)
+			_last_mesh.changed.connect(_on_output_mesh_changed)
+	return result
+
+static func _build_mesh(strands: Dictionary, samples: Dictionary, labels: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, lod_level: int) -> Dictionary:
 	var selection_at: int = Time.get_ticks_usec()
 	var render_strands: Dictionary = strands
 	var options: Dictionary = volume_options.duplicate(true)
@@ -198,7 +401,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh_at: int = Time.get_ticks_usec()
 	var result: Dictionary
 	if FiberLod.is_layered(lod_level):
-		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level==FiberLod.LAYERED_ADAPTIVE)
+		result = Layered.build(strands,samples.normals,labels,radius,visual_scale,options,lod_level!=FiberLod.LAYERED,lod_level in [FiberLod.LAYERED_COVERAGE,FiberLod.LAYERED_UPPER,FiberLod.LAYERED_DRAPE,FiberLod.LAYERED_FRONTAL_LENGTH],lod_level==FiberLod.LAYERED_UPPER)
 	elif lod_level==FiberLod.HYBRID:
 		result = Hybrid.build(strands,labels,radius,visual_scale,options)
 		result.erase("atlas_image")
@@ -225,102 +428,40 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		for id: int in render_strands.curves:
 			anterior_fibers += int(samples.hairline_weights[id] >= 0.5)
 		result.lod_anterior_fibers = anterior_fibers
-	result.surface_samples = count
-	result.surface_density_bias = density_bias
-	result.surface_front_volume = front_volume
-	result.surface_front_dense_count = samples.front_dense_count
-	result.surface_regional_taper = regional_taper
-	var anterior_count: int = 0
-	for weight: float in samples.hairline_weights:
-		anterior_count += int(weight>=0.5)
-	result.surface_anterior_samples = anterior_count
-	result.surface_omitted = strands.omitted
-	result.surface_attached = strands.attached
-	result.surface_pin_error_m = strands.get("max_pin_error_m",0.0)
-	result.surface_sample_ms = sample_ms
-	result.surface_cache_hit = false
-	result.surface_sample_cache_hit = sample_hit
-	result.surface_flow_cache_hit = flow_hit
-	result.surface_evaluate_cache_hit = evaluate_hit
-	result.surface_expand_cache_hit = expand_hit
-	result.surface_clump_cache_hit = clump_hit
-	result.surface_key_ms = key_ms
-	result.surface_evaluate_ms = evaluation_ms
-	result.surface_expand_ms = expansion_ms
 	result.surface_mesh_ms = (Time.get_ticks_usec()-mesh_at)/1000.0
-	result.surface_spacing_m = samples.get("min_spacing_m",0.0)
-	result.surface_hairline_shortened = strands.get("hairline_shortened",0)
-	result.surface_omitted_reasons = strands.get("omitted_reasons",{}).duplicate(true)
-	if flow_strength>0.0:
-		result.flow_blended = strands.get("blended",0)
-		result.flow_rejected = strands.get("blend_rejected",0)
-		result.flow_skipped_pins = strands.get("blend_skipped_pins",0)
-		result.flow_reasons = strands.get("blend_reasons",{}).duplicate(true)
-		result.flow_weights_ms = flow_weights_ms
-		result.flow_ms = 0.0 if expand_hit else strands.get("flow_ms",0.0)
-		result.flow_strength = flow_strength
-	if clumping:
-		for metric: Variant in strands:
-			if str(metric).begins_with("clump_"):
-				result[metric] = strands[metric]
-		if clump_hit:
-			result.clump_ms = 0.0
-	# Publish only after every stage succeeds. A rejected build leaves
-	# the previous successful sampling, stencils and result intact.
-	if not sample_hit:
-		if _mesh!=null and _mesh.changed.is_connected(_on_input_mesh_changed):
-			_mesh.changed.disconnect(_on_input_mesh_changed)
-		_mesh = mesh
-		_mesh.changed.connect(_on_input_mesh_changed)
-		_mesh_state = mesh_state
-		_mesh_dirty = false
-		_count = count
-		_density_bias = density_bias
-		_front_volume = front_volume
-		_neutral_positions = neutral.positions.duplicate()
-		sampler = candidate_sampler
-		_sampler_id = sampler.get_instance_id()
-		_sampler_state = _binding_state(sampler)
-		_flow_weights.clear()
-		_flow_ready = false
-	if flow_strength>0.0 and not flow_hit:
-		_flow_weights = candidate_weights
-		_flow_labels = labels.duplicate(true)
-		_flow_normals = neutral.normals.duplicate()
-		_flow_ready = true
-	# Publish stages atomically after mesh success. Replace rather than clear
-	# dictionaries here: local candidates can alias a cached stage.
-	_evaluate_key = evaluate_key
-	_evaluated_samples = samples if not evaluate_key.is_empty() else {}
-	_expand_key = expand_key
-	_expanded_strands = base_strands if not expand_key.is_empty() else {}
-	_clump_key = clump_key
-	_clumped_strands = strands if clumping and not clump_key.is_empty() else {}
-	_clear_result()
-	if result.mesh!=null and result.fibers>0 and lod_level!=FiberLod.CARDS and lod_level!=FiberLod.HYBRID:
-		_optical_mesh = weakref(result.mesh)
-		_optical_mesh_state = _surface_state(result.mesh)
-		# LODs retain full-source optical density as a look-development
-		# approximation, without artificially increasing visible fibre widths.
-		_optical_curves = strands.curves.duplicate()
-		_optical_widths = strands.get("width_scales",{}).duplicate()
-		_optical_radius = radius
-		_optical_scale = visual_scale
-		_coverage_normals = samples.normals
-		_coverage_head_inverse = head.basis.inverse()
-	result.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
-	if not key.is_empty():
-		_last_key = key
-		_last_meta = result.duplicate(true)
-		_last_meta.erase("mesh")
-		_last_mesh = result.mesh
-		_last_mesh_state = _surface_state(result.mesh)
-		result.mesh.changed.connect(_on_output_mesh_changed)
 	return result
+
+## The token is local to this preview and expires on the next successful build
+## or invalidation. Borrowed source dictionaries are read-only; packed arrays
+## are copy-on-write. No duplicate population is retained for lazy bakes.
+func _publish_source(strands: Dictionary, samples: Dictionary, radius: float, visual_scale: float, head: Transform3D) -> void:
+	_source_revision += 1
+	_source_token = _source_revision
+	_source_data = {"curves":strands.curves,"width_scales":strands.width_scales,
+		"pin_fractions":strands.pin_fractions,"parents":strands.parents,
+		"root_normals":samples.normals,"root_positions":samples.positions,
+		"radius":radius,"visual_scale":visual_scale}
+	for pins: Array in strands.pin_fractions.values():
+		pins.make_read_only()
+	for field: String in ["curves","width_scales","pin_fractions","parents"]:
+		_source_data[field].make_read_only()
+	_source_data.make_read_only()
+	_optical_curves = strands.curves
+	_optical_widths = strands.width_scales
+	_optical_radius = radius
+	_optical_scale = visual_scale
+	_coverage_normals = samples.normals
+	_coverage_head_inverse = head.basis.inverse()
+
+func source_data(token: int) -> Dictionary:
+	return _source_data if _valid_source_token(token) else {}
+
+func _valid_source_token(token: int) -> bool:
+	return token>0 and token==_source_token and not _source_data.is_empty()
 
 ## Guard the public sampler's exposed binding arrays against external edits.
 static func _binding_state(value: Samples) -> PackedByteArray:
-	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._front_volume,value._front_dense_count,value._spacing_m])
+	return var_to_bytes([value.triangles,value.weights,value.parents,value.margins,value._hairline_weights,value._density_bias,value._front_volume,value._front_band_bias,value._hairline_irregularity,value._front_band_count,value._front_dense_count,value._spacing_m])
 
 static func _surface_state(mesh: ArrayMesh) -> Array:
 	var state: Array = [mesh.get_surface_count(),mesh.get_blend_shape_count(),mesh.get_blend_shape_mode()]
@@ -352,14 +493,25 @@ static func _key_eligible(neutral: Dictionary, fitted: Dictionary, prepared: Dic
 
 ## Lazy, single-volume cache. Only the exact mesh from the last successful
 ## build is accepted; a rejected build never publishes unrelated density.
-func optical_volume(mesh: Mesh) -> Dictionary:
-	if mesh==null or _optical_mesh==null or _optical_mesh.get_ref()!=mesh or not mesh is ArrayMesh or _surface_state(mesh)!=_optical_mesh_state or _optical_curves.is_empty():
+func optical_volume(mesh: Mesh, hdr_tau: bool = false) -> Dictionary:
+	if not _valid_optical_mesh(mesh):
 		return {}
-	if not _optical_result.is_empty():
+	return _bake_optical_volume(hdr_tau)
+
+func optical_volume_for_source(token: int, hdr_tau: bool = false) -> Dictionary:
+	if not _valid_source_token(token):
+		return {}
+	return _bake_optical_volume(hdr_tau)
+
+func _valid_optical_mesh(mesh: Mesh) -> bool:
+	return mesh!=null and _optical_mesh!=null and _optical_mesh.get_ref()==mesh and mesh is ArrayMesh and _surface_state(mesh)==_optical_mesh_state and not _optical_curves.is_empty()
+
+func _bake_optical_volume(hdr_tau: bool = false) -> Dictionary:
+	if not _optical_result.is_empty() and _optical_result.get("hdr_tau",false)==hdr_tau:
 		var reused: Dictionary = _optical_result.duplicate()
 		reused.optical_cache_hit = true
 		return reused
-	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale)
+	var baked: Dictionary = OpticalDensity.bake(_optical_curves,_optical_widths,_optical_radius,_optical_scale,{"adaptive_resolution":true,"hdr_tau":hdr_tau})
 	if baked.is_empty():
 		return {}
 	# Keep texture and diagnostics, not the CPU image slices.
@@ -372,7 +524,17 @@ func optical_volume(mesh: Mesh) -> Dictionary:
 ## Root coverage uses neutral UV bindings, not the current screen projection.
 ## Restrict this first prototype to the fibre representations with a valid source.
 func coverage_map(mesh: Mesh) -> Dictionary:
-	if mesh==null or _optical_mesh==null or _optical_mesh.get_ref()!=mesh or not mesh is ArrayMesh or _surface_state(mesh)!=_optical_mesh_state or _optical_curves.is_empty() or sampler==null or _mesh==null:
+	if not _valid_optical_mesh(mesh):
+		return {}
+	return _bake_coverage_map()
+
+func coverage_map_for_source(token: int) -> Dictionary:
+	if not _valid_source_token(token):
+		return {}
+	return _bake_coverage_map()
+
+func _bake_coverage_map() -> Dictionary:
+	if sampler==null or _mesh==null:
 		return {}
 	if _binding_state(sampler)!=_sampler_state:
 		return {}
@@ -402,8 +564,10 @@ func _clear_result() -> void:
 	_last_mesh_state.clear()
 	_optical_mesh = null
 	_optical_mesh_state.clear()
-	_optical_curves.clear()
-	_optical_widths.clear()
+	_optical_curves = {}
+	_optical_widths = {}
+	_source_token = 0
+	_source_data = {}
 	_optical_result.clear()
 	_coverage_result.clear()
 	_coverage_normals = PackedVector3Array()

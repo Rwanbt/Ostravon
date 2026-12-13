@@ -31,4 +31,5 @@ func _initialize()->void:
 	for axis in [Vector3.RIGHT,Vector3.UP,Vector3.BACK]:
 		valid=valid and absf(Volume._sample(lattice,4,p+axis)-sample)<0.00001
 	print("CLOUD VOLUME ",valid," R8 bytes=",Volume.SIZE*Volume.SIZE*Volume.SIZE," range=",min_value,"..",max_value," sha256=",hash)
+	print("Cloud volume: %d passed, %d failed" % [int(valid),int(not valid)])
 	quit(0 if valid else 1)

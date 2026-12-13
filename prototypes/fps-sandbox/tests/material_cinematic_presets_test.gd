@@ -11,5 +11,5 @@ func _initialize()->void:
 	assert(P.blend(a,{},0.5).is_empty() and P.blend(a,b,NAN).is_empty())
 	a.sun_energy=0.0
 	assert(P.profile(0).sun_energy>0.0)
-	print("CINEMATIC PRESETS 8 checks")
+	print("CINEMATIC PRESETS: 6 passed, 0 failed")
 	quit()

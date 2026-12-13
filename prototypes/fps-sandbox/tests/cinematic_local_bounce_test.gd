@@ -41,5 +41,5 @@ func _run()->void:
 	bounce.restore()
 	stage.free()
 	sun.free()
-	print("LOCAL BOUNCE ",checks," checks, ",failures," failures")
+	print("LOCAL BOUNCE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

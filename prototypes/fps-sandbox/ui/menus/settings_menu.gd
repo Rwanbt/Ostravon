@@ -29,6 +29,12 @@ const DISPLAY_TAB := "Affichage"
 const GAMEPAD_TAB := "Manette"
 const LABEL_COLUMN_WIDTH := 220
 const READOUT_MINIMUM_WIDTH := 150
+## Gamepad prompts show a rasterised symbol; the text stays as the accessible
+## fallback and for controllers without a known glyph.
+const BINDING_GLYPH_SIZE := 24
+## Order matches GamepadSettings.GLYPH_FAMILY_* so the OptionButton index is the
+## stored enum value.
+const GLYPH_FAMILY_LABELS: Array[String] = ["Automatique", "Xbox", "PlayStation"]
 
 const DISPLAY_CONFIRM_SECONDS: float = 12.0
 const WINDOW_MODE_LABELS := {&"windowed": "Fenêtré", &"borderless": "Plein écran fenêtré",
@@ -50,17 +56,31 @@ var _context_panel: VBoxContainer
 var _context_title: Label
 var _context_description: Label
 var _binding_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
+## Gamepad rows only: one compact gesture button at the right of each binding.
+var _gesture_buttons: Dictionary[InputBindings.Device, Dictionary] = {}
+## Page scroll remembered while a chooser is open; focus inside the popup or on
+## the row must never move the Manette page.
+var _gesture_scroll: ScrollContainer = null
+var _gesture_scroll_offset := 0
 var _binding_status: Dictionary[InputBindings.Device, Label] = {}
+var _glyphs: GamepadGlyphs = null
+var _glyph_family: OptionButton = null
+var _gesture_capture: GamepadGestureCapture = null
+var _tilt_panel: GamepadTiltPanel = null
 var _waiting_device: InputBindings.Device
 var _invert_mouse: CheckButton
 var _waiting_action: StringName = &""
 var _confirm_bar: HBoxContainer
 var _confirm_label: Label
+var _confirm_keep: Button
+var _display_previous_focus: Control
 var _confirm_timer: Timer
 
 
 func _ready() -> void:
 	_preferences = get_node_or_null("/root/Preferences") as PlayerPreferences
+	_glyphs = GamepadGlyphs.new()
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	theme = load(MENU_THEME) as Theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	custom_minimum_size = Vector2.ZERO
@@ -115,6 +135,7 @@ func _ready() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_main_column.add_child(_tabs)
+	_build_gesture_capture()
 	_build_display_tab()
 	_build_gameplay_tab()
 	_build_audio_tab()
@@ -297,10 +318,23 @@ func is_capturing() -> bool:
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
+	if _gesture_capture != null and _gesture_capture.is_open():
+		# A capture is pad-only, but mouse stays available so the panel buttons
+		# stay clickable; the panel ignores every event it does not own.
+		if _gesture_capture.handle_input(event):
+			get_viewport().set_input_as_handled()
+			return
 	if is_capturing():
 		_capture_binding(event)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"release_mouse") or event.is_action_pressed(&"pause"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event is InputEventJoypadButton \
+			and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -344,10 +378,10 @@ func _build_confirm_bar(layout: VBoxContainer) -> void:
 	_confirm_label = Label.new()
 	_confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_bar.add_child(_confirm_label)
-	var keep := Button.new()
-	keep.text = "Conserver"
-	keep.pressed.connect(_keep_display)
-	_confirm_bar.add_child(keep)
+	_confirm_keep = Button.new()
+	_confirm_keep.text = "Conserver"
+	_confirm_keep.pressed.connect(_keep_display)
+	_confirm_bar.add_child(_confirm_keep)
 	var revert := Button.new()
 	revert.text = "Annuler"
 	revert.pressed.connect(_revert_display)
@@ -365,8 +399,10 @@ func _build_confirm_bar(layout: VBoxContainer) -> void:
 func _set_display_with_confirmation(key: StringName, value: Variant) -> void:
 	if _preferences:
 		_preferences.preview_display(key, value)
+	_display_previous_focus = get_viewport().gui_get_focus_owner()
 	_confirm_timer.start(DISPLAY_CONFIRM_SECONDS)
 	_confirm_bar.show()
+	_confirm_keep.grab_focus()
 
 
 func _keep_display() -> void:
@@ -374,6 +410,9 @@ func _keep_display() -> void:
 	if _preferences:
 		_preferences.confirm_display()
 	_confirm_bar.hide()
+	if is_instance_valid(_display_previous_focus) and _display_previous_focus.is_visible_in_tree():
+		_display_previous_focus.grab_focus()
+	_display_previous_focus = null
 
 
 func _revert_display() -> void:
@@ -381,7 +420,10 @@ func _revert_display() -> void:
 	if _preferences:
 		_preferences.revert_display()
 	_confirm_bar.hide()
+	_display_previous_focus = null
 	_build_display_tab()
+	if is_visible_in_tree() and _tabs.current_tab == 0:
+		_navigation_buttons[0].grab_focus()
 
 
 func _process(_delta: float) -> void:
@@ -479,36 +521,143 @@ func _build_audio_tab() -> void:
 
 # --- Gamepad ---------------------------------------------------------------
 
+## Labels, steps and units of every tuning row live in this module; the slider
+## bounds stay in GamepadSettings.RANGES, so the screen can neither offer a
+## value the model clamps nor hide part of the range it accepts.
+const GAMEPAD_TUNING := preload("res://ui/menus/gamepad_tuning_panel.gd")
+const GAMEPAD_GESTURES := preload("res://ui/menus/gamepad_gesture_capture.gd")
+const GAMEPAD_TILT := preload("res://ui/menus/gamepad_tilt_panel.gd")
+## Wide enough for the longest gesture summary ("Double") next to a glyph row.
+const GESTURE_BUTTON_WIDTH := 92.0
+
+
 func _build_gamepad_tab() -> void:
 	var rows := _tab(GAMEPAD_TAB)
 	var device := InputBindings.Device.GAMEPAD
 	_reset_button(rows, "Rétablir les réglages et commandes manette", device)
-	_heading(rows, "Réglages de visée")
-	_slider(rows, "Zone morte du stick", 0.0, 0.6, 0.02, _gamepad_value(&"deadzone_inner"),
-		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
-		func(value: float): _store_gamepad(&"deadzone_inner", value))
-	_slider(rows, "Zone morte externe", 0.4, 1.0, 0.02, _gamepad_value(&"deadzone_outer"),
-		func(value: float) -> String: return "%d %%" % roundi(value * 100.0),
-		func(value: float): _store_gamepad(&"deadzone_outer", value))
-	_slider(rows, "Courbe de réponse", 1.0, 3.0, 0.05, _gamepad_value(&"curve"),
-		func(value: float) -> String: return "%.2f" % value,
-		func(value: float): _store_gamepad(&"curve", value))
-	for stage in GamepadSettings.AIM_STAGES:
-		_slider(rows, "Vitesse de visée · %s" % _STAGE_LABELS[stage], 20.0, 500.0, 5.0,
-			_gamepad_value(StringName("look_speed_%s" % stage)),
-			func(value: float) -> String: return "%d °/s" % roundi(value),
-			func(value: float): _store_gamepad(StringName("look_speed_%s" % stage), value))
-	for axis in [&"invert_x", &"invert_y"]:
-		var toggle := CheckButton.new()
-		toggle.text = "Inverser l'axe horizontal" if axis == &"invert_x" else "Inverser l'axe vertical"
-		toggle.button_pressed = bool(_gamepad_value(axis))
-		toggle.toggled.connect(func(enabled: bool): _store_gamepad(axis, enabled))
-		rows.add_child(toggle)
+	_build_glyph_family(rows)
+	for key in GAMEPAD_TUNING.unknown_keys():
+		push_warning("Tuning row %s has no gamepad setting; it is not drawn." % key)
+	for section in GAMEPAD_TUNING.SECTIONS:
+		_build_tuning_section(rows, section)
 	_build_bindings(rows, device)
+	_build_tilt_panel(rows)
 
 
-const _STAGE_LABELS: Dictionary[StringName, String] = {
-	&"hip": "hanche", &"ads": "visée"}
+## The gesture chooser is a hover popup anchored next to the row button: it must
+## never be inserted in the page flow, which would reflow the binding rows and
+## move the ScrollContainer.
+func _build_gesture_capture() -> void:
+	_gesture_capture = GAMEPAD_GESTURES.new() as GamepadGestureCapture
+	_gesture_capture.name = "GestureCapture"
+	add_child(_gesture_capture)
+	_gesture_capture.setup(_preferences, _glyphs,
+		func(action: StringName) -> String: return _label_for(action))
+	_gesture_capture.changed.connect(_on_gesture_changed)
+	_gesture_capture.closed.connect(_on_gesture_closed)
+
+
+func _on_gesture_changed(_action: StringName) -> void:
+	_refresh_bindings(InputBindings.Device.GAMEPAD)
+
+
+func _build_tilt_panel(rows: VBoxContainer) -> void:
+	_tilt_panel = GAMEPAD_TILT.new() as GamepadTiltPanel
+	_tilt_panel.name = "TiltPanel"
+	rows.add_child(_tilt_panel)
+	_tilt_panel.setup(_preferences)
+
+
+## The family changes only the visuals and the accessible names: the next
+## prompt rebuild reads the stored enum. Order matches GamepadSettings
+## GLYPH_FAMILY_* values, so the OptionButton index is the stored value.
+func _build_glyph_family(rows: VBoxContainer) -> void:
+	_glyph_family = _choice(rows, "Visuels de manette", GLYPH_FAMILY_LABELS,
+		_stored_glyph_family())
+	_glyph_family.tooltip_text = "Style des symboles affichés dans les assignations manette."
+	_glyph_family.item_selected.connect(_on_glyph_family_selected)
+	_note(rows, "Le mode automatique suit la manette détectée. Xbox et PlayStation forcent leur style ; ce choix est enregistré avec les réglages manette et « Rétablir les réglages et commandes manette » le ramène à Automatique.")
+	_apply_glyph_family()
+
+
+func _on_glyph_family_selected(index: int) -> void:
+	_store_gamepad(&"glyph_family", index)
+	_apply_glyph_family()
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	if _stored_glyph_family() == GamepadSettings.GLYPH_FAMILY_AUTO:
+		_apply_glyph_family()
+
+
+func _stored_glyph_family() -> int:
+	return int(_gamepad_value(&"glyph_family"))
+
+
+func _apply_glyph_family() -> void:
+	if _glyphs == null:
+		return
+	match _stored_glyph_family():
+		GamepadSettings.GLYPH_FAMILY_XBOX:
+			_glyphs.select_family(GamepadGlyphs.Family.XBOX)
+		GamepadSettings.GLYPH_FAMILY_PLAYSTATION:
+			_glyphs.select_family(GamepadGlyphs.Family.PLAYSTATION)
+		_:
+			_glyphs.follow_device()
+	if _binding_buttons.has(InputBindings.Device.GAMEPAD):
+		_refresh_bindings(InputBindings.Device.GAMEPAD)
+	if _gesture_capture != null:
+		_gesture_capture.refresh_glyphs()
+
+
+func _build_tuning_section(rows: VBoxContainer, section: Dictionary) -> void:
+	_heading(rows, String(section["title"]))
+	var note := String(section.get("note", ""))
+	if not note.is_empty():
+		_note(rows, note)
+	var gate_key: StringName = &""
+	var gate: CheckButton = null
+	var entries: Array = section["rows"]
+	for row: Dictionary in entries:
+		var key: StringName = row["key"]
+		if GAMEPAD_TUNING.is_toggle(row):
+			gate = _build_tuning_toggle(rows, row)
+			gate_key = key
+			continue
+		var slider := _build_tuning_slider(rows, row)
+		if slider != null and row.has("enabled_by") and gate != null \
+				and StringName(row["enabled_by"]) == gate_key:
+			_gate_tuning_slider(gate, slider)
+
+
+func _build_tuning_slider(rows: VBoxContainer, row: Dictionary) -> HSlider:
+	var key: StringName = row["key"]
+	if not GamepadSettings.RANGES.has(key):
+		push_warning("No range for gamepad setting %s; row skipped." % key)
+		return null
+	var span: Vector2 = GAMEPAD_TUNING.span(key)
+	return _slider(rows, String(row["label"]), span.x, span.y, float(row["step"]),
+		float(_gamepad_value(key)),
+		func(value: float) -> String: return GAMEPAD_TUNING.format(key, value),
+		func(value: float): _store_gamepad(key, value))
+
+
+func _build_tuning_toggle(rows: VBoxContainer, row: Dictionary) -> CheckButton:
+	var key: StringName = row["key"]
+	var toggle := CheckButton.new()
+	toggle.text = String(row["label"])
+	toggle.button_pressed = bool(_gamepad_value(key))
+	toggle.toggled.connect(func(enabled: bool): _store_gamepad(key, enabled))
+	rows.add_child(toggle)
+	return toggle
+
+
+## A time-based stage whose flag is off never reaches the model, so its two
+## sliders stay visible (their stored values still apply when it is enabled) but
+## stop accepting edits that would look live.
+func _gate_tuning_slider(gate: CheckButton, slider: HSlider) -> void:
+	slider.editable = gate.button_pressed
+	gate.toggled.connect(func(enabled: bool): slider.editable = enabled)
 
 
 func _gamepad_value(key: StringName) -> Variant:
@@ -543,6 +692,10 @@ func _reset_device(device: InputBindings.Device) -> void:
 	if device == InputBindings.Device.GAMEPAD:
 		_preferences.reset_gamepad()
 		_build_gamepad_tab()
+		# The rebuild frees every page control, including the reset button that
+		# held the focus. Without this, the pad has no focus owner and D-pad/A
+		# stop working until the player closes and reopens the screen.
+		MenuFocus.focus_first(_tabs.get_tab_control(3))
 	else:
 		_preferences.reset_controls()
 		_invert_mouse.set_pressed_no_signal(_pref(&"controls", &"invert_y"))
@@ -552,6 +705,9 @@ func _reset_device(device: InputBindings.Device) -> void:
 
 func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 	_binding_buttons[device] = {}
+	_gesture_buttons[device] = {}
+	var assignment_buttons: Array[Button] = []
+	var gesture_buttons: Array[Button] = []
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.theme_type_variation = &"AccentLabel"
@@ -564,25 +720,181 @@ func _build_bindings(rows: VBoxContainer, device: InputBindings.Device) -> void:
 		if entry.group != group:
 			group = entry.group
 			_heading(rows, "Commandes · %s" % group)
+		var row := _row(rows, entry.label)
 		var button := Button.new()
 		button.custom_minimum_size.y = 36
 		button.theme_type_variation = &"CompactButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_begin_capture.bind(entry.action, device))
-		_row(rows, entry.label).add_child(button)
+		row.add_child(button)
 		_binding_buttons[device][entry.action] = button
+		assignment_buttons.append(button)
+		if device == InputBindings.Device.GAMEPAD:
+			var gesture_button := _build_gesture_button(entry.action)
+			row.add_child(gesture_button)
+			gesture_buttons.append(gesture_button)
+	_wire_gesture_focus(assignment_buttons, gesture_buttons)
 	_refresh_bindings(device)
+
+
+## The gesture column is part of the normal focus chain: right goes from the
+## assignment to the gesture button, the gesture column walks up and down with
+## the D-pad, and tab keeps the scene order assignment -> gesture -> next row.
+func _wire_gesture_focus(assignments: Array[Button], gestures: Array[Button]) -> void:
+	for index in mini(assignments.size(), gestures.size()):
+		var assignment := assignments[index]
+		var gesture := gestures[index]
+		assignment.focus_neighbor_right = assignment.get_path_to(gesture)
+		gesture.focus_neighbor_left = gesture.get_path_to(assignment)
+		if index > 0:
+			gesture.focus_neighbor_top = gesture.get_path_to(gestures[index - 1])
+		if index + 1 < gestures.size():
+			gesture.focus_neighbor_bottom = gesture.get_path_to(gestures[index + 1])
+			gesture.focus_neighbor_right = gesture.get_path_to(assignments[index + 1])
+		if index + 1 < assignments.size():
+			assignments[index].focus_neighbor_bottom = assignments[index].get_path_to(
+				assignments[index + 1])
+			assignments[index + 1].focus_neighbor_top = assignments[index + 1].get_path_to(
+				assignments[index])
+
+
+## The gesture button sits at the right of the assignment button: hovering it or
+## pressing it opens the same hover popup for this single action.
+func _build_gesture_button(action: StringName) -> Button:
+	var button := Button.new()
+	button.name = "Gesture_%s" % action
+	button.custom_minimum_size = Vector2(GESTURE_BUTTON_WIDTH, 36)
+	button.theme_type_variation = &"CompactButton"
+	button.pressed.connect(_open_gesture_capture.bind(action))
+	button.mouse_entered.connect(_hover_gesture_capture.bind(action, button))
+	button.mouse_exited.connect(_leave_gesture_capture)
+	_gesture_buttons[InputBindings.Device.GAMEPAD][action] = button
+	return button
+
+
+func _open_gesture_capture(action: StringName) -> void:
+	_cancel_capture()
+	if _gesture_capture == null:
+		return
+	_store_gesture_scroll()
+	var origin: Control = _gesture_buttons[InputBindings.Device.GAMEPAD].get(action)
+	_gesture_capture.open(action, origin, true)
+
+
+func _hover_gesture_capture(action: StringName, origin: Control) -> void:
+	if _gesture_capture == null:
+		return
+	if not _gesture_capture.is_open():
+		_store_gesture_scroll()
+	_gesture_capture.hover_open(action, origin)
+
+
+func _leave_gesture_capture() -> void:
+	if _gesture_capture != null:
+		_gesture_capture.hover_leave()
+
+
+## Focusing a control inside the popup must never scroll the settings page, and
+## returning the focus to the row must not either: the offset taken when the
+## chooser opened is restored after every close.
+func _store_gesture_scroll() -> void:
+	_gesture_scroll = _gamepad_scroll()
+	_gesture_scroll_offset = _gesture_scroll.scroll_vertical if _gesture_scroll != null else 0
+
+
+func _gamepad_scroll() -> ScrollContainer:
+	var page := _tabs.get_tab_control(3) if _tabs != null else null
+	return page.get_child(0) as ScrollContainer if page != null else null
+
+
+func _on_gesture_closed() -> void:
+	if _gesture_scroll == null:
+		return
+	_gesture_scroll.scroll_vertical = _gesture_scroll_offset
+	_restore_gesture_scroll.call_deferred()
+
+
+func _restore_gesture_scroll() -> void:
+	if _gesture_scroll != null and is_instance_valid(_gesture_scroll):
+		_gesture_scroll.scroll_vertical = _gesture_scroll_offset
 
 
 func _refresh_bindings(device: InputBindings.Device) -> void:
 	for action: StringName in _binding_buttons[device]:
 		var events := InputBindings.action_events(action, device)
-		var labels := PackedStringArray()
-		for event in events:
-			labels.append(InputBindings.describe(event))
 		var button: Button = _binding_buttons[device][action]
-		button.text = labels[0] if not labels.is_empty() else "Non assignée"
-		button.tooltip_text = " · ".join(labels)
+		var gesture: Dictionary = {}
+		if device == InputBindings.Device.GAMEPAD and _preferences != null:
+			gesture = _preferences.gesture_for(action)
+		if gesture.is_empty():
+			_set_simple_binding_row(button, events)
+		else:
+			_set_gesture_binding_row(button, gesture)
+		if device == InputBindings.Device.GAMEPAD:
+			_refresh_gesture_button(action, gesture)
+
+
+## The row shows its single assignment: the simple gamepad binding, or the
+## gesture when one is set. The gesture button only carries the short summary.
+func _set_simple_binding_row(button: Button, events: Array[InputEvent]) -> void:
+	var labels := PackedStringArray()
+	for event in events:
+		labels.append(InputBindings.describe(event))
+	button.text = labels[0] if not labels.is_empty() else "Non assignée"
+	button.tooltip_text = " · ".join(labels)
+	_style_binding_glyph(button, events)
+
+
+func _set_gesture_binding_row(button: Button, gesture: Dictionary) -> void:
+	var description := GamepadGestureCapture.detail(gesture)
+	button.text = GamepadGestureCapture.row_text(gesture)
+	button.tooltip_text = "Geste : %s" % description
+	button.icon = null
+	button.accessibility_name = ""
+	var primitive := GamepadGestureCapture.source_primitive(gesture)
+	if primitive.is_empty() or _glyphs == null:
+		return
+	var event := InputBindings.from_data(primitive)
+	if event == null:
+		return
+	button.icon = _glyphs.texture_for_event(event, BINDING_GLYPH_SIZE)
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", BINDING_GLYPH_SIZE)
+	var accessible := _glyphs.accessibility_text_for_event(event)
+	if not accessible.is_empty():
+		button.accessibility_name = "Geste %s, %s" % [
+			GamepadGestureCapture.summary(gesture), accessible]
+
+
+func _refresh_gesture_button(action: StringName, gesture: Dictionary) -> void:
+	var gesture_button: Button = _gesture_buttons[InputBindings.Device.GAMEPAD][action]
+	gesture_button.text = GamepadGestureCapture.summary(gesture)
+	var description := GamepadGestureCapture.detail(gesture)
+	if description.is_empty():
+		gesture_button.tooltip_text = GamepadGestureCapture.NO_GESTURE_TOOLTIP
+	else:
+		gesture_button.tooltip_text = "Geste : %s" % description
+	gesture_button.accessibility_name = gesture_button.tooltip_text
+
+
+func _style_binding_glyph(button: Button, events: Array[InputEvent]) -> void:
+	button.icon = null
+	button.accessibility_name = ""
+	if events.is_empty() or _glyphs == null:
+		return
+	button.icon = _glyphs.texture_for_event(events[0], BINDING_GLYPH_SIZE)
+	# The glyph is rasterised at the window pixel scale, which is larger than its
+	# logical size: expanding it keeps the icon at its layout size and lets the
+	# shader sample the texture almost one to one instead of enlarging it.
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", BINDING_GLYPH_SIZE)
+	var descriptions := PackedStringArray()
+	for event in events:
+		var description := _glyphs.accessibility_text_for_event(event)
+		if not description.is_empty():
+			descriptions.append(description)
+	if not descriptions.is_empty():
+		button.accessibility_name = " ou ".join(descriptions)
 
 
 func _begin_capture(action: StringName, device: InputBindings.Device) -> void:
@@ -610,6 +922,8 @@ func _capture_binding(event: InputEvent) -> void:
 
 
 func _cancel_capture() -> void:
+	if _gesture_capture != null and _gesture_capture.is_open():
+		_gesture_capture.cancel_capture()
 	if not is_capturing():
 		return
 	_waiting_action = &""
@@ -665,6 +979,7 @@ func _tab(title: String) -> VBoxContainer:
 ## tab page itself, which would collapse to zero height.
 static func _fill(page: VBoxContainer) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

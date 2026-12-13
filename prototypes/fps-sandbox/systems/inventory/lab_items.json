@@ -12,6 +12,8 @@
     {"id":"lab_pickaxe","category":"tool","display_name":"Pioche","description":"Outil de récolte minérale, valeurs provisoires.","weight_grams":1800,"max_stack":1},
     {"id":"lab_wood","category":"resource","display_name":"Bois","description":"Ressource de récolte expérimentale.","weight_grams":500,"max_stack":20},
     {"id":"lab_stone","category":"resource","display_name":"Pierre","description":"Ressource de récolte expérimentale.","weight_grams":1000,"max_stack":20},
-    {"id":"lab_iron_ore","category":"resource","display_name":"Minerai de fer","description":"Ressource de récolte expérimentale.","weight_grams":750,"max_stack":20}
+    {"id":"lab_iron_ore","category":"resource","display_name":"Minerai de fer","description":"Ressource de récolte expérimentale.","weight_grams":750,"max_stack":20},
+    {"id":"lab_frag_grenade","category":"grenade","display_name":"Grenade HE-FRAG","description":"Grenade explosive à main. Se prend dans le sac et se lance.","weight_grams":420,"max_stack":1},
+    {"id":"lab_smoke_grenade","category":"grenade","display_name":"Grenade fumigène","description":"Grenade fumigène à main. Se prend dans le sac et se lance.","weight_grams":540,"max_stack":1}
   ]
 }

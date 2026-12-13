@@ -5,6 +5,7 @@ signal settings_requested(settings: Dictionary)
 signal model_requested(advanced_model: bool)
 signal advanced_settings_requested(settings: Dictionary)
 signal occlusion_requested(strength: float)
+signal hdr_requested(enabled: bool)
 var enabled: CheckBox
 var advanced: Button
 var controls: VBoxContainer
@@ -14,9 +15,11 @@ var model_menu: OptionButton
 var model_fields: VBoxContainer
 var extra_fields: Dictionary = {}
 var occlusion: SpinBox
+var hdr_tau: CheckBox
 var occlusion_feedback: Label
 var card_label: Label
 var _card_mode: bool = false
+var _ribbon_mode: bool = false
 const CARD_FIELDS: Array[String] = ["melanin","redness","primary_roughness"]
 
 const HairMaterial = preload("res://systems/character/groom/rendering/hair_fiber_material.gd")
@@ -78,6 +81,11 @@ func build() -> void:
 	occlusion.tooltip_text = "Volume de densité des racines individuelles. Premier calcul à l'activation, intensité sans reconstruction."
 	occlusion_row.add_child(occlusion)
 	occlusion.value_changed.connect(func(value: float) -> void: occlusion_requested.emit(value*0.01))
+	hdr_tau = CheckBox.new()
+	hdr_tau.text = "Densité optique HDR (exp.)"
+	hdr_tau.tooltip_text = "Conserve la profondeur optique des cellules denses sans épaissir les fibres. Comparaison avec le volume historique."
+	hdr_tau.toggled.connect(func(active: bool) -> void: hdr_requested.emit(active))
+	model_fields.add_child(hdr_tau)
 	occlusion_feedback = Label.new()
 	occlusion_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	occlusion_feedback.add_theme_font_size_override("font_size",12)
@@ -98,7 +106,7 @@ func build() -> void:
 	feedback.add_theme_font_size_override("font_size",12)
 	controls.add_child(feedback)
 	controls.hide()
-	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and (_card_mode or enabled.button_pressed))
+	advanced.toggled.connect(func(open: bool) -> void: controls.visible = open and (_card_mode or _ribbon_mode or enabled.button_pressed))
 	enabled.toggled.connect(_toggle)
 
 
@@ -148,15 +156,25 @@ func set_card_mode(active: bool) -> void:
 	if _card_mode==active:
 		return
 	_card_mode = active
-	card_label.visible = active
-	enabled.visible = not active
-	advanced.disabled = not active and not enabled.button_pressed
-	controls.visible = advanced.button_pressed and (active or enabled.button_pressed)
-	model_menu.visible = not active
-	model_fields.visible = not active and model_menu.selected==1
+	_sync_render_mode()
+
+func set_ribbon_mode(active: bool) -> void:
+	if _ribbon_mode==active:
+		return
+	_ribbon_mode = active
+	_sync_render_mode()
+
+func _sync_render_mode() -> void:
+	var automatic: bool = _card_mode or _ribbon_mode
+	card_label.visible = automatic
+	enabled.visible = not automatic
+	advanced.disabled = not automatic and not enabled.button_pressed
+	controls.visible = advanced.button_pressed and (automatic or enabled.button_pressed)
+	model_menu.visible = not automatic
+	model_fields.visible = _ribbon_mode or (not _card_mode and model_menu.selected==1)
 	for key: String in fields:
-		fields[key].get_parent().visible = not active or key in CARD_FIELDS
-	feedback.text = "Atlas procédural · pigment et rugosité ajustables." if active else "Aperçu de matériau uniquement, non enregistré."
+		fields[key].get_parent().visible = not _card_mode or key in CARD_FIELDS
+	feedback.text = "Rubans GPU · modèle avancé automatique · ombres non qualifiées." if _ribbon_mode else ("Atlas procédural · pigment et rugosité ajustables." if _card_mode else "Aperçu de matériau uniquement, non enregistré.")
 
 
 func _reset() -> void:
@@ -176,6 +194,8 @@ func _reset() -> void:
 	advanced_settings_requested.emit(extra)
 	occlusion.set_value_no_signal(0.0)
 	occlusion_requested.emit(0.0)
+	hdr_tau.set_pressed_no_signal(false)
+	hdr_requested.emit(false)
 
 
 func reject_shader() -> void:

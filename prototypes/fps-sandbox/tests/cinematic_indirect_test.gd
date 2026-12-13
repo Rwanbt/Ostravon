@@ -87,5 +87,5 @@ func _run() -> void:
 	check(control.apply(other, Indirect.Mode.COMBINED) and control.restore(), "reusable with another environment")
 	check(_snapshot(other) == other_initial, "second baseline restored")
 	world.free()
-	print("CINEMATIC INDIRECT ", checks, " checks, ", failures, " failures")
+	print("CINEMATIC INDIRECT "," ",checks-failures," passed, ",failures," failed")
 	quit(1 if failures > 0 else 0)

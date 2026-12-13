@@ -60,5 +60,5 @@ func _run() -> void:
 	_expect(Atmosphere.apply_environment(env,{},true) and not env.fog_enabled
 		and not env.volumetric_fog_enabled and env.sky==sky,"Defaults clear fog without allocation")
 	_expect(not Atmosphere.apply_environment(null,{},true),"Null environment rejected")
-	print("CINEMATIC ATMOSPHERE %d checks, %d failures" % [checks,failed])
+	print("CINEMATIC ATMOSPHERE %d passed, %d failed" % [checks-failed,failed])
 	quit(0 if failed==0 else 1)

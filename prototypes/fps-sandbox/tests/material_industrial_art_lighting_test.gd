@@ -67,5 +67,5 @@ func _run() -> void:
 	_expect(not Art.apply(sun,stage,true) and world.environment==reference,"GI profile rejected without mutation")
 	reference.sdfgi_enabled=false
 	parent.free()
-	print("INDUSTRIAL ART LIGHTING ",checks," checks, ",failures," failures")
+	print("INDUSTRIAL ART LIGHTING "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

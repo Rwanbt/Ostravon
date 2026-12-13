@@ -103,5 +103,5 @@ func _run() -> void:
 	_expect(Wear.create_material(master,Vector3(NAN,.1,.1))==null,"Reject nonfinite extents")
 	print("Edge fraction %.4f, mean %.4f, peak %.4f; scratch fraction %.4f, peak %.4f" %
 		[float(hits)/samples,edge_sum/samples,max_edge,float(scratch_hits)/scratch_total,scratch_peak])
-	print("PAINTED METAL WEAR %d checks, %d failures" % [checks,failures])
+	print("PAINTED METAL WEAR %d passed, %d failed" % [checks-failures,failures])
 	quit(0 if failures==0 else 1)
