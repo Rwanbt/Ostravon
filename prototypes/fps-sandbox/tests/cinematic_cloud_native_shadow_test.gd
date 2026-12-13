@@ -58,6 +58,8 @@ func _run() -> void:
 	_expect(native.set_volume(volume,160.0,100.0) and native.state().volume_enabled, "Volume projection enabled")
 	_expect(shared_material.get_shader_parameter("cloud_volume")==volume and group.get_child(0)==first, "Volume and existing casters reused")
 	_expect(not native.set_volume(volume,160.0,-1.0) and native.state().volume_enabled, "Invalid slab rejected atomically")
+	_expect(native.set_volume(volume,160.0,100.0,true) and native.state().sculpted, "Sculpted volume enabled")
+	_expect(native.set_volume(volume,160.0,100.0) and not native.state().sculpted, "Legacy volume restored")
 	_expect(native.set_volume(null) and not native.state().volume_enabled, "Reference projection restored")
 	_expect(group.visible, "Valid sun enables casters")
 	var ground := Vector3(12.0, 2.0, -4.0)

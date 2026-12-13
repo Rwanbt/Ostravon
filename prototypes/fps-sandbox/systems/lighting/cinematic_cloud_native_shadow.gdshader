@@ -15,6 +15,7 @@ uniform bool cloud_cached_projection=false;
 uniform sampler2D cloud_projection : repeat_enable, filter_linear;
 uniform vec3 cloud_projection_sun=vec3(0.0);
 uniform bool cloud_soft_projection=false;
+uniform bool cloud_sculpted_volume = false;
 #include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
 varying vec3 world_position;
 

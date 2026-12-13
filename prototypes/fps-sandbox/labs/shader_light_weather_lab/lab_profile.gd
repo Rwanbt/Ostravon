@@ -16,7 +16,7 @@ const RAIN_FIELDS=["rain_visible","rain_quality","rain_speed","rain_opacity"]
 const CLIMATE_FIELDS=["surface_wetness","rain_simulation","rain_rate","wet_time","dry_time","rain_shelter"]
 const OPTIONS={
 	"preset":["Ambiance de départ",Presets.NAMES,[0,1,2],0],
-	"cloud_shape":["Densité des nuages",["Référence","Détail","Volume 3D"],[0,1,2],0],
+	"cloud_shape":["Densité des nuages",["Référence","Détail","Volume 3D","Volume sculpté (exp.)"],[0,1,2,3],0],
 	"receiver":["Projection sur les matériaux",["Native","Terrain continu","PBR continu"],[0,1,2],0],
 	"indirect":["Éclairage indirect",["Désactivé","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","Rebonds locaux","Rebonds + SSIL","Lumière spatiale du sas"],[0,1,2,3,4,5,6,7,8],0],
 	"exposure_mode":["Exposition caméra",["Fixe / zone","Auto douce","Auto large"],[0,1,2],0],

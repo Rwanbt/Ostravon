@@ -99,7 +99,7 @@ func _refresh_notice()->void:
 		_notice.text+="   F11 : brume "+("ON" if local_fog_enabled else "OFF")+"   F12 : nuages "+("ON" if clouds_enabled else "OFF")+"   F5 : "+INDIRECT_NAMES[indirect_mode]
 		_notice.text+="   Maj+F10 : expo "+(["FIXE/ZONE","AUTO DOUX","AUTO LARGE"][exposure_meter.mode] if exposure_meter.active() else "FIXE/ZONE")
 		_notice.text+="   Ctrl+F10 : étalonnage "+("DOUX" if cinematic.soft_grade_active() else "RÉF")
-		_notice.text+="   Maj+F12 : nuages "+["RÉF","DÉTAIL","VOLUME 3D"][cinematic.clouds.shape_mode]
+		_notice.text+="   Maj+F12 : nuages "+["RÉF","DÉTAIL","VOLUME 3D","SCULPTÉ"][cinematic.clouds.shape_mode]
 		_notice.text+="   Ctrl+F12 : ombre "+("DIFFUSE" if cinematic.clouds.soft_projection else "NETTE")+"   Ctrl+F11 : profondeur "+("ON" if cinematic.depth_profile else "OFF")
 		var hdr:=HdrOutput.capabilities(get_window())
 		_notice.text+="   Maj+F11 : HDR "+("ACTIF" if hdr.get("enabled",false) else ("SDR (repli)" if hdr_output.active() else "RÉF"))
@@ -141,7 +141,7 @@ func _unhandled_key_input(event:InputEvent)->void:
 		get_viewport().set_input_as_handled()
 		return
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F12 and event.shift_pressed:
-		cinematic.clouds.set_shape_mode((cinematic.clouds.shape_mode+1)%3)
+		cinematic.clouds.set_shape_mode((cinematic.clouds.shape_mode+1)%4)
 		_refresh_notice()
 		get_viewport().set_input_as_handled()
 		return

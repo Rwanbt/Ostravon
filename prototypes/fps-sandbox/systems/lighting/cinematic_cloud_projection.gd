@@ -21,9 +21,11 @@ var _dirty:=false
 var _ready:=false
 var _updates:=0
 var _completed:=0
+var _sculpted:=false
 
-func start(parent:Node,field:Texture2D,volume:Texture3D,period:float,base:float,thickness:float)->bool:
+func start(parent:Node,field:Texture2D,volume:Texture3D,period:float,base:float,thickness:float,sculpted:bool=false)->bool:
 	if active() or not is_instance_valid(parent) or field==null or volume==null or period<=0.0 or thickness<=0.0: return false
+	_sculpted=sculpted
 	for i in 2:
 		var viewport:=SubViewport.new()
 		viewport.name="CinematicCloudOpticalProjection%d"%i
@@ -37,7 +39,7 @@ func start(parent:Node,field:Texture2D,volume:Texture3D,period:float,base:float,
 		rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		var material:=ShaderMaterial.new()
 		material.shader=SHADER
-		for pair in [["cloud_field",field],["cloud_volume",volume],["cloud_period_m",period],["cloud_base_m",base],["cloud_thickness_m",thickness]]:
+		for pair in [["cloud_field",field],["cloud_volume",volume],["cloud_period_m",period],["cloud_base_m",base],["cloud_thickness_m",thickness],["cloud_sculpted_volume",sculpted]]:
 			material.set_shader_parameter(pair[0],pair[1])
 		rect.material=material
 		viewport.add_child(rect)
@@ -113,7 +115,7 @@ func published_sun()->Vector3:
 	return _published_sun
 
 func state()->Dictionary:
-	return {"ready":_ready and active(),"pending":_dirty,"updates":_updates,"completed":_completed,"jobs":_jobs,"strips":_strips,"strip":_strip,"published_coverage":_published_coverage,"size":SIZE}
+	return {"sculpted":_sculpted,"ready":_ready and active(),"pending":_dirty,"updates":_updates,"completed":_completed,"jobs":_jobs,"strips":_strips,"strip":_strip,"published_coverage":_published_coverage,"size":SIZE}
 
 func stop()->void:
 	if RenderingServer.frame_post_draw.is_connected(_finish_frame): RenderingServer.frame_post_draw.disconnect(_finish_frame)
@@ -122,6 +124,7 @@ func stop()->void:
 	_viewports.clear()
 	_materials.clear()
 	_rects.clear()
+	_sculpted=false
 	_front=-1
 	_back=0
 	_published_sun=Vector3.ZERO

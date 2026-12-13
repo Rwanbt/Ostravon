@@ -80,7 +80,8 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 		_material.set_shader_parameter("cloud_steps",render_steps)
 		_material.set_shader_parameter("cloud_adaptive_sampling_scale",adaptive_sampling_scale)
 		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
-		_material.set_shader_parameter("cloud_volume_shape",shape_mode==2)
+		_material.set_shader_parameter("cloud_volume_shape",shape_mode>=2)
+		_material.set_shader_parameter("cloud_sculpted_volume",shape_mode==3)
 		_material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
 		if _volume_texture!=null: _material.set_shader_parameter("cloud_volume",_volume_texture)
 	_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
@@ -141,7 +142,7 @@ func set_adaptive_sampling_scale(value:float)->bool:
 
 func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
 	if not active or not is_finite(delta) or delta<0.0 or not camera_position.is_finite(): return
-	if shape_mode==2 and cached_projection:
+	if shape_mode>=2 and cached_projection:
 		_sync_projection()
 	if animation_enabled: _time+=delta
 	_interval+=delta
@@ -169,8 +170,8 @@ func set_refined_shape(enabled:bool)->bool:
 	return set_shape_mode(1 if enabled else 0)
 
 func set_shape_mode(mode:int)->bool:
-	if mode<0 or mode>2 or (mode>0 and not _desktop): return false
-	if mode==2 and _volume_texture==null:
+	if mode<0 or mode>3 or (mode>0 and not _desktop): return false
+	if mode>=2 and _volume_texture==null:
 		var texture:=ImageTexture3D.new()
 		if texture.create(Image.FORMAT_R8,Volume.SIZE,Volume.SIZE,Volume.SIZE,false,Volume.generate())!=OK: return false
 		_volume_texture=texture
@@ -178,14 +179,15 @@ func set_shape_mode(mode:int)->bool:
 	refined_shape=mode>0
 	if active and _desktop:
 		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
-		_material.set_shader_parameter("cloud_volume_shape",mode==2)
-		if mode==2: _material.set_shader_parameter("cloud_volume",_volume_texture)
+		_material.set_shader_parameter("cloud_volume_shape",mode>=2)
+		_material.set_shader_parameter("cloud_sculpted_volume",mode==3)
+		if mode>=2: _material.set_shader_parameter("cloud_volume",_volume_texture)
 		_sync_volume_shadow()
 	return true
 
 func _sync_volume_shadow()->void:
 	if _native_enabled:
-		native_shadow.set_volume(_volume_texture if shape_mode==2 else null,BASE,THICKNESS)
+		native_shadow.set_volume(_volume_texture if shape_mode>=2 else null,BASE,THICKNESS,shape_mode==3)
 	_sync_projection()
 
 func set_cached_projection(enabled:bool)->void:
@@ -202,9 +204,16 @@ func set_cinematic_scatter(enabled:bool)->void:
 
 func _sync_projection()->void:
 	if not active: return
-	if shape_mode==2 and cached_projection and _desktop and _volume_texture!=null:
+	if shape_mode>=2 and cached_projection and _desktop and _volume_texture!=null:
+		# A published opacity tile from another density model is invalid.
+		# Drop it before changing the bake; native shadows use the new live
+		# density until the matching tile is published.
+		if projection.active() and projection.state().sculpted!=(shape_mode==3):
+			if _native_enabled: native_shadow.set_projection(null)
+			if _terrain_material!=null: _terrain_material.set_shader_parameter("cloud_projection",null)
+			projection.stop()
 		if not projection.active():
-			projection.start(_parent,_texture,_volume_texture,PERIOD,BASE,THICKNESS)
+			projection.start(_parent,_texture,_volume_texture,PERIOD,BASE,THICKNESS,shape_mode==3)
 		projection.update(_sun.global_basis.z.normalized(),_coverage)
 	else:
 		if _native_enabled: native_shadow.set_projection(null)

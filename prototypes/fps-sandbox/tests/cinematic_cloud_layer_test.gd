@@ -49,7 +49,10 @@ func _run()->void:
 	check(c.set_shape_mode(2) and c.state().shape_mode==2,"Volume mode available")
 	var volume:ImageTexture3D=c._volume_texture
 	check(volume!=null and c._material.get_shader_parameter("cloud_volume")==volume,"Volume bound to sky")
-	check(not c.set_shape_mode(3) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	check(not c.set_shape_mode(4) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	check(c.set_shape_mode(3) and c.state().shape_mode==3 and c._material.get_shader_parameter("cloud_sculpted_volume"),"Sculpted mode available")
+	check(c._volume_texture==volume and c.state().field_sha256==footprint and c.projection.state().sculpted,"Sculpted projection shares original resources")
+	check(c.set_shape_mode(2) and not c._material.get_shader_parameter("cloud_sculpted_volume") and not c.projection.state().sculpted,"Legacy density and projection restored")
 	check(c.set_shape_mode(0) and c.set_shape_mode(2) and c._volume_texture==volume,"Volume reused")
 	check(c.set_shape_mode(0) and c.state().field_sha256==footprint,"Volume reference restored")
 	check(c.set_time(0.0) and c.state().phase==Vector2.ZERO,"Origin phase")

@@ -68,7 +68,7 @@ func _run()->void:
 	await frames(10)
 	panel._remember_reference()
 	panel._widgets.sun_energy.value=1.3
-	_select(panel._widgets.cloud_shape,2)
+	_select(panel._widgets.cloud_shape,3)
 	panel._widgets.cloud_animation.button_pressed=false
 	panel._widgets.cloud_time.value=930.0
 	_select(panel._widgets.receiver,2)
@@ -77,8 +77,8 @@ func _run()->void:
 	panel._flush()
 	await frames(20)
 	check(is_equal_approx(scene.sun.light_energy,1.3),"Manual light")
-	check(scene.cinematic.clouds.shape_mode==2 and scene.extended_cloud_receivers,"Volume and PBR")
-	check(scene.cinematic.clouds.projection.state().ready,"Projection ready")
+	check(scene.cinematic.clouds.shape_mode==3 and scene.extended_cloud_receivers,"Volume and PBR")
+	check(scene.cinematic.clouds.projection.state().ready and scene.cinematic.clouds.projection.state().sculpted,"Matching sculpted projection ready")
 	check(scene.local_bounce.active(),"Local bounce")
 	_select(panel._widgets.indirect,8)
 	panel._flush()
@@ -86,7 +86,7 @@ func _run()->void:
 	check(scene.indirect_mode==8 and scene.passage_fixtures.active(),"Spatial lighting through UI")
 	var terrain:ShaderMaterial=scene.terrain.get_node("Landscape").material_override
 	check(is_equal_approx(float(terrain.get_shader_parameter("wetness")),0.55),"Wetness")
-	check(panel._widgets.cloud_shape.get_selected_id()==2 and panel._widgets.receiver.get_selected_id()==2 and not panel._widgets.cloud_animation.button_pressed,"Visible widgets agree with applied profile")
+	check(panel._widgets.cloud_shape.get_selected_id()==3 and panel._widgets.receiver.get_selected_id()==2 and not panel._widgets.cloud_animation.button_pressed,"Visible widgets agree with applied profile")
 	panel._tabs.current_tab=1
 	await capture("weather")
 	panel._tabs.current_tab=2
@@ -109,6 +109,7 @@ func _run()->void:
 	await frames(12)
 	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers and scene.passage_fixtures.active(),"Load through UI")
 	check(is_equal_approx(scene.cinematic.clouds.state().time,930.0),"Saved phase")
+	check(scene.cinematic.clouds.shape_mode==3 and panel._widgets.cloud_shape.get_selected_id()==3,"Saved sculpted mode")
 	await capture("profiles")
 	await panel._capture()
 	var dir:=DirAccess.open(panel._store.directory.path_join("captures"))

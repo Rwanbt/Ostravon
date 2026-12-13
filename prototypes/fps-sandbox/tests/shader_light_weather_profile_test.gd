@@ -39,6 +39,11 @@ func _run()->void:
 	data.sun_energy=1.42
 	data.cloud_shape=2
 	data.cloud_time=123.0
+	var sculpted:=data.duplicate(true)
+	sculpted.cloud_shape=3
+	check(Profile.normalized(sculpted).cloud_shape==3,"Sculpted mode accepted")
+	sculpted.cloud_shape=4
+	check(Profile.normalized(sculpted).is_empty(),"Unknown density rejected")
 	check(store.save("Test A",data),"Save new profile")
 	check(store.names()==["Test A"],"List profile")
 	var loaded:=store.load_profile("Test A")

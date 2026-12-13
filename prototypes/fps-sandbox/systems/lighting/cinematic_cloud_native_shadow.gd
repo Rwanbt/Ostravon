@@ -23,6 +23,7 @@ var _sun_direction := Vector3.UP
 var _coverage := 0.0
 var _phase := Vector2.ZERO
 var _volume_enabled := false
+var _sculpted := false
 var _cached := false
 var _projection_texture:Texture2D
 var _soft_projection:=false
@@ -41,10 +42,12 @@ func set_projection(texture:Texture2D, baked_sun:Vector3=Vector3.ZERO)->bool:
 	_material.set_shader_parameter("cloud_projection",texture)
 	return true
 
-func set_volume(texture: Texture3D, base: float = 160.0, thickness: float = 100.0) -> bool:
+func set_volume(texture: Texture3D, base: float = 160.0, thickness: float = 100.0, sculpted: bool = false) -> bool:
 	if not is_instance_valid(_group): return false
 	if texture != null and (not is_finite(base) or not is_finite(thickness) or thickness <= 0.0): return false
 	_volume_enabled = texture != null
+	_sculpted = sculpted and _volume_enabled
+	_material.set_shader_parameter("cloud_sculpted_volume", _sculpted)
 	_material.set_shader_parameter("cloud_volume_shape", _volume_enabled)
 	if _volume_enabled:
 		_material.set_shader_parameter("cloud_volume", texture)
@@ -147,6 +150,7 @@ func state() -> Dictionary:
 	return {
 		"active": is_instance_valid(_group),
 		"volume_enabled": _volume_enabled,
+		"sculpted": _sculpted,
 		"cached_projection": _cached,
 		"soft_projection": _soft_projection,
 		"visible": is_instance_valid(_group) and _group.visible,
@@ -172,6 +176,7 @@ func stop() -> void:
 	_height_at = Callable()
 	_enabled = false
 	_volume_enabled = false
+	_sculpted = false
 	_cached = false
 	_projection_texture = null
 	_coverage = 0.0

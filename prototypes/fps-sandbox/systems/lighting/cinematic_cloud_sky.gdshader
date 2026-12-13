@@ -23,6 +23,7 @@ uniform bool cloud_refined_shape = false;
 uniform bool cloud_volume_shape = false;
 uniform bool cloud_cinematic_scatter = false;
 uniform sampler3D cloud_volume : repeat_enable, filter_linear;
+uniform bool cloud_sculpted_volume = false;
 #include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
 
 const float COVERAGE_FEATHER = 0.12;
@@ -109,6 +110,18 @@ float sunlight_transmission(vec3 position, vec3 sun, float thickness, float loca
 	// volume. The march ends at the slab top and stays bounded at low sun.
 	float light_distance = clamp((cloud_base_m + thickness - position.y)
 		/ max(sun.y, 0.12), 0.0, thickness * 3.0);
+	if (cloud_sculpted_volume) {
+		// Four midpoint samples of the same volume, integrated in metres.
+		// The bounded path avoids the near-horizon singularity; this is a
+		// single-scattering approximation, not a multiple-scattering solve.
+		if (sun.y <= 0.0) { return 0.0; }
+		float interval = light_distance*0.25;
+		float depth = 0.0;
+		for (int i=0; i<4; i++) {
+			depth += volume_density(position+sun*((float(i)+0.5)*interval),thickness)*interval;
+		}
+		return exp(-EXTINCTION_PER_METER*cloud_strength*depth);
+	}
 	float density_near = volume_density(position + sun * light_distance * 0.18, thickness);
 	float density_far = volume_density(position + sun * light_distance * 0.57, thickness);
 	return exp(-EXTINCTION_PER_METER * cloud_strength
@@ -149,7 +162,7 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 		// Keep the reference cost unchanged. The detailed profile uses more
 		// samples plus a deterministic direction-space offset to break bands.
 		max_steps = cloud_refined_shape ? MAX_VIEW_STEPS : 48;
-		float target_steps = cloud_refined_shape ? 28.0 * clamp(cloud_adaptive_sampling_scale, 0.333333, 1.0) : float(steps);
+		float target_steps = cloud_refined_shape ? (cloud_sculpted_volume ? float(steps)*1.25 : 28.0) * clamp(cloud_adaptive_sampling_scale, 0.333333, 1.0) : float(steps);
 		step_length = max(thickness / target_steps, span / float(max_steps));
 		if (cloud_refined_shape) {
 			vec3 cell = floor(ray * 2048.0);
@@ -183,15 +196,21 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 				sample_ambient *= mix(0.72, 1.24, height);
 				direct += sun_color * min(sun_energy, 2.0) * sun_visible * 0.065 * sqrt(light);
 			}
-			if (cloud_cinematic_scatter) {
+			if (cloud_cinematic_scatter || cloud_sculpted_volume) {
 				float cosine=dot(ray,sun);
 				float phase=clamp(0.82*relative_phase(cosine,0.55)+0.18*relative_phase(cosine,-0.22),0.25,2.4);
 				// Effective secondary scattering: weaker extinction and a broader lobe.
-				float diffuse_light=pow(max(light,0.0),0.35);
+				float diffuse_light=pow(max(light,0.0),cloud_sculpted_volume ? 0.45 : 0.35);
 				vec3 solar=sun_color*min(sun_energy,2.0)*sun_visible;
 				direct=solar*(0.30*phase*light+0.13*diffuse_light);
 				float height=clamp((position.y-cloud_base_m)/thickness,0.0,1.0);
 				sample_ambient=ambient*mix(0.70,1.22,height);
+				if (cloud_sculpted_volume) {
+					// Preserve a shaded cloud body and a brighter sunlit rim rather
+					// than lifting the whole volume with secondary scattering.
+					direct=solar*(0.34*phase*light+0.085*diffuse_light);
+					sample_ambient*=mix(0.68,1.06,sqrt(max(light,0.0)));
+				}
 				// Aerial perspective between camera and cloud: in-scattered sky
 				// light reduces distant contrast without a full-screen filter.
 				float air=exp(-0.00055*(entry+distance_along));
