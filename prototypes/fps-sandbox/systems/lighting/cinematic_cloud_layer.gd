@@ -3,6 +3,7 @@ extends RefCounted
 ## one linear periodic density field and the same wind phase.
 const Field=preload("res://systems/lighting/cinematic_cloud_field.gd")
 const SkyShader=preload("res://systems/lighting/cinematic_cloud_sky.gdshader")
+const NativeShadow=preload("res://systems/lighting/cinematic_cloud_native_shadow.gd")
 const TerrainCloud=preload("res://systems/lighting/cinematic_cloud_terrain.gd")
 const PERIOD:=1600.0
 const BASE:=160.0
@@ -10,6 +11,8 @@ const THICKNESS:=100.0
 const WIND:=Vector2(7.0,-3.0)
 const COVERAGE:=[0.43,0.73,0.52]
 var active:=false
+var native_shadow:=NativeShadow.new()
+var _native_enabled:=false
 var shadows_enabled:=true
 var animation_enabled:=true
 var _physical:Sky
@@ -103,6 +106,8 @@ func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
 	# Bound radiance invalidation instead of coupling it to every camera frame.
 	if _interval>=0.25:
 		_interval=0.0
+		if _native_enabled:
+			native_shadow.recenter(Vector2(camera_position.x,camera_position.z))
 		if _camera_origin.distance_to(camera_position)>0.75:
 			_camera_origin=camera_position
 			_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
@@ -118,8 +123,21 @@ func set_shadows(enabled:bool)->void:
 	shadows_enabled=enabled
 	_update_terrain()
 
+func attach_native(terrain_height:Callable,center:Vector2)->bool:
+	if not active: return false
+	if _native_enabled: return true
+	_restore_terrain()
+	if not native_shadow.start(_parent,_texture,PERIOD,BASE+THICKNESS*0.5,terrain_height,center,3,1<<19):
+		return false
+	_native_enabled=true
+	_update_terrain()
+	return true
+
 func attach_terrain(mesh:MeshInstance3D)->bool:
 	if not active or not is_instance_valid(mesh): return false
+	if _native_enabled:
+		native_shadow.stop()
+		_native_enabled=false
 	if _terrain==mesh and _terrain_material!=null: return true
 	_restore_terrain()
 	var base:=mesh.material_override as ShaderMaterial
@@ -133,6 +151,8 @@ func attach_terrain(mesh:MeshInstance3D)->bool:
 	return true
 
 func _update_terrain()->void:
+	if _native_enabled and active:
+		native_shadow.update(_sun.global_basis.z.normalized(),_coverage,_phase,shadows_enabled)
 	if _terrain_material==null or not active: return
 	_terrain_material.set_shader_parameter("cloud_period_m",PERIOD)
 	_terrain_material.set_shader_parameter("cloud_altitude_m",BASE+THICKNESS*0.5)
@@ -151,7 +171,7 @@ func _restore_terrain()->void:
 func state()->Dictionary:
 	return {"active":active,"shadows":shadows_enabled,"animation":animation_enabled,
 		"time":_time,"phase":_phase,"coverage":_coverage,"altitude":BASE+THICKNESS*0.5,"period":PERIOD,
-		"field_sha256":_field_hash}
+		"field_sha256":_field_hash,"native":native_shadow.state()}
 
 func projected_density(p:Vector3)->float:
 	if not active: return 0.0
@@ -160,6 +180,8 @@ func projected_density(p:Vector3)->float:
 func stop()->void:
 	if not active: return
 	restore_physical()
+	native_shadow.stop()
+	_native_enabled=false
 	_restore_terrain()
 	_material=null
 	_sky=null

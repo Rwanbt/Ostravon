@@ -2,9 +2,17 @@ extends "res://labs/material_lab/industrial_playable.gd"
 ## Local outdoor test. Reuses the real FPS controller and the established outpost.
 const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
 const Details=preload("res://labs/material_lab/cinematic_landscape_details.gd")
+const BounceBalance=preload("res://systems/lighting/cinematic_bounce_balance.gd")
+const Indirect=preload("res://systems/lighting/cinematic_indirect.gd")
 const LocalFog=preload("res://systems/lighting/cinematic_local_fog.gd")
 const OUTDOOR_SPAWN:=Vector2(-16,15)
 var landscape_ready:=false
+var indirect:=Indirect.new()
+var balanced_bounce:=BounceBalance.new()
+var indirect_mode:=0
+var native_cloud_shadows:=true
+var _light_masks:Dictionary={}
+const INDIRECT_NAMES:=["OFF","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR"]
 var terrain:Node3D
 var details:Node3D
 var local_fog_enabled:=true
@@ -72,9 +80,13 @@ func _create_boundary()->void:
 func _refresh_notice()->void:
 	super._refresh_notice()
 	if is_instance_valid(_notice):
-		_notice.text+="   F11 : brume "+("ON" if local_fog_enabled else "OFF")+"   F12 : nuages "+("ON" if clouds_enabled else "OFF")
+		_notice.text+="   F11 : brume "+("ON" if local_fog_enabled else "OFF")+"   F12 : nuages "+("ON" if clouds_enabled else "OFF")+"   F5 : "+INDIRECT_NAMES[indirect_mode]
 
 func _unhandled_key_input(event:InputEvent)->void:
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F5:
+		set_indirect_mode((indirect_mode+1)%6)
+		get_viewport().set_input_as_handled()
+		return
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F11:
 		set_local_fog(not local_fog_enabled)
 		get_viewport().set_input_as_handled()
@@ -86,6 +98,9 @@ func _unhandled_key_input(event:InputEvent)->void:
 	super._unhandled_key_input(event)
 
 func set_cinematic_state(index:int,seconds:float=2.5)->bool:
+	if index<0:
+		set_indirect_mode(0)
+		_set_cloud_light_masks(false)
 	var ok:=super.set_cinematic_state(index,seconds)
 	if ok and landscape_ready:
 		_update_local_fog()
@@ -94,8 +109,50 @@ func set_cinematic_state(index:int,seconds:float=2.5)->bool:
 			clouds_enabled=false
 	return ok
 
+func set_indirect_mode(mode:int)->bool:
+	if mode<0 or mode>=INDIRECT_NAMES.size(): return false
+	if mode==0:
+		balanced_bounce.restore()
+		indirect.restore()
+		indirect_mode=0
+		_refresh_notice()
+		return true
+	if not landscape_ready or not cinematic.active: return false
+	var world:WorldEnvironment
+	for child in get_children():
+		if child is WorldEnvironment: world=child
+	if world==null: return false
+	var desktop:=RenderingServer.get_current_rendering_method()=="forward_plus"
+	if not desktop: return false
+	balanced_bounce.restore()
+	indirect.restore()
+	var ok:=balanced_bounce.apply(world.environment,mode==5,desktop) if mode>=4 else indirect.apply(world.environment,mode,desktop)
+	indirect_mode=mode if ok else 0
+	_refresh_notice()
+	return ok
+
+func _set_cloud_light_masks(enabled:bool)->void:
+	if enabled:
+		if not _light_masks.is_empty(): return
+		for node in find_children("*","Light3D",true,false):
+			var light:=node as Light3D
+			_light_masks[light]=light.shadow_caster_mask
+			if light==sun: light.shadow_caster_mask|=1<<19
+			else: light.shadow_caster_mask&=~(1<<19)
+	else:
+		for light in _light_masks:
+			if is_instance_valid(light): light.shadow_caster_mask=_light_masks[light]
+		_light_masks.clear()
+
 func _activate_clouds()->bool:
 	if not cinematic.set_clouds(self,true): return false
+	if native_cloud_shadows:
+		_set_cloud_light_masks(true)
+		var center:=Vector2(player.position.x,player.position.z)
+		if cinematic.clouds.attach_native(Terrain.height_at,center): return true
+		_set_cloud_light_masks(false)
+		cinematic.set_clouds(self,false)
+		return false
 	var mesh:=terrain.get_node_or_null("Landscape") as MeshInstance3D
 	if not cinematic.clouds.attach_terrain(mesh):
 		cinematic.set_clouds(self,false)
@@ -105,6 +162,7 @@ func _activate_clouds()->bool:
 func set_clouds_enabled(enabled:bool)->bool:
 	if enabled and not cinematic.active: return false
 	if not (_activate_clouds() if enabled else cinematic.set_clouds(self,false)): return false
+	if not enabled: _set_cloud_light_masks(false)
 	clouds_enabled=enabled
 	_refresh_notice()
 	return true
@@ -136,4 +194,7 @@ func _process(delta:float)->void:
 	_update_local_fog()
 
 func _exit_tree()->void:
+	_set_cloud_light_masks(false)
+	balanced_bounce.restore()
+	indirect.restore()
 	super._exit_tree()

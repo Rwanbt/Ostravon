@@ -56,6 +56,7 @@ func _run()->void:
 	root.size=Vector2i(1280,720)
 	Engine.max_fps=60
 	scene=WALK.instantiate()
+	scene.native_cloud_shadows=false
 	root.add_child(scene)
 	if not scene.landscape_ready:
 		fail("Landscape scene failed")
