@@ -61,6 +61,9 @@ func _run()->void:
 		fail("Landscape scene failed")
 		return
 	player=scene.player
+	if not scene.set_clouds_enabled(false):
+		fail("C2 baseline cloud disable failed")
+		return
 	# Window focus loss must not contaminate an automated render capture.
 	# The normal playable scene retains its PauseMenu.
 	for child in scene.get_children():

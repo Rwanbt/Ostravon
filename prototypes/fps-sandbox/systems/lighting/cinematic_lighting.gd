@@ -3,6 +3,7 @@ extends RefCounted
 ## No scene, material, camera DOF, global project settings or render backend changes.
 const Presets=preload("res://systems/lighting/cinematic_presets.gd")
 const Atmosphere=preload("res://systems/lighting/cinematic_atmosphere.gd")
+const Clouds=preload("res://systems/lighting/cinematic_cloud_layer.gd")
 const Zones=preload("res://systems/lighting/cinematic_zone.gd")
 const SUN_KEYS:=["transform","light_color","light_energy","light_angular_distance"]
 var _world:WorldEnvironment
@@ -23,6 +24,8 @@ var preset_index:=0
 var active:=false
 ## Outdoor scale for kilometre-sized review scenes; set before start.
 var landscape_scale:=false
+var clouds:=Clouds.new()
+var _cloud_parent:Node3D
 
 func start(world:WorldEnvironment,sun:DirectionalLight3D,index:int,desktop:bool)->bool:
 	if active or not is_instance_valid(world) or not is_instance_valid(sun) or world.environment==null:
@@ -81,6 +84,7 @@ func tick(delta:float,position:Vector3)->bool:
 			_interval=0.0
 			if not _apply_profile(): return false
 	_env.tonemap_exposure=clampf(float(_current.exposure)*pow(2.0,float(_zone.exposure_ev)),0.25,4.0)
+	clouds.tick(delta,position)
 	return true
 
 func _apply_profile()->bool:
@@ -101,11 +105,37 @@ func _apply_profile()->bool:
 		data["volumetric_density"]=float(data.volumetric_density)*0.15
 		data["volumetric_length"]=240.0
 		data["fog_sun_scatter"]=0.18
-	if not Atmosphere.apply_environment(_env,data,_desktop): return false
+	clouds.restore_physical()
+	if not Atmosphere.apply_environment(_env,data,_desktop):
+		if clouds.active: clouds.reapply(_current)
+		return false
 	_sun.rotation_degrees=Vector3(-float(_current.sun_elevation),float(_current.sun_azimuth),0)
 	_sun.light_color=_current.sun_color
 	_sun.light_energy=_current.sun_energy
 	_sun.light_angular_distance=_current.sun_size
+	if clouds.active:
+		clouds.set_coverage(_cloud_coverage())
+		clouds.reapply(_current)
+	return true
+
+func _cloud_coverage()->float:
+	# Use a dedicated weather parameter, independent of sun luminance.
+	return float(_current.get("cloud_coverage",0.43))
+
+func set_clouds(parent:Node3D,enabled:bool)->bool:
+	if not enabled:
+		clouds.stop()
+		_cloud_parent=null
+		return true
+	if not active or not landscape_scale or not is_instance_valid(parent):
+		return false
+	if clouds.active: return true
+	_cloud_parent=parent
+	if not clouds.start(parent,_env,_sun,_desktop):
+		_cloud_parent=null
+		return false
+	clouds.set_coverage(_cloud_coverage())
+	clouds.reapply(_current)
 	return true
 
 func state()->Dictionary:
@@ -114,6 +144,8 @@ func state()->Dictionary:
 
 func stop()->void:
 	if not active: return
+	clouds.stop()
+	_cloud_parent=null
 	if is_instance_valid(_world): _world.environment=_reference
 	if is_instance_valid(_sun):
 		for k in _original: _sun.set(k,_original[k])

@@ -8,6 +8,7 @@ var landscape_ready:=false
 var terrain:Node3D
 var details:Node3D
 var local_fog_enabled:=true
+var clouds_enabled:=true
 var fog_profiles:Array=[]
 var _fog_profile_index:=-2
 
@@ -71,19 +72,42 @@ func _create_boundary()->void:
 func _refresh_notice()->void:
 	super._refresh_notice()
 	if is_instance_valid(_notice):
-		_notice.text+="   F11 : brume locale "+("ON" if local_fog_enabled else "OFF")
+		_notice.text+="   F11 : brume "+("ON" if local_fog_enabled else "OFF")+"   F12 : nuages "+("ON" if clouds_enabled else "OFF")
 
 func _unhandled_key_input(event:InputEvent)->void:
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F11:
 		set_local_fog(not local_fog_enabled)
 		get_viewport().set_input_as_handled()
 		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F12:
+		set_clouds_enabled(not clouds_enabled)
+		get_viewport().set_input_as_handled()
+		return
 	super._unhandled_key_input(event)
 
 func set_cinematic_state(index:int,seconds:float=2.5)->bool:
 	var ok:=super.set_cinematic_state(index,seconds)
-	if ok and landscape_ready: _update_local_fog()
+	if ok and landscape_ready:
+		_update_local_fog()
+		if index>=0 and clouds_enabled and not _activate_clouds():
+			push_warning("Cloud layer unavailable")
+			clouds_enabled=false
 	return ok
+
+func _activate_clouds()->bool:
+	if not cinematic.set_clouds(self,true): return false
+	var mesh:=terrain.get_node_or_null("Landscape") as MeshInstance3D
+	if not cinematic.clouds.attach_terrain(mesh):
+		cinematic.set_clouds(self,false)
+		return false
+	return true
+
+func set_clouds_enabled(enabled:bool)->bool:
+	if enabled and not cinematic.active: return false
+	if not (_activate_clouds() if enabled else cinematic.set_clouds(self,false)): return false
+	clouds_enabled=enabled
+	_refresh_notice()
+	return true
 
 func set_local_fog(enabled:bool)->bool:
 	local_fog_enabled=enabled

@@ -1,0 +1,170 @@
+extends RefCounted
+## Original cloud review. The visible volume and direct terrain treatment share
+## one linear periodic density field and the same wind phase.
+const Field=preload("res://systems/lighting/cinematic_cloud_field.gd")
+const SkyShader=preload("res://systems/lighting/cinematic_cloud_sky.gdshader")
+const TerrainCloud=preload("res://systems/lighting/cinematic_cloud_terrain.gd")
+const PERIOD:=1600.0
+const BASE:=160.0
+const THICKNESS:=100.0
+const WIND:=Vector2(7.0,-3.0)
+const COVERAGE:=[0.43,0.73,0.52]
+var active:=false
+var shadows_enabled:=true
+var animation_enabled:=true
+var _physical:Sky
+var _sky:Sky
+var _material:ShaderMaterial
+var _terrain:MeshInstance3D
+var _terrain_original:ShaderMaterial
+var _terrain_material:ShaderMaterial
+var _field:Image
+var _field_hash: String
+var _texture:ImageTexture
+var _env:Environment
+var _sun:DirectionalLight3D
+var _parent:Node3D
+var _time:=0.0
+var _interval:=0.0
+var _coverage:=0.43
+var _phase:=Vector2.ZERO
+var _desktop:=true
+var _camera_origin:=Vector3.ZERO
+
+func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->bool:
+	if active or not is_instance_valid(parent) or not is_instance_valid(sun) or env==null or env.sky==null:
+		return false
+	if _texture==null:
+		_field=Field.generate(2026)
+		if _field==null or _field.is_empty(): return false
+		_texture=ImageTexture.create_from_image(_field)
+		var hash_ctx:=HashingContext.new()
+		hash_ctx.start(HashingContext.HASH_SHA256)
+		hash_ctx.update(_field.get_data())
+		_field_hash=hash_ctx.finish().hex_encode()
+	_env=env
+	_sun=sun
+	_parent=parent
+	_desktop=desktop
+	_physical=env.sky
+	_sky=Sky.new()
+	_sky.resource_local_to_scene=true
+	_sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
+	_sky.radiance_size=Sky.RADIANCE_SIZE_128
+	_material=ShaderMaterial.new()
+	_material.shader=SkyShader
+	_material.set_shader_parameter("cloud_field",_texture)
+	_material.set_shader_parameter("cloud_period_m",PERIOD)
+	_material.set_shader_parameter("cloud_base_m",BASE)
+	_material.set_shader_parameter("cloud_thickness_m",THICKNESS)
+	_material.set_shader_parameter("cloud_steps",16 if desktop else 6)
+	_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
+	_sky.sky_material=_material
+	active=true
+	_set_phase()
+	env.sky=_sky
+	return true
+
+## Called immediately before the director reapplies native physical sky settings.
+func restore_physical()->void:
+	if active and _env!=null:
+		_env.sky=_physical
+
+## Called after native profile application, reusing the same cloud material.
+func reapply(_profile:Dictionary)->void:
+	if not active: return
+	if _env.sky!=_sky: _physical=_env.sky
+	_env.sky=_sky
+	var sun_dir:=_sun.global_basis.z.normalized()
+	_material.set_shader_parameter("cloud_sun_direction",sun_dir)
+	_material.set_shader_parameter("sky_energy",1.25)
+	_material.set_shader_parameter("cloud_coverage",_coverage)
+	_material.set_shader_parameter("cloud_strength",1.0)
+	_update_terrain()
+
+func set_coverage(value:float)->bool:
+	if not is_finite(value) or value<0.0 or value>1.0: return false
+	_coverage=value
+	if active:
+		_material.set_shader_parameter("cloud_coverage",value)
+		_update_terrain()
+	return true
+
+func set_time(seconds:float)->bool:
+	if not is_finite(seconds) or seconds<0.0: return false
+	_time=seconds
+	_set_phase()
+	return true
+
+func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
+	if not active or not is_finite(delta) or delta<0.0 or not camera_position.is_finite(): return
+	if animation_enabled: _time+=delta
+	_interval+=delta
+	# Bound radiance invalidation instead of coupling it to every camera frame.
+	if _interval>=0.25:
+		_interval=0.0
+		if _camera_origin.distance_to(camera_position)>0.75:
+			_camera_origin=camera_position
+			_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
+		if animation_enabled: _set_phase()
+
+func _set_phase()->void:
+	_phase=Field.wind_phase(WIND,_time,PERIOD)
+	if active:
+		_material.set_shader_parameter("cloud_phase",_phase)
+		_update_terrain()
+
+func set_shadows(enabled:bool)->void:
+	shadows_enabled=enabled
+	_update_terrain()
+
+func attach_terrain(mesh:MeshInstance3D)->bool:
+	if not active or not is_instance_valid(mesh): return false
+	if _terrain==mesh and _terrain_material!=null: return true
+	_restore_terrain()
+	var base:=mesh.material_override as ShaderMaterial
+	var variant:=TerrainCloud.create(base,_texture)
+	if variant==null: return false
+	_terrain=mesh
+	_terrain_original=base
+	_terrain_material=variant
+	_update_terrain()
+	mesh.material_override=variant
+	return true
+
+func _update_terrain()->void:
+	if _terrain_material==null or not active: return
+	_terrain_material.set_shader_parameter("cloud_period_m",PERIOD)
+	_terrain_material.set_shader_parameter("cloud_altitude_m",BASE+THICKNESS*0.5)
+	_terrain_material.set_shader_parameter("cloud_sun_direction",_sun.global_basis.z.normalized())
+	_terrain_material.set_shader_parameter("cloud_coverage",_coverage)
+	_terrain_material.set_shader_parameter("cloud_phase",_phase)
+	_terrain_material.set_shader_parameter("cloud_shadow_strength",0.85 if shadows_enabled else 0.0)
+
+func _restore_terrain()->void:
+	if is_instance_valid(_terrain) and _terrain.material_override==_terrain_material:
+		_terrain.material_override=_terrain_original
+	_terrain=null
+	_terrain_original=null
+	_terrain_material=null
+
+func state()->Dictionary:
+	return {"active":active,"shadows":shadows_enabled,"animation":animation_enabled,
+		"time":_time,"phase":_phase,"coverage":_coverage,"altitude":BASE+THICKNESS*0.5,"period":PERIOD,
+		"field_sha256":_field_hash}
+
+func projected_density(p:Vector3)->float:
+	if not active: return 0.0
+	return Field.sample_shadow(_field,p,_sun.global_basis.z.normalized(),BASE+THICKNESS*0.5,PERIOD,_phase)
+
+func stop()->void:
+	if not active: return
+	restore_physical()
+	_restore_terrain()
+	_material=null
+	_sky=null
+	_physical=null
+	_env=null
+	_sun=null
+	_parent=null
+	active=false

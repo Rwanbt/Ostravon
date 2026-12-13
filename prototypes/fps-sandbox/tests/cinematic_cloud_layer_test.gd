@@ -1,0 +1,70 @@
+extends SceneTree
+const Layer=preload("res://systems/lighting/cinematic_cloud_layer.gd")
+const Lighting=preload("res://systems/lighting/cinematic_lighting.gd")
+var checks:=0
+var failures:=0
+func check(ok:bool,label:String)->void:
+	checks+=1
+	if not ok:
+		failures+=1
+		push_error(label)
+func _initialize()->void:
+	_run.call_deferred()
+func _run()->void:
+	var parent:=Node3D.new()
+	root.add_child(parent)
+	var world:=WorldEnvironment.new()
+	var env:=Environment.new()
+	var original:=Sky.new()
+	original.sky_material=ProceduralSkyMaterial.new()
+	env.sky=original
+	world.environment=env
+	parent.add_child(world)
+	var sun:=DirectionalLight3D.new()
+	parent.add_child(sun)
+	var d:=Lighting.new()
+	d.landscape_scale=true
+	check(d.start(world,sun,0,true),"Director active")
+	var physical:=world.environment.sky
+	check(d.set_clouds(parent,true),"Cloud start")
+	var c:=d.clouds
+	var sky:=world.environment.sky
+	var mesh:=MeshInstance3D.new()
+	mesh.mesh=PlaneMesh.new()
+	var base:=ShaderMaterial.new()
+	base.shader=preload("res://systems/materials/terrain/terrain_textured.gdshader")
+	base.set_shader_parameter("macro_strength",0.32)
+	mesh.material_override=base
+	parent.add_child(mesh)
+	check(sky!=physical and sky.sky_material is ShaderMaterial,"Separate cloud sky")
+	check(c.attach_terrain(mesh),"Terrain adapter attached")
+	var variant:=mesh.material_override as ShaderMaterial
+	check(variant!=base and variant.shader!=base.shader,"Native terrain shader preserved")
+	check(is_equal_approx(variant.get_shader_parameter("macro_strength"),0.32),"Base parameters preserved")
+	check(c._material.get_shader_parameter("cloud_field")==variant.get_shader_parameter("cloud_field"),"One shared texture")
+	check(c.set_time(0.0) and c.state().phase==Vector2.ZERO,"Origin phase")
+	check(c.set_time(40.0) and c.state().phase!=Vector2.ZERO,"Wind phase")
+	check(c._material.get_shader_parameter("cloud_phase")==variant.get_shader_parameter("cloud_phase"),"Synchronized phase")
+	check(not c.set_time(-1.0) and not c.set_coverage(NAN),"Invalid input rejected")
+	c.set_shadows(false)
+	check(variant.get_shader_parameter("cloud_shadow_strength")==0.0 and world.environment.sky==sky,"Independent shadow control")
+	c.set_shadows(true)
+	check(is_equal_approx(variant.get_shader_parameter("cloud_shadow_strength"),0.85),"Shadow restore")
+	c.animation_enabled=false
+	var t:float=c.state().time
+	d.tick(1.0,Vector3.ZERO)
+	check(c.state().time==t,"Freeze")
+	c.animation_enabled=true
+	d.tick(0.5,Vector3.ZERO)
+	check(is_equal_approx(c.state().time,t+0.5),"Advect")
+	check(d.select(1,2.0) and d.tick(1.0,Vector3.ZERO),"Preset transition")
+	check(world.environment.sky==sky and is_equal_approx(c.state().coverage,0.58),"Sky reused, coverage interpolated")
+	check(d.tick(1.0,Vector3.ZERO) and is_equal_approx(c.state().coverage,0.73),"Coverage target")
+	check(d.set_clouds(parent,false) and world.environment.sky==physical,"Physical sky restored")
+	check(mesh.material_override==base,"Native terrain restored")
+	check(d.set_clouds(parent,true) and c.state().field_sha256.length()==64,"Field retained")
+	d.stop()
+	check(world.environment==env and env.sky==original and mesh.material_override==base,"Full restoration")
+	parent.free()
+	print("CINEMATIC CLOUD LAYER ",checks," checks, ",failures," failures")
+	quit(1 if failures>0 else 0)
