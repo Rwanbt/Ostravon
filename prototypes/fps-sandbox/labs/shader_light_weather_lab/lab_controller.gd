@@ -43,6 +43,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 		climate.seed(_manual_soil(checked) if not checked.rain_simulation else checked.wetness,checked.surface_wetness)
 	elif checked.wetness!=previous.wetness or checked.surface_wetness!=previous.surface_wetness:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
+	climate.configure_runoff(checked.runoff,checked.runoff_animation,checked.runoff_strength,checked.runoff_speed,checked.runoff_phase,restore_phase or previous.is_empty() or checked.runoff_phase!=previous.runoff_phase)
 	_publish_climate()
 	_publish_rain()
 	ripples.configure(checked.puddles and checked.ripples,checked.ripple_animation,checked.rain_rate,checked.ripple_phase,restore_phase or previous.is_empty() or checked.ripple_phase!=previous.ripple_phase)
@@ -112,6 +113,7 @@ func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
 	rain.tick(delta,_scene.player.first_person_camera.global_position)
 	if ripples.tick(delta): _publish_ripples()
+	climate.tick_runoff(delta)
 	if settings.rain_simulation:
 		_climate_elapsed+=delta
 		if _climate_elapsed>=0.1:
@@ -127,6 +129,7 @@ func snapshot()->Dictionary:
 	if not result.is_empty():
 		result.cloud_time=clampf(float(_scene.cinematic.clouds.state().time),0.0,7200.0)
 		result.ripple_phase=ripples.phase
+		result.runoff_phase=climate.runoff_phase
 	if not result.is_empty() and result.rain_simulation:
 		result.wetness=climate.soil
 		result.surface_wetness=climate.surfaces

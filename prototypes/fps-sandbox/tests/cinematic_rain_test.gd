@@ -33,7 +33,7 @@ func _run()->void:
 	rain.stop()
 	check(parent.get_child_count()==0,"Cleanup")
 	var old:=Profile.defaults()
-	for key in Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS: old.erase(key)
+	for key in Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS+Profile.RUNOFF_FIELDS: old.erase(key)
 	var migrated:=Profile.migrate_v2(old)
 	check(not migrated.is_empty() and not migrated.rain_visible and migrated.rain_quality==8192,"Version 2 defaults")
 	old.rain_rate=0.8

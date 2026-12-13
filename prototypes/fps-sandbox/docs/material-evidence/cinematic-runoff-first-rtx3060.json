@@ -1,0 +1,25 @@
+{
+	"checks": 45,
+	"device": "NVIDIA GeForce RTX 3060",
+	"dry_fraction": 0.0,
+	"failures": 0,
+	"results": [
+		{
+			"changed_fraction": 0.0846527777777778,
+			"phase_fraction": 0.0530902777777778,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"zero_strength_fraction": 0.0
+		},
+		{
+			"changed_fraction": 0.0848958333333333,
+			"phase_fraction": 0.0533159722222222,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"zero_strength_fraction": 0.0
+		}
+	],
+	"synchronized_materials": 28
+}
