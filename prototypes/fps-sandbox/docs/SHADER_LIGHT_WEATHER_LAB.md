@@ -45,3 +45,7 @@ Après intégration de dev (004dae1), préparation d’un nouveau runtime local 
 ### C6.3 — Flaques expérimentales
 
 56 paramètres. Dans Shader, activer les flaques, régler la rétention (0–1) et la rugosité de l’eau (0,035–0,25). L’humidité existante fait croître ou rétrécir le masque ; les pentes fortes, l’herbe et le toit limitent la couverture. Dans Lumière, comparer le mode SSR aux reflets du ciel natifs. Le shader ne simule ni volume d’eau, ni drainage physique, ni hauteur de surface libre. Les microdépressions sont procédurales, et la protection sous abri reste propre au sas. Le profil de référence reste sec, flaques désactivées. Migration v1–v3 sans perte des paramètres existants.
+
+### C6.4 — Ondulations
+
+60 paramètres, profils v5 (migration v1–v4). Dans Shader, activer les ondulations sur les flaques, régler leur amplitude et la phase. La pluie relative existante pilote les événements. Désactiver l'animation pour comparer une phase fixe. La phase est sauvegardée ; l'enveloppe transitoire de pluie n'est pas persistée. Pas de collision individuelle ni de projection de gouttes.

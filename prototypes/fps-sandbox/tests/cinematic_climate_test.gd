@@ -1,6 +1,7 @@
 extends SceneTree
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
+const Ripples=preload("res://systems/lighting/cinematic_ripples.gd")
 const Store=preload("res://labs/shader_light_weather_lab/profile_store.gd")
 var checks:=0
 var failures:=0
@@ -31,7 +32,7 @@ func _run()->void:
 	c.tick(-1,0,15,90)
 	check(c.soil==1.0 and c.surfaces==1.0,"Negative delta rejected")
 	var data:=Profile.defaults()
-	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS: data.erase(key)
+	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS: data.erase(key)
 	var migrated:=Profile.migrate_v1(data)
 	check(not migrated.is_empty() and not migrated.rain_simulation and migrated.surface_wetness==0.0,"Old profile dry defaults")
 	var path:="res://.godot/climate-profile-test-%d"%Time.get_ticks_usec()
@@ -48,11 +49,27 @@ func _run()->void:
 	store.remove("Old")
 	DirAccess.remove_absolute(path)
 	var version3:=Profile.defaults()
-	for key in Profile.PUDDLE_FIELDS: version3.erase(key)
+	for key in Profile.PUDDLE_FIELDS+Profile.RIPPLE_FIELDS: version3.erase(key)
 	version3.wetness=0.8
 	var migrated3:=Profile.migrate_v3(version3)
 	check(not migrated3.is_empty() and not migrated3.puddles and is_equal_approx(migrated3.wetness,0.8),"Version 3 migration retains moisture")
 	version3["unknown"]=1
 	check(Profile.migrate_v3(version3).is_empty(),"Reject malformed previous profile")
+	var version4:=Profile.defaults()
+	for key in Profile.RIPPLE_FIELDS: version4.erase(key)
+	version4.puddles=true
+	var migrated4:=Profile.migrate_v4(version4)
+	check(not migrated4.is_empty() and migrated4.puddles and not migrated4.ripples,"Version 4 migration preserves puddles")
+	var ripple:=Ripples.new()
+	ripple.configure(true,true,1.0,63.9,true)
+	check(ripple.tick(0.2) and is_equal_approx(ripple.phase,0.1) and ripple.rate==1.0,"Periodic phase wraps")
+	ripple.configure(true,true,0.0,0.0,false)
+	check(ripple.tick(0.24) and is_equal_approx(ripple.rate,exp(-1.0)),"Rain cessation decays smoothly")
+	ripple.tick(2.0)
+	check(ripple.rate==0.0 and not ripple.tick(0.1),"Calm water stops updating")
+	ripple.configure(true,false,0.7,12.5,true)
+	check(not ripple.tick(1.0) and ripple.phase==12.5 and ripple.rate==0.7,"Frozen phase")
+	ripple.configure(false,true,1.0,0.0,false)
+	check(ripple.rate==0.0 and not ripple.tick(1.0),"Disabled ripple is inert")
 	print("CLIMATE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

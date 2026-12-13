@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://systems/materials/terrain/puddle_ripples.gdshaderinc"
 
 uniform sampler2D soil_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -175,7 +176,7 @@ void fragment() {
 		water *= puddle_shelter ? 1.0 - shelter : 1.0;
 		ALBEDO *= mix(1.0, 0.76, water);
 		ROUGHNESS = mix(ROUGHNESS, puddle_roughness, water);
-		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(0.0,1.0,0.0,0.0)).xyz), water));
+		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(ripple_water_normal(p,footprint),0.0)).xyz), water));
 		METALLIC = mix(METALLIC, 0.0, water);
 		SPECULAR = mix(0.5, 0.35, water);
 	}

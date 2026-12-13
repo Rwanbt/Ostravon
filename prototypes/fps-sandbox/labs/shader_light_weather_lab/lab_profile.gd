@@ -1,7 +1,8 @@
 extends RefCounted
 ## Serializable, strictly bounded local review settings. No player preferences.
 const Presets=preload("res://systems/lighting/cinematic_presets.gd")
-const VERSION:=4
+const VERSION:=5
+const RIPPLE_FIELDS=["ripples","ripple_animation","ripple_phase","ripple_strength"]
 const PUDDLE_FIELDS=["puddles","puddle_retention","puddle_roughness"]
 const RAIN_FIELDS=["rain_visible","rain_quality","rain_speed","rain_opacity"]
 const CLIMATE_FIELDS=["surface_wetness","rain_simulation","rain_rate","wet_time","dry_time","rain_shelter"]
@@ -21,13 +22,14 @@ const FLAGS={
 	"local_fog":["Brumes locales",true],"key_fill":["Modelé lumière / ombre",false],"depth":["Profondeur + SSAO + diffusion",false],
 	"grade":["Étalonnage doux",false],"hdr":["Demander HDR écran",false],
 	"weather_wetness":["Humidité terrain selon météo (manuel)",false],
-	"puddles":["Flaques (expérimental)",false],"rain_visible":["Pluie visible (3D)",false],"rain_simulation":["Accumulation et séchage",false],"rain_shelter":["Protection par le toit",true],
+	"ripples":["Ondulations de pluie",false],"ripple_animation":["Animation des ondulations",true],"puddles":["Flaques (expérimental)",false],"rain_visible":["Pluie visible (3D)",false],"rain_simulation":["Accumulation et séchage",false],"rain_shelter":["Protection par le toit",true],
 }
 # Label, minimum, maximum, step, default. Weather ranges come from Presets.
 const NUMBERS={
 	"cloud_time":["Phase de départ (s)",0.0,7200.0,1.0,0.0],"wind_x":["Vent X (m/s)",-20.0,20.0,0.1,7.0],"wind_z":["Vent Z (m/s)",-20.0,20.0,0.1,-3.0],
 	"rain_speed":["Vitesse de chute (m/s)",4.0,12.0,0.25,7.0],"rain_opacity":["Visibilité des gouttes",0.0,1.0,0.05,0.55],
 	"surface_wetness":["Humidité des surfaces",0.0,1.0,0.01,0.0],"rain_rate":["Intensité de pluie (relative)",0.0,1.0,0.01,0.0],"wet_time":["Temps de mouillage (s)",5.0,120.0,1.0,15.0],"dry_time":["Temps de séchage (s)",15.0,600.0,1.0,90.0],
+	"ripple_phase":["Phase des ondulations (s)",0.0,64.0,0.01,0.0],"ripple_strength":["Amplitude des ondulations",0.0,1.0,0.01,0.65],
 	"puddle_retention":["Rétention des flaques",0.0,1.0,0.01,0.65],"puddle_roughness":["Rugosité de l’eau",0.035,0.25,0.005,0.075],
 	"wetness":["Humidité du sol",0.0,1.0,0.01,0.0],"macro":["Variation macro",0.0,1.0,0.01,0.32],"patch":["Transitions de matières",0.0,1.0,0.01,0.65],
 	"breakup":["Anti-répétition",0.0,1.0,0.01,0.80],"breakup_scale":["Échelle anti-répétition (m)",2.0,64.0,0.5,48.0],
@@ -42,7 +44,7 @@ const COLORS={"sun_color":"Teinte solaire","ambient_color":"Teinte ambiante","fo
 const SECTIONS={
 	"Lumière":["preset","sun_elevation","sun_azimuth","sun_energy","sun_size","sun_color","ambient_energy","ambient_color","key_fill","indirect","exposure","exposure_mode","grade"],
 	"Météo":["clouds","cloud_shape","cloud_coverage","cloud_shadows","cloud_animation","cloud_time","wind_x","wind_z","rain_visible","rain_rate","rain_speed","rain_opacity","local_fog","fog_density","fog_height_density","fog_color","volumetric_density","volumetric_anisotropy","depth"],
-	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
+	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","ripples","ripple_animation","ripple_phase","ripple_strength","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
 	"Rendu":["rain_quality","cloud_steps","cached","projection_strips","hdr"],
 }
 
@@ -94,30 +96,24 @@ static func normalized(data:Variant)->Dictionary:
 static func _number(value:Variant)->bool:
 	return (value is float or value is int) and is_finite(float(value))
 
-## Strict migration of the previous schema; reject missing/unknown old fields.
-static func migrate_v1(data:Variant)->Dictionary:
-	if not data is Dictionary or data.size()!=defaults().size()-CLIMATE_FIELDS.size()-RAIN_FIELDS.size()-PUDDLE_FIELDS.size(): return {}
+## Strict migration: old versions may omit only fields introduced later.
+static func _migrate(data:Variant,added:Array)->Dictionary:
+	if not data is Dictionary or data.size()!=defaults().size()-added.size(): return {}
 	var result:Dictionary=data.duplicate(true)
 	var base:=defaults()
-	for key in CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS:
+	for key in added:
 		if result.has(key): return {}
 		result[key]=base[key]
 	return normalized(result)
+
+static func migrate_v1(data:Variant)->Dictionary:
+	return _migrate(data,CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS)
 
 static func migrate_v2(data:Variant)->Dictionary:
-	if not data is Dictionary or data.size()!=defaults().size()-RAIN_FIELDS.size()-PUDDLE_FIELDS.size(): return {}
-	var result:Dictionary=data.duplicate(true)
-	var base:=defaults()
-	for key in RAIN_FIELDS+PUDDLE_FIELDS:
-		if result.has(key): return {}
-		result[key]=base[key]
-	return normalized(result)
+	return _migrate(data,RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS)
 
 static func migrate_v3(data:Variant)->Dictionary:
-	if not data is Dictionary or data.size()!=defaults().size()-PUDDLE_FIELDS.size(): return {}
-	var result:Dictionary=data.duplicate(true)
-	var base:=defaults()
-	for key in PUDDLE_FIELDS:
-		if result.has(key): return {}
-		result[key]=base[key]
-	return normalized(result)
+	return _migrate(data,PUDDLE_FIELDS+RIPPLE_FIELDS)
+
+static func migrate_v4(data:Variant)->Dictionary:
+	return _migrate(data,RIPPLE_FIELDS)

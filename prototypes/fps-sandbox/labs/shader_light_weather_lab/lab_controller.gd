@@ -1,6 +1,8 @@
 extends RefCounted
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
+const Ripples=preload("res://systems/lighting/cinematic_ripples.gd")
+var ripples:=Ripples.new()
 const Rain=preload("res://systems/lighting/cinematic_rain.gd")
 var climate:=Climate.new()
 var rain:=Rain.new()
@@ -43,6 +45,8 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
 	_publish_climate()
 	_publish_rain()
+	ripples.configure(checked.puddles and checked.ripples,checked.ripple_animation,checked.rain_rate,checked.ripple_phase,restore_phase or previous.is_empty() or checked.ripple_phase!=previous.ripple_phase)
+	_publish_ripples()
 	return true
 
 func _apply(data:Dictionary,previous:Dictionary)->bool:
@@ -90,7 +94,7 @@ func _apply_lighting(data:Dictionary)->bool:
 func _apply_terrain(data:Dictionary)->void:
 	var materials:Array[ShaderMaterial]=[_base_material]
 	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
-	var values:Dictionary={"puddles_enabled":data.puddles,"puddle_shelter":data.rain_shelter,"puddle_retention":data.puddle_retention,"puddle_roughness":data.puddle_roughness,"macro_strength":data.macro,"patch_strength":data.patch,"breakup_strength":data.breakup,"breakup_scale_m":data.breakup_scale,
+	var values:Dictionary={"puddles_enabled":data.puddles,"puddle_ripples_enabled":data.ripples,"puddle_ripple_strength":data.ripple_strength,"puddle_shelter":data.rain_shelter,"puddle_retention":data.puddle_retention,"puddle_roughness":data.puddle_roughness,"macro_strength":data.macro,"patch_strength":data.patch,"breakup_strength":data.breakup,"breakup_scale_m":data.breakup_scale,
 		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
 	for material in materials:
 		for key in values: material.set_shader_parameter(key,values[key])
@@ -107,6 +111,7 @@ func _publish_climate()->void:
 func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
 	rain.tick(delta,_scene.player.first_person_camera.global_position)
+	if ripples.tick(delta): _publish_ripples()
 	if settings.rain_simulation:
 		_climate_elapsed+=delta
 		if _climate_elapsed>=0.1:
@@ -119,11 +124,20 @@ func tick(delta:float)->void:
 
 func snapshot()->Dictionary:
 	var result:=settings.duplicate(true)
-	if not result.is_empty(): result.cloud_time=clampf(float(_scene.cinematic.clouds.state().time),0.0,7200.0)
+	if not result.is_empty():
+		result.cloud_time=clampf(float(_scene.cinematic.clouds.state().time),0.0,7200.0)
+		result.ripple_phase=ripples.phase
 	if not result.is_empty() and result.rain_simulation:
 		result.wetness=climate.soil
 		result.surface_wetness=climate.surfaces
 	return result
+
+func _publish_ripples()->void:
+	var materials:Array[ShaderMaterial]=[_base_material]
+	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
+	for material in materials:
+		material.set_shader_parameter("puddle_ripple_phase",ripples.phase)
+		material.set_shader_parameter("puddle_ripple_rate",ripples.rate)
 
 func restore()->void:
 	rain.stop()
