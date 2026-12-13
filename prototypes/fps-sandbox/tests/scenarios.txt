@@ -263,6 +263,7 @@ suite|cinematic_instance_batch_test|60
 suite|shader_weather_memory_metrics_test|60
 suite|shader_weather_adaptive_test|60
 suite|cinematic_daylight_balance_test|60
+suite|cinematic_passage_fixtures_test|60
 suite|cinematic_cloud_field_test|60
 suite|cinematic_cloud_layer_test|60
 suite|cinematic_cloud_native_shadow_test|60

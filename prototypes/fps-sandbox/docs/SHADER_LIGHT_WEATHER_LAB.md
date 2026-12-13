@@ -117,3 +117,7 @@ Le mode `--focused` mesure le callback de production avec le vrai focus ; laisse
 ### C8.1a — Irradiance naturelle
 
 Dans Lumière, activer « Irradiance naturelle (exp.) » pour comparer un équilibre soleil/ciel natif dépendant de la couverture nuageuse, sans changer l'exposition, la brume ou l'étalonnage. L'option prend la priorité sur l'ancien modelé lumière/ombre s'ils sont tous deux actifs. Désactivée par défaut ; profils v13 (95 paramètres), lecture et migration v1–v12. Les valeurs sont des réglages artistiques en unités Godot, pas des mesures photométriques ou une nouvelle solution de GI. Le comparatif a été qualifié sur Forward+ uniquement ; l'effet reste volontairement modéré.
+
+### C8.1b — Lumière spatiale du sas
+
+Dans Lumière → Éclairage indirect, sélectionner « Lumière spatiale du sas ». Ce mode expérimental Forward+ combine les trois rebonds locaux avec estimation de visibilité statique du ciel et quatre downlights à ombres natives alignés sur les luminaires existants. Il ne modifie pas les réglages soleil/ciel/exposition et n'est pas une solution d'illumination globale. Les anciens modes restent disponibles ; les sources originales sont restaurées à la sortie du mode. Profils v13, 95 champs, nouvelle valeur indirect=8 (les anciens profils restent valides). Les moteurs réduits appliquent le repli indirect=0. Coût GPU supplémentaire non qualifié ; voir la roadmap et les comparatifs C8.1b.

@@ -18,7 +18,7 @@ const OPTIONS={
 	"preset":["Ambiance de départ",Presets.NAMES,[0,1,2],0],
 	"cloud_shape":["Densité des nuages",["Référence","Détail","Volume 3D"],[0,1,2],0],
 	"receiver":["Projection sur les matériaux",["Native","Terrain continu","PBR continu"],[0,1,2],0],
-	"indirect":["Éclairage indirect",["Désactivé","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","Rebonds locaux","Rebonds + SSIL"],[0,1,2,3,4,5,6,7],0],
+	"indirect":["Éclairage indirect",["Désactivé","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","Rebonds locaux","Rebonds + SSIL","Lumière spatiale du sas"],[0,1,2,3,4,5,6,7,8],0],
 	"exposure_mode":["Exposition caméra",["Fixe / zone","Auto douce","Auto large"],[0,1,2],0],
 	"cloud_steps":["Échantillons volumétriques",["8","12","16","24"],[8,12,16,24],16],
 	"snow_quality":["Budget flocons",["2 048","8 192","16 384"],[2048,8192,16384],8192],
