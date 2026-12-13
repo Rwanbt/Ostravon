@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+#include "res://systems/lighting/cinematic_cold.gdshaderinc"
 // Local laboratory grass: original vertex colors and instance colors retained.
 // A quadratic bend preserves the rooted vertices and bounds displacement.
 uniform vec4 tint:source_color=vec4(1.0);
@@ -36,4 +37,10 @@ void fragment(){
 	ROUGHNESS=mix(roughness,min(roughness,0.36),film);
 	METALLIC=metallic;
 	SPECULAR=specular;
+	if (dot(cold_cover,cold_cover)>0.0) {
+		vec3 m=cold_masks(terrain_world_position,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));
+		ALBEDO=cold_albedo(ALBEDO,m);
+		ROUGHNESS=cold_roughness(ROUGHNESS,m);
+		METALLIC*=1.0-max(m.x,m.y*0.7);
+	}
 }

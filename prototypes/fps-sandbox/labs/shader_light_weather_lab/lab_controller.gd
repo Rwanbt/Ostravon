@@ -1,5 +1,8 @@
 extends RefCounted
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
+const Cold=preload("res://systems/lighting/cinematic_cold.gd")
+var cold:=Cold.new()
+var _cold_elapsed:=0.0
 const Vegetation=preload("res://systems/lighting/cinematic_vegetation.gd")
 var vegetation:=Vegetation.new()
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
@@ -48,6 +51,10 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
 	climate.configure_runoff(checked.runoff,checked.runoff_animation,checked.runoff_strength,checked.runoff_speed,checked.runoff_phase,restore_phase or previous.is_empty() or checked.runoff_phase!=previous.runoff_phase)
 	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase)
+	if restore_phase or previous.is_empty() or not checked.cold_simulation or previous.cold_simulation!=checked.cold_simulation:
+		cold.seed(Vector3(checked.snow_cover,checked.frost_cover,checked.condensation))
+	elif checked.snow_cover!=previous.snow_cover or checked.frost_cover!=previous.frost_cover or checked.condensation!=previous.condensation:
+		cold.seed(Vector3(checked.snow_cover if checked.snow_cover!=previous.snow_cover else cold.cover.x,checked.frost_cover if checked.frost_cover!=previous.frost_cover else cold.cover.y,checked.condensation if checked.condensation!=previous.condensation else cold.cover.z))
 	_publish_climate()
 	_publish_rain()
 	ripples.configure(checked.puddles and checked.ripples,checked.ripple_animation,checked.rain_rate,checked.ripple_phase,restore_phase or previous.is_empty() or checked.ripple_phase!=previous.ripple_phase)
@@ -113,6 +120,10 @@ func _publish_climate()->void:
 			material.set_shader_parameter("wetness",climate.soil)
 	climate.publish(_scene.cloud_receivers,settings.rain_shelter)
 	vegetation.publish(_scene.cloud_receivers,climate.surfaces)
+	_publish_cold()
+
+func _publish_cold()->void:
+	cold.publish([_base_material,_terrain.material_override]+climate._published.keys()+vegetation._published,settings.cold_enabled,settings.rain_shelter)
 
 func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
@@ -120,6 +131,12 @@ func tick(delta:float)->void:
 	if ripples.tick(delta): _publish_ripples()
 	climate.tick_runoff(delta)
 	vegetation.tick(delta)
+	if settings.cold_enabled and settings.cold_simulation:
+		_cold_elapsed+=delta
+		if _cold_elapsed>=0.1:
+			cold.tick(_cold_elapsed,settings.air_temperature,settings.surface_temperature,settings.relative_humidity,settings.snowfall)
+			_cold_elapsed=0.0
+			_publish_cold()
 	if settings.rain_simulation:
 		_climate_elapsed+=delta
 		if _climate_elapsed>=0.1:
@@ -140,6 +157,10 @@ func snapshot()->Dictionary:
 	if not result.is_empty() and result.rain_simulation:
 		result.wetness=climate.soil
 		result.surface_wetness=climate.surfaces
+	if not result.is_empty() and result.cold_simulation:
+		result.snow_cover=cold.cover.x
+		result.frost_cover=cold.cover.y
+		result.condensation=cold.cover.z
 	return result
 
 func _publish_ripples()->void:
@@ -151,6 +172,7 @@ func _publish_ripples()->void:
 
 func restore()->void:
 	rain.stop()
+	cold.restore()
 	vegetation.restore()
 	climate.restore()
 

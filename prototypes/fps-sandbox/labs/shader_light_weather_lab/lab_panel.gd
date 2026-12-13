@@ -380,3 +380,6 @@ func _process(delta:float)->void:
 		_metrics.text+="\nPBR : %d récepteurs · %d exclus"%[state.architecture+state.grass+state.solids+state.orm_uv+state.orm_tri,state.unsupported]
 	_metrics.text+="\nHumidité : sol %.0f %% · surfaces %.0f %%"%[_controller.climate.soil*100.0,_controller.climate.surfaces*100.0]
 	if _controller.rain.state().active: _metrics.text+=" · %d gouttes"%_controller.rain.state().count
+	if _controller.settings.cold_enabled:
+		var cover:Vector3=_controller.cold.cover
+		_metrics.text+="\nNeige %.0f %% · Givre %.0f %% · Rosée %.0f %%"%[cover.x*100.0,cover.y*100.0,cover.z*100.0]

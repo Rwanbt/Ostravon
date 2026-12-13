@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://systems/lighting/cinematic_cold.gdshaderinc"
 #include "res://systems/materials/terrain/puddle_ripples.gdshaderinc"
 
 uniform sampler2D soil_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -179,5 +180,12 @@ void fragment() {
 		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(ripple_water_normal(p,footprint),0.0)).xyz), water));
 		METALLIC = mix(METALLIC, 0.0, water);
 		SPECULAR = mix(0.5, 0.35, water);
+	}
+	if (dot(cold_cover,cold_cover)>0.0) {
+		vec3 m=cold_masks(terrain_world_position,base_normal);
+		ALBEDO=cold_albedo(ALBEDO,m);
+		ROUGHNESS=cold_roughness(ROUGHNESS,m);
+		METALLIC*=1.0-max(m.x,m.y*0.7);
+		NORMAL=normalize(mix(NORMAL,normalize((VIEW_MATRIX*vec4(base_normal,0.0)).xyz),m.x*0.7));
 	}
 }

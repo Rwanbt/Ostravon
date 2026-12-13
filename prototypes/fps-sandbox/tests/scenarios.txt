@@ -253,6 +253,7 @@ suite|cinematic_atmosphere_test|60
 suite|cinematic_bounce_balance_test|60
 suite|cinematic_climate_test|60
 suite|cinematic_vegetation_test|60
+suite|cinematic_cold_test|60
 suite|cinematic_cloud_field_test|60
 suite|cinematic_cloud_layer_test|60
 suite|cinematic_cloud_native_shadow_test|60
