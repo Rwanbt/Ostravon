@@ -98,6 +98,7 @@ func _run() -> void:
 		expect(appearance.apply_anatomy(DNA.new()) and fresh.evaluate(body).positions==b.positions,"Neutral roundtrip exact")
 	model.free()
 	print("RESAMPLE_CPU checks=",checks," failures=",failures)
+	print("Human groom part density: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 func _minimum(points: PackedVector3Array) -> float:

@@ -26,6 +26,7 @@ func _run() -> void:
 	_straight_spread()
 	_actual()
 	print("LOCK_TRANSPORT_CPU checks=",checks," failures=",failures," max_edge_error_um=",maximum_edge_error*1000000.0," max_relative_arc_error=",maximum_arc_error)
+	print("Human groom lock transport: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 

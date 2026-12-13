@@ -143,4 +143,5 @@ func _expect(ok: bool,message: String) -> bool:
 
 func _finish() -> void:
 	print("LONG_EAR_CPU checks=",checks," failures=",failures)
+	print("Human groom long ear coverage: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)

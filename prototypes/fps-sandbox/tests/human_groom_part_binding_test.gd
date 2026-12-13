@@ -32,6 +32,7 @@ func _run() -> void:
 			_test_binding(appearance,dna,body,canonical,neutral,sampler)
 	model.free()
 	print("PART_BINDING_CPU checks=",checks," failures=",failures)
+	print("Human groom part binding: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 func _test_binding(appearance: Appearance,dna: DNA,body: MeshInstance3D,canonical: Roots,neutral: Dictionary,sampler: Samples) -> void:

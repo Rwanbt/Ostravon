@@ -84,6 +84,7 @@ func _run() -> void:
 		failures += 1
 	model.free()
 	print("LONG_GRAVITY_CPU checks=",checks," failures=",failures," compared=",baseline!=null and candidate!=null)
+	print("Human groom long gravity: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 

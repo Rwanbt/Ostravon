@@ -42,6 +42,7 @@ func _run() -> void:
 			_measure(generator,canonical.evaluate(body),surface)
 	model.free()
 	print("LONG_FRONT_BANK_CPU checks=",checks," failures=",failures)
+	print("Human groom long front bank: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 func _measure(generator: GDScript,fitted: Dictionary,surface: Surface) -> void:

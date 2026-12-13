@@ -58,6 +58,7 @@ func _run() -> void:
 		_actual(body,canonical.evaluate(body),samples)
 	model.free()
 	print("DENSE_CONTACT_CPU checks=",checks," failures=",failures)
+	print("Human groom dense contact: %d passed, %d failed" % [checks - failures, failures])
 	quit(0 if failures==0 else 1)
 
 func _actual(body: MeshInstance3D,fitted: Dictionary,samples: Dictionary) -> void:
