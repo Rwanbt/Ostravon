@@ -1,0 +1,948 @@
+{
+  "qualification": "Four new local generated mineral RGB review sources, inferred PBR and actual desktop GPU comparison; not measured scan or promotion",
+  "sources": [
+    {
+      "manifest": {
+        "contract": "realism-rgb-review-v1",
+        "files": {
+          "albedo.png": "8986bc5f4798333c38165e308879b80c64c0cb16f2825a0a6158455de29e1bd0",
+          "depth.png": "b1d9a18cd04020bdf9773f58aecf8c13db4420ffa487527b6ad7d1f72cbf6e4f",
+          "height16.png": "8751fe33385b16401543e91577143e781cca709d8bfb849403f562607e4e12dd",
+          "normal.png": "6f23222d561b4f689eb693edb27ae9ec2bf8d309a13cf52655937fc2d5951751",
+          "original.png": "f03c38a24696e5f237090960014a4a343d1635c0c4f9fd00dc357fd2ca504e4a",
+          "orm.png": "e220f959277a7651bb04336975b031ffeffbfac4aa0b195bb0f28989b3668163",
+          "provenance.json": "41784a23a425bc4811bbb15c54fbd8b6f754b98f00d16ee439479ccf988c6f61"
+        },
+        "id": "clay_plain",
+        "micro_height": {
+          "height_gain": 0.9027423769288988,
+          "height_peak_to_peak_m": 0.000317766098305583,
+          "height_rms_m": 6.233744352357462e-05,
+          "micro_band_sigma_m": [
+            0.00035,
+            0.0025
+          ],
+          "signal_p95_linear": 0.021969512104988098,
+          "slope_max": 0.5663924813270569,
+          "slope_p99": 0.3200012743473053
+        },
+        "pattern": "organic",
+        "provenance_sha256": "41784a23a425bc4811bbb15c54fbd8b6f754b98f00d16ee439479ccf988c6f61",
+        "provisional_seam_gate": true,
+        "qualification": "Generated RGB; inferred micro-height and conservative dielectric ORM, not measured PBR",
+        "recipe_sha256": "b831fd19c4abb420b9bb11ef3ca9406bd378ffc308badfff7a2bba1ddb38ae1c",
+        "relief_m": 0.0008,
+        "rights": "Unverified; source provenance preserved; no publication or promotion",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "seam_metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.09803921568627451,
+              "gradient_interior_p95": 0.09411764705882353,
+              "gradient_ratio": 1.0416666666666667,
+              "interior_p95": 0.06274509803921569,
+              "ratio": 1.0625
+            },
+            "y": {
+              "edge_p95": 0.07450980392156863,
+              "gradient_edge_p95": 0.10980392156862745,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 0.9655172413793104,
+              "interior_p95": 0.07450980392156863,
+              "ratio": 1.0
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.11764705882352941,
+              "gradient_edge_p95": 0.12941176470588237,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 1.1379310344827587,
+              "interior_p95": 0.10588235294117647,
+              "ratio": 1.1111111111111112
+            },
+            "y": {
+              "edge_p95": 0.13333333333333333,
+              "gradient_edge_p95": 0.1411764705882353,
+              "gradient_interior_p95": 0.1450980392156863,
+              "gradient_ratio": 0.9729729729729729,
+              "interior_p95": 0.12549019607843137,
+              "ratio": 1.0625
+            }
+          },
+          "height16.png": {
+            "x": {
+              "edge_p95": 0.11929734051227567,
+              "gradient_edge_p95": 0.13032200336456298,
+              "gradient_interior_p95": 0.11401546001434326,
+              "gradient_ratio": 1.1430204583498442,
+              "interior_p95": 0.10591287761926652,
+              "ratio": 1.1263723844906126
+            },
+            "y": {
+              "edge_p95": 0.13612268716096876,
+              "gradient_edge_p95": 0.1412481680512428,
+              "gradient_interior_p95": 0.14692914485931396,
+              "gradient_ratio": 0.9613352625613472,
+              "interior_p95": 0.1266651287674904,
+              "ratio": 1.074665841226427
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.07450980392156863,
+              "gradient_edge_p95": 0.09019607843137255,
+              "gradient_interior_p95": 0.08235294117647059,
+              "gradient_ratio": 1.0952380952380953,
+              "interior_p95": 0.07058823529411765,
+              "ratio": 1.0555555555555556
+            },
+            "y": {
+              "edge_p95": 0.07450980392156863,
+              "gradient_edge_p95": 0.09803921568627451,
+              "gradient_interior_p95": 0.10196078431372549,
+              "gradient_ratio": 0.9615384615384616,
+              "interior_p95": 0.08235294117647059,
+              "ratio": 0.9047619047619048
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.0196078431372549,
+              "gradient_ratio": 1.2,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "f03c38a24696e5f237090960014a4a343d1635c0c4f9fd00dc357fd2ca504e4a",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "review_only",
+        "tile_meters": [
+          0.4,
+          0.4
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "manifest_sha256": "616b8d65ebd6481e1a7db65106607040a78362a5d9e1f7823b6e42faa4e112d8",
+      "generation": {
+        "id": "clay_plain",
+        "seed": 20261425,
+        "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Macro material photograph of an unglazed fired terracotta clay brick body, a single continuous clay surface without any brick outline, grout, edges or masonry pattern. Muted weathered ochre red and brown iron-rich clay, naturally mottled subtle mineral discoloration, tiny irregular sand grains, very fine pores and occasional minute pits. Field of view forty centimeters. Flat matte surface, no large fissures, no relief lighting. Photographic mineral texture, not decorative graphic, no repeated motifs. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "prompt_variant": "realism",
+        "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+        "model_files": {
+          "diffusion_models": {
+            "name": "flux3-image-klein-int8-convrot.safetensors",
+            "bytes": 5827874779
+          },
+          "text_encoders": {
+            "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+            "bytes": 4858559240
+          },
+          "vae": {
+            "name": "klein4b/flux2-vae.safetensors",
+            "bytes": 336211292
+          }
+        },
+        "size": [
+          1152,
+          1152
+        ],
+        "steps": 10,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "source_sha256": "f03c38a24696e5f237090960014a4a343d1635c0c4f9fd00dc357fd2ca504e4a",
+        "elapsed_seconds": 18.239,
+        "torch": "2.12.1+cu130",
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "review_status": "unreviewed"
+      }
+    },
+    {
+      "manifest": {
+        "contract": "realism-rgb-review-v1",
+        "files": {
+          "albedo.png": "ec7d4f2793f452bf0642c040281908526d31406b3f2783073aa69cc21e5f1ad4",
+          "depth.png": "a796e3e5d6971907f3e91d0cd557363c5edbfee2e8273271bcb0c79718e1399b",
+          "height16.png": "f6dfd3020322c8dea52283343a3e255a0ceb44f1eb6c882c8b35d73fc631f745",
+          "normal.png": "a2e9a72179187f06cfc241b0fbbe835e7e0117db0a53602ad308362d84d57b61",
+          "original.png": "95c68c18f4f704b0bd6dc7214faffa2a78fe2c465144f255c4fed3807183bb08",
+          "orm.png": "c2a7a81ac050edf7ad978ee77bc5a5cb2834512eec8abf70d3553ea00abb5fc8",
+          "provenance.json": "fb2674347f8edb04c1df386b4d16d70377b7f054b77089a7295927d489f2ce63"
+        },
+        "id": "concrete_cast",
+        "micro_height": {
+          "height_gain": 1.0,
+          "height_peak_to_peak_m": 0.0007034775335341692,
+          "height_rms_m": 0.000141389318741858,
+          "micro_band_sigma_m": [
+            0.0008,
+            0.0055
+          ],
+          "signal_p95_linear": 0.03409569337964058,
+          "slope_max": 0.40387824177742004,
+          "slope_p99": 0.2364548146724701
+        },
+        "pattern": "organic",
+        "provenance_sha256": "fb2674347f8edb04c1df386b4d16d70377b7f054b77089a7295927d489f2ce63",
+        "provisional_seam_gate": true,
+        "qualification": "Generated RGB; inferred micro-height and conservative dielectric ORM, not measured PBR",
+        "recipe_sha256": "b831fd19c4abb420b9bb11ef3ca9406bd378ffc308badfff7a2bba1ddb38ae1c",
+        "relief_m": 0.0016,
+        "rights": "Unverified; source provenance preserved; no publication or promotion",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "seam_metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.058823529411764705,
+              "gradient_edge_p95": 0.09803921568627451,
+              "gradient_interior_p95": 0.08627450980392157,
+              "gradient_ratio": 1.1363636363636365,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 1.0714285714285714
+            },
+            "y": {
+              "edge_p95": 0.050980392156862744,
+              "gradient_edge_p95": 0.07450980392156863,
+              "gradient_interior_p95": 0.0784313725490196,
+              "gradient_ratio": 0.95,
+              "interior_p95": 0.050980392156862744,
+              "ratio": 1.0
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.1405882352941173,
+              "gradient_edge_p95": 0.1803921568627451,
+              "gradient_interior_p95": 0.16862745098039217,
+              "gradient_ratio": 1.069767441860465,
+              "interior_p95": 0.1411764705882353,
+              "ratio": 0.9958333333333308
+            },
+            "y": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.15294117647058825,
+              "gradient_interior_p95": 0.15294117647058825,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.13333333333333333,
+              "ratio": 1.0588235294117647
+            }
+          },
+          "height16.png": {
+            "x": {
+              "edge_p95": 0.14076676368713373,
+              "gradient_edge_p95": 0.1781132161617278,
+              "gradient_interior_p95": 0.16766613721847534,
+              "gradient_ratio": 1.0623088186831637,
+              "interior_p95": 0.13963532447814941,
+              "ratio": 1.008102815052085
+            },
+            "y": {
+              "edge_p95": 0.1397779896855354,
+              "gradient_edge_p95": 0.15130082666873917,
+              "gradient_interior_p95": 0.15428397059440613,
+              "gradient_ratio": 0.9806645893661288,
+              "interior_p95": 0.13186848163604736,
+              "ratio": 1.059980276949863
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.08627450980392157,
+              "gradient_interior_p95": 0.08235294117647059,
+              "gradient_ratio": 1.0476190476190477,
+              "interior_p95": 0.06274509803921569,
+              "ratio": 1.0625
+            },
+            "y": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.07450980392156863,
+              "gradient_interior_p95": 0.07450980392156863,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.058823529411764705,
+              "ratio": 0.9333333333333333
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "95c68c18f4f704b0bd6dc7214faffa2a78fe2c465144f255c4fed3807183bb08",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "review_only",
+        "tile_meters": [
+          1.2,
+          1.2
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "manifest_sha256": "6a706c30981f31773a0df9b57e41a3d0c7d0bced7d93415c5ea9a7e0c4a2a0c9",
+      "generation": {
+        "id": "concrete_cast",
+        "seed": 20261427,
+        "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Photographic flat continuous surface of weathered cast-in-place architectural concrete, 1.2 metre field of view, muted neutral gray slightly warm mineral cement paste, dispersed tiny casting air voids and small irregular pores, faint fine mineral speckles, soft nonperiodic gray discoloration. No large aggregate, no panel lines, tie holes, formwork grain, cracks, lettering or objects. Natural worn matte concrete, no artificial hard-edged patterns. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "prompt_variant": "realism",
+        "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+        "model_files": {
+          "diffusion_models": {
+            "name": "flux3-image-klein-int8-convrot.safetensors",
+            "bytes": 5827874779
+          },
+          "text_encoders": {
+            "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+            "bytes": 4858559240
+          },
+          "vae": {
+            "name": "klein4b/flux2-vae.safetensors",
+            "bytes": 336211292
+          }
+        },
+        "size": [
+          1152,
+          1152
+        ],
+        "steps": 10,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "source_sha256": "95c68c18f4f704b0bd6dc7214faffa2a78fe2c465144f255c4fed3807183bb08",
+        "elapsed_seconds": 10.358,
+        "torch": "2.12.1+cu130",
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "review_status": "unreviewed"
+      }
+    },
+    {
+      "manifest": {
+        "contract": "realism-rgb-review-v1",
+        "files": {
+          "albedo.png": "1a242475f0ff22f987cf6cee938d60f90ce3a1e1801cb822c07f36cc871ad4d4",
+          "depth.png": "b6378df9dc46d5fe0b98fa434225872587abed31c03f628e35ebcf86d03791c8",
+          "height16.png": "bc3ef02bce745ccee428e957932b4bc89637e85300e0889272ea2d0d14f7e0f3",
+          "normal.png": "4ef173f77e5dc6c9520305e7a243632af6290c1e6d1242180ed58183cb92d3f1",
+          "original.png": "48faf9c721109c090ae207be73691bfe387f606d3c475210e680776c43ecf7ca",
+          "orm.png": "acd670cdd719ef1d79e63226ab003f8f67fcdc20e9599f81d3d535a2660395bb",
+          "provenance.json": "e8413d3ce55c98254d8dbd0cfdc8baef3859312378de28378806f0361b3438f7"
+        },
+        "id": "concrete_fine",
+        "micro_height": {
+          "height_gain": 1.0,
+          "height_peak_to_peak_m": 0.0005279926699586213,
+          "height_rms_m": 0.00010643333371262997,
+          "micro_band_sigma_m": [
+            0.0008,
+            0.0045
+          ],
+          "signal_p95_linear": 0.04345628619194031,
+          "slope_max": 0.3112795054912567,
+          "slope_p99": 0.17918117344379425
+        },
+        "pattern": "organic",
+        "provenance_sha256": "e8413d3ce55c98254d8dbd0cfdc8baef3859312378de28378806f0361b3438f7",
+        "provisional_seam_gate": true,
+        "qualification": "Generated RGB; inferred micro-height and conservative dielectric ORM, not measured PBR",
+        "recipe_sha256": "b831fd19c4abb420b9bb11ef3ca9406bd378ffc308badfff7a2bba1ddb38ae1c",
+        "relief_m": 0.0012,
+        "rights": "Unverified; source provenance preserved; no publication or promotion",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "seam_metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.09803921568627451,
+              "gradient_interior_p95": 0.10588235294117647,
+              "gradient_ratio": 0.9259259259259259,
+              "interior_p95": 0.06666666666666667,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.10196078431372549,
+              "gradient_interior_p95": 0.10196078431372549,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.06666666666666667,
+              "ratio": 1.0
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.14901960784313725,
+              "gradient_edge_p95": 0.17254901960784313,
+              "gradient_interior_p95": 0.17647058823529413,
+              "gradient_ratio": 0.9777777777777777,
+              "interior_p95": 0.1450980392156863,
+              "ratio": 1.027027027027027
+            },
+            "y": {
+              "edge_p95": 0.13725490196078433,
+              "gradient_edge_p95": 0.1568627450980392,
+              "gradient_interior_p95": 0.16470588235294117,
+              "gradient_ratio": 0.9523809523809523,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 1.0
+            }
+          },
+          "height16.png": {
+            "x": {
+              "edge_p95": 0.14815060198307028,
+              "gradient_edge_p95": 0.17018769085407257,
+              "gradient_interior_p95": 0.17505145072937012,
+              "gradient_ratio": 0.9722152552576274,
+              "interior_p95": 0.14547953009605408,
+              "ratio": 1.0183604654569107
+            },
+            "y": {
+              "edge_p95": 0.13515296578407282,
+              "gradient_edge_p95": 0.15868083089590065,
+              "gradient_interior_p95": 0.16488897800445557,
+              "gradient_ratio": 0.9623495324933898,
+              "interior_p95": 0.13890287280082703,
+              "ratio": 0.9730033876107718
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.047058823529411764,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.06274509803921569,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.047058823529411764,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.043137254901960784,
+              "gradient_edge_p95": 0.054901960784313725,
+              "gradient_interior_p95": 0.058823529411764705,
+              "gradient_ratio": 0.9333333333333333,
+              "interior_p95": 0.047058823529411764,
+              "ratio": 0.9166666666666666
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.0196078431372549,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 0.8333333333333334,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "48faf9c721109c090ae207be73691bfe387f606d3c475210e680776c43ecf7ca",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "review_only",
+        "tile_meters": [
+          1.2,
+          1.2
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "manifest_sha256": "de5b4be0fd1b335f8633be88d60f4eddf6de29f642544a68cfe9bc5deece4fea",
+      "generation": {
+        "id": "concrete_fine",
+        "seed": 20261426,
+        "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Photographic close crop of ordinary aged cement-rich concrete facade, field of view 1.2 metres. Fine muted warm gray mineral matrix, numerous pinholes only one to three millimeters, very subtle irregular fine aggregate embedded flush in cement, not exposed large gravel, no stones larger than 4 mm. Soft cloudy weathered patches, subtle neutral gray variation. Matte continuous surface, not terrazzo, not stucco decoration. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "prompt_variant": "realism",
+        "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+        "model_files": {
+          "diffusion_models": {
+            "name": "flux3-image-klein-int8-convrot.safetensors",
+            "bytes": 5827874779
+          },
+          "text_encoders": {
+            "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+            "bytes": 4858559240
+          },
+          "vae": {
+            "name": "klein4b/flux2-vae.safetensors",
+            "bytes": 336211292
+          }
+        },
+        "size": [
+          1152,
+          1152
+        ],
+        "steps": 10,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "source_sha256": "48faf9c721109c090ae207be73691bfe387f606d3c475210e680776c43ecf7ca",
+        "elapsed_seconds": 10.317,
+        "torch": "2.12.1+cu130",
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "review_status": "unreviewed"
+      }
+    },
+    {
+      "manifest": {
+        "contract": "realism-rgb-review-v1",
+        "files": {
+          "albedo.png": "255c77e19aa26e77fed99508f637cfb978eb310928745cb7b3894db1993fc180",
+          "depth.png": "ada929243a2ab773939d4e4e6a2bafd6c1f0d2671c659a0f3594e2b45795980c",
+          "height16.png": "8149b9bc587444b42e161af6a52e0daae3ea302eda79a3ef0da8c0c61d379048",
+          "normal.png": "462f47bff249110e9b88df7dc5ff277cd4747214d08a71d74c5c064f70ee2fe2",
+          "original.png": "4f31f800c383e06b93e4c4cdac3724d6410e3fde0d51fc58ae9e6150543cf790",
+          "orm.png": "de0050e29340ddf07a8f7592e357d9251b8bc7dee62aa22dd40deb7ec06cf813",
+          "provenance.json": "c768e8eada782ed040509e39ba42c00054499ffc757b5206fd850359388b2ea3"
+        },
+        "id": "mortar_lime",
+        "micro_height": {
+          "height_gain": 0.9179346292204049,
+          "height_peak_to_peak_m": 0.00036214233841747046,
+          "height_rms_m": 6.995799776632339e-05,
+          "micro_band_sigma_m": [
+            0.00035,
+            0.0025
+          ],
+          "signal_p95_linear": 0.06174694001674652,
+          "slope_max": 0.5348368287086487,
+          "slope_p99": 0.3200033903121948
+        },
+        "pattern": "organic",
+        "provenance_sha256": "c768e8eada782ed040509e39ba42c00054499ffc757b5206fd850359388b2ea3",
+        "provisional_seam_gate": true,
+        "qualification": "Generated RGB; inferred micro-height and conservative dielectric ORM, not measured PBR",
+        "recipe_sha256": "b831fd19c4abb420b9bb11ef3ca9406bd378ffc308badfff7a2bba1ddb38ae1c",
+        "relief_m": 0.0009,
+        "rights": "Unverified; source provenance preserved; no publication or promotion",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "seam_metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.0784313725490196,
+              "gradient_edge_p95": 0.11764705882352941,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 1.0344827586206897,
+              "interior_p95": 0.0784313725490196,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.08627450980392157,
+              "gradient_edge_p95": 0.11372549019607843,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.0784313725490196,
+              "ratio": 1.1
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.09411764705882353,
+              "gradient_edge_p95": 0.09666666666666614,
+              "gradient_interior_p95": 0.09803921568627451,
+              "gradient_ratio": 0.9859999999999947,
+              "interior_p95": 0.09803921568627451,
+              "ratio": 0.96
+            },
+            "y": {
+              "edge_p95": 0.11313725490196043,
+              "gradient_edge_p95": 0.10588235294117647,
+              "gradient_interior_p95": 0.09803921568627451,
+              "gradient_ratio": 1.08,
+              "interior_p95": 0.09803921568627451,
+              "ratio": 1.1539999999999964
+            }
+          },
+          "height16.png": {
+            "x": {
+              "edge_p95": 0.09325093775987621,
+              "gradient_edge_p95": 0.09551536738872528,
+              "gradient_interior_p95": 0.09885784685611584,
+              "gradient_ratio": 0.9661890322954795,
+              "interior_p95": 0.09991610050201416,
+              "ratio": 0.9332924052414997
+            },
+            "y": {
+              "edge_p95": 0.11190510094165802,
+              "gradient_edge_p95": 0.10751351118087768,
+              "gradient_interior_p95": 0.09988555312156677,
+              "gradient_ratio": 1.0763669802181224,
+              "interior_p95": 0.09929049015045166,
+              "ratio": 1.1270475225985073
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.07450980392156863,
+              "gradient_interior_p95": 0.0784313725490196,
+              "gradient_ratio": 0.95,
+              "interior_p95": 0.06666666666666667,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.06666666666666667,
+              "gradient_edge_p95": 0.0784313725490196,
+              "gradient_interior_p95": 0.0784313725490196,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.06666666666666667,
+              "ratio": 1.0
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.011764705882352941,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.011764705882352941,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.011764705882352941,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.011764705882352941,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "4f31f800c383e06b93e4c4cdac3724d6410e3fde0d51fc58ae9e6150543cf790",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "review_only",
+        "tile_meters": [
+          0.4,
+          0.4
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "manifest_sha256": "070dce291122e716530d217c48d46f8ff09be68eb1d243088a9c558719531136",
+      "generation": {
+        "id": "mortar_lime",
+        "seed": 20261428,
+        "prompt": "Single square flat orthographic material texture swatch, edge-to-edge surface only. Photographic macro surface of compacted aged lime cement mortar, a continuous flat gray beige mineral paste with very fine irregular embedded sand grains, tiny pores, subtle warm gray discoloration. Forty centimeter field of view. No brick, joints, edges, cracks, gravel, or outlines. Fine natural matte mineral surface, not polished stone. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "prompt_variant": "realism",
+        "origin": "local FLUX.3 generated RGB; visual and rights review pending",
+        "model_files": {
+          "diffusion_models": {
+            "name": "flux3-image-klein-int8-convrot.safetensors",
+            "bytes": 5827874779
+          },
+          "text_encoders": {
+            "name": "flux3/qwen3vl_4b_int8_convrot.safetensors",
+            "bytes": 4858559240
+          },
+          "vae": {
+            "name": "klein4b/flux2-vae.safetensors",
+            "bytes": 336211292
+          }
+        },
+        "size": [
+          1152,
+          1152
+        ],
+        "steps": 10,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "source_sha256": "4f31f800c383e06b93e4c4cdac3724d6410e3fde0d51fc58ae9e6150543cf790",
+        "elapsed_seconds": 10.228,
+        "torch": "2.12.1+cu130",
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "review_status": "unreviewed"
+      }
+    }
+  ],
+  "review_manifest_sha256": "71a7d200c01648f07d254257118d768ad2f692fc512eb43594fbc355b8239b57",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "baseline_return_identical": true,
+    "cases": [
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "chipped_bricks": 109,
+        "file": "previous_v0.png",
+        "label": "previous",
+        "light": 0,
+        "mode": 3,
+        "render_primitives": 120208,
+        "sha256": "dc52e4b52bdc3d0114d069afca3a2a5d816b2b2464cd7a8106bb47f3391f2520",
+        "view": 0
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "chipped_bricks": 109,
+        "file": "previous_v1.png",
+        "label": "previous",
+        "light": 0,
+        "mode": 3,
+        "render_primitives": 38156,
+        "sha256": "d46795e117d69c6ab89d3ca3b9ae79621d60b489fe37262d055562593d413acb",
+        "view": 1
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.9, 1.37, 1.65)",
+        "camera_rotation": "(-0.176222, 0.507099, 0.0)",
+        "chipped_bricks": 109,
+        "file": "previous_v2.png",
+        "label": "previous",
+        "light": 0,
+        "mode": 3,
+        "render_primitives": 46016,
+        "sha256": "b4a00c908bba1364e64fa617961607624836189b420c1589e2b3a5abc1e217f1",
+        "view": 2
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "chipped_bricks": 109,
+        "file": "previous_v3.png",
+        "label": "previous",
+        "light": 0,
+        "mode": 3,
+        "render_primitives": 27496,
+        "sha256": "ab0500ca9af76bc5e82ed406d2f37fcb58f5ef086758b8785849d44c4d30f619",
+        "view": 3
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "chipped_bricks": 109,
+        "file": "new_sources_v0.png",
+        "label": "new_sources",
+        "light": 0,
+        "mode": 4,
+        "render_primitives": 120208,
+        "sha256": "a0ee56ed47bfe211bf2178e48bd11c4a4b63a47aff3f87523a1c8930d32bff3c",
+        "view": 0
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "chipped_bricks": 109,
+        "file": "new_sources_v1.png",
+        "label": "new_sources",
+        "light": 0,
+        "mode": 4,
+        "render_primitives": 38156,
+        "sha256": "0ff09a8342476d7bb14093db78fbb97a20c355db4d9ba214c9bf76b40f9575a0",
+        "view": 1
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.9, 1.37, 1.65)",
+        "camera_rotation": "(-0.176222, 0.507099, 0.0)",
+        "chipped_bricks": 109,
+        "file": "new_sources_v2.png",
+        "label": "new_sources",
+        "light": 0,
+        "mode": 4,
+        "render_primitives": 46016,
+        "sha256": "bb013387009c94de7b883a4c024163f4d04c62a5b44aeb6ef5254df7ee91bac5",
+        "view": 2
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "chipped_bricks": 109,
+        "file": "new_sources_v3.png",
+        "label": "new_sources",
+        "light": 0,
+        "mode": 4,
+        "render_primitives": 27496,
+        "sha256": "0e7fc65144b7bed432af40689a280e575263d35d5e23c6c4a6e7e5283c05b289",
+        "view": 3
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "chipped_bricks": 109,
+        "file": "patinated_v0.png",
+        "label": "patinated",
+        "light": 0,
+        "mode": 5,
+        "render_primitives": 120208,
+        "sha256": "f54fa91b474a0112188d3f1eaea3537144282a043bf3f62cbc43a597c768444f",
+        "view": 0
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-2.2, 1.44, 1.36)",
+        "camera_rotation": "(-0.091773, -0.743277, 0.0)",
+        "chipped_bricks": 109,
+        "file": "patinated_v1.png",
+        "label": "patinated",
+        "light": 0,
+        "mode": 5,
+        "render_primitives": 38156,
+        "sha256": "414a2a9d41105a3dd0a639b10b4da8907706ade3a22b7dccac18f9ef536ba346",
+        "view": 1
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.9, 1.37, 1.65)",
+        "camera_rotation": "(-0.176222, 0.507099, 0.0)",
+        "chipped_bricks": 109,
+        "file": "patinated_v2.png",
+        "label": "patinated",
+        "light": 0,
+        "mode": 5,
+        "render_primitives": 46016,
+        "sha256": "229125f4f744fec1e3e2934a182031d702da84eb7280e5f07b36b3b2dc9a2945",
+        "view": 2
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(-0.95, 1.36, 0.43)",
+        "camera_rotation": "(-0.045358, 1.239477, 0.0)",
+        "chipped_bricks": 109,
+        "file": "patinated_v3.png",
+        "label": "patinated",
+        "light": 0,
+        "mode": 5,
+        "render_primitives": 27496,
+        "sha256": "bff39b7acb996cc07e14cb856e3829e107b940effc4ce64b1ef1b95a3def16dd",
+        "view": 3
+      },
+      {
+        "aged_brick_triangles": 19012,
+        "brick_count": 645,
+        "camera_position": "(3.65, 2.0, 6.7)",
+        "camera_rotation": "(-0.127071, 0.447776, 0.0)",
+        "chipped_bricks": 109,
+        "file": "previous_return_v0.png",
+        "label": "previous_return",
+        "light": 0,
+        "mode": 3,
+        "render_primitives": 120208,
+        "sha256": "dc52e4b52bdc3d0114d069afca3a2a5d816b2b2464cd7a8106bb47f3391f2520",
+        "view": 0
+      }
+    ],
+    "completed": true,
+    "qualification": "Static architecture, same camera/light and aged geometry. Previous bond-cropped clay and coarse concrete vs four new compressed mineral sources and independent metric clay UVs; optional chromatic clay and restrained microstructure. No physical calibration or performance claim.",
+    "renderer": "forward_plus",
+    "resolution": [
+      1280,
+      720
+    ]
+  },
+  "runtime_report_sha256": "52ad40bf8dea5a8b6727224175b0f624fe37505f77be35685d087ca393a34b1c",
+  "script_sha256": {
+    "labs/material_lab/material_realism_scene.gd": "b24fe816640420b5c1cc905257a3b94c7bbb4af5e9881cfef1f6a1f7c9ec94de",
+    "labs/material_lab/material_realism_gallery.gd": "cc42ad4066d65dd5af909b7263bf79ae68c67c773a8e44436a660dad908c4fc7",
+    "labs/material_lab/realism_rgb_library.gd": "fcfc566acd59e4b5c0b277514752e2d2f428af513aaf2a56fa8afd74d5d51418",
+    "systems/materials/architecture/masonry_real_geometry.gd": "03fa33628098ab988347c0aefdf5db9d5300cb7e6b9e8d688202b6fb767d22d0",
+    "tests/material_realism_r4_probe.gd": "cf0b0acac9d222ca0f223d2af81a50dc074a614130d3046487cccd2be5b33d51",
+    "tools/materials/generate_local_rgb_batch.py": "078990a7c7ff03075367f9a1a3a2b10e852d14688658190530cd4132d0334c45",
+    "tools/materials/prepare_realism_rgb_review.py": "b831fd19c4abb420b9bb11ef3ca9406bd378ffc308badfff7a2bba1ddb38ae1c",
+    "tools/materials/stage_realism_rgb_runtime.py": "ebb58ebb8e35b6c62a74c19448d661518d8b2bfe33c50e71fbc955c0d4cde680"
+  },
+  "tests": {
+    "masonry": 73,
+    "shader_adapter": 33,
+    "paving": 18,
+    "map_preparation": 4,
+    "runtime_staging": 4
+  },
+  "gallery_smoke": true,
+  "visual_review": "New concrete finer and less exaggerated than previous coarse aggregate, but new concrete and plain clay too smooth and uniform. Patinated clay achieves a more red muted palette with subtle per-brick chromatic variation, actual microstructure still insufficient. Previous sources remain available. No artist signoff.",
+  "limitations": [
+    "Generated RGB is not a real photographic scan, no measured reflectance or geometry. Rights of model/source distribution not cleared.",
+    "PBR micro-height inferred from band-limited luminance, only local review. All four compressed maps imported desktop only.",
+    "Modes 3/4/5 compare unchanged aged geometry and reference light, but source and shader/UV changes bundled.",
+    "One intermediate run encountered compilation error copying worker file before completion; final rerun clean. Prior optional light profile shutdown RID warning not resolved by this reference-light comparison.",
+    "No mobile or production integration; new resources excluded from normal export and git."
+  ]
+}

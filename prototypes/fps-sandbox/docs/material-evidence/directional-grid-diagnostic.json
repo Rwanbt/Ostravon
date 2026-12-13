@@ -1,0 +1,27 @@
+{
+  "qualification": "CPU diagnostic proxy, not a physical BRDF or GPU isolation test",
+  "raw_report_sha256": "34cbc9f1368ab4b1cb0997da70f299aca3df6395eb455b2031b52047d2b4eddd",
+  "sources": [
+    {
+      "id": "carbon_composite",
+      "revision": "refinedrgb_9c4421a887be",
+      "manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "method": "CPU linear box mip proxies; normal resultant length estimates unresolved variation; not GPU evidence"
+    },
+    {
+      "id": "fabric_technical",
+      "revision": "refinedrgb_e91dd70d8359",
+      "manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "method": "CPU linear box mip proxies; normal resultant length estimates unresolved variation; not GPU evidence"
+    }
+  ],
+  "findings": {
+    "carbon": "Native y luma edge RMS 1.46 times interior median, but 0.904 times interior p95; no severe single-pixel seam at tested mips.",
+    "fabric": "Native x luma wrap 0.976 times interior p95; at 32x mip 1.046 times.",
+    "both": "Persistent low-frequency roughness standard deviation about 0.0122 and 0.0124 respectively.",
+    "fabric_normal": "Unresolved normal resultant-length variation persists in CPU mips.",
+    "next": "GPU isolate constant roughness and normal disabled before attempting correction."
+  }
+}

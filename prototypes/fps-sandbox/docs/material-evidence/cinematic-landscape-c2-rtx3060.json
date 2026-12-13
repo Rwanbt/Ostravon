@@ -1,0 +1,176 @@
+{
+  "qualification": "Actual desktop FPS outdoor review with fixed multi-resolution terrain and local fog; not production streaming or final art",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "captures": [
+      {
+        "file": "panorama_0.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "e1c76eaf0ea6a12663a5211683a1f3c5b3408e734514ea2a6bd62137bef9e8d3"
+      },
+      {
+        "file": "panorama_1.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "4f2afd5e084b5a96bc8d120cab35ee09131afcf43302f6d113c1643eff9d034c"
+      },
+      {
+        "file": "panorama_2.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "3b95f3d2d19914c3847c9cba903b3c8d04585b73d034f55f693b95f617ef9822"
+      },
+      {
+        "file": "fog_on.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "29c5b51f7c16e85f31f837af953dcfaa4928c9424c9860f08fed89b177199f60"
+      },
+      {
+        "file": "fog_off.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "3799f6c1ef53cab701bb8bb122970fff4fc4d5200aa694255813aaa76c6bef1e"
+      },
+      {
+        "file": "fog_return.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "faf7baa208365702ba6059de32c2237f81d225c00853eaf5ba0dd70d4eadbf8c"
+      },
+      {
+        "file": "outpost.png",
+        "position": "(-17.92375, 0.179413, 10.32858)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "2184627ad31b8832f3c5431326775565f4ddf5d684fd9e0e7ee9951789dea0b6"
+      }
+    ],
+    "completed": true,
+    "gpu_rotation_benchmark": [
+      {
+        "count": 240,
+        "local_fog": false,
+        "p50_ms": 5.55000019073486,
+        "p95_ms": 5.96199989318848,
+        "p99_ms": 6.09499979019165
+      },
+      {
+        "count": 240,
+        "local_fog": true,
+        "p50_ms": 5.33799982070923,
+        "p95_ms": 6.43499994277954,
+        "p99_ms": 7.06899976730347
+      }
+    ],
+    "physics_hz": 60,
+    "physics_ticks": 909,
+    "qualification": "Real FPS outdoor review with fixed landscape, three original cinematic presets and independent local fog toggle. Rotation benchmark is not whole-game performance.",
+    "renderer": "forward_plus",
+    "restored": true,
+    "routes": [
+      {
+        "end": "(-22.13791, 0.58338, -0.34172)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-16.0, 0.094392, 15.0)",
+        "target": [
+          -22.0,
+          0.0
+        ]
+      },
+      {
+        "end": "(-25.05264, 0.940155, -20.35644)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-22.13791, 0.58338, -0.34172)",
+        "target": [
+          -25.0,
+          -20.0
+        ]
+      },
+      {
+        "end": "(-17.92715, 0.179413, 10.31395)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-25.05264, 0.940155, -20.35644)",
+        "target": [
+          -18.0,
+          10.0
+        ]
+      }
+    ],
+    "terrain": {
+      "extent_m": 1600,
+      "grass_count": 10853,
+      "near_collision_extent_m": 100,
+      "rock_count": 426,
+      "triangle_count": 82400
+    }
+  },
+  "report_sha256": "b45b69f876e73c43c2eb89ed9f49cab30a56b3deab798f1c5a79ced35bc74c6c",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "script_sha256": {
+    "labs/material_lab/cinematic_landscape_terrain.gd": "0d03318bcccd1623fed7a53ac931cf1fdde6b2cb518c3eb0772dfcdd592e4db7",
+    "labs/material_lab/cinematic_landscape_details.gd": "115d7286a722e34969d78eca7ddd85c69df214beac1172df35175b90dc301028",
+    "labs/material_lab/cinematic_landscape_playable.gd": "ca22295847810e7be4bfcbd4dc32b502fee961bf437099e5198c628c8ca16cfd",
+    "labs/material_lab/cinematic_landscape_playable.tscn": "1a438488bc24ae1400ca3e1c5de463c62198b25cc316c74cf2eea3d70ae5c025",
+    "systems/lighting/cinematic_atmosphere.gd": "93701aeeb1a0bea0791890f8553c56b06d44ce527add4cff9fad0271c85fa602",
+    "systems/lighting/cinematic_lighting.gd": "7fc4ddaa5f363fd9e6af73f5a386d7f3f2dc956ab8433b46389a6f1614f6a354",
+    "systems/lighting/cinematic_local_fog.gd": "62241c363aa985069dd5de6009b37e35d8378af98ea60c9784c99f990faeed71",
+    "tests/cinematic_landscape_playable_probe.gd": "8338cb3ede3937eb5c64f34a4e92ed65af912211e6afbe8c519a578753e6a011",
+    "tests/cinematic_landscape_terrain_test.gd": "3e0182b5bc14341cbc48a320f4a0b15ad2333a1a66db28dba83eff18167f616c",
+    "tests/cinematic_local_fog_test.gd": "a28c1954c0a9f0f1e50600956095787dd43f0ca6866ab74e4d2fb9477b6d4094"
+  },
+  "fog_delta": {
+    "on_off": {
+      "mean_abs_rgb_8bit": 0.10931278935185185,
+      "fraction_max_channel_delta_gt_2": 0.016908637152777777
+    },
+    "return_off": {
+      "mean_abs_rgb_8bit": 0.10845775462962963,
+      "fraction_max_channel_delta_gt_2": 0.01691189236111111
+    },
+    "return_on": {
+      "mean_abs_rgb_8bit": 0.003277633101851852,
+      "fraction_max_channel_delta_gt_2": 0.0
+    }
+  },
+  "tests": {
+    "terrain": 14,
+    "atmosphere": 28,
+    "zone": 34,
+    "presets": 8,
+    "director": 22,
+    "local_fog": 37
+  },
+  "visual_review": "Second terrain version more varied and vegetated, brighter sky, more visible middle-distance relief. Still sparse and visibly procedural, sky has no clouds, local haze subtle; not cinematic quality signoff.",
+  "limitations": [
+    "Terrain is fixed nested grid, not camera-dependent LOD or streaming. Near collisions only, 96m playable boundary. Static grass and rock visuals without collisions.",
+    "Four previously staged material maps sets, no new source or measured BRDF.",
+    "Three placed ellipsoid fog volumes, regular fog separate, 240m volumetric range. No cloud layer or dynamic weather; density switches with preset, not continuously interpolated.",
+    "Benchmark rotation 240 frames per case; no repeated randomization; lower median with fog does not establish a performance improvement. No mobile or full-game timing.",
+    "Intermediate shader cache header errors recovered, final log clean. Intermediate focus-loss menu contaminated images; final test removes only PauseMenu from scripted scene. No production changes or merge."
+  ]
+}

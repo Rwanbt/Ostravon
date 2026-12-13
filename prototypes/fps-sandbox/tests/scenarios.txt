@@ -1,6 +1,21 @@
 # Shared by run_all.sh and run_all.ps1. Format: kind|name|arguments
 # suite: headless script res://tests/<name>.gd, arguments = fixed FPS
 # network: probe flags for run_arena_network_probe.{sh,ps1}
+suite|material_catalog_test|60
+suite|material_visuals_test|60
+suite|material_lab_test|60
+suite|material_map_inspector_test|60
+suite|material_weathering_test|60
+suite|material_terrain_test|60
+suite|material_architectural_details_test|60
+suite|material_architecture_test|60
+suite|material_foundation_gallery_test|60
+suite|material_generated_review_test|60
+suite|material_hybrid_mesh_test|60
+suite|material_adaptive_mesh_test|60
+suite|material_progressive_relief_test|60
+suite|material_relief_budget_test|60
+suite|material_specular_mip_test|60
 suite|advanced_movement_test|60
 suite|animation_transition_test|60
 suite|animation_tuning_test|60
@@ -232,6 +247,37 @@ suite|human_groom_point_budget_test|60
 suite|human_groom_frontal_length_studio_test|300
 suite|human_groom_group_ux_test|60
 suite|human_groom_workspace_test|60
+
+# Material and cinematic review: self-contained suites
+suite|cinematic_atmosphere_test|60
+suite|cinematic_bounce_balance_test|60
+suite|cinematic_climate_test|60
+suite|cinematic_cloud_field_test|60
+suite|cinematic_cloud_layer_test|60
+suite|cinematic_cloud_native_shadow_test|60
+suite|cinematic_cloud_receiver_sync_test|60
+suite|cinematic_cloud_volume_test|60
+suite|cinematic_exposure_test|60
+suite|cinematic_indirect_test|60
+suite|cinematic_landscape_terrain_test|60
+suite|cinematic_lighting_test|60
+suite|cinematic_local_bounce_test|60
+suite|cinematic_local_fog_test|60
+suite|cinematic_rain_test|60
+suite|cinematic_zone_test|60
+suite|grenade_flow_test|60
+suite|lab_throw_test|60
+suite|material_arena_metric_box_test|60
+suite|material_cinematic_presets_test|60
+suite|material_family_rgb_loader_test|60
+suite|material_industrial_art_lighting_test|60
+suite|material_industrial_playable_collision_test|60
+suite|material_industrial_surface_finish_test|60
+suite|material_masonry_real_geometry_test|60
+suite|material_mineral_joint_details_test|60
+suite|material_painted_metal_wear_test|60
+suite|material_realism_surface_test|60
+suite|shader_light_weather_profile_test|60
 network|basic|
 network|host-mode|--host-mode
 network|duel|--duel

@@ -38,5 +38,5 @@ func _run() -> void:
 		assert(effect.position.z < -10 and effect.get_child_count() > 0)
 	await create_timer(10.1).timeout
 	assert(world.get_child_count() == 2)
-	print("Lab throw: flight, collision, effects and cleanup passed")
+	print("Lab throw: 10 passed, 0 failed")
 	quit()

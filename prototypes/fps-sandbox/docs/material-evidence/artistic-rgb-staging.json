@@ -1,0 +1,530 @@
+{
+  "qualification": "Five reproducible albedo-only candidates, no master promotion",
+  "candidates": [
+    {
+      "id": "brick_red",
+      "revision": "artisticrgb_e5aa3e4a1985",
+      "manifest_sha256": "e5aa3e4a198579706a9343db017b4fe4c3dfddeb7281a141a121dce02dcab31c",
+      "manifest": {
+        "comparison": {
+          "element_mean_luma_std_after": 5.848880835852029,
+          "element_mean_luma_std_before": 5.21702164222485,
+          "max_absolute_change_8bit": 49.0,
+          "mean_absolute_change_8bit": 16.96988296508789,
+          "mean_channel_spread_after": 93.25812530517578,
+          "mean_channel_spread_before": 135.8486785888672,
+          "mean_rgb_after": [
+            166.83135986328125,
+            96.99297332763672,
+            73.60874938964844
+          ],
+          "mean_rgb_before": [
+            182.20315551757812,
+            88.7040023803711,
+            46.0821647644043
+          ]
+        },
+        "contract": "artistic-albedo-rgb-v1",
+        "files": {
+          "albedo.png": "3fc757a23eda0233fd2be9628e2a16474d51453bbba2ac90eef099279f438b0d",
+          "depth.png": "cfa177a88205e08e59bd1c9f8a35a1471c6d73bcc5c8c9e83d1210aa432213f4",
+          "height16.png": "ac94d7e69ed181cd84169fad6d52d5b87b58a201d617b9121ebf032a043f9210",
+          "mask.png": "c5981935387f5e8ec419c06166fa6a21b212d1b42bab04419dd75e860d76958a",
+          "micro_delta16.png": "fca3c5726a3a7d829e0c9978522a67635293aaf357ab64b396c531f617a3996a",
+          "normal.png": "06ac7c60056ebed325e842be1dc9e1e730454445c5bbc21426882835402c2940",
+          "original.png": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+          "orm.png": "52fbea614a37674ec4d5054669db2b993e3edb1ae70616d90e5299400aa18761"
+        },
+        "id": "brick_red",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.07450980392156863,
+              "gradient_interior_p95": 0.10196078431372549,
+              "gradient_ratio": 0.7307692307692307,
+              "interior_p95": 0.07058823529411765,
+              "ratio": 0.7777777777777778
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.13725490196078433,
+              "gradient_ratio": 0.0857142857142857,
+              "interior_p95": 0.09019607843137255,
+              "ratio": 0.043478260869565216
+            }
+          }
+        },
+        "origin_declared": "ChatGPT image generation gen_id 481b6578-c46c-46be-bf32-f68470d3e4b9; seed unavailable; original front-facing fired clay swatch, generated for Ostravon",
+        "parent_manifest_sha256": "d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d",
+        "parent_revision": "reliefmicro_d856c3bc6caa",
+        "pattern": "structured",
+        "provisional_seam_gate": true,
+        "qualification": "Artistic albedo-only candidate; original and geometry preserved; not measured PBR or production qualification",
+        "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+        "relief_m": 0.012,
+        "rights_declared": "Generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+        "runtime_size": [
+          2048,
+          2048
+        ],
+        "schema_version": 1,
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "status": "candidate",
+        "tile_meters": [
+          1.6,
+          1.6
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      }
+    },
+    {
+      "id": "cobble_stone",
+      "revision": "artisticrgb_07ce29d93189",
+      "manifest_sha256": "07ce29d93189f7a74724b04f2b9f64cdcc3a4c32a8e67e7057ba924c96d0ff94",
+      "manifest": {
+        "comparison": {
+          "element_mean_luma_std_after": 8.322217856094452,
+          "element_mean_luma_std_before": 6.888567620353052,
+          "max_absolute_change_8bit": 7.0,
+          "mean_absolute_change_8bit": 1.2875584363937378,
+          "mean_channel_spread_after": 19.327627182006836,
+          "mean_channel_spread_before": 19.299297332763672,
+          "mean_rgb_after": [
+            133.09860229492188,
+            125.3383560180664,
+            113.82305145263672
+          ],
+          "mean_rgb_before": [
+            133.04278564453125,
+            125.29811096191406,
+            113.7961654663086
+          ]
+        },
+        "contract": "artistic-albedo-rgb-v1",
+        "files": {
+          "albedo.png": "bef9659c3099d0f87bf8fb97d4464e7b893ec2a1cbef9c5801bc977955a505c7",
+          "depth.png": "854a25c34bc9d8f3495a75550e95a5c84bed5d024e9095d8dbc38ff69752ca1e",
+          "height16.png": "57c3879b752edb70ab1bdab5ac26908f086a9789c7ccce59f513116fae1933b7",
+          "mask.png": "aee27d5163962ccb5aa5aec3c319fb479b73bf57c154e94649d5bc98baa0250f",
+          "micro_delta16.png": "7e78122c29e4d1a33f9cd56cd04c9552df74fc88a2e53c38969b6757c7d28066",
+          "normal.png": "19a597c1d6814514256ab98845fabfec9f48341e9ff509d9db18e37573fce489",
+          "original.png": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+          "orm.png": "4b16e7ab944a78841593518656c2e3f993de6db667b2dbffd4333fdf149dee9d"
+        },
+        "id": "cobble_stone",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.14901960784313725,
+              "gradient_edge_p95": 0.19215686274509805,
+              "gradient_interior_p95": 0.19607843137254902,
+              "gradient_ratio": 0.9800000000000001,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.1568627450980392,
+              "gradient_edge_p95": 0.20784313725490197,
+              "gradient_interior_p95": 0.20392156862745098,
+              "gradient_ratio": 1.0192307692307694,
+              "interior_p95": 0.15294117647058825,
+              "ratio": 1.0256410256410255
+            }
+          }
+        },
+        "origin_declared": "ChatGPT image generation gen_id 7202d98a-ac09-4b92-989b-19155ad9168c; seed unavailable; original front-facing granite-like mineral swatch",
+        "parent_manifest_sha256": "1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e",
+        "parent_revision": "reliefmicro_1440663d9a35",
+        "pattern": "structured",
+        "provisional_seam_gate": true,
+        "qualification": "Artistic albedo-only candidate; original and geometry preserved; not measured PBR or production qualification",
+        "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+        "relief_m": 0.018,
+        "rights_declared": "Generated for Ostravon; distribution terms pending verification; not a measured material",
+        "runtime_size": [
+          2048,
+          2048
+        ],
+        "schema_version": 1,
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "status": "candidate",
+        "tile_meters": [
+          1.6,
+          1.6
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      }
+    },
+    {
+      "id": "plaster_aged",
+      "revision": "artisticrgb_56fe6e8bb066",
+      "manifest_sha256": "56fe6e8bb066be6c4c1e123936f93e72c21db2af5cb510c229ccb3700b9492ad",
+      "manifest": {
+        "comparison": {
+          "max_absolute_change_8bit": 1.0,
+          "mean_absolute_change_8bit": 0.10928980261087418,
+          "mean_channel_spread_after": 18.98379135131836,
+          "mean_channel_spread_before": 18.986759185791016,
+          "mean_rgb_after": [
+            188.46205139160156,
+            180.89732360839844,
+            169.47958374023438
+          ],
+          "mean_rgb_before": [
+            188.42039489746094,
+            180.8541717529297,
+            169.435302734375
+          ]
+        },
+        "contract": "artistic-albedo-rgb-v1",
+        "files": {
+          "albedo.png": "8fee56c374d4b48013ff395a17a941a43f5dd45f9b0791c8c28c017ee0025244",
+          "depth.png": "7cc6ac1c6995546bffc2852b7975d1da8c18787704abde5ee8892040cc0ab6e3",
+          "height16.png": "26e97667a187315156cbce3337e2e0e864ac7a1390b3961411a61d6352bfb355",
+          "normal.png": "ceeee8388e984b945314a3d2305e8f5045dd8c59f0d717a8823916af17b74f86",
+          "original.png": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+          "orm.png": "39802d74f571464b1f385cc95a65d7285497c41c5ae5cdf601eb64807bd844b8"
+        },
+        "id": "plaster_aged",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.10980392156862745,
+              "gradient_edge_p95": 0.1411764705882353,
+              "gradient_interior_p95": 0.13333333333333333,
+              "gradient_ratio": 1.0588235294117647,
+              "interior_p95": 0.10588235294117647,
+              "ratio": 1.037037037037037
+            },
+            "y": {
+              "edge_p95": 0.12549019607843137,
+              "gradient_edge_p95": 0.20392156862745098,
+              "gradient_interior_p95": 0.19607843137254902,
+              "gradient_ratio": 1.04,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 0.9142857142857141
+            }
+          }
+        },
+        "origin_declared": "ChatGPT image generation, gen_id 296f1238-4f14-41c2-b55a-f6144cdd0b22; seed unavailable; original front-facing aged mineral plaster",
+        "parent_manifest_sha256": "37b2cde3746754621efd3e8125e63a34f9edf94707c324e12419f814b4070b8a",
+        "parent_revision": "generated_539e0518ac8d",
+        "pattern": "organic",
+        "provisional_seam_gate": true,
+        "qualification": "Artistic albedo-only candidate; original and geometry preserved; not measured PBR or production qualification",
+        "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+        "relief_m": 0.004,
+        "rights_declared": "Original generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "status": "candidate",
+        "tile_meters": [
+          2.0,
+          2.0
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      }
+    },
+    {
+      "id": "carbon_composite",
+      "revision": "artisticrgb_d3879b63df1d",
+      "manifest_sha256": "d3879b63df1d8f87fd9c7566a80377cf909c4fd3b909f0b73a916dbf86785735",
+      "manifest": {
+        "comparison": {
+          "broad_strength": 0.85,
+          "envelope_gain_cap": 0.15,
+          "envelope_strength": 0.75,
+          "luma_delta_bound": 0.02996214416224236,
+          "medium_strength": 0.75,
+          "metrics": {
+            "broad_std_after": 0.00015622242122184817,
+            "broad_std_before": 0.0009589557623492248,
+            "envelope_cv_after": 0.06946790611088445,
+            "envelope_cv_before": 0.12530258758914037,
+            "fine_correlation": 0.99772829102736,
+            "fine_rms_ratio": 0.9828522461325911,
+            "max_luma_delta": 0.031749959274866346,
+            "max_mean_linear_rgb_drift": 1.8303080095913304e-06,
+            "mean_linear_rgb_after": [
+              0.05736939531050609,
+              0.054105695789533885,
+              0.04965265365980433
+            ],
+            "mean_linear_rgb_before": [
+              0.05736792663884749,
+              0.05410432760075188,
+              0.049650823351794736
+            ],
+            "medium_std_after": 0.0008944494562394503,
+            "medium_std_before": 0.002798020024073819,
+            "seams_after": {
+              "x": {
+                "edge_p95": 0.06274509803921569,
+                "gradient_edge_p95": 0.06274509803921569,
+                "gradient_interior_p95": 0.11372549019607843,
+                "gradient_ratio": 0.5517241379310345,
+                "interior_p95": 0.12941176470588237,
+                "ratio": 0.4848484848484848
+              },
+              "y": {
+                "edge_p95": 0.1803921568627451,
+                "gradient_edge_p95": 0.18823529411764706,
+                "gradient_interior_p95": 0.1411764705882353,
+                "gradient_ratio": 1.3333333333333333,
+                "interior_p95": 0.12941176470588237,
+                "ratio": 1.3939393939393938
+              }
+            },
+            "seams_before": {
+              "x": {
+                "edge_p95": 0.06274509803921569,
+                "gradient_edge_p95": 0.06666666666666667,
+                "gradient_interior_p95": 0.11372549019607843,
+                "gradient_ratio": 0.5862068965517241,
+                "interior_p95": 0.12941176470588237,
+                "ratio": 0.4848484848484848
+              },
+              "y": {
+                "edge_p95": 0.17254901960784313,
+                "gradient_edge_p95": 0.1803921568627451,
+                "gradient_interior_p95": 0.1411764705882353,
+                "gradient_ratio": 1.2777777777777777,
+                "interior_p95": 0.12941176470588237,
+                "ratio": 1.3333333333333333
+              }
+            }
+          },
+          "strength": 1.0
+        },
+        "contract": "artistic-albedo-rgb-v1",
+        "files": {
+          "albedo.png": "c3eadf14d4f2ffd2129e87ff232d68726a53dc31c9da0e4851ad6b3992b2dcf3",
+          "depth.png": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb",
+          "height16.png": "0abf38b35159edeb5cba68159c791008fb797917c263549004af9cf35b35093d",
+          "normal.png": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d",
+          "original.png": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+          "orm.png": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+        },
+        "id": "carbon_composite",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.06274509803921569,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 0.5517241379310345,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 0.4848484848484848
+            },
+            "y": {
+              "edge_p95": 0.1803921568627451,
+              "gradient_edge_p95": 0.18823529411764706,
+              "gradient_interior_p95": 0.1411764705882353,
+              "gradient_ratio": 1.3333333333333333,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 1.3939393939393938
+            }
+          }
+        },
+        "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=8c4a95dd1c2b1a95adcc9d585669a80ec2cf4a8bbe56514ddb1de3af0a77bb12; seed=20261220; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Black carbon fiber composite surface, consistent tiny diagonal twill weave under satin cured resin, visible interlaced fibers, uniform scale, subtle charcoal tones. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "parent_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+        "parent_revision": "refinedrgb_9c4421a887be",
+        "pattern": "directional",
+        "provisional_seam_gate": true,
+        "qualification": "Artistic albedo-only candidate; original and geometry preserved; not measured PBR or production qualification",
+        "recipe_sha256": "c555af22f97de1da0bdd124da48183306571236e3df0363df46d8b1632be3d61",
+        "relief_m": 0.00035,
+        "rights_declared": "Local generated output; redistribution and physical realism review pending",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "candidate",
+        "tile_meters": [
+          0.2,
+          0.2
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      }
+    },
+    {
+      "id": "fabric_technical",
+      "revision": "artisticrgb_92490837c5e9",
+      "manifest_sha256": "92490837c5e9c93a3acbc5b4fbc8dbdede30c042c8645f8953cb401da73902dd",
+      "manifest": {
+        "comparison": {
+          "broad_strength": 0.85,
+          "envelope_gain_cap": 0.15,
+          "envelope_strength": 0.75,
+          "luma_delta_bound": 0.021658613550817385,
+          "medium_strength": 0.75,
+          "metrics": {
+            "broad_std_after": 0.00010103797388991746,
+            "broad_std_before": 0.0006455981789165617,
+            "envelope_cv_after": 0.057187075141448246,
+            "envelope_cv_before": 0.11472433220018564,
+            "fine_correlation": 0.9978066121357378,
+            "fine_rms_ratio": 0.9845964219838917,
+            "max_luma_delta": 0.023374962300343638,
+            "max_mean_linear_rgb_drift": 7.040277005126994e-07,
+            "mean_linear_rgb_after": [
+              0.04003480840705374,
+              0.03948959761333276,
+              0.03636567387326698
+            ],
+            "mean_linear_rgb_before": [
+              0.040034127908585716,
+              0.03948889358563225,
+              0.036365444310917615
+            ],
+            "medium_std_after": 0.00045499222904102175,
+            "medium_std_before": 0.001313362187516417,
+            "seams_after": {
+              "x": {
+                "edge_p95": 0.1411764705882353,
+                "gradient_edge_p95": 0.21568627450980393,
+                "gradient_interior_p95": 0.20784313725490197,
+                "gradient_ratio": 1.0377358490566038,
+                "interior_p95": 0.13725490196078433,
+                "ratio": 1.0285714285714285
+              },
+              "y": {
+                "edge_p95": 0.1411764705882353,
+                "gradient_edge_p95": 0.19607843137254902,
+                "gradient_interior_p95": 0.22745098039215686,
+                "gradient_ratio": 0.8620689655172413,
+                "interior_p95": 0.14901960784313725,
+                "ratio": 0.9473684210526315
+              }
+            },
+            "seams_before": {
+              "x": {
+                "edge_p95": 0.15294117647058825,
+                "gradient_edge_p95": 0.2235294117647059,
+                "gradient_interior_p95": 0.21176470588235294,
+                "gradient_ratio": 1.0555555555555556,
+                "interior_p95": 0.1411764705882353,
+                "ratio": 1.0833333333333335
+              },
+              "y": {
+                "edge_p95": 0.12941176470588237,
+                "gradient_edge_p95": 0.17647058823529413,
+                "gradient_interior_p95": 0.23137254901960785,
+                "gradient_ratio": 0.7627118644067796,
+                "interior_p95": 0.15294117647058825,
+                "ratio": 0.8461538461538461
+              }
+            }
+          },
+          "strength": 1.0
+        },
+        "contract": "artistic-albedo-rgb-v1",
+        "files": {
+          "albedo.png": "e5094d7e6d7421aad3eee259e1bd9b0ea23c4745c74b334f4bc546068fc66be7",
+          "depth.png": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3",
+          "height16.png": "29ceb9fce592b23bb2feaca7fefcaa966f97b8fdcd961d40bba0934145aee38d",
+          "normal.png": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d",
+          "original.png": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+          "orm.png": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+        },
+        "id": "fabric_technical",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.21568627450980393,
+              "gradient_interior_p95": 0.20784313725490197,
+              "gradient_ratio": 1.0377358490566038,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 1.0285714285714285
+            },
+            "y": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.19607843137254902,
+              "gradient_interior_p95": 0.22745098039215686,
+              "gradient_ratio": 0.8620689655172413,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 0.9473684210526315
+            }
+          }
+        },
+        "origin_declared": "Local FLUX.3 RGB; visual acceptance explicitly declared; generator provenance unverified; sidecar_sha256=5678c41982ee5b913cfd6a404d1332aa95612b1ad3cf4d7e3b8456100f5eecbd; seed=20261224; models=flux3-image-klein-int8-convrot.safetensors,flux3/qwen3vl_4b_int8_convrot.safetensors,klein4b/flux2-vae.safetensors; prompt=Single square flat orthographic material texture swatch, edge-to-edge surface only. Dark graphite technical woven nylon fabric, tight regular fine basket weave, distinct crossing fibers, matte, no stitching, logos or folds. Neutral uniform diffuse illumination. No directional lighting, shadows, text, borders, panels, diagrams, spheres, objects, perspective, or background. One continuous surface filling the entire square.",
+        "parent_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+        "parent_revision": "refinedrgb_e91dd70d8359",
+        "pattern": "directional",
+        "provisional_seam_gate": true,
+        "qualification": "Artistic albedo-only candidate; original and geometry preserved; not measured PBR or production qualification",
+        "recipe_sha256": "c555af22f97de1da0bdd124da48183306571236e3df0363df46d8b1632be3d61",
+        "relief_m": 0.00055,
+        "rights_declared": "Local generated output; redistribution and physical realism review pending",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "schema_version": 1,
+        "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+        "source_size": [
+          1152,
+          1152
+        ],
+        "status": "candidate",
+        "tile_meters": [
+          0.1,
+          0.1
+        ],
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      }
+    }
+  ],
+  "audit": {
+    "candidate_count": 56,
+    "duplicate_sources_across_ids": {},
+    "error_count": 0,
+    "full_rebuild": false,
+    "incoming_only_ids": 0,
+    "missing_source_ids": 0,
+    "planned": 18,
+    "qualification": "Declared provenance and rights unverified; metadata/hash audit only.",
+    "staged_ids": 18
+  },
+  "actual_loader_assertions": 55
+}

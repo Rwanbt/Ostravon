@@ -1,0 +1,184 @@
+{
+  "qualification": "Actual GPU static industrial passage; dry/moisture-only A/B/A, not photorealism certification or gameplay",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "mineral_manifest_sha256": "71a7d200c01648f07d254257118d768ad2f692fc512eb43594fbc355b8239b57",
+  "script_sha256": {
+    "labs/material_lab/realism_industrial_passage.gd": "4eb933abba17f81186565da96ea99b0de030b5c5e8a81ed903ea5d7e06bfc4d8",
+    "labs/material_lab/realism_industrial_gallery.gd": "1a8c7935d34fb8a10fcd1b39fee4504883927ea711ee892567c43f282e583b77",
+    "labs/material_lab/realism_industrial_gallery.tscn": "14e63bced4f489972887f73d17223a726c50537870bad8c42c349cc350793e9a",
+    "systems/materials/architecture/context_weathering.gd": "df0920c5ece7fb8a45a6b9b52f5a68ac05734c96fa1169765729d9c6e253f803",
+    "systems/materials/architecture/context_weathering.gdshaderinc": "5a5ba23c8f43825d8428a3d0af302ff3571dc0de1850beecb9de68c1d4c5447c",
+    "systems/materials/architecture/mineral_joint_details.gd": "5a4d435e704604e19ed83324061b13da3a6c6db0f7e1a9f453705bd8953eac38",
+    "systems/materials/architecture/realism_surface.gd": "bb8d01463fb39a36215f50ceaca95c37c08bf69fe223493db9505e69b6112f69",
+    "systems/materials/architecture/realism_surface.gdshader": "be378518ac145769621622ab6dca080db41121d0e1eeaaddfd9288cd5e5d1c1a",
+    "tests/material_industrial_weathering_probe.gd": "8f5e246a195ccfe38783d6bb5cda5a620426dfda02dd5e5ff3d022a1d5b6eb7d"
+  },
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "cases": [
+      {
+        "anchors": 8,
+        "file": "dry_v0.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "318a145212e435640f3da1c595b97ebe30963641760f0ebd19b1883d1b51fc3a",
+        "ties": 48,
+        "view": 0
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v1.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6672,
+        "sha256": "58e52d4ede0d9c756f49ea302dde8e2d5ec3f636a855e324f1208a68df23eddb",
+        "ties": 48,
+        "view": 1
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v2.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6248,
+        "sha256": "233395217241995d7e07f688ec6751acad3bb509d80471bbc104134ef6f8ce73",
+        "ties": 48,
+        "view": 2
+      },
+      {
+        "anchors": 8,
+        "file": "dry_v3.png",
+        "label": "dry",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 1916,
+        "sha256": "acd29b7f058543acf9284da3c41546e7c8eb183fc9e7ecf5eb4f42bc2cbd1bfc",
+        "ties": 48,
+        "view": 3
+      },
+      {
+        "anchors": 8,
+        "file": "weathered_v0.png",
+        "label": "weathered",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "08c24441c14fcd26cabb3497fd58fc3a27868c3b117660d6d1de8c3ec562f057",
+        "ties": 48,
+        "view": 0
+      },
+      {
+        "anchors": 8,
+        "file": "weathered_v1.png",
+        "label": "weathered",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6672,
+        "sha256": "3a623325219ba13e4e29f04d0f91f72b009ad60afc32fb6a1851fcd3fcd340e2",
+        "ties": 48,
+        "view": 1
+      },
+      {
+        "anchors": 8,
+        "file": "weathered_v2.png",
+        "label": "weathered",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 6248,
+        "sha256": "f3125f523a7dd76d8082fcb3da6aa212b8c90fe3e717127850713b99a767291c",
+        "ties": 48,
+        "view": 2
+      },
+      {
+        "anchors": 8,
+        "file": "weathered_v3.png",
+        "label": "weathered",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 1916,
+        "sha256": "d80ac2c5abc156a1a5680158f5acb033380c7a9f7d295a2ee98d2917a639b13d",
+        "ties": 48,
+        "view": 3
+      },
+      {
+        "anchors": 8,
+        "file": "dry_return_v0.png",
+        "label": "dry_return",
+        "mesh_instances": 186,
+        "panels": 24,
+        "render_primitives": 14906,
+        "sha256": "318a145212e435640f3da1c595b97ebe30963641760f0ebd19b1883d1b51fc3a",
+        "ties": 48,
+        "view": 0
+      }
+    ],
+    "changed_views": 4,
+    "completed": true,
+    "control_identical": true,
+    "qualification": "Static service passage, identical geometry and light; world-anchored moisture toggle only. No gameplay or performance benchmark.",
+    "renderer": "forward_plus",
+    "resolution": [
+      1280,
+      720
+    ]
+  },
+  "report_sha256": "d2d022cbec5d30e301153a6ce6f12a60169d946adac01256cebc6db9a20fc10d",
+  "tests": {
+    "mineral_joints": 19,
+    "surface_adapter": 60,
+    "masonry": 73,
+    "paving": 18
+  },
+  "gallery_smoke": true,
+  "pixel_differences": [
+    {
+      "view": 0,
+      "fraction_max_channel_delta_gt_2": 0.02146918402777778,
+      "max_channel_delta": 16
+    },
+    {
+      "view": 1,
+      "fraction_max_channel_delta_gt_2": 0.023549262152777778,
+      "max_channel_delta": 15
+    },
+    {
+      "view": 2,
+      "fraction_max_channel_delta_gt_2": 0.012485894097222222,
+      "max_channel_delta": 14
+    },
+    {
+      "view": 3,
+      "fraction_max_channel_delta_gt_2": 0.03660915798611111,
+      "max_channel_delta": 15
+    }
+  ],
+  "geometry": {
+    "panels": 24,
+    "tie_recesses": 48,
+    "joint_width_m": 0.012,
+    "joint_depth_m": 0.008,
+    "tie_radius_m": 0.014,
+    "tie_depth_m": 0.014,
+    "drain_grates": 72,
+    "mesh_instances": 186
+  },
+  "weathering": {
+    "anchors": 8,
+    "plane_cutoff_m": 0.1,
+    "splash_height_m": 0.42,
+    "max_relative_albedo_reduction": 0.28,
+    "max_relative_roughness_reduction": 0.18,
+    "same_base_maps": true
+  },
+  "visual_review": "Industrial doorway, equipment, physical vents and recessed cast-panel joints improve context. Humidity is visible but very restrained; scene still too clean, metal and concrete remain uniform, lighting and silhouettes still synthetic. Closeup revised to frame one exposed runoff strip. No artist signoff.",
+  "limitations": [
+    "Static visual mesh only, no collision, gameplay, structural or watertight certification. Recess details have planar T-junctions; no cracks added without authored plausible locations.",
+    "Humidity is an authored local surface treatment, not simulated water, dirt, corrosion, or measured optical model. No AO/metal/normal change. Static world anchors must be updated for moved geometry.",
+    "Pixel differences include all image pixels and do not measure moisture realism. No frame-time or mobile qualification. Gallery smoke only, no automated UI clicks.",
+    "Existing optional daylight profile GPU finalization warning remains unresolved. Reference lighting only in this test. No production masters changed."
+  ]
+}

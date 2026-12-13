@@ -1,0 +1,78 @@
+{
+  "checks": 40,
+  "device": "NVIDIA GeForce RTX 3060",
+  "failures": 0,
+  "profile_fields": 53,
+  "timings": [
+    {
+      "max_ms": 9.42599964141846,
+      "p50_ms": 3.49300003051758,
+      "p95_ms": 3.84599995613098,
+      "quality": 0,
+      "samples": 60
+    },
+    {
+      "max_ms": 14.1549997329712,
+      "p50_ms": 4.74599981307983,
+      "p95_ms": 5.81799983978271,
+      "quality": 2048,
+      "samples": 60
+    },
+    {
+      "max_ms": 10.951000213623,
+      "p50_ms": 4.7020001411438,
+      "p95_ms": 4.96000003814697,
+      "quality": 8192,
+      "samples": 60
+    },
+    {
+      "max_ms": 7.89799976348877,
+      "p50_ms": 4.56500005722046,
+      "p95_ms": 5.35799980163574,
+      "quality": 16384,
+      "samples": 60
+    },
+    {
+      "max_ms": 8.36900043487549,
+      "p50_ms": 5.01800012588501,
+      "p95_ms": 5.69500017166138,
+      "quality": 0,
+      "samples": 60
+    }
+  ],
+  "metrics": [
+    {
+      "view": 0,
+      "resolution": [
+        1600,
+        900
+      ],
+      "rain_diff_pct": 0.796,
+      "unsheltered_diff_pct": 0.796,
+      "shelter_diff_pct": 0.0,
+      "restore_diff_pct": 0.0
+    },
+    {
+      "view": 1,
+      "resolution": [
+        1600,
+        900
+      ],
+      "rain_diff_pct": 0.211,
+      "unsheltered_diff_pct": 0.287,
+      "shelter_diff_pct": 0.076,
+      "restore_diff_pct": 0.0
+    },
+    {
+      "view": 2,
+      "resolution": [
+        1600,
+        900
+      ],
+      "rain_diff_pct": 0.0,
+      "unsheltered_diff_pct": 0.112,
+      "shelter_diff_pct": 0.112,
+      "restore_diff_pct": 0.0
+    }
+  ]
+}

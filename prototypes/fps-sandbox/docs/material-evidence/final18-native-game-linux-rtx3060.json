@@ -1,0 +1,992 @@
+{
+  "qualification": "Actual exported local Arena Lab with native resource library; scripted player route and weapon initialization, not full production gameplay or multiplayer",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "captures": [
+      {
+        "file": "spawn.png",
+        "position": "(-16.8, 0.001, -5.0)",
+        "sha256": "5e19afc3d2be1d622e47f7c5639d1d14637715a58668267f25c799e4087e7abb"
+      },
+      {
+        "file": "ramp.png",
+        "position": "(-11.28129, 0.734629, -0.014263)",
+        "sha256": "c60f8dc009de7465a397f118904947673e4cf4b84fb26696bbafdffdb318286f"
+      },
+      {
+        "file": "roof.png",
+        "position": "(-0.664923, 3.200016, 0.000461)",
+        "sha256": "9394ae0dd910384076086f16bcd619920c6e7ad50087e124444d88106bec098c"
+      }
+    ],
+    "completed": true,
+    "drawn_frames": 341,
+    "material_review": {
+      "enabled": true,
+      "error": "",
+      "manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+      "mapped_surface_count": 34,
+      "material_count": 6,
+      "preserved_surface_count": 22,
+      "projection_overrides": [
+        "steel_plate",
+        "wood_oak"
+      ],
+      "qualification": "Native review-only world triplanar overrides for nonmetric CSG; depth verified but not sampled.",
+      "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+      "surfaces": [
+        {
+          "candidate": "asphalt_road",
+          "node": "Ground",
+          "revision": "refinedrgb_185db754d8d1",
+          "tile_meters": [
+            3.0,
+            3.0
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Perimeter/North",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Perimeter/West",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Perimeter/South",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Perimeter/East",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Warehouse/NorthWestWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Warehouse/NorthEastWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Warehouse/SouthWestWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Warehouse/SouthEastWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Courtyard/NorthLowWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Courtyard/SouthLowWall",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "SideLanes/NorthDivider",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "SideLanes/SouthDivider",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_smooth",
+          "node": "Warehouse/Deck",
+          "revision": "refinedrgb_9baad8b39641",
+          "tile_meters": [
+            2.08,
+            2.08
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/WestLintel",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/NorthRoofRail",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/WestRamp",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/EastLintel",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/SouthRoofRail",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Warehouse/EastRamp",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Courtyard/NorthContainer",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "Courtyard/SouthContainer",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "PvpRoutes/NorthUtilityChest",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "steel_plate",
+          "node": "PvpRoutes/SouthUtilityChest",
+          "revision": "refinedrgb_330a544fec26",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "wood_oak",
+          "node": "Courtyard/NorthLoadingCrate",
+          "revision": "refinedrgb_95103eb98858",
+          "tile_meters": [
+            1.2,
+            1.2
+          ]
+        },
+        {
+          "candidate": "wood_oak",
+          "node": "Courtyard/SouthLoadingCrate",
+          "revision": "refinedrgb_95103eb98858",
+          "tile_meters": [
+            1.2,
+            1.2
+          ]
+        },
+        {
+          "candidate": "wood_oak",
+          "node": "SideLanes/NorthCrate",
+          "revision": "refinedrgb_95103eb98858",
+          "tile_meters": [
+            1.2,
+            1.2
+          ]
+        },
+        {
+          "candidate": "wood_oak",
+          "node": "SideLanes/SouthCrate",
+          "revision": "refinedrgb_95103eb98858",
+          "tile_meters": [
+            1.2,
+            1.2
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Courtyard/NorthVault",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "concrete_rough",
+          "node": "Courtyard/SouthVault",
+          "revision": "refinedrgb_9b12db3a99fe",
+          "tile_meters": [
+            1.23,
+            1.23
+          ]
+        },
+        {
+          "candidate": "aluminum_painted",
+          "node": "PvpRoutes/WestNorthLift/Deck",
+          "revision": "refinedrgb_732b3276fa53",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "aluminum_painted",
+          "node": "PvpRoutes/WestSouthLift/Deck",
+          "revision": "refinedrgb_732b3276fa53",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "aluminum_painted",
+          "node": "PvpRoutes/EastNorthLift/Deck",
+          "revision": "refinedrgb_732b3276fa53",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "candidate": "aluminum_painted",
+          "node": "PvpRoutes/EastSouthLift/Deck",
+          "revision": "refinedrgb_732b3276fa53",
+          "tile_meters": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "textures": [
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "asphalt_road",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "2f1bb403d81732dbd72d2074f2a5a97598e4971dd875076e1daa8cefaca9f018"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "asphalt_road",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "364080a7d98dabec9a23a628c71f51bdd42a09e33bc0ceefbe178a5bc829773e"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "asphalt_road",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "ab27d82d67a0e26d7feb718f69d94b3b8492e31214e54bc2075c9e73489b236e"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "asphalt_road",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "b12f1f85cd8cdefe65a4c4131ad5a7e7d34dfef635cc137edd8a43c35a836c3f"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "concrete_rough",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "concrete_rough",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "concrete_rough",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "concrete_rough",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "concrete_smooth",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "concrete_smooth",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "concrete_smooth",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "concrete_smooth",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "steel_plate",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "steel_plate",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "steel_plate",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "steel_plate",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "wood_oak",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "wood_oak",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "wood_oak",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "wood_oak",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "aluminum_painted",
+          "map": "albedo.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "fccd8e21508c880983e64bdb567e53a82a64f98d8191797ad41342ca26a0f33b"
+        },
+        {
+          "bytes": 1398128,
+          "format": 21,
+          "id": "aluminum_painted",
+          "map": "normal.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "fbdfbc91353c1979d9d5a0f12f785d9fb62f94bf0cad410802714a1f14704fde"
+        },
+        {
+          "bytes": 1398128,
+          "format": 22,
+          "id": "aluminum_painted",
+          "map": "orm.png",
+          "mip_levels": 11,
+          "sampled": true,
+          "source_sha256": "7a6ebc53a19709f94b6734163a9f275222b66510335a5f096d70615ab69631d1"
+        },
+        {
+          "bytes": 1398101,
+          "format": 0,
+          "id": "aluminum_painted",
+          "map": "depth.png",
+          "mip_levels": 11,
+          "sampled": false,
+          "source_sha256": "b231a6eea24c027c4fc8be80894ca88e30ec0fb9e7cdf91790fa559364962917"
+        }
+      ]
+    },
+    "model": "GenericDevice",
+    "movement_ticks": 303,
+    "os": "Linux",
+    "physics_hz": 60,
+    "qualification": "Actual exported local Arena Lab with scripted input, player, HUD and collisions; not interactive mobile controls, bots or network benchmark.",
+    "renderer": "forward_plus",
+    "resolution": [
+      1600,
+      900
+    ],
+    "restored": true,
+    "routes": [
+      {
+        "end": "(-16.8, 0.001, 0.305556)",
+        "reached": true,
+        "start": "(-16.8, 0.001, -5.0)",
+        "target": [
+          -16.7999992370605,
+          0.0
+        ]
+      },
+      {
+        "end": "(-11.28129, 0.734629, -0.014263)",
+        "reached": true,
+        "start": "(-16.8, 0.001, 0.305556)",
+        "target": [
+          -11.5,
+          0.0
+        ]
+      },
+      {
+        "end": "(-0.664923, 3.200016, 0.000461)",
+        "reached": true,
+        "start": "(-11.28129, 0.734629, -0.014263)",
+        "target": [
+          -1.0,
+          0.0
+        ]
+      }
+    ],
+    "wall_seconds": 7.016116,
+    "weapon_configs": 3
+  },
+  "runtime_sha256": "b22fc264f9c3c060c133451902602cf79180f9860b58141dd61ef10641d5dc88",
+  "pack_sha256": "54dcd7667e6d29c0259de7d66932b305405e054869aa0cf566bd7921d1a3288e",
+  "pack_bytes": 337209028,
+  "plan_sha256": "5fcded8c462f6473b473103dde85a4dfbd0fff62ea3b061bb773d6b216e4bac0",
+  "imports": [
+    {
+      "path": "res://.godot/imported/albedo.png-0ec9f611476352c717a59115c636e5b4.bptc.ctex",
+      "sha256": "da458c04afbd8583c6d1585a42cc8d7db6b3485fc7c06a1d62b2d8e811c29296",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-153954799a7cb0ac5d7566d46313ae29.bptc.ctex",
+      "sha256": "26e533dc41892d87c66a9466652c449c3cfd39dcaae1e176c06f24934858b865",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-20cf9c81da6a2ebbb08aac7504d11f88.bptc.ctex",
+      "sha256": "e0a125ada32d1b635b07401948f526f846085c3fcfc68a0b7b4e87786d0b106b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-24d7c034a2b8ad5db1f12c007ebd16af.bptc.ctex",
+      "sha256": "4285283e12f368e64c39d5aa296f4e99c43009c2f3c87badd396cd9dc8328423",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-29fa557c8d6e5429f4bd96dc790ef6a0.bptc.ctex",
+      "sha256": "5bbb61b1cca57870c5293de4194b0599f73a5bf0793e4955f5632b461fbf51bf",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-2c20f9615029d75f4164529455b47f49.bptc.ctex",
+      "sha256": "e77deef1bf6a9a3f0463687507d92c56c68c5d63565eccd9d629187e00b8bdb2",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-3ac8699b4190c6142b715555e3337d22.bptc.ctex",
+      "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-3c87999cd398cd681c7500d9c61567f0.bptc.ctex",
+      "sha256": "7e781695b2797f4e841e9745b4d881ec90f05595a31dceeaf644aea488882c6e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-542eb308d7634360fce2393c2165ba60.bptc.ctex",
+      "sha256": "53c1251f331a33d033deba718147d31f6923608d4f624d6908c48073515f7c98",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-609ae33cedb022c6bda13e57d08ccef3.bptc.ctex",
+      "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-771a8ebe0e8021e7c821cc2adb19cb31.bptc.ctex",
+      "sha256": "8478059a23ee517609b18364f77c30b3c6943f58c0f7ca90d5c879ea5b7cec1c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-883b2b58c413dd2682142fe71b9a4f3f.bptc.ctex",
+      "sha256": "5ce9b1dc735b281ce5c0969c089a1034bb9ffec2823ce2972d7fb24a5ed533ad",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-97fb073e679d441ae597a0958043e0b5.bptc.ctex",
+      "sha256": "be48389437c5355fb9bb956b0a4f8ab34b18d2f5b3f3d104b7622aef37ef2698",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-b93dd92827d863892301730b3dba80f8.bptc.ctex",
+      "sha256": "2f61fe4b8f2994fbccbc7d52372e61d29b6e30af88967fc7c986add99211be33",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-c727c3aa3474fccfdc57a99bf25b5f2d.bptc.ctex",
+      "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-cacfb06d10d811cf6dcef0fd6c1ffe91.bptc.ctex",
+      "sha256": "e5b73fa22e1771a36c96c4e43477a94e2b48a5ce5e7d525bfceda92f086163f4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-df4de1b7d1e2fda72b578a37259e0857.bptc.ctex",
+      "sha256": "3a40641da71b5e8d944c3de87c083d5a7b2a0ebb77632df19dc7bac04be17792",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-e09523abc4ea58dbea9d04fe0f4b0296.bptc.ctex",
+      "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-0a32d73fc80b595e8ff44a47c739929e.ctex",
+      "sha256": "34a44a0847f08def39e5918a45be2da8593241679a6bfcf4b1b4373c3b4c5ec3",
+      "bytes": 1048326
+    },
+    {
+      "path": "res://.godot/imported/depth.png-321671f66cab260c0ae4e4d21f484975.ctex",
+      "sha256": "caea889bac2b68b366b76f56e082e96dd911b46f6f9982ad0276ddb1b9caf76d",
+      "bytes": 1083054
+    },
+    {
+      "path": "res://.godot/imported/depth.png-56f3854adb490d6bf1f6fa4bd1c1fff2.ctex",
+      "sha256": "3d0b7ab0c94f79fed39b73e1bc9fe0c808261d0ced3ff2098a249f7eba3a063a",
+      "bytes": 797530
+    },
+    {
+      "path": "res://.godot/imported/depth.png-5d810e61af736402ae91097c747b2cb9.ctex",
+      "sha256": "73c25847d7af35a98169b5311e7f8b03f49f3c291d76bd6ba64d6af4c598ba5e",
+      "bytes": 976466
+    },
+    {
+      "path": "res://.godot/imported/depth.png-77f2bcae5205a7d15d4a2e28ef6c9bc8.ctex",
+      "sha256": "b90581267d005543cad21d7ed1f8789d1d8d9069ecb6efc90aaed9e366b49ee6",
+      "bytes": 1079264
+    },
+    {
+      "path": "res://.godot/imported/depth.png-840ee548547a543875abb67e57585df4.ctex",
+      "sha256": "92546396dd1abc9961eebf56e84d45f17e3203f1740044b44cf5d2347ebbda12",
+      "bytes": 1010850
+    },
+    {
+      "path": "res://.godot/imported/depth.png-8a7cf1725e1280a00368c441a21006ab.ctex",
+      "sha256": "ee5179f9a38d4b7ccd0ab7c140adc655fa76b22a228cd1603a95ccd6051eaeef",
+      "bytes": 969800
+    },
+    {
+      "path": "res://.godot/imported/depth.png-90b5d6402c3b39b679d08a5867ddc9cf.ctex",
+      "sha256": "3c8c5ba5d270922ab93b2b5dde7b5b8a0ea9e2566ff1eda9c6f8a0983808367c",
+      "bytes": 1024958
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9d3fea122e84e404aff825e9746ea8a9.ctex",
+      "sha256": "02dcd9b5b247679ec6d41fa0145752d8cde0ce711d123e5fc1ad8460469109b4",
+      "bytes": 987444
+    },
+    {
+      "path": "res://.godot/imported/depth.png-a9f8ce0f2b55589a205597b06ea2cdf5.ctex",
+      "sha256": "335d1c6c5cd1a6d7e56e41b4bbc3b2712033f87bd927e6f2f80dd85e54592cb2",
+      "bytes": 887788
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c54fd3bb4c8828926dc2486f3fb688a4.ctex",
+      "sha256": "84b5a1c01b2abef0d2a3ddca21c75b69d5933efc013f8e7c7891faef5fe19a76",
+      "bytes": 931252
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c7dcc690106d9a45766f9e2fd8e23a3d.ctex",
+      "sha256": "2f9e302c8a6146ee32ea467081215d1794c969abc6574ff5d94b23adb6530db0",
+      "bytes": 1059656
+    },
+    {
+      "path": "res://.godot/imported/depth.png-d0b60c78a7ab99c9dc313dc481f397ea.ctex",
+      "sha256": "4dcb63f731f1d25386cd8ae47ec50864b5be0ba3796ab6a506e5f15156fb3089",
+      "bytes": 997838
+    },
+    {
+      "path": "res://.godot/imported/depth.png-df0854fbab12bf09384b1a871ed7a872.ctex",
+      "sha256": "933cf9ed2572d6903dce7c1ea7575c45380bfe089596ce38e0bac88e3593a9ca",
+      "bytes": 1020288
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f096799895181e7743eaf484ac15c449.ctex",
+      "sha256": "e3a76f2ed052005ff9c223f2c33476274eb8b43d29ef601a11e6ab9e4c9364e8",
+      "bytes": 1525464
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f5a1e4e24a4ed351e9b09cfd8f1f0235.ctex",
+      "sha256": "8ecef21b6ca893a9a25ee8e4bb0919a76e5dbdd0fefe6764249d971e3a3250cf",
+      "bytes": 1070658
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f7bc156755b0f3f391ffa2935b86f025.ctex",
+      "sha256": "3979fb75c42e74e3b2189cd859626fe95e689528a7311058b8eaa7034388f11f",
+      "bytes": 1117508
+    },
+    {
+      "path": "res://.godot/imported/depth.png-fb85ac083fca45ad3cd05d309cc23051.ctex",
+      "sha256": "685b171ee714f0cfea58625e2a221eddd6633dcf507415f40367ab895da39eb8",
+      "bytes": 1497732
+    },
+    {
+      "path": "res://.godot/imported/normal.png-090b43bcd7a152c5e23d99d6c4900521.s3tc.ctex",
+      "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-114d878f7bc544a8f6734342cd1c31ed.s3tc.ctex",
+      "sha256": "8991bfcf1d5f1b9d4ca4655ecd778bb657c538168bd7f21ac2cb821551d27b95",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-334271dc19c2d25fe4f27f329b1e6b0f.s3tc.ctex",
+      "sha256": "81310226cf8de751adb31feae076fcfd8a9a22c0fcd5227febd0d2a23bc31580",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-405f8b83ef0a2223de2aebe6f1f1ef3b.s3tc.ctex",
+      "sha256": "7e9487a8a75044db732b8f5ba2f62c4f5abd01bc261e25f57a0779bef8877606",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4603801f9d6cbcf7f0f6ed09a3cee353.s3tc.ctex",
+      "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4a3c78600d499eec492824ed3aa2fd2b.s3tc.ctex",
+      "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-638f554f03bcc89dad5f3be4e4095298.s3tc.ctex",
+      "sha256": "639c3dab62585f16f0a85a922a944b05577e9387ed1ddd9e761fe1349f3fd646",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-733cfb16c34ecbda2dde6a9211c2eee8.s3tc.ctex",
+      "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-76d061b09ccb47aeb7c35be8797c1fb0.s3tc.ctex",
+      "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-77f90aa189c817f354a9f527a20de949.s3tc.ctex",
+      "sha256": "ed193ee6b21012ffb6180b3c8a5adc4a5e93d612ee218aab40a87bf5f9c22e03",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7d906300261371510a4f8afa9ca1cd02.s3tc.ctex",
+      "sha256": "4dc368b473cce94194feb76cfae1379a20d1402a235236c8361fa7b741651fa0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-8036586294d246bd6bc9d887a1323ab5.s3tc.ctex",
+      "sha256": "ab3f43fbc12433087c67a3b5502dfc4600d28972e5704baf22f615dac7ad464c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-87636e8925189778740ee8f8d294386e.s3tc.ctex",
+      "sha256": "ff18f4f3487f9af3b98950bdc5b9da6d009a1234d03bb08e33af1868d25a6587",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-918dab1c9ff5149828eeeca1ffee3460.s3tc.ctex",
+      "sha256": "938d2156ab1626af4cac052f86e38f52bbf79985615412a045e3c47146f4bde4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a90093f53b13ef2fe1a369712598ed85.s3tc.ctex",
+      "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a9c19ef2567adb47e7ce88bc1ffc8f09.s3tc.ctex",
+      "sha256": "52cddc2dc04ac5d2fb2f5164e8de5b4b5f1829728de04a6320458efcc79a056a",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/normal.png-aa21839330cacb75ab5a6ff76c6ec487.s3tc.ctex",
+      "sha256": "26f8edad88fe9acb3c855826ab682f52fc42bd6d4f6a63ba7766515e52e1c1c1",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/normal.png-d9e3eeba94e94635c4a040e92d18a800.s3tc.ctex",
+      "sha256": "7b6e952e40f50df810d099735051d74f8ae5592fdf25d2c9593bcbf3ccc1a6d0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-113151873aae447f3930daf361631bf8.bptc.ctex",
+      "sha256": "2341d645423087056ebd7e0193c396d43a29ec888a7b1908af7250d1bd907d35",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-2b345f852065dab752ddcb2eaa0dd890.bptc.ctex",
+      "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-2dfc47b5227fd742a73691b2cb62b75c.bptc.ctex",
+      "sha256": "fbfb878861211d582c2208ef422a7d6dde3767ab8f53646bc3e80eafdabb77aa",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-3b5ce08220afef8c2ed5e1412e1be543.bptc.ctex",
+      "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-46657a940b00bd721a0fa5d89cfbd69e.bptc.ctex",
+      "sha256": "0643539666c1659b4c4c72f8bd61b1212155fd3574af83e5ff1ec11ccb7ec35d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-4e8c06e30cd5b087a1d92e01920fa972.bptc.ctex",
+      "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-4f52999ad79316185365a167e8cf3813.bptc.ctex",
+      "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-516fdaf79c7a7072c5f449ef32797145.bptc.ctex",
+      "sha256": "536ef82e52bcef93e8e8b2c26c718142aa33de3ef903fe83600c130d13d39dab",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-6bf1044e75b9c5e036c2f9fbcd429cfc.bptc.ctex",
+      "sha256": "e3bbd37b5dcd8236bd40bdb4764d26d63600b0ed331160d520f051c7f9149822",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-85a786754b30f5c8f4b990752f32032f.bptc.ctex",
+      "sha256": "22ae67154205ca8e12a829702cfb618113d57e4138d5d6fd9bd33135a73014e5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-8d97d0cdeb8f0895ae1416ddd27b09d7.bptc.ctex",
+      "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-9535db124ab17b3958f78c01c5730534.bptc.ctex",
+      "sha256": "4ebad1f979fa81924858a1c6f6f60f8242302ab864e4980f79fc49a7fe4027f3",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a4edc5e6ff95ae19a477c5cd1e94e3be.bptc.ctex",
+      "sha256": "27f17ff81543f4a710beaf6b30829838f5e1e20789e320cb287ca892ab255a7e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a7485f8ac1a9f4b4be303f9a423f07e6.bptc.ctex",
+      "sha256": "a7c0a5e40a2c7557ed36fd04fffc1a08a7be1376454a73153fcb344f3bbab44b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a9997cd12aeed18c762c59fc1c69888d.bptc.ctex",
+      "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-af7c5057f588283bcf283e4ffcada5fc.bptc.ctex",
+      "sha256": "7334c26d29d022740d607cd63504cbbb0fc3cfca1a90eefab50008a975bda020",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d6f143b8ed56bb6c299aba276ba071ab.bptc.ctex",
+      "sha256": "1ab2959490a487a4370db07d39da626147ceaa2cf7562053d07cc16ec5cc4db8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-f373ea9f2cfc8ed621582f3594832f75.bptc.ctex",
+      "sha256": "3a885d5b1ce932634848396ab42f8767516a403df7fffd755bc807375f299fe5",
+      "bytes": 1398180
+    }
+  ],
+  "editor_rewrites": [
+    {
+      "path": "default_bus_layout.tres",
+      "staged_sha256": "da05dae63264a412f7990ca5054650bf85bbc10a83f29f771f636568655c3114",
+      "post_import_sha256": "b213f4672c2912ab956ad5df167194cdea817e0c4739f8f494c10a0a0c4bc765"
+    }
+  ],
+  "tests": {
+    "arena_default": 27,
+    "gunplay_arsenal": 15,
+    "preparation": 4
+  },
+  "limitations": [
+    "Initial export reached route but reported null default sniper projectile profile; explicit default subresource fixed export, rerun clean. No tuning changed.",
+    "Godot normalized default audio bus resource in isolated editor import; original game file unchanged. Audio equivalence not tested.",
+    "Steel and wood are world-triplanar review overrides without anisotropy on nonmetric CSG; native library preserved.",
+    "Six materials applied, depth loaded for validation but not sampled. No bots, networking, streaming or active combat benchmark.",
+    "Local review export only, production presets and git exclude candidate assets."
+  ]
+}

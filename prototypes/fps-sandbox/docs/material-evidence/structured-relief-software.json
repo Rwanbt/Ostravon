@@ -1,0 +1,314 @@
+{
+  "assertions_godot": 174,
+  "captures": {
+    "brick_red_master": {
+      "sha256": "bbfe863a3a7c1d7ce58fc46052f91ca4ec58e327055148592bb9ec90a0d1bd9c"
+    },
+    "brick_red_master_pom": {
+      "sha256": "39078b58b9fe5eeab8eba080270d9a50dce48b7cb5ce2656aa8e45ccea58a286"
+    },
+    "brick_red_relief": {
+      "mean_absolute_rgb_difference_vs_master": [
+        9.091848958333333,
+        5.5958203125,
+        3.6625911458333333
+      ],
+      "sha256": "4101abb3ef391e14d05d65fc3a8514a7f4c5d6bd59ce259739482619c4b69611"
+    },
+    "brick_red_relief_pom": {
+      "mean_absolute_rgb_difference_vs_master": [
+        8.740611979166667,
+        5.170221354166666,
+        3.3059114583333336
+      ],
+      "sha256": "4217a863edfb1075fee0e6da9fc75d18970ced536a48eda37b74855c251a5bf6"
+    },
+    "cobble_stone_master": {
+      "sha256": "ff0716b6ae6b5494fcaeaef53f00805c239c783dd13435dd3f524c34aa16da82"
+    },
+    "cobble_stone_master_pom": {
+      "sha256": "accf8b4658eed0775b38715f1d77c7f522427c073f374ecc336c9825771759b1"
+    },
+    "cobble_stone_relief": {
+      "mean_absolute_rgb_difference_vs_master": [
+        2.8259375,
+        2.6105338541666665,
+        2.293203125
+      ],
+      "sha256": "29b8733fe5f1e06684dd837ba5a21069a9f9caf1f2d695021e4499d7b8958481"
+    },
+    "cobble_stone_relief_pom": {
+      "mean_absolute_rgb_difference_vs_master": [
+        2.7637760416666666,
+        2.5300390625,
+        2.1801692708333333
+      ],
+      "sha256": "ac2ef84b5b9e5205514cec718b98531e2769f8eb56d92d4bbf5b7c7cb06c63bc"
+    }
+  },
+  "materials": {
+    "brick_red": {
+      "area_cm2_min_mean_max": [
+        107.02435661764699,
+        119.34498745787383,
+        130.22786458333348
+      ],
+      "center_height_mm_min_max": [
+        8.054893335976367,
+        10.829683008860284
+      ],
+      "elements": 160,
+      "manifest": {
+        "base_manifest_sha256": "3aec6f20ff04d98a7d590d59b25161aa7f5e597335c0d3257c20263315db1027",
+        "contract": "structured-relief-study-v1",
+        "files": {
+          "albedo.png": "c9d78d0159effdfaffbc9335f4528aad032822b697c97fe6f8aa6d4eb37373e8",
+          "depth.png": "d1191c8d14b6623df706ea137f28bb98329bec16034950dd290f2c221490a571",
+          "height16.png": "6a2a8fe3a1379507e09e6d3ba1a87cdb0eb83ea68b570ec551cc8d5a68de00bd",
+          "mask.png": "9f68f0d9b8e84747759d65f8ff22ecd8296c9b7286454201cfc3cafb42078243",
+          "normal.png": "4cc40f2f8e462526fe3c230332ecc7e676ffd2b6c7c97c0b2771c4966a345969",
+          "orm.png": "b315c42bc5c9cde85eab68f68e0d9ff839ad0f3222a9917b4ea8c628096dbda4"
+        },
+        "id": "brick_red",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.00784313725490196,
+              "gradient_edge_p95": 0.027450980392156862,
+              "gradient_interior_p95": 0.023529411764705882,
+              "gradient_ratio": 1.1666666666666667,
+              "interior_p95": 0.0196078431372549,
+              "ratio": 0.4
+            },
+            "y": {
+              "edge_p95": 0.00784313725490196,
+              "gradient_edge_p95": 0.027450980392156862,
+              "gradient_interior_p95": 0.054901960784313725,
+              "gradient_ratio": 0.5,
+              "interior_p95": 0.03529411764705882,
+              "ratio": 0.2222222222222222
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.043137254901960784,
+              "gradient_ratio": 0.36363636363636365,
+              "interior_p95": 0.043137254901960784,
+              "ratio": 0.09090909090909091
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.1843137254901961,
+              "gradient_ratio": 0.0425531914893617,
+              "interior_p95": 0.1568627450980392,
+              "ratio": 0.025
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.023529411764705882,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.07450980392156863,
+              "gradient_ratio": 0.3157894736842105,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.42857142857142855
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.17254901960784313,
+              "gradient_ratio": 0.06818181818181818,
+              "interior_p95": 0.13333333333333333,
+              "ratio": 0.11764705882352941
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.00784313725490196,
+              "gradient_interior_p95": 0.011764705882352941,
+              "gradient_ratio": 0.6666666666666666,
+              "interior_p95": 0.011764705882352941,
+              "ratio": 0.3333333333333333
+            },
+            "y": {
+              "edge_p95": 0.0,
+              "gradient_edge_p95": 0.0,
+              "gradient_interior_p95": 0.027450980392156862,
+              "gradient_ratio": 0.0,
+              "interior_p95": 0.03137254901960784,
+              "ratio": 0.0
+            }
+          }
+        },
+        "provisional_seam_gate": true,
+        "qualification": "procedural relief study, not measured or qualified realism",
+        "relief_m": 0.012,
+        "schema_version": 1,
+        "seed": 17322,
+        "size": [
+          1024,
+          1024
+        ],
+        "status": "offline_candidate",
+        "strength": 1.0,
+        "tile_meters": [
+          1.6,
+          1.6
+        ],
+        "tool_hashes": {
+          "build_structured_relief.py": "16cf6e46a3f23ea04990eccc500d7cfe5eccde7a212c064ea3d832eb59dd315d",
+          "original_pbr.py": "f3bc6f0e06c510999381c8177ca32b37594f12a194039fb31e5c2b5449de641a",
+          "original_recipes.py": "d584ac8cfd7e3c4a0f51469fa51062e7bf8590ead52ae060602e1ef2cd43f905",
+          "prepare_native_4k.py": "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1",
+          "structured_pavers.py": "07c0efbd7f5073f8a90dfe818141138eecc3ccafbe4be3257f44ab4800b87182",
+          "structured_relief.py": "5f3282dadca4a7c8229dad8ec711f11b080e17134d485f807f787d61dc9c7282"
+        },
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "protected_corridor_min_width_m": 0.0076,
+      "staged_revision": "relief_170f6eda42b6"
+    },
+    "cobble_stone": {
+      "area_cm2_min_mean_max": [
+        177.38511029411768,
+        193.7082864200368,
+        208.83463541666657
+      ],
+      "center_height_mm_min_max": [
+        12.200360266416675,
+        15.916146976019618
+      ],
+      "elements": 100,
+      "manifest": {
+        "base_manifest_sha256": "d423c33383a0a0368f68512e5e84eabe9b88170e16ff498ebd57c44830f49f44",
+        "contract": "structured-relief-study-v1",
+        "files": {
+          "albedo.png": "b4f85a2a4193c27fcdbffb48d3bdb76362004ae6ab858927abdaf3739ad510a2",
+          "depth.png": "58f278b2cfe2894d8ed412363b666912804771dbfb1a08d039a29acd28d1dac5",
+          "height16.png": "2d19cc72b578cf69370678695ed43fc829beda8cf1bda7cfc232e4c821d70de0",
+          "mask.png": "ed578dafdd26b800ea99c5fcbd442dfc3023e2a7de1a9fda322f625c14654a3e",
+          "normal.png": "2949567eea2dcd97de363f3ecb6b34fa8978c37e8a08be5f6f7a5e04e08a3458",
+          "orm.png": "c1a44b755b271e2914015a752f58bc1c21647839c877a230a3083b0d9d03a4ef"
+        },
+        "id": "cobble_stone",
+        "metrics": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.027450980392156862,
+              "gradient_ratio": 0.5714285714285714,
+              "interior_p95": 0.0196078431372549,
+              "ratio": 0.2
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.027450980392156862,
+              "gradient_ratio": 0.5714285714285714,
+              "interior_p95": 0.0196078431372549,
+              "ratio": 0.2
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.0196078431372549,
+              "gradient_interior_p95": 0.047058823529411764,
+              "gradient_ratio": 0.4166666666666667,
+              "interior_p95": 0.058823529411764705,
+              "ratio": 0.06666666666666667
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.047058823529411764,
+              "gradient_ratio": 0.3333333333333333,
+              "interior_p95": 0.054901960784313725,
+              "ratio": 0.07142857142857142
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.054901960784313725,
+              "gradient_interior_p95": 0.12549019607843137,
+              "gradient_ratio": 0.4375,
+              "interior_p95": 0.08235294117647059,
+              "ratio": 0.6666666666666666
+            },
+            "y": {
+              "edge_p95": 0.047058823529411764,
+              "gradient_edge_p95": 0.058823529411764705,
+              "gradient_interior_p95": 0.12156862745098039,
+              "gradient_ratio": 0.4838709677419355,
+              "interior_p95": 0.08235294117647059,
+              "ratio": 0.5714285714285714
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 0.25
+            },
+            "y": {
+              "edge_p95": 0.00392156862745098,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 0.25
+            }
+          }
+        },
+        "provisional_seam_gate": true,
+        "qualification": "procedural relief study, not measured or qualified realism",
+        "relief_m": 0.018,
+        "schema_version": 1,
+        "seed": 28720,
+        "size": [
+          1024,
+          1024
+        ],
+        "status": "offline_candidate",
+        "strength": 1.0,
+        "tile_meters": [
+          1.6,
+          1.6
+        ],
+        "tool_hashes": {
+          "build_structured_relief.py": "16cf6e46a3f23ea04990eccc500d7cfe5eccde7a212c064ea3d832eb59dd315d",
+          "original_pbr.py": "f3bc6f0e06c510999381c8177ca32b37594f12a194039fb31e5c2b5449de641a",
+          "original_recipes.py": "d584ac8cfd7e3c4a0f51469fa51062e7bf8590ead52ae060602e1ef2cd43f905",
+          "prepare_native_4k.py": "1cc30a34f8325f64203b16516266851c3e4ce8235628fcd2586b2879f6255bd1",
+          "structured_pavers.py": "07c0efbd7f5073f8a90dfe818141138eecc3ccafbe4be3257f44ab4800b87182",
+          "structured_relief.py": "5f3282dadca4a7c8229dad8ec711f11b080e17134d485f807f787d61dc9c7282"
+        },
+        "tool_versions": {
+          "numpy": "2.5.4",
+          "pillow": "13.0.0"
+        }
+      },
+      "protected_corridor_min_width_m": 0.0076,
+      "staged_revision": "relief_f4248a64d926"
+    }
+  },
+  "qualification": "original procedural relief study; no measured scan, photorealism or RTX benchmark",
+  "renderer": "Godot 4.7.2 Forward+ software Vulkan llvmpipe LLVM 21.1.8",
+  "resolution": [
+    320,
+    240
+  ],
+  "tests_python": 3
+}

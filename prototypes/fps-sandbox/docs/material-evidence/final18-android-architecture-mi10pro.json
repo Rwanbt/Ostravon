@@ -1,0 +1,963 @@
+{
+  "qualification": "Physical Android native PBR architecture scene, moving camera only; no full gameplay, no iOS test",
+  "runtime": {
+    "adapter": "Adreno (TM) 650",
+    "bins": [
+      {
+        "end_seconds": 5.0206,
+        "frames": 223,
+        "max_ms": 100.919,
+        "memory": {
+          "engine_static_bytes": 42138118,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 0,
+        "p50_ms": 22.231,
+        "p95_ms": 22.598,
+        "p99_ms": 23.087
+      },
+      {
+        "end_seconds": 10.021139,
+        "frames": 225,
+        "max_ms": 22.855,
+        "memory": {
+          "engine_static_bytes": 42143706,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 5,
+        "p50_ms": 22.234,
+        "p95_ms": 22.356,
+        "p99_ms": 22.464
+      },
+      {
+        "end_seconds": 15.000373,
+        "frames": 224,
+        "max_ms": 22.831,
+        "memory": {
+          "engine_static_bytes": 42164470,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 10,
+        "p50_ms": 22.222,
+        "p95_ms": 22.35,
+        "p99_ms": 22.511
+      },
+      {
+        "end_seconds": 20.001578,
+        "frames": 225,
+        "max_ms": 22.998,
+        "memory": {
+          "engine_static_bytes": 42174730,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 15,
+        "p50_ms": 22.224,
+        "p95_ms": 22.375,
+        "p99_ms": 22.68
+      },
+      {
+        "end_seconds": 25.002598,
+        "frames": 225,
+        "max_ms": 24.422,
+        "memory": {
+          "engine_static_bytes": 42189286,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 20,
+        "p50_ms": 22.23,
+        "p95_ms": 22.41,
+        "p99_ms": 23.354
+      },
+      {
+        "end_seconds": 30.004293,
+        "frames": 225,
+        "max_ms": 23.22,
+        "memory": {
+          "engine_static_bytes": 42191002,
+          "engine_texture_bytes": 174738944,
+          "engine_video_bytes": 214782400
+        },
+        "nominal_start_seconds": 25,
+        "p50_ms": 22.235,
+        "p95_ms": 22.412,
+        "p99_ms": 22.553
+      }
+    ],
+    "captures": [
+      {
+        "file": "start.png",
+        "path_phase": 0.0,
+        "resolution": [
+          2340,
+          1080
+        ],
+        "saved": true,
+        "sha256": "6cd509ed8353bc9481c5a21fe10731f918327d9fbebfad9e0f514928ba8a6ea8"
+      },
+      {
+        "file": "end.png",
+        "path_phase": 0.5,
+        "resolution": [
+          2340,
+          1080
+        ],
+        "saved": true,
+        "sha256": "13858b46ce0a4207deb23b736c353bab115c9de53552decf8457670059af6a76"
+      }
+    ],
+    "completed": true,
+    "drawn_frames": 1347,
+    "driver": "vulkan",
+    "fps_cap": 60,
+    "frame_statistics": {
+      "frames": 1347,
+      "max_ms": 100.919,
+      "p50_ms": 22.228,
+      "p95_ms": 22.41,
+      "p99_ms": 22.788
+    },
+    "geometry_counts": {
+      "aluminum_painted": 4,
+      "asphalt_road": 1,
+      "brick_red": 2,
+      "carbon_composite": 4,
+      "cobble_stone": 2,
+      "concrete_rough": 2,
+      "concrete_smooth": 2,
+      "fabric_technical": 4,
+      "grass_ground": 1,
+      "leather": 4,
+      "plaster_aged": 2,
+      "rock_natural": 1,
+      "sand_dry": 1,
+      "soil_dry": 1,
+      "steel_corroded": 4,
+      "steel_plate": 4,
+      "technical_polymer": 4,
+      "wood_oak": 4
+    },
+    "metric_profiles": {
+      "aluminum_painted": [
+        0.5,
+        "organic",
+        1024
+      ],
+      "asphalt_road": [
+        3.0,
+        "organic",
+        1024
+      ],
+      "brick_red": [
+        1.6,
+        "structured",
+        2048
+      ],
+      "carbon_composite": [
+        0.2,
+        "directional",
+        1024
+      ],
+      "cobble_stone": [
+        1.6,
+        "structured",
+        2048
+      ],
+      "concrete_rough": [
+        1.23,
+        "organic",
+        1024
+      ],
+      "concrete_smooth": [
+        2.08,
+        "organic",
+        1024
+      ],
+      "fabric_technical": [
+        0.1,
+        "directional",
+        1024
+      ],
+      "grass_ground": [
+        2.51,
+        "organic",
+        1024
+      ],
+      "leather": [
+        0.35,
+        "organic",
+        1024
+      ],
+      "plaster_aged": [
+        2.0,
+        "organic",
+        1024
+      ],
+      "rock_natural": [
+        2.38,
+        "organic",
+        1024
+      ],
+      "sand_dry": [
+        1.5,
+        "organic",
+        1024
+      ],
+      "soil_dry": [
+        4.0,
+        "organic",
+        1024
+      ],
+      "steel_corroded": [
+        2.0,
+        "organic",
+        1024
+      ],
+      "steel_plate": [
+        0.5,
+        "directional",
+        1024
+      ],
+      "technical_polymer": [
+        1.0,
+        "organic",
+        1024
+      ],
+      "wood_oak": [
+        1.2,
+        "directional",
+        1024
+      ]
+    },
+    "model": "Mi 10 Pro",
+    "os": "Android",
+    "os_version": "33.V816.0.3.0.TJAEUXM",
+    "payload_bytes": 134219162,
+    "peak_memory": {
+      "engine_static_bytes": 49691489,
+      "engine_texture_bytes": 174738944,
+      "engine_video_bytes": 214782400
+    },
+    "qualification": "Static architectural Mobile scene, moving camera only; frame-post-draw intervals are not GPU execution time. All 72 textures resident; depth not sampled. Engine memory counters are not total device memory. No game, thermal soak or multiplayer qualification.",
+    "renderer": "mobile",
+    "resolution": [
+      2340,
+      1080
+    ],
+    "sampled_payload_bytes": 100664736,
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+    "texture_count": 72,
+    "textures": [
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "brick_red",
+        "map": "albedo.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "brick_red",
+        "map": "normal.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "brick_red",
+        "map": "orm.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "brick_red",
+        "map": "depth.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592405,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "cobble_stone",
+        "map": "albedo.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "cobble_stone",
+        "map": "normal.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "cobble_stone",
+        "map": "orm.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592432,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "cobble_stone",
+        "map": "depth.png",
+        "mip_levels": 12,
+        "payload_bytes": 5592405,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "plaster_aged",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "plaster_aged",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "plaster_aged",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "plaster_aged",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "concrete_smooth",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "concrete_smooth",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "concrete_smooth",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "concrete_smooth",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "concrete_rough",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "concrete_rough",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "concrete_rough",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "concrete_rough",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "asphalt_road",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "asphalt_road",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "asphalt_road",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "asphalt_road",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "soil_dry",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "soil_dry",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "soil_dry",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "soil_dry",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "rock_natural",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "rock_natural",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "rock_natural",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "rock_natural",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "sand_dry",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "sand_dry",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "sand_dry",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "sand_dry",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "grass_ground",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "grass_ground",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "grass_ground",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "grass_ground",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "steel_plate",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "steel_plate",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "steel_plate",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "steel_plate",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "steel_corroded",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "steel_corroded",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "steel_corroded",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "steel_corroded",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "aluminum_painted",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "aluminum_painted",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "aluminum_painted",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "aluminum_painted",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "carbon_composite",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "carbon_composite",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "carbon_composite",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "carbon_composite",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "technical_polymer",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "technical_polymer",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "technical_polymer",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "technical_polymer",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "wood_oak",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "wood_oak",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "wood_oak",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "wood_oak",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "leather",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "leather",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "leather",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "leather",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "fabric_technical",
+        "map": "albedo.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 28,
+        "format_name": "ETC2_RG11",
+        "id": "fabric_technical",
+        "map": "normal.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 35,
+        "format_name": "ASTC_4x4",
+        "id": "fabric_technical",
+        "map": "orm.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398128,
+        "sampled": true
+      },
+      {
+        "format": 0,
+        "format_name": "lossless",
+        "id": "fabric_technical",
+        "map": "depth.png",
+        "mip_levels": 11,
+        "payload_bytes": 1398101,
+        "sampled": false
+      }
+    ],
+    "wall_seconds": 30.004293
+  },
+  "host_samples": [
+    {
+      "elapsed_s": 0.22,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 18256
+    },
+    {
+      "elapsed_s": 6.33,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 334181
+    },
+    {
+      "elapsed_s": 12.52,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 328489
+    },
+    {
+      "elapsed_s": 18.74,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 328457
+    },
+    {
+      "elapsed_s": 25.04,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 327947
+    },
+    {
+      "elapsed_s": 31.12,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 327433
+    },
+    {
+      "elapsed_s": 37.56,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": null
+    }
+  ],
+  "runtime_sha256": "08b26fb0e644c6ee1153cec8dd73c872719c2473d0ee23914eda29174d34a48d",
+  "apk_sha256": "74ae394fe0d3a7edb5f6ffcebaf1cff6f2134979e51a6e04c6d4f3db7d82e266",
+  "apk_bytes": 148086211,
+  "signature_verified": true,
+  "preparation_plan_sha256": "91cea2082da8ee547b29041f36d4feaf01ca5c81fb6897a9c95d69dd18d408f9",
+  "probe_sha256": "356365d145ecbeb07c188ceabfd8a60bc123e14b9bf327f8b428bb1d4f70680c",
+  "limitations": [
+    "Single 30-second camera path, 47 static objects; depth resident but not sampled.",
+    "Frame post draw intervals, not GPU exclusive times. No physics, networking, streaming or actual mobile gameplay.",
+    "USB-connected, battery temperature only; no internal GPU die temperature.",
+    "ADB log line truncation prevented JSON polling, complete report and both captures recovered from app-private storage after exit.",
+    "App stopped, debug package only; no public distribution."
+  ]
+}

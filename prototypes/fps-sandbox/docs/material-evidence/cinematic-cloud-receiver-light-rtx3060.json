@@ -1,0 +1,23 @@
+{
+	"checks": {
+		"geometry_shadow": true,
+		"local_light_unchanged": true,
+		"solar_attenuation": true
+	},
+	"device": "NVIDIA GeForce RTX 3060",
+	"geometry": {
+		"baseline_mean_luma": 0.450980395078659,
+		"case": "cube_shadow_only",
+		"changed_fraction": 0.00725936889648438,
+		"lit_roi_dark_fraction": 0.0,
+		"lit_roi_mean_darkening": 0.0,
+		"lit_roi_pixels": 258952,
+		"max_delta": 0.23137255012989,
+		"pass": true,
+		"shadow_roi_dark_fraction": 1.0,
+		"shadow_roi_mean_darkening": 0.23137255012989,
+		"shadow_roi_pixels": 342
+	},
+	"lamp_max_delta": 0.0,
+	"solar_drop": 0.101960808038711
+}

@@ -1,0 +1,34 @@
+{
+  "qualification": "local image preparation diagnostic, not engine render or production qualification",
+  "archive": "Ostravon_Sources_Originales_20261211.zip",
+  "archive_sha256": "c0a3ff98f33910328cfe50ea9525253d034e7d36aab6128470659f3fe7454b45",
+  "archive_bytes": 8247105,
+  "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+  "source_resolution": [1254, 1254],
+  "source_extent_m_estimated": 0.4,
+  "plaster_source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+  "local_numpy_version": "2.3.5",
+  "canonical_raw_pixel_match": {"albedo": false, "normal": true, "orm": true, "depth": true, "mask": true, "height16": true},
+  "paving_1k": {
+    "texels_per_m": 640,
+    "albedo_max_seam_ratio": 1.0277777719138959,
+    "albedo_max_gradient_ratio": 1.019607840215459,
+    "mortar_unchanged_relative_to_local_reconstruction": true,
+    "microdetail_max_mm": 0.44989700160219726,
+    "microdetail_normal_max_seam_ratio": 0.7692307692307693,
+    "microdetail_normal_max_gradient_ratio": 0.6111109821057074,
+    "microdetail_normal_changed_fraction": 0.6764812469482422,
+    "normal_outside_solid_unchanged": true
+  },
+  "paving_2k_experiment": {
+    "texels_per_m": 1280,
+    "albedo_max_seam_ratio": 1.0256409257121377,
+    "albedo_max_gradient_ratio": 1.0392158294425162,
+    "albedo_sha256": "3b862d2faa75d07038007c64d7d72219ae6b9436254f2d318ee158f5c4483baa",
+    "note": "native recipe evaluation, no 2K runtime contract or engine qualification"
+  },
+  "worktree_transfer": "blocked: save_image could not associate current chat and browser tab",
+  "actual_bundle_staged_on_worktree": false,
+  "source_bundle_import_tests": "3 passed with synthetic fixtures",
+  "gpu_benchmark": false
+}

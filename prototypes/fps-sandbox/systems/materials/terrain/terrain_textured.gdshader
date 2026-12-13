@@ -1,0 +1,156 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D soil_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 soil_tint : source_color = vec4(1.0);
+uniform vec4 rock_tint : source_color = vec4(1.0);
+uniform vec4 sand_tint : source_color = vec4(1.0);
+uniform vec4 grass_tint : source_color = vec4(1.0);
+uniform vec4 tile_scales = vec4(0.25, 0.42, 0.67, 0.40);
+uniform vec4 normal_strengths = vec4(1.0);
+uniform vec4 roughness_factors = vec4(1.0);
+uniform vec4 metallic_factors = vec4(1.0);
+uniform vec2 slope_range = vec2(0.06, 0.32);
+uniform vec2 sand_range = vec2(-0.65, 0.55);
+uniform vec2 grass_range = vec2(-0.2, 1.15);
+uniform float wetness : hint_range(0.0, 1.0) = 0.0;
+uniform float macro_strength : hint_range(0.0, 1.0) = 0.14;
+// Optional natural breakup of existing automatic transition bands.
+// Painted coverage is unchanged; no new material texture fetches.
+uniform float patch_strength : hint_range(0.0, 1.0) = 0.0;
+// Optional multi-scale albedo breakup, including homogeneous/painted surfaces.
+// Material identity, paint, normal gradients and all PBR data remain unchanged.
+uniform float breakup_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float breakup_scale_m : hint_range(2.0, 64.0) = 8.0;
+varying vec3 terrain_world_position;
+varying vec3 terrain_world_normal;
+varying vec4 terrain_paint;
+
+float terrain_hash(vec2 p) {
+	vec3 h = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+	h += dot(h, h.yzx + 33.33);
+	return fract((h.x + h.y) * h.z);
+}
+
+float terrain_noise(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(terrain_hash(cell), terrain_hash(cell + vec2(1.0, 0.0)), f.x),
+		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), f.x), f.y);
+}
+
+float breakup_band(vec2 q, float pixel_footprint) {
+	float signal = 2.0 * smoothstep(0.12, 0.88, terrain_noise(q)) - 1.0;
+	return signal * (1.0 - smoothstep(0.15, 0.65, pixel_footprint));
+}
+
+float breakup_gain(vec2 p, float footprint) {
+	float frequency = 1.0 / clamp(breakup_scale_m, 2.0, 64.0);
+	vec2 q = p * frequency;
+	float broad = breakup_band(q + vec2(19.0, 43.0), footprint * frequency);
+	// Rotate only the noise domain (orthonormal basis), never the texture UVs.
+	vec2 secondary = vec2(dot(q, vec2(0.8, -0.6)), dot(q, vec2(0.6, 0.8)));
+	float medium = breakup_band(secondary * 2.7 + vec2(67.0, 11.0), footprint * frequency * 2.7);
+	return 1.0 + 0.42 * clamp(breakup_strength, 0.0, 1.0) * (0.7 * broad + 0.3 * medium);
+}
+
+// Keep weights identical to terrain_reference.gdshader and CPU fixture.
+vec4 terrain_weights(vec3 world_position, vec3 world_normal, vec4 paint, float footprint) {
+	float slope = 1.0 - clamp(normalize(world_normal).y, 0.0, 1.0);
+	float rock = smoothstep(slope_range.x, slope_range.y, slope);
+	float sand = (1.0 - smoothstep(sand_range.x, sand_range.y, world_position.y)) * (1.0 - rock);
+	float grass = smoothstep(grass_range.x, grass_range.y, world_position.y) * (1.0 - rock - sand);
+	vec4 automatic = vec4(1.0 - rock - sand - grass, rock, sand, grass);
+	if (patch_strength > 0.0) {
+		vec2 q = world_position.xz * 0.34;
+		float amplitude = patch_strength * (1.0 - smoothstep(0.25, 0.85, footprint * 0.34));
+		vec4 noise = vec4(terrain_noise(q), terrain_noise(q + vec2(31.0, 17.0)),
+			terrain_noise(q + vec2(61.0, 37.0)), terrain_noise(q + vec2(97.0, 53.0)));
+		automatic *= mix(vec4(1.0), mix(vec4(0.25), vec4(1.75), noise), amplitude);
+		automatic /= max(dot(automatic, vec4(1.0)), 0.0001);
+	}
+	paint = clamp(paint, vec4(0.0), vec4(1.0));
+	float coverage = dot(paint, vec4(1.0));
+	return automatic * (1.0 - min(coverage, 1.0)) + paint / max(coverage, 1.0);
+}
+
+// Original maps use OpenGL +Y (v down, tangent Y up). Convert to height
+// gradient along world X,+Z before blending; projection onto the actual
+// slope then keeps the neutral map neutral and avoids a tangent seam.
+vec2 planar_gradient(vec2 rg, float strength) {
+	vec2 xy = rg * 2.0 - 1.0;
+	float z = sqrt(max(1.0 - dot(xy, xy), 0.01));
+	return vec2(-xy.x, xy.y) * strength / z;
+}
+
+void vertex() {
+	terrain_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	terrain_world_normal = MODEL_NORMAL_MATRIX * NORMAL;
+	terrain_paint = COLOR;
+}
+
+void fragment() {
+	vec2 p = terrain_world_position.xz;
+	vec2 dx = dFdx(p);
+	vec2 dy = dFdy(p);
+	float footprint = max(length(dx), length(dy));
+	vec4 weights = terrain_weights(terrain_world_position, terrain_world_normal, terrain_paint, footprint);
+	// No fract() before sampling: continuous world UVs, explicit metric
+	// derivatives per layer and hardware repeat/mip filtering across chunks.
+	vec2 soil_uv = p * tile_scales.x;
+	vec2 rock_uv = p * tile_scales.y;
+	vec2 sand_uv = p * tile_scales.z;
+	vec2 grass_uv = p * tile_scales.w;
+	vec2 soil_dx = dx * tile_scales.x;
+	vec2 rock_dx = dx * tile_scales.y;
+	vec2 sand_dx = dx * tile_scales.z;
+	vec2 grass_dx = dx * tile_scales.w;
+	vec2 soil_dy = dy * tile_scales.x;
+	vec2 rock_dy = dy * tile_scales.y;
+	vec2 sand_dy = dy * tile_scales.z;
+	vec2 grass_dy = dy * tile_scales.w;
+	// Fixed budget: 4 layers x 3 textureGrad fetches.
+	vec3 color = textureGrad(soil_albedo, soil_uv, soil_dx, soil_dy).rgb * soil_tint.rgb * weights.x
+		+ textureGrad(rock_albedo, rock_uv, rock_dx, rock_dy).rgb * rock_tint.rgb * weights.y
+		+ textureGrad(sand_albedo, sand_uv, sand_dx, sand_dy).rgb * sand_tint.rgb * weights.z
+		+ textureGrad(grass_albedo, grass_uv, grass_dx, grass_dy).rgb * grass_tint.rgb * weights.w;
+	vec3 soil_pbr = textureGrad(soil_orm, soil_uv, soil_dx, soil_dy).rgb;
+	vec3 rock_pbr = textureGrad(rock_orm, rock_uv, rock_dx, rock_dy).rgb;
+	vec3 sand_pbr = textureGrad(sand_orm, sand_uv, sand_dx, sand_dy).rgb;
+	vec3 grass_pbr = textureGrad(grass_orm, grass_uv, grass_dx, grass_dy).rgb;
+	float occlusion = dot(weights, vec4(soil_pbr.r, rock_pbr.r, sand_pbr.r, grass_pbr.r));
+	float roughness = dot(weights, vec4(soil_pbr.g, rock_pbr.g, sand_pbr.g, grass_pbr.g) * roughness_factors);
+	float metal = dot(weights, vec4(soil_pbr.b, rock_pbr.b, sand_pbr.b, grass_pbr.b) * metallic_factors);
+	vec2 gradient = planar_gradient(textureGrad(soil_normal, soil_uv, soil_dx, soil_dy).rg, normal_strengths.x) * weights.x
+		+ planar_gradient(textureGrad(rock_normal, rock_uv, rock_dx, rock_dy).rg, normal_strengths.y) * weights.y
+		+ planar_gradient(textureGrad(sand_normal, sand_uv, sand_dx, sand_dy).rg, normal_strengths.z) * weights.z
+		+ planar_gradient(textureGrad(grass_normal, grass_uv, grass_dx, grass_dy).rg, normal_strengths.w) * weights.w;
+	vec3 base_normal = normalize(terrain_world_normal);
+	vec3 world_gradient = vec3(gradient.x, 0.0, gradient.y);
+	world_gradient -= base_normal * dot(base_normal, world_gradient);
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(base_normal - world_gradient), 0.0)).xyz);
+	float macro_noise = mix(terrain_noise(p * 0.23), 0.5, smoothstep(0.25, 0.85, footprint * 0.23));
+	float patch_noise = mix(terrain_noise(p * 1.7 + vec2(17.0, 9.0)), 0.5, smoothstep(0.25, 0.85, footprint * 1.7));
+	color *= 1.0 + (macro_noise * 2.0 - 1.0) * clamp(macro_strength, 0.0, 1.0);
+	if (breakup_strength > 0.0) {
+		color *= breakup_gain(p, footprint);
+	}
+	float local_wet = clamp(wetness, 0.0, 1.0) * mix(0.35, 1.0,
+		1.0 - smoothstep(-0.45, 0.9, terrain_world_position.y + (patch_noise - 0.5) * 0.4));
+	ALBEDO = color * mix(1.0, 0.58, local_wet * (1.0 - metal));
+	ROUGHNESS = mix(roughness, min(roughness, 0.28), local_wet);
+	METALLIC = metal;
+	AO = occlusion;
+}

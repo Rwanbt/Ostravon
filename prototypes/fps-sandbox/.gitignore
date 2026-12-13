@@ -1,6 +1,13 @@
 # Godot 4+ specific ignores
 .godot/
+/.local_profiles/
 /android/
 # Local session handoff, never committed
 HANDOFF.local.md
 /build_info.json
+
+# Local-only reviewed candidate runtime library; not release-approved.
+/assets/materials/runtime_candidates/
+/runtime_manifest.json
+
+/assets/materials/realism_review/

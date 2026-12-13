@@ -1,0 +1,165 @@
+{
+  "qualification": "Physical Android 60-second animated gallery, separate signed debug package, not gameplay or sustained thermal qualification",
+  "runtime": {
+    "adapter": "Adreno (TM) 650",
+    "bins": [
+      {
+        "elapsed_seconds": 10.004489,
+        "engine_static_bytes": 41189649,
+        "engine_video_bytes": 204826688,
+        "frames": 451,
+        "max_ms": 23.012,
+        "p50_ms": 22.222,
+        "p95_ms": 22.517,
+        "p99_ms": 22.868
+      },
+      {
+        "elapsed_seconds": 20.025311,
+        "engine_static_bytes": 41190645,
+        "engine_video_bytes": 204826688,
+        "frames": 451,
+        "max_ms": 23.516,
+        "p50_ms": 22.222,
+        "p95_ms": 22.521,
+        "p99_ms": 22.865
+      },
+      {
+        "elapsed_seconds": 30.047179,
+        "engine_static_bytes": 41191561,
+        "engine_video_bytes": 204826688,
+        "frames": 451,
+        "max_ms": 22.686,
+        "p50_ms": 22.222,
+        "p95_ms": 22.387,
+        "p99_ms": 22.508
+      },
+      {
+        "elapsed_seconds": 40.068583,
+        "engine_static_bytes": 41192501,
+        "engine_video_bytes": 204826688,
+        "frames": 451,
+        "max_ms": 22.757,
+        "p50_ms": 22.23,
+        "p95_ms": 22.461,
+        "p99_ms": 22.658
+      },
+      {
+        "elapsed_seconds": 50.090746,
+        "engine_static_bytes": 41193465,
+        "engine_video_bytes": 204826688,
+        "frames": 451,
+        "max_ms": 23.817,
+        "p50_ms": 22.223,
+        "p95_ms": 22.363,
+        "p99_ms": 22.46
+      },
+      {
+        "elapsed_seconds": 60.000834,
+        "engine_static_bytes": 41194381,
+        "engine_video_bytes": 204826688,
+        "frames": 446,
+        "max_ms": 22.577,
+        "p50_ms": 22.222,
+        "p95_ms": 22.373,
+        "p99_ms": 22.461
+      }
+    ],
+    "completed": true,
+    "frames": 2701,
+    "model": "Mi 10 Pro",
+    "peak_engine_static_bytes": 41194381,
+    "qualification": "60s animated material gallery at 60 FPS cap; not a mobile game or thermal stress benchmark",
+    "renderer": "mobile",
+    "resolution": [
+      2340,
+      1080
+    ],
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+    "target_fps": 60,
+    "wall_seconds": 60.001025
+  },
+  "host_samples": [
+    {
+      "elapsed_s": 0.39,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 19954
+    },
+    {
+      "elapsed_s": 8.62,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 291092
+    },
+    {
+      "elapsed_s": 16.76,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 283002
+    },
+    {
+      "elapsed_s": 24.88,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 282967
+    },
+    {
+      "elapsed_s": 33.01,
+      "battery_c": 30.5,
+      "thermal_status": 0,
+      "pss_kib": 282745
+    },
+    {
+      "elapsed_s": 41.16,
+      "battery_c": 30.6,
+      "thermal_status": 0,
+      "pss_kib": 282691
+    },
+    {
+      "elapsed_s": 49.29,
+      "battery_c": 30.6,
+      "thermal_status": 0,
+      "pss_kib": 282687
+    },
+    {
+      "elapsed_s": 57.42,
+      "battery_c": 30.7,
+      "thermal_status": 0,
+      "pss_kib": 282863
+    },
+    {
+      "elapsed_s": 65.56,
+      "battery_c": 30.7,
+      "thermal_status": 0,
+      "pss_kib": 282626
+    }
+  ],
+  "runtime_sha256": "53655db45e087c32146bc1d268f1527b65bde5f5c054c0939154e8f95c1d42ff",
+  "apk_sha256": "f11810f4f60d0daf69f7f20d571617260df1f7d3d1b2ab8dd0d62fd4c9d10ea1",
+  "apk_bytes": 148299723,
+  "signature_verified": true,
+  "preparation_rehearsal": {
+    "architecture": "arm64-v8a",
+    "contract": "local-android-review-preparation-v1",
+    "device_executed": false,
+    "export_executed": false,
+    "imported_files": 126,
+    "materials": 18,
+    "mobile_formats": 54,
+    "package": "org.ostravon.materialreview",
+    "probe_sha256": "c896b9e7f762c3f0e594745086674b722e69b742207a496ffe1d7183720514f8",
+    "qualification": "Prepared local review only; import/export/device validation pending; rights unverified",
+    "renderer": "mobile",
+    "runtime_maps": 72,
+    "schema_version": 1,
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53"
+  },
+  "preparation_tests": 4,
+  "limitations": [
+    "USB connected, battery at 100% and charging at initial observation; battery temperature only, no CPU/GPU die temperature available.",
+    "60 FPS cap requested; measured about 45 FPS. No game, streaming, POM or physics.",
+    "Host polling timed out before retrieving report, but complete app report recovered afterward from app-private storage and log confirmed completion.",
+    "APK update installed locally and app force-stopped after test; no public distribution.",
+    "No iOS or RTX4070 test."
+  ]
+}

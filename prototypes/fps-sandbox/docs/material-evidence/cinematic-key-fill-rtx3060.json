@@ -1,0 +1,522 @@
+{
+  "captures": [
+    {
+      "file": "view_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "b3464bbb7c0db2c17cd03a840cf361867dc9e8367ae318056c662d596933c5e4"
+    },
+    {
+      "file": "view_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "f22ba941418320b5fa48134e493f3e40d7aa9b2fad61bb59b6cc54b7a6ece5ea"
+    },
+    {
+      "file": "view_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e4088df85ba7fbd3554e7be9bb3d69b9b13f448e07460644c76e0998f7ec6630"
+    },
+    {
+      "file": "view_0_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "7aea4af1b7a29bbc80cc4f4eaac05dde46395b790b8146bd2b729cdd5afc54f0"
+    },
+    {
+      "file": "view_0_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e2144aeecc312e3785fd0ee45f427437fb2ef210e032496242258f78b127b3bc"
+    },
+    {
+      "file": "view_0_5.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "7f174b30110dec4441db979cb361578d8704cff145f62b531af3364cacedb1f3"
+    },
+    {
+      "file": "view_1_0.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "7b430fd22f9a55c18c70716d4e1774cff0e33117e3b2edc94e6fa80312c09696"
+    },
+    {
+      "file": "view_1_1.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "1439b99bbbee831de4c546036c3798180ea78b4b54d9e111662a57355c0d301c"
+    },
+    {
+      "file": "view_1_2.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "464e95cc1e1f9a6f29d43eea7cd1e8fa77e4e5d29308788aeebe479725b4d9f3"
+    },
+    {
+      "file": "view_1_3.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "019bd48a1c67fbd6b6838784ddd6d641d71001804af12e7e897a0abc6514b638"
+    },
+    {
+      "file": "view_1_4.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "0eddea46933d01dc0a9ff4449522f017cdf43c7856209f812210e30ed925ff32"
+    },
+    {
+      "file": "view_1_5.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "3b15a9cc7ef4362bda0f5900894c882bfbf1f0e2610d474bfd116cb2a86d5317"
+    },
+    {
+      "file": "overcast_bounce.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "95fe779158ad95ab6cabd731a83fa6feefa1e6dd8b9c396ed0da72596dfadb66"
+    },
+    {
+      "file": "overcast_reference.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "4682240d8b0e2032a9602e11f39623d8016b8100bd2146869493ec977f2c7121"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "patches": [
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 0
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.43723139166832,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375013709068298,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332166194916,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 0
+    },
+    {
+      "mode": 7,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231719493866,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.3750139772892,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332374811172,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 0
+    },
+    {
+      "mode": 8,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 0
+    },
+    {
+      "mode": 9,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.458893597126007,
+            "target": 0.458895111083984,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.393593400716782,
+            "target": 0.393594714403152,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.326756775379181,
+            "target": 0.326757884025574,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 0
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 0
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 1
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231600284576,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375013887882233,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332285404205,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1
+    },
+    {
+      "mode": 7,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.437231481075287,
+            "target": 0.437232856750488,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.375013798475266,
+            "target": 0.375014971494675,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.311332225799561,
+            "target": 0.311333193778992,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1
+    },
+    {
+      "mode": 8,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 1
+    },
+    {
+      "mode": 9,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.458894163370132,
+            "target": 0.458895111083984,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.393593907356262,
+            "target": 0.393594714403152,
+            "transmission": 1.0,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.326757192611694,
+            "target": 0.326757884025574,
+            "transmission": 1.0,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1
+    },
+    {
+      "mode": 0,
+      "state": {
+        "active": false,
+        "lights": 0,
+        "patches": []
+      },
+      "view": 1
+    },
+    {
+      "mode": 6,
+      "state": {
+        "active": true,
+        "lights": 3,
+        "patches": [
+          {
+            "energy": 0.063796728849411,
+            "target": 0.0635540246963501,
+            "transmission": 0.15,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.0547368451952934,
+            "target": 0.0545103399455547,
+            "transmission": 0.15,
+            "visible": 1.0
+          },
+          {
+            "energy": 0.0461951792240143,
+            "target": 0.0460133609175682,
+            "transmission": 0.15,
+            "visible": 1.0
+          }
+        ]
+      },
+      "view": 1,
+      "weather": 1
+    }
+  ],
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 5.88800001144409,
+      "p95_ms": 6.56899976730347,
+      "p99_ms": 6.64900016784668
+    },
+    {
+      "count": 60,
+      "mode": 6,
+      "p50_ms": 5.96600008010864,
+      "p95_ms": 6.72300004959106,
+      "p99_ms": 6.89400005340576
+    },
+    {
+      "count": 60,
+      "mode": 7,
+      "p50_ms": 5.74700021743774,
+      "p95_ms": 6.03499984741211,
+      "p99_ms": 6.22200012207031
+    },
+    {
+      "count": 60,
+      "mode": 8,
+      "p50_ms": 6.03200006484985,
+      "p95_ms": 6.94099998474121,
+      "p99_ms": 7.12400007247925
+    },
+    {
+      "count": 60,
+      "mode": 9,
+      "p50_ms": 5.51800012588501,
+      "p95_ms": 5.66499996185303,
+      "p99_ms": 6.35900020599365
+    },
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 6.07600021362305,
+      "p95_ms": 6.81300020217896,
+      "p99_ms": 7.27799987792969
+    }
+  ],
+  "metrics": [
+    {
+      "view": 0,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        113.686,
+        113.685,
+        113.606,
+        111.854,
+        111.854,
+        113.683
+      ],
+      "changed_pct": [
+        0.0,
+        0.0,
+        0.067,
+        52.117,
+        52.094,
+        0.0
+      ],
+      "restored_pct": 0.0
+    },
+    {
+      "view": 1,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        97.52,
+        100.408,
+        99.082,
+        89.729,
+        93.021,
+        97.544
+      ],
+      "changed_pct": [
+        0.0,
+        46.428,
+        63.066,
+        88.931,
+        86.263,
+        0.0
+      ],
+      "restored_pct": 0.0
+    }
+  ]
+}

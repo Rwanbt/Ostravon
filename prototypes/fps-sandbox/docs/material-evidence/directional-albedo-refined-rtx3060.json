@@ -1,0 +1,481 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "captures": [
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "carbon_composite_near_a.png",
+      "id": "carbon_composite",
+      "sha256": "4ad4efc88838f4afb7d6093374378984ee692962ea57d884ef54e1eae7acbc6f",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "carbon_composite_near_b.png",
+      "id": "carbon_composite",
+      "sha256": "1e83c793d9e7536d2616243076694bfbd3d21d6d97fe09a77a367395ad35f516",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "carbon_composite_near_control.png",
+      "id": "carbon_composite",
+      "sha256": "4ad4efc88838f4afb7d6093374378984ee692962ea57d884ef54e1eae7acbc6f",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "carbon_composite_wide_a.png",
+      "id": "carbon_composite",
+      "sha256": "2d56c8d378eab566a7d0e7dc3b5000a9b59217e705bf31f24212cb21764a4f46",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "carbon_composite_wide_b.png",
+      "id": "carbon_composite",
+      "sha256": "0d6b39e677d7d167f32ecad64b39585967ecede5040bf1d65004fd9a9f63371e",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "carbon_composite_wide_control.png",
+      "id": "carbon_composite",
+      "sha256": "2d56c8d378eab566a7d0e7dc3b5000a9b59217e705bf31f24212cb21764a4f46",
+      "side": "control",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "fabric_technical_near_a.png",
+      "id": "fabric_technical",
+      "sha256": "5f869eacde8939c266519873dd115ef445261cc54bad7a9e4714e3bf1d50cbad",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "fabric_technical_near_b.png",
+      "id": "fabric_technical",
+      "sha256": "a80c023ac21575b743a9e13dac6cff10c8b59e7c1010d7f37d47d0f6b5590926",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.043526, 1.063928, 0.174102)]",
+      "file": "fabric_technical_near_control.png",
+      "id": "fabric_technical",
+      "sha256": "5f869eacde8939c266519873dd115ef445261cc54bad7a9e4714e3bf1d50cbad",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "fabric_technical_wide_a.png",
+      "id": "fabric_technical",
+      "sha256": "244df4ea5e9532564827054066c427e287059b6908c9d12c6b1accc80b3a75de",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "fabric_technical_wide_b.png",
+      "id": "fabric_technical",
+      "sha256": "90086b3b27695a0f8496d91b58168c1d010269616a58278da3db7ccb2d769671",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.677064, 1.26666, 2.708255)]",
+      "file": "fabric_technical_wide_control.png",
+      "id": "fabric_technical",
+      "sha256": "244df4ea5e9532564827054066c427e287059b6908c9d12c6b1accc80b3a75de",
+      "side": "control",
+      "view": "wide"
+    }
+  ],
+  "complete": true,
+  "controls": [
+    {
+      "id": "carbon_composite",
+      "identical": true,
+      "view": "near"
+    },
+    {
+      "id": "carbon_composite",
+      "identical": true,
+      "view": "wide"
+    },
+    {
+      "id": "fabric_technical",
+      "identical": true,
+      "view": "near"
+    },
+    {
+      "id": "fabric_technical",
+      "identical": true,
+      "view": "wide"
+    }
+  ],
+  "input_manifest_sha256": "87f6e25da8bb5a83d197fa92aa6d8a0f46e8536097289bffb767c4f2ab9b927f",
+  "materials": [
+    {
+      "derived_albedo_sha256": "c3eadf14d4f2ffd2129e87ff232d68726a53dc31c9da0e4851ad6b3992b2dcf3",
+      "id": "carbon_composite",
+      "parent_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "parent_revision": "refinedrgb_9c4421a887be",
+      "review_manifest_sha256": "86760d0e4693ab9eb76b2cc1d17e6182b5ae86fbf073354ff5e52a71cebd0b86",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9"
+    },
+    {
+      "derived_albedo_sha256": "e5094d7e6d7421aad3eee259e1bd9b0ea23c4745c74b334f4bc546068fc66be7",
+      "id": "fabric_technical",
+      "parent_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "parent_revision": "refinedrgb_e91dd70d8359",
+      "review_manifest_sha256": "22735d1bb6cf76afb6d333c019eb029403e49bc6025938019a8b293025a0e6c8",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b"
+    }
+  ],
+  "renderer": "forward_plus",
+  "resolution": [
+    1280,
+    720
+  ],
+  "manifest_sha256": "59bbdbf5bbc016b5274a94be571791cb81254f3ac11fea6479571991c10f1c4d",
+  "cpu_review": {
+    "completed": true,
+    "materials": [
+      {
+        "broad_strength": 0.85,
+        "envelope_gain_cap": 0.15,
+        "envelope_strength": 0.75,
+        "files": {
+          "albedo.png": "c3eadf14d4f2ffd2129e87ff232d68726a53dc31c9da0e4851ad6b3992b2dcf3",
+          "depth.png": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb",
+          "height16.png": "0abf38b35159edeb5cba68159c791008fb797917c263549004af9cf35b35093d",
+          "normal.png": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d",
+          "original.png": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+          "orm.png": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+        },
+        "id": "carbon_composite",
+        "luma_delta_bound": 0.02996214416224236,
+        "medium_strength": 0.75,
+        "metrics": {
+          "broad_std_after": 0.00015622242122184817,
+          "broad_std_before": 0.0009589557623492248,
+          "envelope_cv_after": 0.06946790611088445,
+          "envelope_cv_before": 0.12530258758914037,
+          "fine_correlation": 0.99772829102736,
+          "fine_rms_ratio": 0.9828522461325911,
+          "max_luma_delta": 0.031749959274866346,
+          "max_mean_linear_rgb_drift": 1.8303080095913304e-06,
+          "mean_linear_rgb_after": [
+            0.05736939531050609,
+            0.054105695789533885,
+            0.04965265365980433
+          ],
+          "mean_linear_rgb_before": [
+            0.05736792663884749,
+            0.05410432760075188,
+            0.049650823351794736
+          ],
+          "medium_std_after": 0.0008944494562394503,
+          "medium_std_before": 0.002798020024073819,
+          "seams_after": {
+            "x": {
+              "edge_p95": 0.06274509803921569,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 0.5517241379310345,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 0.4848484848484848
+            },
+            "y": {
+              "edge_p95": 0.1803921568627451,
+              "gradient_edge_p95": 0.18823529411764706,
+              "gradient_interior_p95": 0.1411764705882353,
+              "gradient_ratio": 1.3333333333333333,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 1.3939393939393938
+            }
+          },
+          "seams_before": {
+            "x": {
+              "edge_p95": 0.06274509803921569,
+              "gradient_edge_p95": 0.06666666666666667,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 0.5862068965517241,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 0.4848484848484848
+            },
+            "y": {
+              "edge_p95": 0.17254901960784313,
+              "gradient_edge_p95": 0.1803921568627451,
+              "gradient_interior_p95": 0.1411764705882353,
+              "gradient_ratio": 1.2777777777777777,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 1.3333333333333333
+            }
+          }
+        },
+        "other_maps_byte_identical": true,
+        "parent_files": {
+          "albedo.png": "131dffc585a76d504844d80c73dbdddae83a0bbedf9dbd4c31ebfee0b508c63c",
+          "depth.png": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb",
+          "height16.png": "0abf38b35159edeb5cba68159c791008fb797917c263549004af9cf35b35093d",
+          "normal.png": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d",
+          "original.png": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+          "orm.png": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f"
+        },
+        "parent_manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+        "parent_revision": "refinedrgb_9c4421a887be",
+        "review_only": true,
+        "seams": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.06274509803921569,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.11372549019607843,
+              "gradient_ratio": 0.5517241379310345,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 0.4848484848484848
+            },
+            "y": {
+              "edge_p95": 0.1803921568627451,
+              "gradient_edge_p95": 0.18823529411764706,
+              "gradient_interior_p95": 0.1411764705882353,
+              "gradient_ratio": 1.3333333333333333,
+              "interior_p95": 0.12941176470588237,
+              "ratio": 1.3939393939393938
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.058823529411764705,
+              "gradient_edge_p95": 0.06274509803921569,
+              "gradient_interior_p95": 0.09411764705882353,
+              "gradient_ratio": 0.6666666666666666,
+              "interior_p95": 0.10588235294117647,
+              "ratio": 0.5555555555555556
+            },
+            "y": {
+              "edge_p95": 0.1450980392156863,
+              "gradient_edge_p95": 0.15156862745097985,
+              "gradient_interior_p95": 0.11764705882352941,
+              "gradient_ratio": 1.2883333333333287,
+              "interior_p95": 0.10588235294117647,
+              "ratio": 1.3703703703703705
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.027450980392156862,
+              "gradient_edge_p95": 0.03529411764705882,
+              "gradient_interior_p95": 0.043137254901960784,
+              "gradient_ratio": 0.8181818181818182,
+              "interior_p95": 0.043137254901960784,
+              "ratio": 0.6363636363636364
+            },
+            "y": {
+              "edge_p95": 0.054901960784313725,
+              "gradient_edge_p95": 0.06666666666666667,
+              "gradient_interior_p95": 0.054901960784313725,
+              "gradient_ratio": 1.2142857142857142,
+              "interior_p95": 0.043137254901960784,
+              "ratio": 1.2727272727272727
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.011764705882352941,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.01568627450980392,
+              "gradient_edge_p95": 0.01568627450980392,
+              "gradient_interior_p95": 0.01568627450980392,
+              "gradient_ratio": 1.0,
+              "interior_p95": 0.01568627450980392,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+        "strength": 1.0
+      },
+      {
+        "broad_strength": 0.85,
+        "envelope_gain_cap": 0.15,
+        "envelope_strength": 0.75,
+        "files": {
+          "albedo.png": "e5094d7e6d7421aad3eee259e1bd9b0ea23c4745c74b334f4bc546068fc66be7",
+          "depth.png": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3",
+          "height16.png": "29ceb9fce592b23bb2feaca7fefcaa966f97b8fdcd961d40bba0934145aee38d",
+          "normal.png": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d",
+          "original.png": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+          "orm.png": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+        },
+        "id": "fabric_technical",
+        "luma_delta_bound": 0.021658613550817385,
+        "medium_strength": 0.75,
+        "metrics": {
+          "broad_std_after": 0.00010103797388991746,
+          "broad_std_before": 0.0006455981789165617,
+          "envelope_cv_after": 0.057187075141448246,
+          "envelope_cv_before": 0.11472433220018564,
+          "fine_correlation": 0.9978066121357378,
+          "fine_rms_ratio": 0.9845964219838917,
+          "max_luma_delta": 0.023374962300343638,
+          "max_mean_linear_rgb_drift": 7.040277005126994e-07,
+          "mean_linear_rgb_after": [
+            0.04003480840705374,
+            0.03948959761333276,
+            0.03636567387326698
+          ],
+          "mean_linear_rgb_before": [
+            0.040034127908585716,
+            0.03948889358563225,
+            0.036365444310917615
+          ],
+          "medium_std_after": 0.00045499222904102175,
+          "medium_std_before": 0.001313362187516417,
+          "seams_after": {
+            "x": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.21568627450980393,
+              "gradient_interior_p95": 0.20784313725490197,
+              "gradient_ratio": 1.0377358490566038,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 1.0285714285714285
+            },
+            "y": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.19607843137254902,
+              "gradient_interior_p95": 0.22745098039215686,
+              "gradient_ratio": 0.8620689655172413,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 0.9473684210526315
+            }
+          },
+          "seams_before": {
+            "x": {
+              "edge_p95": 0.15294117647058825,
+              "gradient_edge_p95": 0.2235294117647059,
+              "gradient_interior_p95": 0.21176470588235294,
+              "gradient_ratio": 1.0555555555555556,
+              "interior_p95": 0.1411764705882353,
+              "ratio": 1.0833333333333335
+            },
+            "y": {
+              "edge_p95": 0.12941176470588237,
+              "gradient_edge_p95": 0.17647058823529413,
+              "gradient_interior_p95": 0.23137254901960785,
+              "gradient_ratio": 0.7627118644067796,
+              "interior_p95": 0.15294117647058825,
+              "ratio": 0.8461538461538461
+            }
+          }
+        },
+        "other_maps_byte_identical": true,
+        "parent_files": {
+          "albedo.png": "5e4fe7328e3d48c4977cf8d48d6a329ec57fb18128e29b43bd6a81fd71187110",
+          "depth.png": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3",
+          "height16.png": "29ceb9fce592b23bb2feaca7fefcaa966f97b8fdcd961d40bba0934145aee38d",
+          "normal.png": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d",
+          "original.png": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+          "orm.png": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d"
+        },
+        "parent_manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+        "parent_revision": "refinedrgb_e91dd70d8359",
+        "review_only": true,
+        "seams": {
+          "albedo.png": {
+            "x": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.21568627450980393,
+              "gradient_interior_p95": 0.20784313725490197,
+              "gradient_ratio": 1.0377358490566038,
+              "interior_p95": 0.13725490196078433,
+              "ratio": 1.0285714285714285
+            },
+            "y": {
+              "edge_p95": 0.1411764705882353,
+              "gradient_edge_p95": 0.19607843137254902,
+              "gradient_interior_p95": 0.22745098039215686,
+              "gradient_ratio": 0.8620689655172413,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 0.9473684210526315
+            }
+          },
+          "depth.png": {
+            "x": {
+              "edge_p95": 0.15294117647058825,
+              "gradient_edge_p95": 0.23137254901960785,
+              "gradient_interior_p95": 0.21176470588235294,
+              "gradient_ratio": 1.0925925925925926,
+              "interior_p95": 0.14901960784313725,
+              "ratio": 1.0263157894736843
+            },
+            "y": {
+              "edge_p95": 0.15294117647058825,
+              "gradient_edge_p95": 0.19215686274509805,
+              "gradient_interior_p95": 0.25882352941176473,
+              "gradient_ratio": 0.7424242424242424,
+              "interior_p95": 0.16862745098039217,
+              "ratio": 0.9069767441860466
+            }
+          },
+          "normal.png": {
+            "x": {
+              "edge_p95": 0.22745098039215686,
+              "gradient_edge_p95": 0.30980392156862746,
+              "gradient_interior_p95": 0.29411764705882354,
+              "gradient_ratio": 1.0533333333333332,
+              "interior_p95": 0.2,
+              "ratio": 1.1372549019607843
+            },
+            "y": {
+              "edge_p95": 0.18823529411764706,
+              "gradient_edge_p95": 0.28627450980392155,
+              "gradient_interior_p95": 0.3411764705882353,
+              "gradient_ratio": 0.8390804597701149,
+              "interior_p95": 0.2235294117647059,
+              "ratio": 0.8421052631578947
+            }
+          },
+          "orm.png": {
+            "x": {
+              "edge_p95": 0.0196078431372549,
+              "gradient_edge_p95": 0.03137254901960784,
+              "gradient_interior_p95": 0.027450980392156862,
+              "gradient_ratio": 1.1428571428571428,
+              "interior_p95": 0.0196078431372549,
+              "ratio": 1.0
+            },
+            "y": {
+              "edge_p95": 0.0196078431372549,
+              "gradient_edge_p95": 0.023529411764705882,
+              "gradient_interior_p95": 0.03137254901960784,
+              "gradient_ratio": 0.75,
+              "interior_p95": 0.0196078431372549,
+              "ratio": 1.0
+            }
+          }
+        },
+        "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+        "strength": 1.0
+      }
+    ]
+  },
+  "cpu_review_sha256": "87f6e25da8bb5a83d197fa92aa6d8a0f46e8536097289bffb767c4f2ab9b927f",
+  "visual_review": "Carbon grid strongly attenuated, fabric faint residual bands; close weave remains apparent. No motion qualification.",
+  "qualification": "Isolated review, albedo only; not staged or production promotion"
+}

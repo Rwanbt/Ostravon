@@ -14,6 +14,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var arena := ARENA.instantiate() as Node3D
 	root.add_child(arena)
+	if OS.get_cmdline_user_args().has("--arena-material-review"):
+		var live := arena as ArenaLab
+		_expect(live.set_candidate_materials_enabled(true) and live.candidate_materials_report()["mapped_surface_count"] == 34,
+			"Local candidate materials enabled for gameplay regression")
 	_player = arena.get_node("Player") as FpsController
 	await _frames(12)
 	var spawns := get_nodes_in_group(&"arena_spawn")

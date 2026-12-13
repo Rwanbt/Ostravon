@@ -1,0 +1,239 @@
+{
+  "qualification": "Actual desktop FPS cloud slab raymarch, shared field and terrain-only direct light projection; not full-scene native shadows or final art",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "captures": [
+      {
+        "file": "reference.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "8c860623560ec16d43347f187d35d1cb3f6fa41aac4488434d1898831ac9c852"
+      },
+      {
+        "file": "cloud_profile_0.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "dc8d2265fd24e6aa36c352513d01164a69eedfd3f288c7f55821575cdff4c0be"
+      },
+      {
+        "file": "cloud_profile_1.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "c74f6422fa79ca1876d1cbdde2cdf64f14d9b3fd81c39282e3ccaca8af4f3ecd"
+      },
+      {
+        "file": "cloud_profile_2.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "708ac76a9f10390f2ee2360f391bff7f328107222e7f3f97f03c43b4c429ea07"
+      },
+      {
+        "file": "shadow_off.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "59a172fb82aa4fb99ab38dc766e08ef92f724a0c8e88a699c91fd078fdc5d32e"
+      },
+      {
+        "file": "shadow_on.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "41c10f20c70cd55808666cddfc78e38d88975350fed83cbbdb432ff1833732cc"
+      },
+      {
+        "file": "shadow_return.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "6104c7f84e527d18c76e75430b3edeb1a0fe10004340b760c7e12ffd483e1fe8"
+      },
+      {
+        "file": "wind_40s.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "ef24d6aef4977b7d9d48e63f9ccecf22b67dfab9f6287f645f53473b884b3afe"
+      },
+      {
+        "file": "outpost.png",
+        "position": "(-17.92375, 0.179413, 10.32858)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "49557f0a56b70c95ed8b4272d7cf0e54cd7af70fcbee9473cb873bd8cffb7ac8"
+      }
+    ],
+    "completed": true,
+    "gpu_rotation_benchmark": [
+      {
+        "clouds": false,
+        "count": 240,
+        "p50_ms": 4.33699989318848,
+        "p95_ms": 5.40399980545044,
+        "p99_ms": 6.03399991989136
+      },
+      {
+        "clouds": true,
+        "count": 240,
+        "p50_ms": 4.97599983215332,
+        "p95_ms": 5.78499984741211,
+        "p99_ms": 6.03700017929077
+      }
+    ],
+    "physics_hz": 60,
+    "physics_ticks": 909,
+    "profile_states": [
+      {
+        "active": true,
+        "altitude": 210.0,
+        "animation": false,
+        "coverage": 0.43,
+        "field_sha256": "c15635a7ff1bf90cfcc6bfabe672a7726dff8b2adf173967fc1a2b0723050303",
+        "period": 1600.0,
+        "phase": "(0.0, 0.0)",
+        "shadows": true,
+        "time": 0.0
+      },
+      {
+        "active": true,
+        "altitude": 210.0,
+        "animation": false,
+        "coverage": 0.73,
+        "field_sha256": "c15635a7ff1bf90cfcc6bfabe672a7726dff8b2adf173967fc1a2b0723050303",
+        "period": 1600.0,
+        "phase": "(0.0, 0.0)",
+        "shadows": true,
+        "time": 0.0
+      },
+      {
+        "active": true,
+        "altitude": 210.0,
+        "animation": false,
+        "coverage": 0.52,
+        "field_sha256": "c15635a7ff1bf90cfcc6bfabe672a7726dff8b2adf173967fc1a2b0723050303",
+        "period": 1600.0,
+        "phase": "(0.0, 0.0)",
+        "shadows": true,
+        "time": 0.0
+      }
+    ],
+    "qualification": "Real FPS outdoor cloud review with shared density, native shadow toggle and wind advection. Rotation benchmark is not whole-game performance.",
+    "renderer": "forward_plus",
+    "restored": true,
+    "routes": [
+      {
+        "end": "(-22.13791, 0.58338, -0.34172)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-16.0, 0.094392, 15.0)",
+        "target": [
+          -22.0,
+          0.0
+        ]
+      },
+      {
+        "end": "(-25.05264, 0.940155, -20.35644)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-22.13791, 0.58338, -0.34172)",
+        "target": [
+          -25.0,
+          -20.0
+        ]
+      },
+      {
+        "end": "(-17.92715, 0.179413, 10.31395)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-25.05264, 0.940155, -20.35644)",
+        "target": [
+          -18.0,
+          10.0
+        ]
+      }
+    ],
+    "shadow_test": {
+      "density": 1.0,
+      "receiver": "(-16.0, 0.0, -5.0)",
+      "time_seconds": 240.0
+    },
+    "terrain": {
+      "extent_m": 1600,
+      "grass_count": 10853,
+      "near_collision_extent_m": 100,
+      "rock_count": 426,
+      "triangle_count": 82400
+    }
+  },
+  "report_sha256": "b29132da2960b48ae675bd24c1efb2dd04e6f09cdf05a3c99607960eb1dc1c76",
+  "runtime_manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "script_sha256": {
+    "systems/lighting/cinematic_cloud_direct.gdshaderinc": "af4958edd918db649b81bd1c5e28fe1502c25233d08402aeda036f4951120adb",
+    "systems/lighting/cinematic_cloud_field.gd": "8daba30cd7b81d04e157db95ba80e64b4a6b54a1240d6f5d7c798a7ef692c794",
+    "systems/lighting/cinematic_cloud_layer.gd": "26a45509fb534a4defc1be4ed746a1f6d87ed04480695db20bdd546384c64c56",
+    "systems/lighting/cinematic_cloud_sky.gdshader": "8be917b0f110bceee465eff71288c8567cc7e07fc7d4893d6c5534a30c0a8eb9",
+    "systems/lighting/cinematic_cloud_terrain.gd": "ebfdba29b834816928fd32df0c214691b1607a67c25daff8d9c441255a528b39",
+    "systems/lighting/cinematic_lighting.gd": "ae8bd250ddf13e0d808243b67907656e0158af2dca97f30b6e44046d8cb93e23",
+    "systems/lighting/cinematic_presets.gd": "f54e1034ce03b469fc86e4c206fc8e723994ce9bebd238ad476eaa7ba276d1af",
+    "labs/material_lab/cinematic_landscape_playable.gd": "662edc177ec3b3ef94ebeb8e5d8a6a9a8a25862865d9c4f3aaf19f8999256094",
+    "tests/cinematic_cloud_playable_probe.gd": "b196f2ee69f5bf887fabb871132cad6e3b4cda50739e22fea59b0a51eeb504ec",
+    "tests/cinematic_cloud_field_test.gd": "69267bd96433a1ca951c5e9a910bc866d0b10abbd5f7d7cccb1a905cf7649546",
+    "tests/cinematic_cloud_layer_test.gd": "393acf9fd8eb8e5e571eb0b5d55ec0e8f8d37d4632f20a5d43a56ddb79054b93"
+  },
+  "pixel_delta": {
+    "shadow_on_off": {
+      "mean_abs_rgb_8bit": 15.426368634259259,
+      "fraction_max_channel_delta_gt_2": 0.5739019097222222
+    },
+    "return_off": {
+      "mean_abs_rgb_8bit": 0.0010586660879629629,
+      "fraction_max_channel_delta_gt_2": 0.0
+    },
+    "wind_40s": {
+      "mean_abs_rgb_8bit": 18.80831958912037,
+      "fraction_max_channel_delta_gt_2": 0.8534299045138889
+    },
+    "bottom_half_on_off": {
+      "mean_abs_rgb_8bit": 24.212392939814816,
+      "fraction_max_channel_delta_gt_2": 0.9378081597222222
+    }
+  },
+  "tests": {
+    "atmosphere": 28,
+    "zone": 34,
+    "presets": 8,
+    "director": 22,
+    "local_fog": 37,
+    "cloud_field": 33,
+    "cloud_layer": 22
+  },
+  "visual_review": "Half-resolution raymarch with adaptive sampling reduces severe slice bands; clouds remain too smooth, flat grey undersides and simplified silhouettes. Shared terrain projection visibly darkens foreground while far terrain may remain bright. No artistic signoff.",
+  "limitations": [
+    "Initial realtime sky with required 256 radiance stalled; replaced by incremental 128 and half-resolution background cloud march; fixed-origin 4-tap cubemap, camera and phase rate-limited to 4 Hz.",
+    "Native shadow-only and opaque proxy experiments yielded no meaningful pixel changes, so not integrated. Local terrain-only adapter uses original standard Burley/GGX-like direct BRDF and multiplies only direct directional light by projected transmission. Native BRDF not identical; full C2 vs C3 bundles shader/sky changes. A/B/A shadow toggle uses same custom shader. Buildings, grass and rocks not yet cloud-shadowed.",
+    "Final real GPU test completed despite one existing cache header mismatch recovered by Godot. No script or shader compilation errors observed. No streaming, mobile run or production merge.",
+    "Phase is shared and negative for advection, coverage smoothly blended; visible cloud projection is an approximate midplane, not integrated optical depth. Rotation test no randomized repeats. No actual weather or rain."
+  ]
+}

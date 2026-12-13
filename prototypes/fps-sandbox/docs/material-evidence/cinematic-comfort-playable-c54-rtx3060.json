@@ -1,0 +1,99 @@
+{
+  "camera_restored": true,
+  "captures": [
+    {
+      "file": "outside_comfort.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "3d93975538934182f45615302de5ad2a3d8e998bf3de30a1a97848153b573f99"
+    },
+    {
+      "file": "inside_comfort.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "a4f6a119fcda4a2275011905d69c7161818c5e2790577c5f4cb6fd5ffcb60bc8"
+    },
+    {
+      "file": "inside_fixed.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "c05da4b27cb5a80395468a1248b94e1b3c02a7744a068f940b48eb695130d123"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "meter_identity_preserved_on_route": true,
+  "physics_ticks": 329,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "count": 240,
+      "mode": "outside_fixed",
+      "p50_ms": 4.6560001373291,
+      "p95_ms": 5.49300003051758,
+      "p99_ms": 5.94099998474121
+    },
+    {
+      "count": 240,
+      "mode": "outside_comfort",
+      "p50_ms": 3.12700009346008,
+      "p95_ms": 5.74300003051758,
+      "p99_ms": 6.66400003433228
+    }
+  ],
+  "capture_mean_rgb": {
+    "outside_comfort.png": 95.725,
+    "inside_comfort.png": 109.508,
+    "inside_fixed.png": 97.518
+  }
+}

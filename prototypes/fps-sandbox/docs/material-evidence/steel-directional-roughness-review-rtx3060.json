@@ -1,0 +1,2034 @@
+{
+  "qualification": "Bounded local directional steel review: CPU map diagnostics and RTX3060 static ramp fixture A/B/A. No staging, promotion or mobile compression qualification.",
+  "combined": {
+    "after": {
+      "albedo": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0006444537651201162,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00047121391372181127,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 15,
+              "half_amplitude": 0.0003273936379552587,
+              "period_m": 0.03333333333333333
+            },
+            {
+              "cycles_per_tile": 20,
+              "half_amplitude": 0.0002912481016479461,
+              "period_m": 0.025
+            },
+            {
+              "cycles_per_tile": 19,
+              "half_amplitude": 0.00028172474635665065,
+              "period_m": 0.02631578947368421
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 24,
+              "half_amplitude": 0.0008812276338044844,
+              "period_m": 0.020833333333333332
+            },
+            {
+              "cycles_per_tile": 13,
+              "half_amplitude": 0.0008807742744628954,
+              "period_m": 0.038461538461538464
+            },
+            {
+              "cycles_per_tile": 16,
+              "half_amplitude": 0.0008421793556673002,
+              "period_m": 0.03125
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.0007868818133624732,
+              "period_m": 0.010416666666666666
+            },
+            {
+              "cycles_per_tile": 52,
+              "half_amplitude": 0.000632878955218177,
+              "period_m": 0.009615384615384616
+            }
+          ]
+        },
+        "broad_u_std": 0.0012275252121793498,
+        "broad_v_std": 0.0004895289890537349,
+        "fine_gradient_u_rms": 0.028960130030471477,
+        "fine_gradient_v_rms": 0.08052010841140249,
+        "fine_std": 0.0668411919768927,
+        "mean": 0.345543610537927,
+        "std": 0.06782434385791973
+      },
+      "normal_x": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 52,
+              "half_amplitude": 5.83717552363561e-05,
+              "period_m": 0.009615384615384616
+            },
+            {
+              "cycles_per_tile": 55,
+              "half_amplitude": 3.707189416991954e-05,
+              "period_m": 0.00909090909090909
+            },
+            {
+              "cycles_per_tile": 38,
+              "half_amplitude": 3.164888778391248e-05,
+              "period_m": 0.013157894736842105
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 3.071177047897813e-05,
+              "period_m": 0.008928571428571428
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 2.9305302039443242e-05,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 15,
+              "half_amplitude": 4.793467488506665e-06,
+              "period_m": 0.03333333333333333
+            },
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 4.420800421803288e-06,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 4.323368985174699e-06,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 28,
+              "half_amplitude": 4.16997671482407e-06,
+              "period_m": 0.017857142857142856
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 4.162630613952808e-06,
+              "period_m": 0.008928571428571428
+            }
+          ]
+        },
+        "broad_u_std": 2.0360314282690274e-05,
+        "broad_v_std": 8.1918145314424e-06,
+        "fine_gradient_u_rms": 0.030748926034983647,
+        "fine_gradient_v_rms": 0.03571132215134388,
+        "fine_std": 0.02933877803431389,
+        "mean": -1.6530354817792148e-06,
+        "std": 0.029339278866472373
+      },
+      "normal_xy_energy": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0003813574707402459,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.00033747083848318537,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00018828786816752334,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00015661902736654657,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.00010452035568447232,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00022300249122603083,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020695698760084152,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001908902238386587,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00016183278992364455,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0001499327756011322,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0008388596299061759,
+        "broad_v_std": 0.000619158612639313,
+        "fine_gradient_u_rms": 0.003992637540976255,
+        "fine_gradient_v_rms": 0.008912736942426594,
+        "fine_std": 0.006458165211332455,
+        "mean": 0.005464156641038003,
+        "std": 0.006627237224669539
+      },
+      "normal_y": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 5.72630563420856e-06,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 50,
+              "half_amplitude": 4.166638482859267e-06,
+              "period_m": 0.01
+            },
+            {
+              "cycles_per_tile": 49,
+              "half_amplitude": 3.861924429971889e-06,
+              "period_m": 0.01020408163265306
+            },
+            {
+              "cycles_per_tile": 9,
+              "half_amplitude": 3.710200143942297e-06,
+              "period_m": 0.05555555555555555
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 3.6934172144159297e-06,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 0.00020663433335094017,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 62,
+              "half_amplitude": 0.00019548470169134153,
+              "period_m": 0.008064516129032258
+            },
+            {
+              "cycles_per_tile": 51,
+              "half_amplitude": 0.000170583975777877,
+              "period_m": 0.00980392156862745
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.00016544749257094458,
+              "period_m": 0.010416666666666666
+            },
+            {
+              "cycles_per_tile": 57,
+              "half_amplitude": 0.0001604743656909859,
+              "period_m": 0.008771929824561403
+            }
+          ]
+        },
+        "broad_u_std": 1.2911946443306655e-05,
+        "broad_v_std": 2.562788685548101e-05,
+        "fine_gradient_u_rms": 0.029018094710437287,
+        "fine_gradient_v_rms": 0.0862398617237158,
+        "fine_std": 0.06784782650596977,
+        "mean": 6.417667164519056e-06,
+        "std": 0.06784808997101091
+      },
+      "normal_z": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020017801275628737,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001790417068978449,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00010177647829419464,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.213454501029103e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 5.416966073064602e-05,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00011921660134505034,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00011026435173603297,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 9.965708878192803e-05,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.625039847502255e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 7.785262310798743e-05,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0004429321901887117,
+        "broad_v_std": 0.0003279963103203651,
+        "fine_gradient_u_rms": 0.003115793586310361,
+        "fine_gradient_v_rms": 0.0054275107177646845,
+        "fine_std": 0.0039197268902696975,
+        "mean": 0.9979153427423215,
+        "std": 0.004000808919082668
+      },
+      "ramp": {
+        "local_face_m": [
+          8.65,
+          2.9
+        ],
+        "qualification": "Metric top face; not a screen-space measurement.",
+        "tile_m": 0.5,
+        "u_repeats": 17.3,
+        "v_repeats": 5.8
+      },
+      "roughness": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0010268555505782069,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0009011999960814413,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.000568074390120307,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 14,
+              "half_amplitude": 0.0004927682706005013,
+              "period_m": 0.03571428571428571
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0004598342018469467,
+              "period_m": 0.125
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 18,
+              "half_amplitude": 0.0008012147685230274,
+              "period_m": 0.027777777777777776
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.0006482535679157808,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0006349745236581782,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0005892337857829218,
+              "period_m": 0.1
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0005801623456773993,
+              "period_m": 0.5
+            }
+          ]
+        },
+        "broad_u_std": 0.0023171493936032686,
+        "broad_v_std": 0.001994025035572598,
+        "fine_gradient_u_rms": 0.0040438045428615845,
+        "fine_gradient_v_rms": 0.009414012542560897,
+        "fine_std": 0.022034411032196003,
+        "mean": 0.3471686007929783,
+        "std": 0.025821076317159096
+      },
+      "seams": {
+        "albedo.png": {
+          "x": {
+            "edge_p95": 0.054901960784313725,
+            "gradient_edge_p95": 0.06666666666666667,
+            "gradient_interior_p95": 0.058823529411764705,
+            "gradient_ratio": 1.1333333333333333,
+            "interior_p95": 0.043137254901960784,
+            "ratio": 1.2727272727272727
+          },
+          "y": {
+            "edge_p95": 0.14901960784313725,
+            "gradient_edge_p95": 0.23137254901960785,
+            "gradient_interior_p95": 0.19215686274509805,
+            "gradient_ratio": 1.2040816326530612,
+            "interior_p95": 0.12549019607843137,
+            "ratio": 1.1875
+          }
+        },
+        "normal.png": {
+          "x": {
+            "edge_p95": 0.027450980392156862,
+            "gradient_edge_p95": 0.0392156862745098,
+            "gradient_interior_p95": 0.03529411764705882,
+            "gradient_ratio": 1.1111111111111112,
+            "interior_p95": 0.027450980392156862,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.06666666666666667,
+            "gradient_edge_p95": 0.10588235294117647,
+            "gradient_interior_p95": 0.09411764705882353,
+            "gradient_ratio": 1.125,
+            "interior_p95": 0.06274509803921569,
+            "ratio": 1.0625
+          }
+        },
+        "orm.png": {
+          "x": {
+            "edge_p95": 0.00784313725490196,
+            "gradient_edge_p95": 0.00784313725490196,
+            "gradient_interior_p95": 0.00784313725490196,
+            "gradient_ratio": 1.0,
+            "interior_p95": 0.00784313725490196,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.01568627450980392,
+            "gradient_edge_p95": 0.023529411764705882,
+            "gradient_interior_p95": 0.01568627450980392,
+            "gradient_ratio": 1.5,
+            "interior_p95": 0.011764705882352941,
+            "ratio": 1.3333333333333333
+          }
+        }
+      }
+    },
+    "before": {
+      "albedo": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.003000932933964345,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0025016098574251523,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0008550544768049022,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 7,
+              "half_amplitude": 0.0008330892435164934,
+              "period_m": 0.07142857142857142
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.0008071768570542936,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0009146248086378986,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 24,
+              "half_amplitude": 0.0008820149144881221,
+              "period_m": 0.020833333333333332
+            },
+            {
+              "cycles_per_tile": 13,
+              "half_amplitude": 0.0008738574311879636,
+              "period_m": 0.038461538461538464
+            },
+            {
+              "cycles_per_tile": 16,
+              "half_amplitude": 0.0008597945320524517,
+              "period_m": 0.03125
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.0007867680308739994,
+              "period_m": 0.010416666666666666
+            }
+          ]
+        },
+        "broad_u_std": 0.006064508187895694,
+        "broad_v_std": 0.0021363677804277534,
+        "fine_gradient_u_rms": 0.02894033149236277,
+        "fine_gradient_v_rms": 0.08049276017574933,
+        "fine_std": 0.06681200600624003,
+        "mean": 0.3455293292096859,
+        "std": 0.06809052759934059
+      },
+      "normal_x": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 52,
+              "half_amplitude": 5.83717552363561e-05,
+              "period_m": 0.009615384615384616
+            },
+            {
+              "cycles_per_tile": 55,
+              "half_amplitude": 3.707189416991954e-05,
+              "period_m": 0.00909090909090909
+            },
+            {
+              "cycles_per_tile": 38,
+              "half_amplitude": 3.164888778391248e-05,
+              "period_m": 0.013157894736842105
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 3.071177047897813e-05,
+              "period_m": 0.008928571428571428
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 2.9305302039443242e-05,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 15,
+              "half_amplitude": 4.793467488506665e-06,
+              "period_m": 0.03333333333333333
+            },
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 4.420800421803288e-06,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 4.323368985174699e-06,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 28,
+              "half_amplitude": 4.16997671482407e-06,
+              "period_m": 0.017857142857142856
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 4.162630613952808e-06,
+              "period_m": 0.008928571428571428
+            }
+          ]
+        },
+        "broad_u_std": 2.0360314282690274e-05,
+        "broad_v_std": 8.1918145314424e-06,
+        "fine_gradient_u_rms": 0.030748926034983647,
+        "fine_gradient_v_rms": 0.03571132215134388,
+        "fine_std": 0.02933877803431389,
+        "mean": -1.6530354817792148e-06,
+        "std": 0.029339278866472373
+      },
+      "normal_xy_energy": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0003813574707402459,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.00033747083848318537,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00018828786816752334,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00015661902736654657,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.00010452035568447232,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00022300249122603083,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020695698760084152,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001908902238386587,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00016183278992364455,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0001499327756011322,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0008388596299061759,
+        "broad_v_std": 0.000619158612639313,
+        "fine_gradient_u_rms": 0.003992637540976255,
+        "fine_gradient_v_rms": 0.008912736942426594,
+        "fine_std": 0.006458165211332455,
+        "mean": 0.005464156641038003,
+        "std": 0.006627237224669539
+      },
+      "normal_y": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 5.72630563420856e-06,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 50,
+              "half_amplitude": 4.166638482859267e-06,
+              "period_m": 0.01
+            },
+            {
+              "cycles_per_tile": 49,
+              "half_amplitude": 3.861924429971889e-06,
+              "period_m": 0.01020408163265306
+            },
+            {
+              "cycles_per_tile": 9,
+              "half_amplitude": 3.710200143942297e-06,
+              "period_m": 0.05555555555555555
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 3.6934172144159297e-06,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 0.00020663433335094017,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 62,
+              "half_amplitude": 0.00019548470169134153,
+              "period_m": 0.008064516129032258
+            },
+            {
+              "cycles_per_tile": 51,
+              "half_amplitude": 0.000170583975777877,
+              "period_m": 0.00980392156862745
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.00016544749257094458,
+              "period_m": 0.010416666666666666
+            },
+            {
+              "cycles_per_tile": 57,
+              "half_amplitude": 0.0001604743656909859,
+              "period_m": 0.008771929824561403
+            }
+          ]
+        },
+        "broad_u_std": 1.2911946443306655e-05,
+        "broad_v_std": 2.562788685548101e-05,
+        "fine_gradient_u_rms": 0.029018094710437287,
+        "fine_gradient_v_rms": 0.0862398617237158,
+        "fine_std": 0.06784782650596977,
+        "mean": 6.417667164519056e-06,
+        "std": 0.06784808997101091
+      },
+      "normal_z": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020017801275628737,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001790417068978449,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00010177647829419464,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.213454501029103e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 5.416966073064602e-05,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00011921660134505034,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00011026435173603297,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 9.965708878192803e-05,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.625039847502255e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 7.785262310798743e-05,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0004429321901887117,
+        "broad_v_std": 0.0003279963103203651,
+        "fine_gradient_u_rms": 0.003115793586310361,
+        "fine_gradient_v_rms": 0.0054275107177646845,
+        "fine_std": 0.0039197268902696975,
+        "mean": 0.9979153427423215,
+        "std": 0.004000808919082668
+      },
+      "ramp": {
+        "local_face_m": [
+          8.65,
+          2.9
+        ],
+        "qualification": "Metric top face; not a screen-space measurement.",
+        "tile_m": 0.5,
+        "u_repeats": 17.3,
+        "v_repeats": 5.8
+      },
+      "roughness": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.004586430158309577,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.003946842221094372,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.002364179664771031,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0018063010685667009,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.001119425605036934,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.0026038074583962316,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.002576133231070939,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.002452736472717262,
+              "period_m": 0.1
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0022765908597025247,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.001776731430702384,
+              "period_m": 0.125
+            }
+          ]
+        },
+        "broad_u_std": 0.009965415615233942,
+        "broad_v_std": 0.00777511427206658,
+        "fine_gradient_u_rms": 0.003993354487664832,
+        "fine_gradient_v_rms": 0.009400205051316269,
+        "fine_std": 0.02202197963706516,
+        "mean": 0.34731225032432406,
+        "std": 0.0285963026662688
+      },
+      "seams": {
+        "albedo.png": {
+          "x": {
+            "edge_p95": 0.054901960784313725,
+            "gradient_edge_p95": 0.06666666666666667,
+            "gradient_interior_p95": 0.058823529411764705,
+            "gradient_ratio": 1.1333333333333333,
+            "interior_p95": 0.043137254901960784,
+            "ratio": 1.2727272727272727
+          },
+          "y": {
+            "edge_p95": 0.14901960784313725,
+            "gradient_edge_p95": 0.23137254901960785,
+            "gradient_interior_p95": 0.19215686274509805,
+            "gradient_ratio": 1.2040816326530612,
+            "interior_p95": 0.12549019607843137,
+            "ratio": 1.1875
+          }
+        },
+        "normal.png": {
+          "x": {
+            "edge_p95": 0.027450980392156862,
+            "gradient_edge_p95": 0.0392156862745098,
+            "gradient_interior_p95": 0.03529411764705882,
+            "gradient_ratio": 1.1111111111111112,
+            "interior_p95": 0.027450980392156862,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.06666666666666667,
+            "gradient_edge_p95": 0.10588235294117647,
+            "gradient_interior_p95": 0.09411764705882353,
+            "gradient_ratio": 1.125,
+            "interior_p95": 0.06274509803921569,
+            "ratio": 1.0625
+          }
+        },
+        "orm.png": {
+          "x": {
+            "edge_p95": 0.00784313725490196,
+            "gradient_edge_p95": 0.00784313725490196,
+            "gradient_interior_p95": 0.00784313725490196,
+            "gradient_ratio": 1.0,
+            "interior_p95": 0.00784313725490196,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.01568627450980392,
+            "gradient_edge_p95": 0.023529411764705882,
+            "gradient_interior_p95": 0.01568627450980392,
+            "gradient_ratio": 1.5,
+            "interior_p95": 0.011764705882352941,
+            "ratio": 1.3333333333333333
+          }
+        }
+      }
+    },
+    "changed_maps": [
+      "albedo.png",
+      "orm.png"
+    ],
+    "correction": {
+      "albedo": {
+        "max_linear_luma_delta": 0.017243183446419674,
+        "strength": 0.8
+      },
+      "roughness": {
+        "max_delta": 0.02352941176470591,
+        "strength": 0.8
+      }
+    },
+    "files": {
+      "albedo.png": "9f8e6d14af8f1aff3421d3c9dddd1b85fd59b4e1787136c5c280650c27ff180f",
+      "depth.png": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+      "height16.png": "da5f4e054925b4904acb06e5ebbba11f06769ebb45613cd6bbaa84f9e99d217a",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "original.png": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "orm.png": "d40cb1c525f6189331a419573b74f65643771fcd0719bf59c574416f60bce64d"
+    },
+    "id": "steel_plate",
+    "mode": "combined",
+    "parent_files": {
+      "albedo.png": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b",
+      "depth.png": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+      "height16.png": "da5f4e054925b4904acb06e5ebbba11f06769ebb45613cd6bbaa84f9e99d217a",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "original.png": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "orm.png": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+    },
+    "parent_manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+    "parent_revision": "refinedrgb_330a544fec26",
+    "qualification": "CPU artistic review only; not measured PBR or proof of screen-space band causality.",
+    "recipe_sha256": "f9e21dcdf4461a5f528ee5d9fc54cc9dee640659b064fc0fd227cdbbe16c7d13",
+    "review_only": true,
+    "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45"
+  },
+  "roughness_only": {
+    "after": {
+      "albedo": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.003000932933964345,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0025016098574251523,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0008550544768049022,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 7,
+              "half_amplitude": 0.0008330892435164934,
+              "period_m": 0.07142857142857142
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.0008071768570542936,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0009146248086378986,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 24,
+              "half_amplitude": 0.0008820149144881221,
+              "period_m": 0.020833333333333332
+            },
+            {
+              "cycles_per_tile": 13,
+              "half_amplitude": 0.0008738574311879636,
+              "period_m": 0.038461538461538464
+            },
+            {
+              "cycles_per_tile": 16,
+              "half_amplitude": 0.0008597945320524517,
+              "period_m": 0.03125
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.0007867680308739994,
+              "period_m": 0.010416666666666666
+            }
+          ]
+        },
+        "broad_u_std": 0.006064508187895694,
+        "broad_v_std": 0.0021363677804277534,
+        "fine_gradient_u_rms": 0.02894033149236277,
+        "fine_gradient_v_rms": 0.08049276017574933,
+        "fine_std": 0.06681200600624003,
+        "mean": 0.3455293292096859,
+        "std": 0.06809052759934059
+      },
+      "normal_x": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 52,
+              "half_amplitude": 5.83717552363561e-05,
+              "period_m": 0.009615384615384616
+            },
+            {
+              "cycles_per_tile": 55,
+              "half_amplitude": 3.707189416991954e-05,
+              "period_m": 0.00909090909090909
+            },
+            {
+              "cycles_per_tile": 38,
+              "half_amplitude": 3.164888778391248e-05,
+              "period_m": 0.013157894736842105
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 3.071177047897813e-05,
+              "period_m": 0.008928571428571428
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 2.9305302039443242e-05,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 15,
+              "half_amplitude": 4.793467488506665e-06,
+              "period_m": 0.03333333333333333
+            },
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 4.420800421803288e-06,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 4.323368985174699e-06,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 28,
+              "half_amplitude": 4.16997671482407e-06,
+              "period_m": 0.017857142857142856
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 4.162630613952808e-06,
+              "period_m": 0.008928571428571428
+            }
+          ]
+        },
+        "broad_u_std": 2.0360314282690274e-05,
+        "broad_v_std": 8.1918145314424e-06,
+        "fine_gradient_u_rms": 0.030748926034983647,
+        "fine_gradient_v_rms": 0.03571132215134388,
+        "fine_std": 0.02933877803431389,
+        "mean": -1.6530354817792148e-06,
+        "std": 0.029339278866472373
+      },
+      "normal_xy_energy": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0003813574707402459,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.00033747083848318537,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00018828786816752334,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00015661902736654657,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.00010452035568447232,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00022300249122603083,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020695698760084152,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001908902238386587,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00016183278992364455,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0001499327756011322,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0008388596299061759,
+        "broad_v_std": 0.000619158612639313,
+        "fine_gradient_u_rms": 0.003992637540976255,
+        "fine_gradient_v_rms": 0.008912736942426594,
+        "fine_std": 0.006458165211332455,
+        "mean": 0.005464156641038003,
+        "std": 0.006627237224669539
+      },
+      "normal_y": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 5.72630563420856e-06,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 50,
+              "half_amplitude": 4.166638482859267e-06,
+              "period_m": 0.01
+            },
+            {
+              "cycles_per_tile": 49,
+              "half_amplitude": 3.861924429971889e-06,
+              "period_m": 0.01020408163265306
+            },
+            {
+              "cycles_per_tile": 9,
+              "half_amplitude": 3.710200143942297e-06,
+              "period_m": 0.05555555555555555
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 3.6934172144159297e-06,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 0.00020663433335094017,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 62,
+              "half_amplitude": 0.00019548470169134153,
+              "period_m": 0.008064516129032258
+            },
+            {
+              "cycles_per_tile": 51,
+              "half_amplitude": 0.000170583975777877,
+              "period_m": 0.00980392156862745
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.00016544749257094458,
+              "period_m": 0.010416666666666666
+            },
+            {
+              "cycles_per_tile": 57,
+              "half_amplitude": 0.0001604743656909859,
+              "period_m": 0.008771929824561403
+            }
+          ]
+        },
+        "broad_u_std": 1.2911946443306655e-05,
+        "broad_v_std": 2.562788685548101e-05,
+        "fine_gradient_u_rms": 0.029018094710437287,
+        "fine_gradient_v_rms": 0.0862398617237158,
+        "fine_std": 0.06784782650596977,
+        "mean": 6.417667164519056e-06,
+        "std": 0.06784808997101091
+      },
+      "normal_z": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020017801275628737,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001790417068978449,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00010177647829419464,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.213454501029103e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 5.416966073064602e-05,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00011921660134505034,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00011026435173603297,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 9.965708878192803e-05,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.625039847502255e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 7.785262310798743e-05,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0004429321901887117,
+        "broad_v_std": 0.0003279963103203651,
+        "fine_gradient_u_rms": 0.003115793586310361,
+        "fine_gradient_v_rms": 0.0054275107177646845,
+        "fine_std": 0.0039197268902696975,
+        "mean": 0.9979153427423215,
+        "std": 0.004000808919082668
+      },
+      "ramp": {
+        "local_face_m": [
+          8.65,
+          2.9
+        ],
+        "qualification": "Metric top face; not a screen-space measurement.",
+        "tile_m": 0.5,
+        "u_repeats": 17.3,
+        "v_repeats": 5.8
+      },
+      "roughness": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0010268555505782069,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0009011999960814413,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.000568074390120307,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 14,
+              "half_amplitude": 0.0004927682706005013,
+              "period_m": 0.03571428571428571
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0004598342018469467,
+              "period_m": 0.125
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 18,
+              "half_amplitude": 0.0008012147685230274,
+              "period_m": 0.027777777777777776
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.0006482535679157808,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0006349745236581782,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0005892337857829218,
+              "period_m": 0.1
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0005801623456773993,
+              "period_m": 0.5
+            }
+          ]
+        },
+        "broad_u_std": 0.0023171493936032686,
+        "broad_v_std": 0.001994025035572598,
+        "fine_gradient_u_rms": 0.0040438045428615845,
+        "fine_gradient_v_rms": 0.009414012542560897,
+        "fine_std": 0.022034411032196003,
+        "mean": 0.3471686007929783,
+        "std": 0.025821076317159096
+      },
+      "seams": {
+        "albedo.png": {
+          "x": {
+            "edge_p95": 0.054901960784313725,
+            "gradient_edge_p95": 0.06666666666666667,
+            "gradient_interior_p95": 0.058823529411764705,
+            "gradient_ratio": 1.1333333333333333,
+            "interior_p95": 0.043137254901960784,
+            "ratio": 1.2727272727272727
+          },
+          "y": {
+            "edge_p95": 0.14901960784313725,
+            "gradient_edge_p95": 0.23137254901960785,
+            "gradient_interior_p95": 0.19215686274509805,
+            "gradient_ratio": 1.2040816326530612,
+            "interior_p95": 0.12549019607843137,
+            "ratio": 1.1875
+          }
+        },
+        "normal.png": {
+          "x": {
+            "edge_p95": 0.027450980392156862,
+            "gradient_edge_p95": 0.0392156862745098,
+            "gradient_interior_p95": 0.03529411764705882,
+            "gradient_ratio": 1.1111111111111112,
+            "interior_p95": 0.027450980392156862,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.06666666666666667,
+            "gradient_edge_p95": 0.10588235294117647,
+            "gradient_interior_p95": 0.09411764705882353,
+            "gradient_ratio": 1.125,
+            "interior_p95": 0.06274509803921569,
+            "ratio": 1.0625
+          }
+        },
+        "orm.png": {
+          "x": {
+            "edge_p95": 0.00784313725490196,
+            "gradient_edge_p95": 0.00784313725490196,
+            "gradient_interior_p95": 0.00784313725490196,
+            "gradient_ratio": 1.0,
+            "interior_p95": 0.00784313725490196,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.01568627450980392,
+            "gradient_edge_p95": 0.023529411764705882,
+            "gradient_interior_p95": 0.01568627450980392,
+            "gradient_ratio": 1.5,
+            "interior_p95": 0.011764705882352941,
+            "ratio": 1.3333333333333333
+          }
+        }
+      }
+    },
+    "before": {
+      "albedo": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.003000932933964345,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0025016098574251523,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0008550544768049022,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 7,
+              "half_amplitude": 0.0008330892435164934,
+              "period_m": 0.07142857142857142
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.0008071768570542936,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0009146248086378986,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 24,
+              "half_amplitude": 0.0008820149144881221,
+              "period_m": 0.020833333333333332
+            },
+            {
+              "cycles_per_tile": 13,
+              "half_amplitude": 0.0008738574311879636,
+              "period_m": 0.038461538461538464
+            },
+            {
+              "cycles_per_tile": 16,
+              "half_amplitude": 0.0008597945320524517,
+              "period_m": 0.03125
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.0007867680308739994,
+              "period_m": 0.010416666666666666
+            }
+          ]
+        },
+        "broad_u_std": 0.006064508187895694,
+        "broad_v_std": 0.0021363677804277534,
+        "fine_gradient_u_rms": 0.02894033149236277,
+        "fine_gradient_v_rms": 0.08049276017574933,
+        "fine_std": 0.06681200600624003,
+        "mean": 0.3455293292096859,
+        "std": 0.06809052759934059
+      },
+      "normal_x": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 52,
+              "half_amplitude": 5.83717552363561e-05,
+              "period_m": 0.009615384615384616
+            },
+            {
+              "cycles_per_tile": 55,
+              "half_amplitude": 3.707189416991954e-05,
+              "period_m": 0.00909090909090909
+            },
+            {
+              "cycles_per_tile": 38,
+              "half_amplitude": 3.164888778391248e-05,
+              "period_m": 0.013157894736842105
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 3.071177047897813e-05,
+              "period_m": 0.008928571428571428
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 2.9305302039443242e-05,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 15,
+              "half_amplitude": 4.793467488506665e-06,
+              "period_m": 0.03333333333333333
+            },
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 4.420800421803288e-06,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 4.323368985174699e-06,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 28,
+              "half_amplitude": 4.16997671482407e-06,
+              "period_m": 0.017857142857142856
+            },
+            {
+              "cycles_per_tile": 56,
+              "half_amplitude": 4.162630613952808e-06,
+              "period_m": 0.008928571428571428
+            }
+          ]
+        },
+        "broad_u_std": 2.0360314282690274e-05,
+        "broad_v_std": 8.1918145314424e-06,
+        "fine_gradient_u_rms": 0.030748926034983647,
+        "fine_gradient_v_rms": 0.03571132215134388,
+        "fine_std": 0.02933877803431389,
+        "mean": -1.6530354817792148e-06,
+        "std": 0.029339278866472373
+      },
+      "normal_xy_energy": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.0003813574707402459,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.00033747083848318537,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00018828786816752334,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00015661902736654657,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.00010452035568447232,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00022300249122603083,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020695698760084152,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001908902238386587,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.00016183278992364455,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.0001499327756011322,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0008388596299061759,
+        "broad_v_std": 0.000619158612639313,
+        "fine_gradient_u_rms": 0.003992637540976255,
+        "fine_gradient_v_rms": 0.008912736942426594,
+        "fine_std": 0.006458165211332455,
+        "mean": 0.005464156641038003,
+        "std": 0.006627237224669539
+      },
+      "normal_y": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 5.72630563420856e-06,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 50,
+              "half_amplitude": 4.166638482859267e-06,
+              "period_m": 0.01
+            },
+            {
+              "cycles_per_tile": 49,
+              "half_amplitude": 3.861924429971889e-06,
+              "period_m": 0.01020408163265306
+            },
+            {
+              "cycles_per_tile": 9,
+              "half_amplitude": 3.710200143942297e-06,
+              "period_m": 0.05555555555555555
+            },
+            {
+              "cycles_per_tile": 63,
+              "half_amplitude": 3.6934172144159297e-06,
+              "period_m": 0.007936507936507936
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 61,
+              "half_amplitude": 0.00020663433335094017,
+              "period_m": 0.00819672131147541
+            },
+            {
+              "cycles_per_tile": 62,
+              "half_amplitude": 0.00019548470169134153,
+              "period_m": 0.008064516129032258
+            },
+            {
+              "cycles_per_tile": 51,
+              "half_amplitude": 0.000170583975777877,
+              "period_m": 0.00980392156862745
+            },
+            {
+              "cycles_per_tile": 48,
+              "half_amplitude": 0.00016544749257094458,
+              "period_m": 0.010416666666666666
+            },
+            {
+              "cycles_per_tile": 57,
+              "half_amplitude": 0.0001604743656909859,
+              "period_m": 0.008771929824561403
+            }
+          ]
+        },
+        "broad_u_std": 1.2911946443306655e-05,
+        "broad_v_std": 2.562788685548101e-05,
+        "fine_gradient_u_rms": 0.029018094710437287,
+        "fine_gradient_v_rms": 0.0862398617237158,
+        "fine_std": 0.06784782650596977,
+        "mean": 6.417667164519056e-06,
+        "std": 0.06784808997101091
+      },
+      "normal_z": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00020017801275628737,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0001790417068978449,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00010177647829419464,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.213454501029103e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 5.416966073064602e-05,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.00011921660134505034,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.00011026435173603297,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 9.965708878192803e-05,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 8.625039847502255e-05,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 7.785262310798743e-05,
+              "period_m": 0.1
+            }
+          ]
+        },
+        "broad_u_std": 0.0004429321901887117,
+        "broad_v_std": 0.0003279963103203651,
+        "fine_gradient_u_rms": 0.003115793586310361,
+        "fine_gradient_v_rms": 0.0054275107177646845,
+        "fine_std": 0.0039197268902696975,
+        "mean": 0.9979153427423215,
+        "std": 0.004000808919082668
+      },
+      "ramp": {
+        "local_face_m": [
+          8.65,
+          2.9
+        ],
+        "qualification": "Metric top face; not a screen-space measurement.",
+        "tile_m": 0.5,
+        "u_repeats": 17.3,
+        "v_repeats": 5.8
+      },
+      "roughness": {
+        "axis_peaks": {
+          "u": [
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.004586430158309577,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.003946842221094372,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.002364179664771031,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.0018063010685667009,
+              "period_m": 0.125
+            },
+            {
+              "cycles_per_tile": 6,
+              "half_amplitude": 0.001119425605036934,
+              "period_m": 0.08333333333333333
+            }
+          ],
+          "v": [
+            {
+              "cycles_per_tile": 2,
+              "half_amplitude": 0.0026038074583962316,
+              "period_m": 0.25
+            },
+            {
+              "cycles_per_tile": 3,
+              "half_amplitude": 0.002576133231070939,
+              "period_m": 0.16666666666666666
+            },
+            {
+              "cycles_per_tile": 5,
+              "half_amplitude": 0.002452736472717262,
+              "period_m": 0.1
+            },
+            {
+              "cycles_per_tile": 1,
+              "half_amplitude": 0.0022765908597025247,
+              "period_m": 0.5
+            },
+            {
+              "cycles_per_tile": 4,
+              "half_amplitude": 0.001776731430702384,
+              "period_m": 0.125
+            }
+          ]
+        },
+        "broad_u_std": 0.009965415615233942,
+        "broad_v_std": 0.00777511427206658,
+        "fine_gradient_u_rms": 0.003993354487664832,
+        "fine_gradient_v_rms": 0.009400205051316269,
+        "fine_std": 0.02202197963706516,
+        "mean": 0.34731225032432406,
+        "std": 0.0285963026662688
+      },
+      "seams": {
+        "albedo.png": {
+          "x": {
+            "edge_p95": 0.054901960784313725,
+            "gradient_edge_p95": 0.06666666666666667,
+            "gradient_interior_p95": 0.058823529411764705,
+            "gradient_ratio": 1.1333333333333333,
+            "interior_p95": 0.043137254901960784,
+            "ratio": 1.2727272727272727
+          },
+          "y": {
+            "edge_p95": 0.14901960784313725,
+            "gradient_edge_p95": 0.23137254901960785,
+            "gradient_interior_p95": 0.19215686274509805,
+            "gradient_ratio": 1.2040816326530612,
+            "interior_p95": 0.12549019607843137,
+            "ratio": 1.1875
+          }
+        },
+        "normal.png": {
+          "x": {
+            "edge_p95": 0.027450980392156862,
+            "gradient_edge_p95": 0.0392156862745098,
+            "gradient_interior_p95": 0.03529411764705882,
+            "gradient_ratio": 1.1111111111111112,
+            "interior_p95": 0.027450980392156862,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.06666666666666667,
+            "gradient_edge_p95": 0.10588235294117647,
+            "gradient_interior_p95": 0.09411764705882353,
+            "gradient_ratio": 1.125,
+            "interior_p95": 0.06274509803921569,
+            "ratio": 1.0625
+          }
+        },
+        "orm.png": {
+          "x": {
+            "edge_p95": 0.00784313725490196,
+            "gradient_edge_p95": 0.00784313725490196,
+            "gradient_interior_p95": 0.00784313725490196,
+            "gradient_ratio": 1.0,
+            "interior_p95": 0.00784313725490196,
+            "ratio": 1.0
+          },
+          "y": {
+            "edge_p95": 0.01568627450980392,
+            "gradient_edge_p95": 0.023529411764705882,
+            "gradient_interior_p95": 0.01568627450980392,
+            "gradient_ratio": 1.5,
+            "interior_p95": 0.011764705882352941,
+            "ratio": 1.3333333333333333
+          }
+        }
+      }
+    },
+    "changed_maps": [
+      "orm.png"
+    ],
+    "correction": {
+      "roughness": {
+        "max_delta": 0.02352941176470591,
+        "strength": 0.8
+      }
+    },
+    "files": {
+      "albedo.png": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b",
+      "depth.png": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+      "height16.png": "da5f4e054925b4904acb06e5ebbba11f06769ebb45613cd6bbaa84f9e99d217a",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "original.png": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "orm.png": "d40cb1c525f6189331a419573b74f65643771fcd0719bf59c574416f60bce64d"
+    },
+    "id": "steel_plate",
+    "mode": "roughness",
+    "parent_files": {
+      "albedo.png": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b",
+      "depth.png": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+      "height16.png": "da5f4e054925b4904acb06e5ebbba11f06769ebb45613cd6bbaa84f9e99d217a",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "original.png": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "orm.png": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+    },
+    "parent_manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+    "parent_revision": "refinedrgb_330a544fec26",
+    "qualification": "CPU artistic review only; not measured PBR or proof of screen-space band causality.",
+    "recipe_sha256": "f9e21dcdf4461a5f528ee5d9fc54cc9dee640659b064fc0fd227cdbbe16c7d13",
+    "review_only": true,
+    "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45"
+  },
+  "preferred_local_variant": "roughness_only",
+  "gpu": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "cases": [
+      {
+        "case": "compressed",
+        "file": "compressed.png",
+        "sha256": "da1cc256d6e56ac59169d44da20703675cfdffd35520a674411d4eaebd305989"
+      },
+      {
+        "case": "native",
+        "file": "native.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "flat_albedo",
+        "file": "flat_albedo.png",
+        "sha256": "7e80bb74f86df24de441499e4624319c8b5e25d9186213ac9a5d7c5f40ea2797"
+      },
+      {
+        "case": "native_after_albedo",
+        "file": "native_after_albedo.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "flat_roughness",
+        "file": "flat_roughness.png",
+        "sha256": "c8225982b6c3e2398f1b2b1a6478c76d0fe216f0440ff4da400d6dfc11ebf291"
+      },
+      {
+        "case": "native_after_roughness",
+        "file": "native_after_roughness.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "normal_off",
+        "file": "normal_off.png",
+        "sha256": "0afce4f22c4d483911fa8365152523436bc87a54470fdef0df3852720b304328"
+      },
+      {
+        "case": "native_after_normal",
+        "file": "native_after_normal.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "anisotropy_off",
+        "file": "anisotropy_off.png",
+        "sha256": "cba3407f5ea3cb79c8083a79ca4f0d2b608d5a16b5e942446fa297121d41ecca"
+      },
+      {
+        "case": "native_after_anisotropy",
+        "file": "native_after_anisotropy.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "corrected_roughness",
+        "file": "corrected_roughness.png",
+        "sha256": "6d2e4ce7d0445ddf661510793ad530941cef938733ff615e5a0514b49c85251f"
+      },
+      {
+        "case": "native_after_corrected_roughness",
+        "file": "native_after_corrected_roughness.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      },
+      {
+        "case": "corrected_combined",
+        "file": "corrected_combined.png",
+        "sha256": "2b3cb8303ea170cec35fd3944c583d51351ede9916c0f89d66833f432a474bdc"
+      },
+      {
+        "case": "native_after_corrected_combined",
+        "file": "native_after_corrected_combined.png",
+        "sha256": "d8fee7045a87740f6e88fb8bb84597d1615b63f8ded8b7f27327d124e15e571a"
+      }
+    ],
+    "completed": true,
+    "control_identical": true,
+    "corrected_map_hashes": {
+      "albedo.png": "9f8e6d14af8f1aff3421d3c9dddd1b85fd59b4e1787136c5c280650c27ff180f",
+      "orm.png": "d40cb1c525f6189331a419573b74f65643771fcd0719bf59c574416f60bce64d"
+    },
+    "map_hashes": {
+      "albedo.png": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b",
+      "normal.png": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+      "orm.png": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3"
+    },
+    "qualification": "Isolated metric steel ramp fixture, raw component A/B/A; compressed comparison separate; not actual gameplay.",
+    "ramp_rotation_z": 0.38051,
+    "ramp_size_m": [
+      8.65,
+      0.3,
+      2.9
+    ],
+    "renderer": "forward_plus",
+    "resolution": [
+      960,
+      540
+    ],
+    "roughness_u8": 89
+  },
+  "gpu_report_sha256": "b77cffbd091e0f32451bc2ce73ea5d8d9ee98631fa27ab75c136b5c43dde5408",
+  "mean_abs_rgb_8bit_full_frame": {
+    "compressed": 0.06044238683127572,
+    "native": 0.0,
+    "flat_albedo": 0.0795190329218107,
+    "native_after_albedo": 0.0,
+    "flat_roughness": 0.40513052983539094,
+    "native_after_roughness": 0.0,
+    "normal_off": 0.0145556841563786,
+    "native_after_normal": 0.0,
+    "anisotropy_off": 1.4161265432098766,
+    "native_after_anisotropy": 0.0,
+    "corrected_roughness": 0.24187178497942388,
+    "native_after_corrected_roughness": 0.0,
+    "corrected_combined": 0.26650913065843623,
+    "native_after_corrected_combined": 0.0
+  },
+  "visual_review": "Roughness flattening removes visible periodic grid in this fixture, flat albedo and normal-off largely retain grid. Corrected roughness visibly attenuates broad bands while retaining grain; combined not clearly superior. Anisotropy-off changes sheen but retains grid. Initial side-face fixture rejected as nonrepresentative of the actual ramp; final dimensions and rotation match authored WestRamp, with synthetic light/camera.",
+  "tests_passed": 3,
+  "limitations": [
+    "Dark synthetic single-ramp fixture, not the live Arena Lab or a measured BRDF. Full-frame MAE includes background, not periodic-band energy.",
+    "Correction changes ORM green only in preferred variant; source, AO, metallic, normals, depth and height remain identical.",
+    "New variant is local review only, not a catalog candidate; exact 18 selection and export evidence remain unchanged. Further real-game and compressed desktop/mobile visual review required."
+  ]
+}

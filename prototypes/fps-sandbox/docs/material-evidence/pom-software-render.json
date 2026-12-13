@@ -1,0 +1,37 @@
+{
+  "cobble_stone": {
+    "macro_zero_exact_pixels": true,
+    "zero_full_mean_rgb": [
+      1.5790162037037037,
+      1.6378877314814815,
+      1.627795138888889
+    ],
+    "resolution": [
+      480,
+      360
+    ]
+  },
+  "brick_red": {
+    "macro_zero_exact_pixels": true,
+    "zero_full_mean_rgb": [
+      2.3987326388888888,
+      1.9503530092592594,
+      1.8272222222222223
+    ],
+    "resolution": [
+      480,
+      360
+    ]
+  },
+  "renderer": "forward_plus / llvmpipe LLVM 21.1.8 software Vulkan",
+  "capture_sha256": {
+    "cobble_stone_macro": "f5c414c6a4fea10b653bf1b4efd53408b93845ffb263d84697f52fe2ba719150",
+    "cobble_stone_pom_0": "f5c414c6a4fea10b653bf1b4efd53408b93845ffb263d84697f52fe2ba719150",
+    "cobble_stone_pom_1": "b4964ad8d5575bd38663dfc29be421284237de4f1293a8dcd98ce5d2ea1f5ef4",
+    "brick_red_macro": "1b78f9fa0e29fe9d16180ded25c276f7f3cafc827a305e174665b7b35c96ca7c",
+    "brick_red_pom_0": "1b78f9fa0e29fe9d16180ded25c276f7f3cafc827a305e174665b7b35c96ca7c",
+    "brick_red_pom_1": "16c2c6203e6410f9ff82a2e0af62b714b6541fe45a309a623f10bb07aa319a32",
+    "plaster_aged_macro": "14a027e431d4ca99c444cfcf49ae193855ff8658b1ba5c413b07f671aba1617d",
+    "plaster_stochastic": "e5b4c9579f51e54dde861f11d9d72e792999a27219052a8fdd989e0dd9e6c9aa"
+  }
+}

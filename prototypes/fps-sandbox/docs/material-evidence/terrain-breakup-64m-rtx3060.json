@@ -1,0 +1,64 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "breakup_scale_m": 8.0,
+  "captures": [
+    {
+      "breakup_strength": 0.0,
+      "file": "baseline.png",
+      "sha256": "42f7e5503c821e5fd8b642483d887ed547dc2f3c5041c0f278ed52a4214641dd"
+    },
+    {
+      "breakup_strength": 0.8,
+      "file": "breakup.png",
+      "sha256": "0cf363457653b2619a4b0ab4d6b489e97dafedc224f84b0cb11cdd5546e2d3f6"
+    },
+    {
+      "breakup_strength": 0.0,
+      "file": "control.png",
+      "sha256": "42f7e5503c821e5fd8b642483d887ed547dc2f3c5041c0f278ed52a4214641dd"
+    }
+  ],
+  "chunks": 64,
+  "completed": true,
+  "control_identical": true,
+  "extent_m": [
+    64,
+    64
+  ],
+  "layers": [
+    {
+      "id": "soil_dry",
+      "manifest_sha256": "",
+      "revision": "refinedrgb_d53df69a0a77",
+      "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7"
+    },
+    {
+      "id": "rock_natural",
+      "manifest_sha256": "",
+      "revision": "refinedrgb_2daed114ecc1",
+      "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825"
+    },
+    {
+      "id": "sand_dry",
+      "manifest_sha256": "",
+      "revision": "refinedrgb_a97b580c85a5",
+      "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6"
+    },
+    {
+      "id": "grass_ground",
+      "manifest_sha256": "",
+      "revision": "refinedrgb_cd0941866906",
+      "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb"
+    }
+  ],
+  "qualification": "Static candidate terrain review, no master promotion or performance claim",
+  "renderer": "forward_plus",
+  "resolution": [
+    1280,
+    720
+  ],
+  "mean_abs_rgb_8bit": 2.4266160300925925,
+  "manifest_sha256": "32fc9506e966c16f3072871f3cca2d5921818148c0dedaaba54bb8d7d056f3b9",
+  "tests_passed": 107,
+  "visual_review": "Visible broad tonal variation across the 64m fixture, still repetitive relief geometry; no temporal or performance qualification."
+}

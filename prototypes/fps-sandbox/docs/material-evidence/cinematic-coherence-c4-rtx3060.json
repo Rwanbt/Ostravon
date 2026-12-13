@@ -1,0 +1,814 @@
+{
+  "qualification": "Native shadow-only tiles in actual local FPS landscape and outpost, SSIL/SSR controlled comparisons. Prior SDFGI/SSR comparison used historical terrain adapter. Not a full-game or mobile benchmark.",
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "captures": [
+      {
+        "file": "shadow_0_0.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "b019628637623996f10a678e04085f42c0b0fd3f6092d9739740a5ae3305db95"
+      },
+      {
+        "file": "shadow_0_1.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "8515fd957a200b858a222be00cbd4554dda7594d3d9c93b156ec716f93dddf2f"
+      },
+      {
+        "file": "shadow_0_2.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "e3d9dcb648152c8dedc2b0eb12d0a3a69f64c513bab42d92b63671d645f9167e"
+      },
+      {
+        "file": "bounce_0_0.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "08a43b4a3aabe7f4c6922ea4734a494629470746dfb4802b1a9a57215a983725"
+      },
+      {
+        "file": "bounce_0_4.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "a2618581ad90a1b20b8e046409e496a6c8110adbbe07a6004cc435fa03f720a7"
+      },
+      {
+        "file": "bounce_0_5.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "91fd8ddc3a6f4261e5bee0fcfb2beb961d7e37103a6308fd33dc1156e13f7864"
+      },
+      {
+        "file": "bounce_0_return.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "5a440cd3f6577b9d0226da5e258d686ba746f39190e67978adafde81d084b567"
+      },
+      {
+        "file": "shadow_1_0.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "8ec86ccf15f3a4d6ca73b63613772e2e3655e8098994fddc016c10e199a882ef"
+      },
+      {
+        "file": "shadow_1_1.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "41a18d766b203cef75dec1594fdef0129b3457aac9f86e6f75f57b3f87b1249a"
+      },
+      {
+        "file": "shadow_1_2.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "3dfd6386b79a4fbe26ff80d3cb30b7467210d6f313d4c9f155757204309873b5"
+      },
+      {
+        "file": "bounce_1_0.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "8e07395f27b132ce25f31e72e85a26be0cad904b8aa8c1387fb5b8a653e2f2f4"
+      },
+      {
+        "file": "bounce_1_4.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "d6fa4f9e28e1b8918efa9036faeaf64db84466378630e1abf3793edfab9f8772"
+      },
+      {
+        "file": "bounce_1_5.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "b0326ae98d9804e2d7791b9bb855828c42df0346d25ba256e8c4911e2404adb4"
+      },
+      {
+        "file": "bounce_1_return.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "2d6b507c618535794902bbe93b3c7d7e599a459d3b2c4d684635d7fd03963379"
+      }
+    ],
+    "completed": true,
+    "gpu_static_benchmark": [
+      {
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 0,
+        "p50_ms": 5.08500003814697,
+        "p95_ms": 5.50600004196167,
+        "p99_ms": 5.5460000038147,
+        "ssil": false,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 4,
+        "p50_ms": 5.49399995803833,
+        "p95_ms": 5.76700019836426,
+        "p99_ms": 5.84499979019165,
+        "ssil": true,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 5,
+        "p50_ms": 5.98199987411499,
+        "p95_ms": 6.02600002288818,
+        "p99_ms": 6.19199991226196,
+        "ssil": true,
+        "ssr": true,
+        "view": 0
+      },
+      {
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 0,
+        "p50_ms": 5.5770001411438,
+        "p95_ms": 5.65299987792969,
+        "p99_ms": 5.69799995422363,
+        "ssil": false,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 0,
+        "p50_ms": 5.41900014877319,
+        "p95_ms": 5.58699989318848,
+        "p99_ms": 5.60799980163574,
+        "ssil": false,
+        "ssr": false,
+        "view": 1
+      },
+      {
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 4,
+        "p50_ms": 5.98400020599365,
+        "p95_ms": 6.04899978637695,
+        "p99_ms": 6.08799982070923,
+        "ssil": true,
+        "ssr": false,
+        "view": 1
+      },
+      {
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 5,
+        "p50_ms": 5.92000007629395,
+        "p95_ms": 6.02699995040894,
+        "p99_ms": 6.2480001449585,
+        "ssil": true,
+        "ssr": true,
+        "view": 1
+      },
+      {
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 0,
+        "p50_ms": 5.51900005340576,
+        "p95_ms": 5.66599988937378,
+        "p99_ms": 5.84100008010864,
+        "ssil": false,
+        "ssr": false,
+        "view": 1
+      }
+    ],
+    "physics_hz": 60,
+    "physics_ticks": 329,
+    "qualification": "Actual FPS landscape and outpost, isolated SSR/SDFGI toggles, static GPU timing, not whole-game performance.",
+    "renderer": "forward_plus",
+    "restored": true,
+    "routes": [
+      {
+        "end": "(-12.81472, 0.000886, 9.691195)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-16.0, 0.094392, 15.0)",
+        "target": [
+          -13.0,
+          10.0
+        ]
+      },
+      {
+        "end": "(0.316404, -0.009939, 5.397905)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-12.81472, 0.000886, 9.691195)",
+        "target": [
+          0.0,
+          5.5
+        ]
+      },
+      {
+        "end": "(-0.035897, -0.00925, 2.140118)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(0.316404, -0.009939, 5.397905)",
+        "target": [
+          0.0,
+          2.40000009536743
+        ]
+      },
+      {
+        "end": "(0.008241, 0.145251, 0.307448)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-0.035897, -0.00925, 2.140118)",
+        "target": [
+          0.0,
+          0.649999976158142
+        ]
+      }
+    ],
+    "shadow_cases": [
+      {
+        "density": 1.0,
+        "native": {
+          "active": true,
+          "altitude": 210.0,
+          "center": "(-24.0, 24.0)",
+          "coverage": 0.43,
+          "period": 1600.0,
+          "phase": "(0.95, 0.45)",
+          "sun_direction": "(-0.534392, 0.601815, 0.593502)",
+          "tile_count": 49,
+          "visible": false
+        },
+        "time": 240.0,
+        "view": 0
+      },
+      {
+        "density": 1.0,
+        "native": {
+          "active": true,
+          "altitude": 210.0,
+          "center": "(0.0, 0.0)",
+          "coverage": 0.43,
+          "period": 1600.0,
+          "phase": "(0.95, 0.45)",
+          "sun_direction": "(-0.534392, 0.601815, 0.593502)",
+          "tile_count": 49,
+          "visible": false
+        },
+        "time": 240.0,
+        "view": 1
+      }
+    ],
+    "terrain": {
+      "extent_m": 1600,
+      "grass_count": 10853,
+      "near_collision_extent_m": 100,
+      "rock_count": 426,
+      "triangle_count": 82400
+    }
+  },
+  "prior_indirect_runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "captures": [
+      {
+        "file": "view_0_0.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "2dfafee96827da7ebee36eb849f0327cf42790dd621ed34eab48ca9890c66a21"
+      },
+      {
+        "file": "view_0_1.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "fa313500121c0430ba3c390dc1bb0234ffe3aa099d262c5927c7ad5ae39b2812"
+      },
+      {
+        "file": "view_0_2.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "562791a7c9230dac77ce59c96a86664c885d1aa23d66803b71659d4166797885"
+      },
+      {
+        "file": "view_0_3.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "55c26227c9a5f9397b29a6e67ad04067ab1e2247a4e042b5a6c0a2a33394cccd"
+      },
+      {
+        "file": "view_0_return.png",
+        "position": "(-16.0, 0.094392, 15.0)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "70dd4c4a956a0a0901118a561d1861373862e842ded6be78f675e2846317e9f1"
+      },
+      {
+        "file": "view_1_0.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "c0512a3a4ea1951898f178d753c134c9c1407359565800db9307967838c00c2f"
+      },
+      {
+        "file": "view_1_1.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "394513cecb8e9ade05b71fa2826fbf3bf3e812f8477226de025a971a787e0ffc"
+      },
+      {
+        "file": "view_1_2.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "7b0b4cac394504f97390fc37a81e63c6e7ba0b12f15f5e8827da195b2dc035a7"
+      },
+      {
+        "file": "view_1_3.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "9bc38be3c7f29924c2306b6196a05cb2d5daddb199e926e77882b014084581cb"
+      },
+      {
+        "file": "view_1_return.png",
+        "position": "(0.008602, 0.145251, 0.292453)",
+        "resolution": [
+          1280,
+          720
+        ],
+        "sha256": "1573565d8b918979d6ebc2a84a56f8b5101e42545abc3320f3741e0360704bf0"
+      }
+    ],
+    "completed": true,
+    "gpu_static_benchmark": [
+      {
+        "baseline_exposure": 1.0,
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 0,
+        "p50_ms": 4.42600011825562,
+        "p95_ms": 4.70699977874756,
+        "p99_ms": 4.78599977493286,
+        "sdfgi": false,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "baseline_exposure": 1.0,
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 1,
+        "p50_ms": 2.77600002288818,
+        "p95_ms": 4.79500007629395,
+        "p99_ms": 4.85099983215332,
+        "sdfgi": false,
+        "ssr": true,
+        "view": 0
+      },
+      {
+        "baseline_exposure": 1.0,
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 2,
+        "p50_ms": 5.39200019836426,
+        "p95_ms": 5.56099987030029,
+        "p99_ms": 5.64799976348877,
+        "sdfgi": true,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "baseline_exposure": 1.0,
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 3,
+        "p50_ms": 5.88700008392334,
+        "p95_ms": 5.94500017166138,
+        "p99_ms": 6.18699979782104,
+        "sdfgi": true,
+        "ssr": true,
+        "view": 0
+      },
+      {
+        "baseline_exposure": 1.0,
+        "count": 120,
+        "exposure": 1.0,
+        "mode": 0,
+        "p50_ms": 5.28299999237061,
+        "p95_ms": 5.56899976730347,
+        "p99_ms": 5.82299995422363,
+        "sdfgi": false,
+        "ssr": false,
+        "view": 0
+      },
+      {
+        "baseline_exposure": 1.36118149757385,
+        "count": 120,
+        "exposure": 1.36603403091431,
+        "mode": 0,
+        "p50_ms": 5.82499980926514,
+        "p95_ms": 6.00699996948242,
+        "p99_ms": 6.2020001411438,
+        "sdfgi": false,
+        "ssr": false,
+        "view": 1
+      },
+      {
+        "baseline_exposure": 1.36118149757385,
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 1,
+        "p50_ms": 5.54400014877319,
+        "p95_ms": 6.03499984741211,
+        "p99_ms": 6.37599992752075,
+        "sdfgi": false,
+        "ssr": true,
+        "view": 1
+      },
+      {
+        "baseline_exposure": 1.36118149757385,
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 2,
+        "p50_ms": 5.78499984741211,
+        "p95_ms": 6.08699989318848,
+        "p99_ms": 6.34000015258789,
+        "sdfgi": true,
+        "ssr": false,
+        "view": 1
+      },
+      {
+        "baseline_exposure": 1.36118149757385,
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 3,
+        "p50_ms": 5.68599987030029,
+        "p95_ms": 6.04699993133545,
+        "p99_ms": 6.15399980545044,
+        "sdfgi": true,
+        "ssr": true,
+        "view": 1
+      },
+      {
+        "baseline_exposure": 1.36118149757385,
+        "count": 120,
+        "exposure": 1.36604022979736,
+        "mode": 0,
+        "p50_ms": 5.17799997329712,
+        "p95_ms": 5.35400009155273,
+        "p99_ms": 5.70100021362305,
+        "sdfgi": false,
+        "ssr": false,
+        "view": 1
+      }
+    ],
+    "physics_hz": 60,
+    "physics_ticks": 329,
+    "qualification": "Actual FPS landscape and outpost, isolated SSR/SDFGI toggles, static GPU timing, not whole-game performance.",
+    "renderer": "forward_plus",
+    "restored": true,
+    "routes": [
+      {
+        "end": "(-12.81472, 0.000886, 9.691195)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-16.0, 0.094392, 15.0)",
+        "target": [
+          -13.0,
+          10.0
+        ]
+      },
+      {
+        "end": "(0.316404, -0.009939, 5.397905)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-12.81472, 0.000886, 9.691195)",
+        "target": [
+          0.0,
+          5.5
+        ]
+      },
+      {
+        "end": "(-0.035897, -0.00925, 2.140118)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(0.316404, -0.009939, 5.397905)",
+        "target": [
+          0.0,
+          2.40000009536743
+        ]
+      },
+      {
+        "end": "(0.008241, 0.145251, 0.307448)",
+        "on_floor": true,
+        "reached": true,
+        "start": "(-0.035897, -0.00925, 2.140118)",
+        "target": [
+          0.0,
+          0.649999976158142
+        ]
+      }
+    ],
+    "terrain": {
+      "extent_m": 1600,
+      "grass_count": 10853,
+      "near_collision_extent_m": 100,
+      "rock_count": 426,
+      "triangle_count": 82400
+    }
+  },
+  "isolated_native_shadow": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "at_least_one_cloud_method_pass": true,
+    "baseline_pass": true,
+    "camera": "orthographic, 65m above plane, width 90m",
+    "cases": [
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "no_caster",
+        "changed_fraction": 0.0,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 262144,
+        "max_delta": 0.0,
+        "pass": true,
+        "shadow_roi_dark_fraction": 0.0,
+        "shadow_roi_mean_darkening": 0.0,
+        "shadow_roi_pixels": 0
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "cube_visible",
+        "changed_fraction": 0.00725936889648438,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 257548,
+        "max_delta": 0.333333358168602,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333333358168602,
+        "shadow_roi_pixels": 342
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "cube_shadow_only",
+        "changed_fraction": 0.00726699829101562,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 258952,
+        "max_delta": 0.333333358168602,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333333358168602,
+        "shadow_roi_pixels": 342
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "plane_solid",
+        "changed_fraction": 0.198360443115234,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 199644,
+        "max_delta": 0.337254926562309,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333775966942757,
+        "shadow_roi_pixels": 41616
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "plane_alpha_full",
+        "changed_fraction": 0.198360443115234,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 199644,
+        "max_delta": 0.337254926562309,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333775966942757,
+        "shadow_roi_pixels": 41616
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "plane_alpha_cloud",
+        "changed_fraction": 0.0718727111816406,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 219415,
+        "max_delta": 0.337254926562309,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333619794749611,
+        "shadow_roi_pixels": 8105
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "mesh_opaque_cloud",
+        "changed_fraction": 0.0697479248046875,
+        "lit_roi_dark_fraction": 0.00282569559966274,
+        "lit_roi_mean_darkening": 0.00080118575186971,
+        "lit_roi_pixels": 219415,
+        "max_delta": 0.337254926562309,
+        "pass": true,
+        "shadow_roi_dark_fraction": 0.964713140037014,
+        "shadow_roi_mean_darkening": 0.318424138722782,
+        "shadow_roi_pixels": 8105
+      },
+      {
+        "baseline_mean_luma": 0.555369878605461,
+        "case": "plane_solid_short_range",
+        "changed_fraction": 0.198360443115234,
+        "lit_roi_dark_fraction": 0.0,
+        "lit_roi_mean_darkening": 0.0,
+        "lit_roi_pixels": 199644,
+        "max_delta": 0.337254926562309,
+        "pass": true,
+        "shadow_roi_dark_fraction": 1.0,
+        "shadow_roi_mean_darkening": 0.333775966942757,
+        "shadow_roi_pixels": 41616
+      }
+    ],
+    "cloud_altitude_m": 36.0,
+    "cloud_coverage": 0.52,
+    "cloud_period_m": 80.0,
+    "cloud_proxy_height_m": 24.0,
+    "diagnosis": "Native cloud projection works in this isolated scene. Prior scene failure is not reproduced; compare camera/cascade range, culling, light masks and receiver material.",
+    "renderer": "forward_plus",
+    "resolution": [
+      512,
+      512
+    ],
+    "shadow_max_distance_m": 160.0,
+    "short_range_control_m": 16.0,
+    "threshold": 0.54
+  },
+  "pixel_differences": [
+    {
+      "view": 0,
+      "comparison": "shadow_1",
+      "mean_abs_rgb_8bit": 25.304419849537037,
+      "fraction_max_channel_delta_gt_2": 0.6676888020833334,
+      "signed_mean_rgb_8bit": -25.30418258101852
+    },
+    {
+      "view": 0,
+      "comparison": "shadow_2",
+      "mean_abs_rgb_8bit": 0.003675853587962963,
+      "fraction_max_channel_delta_gt_2": 0.0,
+      "signed_mean_rgb_8bit": -0.002258029513888889
+    },
+    {
+      "view": 0,
+      "comparison": "bounce_4",
+      "mean_abs_rgb_8bit": 0.12282262731481482,
+      "fraction_max_channel_delta_gt_2": 0.0024934895833333332,
+      "signed_mean_rgb_8bit": -0.12171730324074075
+    },
+    {
+      "view": 0,
+      "comparison": "bounce_5",
+      "mean_abs_rgb_8bit": 0.12254195601851851,
+      "fraction_max_channel_delta_gt_2": 0.002490234375,
+      "signed_mean_rgb_8bit": -0.12165798611111112
+    },
+    {
+      "view": 0,
+      "comparison": "bounce_return",
+      "mean_abs_rgb_8bit": 0.002088396990740741,
+      "fraction_max_channel_delta_gt_2": 0.0,
+      "signed_mean_rgb_8bit": 0.0009071180555555555
+    },
+    {
+      "view": 1,
+      "comparison": "shadow_1",
+      "mean_abs_rgb_8bit": 7.070001085069444,
+      "fraction_max_channel_delta_gt_2": 0.26055881076388887,
+      "signed_mean_rgb_8bit": -7.066884042245371
+    },
+    {
+      "view": 1,
+      "comparison": "shadow_2",
+      "mean_abs_rgb_8bit": 0.01968135127314815,
+      "fraction_max_channel_delta_gt_2": 0.0,
+      "signed_mean_rgb_8bit": 0.016165726273148148
+    },
+    {
+      "view": 1,
+      "comparison": "bounce_4",
+      "mean_abs_rgb_8bit": 1.5641120515046296,
+      "fraction_max_channel_delta_gt_2": 0.23293294270833334,
+      "signed_mean_rgb_8bit": -1.5641026475694444
+    },
+    {
+      "view": 1,
+      "comparison": "bounce_5",
+      "mean_abs_rgb_8bit": 2.4167118778935186,
+      "fraction_max_channel_delta_gt_2": 0.35096354166666666,
+      "signed_mean_rgb_8bit": -2.412501808449074
+    },
+    {
+      "view": 1,
+      "comparison": "bounce_return",
+      "mean_abs_rgb_8bit": 0.0030447048611111113,
+      "fraction_max_channel_delta_gt_2": 0.0,
+      "signed_mean_rgb_8bit": -0.0030316840277777777
+    }
+  ],
+  "tests": {
+    "atmosphere": 28,
+    "zone": 34,
+    "presets": 8,
+    "director": 22,
+    "fog": 37,
+    "cloud_field": 33,
+    "cloud_layer": 22,
+    "indirect": 30,
+    "bounce_balance": 24,
+    "native_cloud_shadow": 21
+  },
+  "report_hashes": {
+    "coherence": "aebfa4c612b6f8cdefb60aeac289942804e1bc2074a73a0cbae685c35ec3dd91",
+    "prior_indirect": "797fcad9d158008616fb8b1ae89d0fa8b08bb96da239bd9c96579f0c8fbdb466",
+    "isolated_native": "9fc7e1953c2c671bc19817329ebe09fb76b31bddfdf11e3777c11f34ee68e43a"
+  },
+  "script_sha256": {
+    "systems/lighting/cinematic_cloud_layer.gd": "74c22abe45782099a49174166b16230461c27f3ead3456f12ec8f4dba1d9063e",
+    "systems/lighting/cinematic_cloud_native_shadow.gd": "7e0448e316d12be83c107fdaef0d70687b4e369db323f5f71c41b9cb92fed2a6",
+    "systems/lighting/cinematic_cloud_native_shadow.gdshader": "c8bcef53dbe09a7fe169fa64c9b9a2378eb1836dcf86d1dae82ea4fde4c8e071",
+    "systems/lighting/cinematic_indirect.gd": "3a818acfbf00e01698213ddd543e03a05f4276d5340d50140e887bd6a5ddf3cb",
+    "systems/lighting/cinematic_bounce_balance.gd": "6ddbf25703f7404a895481b7b48eb5a48f2341ac4074b7416ad1650132c91706",
+    "labs/material_lab/cinematic_landscape_playable.gd": "797e669d83eadd4845002d1e3906d68fff274d19321317f6b6874520ce2a5121",
+    "tests/cinematic_coherence_playable_probe.gd": "64ef4939b63936c6a438f8fb775e7c8902dcca3d3b8ebc6f3197b63568e73fa8"
+  },
+  "limitations": [
+    "Native binary cloud cutoff approximates midplane optical density, local 49-tile coverage; overlaps, boundaries and low sun not comprehensively qualified. Terrain original BRDF restored; two viewpoints show native terrain and architecture receiving shadows, individual grass/rocks/player not separately isolated.",
+    "SSIL is screen-space, not full global illumination. It slightly darkened tested views rather than adding measured positive bounce. SDFGI remains too dark under cover. No repeated/randomized timing, static GPU frame samples only.",
+    "Prior SDFGI comparison is historical; probe now explicitly selects terrain-only path, not rerun after final edits. Small-plane diagnostic timed out after three valid pairs and is not included as a completed report.",
+    "Existing shader cache header error recovered in actual tests; no new script or shader compilation failure. No master promotion, full game integration or mobile validation."
+  ]
+}

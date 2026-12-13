@@ -1,0 +1,1380 @@
+{
+  "qualification": "Probe cleanup and diagnostic reruns; no definitive root-cause attribution",
+  "runs": [
+    {
+      "run": "cleanup",
+      "mode": "candidate",
+      "report": {
+        "active_bots": 3,
+        "actor_events": {
+          "Bot1": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 0
+          },
+          "Bot2": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 8
+          },
+          "Bot3": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 7
+          },
+          "player": {
+            "deaths": 2,
+            "respawns": 2,
+            "shots": 40
+          }
+        },
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "bot_shots": 15,
+        "bots": [
+          {
+            "actor": "Bot1",
+            "distance_m": 49.5753940505674,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 0
+            }
+          },
+          {
+            "actor": "Bot2",
+            "distance_m": 61.21210387256,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 8
+            }
+          },
+          {
+            "actor": "Bot3",
+            "distance_m": 43.9692688093055,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 7
+            }
+          }
+        ],
+        "captures": [
+          {
+            "file": "start.png",
+            "sha256": "7f1706c096615773d704ce070d1613263798c8026ceb24fbfb4da0582b394b60"
+          },
+          {
+            "file": "end.png",
+            "sha256": "81b93b6a46156e1be6a978adde42a3b803a689f0a48b5e49c6924b462795e22f"
+          }
+        ],
+        "completed": true,
+        "config": {
+          "advanced_mobility": true,
+          "arsenal": 0,
+          "audio_perception": true,
+          "bot_count": 3,
+          "difficulty": 4,
+          "duration_seconds": 60,
+          "exercise": 0,
+          "full_health": true,
+          "projectiles": true,
+          "protection_time": 1.0,
+          "respawn_delay": 1.5,
+          "restore_ammo": true,
+          "rounds": false,
+          "safe_random_spawn": true,
+          "squad_coordination": true,
+          "version": 1
+        },
+        "drawn_frames": 3265,
+        "engine_physics_ticks": 720,
+        "focus_at_end": true,
+        "focus_lost": false,
+        "frame_statistics": {
+          "frames": 3265,
+          "max_ms": 91.247,
+          "p50_ms": 3.117,
+          "p95_ms": 6.068,
+          "p99_ms": 8.321
+        },
+        "logical_window_size": [
+          1280,
+          720
+        ],
+        "material_review": {
+          "enabled": true,
+          "error": "",
+          "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "mapped_surface_count": 34,
+          "material_count": 6,
+          "preserved_surface_count": 22,
+          "surfaces": [
+            {
+              "candidate": "asphalt_road",
+              "node": "Ground",
+              "revision": "refinedrgb_185db754d8d1",
+              "tile_meters": [
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/North",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/West",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/South",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/East",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_smooth",
+              "node": "Warehouse/Deck",
+              "revision": "refinedrgb_9baad8b39641",
+              "tile_meters": [
+                2.08,
+                2.08
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/NorthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/SouthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/NorthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/NorthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/SouthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/SouthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/NorthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/NorthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/SouthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/SouthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/NorthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/SouthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "textures": [
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "albedo.png",
+              "sha256": "29daad0f46008686c26f8e87fe2fad4b0b9f6b2e2b754e841bd0d401f2c2c2bb"
+            },
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "normal.png",
+              "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb"
+            },
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "orm.png",
+              "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "albedo.png",
+              "sha256": "bd48d4fb77cd18566be907821f848728b474e36840bb005fe43078c68d28a6e4"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "normal.png",
+              "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "orm.png",
+              "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "albedo.png",
+              "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "normal.png",
+              "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "orm.png",
+              "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "albedo.png",
+              "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "normal.png",
+              "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "orm.png",
+              "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "albedo.png",
+              "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "normal.png",
+              "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "orm.png",
+              "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "albedo.png",
+              "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "normal.png",
+              "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "orm.png",
+              "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec"
+            }
+          ]
+        },
+        "mode": "candidate",
+        "physics_hz": 60,
+        "player_distance_m": 40.8905928842723,
+        "player_shots": 40,
+        "qualification": "Live solo training, actual 3 bots, physics and projectile combat. Monotonic process-frame intervals, not exclusive GPU time. Seed/input schedule fixed, not a deterministic replay; outcomes may diverge. Respawns observed, not forced. Captures outside measurement. Window focus is reported, not required; background scheduling may affect intervals.",
+        "renderer": "forward_plus",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scenario_ticks": 720,
+        "scene": "res://labs/arena_lab/arena_training_lab.tscn",
+        "seed": 42027,
+        "sim_seconds": 12.0000000000002,
+        "size_changed": false,
+        "target_ticks": 720,
+        "wall_seconds": 11.861236,
+        "warmup_ticks": 60
+      },
+      "log_sha256": "7756ff2a23d69f96d8946576a21bae023713ad230457a0f45590d18475d077a1",
+      "objectdb_warnings": 27,
+      "resource_warnings": 7
+    },
+    {
+      "run": "cleanup",
+      "mode": "baseline",
+      "report": {
+        "active_bots": 3,
+        "actor_events": {
+          "Bot1": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 0
+          },
+          "Bot2": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 8
+          },
+          "Bot3": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 7
+          },
+          "player": {
+            "deaths": 2,
+            "respawns": 2,
+            "shots": 40
+          }
+        },
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "bot_shots": 15,
+        "bots": [
+          {
+            "actor": "Bot1",
+            "distance_m": 49.5753950889921,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 0
+            }
+          },
+          {
+            "actor": "Bot2",
+            "distance_m": 61.2108916165307,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 8
+            }
+          },
+          {
+            "actor": "Bot3",
+            "distance_m": 43.969268854009,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 7
+            }
+          }
+        ],
+        "captures": [
+          {
+            "file": "start.png",
+            "sha256": "00ec4d5ba5eca59ad7506babd9ad50f11cf370a334e630ea48cc6e96c64b1902"
+          },
+          {
+            "file": "end.png",
+            "sha256": "a7b4484c81b3b491e729facad68b47a8c07f3d8f31f1d7e76fd5883fa240a603"
+          }
+        ],
+        "completed": true,
+        "config": {
+          "advanced_mobility": true,
+          "arsenal": 0,
+          "audio_perception": true,
+          "bot_count": 3,
+          "difficulty": 4,
+          "duration_seconds": 60,
+          "exercise": 0,
+          "full_health": true,
+          "projectiles": true,
+          "protection_time": 1.0,
+          "respawn_delay": 1.5,
+          "restore_ammo": true,
+          "rounds": false,
+          "safe_random_spawn": true,
+          "squad_coordination": true,
+          "version": 1
+        },
+        "drawn_frames": 3225,
+        "engine_physics_ticks": 720,
+        "focus_at_end": true,
+        "focus_lost": false,
+        "frame_statistics": {
+          "frames": 3225,
+          "max_ms": 104.002,
+          "p50_ms": 3.104,
+          "p95_ms": 6.486,
+          "p99_ms": 9.44
+        },
+        "logical_window_size": [
+          1280,
+          720
+        ],
+        "material_review": {
+          "enabled": false,
+          "error": "",
+          "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "mapped_surface_count": 0,
+          "material_count": 0,
+          "surfaces": [],
+          "textures": []
+        },
+        "mode": "baseline",
+        "physics_hz": 60,
+        "player_distance_m": 40.8905928842723,
+        "player_shots": 40,
+        "qualification": "Live solo training, actual 3 bots, physics and projectile combat. Monotonic process-frame intervals, not exclusive GPU time. Seed/input schedule fixed, not a deterministic replay; outcomes may diverge. Respawns observed, not forced. Captures outside measurement. Window focus is reported, not required; background scheduling may affect intervals.",
+        "renderer": "forward_plus",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scenario_ticks": 720,
+        "scene": "res://labs/arena_lab/arena_training_lab.tscn",
+        "seed": 42027,
+        "sim_seconds": 12.0000000000002,
+        "size_changed": false,
+        "target_ticks": 720,
+        "wall_seconds": 11.918174,
+        "warmup_ticks": 60
+      },
+      "log_sha256": "3c4c1e3d6446732a8a75dfc951e04a674d45306ba633093ce6c18de8010d0e40",
+      "objectdb_warnings": 50,
+      "resource_warnings": 23
+    },
+    {
+      "run": "verbose2",
+      "mode": "candidate",
+      "report": {
+        "active_bots": 3,
+        "actor_events": {
+          "Bot1": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 5
+          },
+          "Bot2": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 12
+          },
+          "Bot3": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 1
+          },
+          "player": {
+            "deaths": 2,
+            "respawns": 2,
+            "shots": 30
+          }
+        },
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "bot_shots": 18,
+        "bots": [
+          {
+            "actor": "Bot1",
+            "distance_m": 32.624952539918,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 5
+            }
+          },
+          {
+            "actor": "Bot2",
+            "distance_m": 54.2868939772015,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 12
+            }
+          },
+          {
+            "actor": "Bot3",
+            "distance_m": 38.7108739509713,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 1
+            }
+          }
+        ],
+        "captures": [
+          {
+            "file": "start.png",
+            "sha256": "ce6f0177975490ef7e6f22a7f19571b6234518d2e8b7584d198a10e168b0a9f7"
+          },
+          {
+            "file": "end.png",
+            "sha256": "d6e1780244e268914c286ccd9cefefd871fe2ec91e7332786eb89818095ab9fc"
+          }
+        ],
+        "completed": true,
+        "config": {
+          "advanced_mobility": true,
+          "arsenal": 0,
+          "audio_perception": true,
+          "bot_count": 3,
+          "difficulty": 4,
+          "duration_seconds": 60,
+          "exercise": 0,
+          "full_health": true,
+          "projectiles": true,
+          "protection_time": 1.0,
+          "respawn_delay": 1.5,
+          "restore_ammo": true,
+          "rounds": false,
+          "safe_random_spawn": true,
+          "squad_coordination": true,
+          "version": 1
+        },
+        "drawn_frames": 2798,
+        "engine_physics_ticks": 600,
+        "focus_at_end": true,
+        "focus_lost": false,
+        "frame_statistics": {
+          "frames": 2798,
+          "max_ms": 90.881,
+          "p50_ms": 2.985,
+          "p95_ms": 6.002,
+          "p99_ms": 7.693
+        },
+        "logical_window_size": [
+          1280,
+          720
+        ],
+        "material_review": {
+          "enabled": true,
+          "error": "",
+          "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "mapped_surface_count": 34,
+          "material_count": 6,
+          "preserved_surface_count": 22,
+          "surfaces": [
+            {
+              "candidate": "asphalt_road",
+              "node": "Ground",
+              "revision": "refinedrgb_185db754d8d1",
+              "tile_meters": [
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/North",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/West",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/South",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Perimeter/East",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_smooth",
+              "node": "Warehouse/Deck",
+              "revision": "refinedrgb_9baad8b39641",
+              "tile_meters": [
+                2.08,
+                2.08
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/NorthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/NorthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/WestRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthWestWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Warehouse/SouthEastWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastLintel",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/SouthRoofRail",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Warehouse/EastRamp",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/NorthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/NorthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/NorthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "Courtyard/SouthContainer",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "Courtyard/SouthLoadingCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthVault",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "Courtyard/SouthLowWall",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/NorthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/NorthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "concrete_rough",
+              "node": "SideLanes/SouthDivider",
+              "revision": "refinedrgb_9b12db3a99fe",
+              "tile_meters": [
+                1.23,
+                1.23
+              ]
+            },
+            {
+              "candidate": "wood_oak",
+              "node": "SideLanes/SouthCrate",
+              "revision": "refinedrgb_95103eb98858",
+              "tile_meters": [
+                1.2,
+                1.2
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/WestSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastNorthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "aluminum_painted",
+              "node": "PvpRoutes/EastSouthLift/Deck",
+              "revision": "refinedrgb_732b3276fa53",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/NorthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "candidate": "steel_plate",
+              "node": "PvpRoutes/SouthUtilityChest",
+              "revision": "refinedrgb_330a544fec26",
+              "tile_meters": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "textures": [
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "albedo.png",
+              "sha256": "29daad0f46008686c26f8e87fe2fad4b0b9f6b2e2b754e841bd0d401f2c2c2bb"
+            },
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "normal.png",
+              "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb"
+            },
+            {
+              "bytes": 1398180,
+              "id": "asphalt_road",
+              "map": "orm.png",
+              "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "albedo.png",
+              "sha256": "bd48d4fb77cd18566be907821f848728b474e36840bb005fe43078c68d28a6e4"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "normal.png",
+              "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_rough",
+              "map": "orm.png",
+              "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "albedo.png",
+              "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "normal.png",
+              "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0"
+            },
+            {
+              "bytes": 1398180,
+              "id": "concrete_smooth",
+              "map": "orm.png",
+              "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "albedo.png",
+              "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "normal.png",
+              "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c"
+            },
+            {
+              "bytes": 1398180,
+              "id": "steel_plate",
+              "map": "orm.png",
+              "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "albedo.png",
+              "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "normal.png",
+              "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3"
+            },
+            {
+              "bytes": 1398180,
+              "id": "wood_oak",
+              "map": "orm.png",
+              "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "albedo.png",
+              "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "normal.png",
+              "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453"
+            },
+            {
+              "bytes": 1398180,
+              "id": "aluminum_painted",
+              "map": "orm.png",
+              "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec"
+            }
+          ]
+        },
+        "mode": "candidate",
+        "physics_hz": 60,
+        "player_distance_m": 22.7225705674539,
+        "player_shots": 30,
+        "qualification": "Live solo training, actual 3 bots, physics and projectile combat. Monotonic process-frame intervals, not exclusive GPU time. Seed/input schedule fixed, not a deterministic replay; outcomes may diverge. Respawns observed, not forced. Captures outside measurement. Window focus is reported, not required; background scheduling may affect intervals.",
+        "renderer": "forward_plus",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scenario_ticks": 600,
+        "scene": "res://labs/arena_lab/arena_training_lab.tscn",
+        "seed": 42027,
+        "sim_seconds": 10.0000000000001,
+        "size_changed": false,
+        "target_ticks": 600,
+        "wall_seconds": 9.857988,
+        "warmup_ticks": 60
+      },
+      "log_sha256": "50cda362e210a876ce0001ca31b09d89b24cd0b382144765d1c10d2ab9079cfa",
+      "objectdb_warnings": 0,
+      "resource_warnings": 0
+    },
+    {
+      "run": "verbose2",
+      "mode": "baseline",
+      "report": {
+        "active_bots": 3,
+        "actor_events": {
+          "Bot1": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 5
+          },
+          "Bot2": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 12
+          },
+          "Bot3": {
+            "deaths": 0,
+            "respawns": 0,
+            "shots": 1
+          },
+          "player": {
+            "deaths": 2,
+            "respawns": 2,
+            "shots": 30
+          }
+        },
+        "adapter": "NVIDIA GeForce RTX 3060",
+        "bot_shots": 18,
+        "bots": [
+          {
+            "actor": "Bot1",
+            "distance_m": 32.6249606009806,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 5
+            }
+          },
+          {
+            "actor": "Bot2",
+            "distance_m": 54.3643255940406,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 12
+            }
+          },
+          {
+            "actor": "Bot3",
+            "distance_m": 38.7108739509713,
+            "events": {
+              "deaths": 0,
+              "respawns": 0,
+              "shots": 1
+            }
+          }
+        ],
+        "captures": [
+          {
+            "file": "start.png",
+            "sha256": "dee66744ce0510e06b79bb2fd77dbe80fc8bea0ceef8d8466e772fe4beef785e"
+          },
+          {
+            "file": "end.png",
+            "sha256": "06aa7be3adec2fd54b9a2e8d8599088e48b35717a655350a88cdb802fafdeaea"
+          }
+        ],
+        "completed": true,
+        "config": {
+          "advanced_mobility": true,
+          "arsenal": 0,
+          "audio_perception": true,
+          "bot_count": 3,
+          "difficulty": 4,
+          "duration_seconds": 60,
+          "exercise": 0,
+          "full_health": true,
+          "projectiles": true,
+          "protection_time": 1.0,
+          "respawn_delay": 1.5,
+          "restore_ammo": true,
+          "rounds": false,
+          "safe_random_spawn": true,
+          "squad_coordination": true,
+          "version": 1
+        },
+        "drawn_frames": 2821,
+        "engine_physics_ticks": 600,
+        "focus_at_end": true,
+        "focus_lost": false,
+        "frame_statistics": {
+          "frames": 2821,
+          "max_ms": 84.018,
+          "p50_ms": 2.889,
+          "p95_ms": 6.276,
+          "p99_ms": 7.631
+        },
+        "logical_window_size": [
+          1280,
+          720
+        ],
+        "material_review": {
+          "enabled": false,
+          "error": "",
+          "manifest_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+          "mapped_surface_count": 0,
+          "material_count": 0,
+          "surfaces": [],
+          "textures": []
+        },
+        "mode": "baseline",
+        "physics_hz": 60,
+        "player_distance_m": 22.7225705674539,
+        "player_shots": 30,
+        "qualification": "Live solo training, actual 3 bots, physics and projectile combat. Monotonic process-frame intervals, not exclusive GPU time. Seed/input schedule fixed, not a deterministic replay; outcomes may diverge. Respawns observed, not forced. Captures outside measurement. Window focus is reported, not required; background scheduling may affect intervals.",
+        "renderer": "forward_plus",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scenario_ticks": 600,
+        "scene": "res://labs/arena_lab/arena_training_lab.tscn",
+        "seed": 42027,
+        "sim_seconds": 10.0000000000001,
+        "size_changed": false,
+        "target_ticks": 600,
+        "wall_seconds": 9.919581,
+        "warmup_ticks": 60
+      },
+      "log_sha256": "51e1791dc01bd3c2c27d15687868df33f89fc39acdeeffbff05b3eb22893d4c0",
+      "objectdb_warnings": 0,
+      "resource_warnings": 0
+    }
+  ],
+  "limitations": [
+    "Earlier explicit cleanup runs warned in both configurations; latest verbose pair clean. Intermittency unresolved.",
+    "One intermediate verbose candidate run rejected because scene preferences changed window resolution. Probe now reapplies resolution after warmup.",
+    "No production gameplay code changes; no long-duration leak test."
+  ]
+}

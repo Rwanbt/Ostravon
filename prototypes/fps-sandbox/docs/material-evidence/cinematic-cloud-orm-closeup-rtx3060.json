@@ -1,0 +1,33 @@
+{
+	"cases": [
+		{
+			"angle": 0,
+			"material": "rock_natural",
+			"mean_abs_luma_error": 0.00136222565072183,
+			"mean_cloud_drop": 0.125277796664735,
+			"pass": true
+		},
+		{
+			"angle": 1,
+			"material": "rock_natural",
+			"mean_abs_luma_error": 0.00374526132649529,
+			"mean_cloud_drop": 0.118935969118659,
+			"pass": true
+		},
+		{
+			"angle": 0,
+			"material": "steel_plate",
+			"mean_abs_luma_error": 0.0126235206613367,
+			"mean_cloud_drop": 0.0585940934959039,
+			"pass": true
+		},
+		{
+			"angle": 1,
+			"material": "steel_plate",
+			"mean_abs_luma_error": 0.0144170798320911,
+			"mean_cloud_drop": 0.0601292773415788,
+			"pass": true
+		}
+	],
+	"device": "NVIDIA GeForce RTX 3060"
+}

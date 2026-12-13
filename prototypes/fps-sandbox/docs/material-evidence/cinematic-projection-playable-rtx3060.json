@@ -1,0 +1,171 @@
+{
+  "cache_updates": 1,
+  "captures": [
+    {
+      "file": "outside_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "e58aeba68d40fe832ce8d36fb8dbded2611f807477315a82a1c3348b30ad92ad"
+    },
+    {
+      "file": "outside_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "eee3e1a1af18d4ee5bfa0e10b67742fbe7b41c239382419ef5b4f22c3d642f2b"
+    },
+    {
+      "file": "outside_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "e54b6079b58058c666297e85773b79a3e8b208ce8d3e59c53e44695463e0233e"
+    },
+    {
+      "file": "outside_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "141500846783c76d2d31934a8a08d6474cb0aa440b5c1c94b3a8ee3dd09e808c"
+    },
+    {
+      "file": "outside_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "4a82c2d983abc36d73db8ee61223a00009e7269004657e934a3f941bb0f761a5"
+    },
+    {
+      "file": "inside_depth.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "6d08cb9c4e7be84f248458bc1b8cb9b5b56aa42a74f087484da8134b92c1ed07"
+    },
+    {
+      "file": "inside_reference.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1600,
+        900
+      ],
+      "sha256": "a3214b6a3c1b4adc936d50f2f01b830746f10320bb46d6c46dcda9844fd1afa0"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "physics_ticks": 328,
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "count": 60,
+      "mode": 0,
+      "p50_ms": 7.07800006866455,
+      "p95_ms": 7.37400007247925,
+      "p99_ms": 7.40700006484985
+    },
+    {
+      "count": 60,
+      "mode": 1,
+      "p50_ms": 5.66400003433228,
+      "p95_ms": 5.7519998550415,
+      "p99_ms": 5.76999998092651
+    },
+    {
+      "count": 60,
+      "mode": 2,
+      "p50_ms": 6.07299995422363,
+      "p95_ms": 6.89499998092651,
+      "p99_ms": 7.36100006103516
+    },
+    {
+      "count": 60,
+      "mode": 3,
+      "p50_ms": 5.49100017547607,
+      "p95_ms": 6.78499984741211,
+      "p99_ms": 7.67899990081787
+    },
+    {
+      "count": 60,
+      "mode": 4,
+      "p50_ms": 7.42000007629395,
+      "p95_ms": 7.83599996566772,
+      "p99_ms": 7.85699987411499
+    }
+  ],
+  "wind_reused_cache": true,
+  "metrics": {
+    "cached_vs_direct_pct": 9.222,
+    "soft_vs_cached_pct": 44.424,
+    "depth_vs_soft_pct": 23.417,
+    "direct_restored_pct": 0.0,
+    "inside_depth_vs_ref_pct": 8.859,
+    "resolution": [
+      1600,
+      900
+    ],
+    "mean_rgb": [
+      109.126,
+      109.54,
+      108.681,
+      109.8,
+      109.126,
+      90.139,
+      90.443
+    ]
+  }
+}

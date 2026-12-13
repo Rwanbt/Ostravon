@@ -7,6 +7,9 @@ const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
+const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
+const SHADER_WEATHER_LAB := "res://labs/shader_light_weather_lab/shader_light_weather_lab.tscn"
+
 const CHARACTER_WORKSHOP := "res://labs/character_lab/character_workshop.tscn"
 const ACOUSTIC_LAB := "res://labs/acoustic_lab/acoustic_lab.tscn"
 const HEADER_SCENE := "res://ui/design_system/menu_header.tscn"
@@ -74,9 +77,15 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 8
 	_menu_column.add_child(gap)
+	var actions_scroll := ScrollContainer.new()
+	actions_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	actions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	actions_scroll.follow_focus = true
+	_menu_column.add_child(actions_scroll)
 	_buttons = VBoxContainer.new()
+	_buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buttons.add_theme_constant_override("separation", 8)
-	_menu_column.add_child(_buttons)
+	actions_scroll.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
@@ -84,16 +93,18 @@ func _ready() -> void:
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
 		_button("Character Lab", func(): _open(CHARACTER_WORKSHOP))
 	_button("Laboratoire acoustique", func(): _open(ACOUSTIC_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(MATERIAL_LAB):
+		_button("Material & Shader Lab", func(): _open(MATERIAL_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(SHADER_WEATHER_LAB):
+		_button("Shader, Light & Météo", _open_shader_weather_lab)
 	_button("Multijoueur", func(): _open(MULTIPLAYER_LAB))
 	_button("Paramètres", _show_settings)
 	_button("Quitter", func(): get_tree().quit())
 	_status = Label.new()
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.modulate = Color(1, 0.6, 0.5)
 	_status.hide()
 	_menu_column.add_child(_status)
-	var fill := Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_menu_column.add_child(fill)
 	var help := Label.new()
 	var prompt := BindingPrompt.new()
 	prompt.template = "{pause} : pause · {toggle_settings} : calibration · {toggle_character_view} : caméra · {toggle_fullscreen} : plein écran"
@@ -123,10 +134,11 @@ func _notification(what: int) -> void:
 
 
 func _update_title_size() -> void:
-	var font_size := TITLE_SIZE_COMPACT if size.y < COMPACT_HEIGHT else TITLE_SIZE_LARGE
+	var compact := size.y < COMPACT_HEIGHT
+	_menu_column.offset_top = 82.0 if compact else 132.0
+	var font_size := TITLE_SIZE_COMPACT if compact else TITLE_SIZE_LARGE
 	_headline.add_theme_font_size_override("font_size", font_size)
 	# An additional lab action must remain visible on small client windows.
-	var compact: bool = size.y < COMPACT_HEIGHT
 	_menu_column.offset_top = 72.0 if compact else 132.0
 	_menu_column.add_theme_constant_override("separation",5 if compact else 7)
 	if _buttons != null:
@@ -184,6 +196,17 @@ func _show_settings() -> void:
 	_suspended_focus = MenuFocus.suspend_focus(_buttons)
 	_settings.show()
 
+
+func _open_shader_weather_lab() -> void:
+	if not OS.has_feature("editor") or not FileAccess.file_exists("res://runtime_manifest.json"):
+		_status.text = "Shader, Light & Météo : ressources du lab local requises."
+		_status.show()
+		return
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		_status.text = "Shader, Light & Météo nécessite Forward+."
+		_status.show()
+		return
+	_open(SHADER_WEATHER_LAB)
 
 func _close_settings() -> void:
 	MenuFocus.restore_focus_modes(_suspended_focus)

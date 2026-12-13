@@ -1,0 +1,185 @@
+{
+  "captures": [
+    {
+      "file": "view_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "cf88e08e86687c6e673459c504314c2431c0e4fcf80516acff7835d3de4d174b"
+    },
+    {
+      "file": "view_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "2049fef0b4dc39b1d38b4463a016de5de4f70b8aaedae7eaa5604f85f6640c0b"
+    },
+    {
+      "file": "view_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "ef96e34ff02c32c0bfcfb5bda5ee0c77f1b9284d963d6b786b2189b46359b14f"
+    },
+    {
+      "file": "view_0_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "b189ed93644c258d50db32527e6f446569cd2eb93d25c3b3261e24e65e55bbf2"
+    },
+    {
+      "file": "view_0_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "665c9cf0bdd60c15879e4f8a8571b7cb4b14ea1ad318fb5d637b326bc931757f"
+    },
+    {
+      "file": "view_1_0.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e62ca85c7806529926b8cca968e85aba9f92605115ef82d38a5e031886f488d9"
+    },
+    {
+      "file": "view_1_1.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "212d889408c978caed957b48c1b3245c01730c9d8e0d3975fa5d98354f50eba4"
+    },
+    {
+      "file": "view_1_2.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "f463f0bd49ac8fcc5a5b815ad93af2f46f859fb1ceaa6ad885a702bbef40bd7a"
+    },
+    {
+      "file": "view_1_3.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "11c80af8748dde5eca290abb64450e38eec5fc38e21874afd2677b6029efeda2"
+    },
+    {
+      "file": "view_1_4.png",
+      "position": "(0.008602, 0.145251, 0.292453)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "89e7a8d9d36737a1beab25933c0ea9476287466cb208f981df3624eccbe1d0c7"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "geometry_shadow_settings_preserved": true,
+  "original_nodes": 263,
+  "receivers": {
+    "architecture": 27,
+    "grass": 41,
+    "solids": 95,
+    "unsupported": 100,
+    "variants": 21
+  },
+  "routes": [
+    {
+      "end": "(-12.81472, 0.000886, 9.691195)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-16.0, 0.094392, 15.0)",
+      "target": [
+        -13.0,
+        10.0
+      ]
+    },
+    {
+      "end": "(0.316404, -0.009939, 5.397905)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-12.81472, 0.000886, 9.691195)",
+      "target": [
+        0.0,
+        5.5
+      ]
+    },
+    {
+      "end": "(-0.035897, -0.00925, 2.140118)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(0.316404, -0.009939, 5.397905)",
+      "target": [
+        0.0,
+        2.40000009536743
+      ]
+    },
+    {
+      "end": "(0.008241, 0.145251, 0.307448)",
+      "on_floor": true,
+      "reached": true,
+      "start": "(-0.035897, -0.00925, 2.140118)",
+      "target": [
+        0.0,
+        0.649999976158142
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "view": 0,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        113.907,
+        122.035,
+        122.032,
+        113.714,
+        113.91
+      ],
+      "adapter_no_cloud_diff_pct": 0.0,
+      "cloud_diff_pct": 54.125,
+      "extended_vs_terrain_pct": 1.246,
+      "restore_diff_pct": 0.0
+    },
+    {
+      "view": 1,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mean_rgb": [
+        97.543,
+        97.593,
+        97.544,
+        97.545,
+        97.603
+      ],
+      "adapter_no_cloud_diff_pct": 0.494,
+      "cloud_diff_pct": 0.0,
+      "extended_vs_terrain_pct": 0.456,
+      "restore_diff_pct": 0.0
+    }
+  ]
+}

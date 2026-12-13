@@ -1,0 +1,128 @@
+{
+	"captures": [
+		{
+			"file": "view_0_0.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "6e2bc888248d7b58b59871c8f93eae924577ef9f07d3e099652b7114119b2abb"
+		},
+		{
+			"file": "view_0_1.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "8556b7b09c9ecd654fb231ee9b2c3b5493e1dc72eb4e1ea6597ade313ea98cb8"
+		},
+		{
+			"file": "view_0_2.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "6caa23afa6f8ad443935c70f63205f73af264c6351e23aabd9c8d1c4bb3be2a4"
+		},
+		{
+			"file": "view_0_3.png",
+			"position": "(-16.0, 0.094392, 15.0)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "31d8c30e0e9f30b6bcca9187e7b7effbed6a3288c7d9f5898d667591f183909e"
+		},
+		{
+			"file": "view_1_0.png",
+			"position": "(0.008602, 0.145251, 0.292453)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "87e8c37ad106f593a4ca2f862a63999952643339e0d1a0fc573bc8f720da96a8"
+		},
+		{
+			"file": "view_1_1.png",
+			"position": "(0.008602, 0.145251, 0.292453)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "0d801999251f7147fe77af4732a642add196865690516a2ae93efcb189a476b9"
+		},
+		{
+			"file": "view_1_2.png",
+			"position": "(0.008602, 0.145251, 0.292453)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "72ac5fb38a703b6047f1a0246ecefb4fadd913f5a9b07602774963b478a0855e"
+		},
+		{
+			"file": "view_1_3.png",
+			"position": "(0.008602, 0.145251, 0.292453)",
+			"resolution": [
+				1280,
+				720
+			],
+			"sha256": "d6bb557a6615ec740a61c311d5dbe2c31bbb1691479f1c52c10d02d9b08f65ff"
+		}
+	],
+	"completed": true,
+	"device": "NVIDIA GeForce RTX 3060",
+	"geometry_shadow_settings_preserved": true,
+	"original_nodes": 263,
+	"receivers": {
+		"architecture": 27,
+		"grass": 41,
+		"unsupported": 195,
+		"variants": 14
+	},
+	"routes": [
+		{
+			"end": "(-12.81472, 0.000886, 9.691195)",
+			"on_floor": true,
+			"reached": true,
+			"start": "(-16.0, 0.094392, 15.0)",
+			"target": [
+				-13.0,
+				10.0
+			]
+		},
+		{
+			"end": "(0.316404, -0.009939, 5.397905)",
+			"on_floor": true,
+			"reached": true,
+			"start": "(-12.81472, 0.000886, 9.691195)",
+			"target": [
+				0.0,
+				5.5
+			]
+		},
+		{
+			"end": "(-0.035897, -0.00925, 2.140118)",
+			"on_floor": true,
+			"reached": true,
+			"start": "(0.316404, -0.009939, 5.397905)",
+			"target": [
+				0.0,
+				2.40000009536743
+			]
+		},
+		{
+			"end": "(0.008241, 0.145251, 0.307448)",
+			"on_floor": true,
+			"reached": true,
+			"start": "(-0.035897, -0.00925, 2.140118)",
+			"target": [
+				0.0,
+				0.649999976158142
+			]
+		}
+	]
+}

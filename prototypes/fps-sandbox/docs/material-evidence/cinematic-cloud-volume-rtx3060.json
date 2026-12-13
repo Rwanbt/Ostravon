@@ -1,0 +1,192 @@
+{
+  "captures": [
+    {
+      "file": "weather_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "7ae7c7ae9c9bd63d5436a9dacab9153a8cb6ef7606ddf35c150bbc0761858696"
+    },
+    {
+      "file": "weather_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "30b13b67232df0305009652ce93f6af610944af2137ad0b5e1facb5c3f83d8bb"
+    },
+    {
+      "file": "weather_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "575c7e92939cafa5ac9cca91dafa41b47079b6adfe5f03d5af8c0f9ea6313cac"
+    },
+    {
+      "file": "weather_0_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "dc099a3468d4ee3e492b67d0cdd98e22ff1c75a16feb1784bfad867d35eb69ae"
+    },
+    {
+      "file": "weather_1_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "262c3fdb8511063ea451564c427ec4cb003db8c7df0536f31ff0b212a5f75a7a"
+    },
+    {
+      "file": "weather_1_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "492ea04d9b6ea0e4628b4b6b1cbad9a6d0848a6457505e485e2e96e651462260"
+    },
+    {
+      "file": "weather_1_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "283de5b7d7984efc77ad1d6c4683a84b9b3753ecc80477dba7b975d11194a72d"
+    },
+    {
+      "file": "weather_1_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "37c2788a06c4aabe07d8046280b0bd96efd2024eef7a4f404ac6312147d0e592"
+    },
+    {
+      "file": "weather_2_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "cfcaf0e8bf00e6f5e23b2c4044a9b92f205b6a40a592ec917dfaa89e7b7422a5"
+    },
+    {
+      "file": "weather_2_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "ac8f2a6cd5299ba6f9cb16b2df6ba49740eb231bc4e7cb269a603c2da1d4b7b1"
+    },
+    {
+      "file": "weather_2_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "6f47914798be30fd6e853d028e2c66ce2476831facc405e1ffadeb763233ee4b"
+    },
+    {
+      "file": "weather_2_3.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "6d9edf4949f8e09ae756325650f0cd8856a5845c43c9d7b335de5013b8cbaf06"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "shared_footprint_preserved": true,
+  "timings": [
+    {
+      "count": 120,
+      "mode": 0,
+      "p50_ms": 5.34800004959106,
+      "p95_ms": 5.73600006103516,
+      "p99_ms": 5.77600002288818
+    },
+    {
+      "count": 120,
+      "mode": 1,
+      "p50_ms": 5.65100002288818,
+      "p95_ms": 5.77799987792969,
+      "p99_ms": 6.04199981689453
+    },
+    {
+      "count": 120,
+      "mode": 2,
+      "p50_ms": 5.09100008010864,
+      "p95_ms": 5.36299991607666,
+      "p99_ms": 5.56599998474121
+    },
+    {
+      "count": 120,
+      "mode": 3,
+      "p50_ms": 5.43800020217896,
+      "p95_ms": 6.72300004959106,
+      "p99_ms": 7.46600008010864
+    }
+  ],
+  "capture_metrics": [
+    {
+      "weather": 0,
+      "detail_changed_pct": 20.527,
+      "volume_changed_pct": 22.513,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        106.218,
+        105.559,
+        106.139,
+        106.217
+      ]
+    },
+    {
+      "weather": 1,
+      "detail_changed_pct": 28.516,
+      "volume_changed_pct": 28.099,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        98.22,
+        95.307,
+        95.256,
+        98.22
+      ]
+    },
+    {
+      "weather": 2,
+      "detail_changed_pct": 24.643,
+      "volume_changed_pct": 26.337,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        97.056,
+        95.978,
+        96.306,
+        97.056
+      ]
+    }
+  ],
+  "volume": {
+    "size": [
+      64,
+      64,
+      64
+    ],
+    "bytes": 262144,
+    "sha256": "a17f49b63c4c9ad88b177c6f09f1f0951dc033e056858594b883764d3f81e6b8"
+  }
+}

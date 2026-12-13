@@ -1,0 +1,143 @@
+{
+  "captures": [
+    {
+      "file": "weather_0_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "a71d7eeef3f151d856c9b000c79fa0af5e21d9ca75ba7751ea879e7ae00b6bfc"
+    },
+    {
+      "file": "weather_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "5bedfc59c4036c91bf37ef39f7366675d5f3b31996c607fd9895b95ad4741654"
+    },
+    {
+      "file": "weather_0_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "910170bde14c966bc9f87a8b6bae843dd90b1b6cec7c9a56a2dcec88ca9ffcbd"
+    },
+    {
+      "file": "weather_1_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "e059080931557f406d0c1b4af6b5c2ce9a2c869c12133a8d8d8cdd11f12a53e2"
+    },
+    {
+      "file": "weather_1_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "3078356a778408401a66b85d85d926df5ad98d6c7afa788925c468639a47e2cb"
+    },
+    {
+      "file": "weather_1_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "17a139d7743c2083f3157a8a1c113e63623c415ff9ea41709660ddad9fcd1cae"
+    },
+    {
+      "file": "weather_2_0.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "ecd58cd1c9651663fde6d8b6b661759f005e9f4c68f76b7f046232ef8196b4c7"
+    },
+    {
+      "file": "weather_2_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "635f2d0fac6c67cfa1aa0539809914da32e66dff7c173a20e4fbe46df19e390f"
+    },
+    {
+      "file": "weather_2_2.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "ce657ec56251c955165c9ab515741db8c38113a234659433d64e50860d11dbfa"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "shared_footprint_preserved": true,
+  "timings": [
+    {
+      "count": 120,
+      "mode": 0,
+      "p50_ms": 5.28800010681152,
+      "p95_ms": 5.68800020217896,
+      "p99_ms": 6.49900007247925
+    },
+    {
+      "count": 120,
+      "mode": 1,
+      "p50_ms": 3.3199999332428,
+      "p95_ms": 3.57800006866455,
+      "p99_ms": 3.66599988937378
+    },
+    {
+      "count": 120,
+      "mode": 2,
+      "p50_ms": 5.67799997329712,
+      "p95_ms": 6.07000017166138,
+      "p99_ms": 6.20100021362305
+    }
+  ],
+  "capture_metrics": [
+    {
+      "weather": 0,
+      "changed_pct": 20.527,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        106.218,
+        105.558,
+        106.218
+      ]
+    },
+    {
+      "weather": 1,
+      "changed_pct": 28.516,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        98.22,
+        95.307,
+        98.22
+      ]
+    },
+    {
+      "weather": 2,
+      "changed_pct": 24.643,
+      "restored_pct": 0.0,
+      "mean_rgb": [
+        97.053,
+        95.974,
+        97.053
+      ]
+    }
+  ]
+}

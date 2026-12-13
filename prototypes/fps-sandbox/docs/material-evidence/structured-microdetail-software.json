@@ -1,0 +1,32 @@
+{
+  "renderer": "Forward+ Vulkan llvmpipe LLVM 21.1.8",
+  "fixture": "synthetic swatches, not artistic originals",
+  "resolution": [
+    320,
+    240
+  ],
+  "results": {
+    "brick_red": {
+      "mean_absolute_rgb_difference": [
+        0.12869791666666666,
+        0.11651041666666667,
+        0.09786458333333334
+      ],
+      "sha256": {
+        "colour": "0e5b19499416c0c210dea5d47c30952ea82f22d93daaeca65b0acd2f7c024515",
+        "micro": "cadd066afc10558f269b645b3de2e15b8e2d08535aa28ce6e17b4505ad558d8f"
+      }
+    },
+    "cobble_stone": {
+      "mean_absolute_rgb_difference": [
+        0.026822916666666665,
+        0.023333333333333334,
+        0.018151041666666666
+      ],
+      "sha256": {
+        "colour": "046f3dee1f16e4e5dc119a5c022b9e2009790f9664c98319845b38b07f6f6f70",
+        "micro": "82f595103964f38a5aa85a50309d423f14709b2b05fb75f0ab0f20955e77d0c3"
+      }
+    }
+  }
+}

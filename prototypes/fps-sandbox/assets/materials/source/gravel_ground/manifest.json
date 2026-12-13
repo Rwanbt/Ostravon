@@ -1,0 +1,124 @@
+{
+  "height_convention": "0 low, 1 high; depth runtime inverted and quantized to 8 bits",
+  "id": "gravel_ground",
+  "normal_convention": "OpenGL +Y; image v down, tangent Y up",
+  "origin": "ostravon_procedural",
+  "pattern": "organic",
+  "provisional_seam_gate": true,
+  "qualification": "candidate",
+  "recipe": "gravel_ground_v1",
+  "recipe_hashes": {
+    "build_extended_materials.py": "e5481f657ce1cc493d5d5c84f0ee2f88974834e7c76c5cceba33b47dd9d83c5b",
+    "build_originals.py": "222033875a0aeb67fec0731dc7d3a43194f4debdf256042aecc788d9129cfa6d",
+    "extended_material_recipes.py": "a12026b8ae66603e7770037df9a3d0867acbc5c71ded317165587e57749c5299",
+    "original_pbr.py": "f3bc6f0e06c510999381c8177ca32b37594f12a194039fb31e5c2b5449de641a",
+    "original_recipes.py": "d584ac8cfd7e3c4a0f51469fa51062e7bf8590ead52ae060602e1ef2cd43f905"
+  },
+  "recipe_version": 1,
+  "relief_m": 0.035,
+  "resolution": [
+    1024,
+    1024
+  ],
+  "revision": 1,
+  "runtime_files": {
+    "albedo.png": "7c1f068e8b250363dddf69ac8d0dcbf156bfe92b0e9bd4f41dcd52104c18978c",
+    "depth.png": "85d979e716f99be117a16f3fca83a81f7dd79c9ef7923c71df2e6b308f91c7ef",
+    "material.tres": "9ba20f693865b4d59d411916f82a1b086ed2601fd09ada295004fdf7ec513166",
+    "normal.png": "5d7fe4d1b0f5cdeb47e14cab0b667200735582ffd5ed02006c9da79da9b8f227",
+    "orm.png": "87402971277ef43f782b09a4eb50a573ad5a5ee29fa1b2c758fc8114da9c6dc2"
+  },
+  "schema_version": 1,
+  "seam_metrics": {
+    "albedo.png": {
+      "x": {
+        "edge_p95": 0.05490198731422424,
+        "gradient_edge_p95": 0.03921569660305977,
+        "gradient_interior_p95": 0.04313725233078003,
+        "gradient_ratio": 0.9090912027115347,
+        "interior_p95": 0.05882352590560913,
+        "ratio": 0.9333338399728441
+      },
+      "y": {
+        "edge_p95": 0.05490198731422424,
+        "gradient_edge_p95": 0.04313725233078003,
+        "gradient_interior_p95": 0.04313725233078003,
+        "gradient_ratio": 1.0,
+        "interior_p95": 0.05882352590560913,
+        "ratio": 0.9333338399728441
+      }
+    },
+    "depth.png": {
+      "x": {
+        "edge_p95": 0.14901959896087646,
+        "gradient_edge_p95": 0.08235294595360756,
+        "gradient_interior_p95": 0.08235294371843338,
+        "gradient_ratio": 1.0000000271414,
+        "interior_p95": 0.1450980305671692,
+        "ratio": 1.027027027027027
+      },
+      "y": {
+        "edge_p95": 0.1411764919757843,
+        "gradient_edge_p95": 0.08235294595360756,
+        "gradient_interior_p95": 0.08235295116901398,
+        "gradient_ratio": 0.9999999366700727,
+        "interior_p95": 0.1450980305671692,
+        "ratio": 0.9729731783673692
+      }
+    },
+    "normal.png": {
+      "x": {
+        "edge_p95": 0.18823528289794922,
+        "gradient_edge_p95": 0.19999998807907104,
+        "gradient_interior_p95": 0.17254900932312012,
+        "gradient_ratio": 1.1590909090909092,
+        "interior_p95": 0.18431371450424194,
+        "ratio": 1.0212765957446808
+      },
+      "y": {
+        "edge_p95": 0.18431374430656433,
+        "gradient_edge_p95": 0.18039214611053467,
+        "gradient_interior_p95": 0.17254900932312012,
+        "gradient_ratio": 1.0454545454545454,
+        "interior_p95": 0.18431371450424194,
+        "ratio": 1.0000001616934608
+      }
+    },
+    "orm.png": {
+      "x": {
+        "edge_p95": 0.047058820724487305,
+        "gradient_edge_p95": 0.027450978755950928,
+        "gradient_interior_p95": 0.023529410362243652,
+        "gradient_ratio": 1.1666666666666667,
+        "interior_p95": 0.04313725233078003,
+        "ratio": 1.0909090909090908
+      },
+      "y": {
+        "edge_p95": 0.047058820724487305,
+        "gradient_edge_p95": 0.027450978755950928,
+        "gradient_interior_p95": 0.023529410362243652,
+        "gradient_ratio": 1.1666666666666667,
+        "interior_p95": 0.04313725233078003,
+        "ratio": 1.0909090909090908
+      }
+    }
+  },
+  "seed": 51517,
+  "source_files": {
+    "albedo.png": "7c1f068e8b250363dddf69ac8d0dcbf156bfe92b0e9bd4f41dcd52104c18978c",
+    "ao.png": "d59d97d3ec46365f6678cdd3a585d2c20118f04f2795f205584761656ae46f03",
+    "height16.png": "8b7776928e14b3bca46e24de3821b4500d23d5b42b7d9f0f121037e55ef1833d",
+    "mask.png": "3e86c3da6f8e595e57676156cce964c4e69adc4b6cb7f579ba4042f5fd90e473",
+    "metallic.png": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+    "roughness.png": "9443efbfab8a3a19b802168616825b1d616ceb91ad24b2de4c5e75186c0d668c"
+  },
+  "source_license": "project-authored; distribution license pending maintainer review",
+  "tile_meters": [
+    2.25,
+    2.25
+  ],
+  "tool_versions": {
+    "numpy": "2.5.4",
+    "pillow": "13.0.0"
+  }
+}

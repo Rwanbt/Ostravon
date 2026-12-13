@@ -1,0 +1,200 @@
+{
+  "assertions_godot": 160,
+  "fixture_renders": [
+    {
+      "report": {
+        "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+        "baseline": "reliefrgb_e655586ca021",
+        "candidate": "reliefmicro_4e53fa632d2f",
+        "candidate_manifest_sha256": "4e53fa632d2fba32a0b49eaebaa3213f756915d47ee2f39cbd12a9e097ce459d",
+        "cases": [
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "b5d33e49e3e338eedcf39bad4df9e36a71c44311ea408287be9ba60d19382aa0",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (0.819152, 0.0, -0.573576), Y: (0.0, 1.0, 0.0), Z: (0.573576, 0.0, 0.819152), O: (0.458861, 1.05, 0.655322)]",
+            "file": "near_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "da78c80d6d925e2a3d2b6e71336d1509a35e98329898eb1ea9b8a3ace975508b",
+            "side": "rgb",
+            "view": "near"
+          }
+        ],
+        "comparison_kind": "micro-normal",
+        "complete": true,
+        "fixture": true,
+        "matched_data_maps": false,
+        "matched_non_normal_maps": true,
+        "material": "brick_red",
+        "mode": "matched POM (24 layers, macro disabled)",
+        "renderer": "forward_plus",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": true,
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      },
+      "summary": {
+        "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+        "comparison_kind": "micro-normal",
+        "fixture": true,
+        "matched_data_maps": false,
+        "material": "brick_red",
+        "pairs": [
+          {
+            "central_mean_abs_rgb_8bit": 0.3701388888888889,
+            "fraction_pixels_any_channel_gt8": 1.736111111111111e-05,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.38647569444444446,
+            "view": "near"
+          }
+        ],
+        "qualification": "A/B screen difference diagnostic, not realism score",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": true,
+        "source_report_sha256": "a7cfa066db567fa4c7b8dad36f4f93c43479c425dd300dae1cab6f8e9003b0a2",
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      }
+    },
+    {
+      "report": {
+        "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+        "baseline": "reliefrgb_8ebab09e0ae7",
+        "candidate": "reliefmicro_1fbdf3003d6f",
+        "candidate_manifest_sha256": "1fbdf3003d6f153a74d5a65067eefccfc496fb170b919de27aa59672325ab94d",
+        "cases": [
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_0_baseline.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "8e528ced6ee9733ea0d043e36a50e8a7ff0547e8d848850ec3e81bf94b1478fb",
+            "side": "baseline",
+            "view": "near"
+          },
+          {
+            "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.573576, -0.819152), Z: (0.0, 0.819152, 0.573576), O: (0.0, 0.655322, 0.458861)]",
+            "file": "near_0_rgb.png",
+            "light": 0,
+            "light_name": "Soleil direct",
+            "sha256": "17a206095dc1469e29119bb1e2e0c79626d3bcfb75f82cdc7217fc9557d65a42",
+            "side": "rgb",
+            "view": "near"
+          }
+        ],
+        "comparison_kind": "micro-normal",
+        "complete": true,
+        "fixture": true,
+        "matched_data_maps": false,
+        "matched_non_normal_maps": true,
+        "material": "cobble_stone",
+        "mode": "matched POM (24 layers, macro disabled)",
+        "renderer": "forward_plus",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": true,
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      },
+      "summary": {
+        "adapter": "llvmpipe (LLVM 21.1.8, 256 bits)",
+        "comparison_kind": "micro-normal",
+        "fixture": true,
+        "matched_data_maps": false,
+        "material": "cobble_stone",
+        "pairs": [
+          {
+            "central_mean_abs_rgb_8bit": 0.4975462962962963,
+            "fraction_pixels_any_channel_gt8": 0.0,
+            "light": 0,
+            "light_name": "Soleil direct",
+            "mean_abs_rgb_8bit": 0.49756944444444445,
+            "view": "near"
+          }
+        ],
+        "qualification": "A/B screen difference diagnostic, not realism score",
+        "resolution": [
+          320,
+          180
+        ],
+        "size": 2048,
+        "smoke": true,
+        "source_report_sha256": "158a3c32f7c9a2eb1bdb5eb02972faa58903a20427e01e1988c81cb3965cf19b",
+        "source_sha256": "06740d2a374238baefb934d4f81f9e2c6b85c48f0b93e69f1b25251f7e56a953"
+      }
+    }
+  ],
+  "full_cpu_report_sha256": "64c80a1dfa6816a9149ad58083a7469be5cf0ef5081e2e967ba2ba6e62f08db8",
+  "original_cases": [
+    {
+      "angle_p95_deg": 6.585378646850586,
+      "changed_normal_fraction": 0.46697521209716797,
+      "id": "brick_red",
+      "joint_normals_identical": true,
+      "max_gradient_ratio": 0.8,
+      "max_value_ratio": 0.7857142857142857,
+      "non_normal_maps_unchanged": true,
+      "rms_microheight_mm": 0.0858532041311264,
+      "seam_gate": true,
+      "size": 1024
+    },
+    {
+      "angle_p95_deg": 9.303369522094727,
+      "changed_normal_fraction": 0.4697864055633545,
+      "id": "brick_red",
+      "joint_normals_identical": true,
+      "max_gradient_ratio": 1.0,
+      "max_value_ratio": 0.7368421052631579,
+      "non_normal_maps_unchanged": true,
+      "rms_microheight_mm": 0.0891825258731842,
+      "seam_gate": true,
+      "size": 2048
+    },
+    {
+      "angle_p95_deg": 10.610245704650879,
+      "changed_normal_fraction": 0.5613164901733398,
+      "id": "cobble_stone",
+      "joint_normals_identical": true,
+      "max_gradient_ratio": 1.0384615384615385,
+      "max_value_ratio": 1.0,
+      "non_normal_maps_unchanged": true,
+      "rms_microheight_mm": 0.1540715992450714,
+      "seam_gate": true,
+      "size": 1024
+    },
+    {
+      "angle_p95_deg": 14.428011894226074,
+      "changed_normal_fraction": 0.5592713356018066,
+      "id": "cobble_stone",
+      "joint_normals_identical": true,
+      "max_gradient_ratio": 1.0192307692307694,
+      "max_value_ratio": 1.0256410256410255,
+      "non_normal_maps_unchanged": true,
+      "rms_microheight_mm": 0.15720106661319733,
+      "seam_gate": true,
+      "size": 2048
+    }
+  ],
+  "preview_sha256": "ad199cd9d07744ffabfcac8bdc2c50a30cf41e36ab53d4c79abd8c157526a828",
+  "python_tests": 7,
+  "qualification": "original RGB source CPU calculations outside workstation; fixture Godot integration only; not measured PBR or qualified realism",
+  "recipe_sha256": "31628cd09b2269fab165b16f2c9873cc48ee7fffdef596a6c9fac03dc897fb21",
+  "review_archive_bytes": 24550097,
+  "review_archive_sha256": "2039046b7d1e70ac15386785ae1f9886de8201cb0dbe002375c8e78096aef878"
+}

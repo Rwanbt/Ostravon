@@ -1,0 +1,5228 @@
+{
+  "captures": [
+    {
+      "file": "weather_0_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "6706533c75a592fb7609dc1c5fcc62db71cce669037f0aa13db153f9319248c4"
+    },
+    {
+      "file": "weather_1_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "f74ebbb23f8c02b0705ba4f1df264a3eca0814d8d7dbbc1b84c241c659c45a35"
+    },
+    {
+      "file": "weather_2_4.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "151e7118be05d566046d253437be1e9844ff79ee9b5c748a0195bb844ba95d0d"
+    },
+    {
+      "file": "weather_3_1.png",
+      "position": "(-16.0, 0.094392, 15.0)",
+      "resolution": [
+        1280,
+        720
+      ],
+      "sha256": "79b3c421b2cf5492cc34642c9ca270d5d490a89a7312fababe3ee7458cd5575b"
+    }
+  ],
+  "completed": true,
+  "device": "NVIDIA GeForce RTX 3060",
+  "results": [
+    {
+      "convergence_ms": 3025,
+      "frames": [
+        {
+          "coverage": 0.43,
+          "gpu_ms": 6.32999992370605,
+          "ms": 5,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 5.96999979019165,
+          "ms": 22,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 6.40100002288818,
+          "ms": 39,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 6.0149998664856,
+          "ms": 55,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 6.05900001525879,
+          "ms": 72,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 6.40100002288818,
+          "ms": 88,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.00799989700317,
+          "ms": 106,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.35900020599365,
+          "ms": 124,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.11800003051758,
+          "ms": 138,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.10599994659424,
+          "ms": 155,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.45800018310547,
+          "ms": 171,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.12400007247925,
+          "ms": 190,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.431325337193499,
+          "gpu_ms": 6.51700019836426,
+          "ms": 206,
+          "pending": false,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.0939998626709,
+          "ms": 224,
+          "pending": true,
+          "published": 0.431325337193499
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.39599990844727,
+          "ms": 241,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.09899997711182,
+          "ms": 259,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.01800012588501,
+          "ms": 273,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.13600015640259,
+          "ms": 290,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.0310001373291,
+          "ms": 306,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.435161609140417,
+          "gpu_ms": 6.23799991607666,
+          "ms": 323,
+          "pending": false,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.12099981307983,
+          "ms": 341,
+          "pending": true,
+          "published": 0.435161609140417
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.06099987030029,
+          "ms": 358,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.09800004959106,
+          "ms": 376,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.03399991989136,
+          "ms": 391,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 5.96400022506714,
+          "ms": 408,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.08799982070923,
+          "ms": 424,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.441296294739472,
+          "gpu_ms": 6.04400014877319,
+          "ms": 441,
+          "pending": false,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.10099983215332,
+          "ms": 457,
+          "pending": true,
+          "published": 0.441296294739472
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.11399984359741,
+          "ms": 476,
+          "pending": false,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.10699987411499,
+          "ms": 490,
+          "pending": false,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.07000017166138,
+          "ms": 507,
+          "pending": false,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.24100017547607,
+          "ms": 523,
+          "pending": false,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.449517161073307,
+          "gpu_ms": 6.05200004577637,
+          "ms": 540,
+          "pending": false,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.43200016021729,
+          "ms": 556,
+          "pending": true,
+          "published": 0.449517161073307
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.63100004196167,
+          "ms": 573,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.53299999237061,
+          "ms": 589,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.50699996948242,
+          "ms": 607,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.41200017929077,
+          "ms": 623,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.09999990463257,
+          "ms": 640,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.458064946475612,
+          "gpu_ms": 6.34700012207031,
+          "ms": 657,
+          "pending": false,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 5.94299983978271,
+          "ms": 674,
+          "pending": true,
+          "published": 0.458064946475612
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.04099988937378,
+          "ms": 694,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.05900001525879,
+          "ms": 707,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.04199981689453,
+          "ms": 723,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.03999996185303,
+          "ms": 739,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.37599992752075,
+          "ms": 756,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.469599866610864,
+          "gpu_ms": 6.38199996948242,
+          "ms": 773,
+          "pending": false,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.36199998855591,
+          "ms": 790,
+          "pending": true,
+          "published": 0.469599866610864
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.35599994659424,
+          "ms": 807,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.10200023651123,
+          "ms": 824,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.06400012969971,
+          "ms": 840,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.11199998855591,
+          "ms": 857,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.06599998474121,
+          "ms": 873,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.482617880952777,
+          "gpu_ms": 6.06199979782104,
+          "ms": 889,
+          "pending": false,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.38500022888184,
+          "ms": 906,
+          "pending": true,
+          "published": 0.482617880952777
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.40700006484985,
+          "ms": 923,
+          "pending": false,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.02099990844727,
+          "ms": 942,
+          "pending": false,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.05800008773804,
+          "ms": 956,
+          "pending": false,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.01999998092651,
+          "ms": 973,
+          "pending": false,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.496902902678216,
+          "gpu_ms": 6.13800001144409,
+          "ms": 990,
+          "pending": false,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.13100004196167,
+          "ms": 1007,
+          "pending": true,
+          "published": 0.496902902678216
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.25400018692017,
+          "ms": 1024,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.11399984359741,
+          "ms": 1040,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.20800018310547,
+          "ms": 1056,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.09800004959106,
+          "ms": 1073,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.125,
+          "ms": 1090,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.510004093047775,
+          "gpu_ms": 6.08500003814697,
+          "ms": 1106,
+          "pending": false,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.49700021743774,
+          "ms": 1123,
+          "pending": true,
+          "published": 0.510004093047775
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.19299983978271,
+          "ms": 1141,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.48799991607666,
+          "ms": 1156,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.0789999961853,
+          "ms": 1173,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.51000022888184,
+          "ms": 1191,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.02400016784668,
+          "ms": 1207,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.526087387207928,
+          "gpu_ms": 6.06099987030029,
+          "ms": 1224,
+          "pending": false,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.55499982833862,
+          "ms": 1240,
+          "pending": true,
+          "published": 0.526087387207928
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.11899995803833,
+          "ms": 1257,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.52400016784668,
+          "ms": 1273,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.1269998550415,
+          "ms": 1291,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.47900009155273,
+          "ms": 1307,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.14400005340576,
+          "ms": 1323,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.542837305632629,
+          "gpu_ms": 6.00099992752075,
+          "ms": 1340,
+          "pending": false,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.5460000038147,
+          "ms": 1357,
+          "pending": true,
+          "published": 0.542837305632629
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.08900022506714,
+          "ms": 1374,
+          "pending": false,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.56199979782104,
+          "ms": 1390,
+          "pending": false,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.2519998550415,
+          "ms": 1407,
+          "pending": false,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.18499994277954,
+          "ms": 1423,
+          "pending": false,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.560042605135357,
+          "gpu_ms": 6.19799995422363,
+          "ms": 1440,
+          "pending": false,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.23099994659424,
+          "ms": 1457,
+          "pending": true,
+          "published": 0.560042605135357
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.13800001144409,
+          "ms": 1473,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.23899984359741,
+          "ms": 1490,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.23000001907349,
+          "ms": 1507,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.25600004196167,
+          "ms": 1524,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.21299982070923,
+          "ms": 1540,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.574992926952669,
+          "gpu_ms": 6.16499996185303,
+          "ms": 1557,
+          "pending": false,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.18499994277954,
+          "ms": 1574,
+          "pending": true,
+          "published": 0.574992926952669
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.26000022888184,
+          "ms": 1592,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.11899995803833,
+          "ms": 1607,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.19600009918213,
+          "ms": 1623,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.21400022506714,
+          "ms": 1640,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.55200004577637,
+          "ms": 1657,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.59247572522484,
+          "gpu_ms": 6.21099996566772,
+          "ms": 1674,
+          "pending": false,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.50699996948242,
+          "ms": 1690,
+          "pending": true,
+          "published": 0.59247572522484
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.11600017547607,
+          "ms": 1707,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.58199977874756,
+          "ms": 1724,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.08599996566772,
+          "ms": 1740,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.16200017929077,
+          "ms": 1757,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.46999979019165,
+          "ms": 1773,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.609808372771094,
+          "gpu_ms": 6.22800016403198,
+          "ms": 1790,
+          "pending": false,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.64099979400635,
+          "ms": 1809,
+          "pending": true,
+          "published": 0.609808372771094
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.53599977493286,
+          "ms": 1824,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.18499994277954,
+          "ms": 1840,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.2519998550415,
+          "ms": 1857,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.5,
+          "ms": 1874,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.66499996185303,
+          "ms": 1891,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.626782637379789,
+          "gpu_ms": 6.21600008010864,
+          "ms": 1907,
+          "pending": false,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.23199987411499,
+          "ms": 1924,
+          "pending": true,
+          "published": 0.626782637379789
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.26800012588501,
+          "ms": 1940,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.18699979782104,
+          "ms": 1957,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.28399991989136,
+          "ms": 1974,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.27600002288818,
+          "ms": 1991,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.1399998664856,
+          "ms": 2007,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.643181687416667,
+          "gpu_ms": 6.24300003051758,
+          "ms": 2024,
+          "pending": false,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.18599987030029,
+          "ms": 2040,
+          "pending": true,
+          "published": 0.643181687416667
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.0939998626709,
+          "ms": 2059,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.0789999961853,
+          "ms": 2074,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.07299995422363,
+          "ms": 2091,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.06500005722046,
+          "ms": 2108,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.13500022888184,
+          "ms": 2123,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.658790313439877,
+          "gpu_ms": 6.07100009918213,
+          "ms": 2140,
+          "pending": false,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.12799978256226,
+          "ms": 2157,
+          "pending": true,
+          "published": 0.658790313439877
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.39400005340576,
+          "ms": 2173,
+          "pending": false,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.17899990081787,
+          "ms": 2190,
+          "pending": false,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.44000005722046,
+          "ms": 2207,
+          "pending": false,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.4850001335144,
+          "ms": 2224,
+          "pending": false,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.673402557088377,
+          "gpu_ms": 6.41599988937378,
+          "ms": 2240,
+          "pending": false,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.09600019454956,
+          "ms": 2258,
+          "pending": true,
+          "published": 0.673402557088377
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.03299999237061,
+          "ms": 2274,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.08699989318848,
+          "ms": 2291,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.15000009536743,
+          "ms": 2308,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.1230001449585,
+          "ms": 2324,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.10099983215332,
+          "ms": 2341,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.684974852354502,
+          "gpu_ms": 6.15899991989136,
+          "ms": 2358,
+          "pending": false,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.12900018692017,
+          "ms": 2374,
+          "pending": true,
+          "published": 0.684974852354502
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.09899997711182,
+          "ms": 2391,
+          "pending": false,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.0019998550415,
+          "ms": 2408,
+          "pending": false,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.15999984741211,
+          "ms": 2424,
+          "pending": false,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.19299983978271,
+          "ms": 2441,
+          "pending": false,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.69717340882572,
+          "gpu_ms": 6.14599990844727,
+          "ms": 2458,
+          "pending": false,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.1269998550415,
+          "ms": 2474,
+          "pending": true,
+          "published": 0.69717340882572
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.14499998092651,
+          "ms": 2491,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.09999990463257,
+          "ms": 2507,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.11899995803833,
+          "ms": 2524,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.42000007629395,
+          "ms": 2541,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.10900020599365,
+          "ms": 2557,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.706361719274424,
+          "gpu_ms": 6.46700000762939,
+          "ms": 2574,
+          "pending": false,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.43400001525879,
+          "ms": 2591,
+          "pending": true,
+          "published": 0.706361719274424
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.44099998474121,
+          "ms": 2607,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.08300018310547,
+          "ms": 2624,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.43200016021729,
+          "ms": 2640,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.13700008392334,
+          "ms": 2657,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.32399988174438,
+          "ms": 2674,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.715414109218398,
+          "gpu_ms": 6.13299989700317,
+          "ms": 2690,
+          "pending": false,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 6.0770001411438,
+          "ms": 2709,
+          "pending": true,
+          "published": 0.715414109218398
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 6.47700023651123,
+          "ms": 2726,
+          "pending": false,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 5.97700023651123,
+          "ms": 2741,
+          "pending": false,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 6.03999996185303,
+          "ms": 2757,
+          "pending": false,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 6.0479998588562,
+          "ms": 2774,
+          "pending": false,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.722471019712423,
+          "gpu_ms": 6.16400003433228,
+          "ms": 2791,
+          "pending": false,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.0479998588562,
+          "ms": 2808,
+          "pending": true,
+          "published": 0.722471019712423
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.06300020217896,
+          "ms": 2825,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.09600019454956,
+          "ms": 2840,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.81400012969971,
+          "ms": 2857,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.48400020599365,
+          "ms": 2874,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.36100006103516,
+          "ms": 2892,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.726771805492525,
+          "gpu_ms": 6.05499982833862,
+          "ms": 2908,
+          "pending": false,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.72956043913407,
+          "gpu_ms": 6.04099988937378,
+          "ms": 2925,
+          "pending": true,
+          "published": 0.726771805492525
+        },
+        {
+          "coverage": 0.72956043913407,
+          "gpu_ms": 6.02299976348877,
+          "ms": 2942,
+          "pending": false,
+          "published": 0.72956043913407
+        },
+        {
+          "coverage": 0.72956043913407,
+          "gpu_ms": 6.03800010681152,
+          "ms": 2958,
+          "pending": false,
+          "published": 0.72956043913407
+        },
+        {
+          "coverage": 0.72956043913407,
+          "gpu_ms": 6.125,
+          "ms": 2975,
+          "pending": false,
+          "published": 0.72956043913407
+        },
+        {
+          "coverage": 0.72956043913407,
+          "gpu_ms": 6.14300012588501,
+          "ms": 2991,
+          "pending": false,
+          "published": 0.72956043913407
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.11899995803833,
+          "ms": 3008,
+          "pending": true,
+          "published": 0.72956043913407
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.03800010681152,
+          "ms": 3025,
+          "pending": false,
+          "published": 0.73
+        }
+      ],
+      "jobs": 27,
+      "max_coverage_lag": 0.0174827982721713,
+      "requests": 27,
+      "strips": 1,
+      "summary": {
+        "series": 0,
+        "strips": 1,
+        "frames": 182,
+        "p50_ms": 6.13800001144409,
+        "p95_ms": 6.53599977493286,
+        "p99_ms": 6.66499996185303,
+        "max_ms": 6.81400012969971,
+        "jobs": 27,
+        "requests": 27,
+        "lag": 0.0174827982721713,
+        "convergence_ms": 3025
+      }
+    },
+    {
+      "convergence_ms": 3089,
+      "frames": [
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.16499996185303,
+          "ms": 6,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.18400001525879,
+          "ms": 22,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.08300018310547,
+          "ms": 37,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.16900014877319,
+          "ms": 52,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.14300012588501,
+          "ms": 72,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.17399978637695,
+          "ms": 88,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.11199998855591,
+          "ms": 105,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 5.02400016784668,
+          "ms": 122,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.15500020980835,
+          "ms": 136,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.24200010299683,
+          "ms": 152,
+          "pending": false,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.26999998092651,
+          "ms": 170,
+          "pending": false,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.2649998664856,
+          "ms": 189,
+          "pending": false,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.431325942652829,
+          "gpu_ms": 4.22800016403198,
+          "ms": 204,
+          "pending": false,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.22399997711182,
+          "ms": 221,
+          "pending": true,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.20800018310547,
+          "ms": 236,
+          "pending": true,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.23199987411499,
+          "ms": 253,
+          "pending": true,
+          "published": 0.431325942652829
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.16900014877319,
+          "ms": 269,
+          "pending": false,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.25500011444092,
+          "ms": 288,
+          "pending": false,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.22200012207031,
+          "ms": 306,
+          "pending": false,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.435161523070847,
+          "gpu_ms": 4.24100017547607,
+          "ms": 319,
+          "pending": false,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.21600008010864,
+          "ms": 337,
+          "pending": true,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.22399997711182,
+          "ms": 352,
+          "pending": true,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.2020001411438,
+          "ms": 370,
+          "pending": true,
+          "published": 0.435161523070847
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.21500015258789,
+          "ms": 387,
+          "pending": false,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.19000005722046,
+          "ms": 404,
+          "pending": false,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.24700021743774,
+          "ms": 424,
+          "pending": false,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.441294996321583,
+          "gpu_ms": 4.21299982070923,
+          "ms": 436,
+          "pending": false,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.22399997711182,
+          "ms": 453,
+          "pending": true,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.19099998474121,
+          "ms": 471,
+          "pending": true,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.20599985122681,
+          "ms": 487,
+          "pending": true,
+          "published": 0.441294996321583
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.21999979019165,
+          "ms": 503,
+          "pending": false,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.24700021743774,
+          "ms": 521,
+          "pending": false,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.20599985122681,
+          "ms": 537,
+          "pending": false,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.449515742497576,
+          "gpu_ms": 4.21799993515015,
+          "ms": 552,
+          "pending": false,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.20499992370605,
+          "ms": 572,
+          "pending": true,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.22399997711182,
+          "ms": 585,
+          "pending": true,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.22599983215332,
+          "ms": 604,
+          "pending": true,
+          "published": 0.449515742497576
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.20699977874756,
+          "ms": 621,
+          "pending": false,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.21500015258789,
+          "ms": 641,
+          "pending": false,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.459612603155092,
+          "gpu_ms": 4.2350001335144,
+          "ms": 658,
+          "pending": false,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 4.16099977493286,
+          "ms": 672,
+          "pending": true,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 5.62099981307983,
+          "ms": 687,
+          "pending": true,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 5.52699995040894,
+          "ms": 703,
+          "pending": true,
+          "published": 0.459612603155092
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 5.57100009918213,
+          "ms": 722,
+          "pending": false,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 5.55200004577637,
+          "ms": 742,
+          "pending": false,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.469601766221996,
+          "gpu_ms": 5.52600002288818,
+          "ms": 756,
+          "pending": false,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.52099990844727,
+          "ms": 774,
+          "pending": true,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.52899980545044,
+          "ms": 790,
+          "pending": true,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.55999994277954,
+          "ms": 813,
+          "pending": true,
+          "published": 0.469601766221996
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.60599994659424,
+          "ms": 823,
+          "pending": false,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.88000011444092,
+          "ms": 844,
+          "pending": false,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.55800008773804,
+          "ms": 861,
+          "pending": false,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.480682240650001,
+          "gpu_ms": 5.66300010681152,
+          "ms": 893,
+          "pending": false,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.56599998474121,
+          "ms": 910,
+          "pending": true,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.57999992370605,
+          "ms": 926,
+          "pending": true,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.69000005722046,
+          "ms": 943,
+          "pending": true,
+          "published": 0.480682240650001
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.63500022888184,
+          "ms": 960,
+          "pending": false,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.67799997329712,
+          "ms": 977,
+          "pending": false,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.496166706172568,
+          "gpu_ms": 5.59999990463257,
+          "ms": 993,
+          "pending": false,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 6.00299978256226,
+          "ms": 1010,
+          "pending": true,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 5.97599983215332,
+          "ms": 1026,
+          "pending": true,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 5.60699987411499,
+          "ms": 1043,
+          "pending": true,
+          "published": 0.496166706172568
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 5.62599992752075,
+          "ms": 1060,
+          "pending": false,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 5.72800016403198,
+          "ms": 1077,
+          "pending": false,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.509261854385978,
+          "gpu_ms": 5.6710000038147,
+          "ms": 1094,
+          "pending": false,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.80600023269653,
+          "ms": 1110,
+          "pending": true,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.77299976348877,
+          "ms": 1126,
+          "pending": true,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.7189998626709,
+          "ms": 1143,
+          "pending": true,
+          "published": 0.509261854385978
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 6.06300020217896,
+          "ms": 1160,
+          "pending": false,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.73199987411499,
+          "ms": 1176,
+          "pending": false,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.7039999961853,
+          "ms": 1193,
+          "pending": false,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.523032246583809,
+          "gpu_ms": 5.76700019836426,
+          "ms": 1210,
+          "pending": false,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.97900009155273,
+          "ms": 1226,
+          "pending": true,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.70499992370605,
+          "ms": 1243,
+          "pending": true,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 6.06199979782104,
+          "ms": 1260,
+          "pending": true,
+          "published": 0.523032246583809
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.83799982070923,
+          "ms": 1277,
+          "pending": false,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.71000003814697,
+          "ms": 1294,
+          "pending": false,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.75500011444092,
+          "ms": 1309,
+          "pending": false,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.539636457264818,
+          "gpu_ms": 5.70100021362305,
+          "ms": 1326,
+          "pending": false,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 5.75299978256226,
+          "ms": 1343,
+          "pending": true,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 5.71400022506714,
+          "ms": 1360,
+          "pending": true,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 5.81400012969971,
+          "ms": 1376,
+          "pending": true,
+          "published": 0.539636457264818
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 5.78599977493286,
+          "ms": 1393,
+          "pending": false,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 6.11999988555908,
+          "ms": 1409,
+          "pending": false,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.556687480734186,
+          "gpu_ms": 5.82200002670288,
+          "ms": 1427,
+          "pending": false,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 6.20900011062622,
+          "ms": 1443,
+          "pending": true,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 5.76100015640259,
+          "ms": 1460,
+          "pending": true,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 5.8600001335144,
+          "ms": 1477,
+          "pending": true,
+          "published": 0.556687480734186
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 5.76100015640259,
+          "ms": 1493,
+          "pending": false,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 5.89900016784668,
+          "ms": 1510,
+          "pending": false,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 6.18900012969971,
+          "ms": 1526,
+          "pending": false,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.571708608256699,
+          "gpu_ms": 5.89300012588501,
+          "ms": 1543,
+          "pending": false,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 6.31400012969971,
+          "ms": 1559,
+          "pending": true,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 6.21400022506714,
+          "ms": 1576,
+          "pending": true,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 6.16800022125244,
+          "ms": 1593,
+          "pending": true,
+          "published": 0.571708608256699
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 5.90700006484985,
+          "ms": 1609,
+          "pending": false,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 5.78800010681152,
+          "ms": 1627,
+          "pending": false,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.589057649222833,
+          "gpu_ms": 5.92899990081787,
+          "ms": 1643,
+          "pending": false,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.85799980163574,
+          "ms": 1660,
+          "pending": true,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.96199989318848,
+          "ms": 1677,
+          "pending": true,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.89099979400635,
+          "ms": 1693,
+          "pending": true,
+          "published": 0.589057649222833
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.84899997711182,
+          "ms": 1710,
+          "pending": false,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.9210000038147,
+          "ms": 1727,
+          "pending": false,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.604114936578802,
+          "gpu_ms": 5.90899991989136,
+          "ms": 1744,
+          "pending": false,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.78599977493286,
+          "ms": 1760,
+          "pending": true,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.88100004196167,
+          "ms": 1777,
+          "pending": true,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.95699977874756,
+          "ms": 1793,
+          "pending": true,
+          "published": 0.604114936578802
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.86499977111816,
+          "ms": 1810,
+          "pending": false,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.86399984359741,
+          "ms": 1826,
+          "pending": false,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.86199998855591,
+          "ms": 1843,
+          "pending": false,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.618836349555457,
+          "gpu_ms": 5.81199979782104,
+          "ms": 1860,
+          "pending": false,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.635502302931035,
+          "gpu_ms": 5.91099977493286,
+          "ms": 1877,
+          "pending": true,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 5.87599992752075,
+          "ms": 1976,
+          "pending": true,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 6.29899978637695,
+          "ms": 1982,
+          "pending": true,
+          "published": 0.618836349555457
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 5.87599992752075,
+          "ms": 2004,
+          "pending": true,
+          "published": 0.635502302931035
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 5.92000007629395,
+          "ms": 2015,
+          "pending": true,
+          "published": 0.635502302931035
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 7.74100017547607,
+          "ms": 2026,
+          "pending": true,
+          "published": 0.635502302931035
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 5.92700004577637,
+          "ms": 2037,
+          "pending": true,
+          "published": 0.635502302931035
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 6.25899982452393,
+          "ms": 2053,
+          "pending": false,
+          "published": 0.650011768476305
+        },
+        {
+          "coverage": 0.650011768476305,
+          "gpu_ms": 5.89300012588501,
+          "ms": 2087,
+          "pending": false,
+          "published": 0.650011768476305
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.31300020217896,
+          "ms": 2095,
+          "pending": true,
+          "published": 0.650011768476305
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.98999977111816,
+          "ms": 2107,
+          "pending": true,
+          "published": 0.650011768476305
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.88100004196167,
+          "ms": 2123,
+          "pending": true,
+          "published": 0.650011768476305
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.01900005340576,
+          "ms": 2139,
+          "pending": false,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.01999998092651,
+          "ms": 2155,
+          "pending": false,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 5.96999979019165,
+          "ms": 2178,
+          "pending": false,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.665800986788399,
+          "gpu_ms": 6.02400016784668,
+          "ms": 2188,
+          "pending": false,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 6.03800010681152,
+          "ms": 2205,
+          "pending": true,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 6.24399995803833,
+          "ms": 2222,
+          "pending": true,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 6.02899980545044,
+          "ms": 2239,
+          "pending": true,
+          "published": 0.665800986788399
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 6.01399993896484,
+          "ms": 2256,
+          "pending": false,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 5.99300003051758,
+          "ms": 2272,
+          "pending": false,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.679300046748254,
+          "gpu_ms": 5.94399976730347,
+          "ms": 2290,
+          "pending": false,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 6.00899982452393,
+          "ms": 2306,
+          "pending": true,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 5.92000007629395,
+          "ms": 2322,
+          "pending": true,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 5.98199987411499,
+          "ms": 2339,
+          "pending": true,
+          "published": 0.679300046748254
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 5.95699977874756,
+          "ms": 2355,
+          "pending": false,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 5.98799991607666,
+          "ms": 2372,
+          "pending": false,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 6.30399990081787,
+          "ms": 2389,
+          "pending": false,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.690378602397222,
+          "gpu_ms": 6.31099987030029,
+          "ms": 2406,
+          "pending": false,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 5.9520001411438,
+          "ms": 2422,
+          "pending": true,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 5.94000005722046,
+          "ms": 2439,
+          "pending": true,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 6.25799989700317,
+          "ms": 2455,
+          "pending": true,
+          "published": 0.690378602397222
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 6.36899995803833,
+          "ms": 2472,
+          "pending": false,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 5.86199998855591,
+          "ms": 2490,
+          "pending": false,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.701915655110425,
+          "gpu_ms": 6.30399990081787,
+          "ms": 2505,
+          "pending": false,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 5.96700000762939,
+          "ms": 2522,
+          "pending": true,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 6.02299976348877,
+          "ms": 2539,
+          "pending": true,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 6.03499984741211,
+          "ms": 2555,
+          "pending": true,
+          "published": 0.701915655110425
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 5.92500019073486,
+          "ms": 2572,
+          "pending": false,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 6.28399991989136,
+          "ms": 2588,
+          "pending": false,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 6.31300020217896,
+          "ms": 2607,
+          "pending": false,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.710466522097388,
+          "gpu_ms": 6.27500009536743,
+          "ms": 2621,
+          "pending": false,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 5.94799995422363,
+          "ms": 2638,
+          "pending": true,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 6.29199981689453,
+          "ms": 2655,
+          "pending": true,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 6.3270001411438,
+          "ms": 2672,
+          "pending": true,
+          "published": 0.710466522097388
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 6.30600023269653,
+          "ms": 2688,
+          "pending": false,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 5.94700002670288,
+          "ms": 2705,
+          "pending": false,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 6.23799991607666,
+          "ms": 2722,
+          "pending": false,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.71869053177231,
+          "gpu_ms": 5.97300004959106,
+          "ms": 2738,
+          "pending": false,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 6.20599985122681,
+          "ms": 2756,
+          "pending": true,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 6.28299999237061,
+          "ms": 2773,
+          "pending": true,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 5.97700023651123,
+          "ms": 2789,
+          "pending": true,
+          "published": 0.71869053177231
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 5.94999980926514,
+          "ms": 2806,
+          "pending": false,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 5.96099996566772,
+          "ms": 2823,
+          "pending": false,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.724829306724897,
+          "gpu_ms": 5.89599990844727,
+          "ms": 2840,
+          "pending": false,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.90299987792969,
+          "ms": 2855,
+          "pending": true,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.9210000038147,
+          "ms": 2872,
+          "pending": true,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.91200017929077,
+          "ms": 2889,
+          "pending": true,
+          "published": 0.724829306724897
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 6.29300022125244,
+          "ms": 2905,
+          "pending": false,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.92000007629395,
+          "ms": 2922,
+          "pending": false,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.98699998855591,
+          "ms": 2939,
+          "pending": false,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.728269984305317,
+          "gpu_ms": 5.94500017166138,
+          "ms": 2955,
+          "pending": false,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.729971626868495,
+          "gpu_ms": 5.91499996185303,
+          "ms": 2973,
+          "pending": true,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.729971626868495,
+          "gpu_ms": 6.26399993896484,
+          "ms": 2989,
+          "pending": true,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.00099992752075,
+          "ms": 3006,
+          "pending": true,
+          "published": 0.728269984305317
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.80600023269653,
+          "ms": 3022,
+          "pending": true,
+          "published": 0.729971626868495
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.91900014877319,
+          "ms": 3039,
+          "pending": true,
+          "published": 0.729971626868495
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.91800022125244,
+          "ms": 3055,
+          "pending": true,
+          "published": 0.729971626868495
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.93100023269653,
+          "ms": 3072,
+          "pending": true,
+          "published": 0.729971626868495
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.2810001373291,
+          "ms": 3089,
+          "pending": false,
+          "published": 0.73
+        }
+      ],
+      "jobs": 28,
+      "max_coverage_lag": 0.031175418920848,
+      "requests": 28,
+      "strips": 4,
+      "summary": {
+        "series": 1,
+        "strips": 4,
+        "frames": 181,
+        "p50_ms": 5.86499977111816,
+        "p95_ms": 6.30600023269653,
+        "p99_ms": 6.98999977111816,
+        "max_ms": 7.74100017547607,
+        "jobs": 28,
+        "requests": 28,
+        "lag": 0.031175418920848,
+        "convergence_ms": 3089
+      }
+    },
+    {
+      "convergence_ms": 3038,
+      "frames": [
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.75999999046326,
+          "ms": 6,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.7260000705719,
+          "ms": 21,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.81699991226196,
+          "ms": 37,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.78399991989136,
+          "ms": 53,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.83200001716614,
+          "ms": 71,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 3.75,
+          "ms": 87,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.79299998283386,
+          "ms": 105,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.77900004386902,
+          "ms": 121,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.78500008583069,
+          "ms": 136,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.85899996757507,
+          "ms": 155,
+          "pending": false,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.8840000629425,
+          "ms": 173,
+          "pending": false,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.86299991607666,
+          "ms": 189,
+          "pending": false,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.431325561422018,
+          "gpu_ms": 3.84400010108948,
+          "ms": 204,
+          "pending": false,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.83800005912781,
+          "ms": 220,
+          "pending": true,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.8199999332428,
+          "ms": 238,
+          "pending": true,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.93300008773804,
+          "ms": 254,
+          "pending": true,
+          "published": 0.431325561422018
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.85800004005432,
+          "ms": 274,
+          "pending": false,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.8510000705719,
+          "ms": 288,
+          "pending": false,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.92899990081787,
+          "ms": 306,
+          "pending": false,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.435161437001952,
+          "gpu_ms": 3.86299991607666,
+          "ms": 320,
+          "pending": false,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.83999991416931,
+          "ms": 338,
+          "pending": true,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.86100006103516,
+          "ms": 353,
+          "pending": true,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.81900000572205,
+          "ms": 371,
+          "pending": true,
+          "published": 0.435161437001952
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.85500001907349,
+          "ms": 389,
+          "pending": false,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.8199999332428,
+          "ms": 413,
+          "pending": false,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.441296232908516,
+          "gpu_ms": 3.8529999256134,
+          "ms": 424,
+          "pending": false,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.9210000038147,
+          "ms": 439,
+          "pending": true,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.88700008392334,
+          "ms": 454,
+          "pending": true,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.89400005340576,
+          "ms": 470,
+          "pending": true,
+          "published": 0.441296232908516
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.8510000705719,
+          "ms": 487,
+          "pending": false,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.81699991226196,
+          "ms": 506,
+          "pending": false,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.84899997711182,
+          "ms": 524,
+          "pending": false,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.44822431150567,
+          "gpu_ms": 3.79999995231628,
+          "ms": 537,
+          "pending": false,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.85800004005432,
+          "ms": 554,
+          "pending": true,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.83800005912781,
+          "ms": 571,
+          "pending": true,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.95600008964539,
+          "ms": 587,
+          "pending": true,
+          "published": 0.44822431150567
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.84699988365173,
+          "ms": 603,
+          "pending": false,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.83400011062622,
+          "ms": 627,
+          "pending": false,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.458065681859457,
+          "gpu_ms": 3.83200001716614,
+          "ms": 644,
+          "pending": false,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.85999989509583,
+          "ms": 658,
+          "pending": true,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.79099988937378,
+          "ms": 673,
+          "pending": true,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.88599991798401,
+          "ms": 688,
+          "pending": true,
+          "published": 0.458065681859457
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.91400003433228,
+          "ms": 705,
+          "pending": false,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.86999988555908,
+          "ms": 723,
+          "pending": false,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.467858146521416,
+          "gpu_ms": 3.84500002861023,
+          "ms": 740,
+          "pending": false,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.9539999961853,
+          "ms": 756,
+          "pending": true,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 4.6560001373291,
+          "ms": 771,
+          "pending": true,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.88700008392334,
+          "ms": 788,
+          "pending": true,
+          "published": 0.467858146521416
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.84500002861023,
+          "ms": 805,
+          "pending": false,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.90300011634827,
+          "ms": 825,
+          "pending": false,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.89599990844727,
+          "ms": 841,
+          "pending": false,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.478779234952964,
+          "gpu_ms": 3.90000009536743,
+          "ms": 855,
+          "pending": false,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.88499999046326,
+          "ms": 873,
+          "pending": true,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.8840000629425,
+          "ms": 888,
+          "pending": true,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.88800001144409,
+          "ms": 905,
+          "pending": true,
+          "published": 0.478779234952964
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.91100001335144,
+          "ms": 920,
+          "pending": false,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.89499998092651,
+          "ms": 938,
+          "pending": false,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.91400003433228,
+          "ms": 957,
+          "pending": false,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.492710549202815,
+          "gpu_ms": 3.88199996948242,
+          "ms": 971,
+          "pending": false,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.88700008392334,
+          "ms": 989,
+          "pending": true,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.88299989700317,
+          "ms": 1005,
+          "pending": true,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.91499996185303,
+          "ms": 1021,
+          "pending": true,
+          "published": 0.492710549202815
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.87599992752075,
+          "ms": 1038,
+          "pending": false,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.9760000705719,
+          "ms": 1057,
+          "pending": false,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.82200002670288,
+          "ms": 1073,
+          "pending": false,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.50777177784528,
+          "gpu_ms": 3.91199994087219,
+          "ms": 1087,
+          "pending": false,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.94600009918213,
+          "ms": 1106,
+          "pending": true,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.8989999294281,
+          "ms": 1121,
+          "pending": true,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.91499996185303,
+          "ms": 1139,
+          "pending": true,
+          "published": 0.50777177784528
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.89199995994568,
+          "ms": 1155,
+          "pending": false,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.89599990844727,
+          "ms": 1174,
+          "pending": false,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.92700004577637,
+          "ms": 1190,
+          "pending": false,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.52374730921287,
+          "gpu_ms": 3.86299991607666,
+          "ms": 1206,
+          "pending": false,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 3.91100001335144,
+          "ms": 1222,
+          "pending": true,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 3.89100003242493,
+          "ms": 1237,
+          "pending": true,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 5.55100011825562,
+          "ms": 1254,
+          "pending": true,
+          "published": 0.52374730921287
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 5.50699996948242,
+          "ms": 1272,
+          "pending": false,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 5.52600002288818,
+          "ms": 1289,
+          "pending": false,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 5.47700023651123,
+          "ms": 1307,
+          "pending": false,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.540415830931474,
+          "gpu_ms": 5.5460000038147,
+          "ms": 1320,
+          "pending": false,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.45699977874756,
+          "ms": 1339,
+          "pending": true,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.60400009155273,
+          "ms": 1355,
+          "pending": true,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.63000011444092,
+          "ms": 1371,
+          "pending": true,
+          "published": 0.540415830931474
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.625,
+          "ms": 1390,
+          "pending": false,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.63000011444092,
+          "ms": 1407,
+          "pending": false,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.557569208515211,
+          "gpu_ms": 5.63299989700317,
+          "ms": 1424,
+          "pending": false,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.49399995803833,
+          "ms": 1441,
+          "pending": true,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.59499979019165,
+          "ms": 1454,
+          "pending": true,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.48999977111816,
+          "ms": 1471,
+          "pending": true,
+          "published": 0.557569208515211
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.62900018692017,
+          "ms": 1490,
+          "pending": false,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.60500001907349,
+          "ms": 1506,
+          "pending": false,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.63800001144409,
+          "ms": 1523,
+          "pending": false,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.572497983114525,
+          "gpu_ms": 5.64400005340576,
+          "ms": 1536,
+          "pending": false,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.61700010299683,
+          "ms": 1555,
+          "pending": true,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.53000020980835,
+          "ms": 1572,
+          "pending": true,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.69299983978271,
+          "ms": 1589,
+          "pending": true,
+          "published": 0.572497983114525
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.58699989318848,
+          "ms": 1605,
+          "pending": false,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.61999988555908,
+          "ms": 1622,
+          "pending": false,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.66900014877319,
+          "ms": 1638,
+          "pending": false,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.589984034188313,
+          "gpu_ms": 5.69000005722046,
+          "ms": 1653,
+          "pending": false,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.68200016021729,
+          "ms": 1671,
+          "pending": true,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.66200017929077,
+          "ms": 1686,
+          "pending": true,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.6399998664856,
+          "ms": 1705,
+          "pending": true,
+          "published": 0.589984034188313
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.66699981689453,
+          "ms": 1721,
+          "pending": false,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.66300010681152,
+          "ms": 1740,
+          "pending": false,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.607353264425651,
+          "gpu_ms": 5.73299980163574,
+          "ms": 1758,
+          "pending": false,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.66200017929077,
+          "ms": 1772,
+          "pending": true,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.70900011062622,
+          "ms": 1788,
+          "pending": true,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.67799997329712,
+          "ms": 1805,
+          "pending": true,
+          "published": 0.607353264425651
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.70300006866455,
+          "ms": 1822,
+          "pending": false,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.64699983596802,
+          "ms": 1840,
+          "pending": false,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.71999979019165,
+          "ms": 1856,
+          "pending": false,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.621985820151412,
+          "gpu_ms": 5.65299987792969,
+          "ms": 1870,
+          "pending": false,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.74700021743774,
+          "ms": 1886,
+          "pending": true,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.77899980545044,
+          "ms": 1906,
+          "pending": true,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.75,
+          "ms": 1922,
+          "pending": true,
+          "published": 0.621985820151412
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.78499984741211,
+          "ms": 1939,
+          "pending": false,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.81199979782104,
+          "ms": 1959,
+          "pending": false,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.71400022506714,
+          "ms": 1971,
+          "pending": false,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.63856635226515,
+          "gpu_ms": 5.76200008392334,
+          "ms": 1986,
+          "pending": false,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.65299987792969,
+          "ms": 2003,
+          "pending": true,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.72499990463257,
+          "ms": 2022,
+          "pending": true,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.73000001907349,
+          "ms": 2039,
+          "pending": true,
+          "published": 0.63856635226515
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.86700010299683,
+          "ms": 2055,
+          "pending": false,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.77299976348877,
+          "ms": 2075,
+          "pending": false,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.654424021020215,
+          "gpu_ms": 5.76900005340576,
+          "ms": 2091,
+          "pending": false,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.8289999961853,
+          "ms": 2106,
+          "pending": true,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.77400016784668,
+          "ms": 2122,
+          "pending": true,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.76800012588501,
+          "ms": 2139,
+          "pending": true,
+          "published": 0.654424021020215
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.79400014877319,
+          "ms": 2155,
+          "pending": false,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.81500005722046,
+          "ms": 2176,
+          "pending": false,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.667280725256072,
+          "gpu_ms": 5.85699987411499,
+          "ms": 2192,
+          "pending": false,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.76300001144409,
+          "ms": 2208,
+          "pending": true,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.79099988937378,
+          "ms": 2222,
+          "pending": true,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.77099990844727,
+          "ms": 2239,
+          "pending": true,
+          "published": 0.667280725256072
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.87200021743774,
+          "ms": 2255,
+          "pending": false,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.77299976348877,
+          "ms": 2284,
+          "pending": false,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.86399984359741,
+          "ms": 2291,
+          "pending": false,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.679315212577625,
+          "gpu_ms": 5.82499980926514,
+          "ms": 2302,
+          "pending": false,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.86299991607666,
+          "ms": 2320,
+          "pending": true,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.84999990463257,
+          "ms": 2339,
+          "pending": true,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.80600023269653,
+          "ms": 2354,
+          "pending": true,
+          "published": 0.679315212577625
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.78599977493286,
+          "ms": 2371,
+          "pending": false,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.82800006866455,
+          "ms": 2387,
+          "pending": false,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.692130238199195,
+          "gpu_ms": 5.78700017929077,
+          "ms": 2406,
+          "pending": false,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.82200002670288,
+          "ms": 2420,
+          "pending": true,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.83699989318848,
+          "ms": 2436,
+          "pending": true,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.90100002288818,
+          "ms": 2453,
+          "pending": true,
+          "published": 0.692130238199195
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.86600017547607,
+          "ms": 2469,
+          "pending": false,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.87200021743774,
+          "ms": 2487,
+          "pending": false,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.86100006103516,
+          "ms": 2504,
+          "pending": false,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.701923929992973,
+          "gpu_ms": 5.90999984741211,
+          "ms": 2519,
+          "pending": false,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.75099992752075,
+          "ms": 2536,
+          "pending": true,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.81599998474121,
+          "ms": 2553,
+          "pending": true,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.84600019454956,
+          "ms": 2572,
+          "pending": true,
+          "published": 0.701923929992973
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.87099981307983,
+          "ms": 2589,
+          "pending": false,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.83900022506714,
+          "ms": 2608,
+          "pending": false,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.8270001411438,
+          "ms": 2621,
+          "pending": false,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.711767043242905,
+          "gpu_ms": 5.84999990463257,
+          "ms": 2637,
+          "pending": false,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.92399978637695,
+          "ms": 2656,
+          "pending": true,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.88800001144409,
+          "ms": 2671,
+          "pending": true,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.90100002288818,
+          "ms": 2688,
+          "pending": true,
+          "published": 0.711767043242905
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.85200023651123,
+          "ms": 2705,
+          "pending": false,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.92000007629395,
+          "ms": 2724,
+          "pending": false,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.719706264308765,
+          "gpu_ms": 5.89799976348877,
+          "ms": 2741,
+          "pending": false,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.87599992752075,
+          "ms": 2756,
+          "pending": true,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.85799980163574,
+          "ms": 2772,
+          "pending": true,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.90100002288818,
+          "ms": 2789,
+          "pending": true,
+          "published": 0.719706264308765
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.83699989318848,
+          "ms": 2804,
+          "pending": false,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 7.38199996948242,
+          "ms": 2823,
+          "pending": false,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.86299991607666,
+          "ms": 2840,
+          "pending": false,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.724833828205652,
+          "gpu_ms": 5.94600009918213,
+          "ms": 2854,
+          "pending": false,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.92799997329712,
+          "ms": 2871,
+          "pending": true,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.9060001373291,
+          "ms": 2888,
+          "pending": true,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.90799999237061,
+          "ms": 2904,
+          "pending": true,
+          "published": 0.724833828205652
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.90999984741211,
+          "ms": 2920,
+          "pending": false,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.80399990081787,
+          "ms": 2940,
+          "pending": false,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.92199993133545,
+          "ms": 2957,
+          "pending": false,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.728671881069242,
+          "gpu_ms": 5.96099996566772,
+          "ms": 2972,
+          "pending": false,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.729999998876427,
+          "gpu_ms": 5.8730001449585,
+          "ms": 2989,
+          "pending": true,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.89499998092651,
+          "ms": 3006,
+          "pending": true,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.89599990844727,
+          "ms": 3021,
+          "pending": true,
+          "published": 0.728671881069242
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 5.8289999961853,
+          "ms": 3038,
+          "pending": false,
+          "published": 0.729999998876427
+        }
+      ],
+      "jobs": 27,
+      "max_coverage_lag": 0.0174860510737879,
+      "requests": 27,
+      "strips": 4,
+      "summary": {
+        "series": 2,
+        "strips": 4,
+        "frames": 183,
+        "p50_ms": 5.62900018692017,
+        "p95_ms": 5.90799999237061,
+        "p99_ms": 5.96099996566772,
+        "max_ms": 7.38199996948242,
+        "jobs": 27,
+        "requests": 27,
+        "lag": 0.0174860510737879,
+        "convergence_ms": 3038
+      }
+    },
+    {
+      "convergence_ms": 3024,
+      "frames": [
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.09600019454956,
+          "ms": 5,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.05700016021729,
+          "ms": 21,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.05900001525879,
+          "ms": 38,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.07200002670288,
+          "ms": 55,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.05399990081787,
+          "ms": 71,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.43,
+          "gpu_ms": 4.46299982070923,
+          "ms": 88,
+          "pending": false,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.04099988937378,
+          "ms": 106,
+          "pending": true,
+          "published": 0.43
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.05100011825562,
+          "ms": 123,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.09899997711182,
+          "ms": 140,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.13500022888184,
+          "ms": 154,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.11399984359741,
+          "ms": 170,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.12400007247925,
+          "ms": 189,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.431325292350009,
+          "gpu_ms": 4.12200021743774,
+          "ms": 206,
+          "pending": false,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.12599992752075,
+          "ms": 223,
+          "pending": true,
+          "published": 0.431325292350009
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.10099983215332,
+          "ms": 238,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.14699983596802,
+          "ms": 255,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.07299995422363,
+          "ms": 270,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.12599992752075,
+          "ms": 287,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.17500019073486,
+          "ms": 304,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.435161652175455,
+          "gpu_ms": 4.1560001373291,
+          "ms": 321,
+          "pending": false,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.1560001373291,
+          "ms": 338,
+          "pending": true,
+          "published": 0.435161652175455
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.12799978256226,
+          "ms": 356,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.11299991607666,
+          "ms": 374,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.14699983596802,
+          "ms": 387,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.01800012588501,
+          "ms": 404,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.13199996948242,
+          "ms": 421,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.441296480233262,
+          "gpu_ms": 4.19000005722046,
+          "ms": 438,
+          "pending": false,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.11499977111816,
+          "ms": 455,
+          "pending": true,
+          "published": 0.441296480233262
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.17399978637695,
+          "ms": 479,
+          "pending": false,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.11399984359741,
+          "ms": 495,
+          "pending": false,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.10900020599365,
+          "ms": 505,
+          "pending": false,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.14200019836426,
+          "ms": 519,
+          "pending": false,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.449515821306167,
+          "gpu_ms": 4.07600021362305,
+          "ms": 536,
+          "pending": false,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.22800016403198,
+          "ms": 554,
+          "pending": true,
+          "published": 0.449515821306167
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.11499977111816,
+          "ms": 570,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.12400007247925,
+          "ms": 587,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.20499992370605,
+          "ms": 603,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.14799976348877,
+          "ms": 620,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.13299989700317,
+          "ms": 637,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.458063843414777,
+          "gpu_ms": 4.14300012588501,
+          "ms": 653,
+          "pending": false,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.13000011444092,
+          "ms": 671,
+          "pending": true,
+          "published": 0.458063843414777
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.26100015640259,
+          "ms": 690,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.12599992752075,
+          "ms": 707,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.18499994277954,
+          "ms": 721,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.22200012207031,
+          "ms": 737,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.14599990844727,
+          "ms": 755,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.469598178097254,
+          "gpu_ms": 4.13600015640259,
+          "ms": 771,
+          "pending": false,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.16900014877319,
+          "ms": 789,
+          "pending": true,
+          "published": 0.469598178097254
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.07100009918213,
+          "ms": 808,
+          "pending": false,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.20699977874756,
+          "ms": 825,
+          "pending": false,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.17700004577637,
+          "ms": 838,
+          "pending": false,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.18599987030029,
+          "ms": 855,
+          "pending": false,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.482615651701906,
+          "gpu_ms": 4.16599988937378,
+          "ms": 874,
+          "pending": false,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.18900012969971,
+          "ms": 891,
+          "pending": true,
+          "published": 0.482615651701906
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.13800001144409,
+          "ms": 910,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.15700006484985,
+          "ms": 923,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.12200021743774,
+          "ms": 938,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.20300006866455,
+          "ms": 955,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.19399976730347,
+          "ms": 971,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.494796346033641,
+          "gpu_ms": 4.18100023269653,
+          "ms": 988,
+          "pending": false,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.19299983978271,
+          "ms": 1006,
+          "pending": true,
+          "published": 0.494796346033641
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.15799999237061,
+          "ms": 1024,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.1560001373291,
+          "ms": 1040,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.18800020217896,
+          "ms": 1055,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.11700010299683,
+          "ms": 1071,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.18900012969971,
+          "ms": 1088,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.510001270168519,
+          "gpu_ms": 4.2350001335144,
+          "ms": 1105,
+          "pending": false,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.18400001525879,
+          "ms": 1122,
+          "pending": true,
+          "published": 0.510001270168519
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.19500017166138,
+          "ms": 1141,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.26000022888184,
+          "ms": 1160,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.16099977493286,
+          "ms": 1173,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.20599985122681,
+          "ms": 1187,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.19500017166138,
+          "ms": 1204,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.52608668203737,
+          "gpu_ms": 4.17000007629395,
+          "ms": 1219,
+          "pending": false,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 4.17799997329712,
+          "ms": 1237,
+          "pending": true,
+          "published": 0.52608668203737
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 4.25299978256226,
+          "ms": 1254,
+          "pending": false,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 4.17799997329712,
+          "ms": 1271,
+          "pending": false,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 4.2480001449585,
+          "ms": 1286,
+          "pending": false,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 5.52199983596802,
+          "ms": 1303,
+          "pending": false,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.542834534848387,
+          "gpu_ms": 5.77400016784668,
+          "ms": 1321,
+          "pending": false,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.65000009536743,
+          "ms": 1338,
+          "pending": true,
+          "published": 0.542834534848387
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.77299976348877,
+          "ms": 1356,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.82499980926514,
+          "ms": 1373,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 6.09100008010864,
+          "ms": 1388,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.77899980545044,
+          "ms": 1404,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.75400018692017,
+          "ms": 1421,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.557562377572264,
+          "gpu_ms": 5.78200006484985,
+          "ms": 1438,
+          "pending": false,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.80900001525879,
+          "ms": 1456,
+          "pending": true,
+          "published": 0.557562377572264
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.98699998855591,
+          "ms": 1474,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.83799982070923,
+          "ms": 1491,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.8289999961853,
+          "ms": 1504,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.87099981307983,
+          "ms": 1521,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.87599992752075,
+          "ms": 1538,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.574987529630655,
+          "gpu_ms": 5.84600019454956,
+          "ms": 1555,
+          "pending": false,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.84999990463257,
+          "ms": 1572,
+          "pending": true,
+          "published": 0.574987529630655
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.88399982452393,
+          "ms": 1591,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.8439998626709,
+          "ms": 1607,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.89699983596802,
+          "ms": 1621,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.8769998550415,
+          "ms": 1637,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.9520001411438,
+          "ms": 1656,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.592473183079195,
+          "gpu_ms": 5.94899988174438,
+          "ms": 1671,
+          "pending": false,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.84700012207031,
+          "ms": 1687,
+          "pending": true,
+          "published": 0.592473183079195
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.90199995040894,
+          "ms": 1704,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.9229998588562,
+          "ms": 1720,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.78900003433228,
+          "ms": 1735,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.92799997329712,
+          "ms": 1753,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.91499996185303,
+          "ms": 1771,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.609807783427523,
+          "gpu_ms": 5.93300008773804,
+          "ms": 1787,
+          "pending": false,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 5.94199991226196,
+          "ms": 1805,
+          "pending": true,
+          "published": 0.609807783427523
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 5.86700010299683,
+          "ms": 1824,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 5.93200016021729,
+          "ms": 1841,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 6.04500007629395,
+          "ms": 1855,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 5.86899995803833,
+          "ms": 1871,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 6.31500005722046,
+          "ms": 1888,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.626779627686969,
+          "gpu_ms": 5.97399997711182,
+          "ms": 1905,
+          "pending": false,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.99900007247925,
+          "ms": 1921,
+          "pending": true,
+          "published": 0.626779627686969
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.9850001335144,
+          "ms": 1941,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 6.0,
+          "ms": 1958,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.95800018310547,
+          "ms": 1971,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.94299983978271,
+          "ms": 1988,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.89900016784668,
+          "ms": 2006,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.643177012868861,
+          "gpu_ms": 5.94500017166138,
+          "ms": 2021,
+          "pending": false,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.92500019073486,
+          "ms": 2039,
+          "pending": true,
+          "published": 0.643177012868861
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.96700000762939,
+          "ms": 2057,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 6.01700019836426,
+          "ms": 2074,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.93400001525879,
+          "ms": 2088,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.99900007247925,
+          "ms": 2104,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.96799993515015,
+          "ms": 2122,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.658788235984529,
+          "gpu_ms": 5.91400003433228,
+          "ms": 2138,
+          "pending": false,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.99100017547607,
+          "ms": 2156,
+          "pending": true,
+          "published": 0.658788235984529
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.99599981307983,
+          "ms": 2174,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.98600006103516,
+          "ms": 2191,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.99900007247925,
+          "ms": 2204,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.96099996566772,
+          "ms": 2221,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.95100021362305,
+          "ms": 2238,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.673401594045303,
+          "gpu_ms": 5.99399995803833,
+          "ms": 2254,
+          "pending": false,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 5.97800016403198,
+          "ms": 2272,
+          "pending": true,
+          "published": 0.673401594045303
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 5.98400020599365,
+          "ms": 2291,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 6.07399988174438,
+          "ms": 2307,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 6.14400005340576,
+          "ms": 2323,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 6.0479998588562,
+          "ms": 2338,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 6.04899978637695,
+          "ms": 2355,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.686805384062511,
+          "gpu_ms": 6.08699989318848,
+          "ms": 2371,
+          "pending": false,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.06300020217896,
+          "ms": 2388,
+          "pending": true,
+          "published": 0.686805384062511
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 5.97900009155273,
+          "ms": 2407,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.09200000762939,
+          "ms": 2424,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.01100015640259,
+          "ms": 2438,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.05299997329712,
+          "ms": 2455,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.06500005722046,
+          "ms": 2471,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.698787903047484,
+          "gpu_ms": 6.03900003433228,
+          "ms": 2488,
+          "pending": false,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.0479998588562,
+          "ms": 2505,
+          "pending": true,
+          "published": 0.698787903047484
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.07100009918213,
+          "ms": 2524,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.01399993896484,
+          "ms": 2540,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.06099987030029,
+          "ms": 2555,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.09600019454956,
+          "ms": 2571,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.07999992370605,
+          "ms": 2588,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.709137448011551,
+          "gpu_ms": 6.07100009918213,
+          "ms": 2605,
+          "pending": false,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 6.06799983978271,
+          "ms": 2622,
+          "pending": true,
+          "published": 0.709137448011551
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 6.04099988937378,
+          "ms": 2640,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 6.09800004959106,
+          "ms": 2656,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 5.94799995422363,
+          "ms": 2671,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 6.06599998474121,
+          "ms": 2687,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 5.99200010299683,
+          "ms": 2704,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.717642315966041,
+          "gpu_ms": 6.07800006866455,
+          "ms": 2720,
+          "pending": false,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 6.04899978637695,
+          "ms": 2739,
+          "pending": true,
+          "published": 0.717642315966041
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 6.07299995422363,
+          "ms": 2757,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 6.02500009536743,
+          "ms": 2774,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 6.05000019073486,
+          "ms": 2788,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 5.92500019073486,
+          "ms": 2805,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 6.02099990844727,
+          "ms": 2820,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.724090803922283,
+          "gpu_ms": 5.97399997711182,
+          "ms": 2837,
+          "pending": false,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.14099979400635,
+          "ms": 2855,
+          "pending": true,
+          "published": 0.724090803922283
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.02899980545044,
+          "ms": 2873,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.00500011444092,
+          "ms": 2889,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.16099977493286,
+          "ms": 2905,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.17700004577637,
+          "ms": 2921,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.00899982452393,
+          "ms": 2937,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.728271208891607,
+          "gpu_ms": 6.07399988174438,
+          "ms": 2954,
+          "pending": false,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.729971827885343,
+          "gpu_ms": 6.0939998626709,
+          "ms": 2971,
+          "pending": true,
+          "published": 0.728271208891607
+        },
+        {
+          "coverage": 0.729971827885343,
+          "gpu_ms": 6.04400014877319,
+          "ms": 2989,
+          "pending": false,
+          "published": 0.729971827885343
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.10799980163574,
+          "ms": 3008,
+          "pending": true,
+          "published": 0.729971827885343
+        },
+        {
+          "coverage": 0.73,
+          "gpu_ms": 6.05700016021729,
+          "ms": 3024,
+          "pending": false,
+          "published": 0.73
+        }
+      ],
+      "jobs": 27,
+      "max_coverage_lag": 0.0174856534485401,
+      "requests": 27,
+      "strips": 1,
+      "summary": {
+        "series": 3,
+        "strips": 1,
+        "frames": 182,
+        "p50_ms": 5.8439998626709,
+        "p95_ms": 6.09200000762939,
+        "p99_ms": 6.17700004577637,
+        "max_ms": 6.31500005722046,
+        "jobs": 27,
+        "requests": 27,
+        "lag": 0.0174856534485401,
+        "convergence_ms": 3024
+      }
+    }
+  ]
+}

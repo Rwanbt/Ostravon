@@ -1,0 +1,551 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "captures": [
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "brick_red_near_a.png",
+      "id": "brick_red",
+      "sha256": "8ea46c4c1c82c6dd108a64e451ee6c6ee77215cd40b5986d0d88a571e7c1d68e",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "brick_red_near_b.png",
+      "id": "brick_red",
+      "sha256": "dbc4ccd0d3a2b2a3ae41bed79af6f221d98d8fba7d862e70002fb28b78693333",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "brick_red_near_control.png",
+      "id": "brick_red",
+      "sha256": "8ea46c4c1c82c6dd108a64e451ee6c6ee77215cd40b5986d0d88a571e7c1d68e",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "brick_red_wide_a.png",
+      "id": "brick_red",
+      "sha256": "3a3649fce318a196874c92bd7758356f04fbf4c14d812b3cccd517a7d737a945",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "brick_red_wide_b.png",
+      "id": "brick_red",
+      "sha256": "53e22c306d70e4e4dd67b9950751744fa7ae9979c8ea6f2a574fe3d1886d87b6",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "brick_red_wide_control.png",
+      "id": "brick_red",
+      "sha256": "3a3649fce318a196874c92bd7758356f04fbf4c14d812b3cccd517a7d737a945",
+      "side": "control",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 0.584971, 0.683966)]",
+      "file": "cobble_stone_near_a.png",
+      "id": "cobble_stone",
+      "sha256": "efbf578a5ee977bc334b015baa53358e21204ef4f1e7c57b0366d5eb0ed7e917",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 0.584971, 0.683966)]",
+      "file": "cobble_stone_near_b.png",
+      "id": "cobble_stone",
+      "sha256": "3ff4e4e4acc6a3f0fc45fcc5c639a8d4633098fb08c89ed415052df905cd8839",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 0.584971, 0.683966)]",
+      "file": "cobble_stone_near_control.png",
+      "id": "cobble_stone",
+      "sha256": "efbf578a5ee977bc334b015baa53358e21204ef4f1e7c57b0366d5eb0ed7e917",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 7.79961, 9.119544)]",
+      "file": "cobble_stone_wide_a.png",
+      "id": "cobble_stone",
+      "sha256": "99884dc0378c39542a1133de4e353dc8480c5670d9bcd1e9e99ef48908d4a986",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 7.79961, 9.119544)]",
+      "file": "cobble_stone_wide_b.png",
+      "id": "cobble_stone",
+      "sha256": "a9a1476816b76d923fb1e6ba78b3e63cecca4723963ff03086a70518c233abc2",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.759962, -0.649967), Z: (0.0, 0.649967, 0.759962), O: (0.0, 7.79961, 9.119544)]",
+      "file": "cobble_stone_wide_control.png",
+      "id": "cobble_stone",
+      "sha256": "99884dc0378c39542a1133de4e353dc8480c5670d9bcd1e9e99ef48908d4a986",
+      "side": "control",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "plaster_aged_near_a.png",
+      "id": "plaster_aged",
+      "sha256": "59eed702d83f4ca7d08401722fcca45107ef494a551f38224f6d4345d0246a50",
+      "side": "a",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "plaster_aged_near_b.png",
+      "id": "plaster_aged",
+      "sha256": "79bcb08c11ee3bb4562c98fdf214522357277b3ef8a759cc89da36d9c0e45212",
+      "side": "b",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (0.217628, 1.119641, 0.87051)]",
+      "file": "plaster_aged_near_control.png",
+      "id": "plaster_aged",
+      "sha256": "59eed702d83f4ca7d08401722fcca45107ef494a551f38224f6d4345d0246a50",
+      "side": "control",
+      "view": "near"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "plaster_aged_wide_a.png",
+      "id": "plaster_aged",
+      "sha256": "df58eb80f4b119303538878cf533203ee9ce8ae70273bbfab5351f21a2410056",
+      "side": "a",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "plaster_aged_wide_b.png",
+      "id": "plaster_aged",
+      "sha256": "d0cce8527b4618172d3c39a468b435808b0732f2268c458fcb0c797af06f327a",
+      "side": "b",
+      "view": "wide"
+    },
+    {
+      "camera": "[X: (0.970143, 0.0, -0.242536), Y: (-0.018767, 0.997002, -0.075068), Z: (0.241808, 0.077379, 0.967234), O: (2.901701, 10.92854, 11.60681)]",
+      "file": "plaster_aged_wide_control.png",
+      "id": "plaster_aged",
+      "sha256": "df58eb80f4b119303538878cf533203ee9ce8ae70273bbfab5351f21a2410056",
+      "side": "control",
+      "view": "wide"
+    }
+  ],
+  "complete": true,
+  "controls": [
+    {
+      "id": "brick_red",
+      "identical": true,
+      "view": "near"
+    },
+    {
+      "id": "brick_red",
+      "identical": true,
+      "view": "wide"
+    },
+    {
+      "id": "cobble_stone",
+      "identical": true,
+      "view": "near"
+    },
+    {
+      "id": "cobble_stone",
+      "identical": true,
+      "view": "wide"
+    },
+    {
+      "id": "plaster_aged",
+      "identical": true,
+      "view": "near"
+    },
+    {
+      "id": "plaster_aged",
+      "identical": true,
+      "view": "wide"
+    }
+  ],
+  "input_manifest_sha256": "25e09df4d8898d03a8830a20a1e736cc3a9603a76b1bda126628e32d1429d575",
+  "materials": [
+    {
+      "derived_albedo_sha256": "3fc757a23eda0233fd2be9628e2a16474d51453bbba2ac90eef099279f438b0d",
+      "id": "brick_red",
+      "parent_manifest_sha256": "d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d",
+      "parent_revision": "reliefmicro_d856c3bc6caa",
+      "review_manifest_sha256": "72dfa8643a249e2431d02e953db440085f0b9c009a1d60f5c6f93e0d3ea783bf",
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b"
+    },
+    {
+      "derived_albedo_sha256": "bef9659c3099d0f87bf8fb97d4464e7b893ec2a1cbef9c5801bc977955a505c7",
+      "id": "cobble_stone",
+      "parent_manifest_sha256": "1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e",
+      "parent_revision": "reliefmicro_1440663d9a35",
+      "review_manifest_sha256": "309399e380d71d2bd8a0f48a9c9c86db6d35678e0fb8845d7479535df60caac6",
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446"
+    },
+    {
+      "derived_albedo_sha256": "8fee56c374d4b48013ff395a17a941a43f5dd45f9b0791c8c28c017ee0025244",
+      "id": "plaster_aged",
+      "parent_manifest_sha256": "37b2cde3746754621efd3e8125e63a34f9edf94707c324e12419f814b4070b8a",
+      "parent_revision": "generated_539e0518ac8d",
+      "review_manifest_sha256": "46ae3edff98ad1cc5593232b61a4a5d7a54b6045cdc164d7fe8c5482a6147999",
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61"
+    }
+  ],
+  "renderer": "forward_plus",
+  "resolution": [
+    1280,
+    720
+  ],
+  "manifest_sha256": "00f953be24e1902c95ba9e4714702546a021a853e8312287933dff22531b4ecf",
+  "cpu_review": [
+    {
+      "comparison": {
+        "element_mean_luma_std_after": 5.848880835852029,
+        "element_mean_luma_std_before": 5.21702164222485,
+        "max_absolute_change_8bit": 49.0,
+        "mean_absolute_change_8bit": 16.96988296508789,
+        "mean_channel_spread_after": 93.25812530517578,
+        "mean_channel_spread_before": 135.8486785888672,
+        "mean_rgb_after": [
+          166.83135986328125,
+          96.99297332763672,
+          73.60874938964844
+        ],
+        "mean_rgb_before": [
+          182.20315551757812,
+          88.7040023803711,
+          46.0821647644043
+        ]
+      },
+      "contract": "masonry-artistic-review-v1",
+      "derived_maps": [
+        "albedo.png"
+      ],
+      "files": {
+        "albedo.png": "3fc757a23eda0233fd2be9628e2a16474d51453bbba2ac90eef099279f438b0d",
+        "depth.png": "cfa177a88205e08e59bd1c9f8a35a1471c6d73bcc5c8c9e83d1210aa432213f4",
+        "height16.png": "ac94d7e69ed181cd84169fad6d52d5b87b58a201d617b9121ebf032a043f9210",
+        "mask.png": "c5981935387f5e8ec419c06166fa6a21b212d1b42bab04419dd75e860d76958a",
+        "micro_delta16.png": "fca3c5726a3a7d829e0c9978522a67635293aaf357ab64b396c531f617a3996a",
+        "normal.png": "06ac7c60056ebed325e842be1dc9e1e730454445c5bbc21426882835402c2940",
+        "original.png": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "orm.png": "52fbea614a37674ec4d5054669db2b993e3edb1ae70616d90e5299400aa18761"
+      },
+      "id": "brick_red",
+      "metrics_after": {
+        "x": {
+          "edge_p95": 0.054901960784313725,
+          "gradient_edge_p95": 0.07450980392156863,
+          "gradient_interior_p95": 0.10196078431372549,
+          "gradient_ratio": 0.7307692307692307,
+          "interior_p95": 0.07058823529411765,
+          "ratio": 0.7777777777777778
+        },
+        "y": {
+          "edge_p95": 0.00392156862745098,
+          "gradient_edge_p95": 0.011764705882352941,
+          "gradient_interior_p95": 0.13725490196078433,
+          "gradient_ratio": 0.0857142857142857,
+          "interior_p95": 0.09019607843137255,
+          "ratio": 0.043478260869565216
+        }
+      },
+      "metrics_before": {
+        "x": {
+          "edge_p95": 0.054901960784313725,
+          "gradient_edge_p95": 0.07450980392156863,
+          "gradient_interior_p95": 0.10588235294117647,
+          "gradient_ratio": 0.7037037037037037,
+          "interior_p95": 0.07450980392156863,
+          "ratio": 0.7368421052631579
+        },
+        "y": {
+          "edge_p95": 0.00392156862745098,
+          "gradient_edge_p95": 0.011764705882352941,
+          "gradient_interior_p95": 0.1411764705882353,
+          "gradient_ratio": 0.08333333333333333,
+          "interior_p95": 0.09411764705882353,
+          "ratio": 0.041666666666666664
+        }
+      },
+      "origin_declared": "ChatGPT image generation gen_id 481b6578-c46c-46be-bf32-f68470d3e4b9; seed unavailable; original front-facing fired clay swatch, generated for Ostravon",
+      "parent_files": {
+        "albedo.png": "5ac666b208d8cc1e40aa3b0ef21ea6054f113c13b8a39029d422ad9eb827cbb7",
+        "depth.png": "cfa177a88205e08e59bd1c9f8a35a1471c6d73bcc5c8c9e83d1210aa432213f4",
+        "height16.png": "ac94d7e69ed181cd84169fad6d52d5b87b58a201d617b9121ebf032a043f9210",
+        "mask.png": "c5981935387f5e8ec419c06166fa6a21b212d1b42bab04419dd75e860d76958a",
+        "micro_delta16.png": "fca3c5726a3a7d829e0c9978522a67635293aaf357ab64b396c531f617a3996a",
+        "normal.png": "06ac7c60056ebed325e842be1dc9e1e730454445c5bbc21426882835402c2940",
+        "original.png": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "orm.png": "52fbea614a37674ec4d5054669db2b993e3edb1ae70616d90e5299400aa18761"
+      },
+      "parent_manifest_sha256": "d856c3bc6caad4b04e93c7b35955c99634b150a53c1974d8de65f48822c9981d",
+      "parent_revision": "reliefmicro_d856c3bc6caa",
+      "policy": {
+        "desaturation": 0.28,
+        "gain_limit": 0.065
+      },
+      "preserved_maps": [
+        "depth.png",
+        "height16.png",
+        "mask.png",
+        "micro_delta16.png",
+        "normal.png",
+        "original.png",
+        "orm.png"
+      ],
+      "provisional_seam_gate": true,
+      "qualification": "Bounded artistic albedo variant; parent original and geometry preserved; not measured PBR or visual qualification",
+      "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+      "relief_m": 0.012,
+      "rights_declared": "Generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+      "schema_version": 1,
+      "size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+      "status": "isolated_review_only",
+      "tile_meters": [
+        1.6,
+        1.6
+      ]
+    },
+    {
+      "comparison": {
+        "element_mean_luma_std_after": 8.322217856094452,
+        "element_mean_luma_std_before": 6.888567620353052,
+        "max_absolute_change_8bit": 7.0,
+        "mean_absolute_change_8bit": 1.2875584363937378,
+        "mean_channel_spread_after": 19.327627182006836,
+        "mean_channel_spread_before": 19.299297332763672,
+        "mean_rgb_after": [
+          133.09860229492188,
+          125.3383560180664,
+          113.82305145263672
+        ],
+        "mean_rgb_before": [
+          133.04278564453125,
+          125.29811096191406,
+          113.7961654663086
+        ]
+      },
+      "contract": "masonry-artistic-review-v1",
+      "derived_maps": [
+        "albedo.png"
+      ],
+      "files": {
+        "albedo.png": "bef9659c3099d0f87bf8fb97d4464e7b893ec2a1cbef9c5801bc977955a505c7",
+        "depth.png": "854a25c34bc9d8f3495a75550e95a5c84bed5d024e9095d8dbc38ff69752ca1e",
+        "height16.png": "57c3879b752edb70ab1bdab5ac26908f086a9789c7ccce59f513116fae1933b7",
+        "mask.png": "aee27d5163962ccb5aa5aec3c319fb479b73bf57c154e94649d5bc98baa0250f",
+        "micro_delta16.png": "7e78122c29e4d1a33f9cd56cd04c9552df74fc88a2e53c38969b6757c7d28066",
+        "normal.png": "19a597c1d6814514256ab98845fabfec9f48341e9ff509d9db18e37573fce489",
+        "original.png": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "orm.png": "4b16e7ab944a78841593518656c2e3f993de6db667b2dbffd4333fdf149dee9d"
+      },
+      "id": "cobble_stone",
+      "metrics_after": {
+        "x": {
+          "edge_p95": 0.14901960784313725,
+          "gradient_edge_p95": 0.19215686274509805,
+          "gradient_interior_p95": 0.19607843137254902,
+          "gradient_ratio": 0.9800000000000001,
+          "interior_p95": 0.14901960784313725,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.1568627450980392,
+          "gradient_edge_p95": 0.20784313725490197,
+          "gradient_interior_p95": 0.20392156862745098,
+          "gradient_ratio": 1.0192307692307694,
+          "interior_p95": 0.15294117647058825,
+          "ratio": 1.0256410256410255
+        }
+      },
+      "metrics_before": {
+        "x": {
+          "edge_p95": 0.14901960784313725,
+          "gradient_edge_p95": 0.19215686274509805,
+          "gradient_interior_p95": 0.19607843137254902,
+          "gradient_ratio": 0.9800000000000001,
+          "interior_p95": 0.14901960784313725,
+          "ratio": 1.0
+        },
+        "y": {
+          "edge_p95": 0.1568627450980392,
+          "gradient_edge_p95": 0.20784313725490197,
+          "gradient_interior_p95": 0.20392156862745098,
+          "gradient_ratio": 1.0192307692307694,
+          "interior_p95": 0.15294117647058825,
+          "ratio": 1.0256410256410255
+        }
+      },
+      "origin_declared": "ChatGPT image generation gen_id 7202d98a-ac09-4b92-989b-19155ad9168c; seed unavailable; original front-facing granite-like mineral swatch",
+      "parent_files": {
+        "albedo.png": "6bc646dfe532f567894115ea70608f402b35c4390520f5915d9696e9c0da1d32",
+        "depth.png": "854a25c34bc9d8f3495a75550e95a5c84bed5d024e9095d8dbc38ff69752ca1e",
+        "height16.png": "57c3879b752edb70ab1bdab5ac26908f086a9789c7ccce59f513116fae1933b7",
+        "mask.png": "aee27d5163962ccb5aa5aec3c319fb479b73bf57c154e94649d5bc98baa0250f",
+        "micro_delta16.png": "7e78122c29e4d1a33f9cd56cd04c9552df74fc88a2e53c38969b6757c7d28066",
+        "normal.png": "19a597c1d6814514256ab98845fabfec9f48341e9ff509d9db18e37573fce489",
+        "original.png": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "orm.png": "4b16e7ab944a78841593518656c2e3f993de6db667b2dbffd4333fdf149dee9d"
+      },
+      "parent_manifest_sha256": "1440663d9a35076d16d70f3b698cd602597ade4db28d7d551eb9c7418dbae96e",
+      "parent_revision": "reliefmicro_1440663d9a35",
+      "policy": {
+        "desaturation": 0.0,
+        "gain_limit": 0.075
+      },
+      "preserved_maps": [
+        "depth.png",
+        "height16.png",
+        "mask.png",
+        "micro_delta16.png",
+        "normal.png",
+        "original.png",
+        "orm.png"
+      ],
+      "provisional_seam_gate": true,
+      "qualification": "Bounded artistic albedo variant; parent original and geometry preserved; not measured PBR or visual qualification",
+      "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+      "relief_m": 0.018,
+      "rights_declared": "Generated for Ostravon; distribution terms pending verification; not a measured material",
+      "schema_version": 1,
+      "size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+      "status": "isolated_review_only",
+      "tile_meters": [
+        1.6,
+        1.6
+      ]
+    },
+    {
+      "comparison": {
+        "max_absolute_change_8bit": 1.0,
+        "mean_absolute_change_8bit": 0.10928980261087418,
+        "mean_channel_spread_after": 18.98379135131836,
+        "mean_channel_spread_before": 18.986759185791016,
+        "mean_rgb_after": [
+          188.46205139160156,
+          180.89732360839844,
+          169.47958374023438
+        ],
+        "mean_rgb_before": [
+          188.42039489746094,
+          180.8541717529297,
+          169.435302734375
+        ]
+      },
+      "contract": "masonry-artistic-review-v1",
+      "derived_maps": [
+        "albedo.png"
+      ],
+      "files": {
+        "albedo.png": "8fee56c374d4b48013ff395a17a941a43f5dd45f9b0791c8c28c017ee0025244",
+        "depth.png": "7cc6ac1c6995546bffc2852b7975d1da8c18787704abde5ee8892040cc0ab6e3",
+        "height16.png": "26e97667a187315156cbce3337e2e0e864ac7a1390b3961411a61d6352bfb355",
+        "normal.png": "ceeee8388e984b945314a3d2305e8f5045dd8c59f0d717a8823916af17b74f86",
+        "original.png": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+        "orm.png": "39802d74f571464b1f385cc95a65d7285497c41c5ae5cdf601eb64807bd844b8"
+      },
+      "id": "plaster_aged",
+      "metrics_after": {
+        "x": {
+          "edge_p95": 0.10980392156862745,
+          "gradient_edge_p95": 0.1411764705882353,
+          "gradient_interior_p95": 0.13333333333333333,
+          "gradient_ratio": 1.0588235294117647,
+          "interior_p95": 0.10588235294117647,
+          "ratio": 1.037037037037037
+        },
+        "y": {
+          "edge_p95": 0.12549019607843137,
+          "gradient_edge_p95": 0.20392156862745098,
+          "gradient_interior_p95": 0.19607843137254902,
+          "gradient_ratio": 1.04,
+          "interior_p95": 0.13725490196078433,
+          "ratio": 0.9142857142857141
+        }
+      },
+      "metrics_before": {
+        "x": {
+          "edge_p95": 0.10980392156862745,
+          "gradient_edge_p95": 0.1411764705882353,
+          "gradient_interior_p95": 0.13333333333333333,
+          "gradient_ratio": 1.0588235294117647,
+          "interior_p95": 0.10588235294117647,
+          "ratio": 1.037037037037037
+        },
+        "y": {
+          "edge_p95": 0.12549019607843137,
+          "gradient_edge_p95": 0.20392156862745098,
+          "gradient_interior_p95": 0.19607843137254902,
+          "gradient_ratio": 1.04,
+          "interior_p95": 0.13725490196078433,
+          "ratio": 0.9142857142857141
+        }
+      },
+      "origin_declared": "ChatGPT image generation, gen_id 296f1238-4f14-41c2-b55a-f6144cdd0b22; seed unavailable; original front-facing aged mineral plaster",
+      "parent_files": {
+        "albedo.png": "1fd0c35ad6e263d63f66b30b926d8dbe26e96ce4e68ff26f7f44aac1d4a71eb2",
+        "depth.png": "7cc6ac1c6995546bffc2852b7975d1da8c18787704abde5ee8892040cc0ab6e3",
+        "height16.png": "26e97667a187315156cbce3337e2e0e864ac7a1390b3961411a61d6352bfb355",
+        "normal.png": "ceeee8388e984b945314a3d2305e8f5045dd8c59f0d717a8823916af17b74f86",
+        "original.png": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+        "orm.png": "39802d74f571464b1f385cc95a65d7285497c41c5ae5cdf601eb64807bd844b8"
+      },
+      "parent_manifest_sha256": "37b2cde3746754621efd3e8125e63a34f9edf94707c324e12419f814b4070b8a",
+      "parent_revision": "generated_539e0518ac8d",
+      "policy": {
+        "broad_contrast": 0.18,
+        "gain_limit": 0.035
+      },
+      "preserved_maps": [
+        "depth.png",
+        "height16.png",
+        "normal.png",
+        "original.png",
+        "orm.png"
+      ],
+      "provisional_seam_gate": true,
+      "qualification": "Bounded artistic albedo variant; parent original and geometry preserved; not measured PBR or visual qualification",
+      "recipe_sha256": "cd58fca467533cb98c1736c31d3fc38229ecb8d684674d8247bb61a773ee9f6e",
+      "relief_m": 0.004,
+      "rights_declared": "Original generated for Ostravon; distribution terms and realism qualification pending; not a measured material",
+      "schema_version": 1,
+      "size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+      "status": "isolated_review_only",
+      "tile_meters": [
+        2.0,
+        2.0
+      ]
+    }
+  ],
+  "cpu_review_sha256": "25e09df4d8898d03a8830a20a1e736cc3a9603a76b1bda126628e32d1429d575",
+  "visual_review": "Brick less orange, individual variation modest; cobble slight diversity improvement; plaster almost unchanged.",
+  "qualification": "Isolated review, albedo only; not staged or production promotion"
+}

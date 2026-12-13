@@ -1,0 +1,2295 @@
+{
+  "qualification": "Actual native ORMMaterial3D resource library and isolated Linux PCK load; not installed as production masters",
+  "manifest": {
+    "contract": "runtime-material-library-v1",
+    "desktop": true,
+    "expected_import_file_count": 72,
+    "expected_sidecar_count": 72,
+    "import_completed": false,
+    "material_count": 18,
+    "materials": [
+      {
+        "id": "brick_red",
+        "manifest_sha256": "e5aa3e4a198579706a9343db017b4fe4c3dfddeb7281a141a121dce02dcab31c",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-29fa557c8d6e5429f4bd96dc790ef6a0.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "0af9984bb0b618b0298e30d7227a2cdf658741b293129e597b1b68ed7ce53647",
+            "path": "res://assets/materials/runtime_candidates/brick_red/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "3fc757a23eda0233fd2be9628e2a16474d51453bbba2ac90eef099279f438b0d",
+            "sidecar": "res://assets/materials/runtime_candidates/brick_red/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-f096799895181e7743eaf484ac15c449.ctex"
+            ],
+            "initial_sidecar_sha256": "60f527da79896fccd56fbe0fe42a99bd3cceb2fe1a733ab6757a5dcf21b7ebbe",
+            "path": "res://assets/materials/runtime_candidates/brick_red/depth.png",
+            "sampled_by_material": false,
+            "sha256": "cfa177a88205e08e59bd1c9f8a35a1471c6d73bcc5c8c9e83d1210aa432213f4",
+            "sidecar": "res://assets/materials/runtime_candidates/brick_red/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-aa21839330cacb75ab5a6ff76c6ec487.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "c23f1aa861a40c2bdca934e8c496509dc43260aaa8ab5f9e567b549c23d82e5a",
+            "path": "res://assets/materials/runtime_candidates/brick_red/normal.png",
+            "sampled_by_material": true,
+            "sha256": "06ac7c60056ebed325e842be1dc9e1e730454445c5bbc21426882835402c2940",
+            "sidecar": "res://assets/materials/runtime_candidates/brick_red/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-af7c5057f588283bcf283e4ffcada5fc.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "3e2db1a866cc21265217d1fa83518b21a0c25d8c8ab99ff2abef962cbc2f9e53",
+            "path": "res://assets/materials/runtime_candidates/brick_red/orm.png",
+            "sampled_by_material": true,
+            "sha256": "52fbea614a37674ec4d5054669db2b993e3edb1ae70616d90e5299400aa18761",
+            "sidecar": "res://assets/materials/runtime_candidates/brick_red/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/brick_red/material.tres",
+        "material_sha256": "44bc53506a637cd4b1ad5cc1e71d781f4ec6a9ef953885990c3058f4340cf83f",
+        "pattern": "structured",
+        "relief_m": 0.012,
+        "revision": "artisticrgb_e5aa3e4a1985",
+        "runtime_size": [
+          2048,
+          2048
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.625,
+            0.625,
+            0.625
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "fca9b733a7c18de20187e753cd9c494b5e5a5e85efcfb2e30214c263066bee1b",
+        "tile_meters": [
+          1.6,
+          1.6
+        ]
+      },
+      {
+        "id": "cobble_stone",
+        "manifest_sha256": "07ce29d93189f7a74724b04f2b9f64cdcc3a4c32a8e67e7057ba924c96d0ff94",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-24d7c034a2b8ad5db1f12c007ebd16af.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "0215b807c967fc9a0e2a9b6add75811f5788fd46dba06976ad516e42cd63944a",
+            "path": "res://assets/materials/runtime_candidates/cobble_stone/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "bef9659c3099d0f87bf8fb97d4464e7b893ec2a1cbef9c5801bc977955a505c7",
+            "sidecar": "res://assets/materials/runtime_candidates/cobble_stone/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-fb85ac083fca45ad3cd05d309cc23051.ctex"
+            ],
+            "initial_sidecar_sha256": "a7ec49479057cc46c0d486c0237ec1447392a5933c864b6da517136364f3a3b1",
+            "path": "res://assets/materials/runtime_candidates/cobble_stone/depth.png",
+            "sampled_by_material": false,
+            "sha256": "854a25c34bc9d8f3495a75550e95a5c84bed5d024e9095d8dbc38ff69752ca1e",
+            "sidecar": "res://assets/materials/runtime_candidates/cobble_stone/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-a9c19ef2567adb47e7ce88bc1ffc8f09.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "f165716b233ffcf82c9a628e94026725ef0b9fdde5c155d8d61bcf18f8e29776",
+            "path": "res://assets/materials/runtime_candidates/cobble_stone/normal.png",
+            "sampled_by_material": true,
+            "sha256": "19a597c1d6814514256ab98845fabfec9f48341e9ff509d9db18e37573fce489",
+            "sidecar": "res://assets/materials/runtime_candidates/cobble_stone/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-9535db124ab17b3958f78c01c5730534.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "3e1954018bbd808d694e4c3f90af213243e6466752d6ac24f9a39f473d3d5048",
+            "path": "res://assets/materials/runtime_candidates/cobble_stone/orm.png",
+            "sampled_by_material": true,
+            "sha256": "4b16e7ab944a78841593518656c2e3f993de6db667b2dbffd4333fdf149dee9d",
+            "sidecar": "res://assets/materials/runtime_candidates/cobble_stone/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/cobble_stone/material.tres",
+        "material_sha256": "6a903b02147a302c47a40376af468f7c944f24dbf31bc9295220c3ae36b18673",
+        "pattern": "structured",
+        "relief_m": 0.018,
+        "revision": "artisticrgb_07ce29d93189",
+        "runtime_size": [
+          2048,
+          2048
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.625,
+            0.625,
+            0.625
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "231d7017a72aec32e6f9c9c6d41ca7a93b311243faf4136c58001c83dfac3446",
+        "tile_meters": [
+          1.6,
+          1.6
+        ]
+      },
+      {
+        "id": "plaster_aged",
+        "manifest_sha256": "56fe6e8bb066be6c4c1e123936f93e72c21db2af5cb510c229ccb3700b9492ad",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-df4de1b7d1e2fda72b578a37259e0857.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "6864907ecc5c19cd6434939b6a45a615b10252ce44c98c4841fe463d1aafd95c",
+            "path": "res://assets/materials/runtime_candidates/plaster_aged/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "8fee56c374d4b48013ff395a17a941a43f5dd45f9b0791c8c28c017ee0025244",
+            "sidecar": "res://assets/materials/runtime_candidates/plaster_aged/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-321671f66cab260c0ae4e4d21f484975.ctex"
+            ],
+            "initial_sidecar_sha256": "4acaaf8127df92486ffa39e8834c272e66c2b03823390790917176af53a7d06d",
+            "path": "res://assets/materials/runtime_candidates/plaster_aged/depth.png",
+            "sampled_by_material": false,
+            "sha256": "7cc6ac1c6995546bffc2852b7975d1da8c18787704abde5ee8892040cc0ab6e3",
+            "sidecar": "res://assets/materials/runtime_candidates/plaster_aged/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-334271dc19c2d25fe4f27f329b1e6b0f.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "829d2f925ed947999b7b431012103e1b4645c00c406a1b5472575ee93cd62380",
+            "path": "res://assets/materials/runtime_candidates/plaster_aged/normal.png",
+            "sampled_by_material": true,
+            "sha256": "ceeee8388e984b945314a3d2305e8f5045dd8c59f0d717a8823916af17b74f86",
+            "sidecar": "res://assets/materials/runtime_candidates/plaster_aged/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-a4edc5e6ff95ae19a477c5cd1e94e3be.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "251b6c8c614d49c26baf6458bc0161dc19e5db4845eff71d3cf1353da16b9076",
+            "path": "res://assets/materials/runtime_candidates/plaster_aged/orm.png",
+            "sampled_by_material": true,
+            "sha256": "39802d74f571464b1f385cc95a65d7285497c41c5ae5cdf601eb64807bd844b8",
+            "sidecar": "res://assets/materials/runtime_candidates/plaster_aged/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/plaster_aged/material.tres",
+        "material_sha256": "4f1c7a2ea3bad904ca996e484e328d62bfd2022e1247845d29325c1ac48eeb31",
+        "pattern": "organic",
+        "relief_m": 0.004,
+        "revision": "artisticrgb_56fe6e8bb066",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "539e0518ac8dc3a98b704adb8a27cbda25c1a326ed396a3f068eb08ef4d83c61",
+        "tile_meters": [
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "id": "concrete_smooth",
+        "manifest_sha256": "9baad8b39641f66b385f541a6c1f404ce8a9b5ee8bbb34f4d1ceabc519912de7",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-609ae33cedb022c6bda13e57d08ccef3.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "98d9bcf9dfee89f1c8316426a81b5d4b1dddeb27114fd5052cbb03d06944c07d",
+            "path": "res://assets/materials/runtime_candidates/concrete_smooth/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "32ec87cc6fe65483e3153c9a882228470cb39cc7333d7d3d13ad2093e1b8f924",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_smooth/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-d0b60c78a7ab99c9dc313dc481f397ea.ctex"
+            ],
+            "initial_sidecar_sha256": "67226d23fbbf949014f68e9e6b8b4610b91c7a74667bb2311cba1022ab57ede7",
+            "path": "res://assets/materials/runtime_candidates/concrete_smooth/depth.png",
+            "sampled_by_material": false,
+            "sha256": "4e0ff4c6c50839010badb9c511c18692152d5f6830f04bcbf7640ac35fa8c04c",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_smooth/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-4a3c78600d499eec492824ed3aa2fd2b.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "73fabab53c0a70297e2d9311dda91da3bba9155868aa0dfffec5866d1dd4fee8",
+            "path": "res://assets/materials/runtime_candidates/concrete_smooth/normal.png",
+            "sampled_by_material": true,
+            "sha256": "f22d5ee166bf5c284bc128c7b096dd88d533bb4fcadf3faea4375c54b58360e7",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_smooth/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-4e8c06e30cd5b087a1d92e01920fa972.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "ffaf5c8750363c68c863042541fb3c54aac641ca5029b10a549a38dcae99174d",
+            "path": "res://assets/materials/runtime_candidates/concrete_smooth/orm.png",
+            "sampled_by_material": true,
+            "sha256": "837f17282c3456e23083ff6c1dda63766fa2011961adb10ee4ac4c7b5e109e5e",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_smooth/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/concrete_smooth/material.tres",
+        "material_sha256": "6434b42bf757e83b00e4ecc685b3735167ce5ea2a5d929d665ba124e83966e58",
+        "pattern": "organic",
+        "relief_m": 0.002,
+        "revision": "refinedrgb_9baad8b39641",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.4807692307692307,
+            0.4807692307692307,
+            0.4807692307692307
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b",
+        "tile_meters": [
+          2.08,
+          2.08
+        ]
+      },
+      {
+        "id": "concrete_rough",
+        "manifest_sha256": "9b12db3a99feb198dde4a7c9f2bce37dc2b7a0c168851f0f4a05156eb4f5642f",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-883b2b58c413dd2682142fe71b9a4f3f.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "e94076e6b769a6d30b61a710913e9fe881004426ff7e571137b8f2b99579585c",
+            "path": "res://assets/materials/runtime_candidates/concrete_rough/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "a31a960f6284f1ef7b8c3d8fe4f19bd847af85f95fa2132a2d8571dff0905ff7",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_rough/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-f5a1e4e24a4ed351e9b09cfd8f1f0235.ctex"
+            ],
+            "initial_sidecar_sha256": "480170a1c488ca3968d9573c4a525331911f9b8c33049f3ac37ffe2df8c2740e",
+            "path": "res://assets/materials/runtime_candidates/concrete_rough/depth.png",
+            "sampled_by_material": false,
+            "sha256": "7984825795d19f580b51446f95dfef3c23289d11b1b65a0a8e39d7af136455e9",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_rough/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-76d061b09ccb47aeb7c35be8797c1fb0.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "86d5d578a7d3ce1d88a52f4e46074be3c9d597b639955f814926e92c2043692a",
+            "path": "res://assets/materials/runtime_candidates/concrete_rough/normal.png",
+            "sampled_by_material": true,
+            "sha256": "1a033ffb98777603778c04b4e86cd96f15576b0a0ecdec6da9756c509f3c1af4",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_rough/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-2b345f852065dab752ddcb2eaa0dd890.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "0fc094e4f986368a67d92536d00a42530f94b93fd8314215ee8503319c60ab52",
+            "path": "res://assets/materials/runtime_candidates/concrete_rough/orm.png",
+            "sampled_by_material": true,
+            "sha256": "f58b12283430ff2f74f0ec5b77e79afa87bcc1ae33a9525826d28c666e1732b4",
+            "sidecar": "res://assets/materials/runtime_candidates/concrete_rough/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/concrete_rough/material.tres",
+        "material_sha256": "e1b9b7257d794b6836b539ed74b73b1390ec668ebebb8fc09df8450cbbfc8cda",
+        "pattern": "organic",
+        "relief_m": 0.007,
+        "revision": "refinedrgb_9b12db3a99fe",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.8130081300813008,
+            0.8130081300813008,
+            0.8130081300813008
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "d94856ca92018dcdc7948cd39e4a4cc60dee97175e156c861c41d87bc70b819e",
+        "tile_meters": [
+          1.23,
+          1.23
+        ]
+      },
+      {
+        "id": "asphalt_road",
+        "manifest_sha256": "185db754d8d1d7895fa3caf05615d1e57faf6ea794cf4e2343fca9d445593381",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-97fb073e679d441ae597a0958043e0b5.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "e873cb1c7af7f8ef448d1f896824df0ecdad503c230818631058cec1e338ec92",
+            "path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "2f1bb403d81732dbd72d2074f2a5a97598e4971dd875076e1daa8cefaca9f018",
+            "sidecar": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-840ee548547a543875abb67e57585df4.ctex"
+            ],
+            "initial_sidecar_sha256": "3b91b02f9e72aa1a8104034f8944ed1dc6c8993e207052da5859ac782726ea79",
+            "path": "res://assets/materials/runtime_candidates/asphalt_road/depth.png",
+            "sampled_by_material": false,
+            "sha256": "b12f1f85cd8cdefe65a4c4131ad5a7e7d34dfef635cc137edd8a43c35a836c3f",
+            "sidecar": "res://assets/materials/runtime_candidates/asphalt_road/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-733cfb16c34ecbda2dde6a9211c2eee8.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "69b43e10f1482672ba9f2f33c4da558e8be5aeb713b074c0c4b2f2b01c80f9b4",
+            "path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+            "sampled_by_material": true,
+            "sha256": "364080a7d98dabec9a23a628c71f51bdd42a09e33bc0ceefbe178a5bc829773e",
+            "sidecar": "res://assets/materials/runtime_candidates/asphalt_road/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-8d97d0cdeb8f0895ae1416ddd27b09d7.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "b3deee3680d8d5e1cb5db98447053e6a95f2b66b14cb679a0fd05939f31f745a",
+            "path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+            "sampled_by_material": true,
+            "sha256": "ab27d82d67a0e26d7feb718f69d94b3b8492e31214e54bc2075c9e73489b236e",
+            "sidecar": "res://assets/materials/runtime_candidates/asphalt_road/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/asphalt_road/material.tres",
+        "material_sha256": "781a475cde95965eb19031f990c8fdb76b594fc66ccaeef6bd135af2401b038e",
+        "pattern": "organic",
+        "relief_m": 0.008,
+        "revision": "refinedrgb_185db754d8d1",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "285bfa20fa167f9cde8da2e986538d9a6413e5b5f28083cda2ef7845afffb279",
+        "tile_meters": [
+          3.0,
+          3.0
+        ]
+      },
+      {
+        "id": "soil_dry",
+        "manifest_sha256": "d53df69a0a77397adc2fa036a86eea21959dbb2dffabe9f82627bc69da75aa49",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-b93dd92827d863892301730b3dba80f8.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "a900ff4c3bad6cacce40ea8885df0c565983495737d3c1c8633db6adc0cdd2a3",
+            "path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "8749202debbfb0df304f7327746be2de6f5c6d8c817ffd55b2a34b3c0d66c9dd",
+            "sidecar": "res://assets/materials/runtime_candidates/soil_dry/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-5d810e61af736402ae91097c747b2cb9.ctex"
+            ],
+            "initial_sidecar_sha256": "761c3004da0177f00c3b4230241de5913092910ab89a847b5f4aee6bed4d43fb",
+            "path": "res://assets/materials/runtime_candidates/soil_dry/depth.png",
+            "sampled_by_material": false,
+            "sha256": "43b46c48ae927b989ddf7eb55ea87f7207c6538f78280907b0617b60acce54a6",
+            "sidecar": "res://assets/materials/runtime_candidates/soil_dry/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-7d906300261371510a4f8afa9ca1cd02.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "ee455be7914a6be2c4c574146463f5497b20e0df3990af08ddc5df0fee275d0f",
+            "path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+            "sampled_by_material": true,
+            "sha256": "cfa543fe644b02e06cc6e0403b5cbb497e120a881ffc9448099be0ac8306d9cc",
+            "sidecar": "res://assets/materials/runtime_candidates/soil_dry/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-f373ea9f2cfc8ed621582f3594832f75.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "994fbb1c6fef6ca8209a76045e8f57ff677db02cf0a4897554d9581d08004f24",
+            "path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+            "sampled_by_material": true,
+            "sha256": "2e9e380138aa59c008c4aed5a1c640fa6b48ac5ad3fbbd277e56cec7cefd3ae3",
+            "sidecar": "res://assets/materials/runtime_candidates/soil_dry/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/soil_dry/material.tres",
+        "material_sha256": "8b5c8cb181224378a18d245ae4123ebeb8c8319ab2f931b94347623f6db0309a",
+        "pattern": "organic",
+        "relief_m": 0.025,
+        "revision": "refinedrgb_d53df69a0a77",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7",
+        "tile_meters": [
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "id": "rock_natural",
+        "manifest_sha256": "2daed114ecc1ec07a2aa13635008612c4d58bc7c3a70c56b6385932d0ff3fff1",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-153954799a7cb0ac5d7566d46313ae29.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "90430d9c1c0c2156ba6ccc6c1171ccac0b73c2cc99c73bde736ed3415600bf0c",
+            "path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "54ae4b622e52c62e988fc028f231e898d62efc563c0de23b796558bf9112ae5a",
+            "sidecar": "res://assets/materials/runtime_candidates/rock_natural/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-8a7cf1725e1280a00368c441a21006ab.ctex"
+            ],
+            "initial_sidecar_sha256": "33b4cd429c561c38beed86cd16359ccbbbe95d5122dd333b0f6a3afe3a9c8907",
+            "path": "res://assets/materials/runtime_candidates/rock_natural/depth.png",
+            "sampled_by_material": false,
+            "sha256": "0ae41e870f21a621ee492e654c16fc0d5785baef597808a382257e3b070992bd",
+            "sidecar": "res://assets/materials/runtime_candidates/rock_natural/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-8036586294d246bd6bc9d887a1323ab5.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "e14ddb1aee50a58c97d9d539c569c132df9245a357837221bb9707f458e53136",
+            "path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+            "sampled_by_material": true,
+            "sha256": "bb002b0316361274b76c79090283815be58d49a1144a9cacfde299f50d1de41f",
+            "sidecar": "res://assets/materials/runtime_candidates/rock_natural/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-a7485f8ac1a9f4b4be303f9a423f07e6.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "2a8cbd2b4b926d5ebef44a1b3f778e591c325db5fa8109b2320fe560b2af5895",
+            "path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+            "sampled_by_material": true,
+            "sha256": "439e0505f61d16b43a2045817ef2a93cffcdb47f4906145db935e89871b6793b",
+            "sidecar": "res://assets/materials/runtime_candidates/rock_natural/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/rock_natural/material.tres",
+        "material_sha256": "f4c2f3b7aadb2b1bbd26396ef46e251c0fc7c7854ddd3fbfa4dae2df80f50418",
+        "pattern": "organic",
+        "relief_m": 0.035,
+        "revision": "refinedrgb_2daed114ecc1",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.42016806722689076,
+            0.42016806722689076,
+            0.42016806722689076
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825",
+        "tile_meters": [
+          2.38,
+          2.38
+        ]
+      },
+      {
+        "id": "sand_dry",
+        "manifest_sha256": "a97b580c85a535c604f84944dc11e3cc6a20840c8e75ecbde8deff15bc2803f7",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-20cf9c81da6a2ebbb08aac7504d11f88.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "e79e5ffdd0d84c05ff1bc329fc231c89d1caf08a11163ef164db73bdd2af1450",
+            "path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "1aa0a2789e3bb1e591cb9a34ba083093bbe9a932b0baa9a936926e5616de1a36",
+            "sidecar": "res://assets/materials/runtime_candidates/sand_dry/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-0a32d73fc80b595e8ff44a47c739929e.ctex"
+            ],
+            "initial_sidecar_sha256": "d11de37fdaf458f39de10ba76412f3b317a337adf599f2d3bbaea6ecbf0b6a61",
+            "path": "res://assets/materials/runtime_candidates/sand_dry/depth.png",
+            "sampled_by_material": false,
+            "sha256": "220495f40a6081de0a13077157ce1c5fc5904b767790400240e624c4f31cb2b3",
+            "sidecar": "res://assets/materials/runtime_candidates/sand_dry/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-77f90aa189c817f354a9f527a20de949.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "704b51e85968c670491bef3c2483024d2a3c3233f0a87bdfbac2a3fc73dd3254",
+            "path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+            "sampled_by_material": true,
+            "sha256": "c5fca6602af9eb95b85d3f8dfccd817b5f000ced1287a28f910b01892c5e1940",
+            "sidecar": "res://assets/materials/runtime_candidates/sand_dry/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-516fdaf79c7a7072c5f449ef32797145.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "4e7629ad6ca2e506ed7b47e5214e5f5db7bdcd104ad7dc66c3b900321957bb7d",
+            "path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+            "sampled_by_material": true,
+            "sha256": "a18a597dc9aaf3d252baf85b44df29c0434fe2c4a470b009b21754c318a10e8e",
+            "sidecar": "res://assets/materials/runtime_candidates/sand_dry/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/sand_dry/material.tres",
+        "material_sha256": "968eeb528c75603e7e909e40d47d87d0e72cf62c41e830ce2b91e384a44ee3a3",
+        "pattern": "organic",
+        "relief_m": 0.012,
+        "revision": "refinedrgb_a97b580c85a5",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.6666666666666666,
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6",
+        "tile_meters": [
+          1.5,
+          1.5
+        ]
+      },
+      {
+        "id": "grass_ground",
+        "manifest_sha256": "cd0941866906f26402903db85d6f133b7a04f47837cbd5b0fae3e98b28879480",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-0ec9f611476352c717a59115c636e5b4.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "2ea0b3c4d409dd21fe87027c02720d7fa7988e3bfe5dea290563be09ccebc273",
+            "path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "52784785a93a243574e20709692d98bbc8c38258c568dc218d57287b0fc9eab0",
+            "sidecar": "res://assets/materials/runtime_candidates/grass_ground/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-df0854fbab12bf09384b1a871ed7a872.ctex"
+            ],
+            "initial_sidecar_sha256": "24726bfe4a395b3d31369cbd124da41c8a40379928db6d9c30c92ba106f3337c",
+            "path": "res://assets/materials/runtime_candidates/grass_ground/depth.png",
+            "sampled_by_material": false,
+            "sha256": "58fdcca03974b06627fa66d4eebfdf3e5a228346222a8235fce40da6d42c4ec3",
+            "sidecar": "res://assets/materials/runtime_candidates/grass_ground/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-918dab1c9ff5149828eeeca1ffee3460.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "c1cf459b32c4f104af1f05fcd817c3dd51454b340a885332af0419b0649b5e7f",
+            "path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+            "sampled_by_material": true,
+            "sha256": "93811fb833dd5b231090a6b91bf63fd1b8f711b091f65eb7c1ba26c46d02a4d3",
+            "sidecar": "res://assets/materials/runtime_candidates/grass_ground/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-2dfc47b5227fd742a73691b2cb62b75c.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "9d0e165e8f77f3e82fc0646a95ef9df775dcabf504d62b6214b8add9b067c49c",
+            "path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+            "sampled_by_material": true,
+            "sha256": "9fa40195da5e80318cdbee7bb8a5a573c563d9e81b3481b9e4a96b12e58ce4eb",
+            "sidecar": "res://assets/materials/runtime_candidates/grass_ground/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/grass_ground/material.tres",
+        "material_sha256": "e7132e38b4b6deb4a7f519069d046625c7e3a00545db430fd08936eaf115b031",
+        "pattern": "organic",
+        "relief_m": 0.018,
+        "revision": "refinedrgb_cd0941866906",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.39840637450199207,
+            0.39840637450199207,
+            0.39840637450199207
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb",
+        "tile_meters": [
+          2.51,
+          2.51
+        ]
+      },
+      {
+        "id": "steel_plate",
+        "manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-c727c3aa3474fccfdc57a99bf25b5f2d.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "a9ba024ffbddc76a7002fc63ab48267786daf588c9b3f99b2ab0252f2fdd0c1d",
+            "path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "31976a468f77323644549a4f89c892002d247c73af1d1e01fc6a2c8d27378e2b",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_plate/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-c54fd3bb4c8828926dc2486f3fb688a4.ctex"
+            ],
+            "initial_sidecar_sha256": "2c5a90c47e61e251eacf126c783356cbec062f292faee35f4bf985db4db722cb",
+            "path": "res://assets/materials/runtime_candidates/steel_plate/depth.png",
+            "sampled_by_material": false,
+            "sha256": "ab48fa10273f422ba7d76ffda1be3fb7644369aad72ae7fe4ad43405518b1d76",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_plate/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-090b43bcd7a152c5e23d99d6c4900521.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "397a73066ce13bf8a9bebeb47ff49db23b6a4b8f107143be9e8a3e3aa0a26e08",
+            "path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+            "sampled_by_material": true,
+            "sha256": "29f5b0d02094f10f46df51d1a14fc3ccbbb70e3f4c99c551088b541074607d71",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_plate/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-4f52999ad79316185365a167e8cf3813.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "acf6577357110e35e1a9d557e5941f2adecba99c666a357012db2c2895746b96",
+            "path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+            "sampled_by_material": true,
+            "sha256": "247237339bc879f2035d473eac27190a1f304a14ec791fb1fe73083b88123dc3",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_plate/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/steel_plate/material.tres",
+        "material_sha256": "f35f52bbca6e9a3fa5d848c83085ac284a85a8aa7847159d75e573be2dd8f84e",
+        "pattern": "directional",
+        "relief_m": 0.0005,
+        "revision": "refinedrgb_330a544fec26",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.65,
+          "anisotropy_enabled": true,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+        "tile_meters": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "steel_corroded",
+        "manifest_sha256": "4bc2eb51567236e0402f06bc97a940cfe98c6b69492851c9c7946026bce1583a",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-771a8ebe0e8021e7c821cc2adb19cb31.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "c9250257439414db1669c3d2feb24f322ae4936cc1756ae4c786c47611c271ce",
+            "path": "res://assets/materials/runtime_candidates/steel_corroded/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "97685acaa77299d7ed2bbda24d7a0d6faa53e01c1862f871f55d13fdc42b402c",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_corroded/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-f7bc156755b0f3f391ffa2935b86f025.ctex"
+            ],
+            "initial_sidecar_sha256": "9231b3c19a446fd975da9f2d401ea3c44deabea7295350a3e66839c6ec27f55f",
+            "path": "res://assets/materials/runtime_candidates/steel_corroded/depth.png",
+            "sampled_by_material": false,
+            "sha256": "5efb2fa26fd1bff677e9dac0be6ea0beae11598db42a15d6082f5028feef69ee",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_corroded/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-87636e8925189778740ee8f8d294386e.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "63f1fd3e4a766e321b936140526c9b381a95596353b8c26b971f84b159480d2e",
+            "path": "res://assets/materials/runtime_candidates/steel_corroded/normal.png",
+            "sampled_by_material": true,
+            "sha256": "3aff4f53cb5174528f13b819f118f5b51630b748d7f1eb5ef4e5920bf9a6a2fb",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_corroded/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-6bf1044e75b9c5e036c2f9fbcd429cfc.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "885c4794a57a81349e00d459f18c7ff88d60b55396df9438ae1aa81a517b1959",
+            "path": "res://assets/materials/runtime_candidates/steel_corroded/orm.png",
+            "sampled_by_material": true,
+            "sha256": "c3aafc07440de26a5db395d940a0ca0f60afc26ae654b91be29994bd2fe61bc1",
+            "sidecar": "res://assets/materials/runtime_candidates/steel_corroded/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/steel_corroded/material.tres",
+        "material_sha256": "def807b4b88b43a2e28d2f5117f1f94d613573570a7ec9712e3875456d2550b8",
+        "pattern": "organic",
+        "relief_m": 0.003,
+        "revision": "refinedrgb_4bc2eb515672",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "df6941182de4ee3d218b4a4454b85ab86b411fea8368c6141dc9492918962f12",
+        "tile_meters": [
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "id": "aluminum_painted",
+        "manifest_sha256": "732b3276fa538d8dd0950b0526bc566bb9b4b3c649ca1f41758fe2e40424e517",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-e09523abc4ea58dbea9d04fe0f4b0296.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "1ec121b0aa9a0f2c7cc199674930cc434db9a882d52e4def609877f75682cdd0",
+            "path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "fccd8e21508c880983e64bdb567e53a82a64f98d8191797ad41342ca26a0f33b",
+            "sidecar": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-77f2bcae5205a7d15d4a2e28ef6c9bc8.ctex"
+            ],
+            "initial_sidecar_sha256": "20d015ef36b008c986dd4c4fe236912cc6e61c23901819e4e0828fb3d8946a8a",
+            "path": "res://assets/materials/runtime_candidates/aluminum_painted/depth.png",
+            "sampled_by_material": false,
+            "sha256": "b231a6eea24c027c4fc8be80894ca88e30ec0fb9e7cdf91790fa559364962917",
+            "sidecar": "res://assets/materials/runtime_candidates/aluminum_painted/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-a90093f53b13ef2fe1a369712598ed85.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "0cf471e516df2410541f9005433da2a1c7099869a88866a5a8fbff7233ef8ec6",
+            "path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+            "sampled_by_material": true,
+            "sha256": "fbdfbc91353c1979d9d5a0f12f785d9fb62f94bf0cad410802714a1f14704fde",
+            "sidecar": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-a9997cd12aeed18c762c59fc1c69888d.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "ea0f57ada34c09de74522cd5599bca204e32ac595f1083696a8c27f2c311bd78",
+            "path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+            "sampled_by_material": true,
+            "sha256": "7a6ebc53a19709f94b6734163a9f275222b66510335a5f096d70615ab69631d1",
+            "sidecar": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/aluminum_painted/material.tres",
+        "material_sha256": "bdb41c6fbf3c021f24d4f7bc665fb9796ead82b5680fc1a2c21395b9af53f3b1",
+        "pattern": "organic",
+        "relief_m": 0.0005,
+        "revision": "refinedrgb_732b3276fa53",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "c1bd423054f1becefaf10dbf4719f5df250f224b9a886e496258f1008287ad05",
+        "tile_meters": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "carbon_composite",
+        "manifest_sha256": "d3879b63df1d8f87fd9c7566a80377cf909c4fd3b909f0b73a916dbf86785735",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-542eb308d7634360fce2393c2165ba60.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "539c3b9fc48117184eb25a881369abc691133df8e298a08dfe074dc160446420",
+            "path": "res://assets/materials/runtime_candidates/carbon_composite/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "c3eadf14d4f2ffd2129e87ff232d68726a53dc31c9da0e4851ad6b3992b2dcf3",
+            "sidecar": "res://assets/materials/runtime_candidates/carbon_composite/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-56f3854adb490d6bf1f6fa4bd1c1fff2.ctex"
+            ],
+            "initial_sidecar_sha256": "025ebcf2db1fba5ed479672fc1241368237344e4ba473be940afa2ffbf376993",
+            "path": "res://assets/materials/runtime_candidates/carbon_composite/depth.png",
+            "sampled_by_material": false,
+            "sha256": "cd394835c51066a7b51ce50fc34b8782f710f8e926e6a84d29b3efee526de7bb",
+            "sidecar": "res://assets/materials/runtime_candidates/carbon_composite/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-d9e3eeba94e94635c4a040e92d18a800.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "76025baf940f1b3520906f7cba13d27165d378a45dceaa8e8040c5a86bd8e6c7",
+            "path": "res://assets/materials/runtime_candidates/carbon_composite/normal.png",
+            "sampled_by_material": true,
+            "sha256": "bcdd88d51b5322a0891e85630ecc4dc3b792d16e21d9ccf820293f4b74a9669d",
+            "sidecar": "res://assets/materials/runtime_candidates/carbon_composite/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-113151873aae447f3930daf361631bf8.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "dd3d2391ffff514a04e13d736332125637e887b9db68c5e81d78c3696855184d",
+            "path": "res://assets/materials/runtime_candidates/carbon_composite/orm.png",
+            "sampled_by_material": true,
+            "sha256": "f07115d11426629cdd163af2526c3df3c740a5c091bb94107fd730468f8c542f",
+            "sidecar": "res://assets/materials/runtime_candidates/carbon_composite/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/carbon_composite/material.tres",
+        "material_sha256": "b88b1b82836ef76009e7cecbfc175cbeaf010cd3e8ef8f2e561dc0cd92636127",
+        "pattern": "directional",
+        "relief_m": 0.00035,
+        "revision": "artisticrgb_d3879b63df1d",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+        "tile_meters": [
+          0.2,
+          0.2
+        ]
+      },
+      {
+        "id": "technical_polymer",
+        "manifest_sha256": "ff12f3e14aca19e6d31603c68c0d7a627482785b405abb23b12380ee14b786ab",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-2c20f9615029d75f4164529455b47f49.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "f1f3e2ccd97a4d0ed80da0c1e5307517463606ca56fa92f44cfeb50acbe5da00",
+            "path": "res://assets/materials/runtime_candidates/technical_polymer/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "21471a5b8b99853ceb1a2fc11502e8efeecfc03a4caf56953927dad7814f0155",
+            "sidecar": "res://assets/materials/runtime_candidates/technical_polymer/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-90b5d6402c3b39b679d08a5867ddc9cf.ctex"
+            ],
+            "initial_sidecar_sha256": "02b5de3d35de4c4a147ab92d31a809ed8b8534734f76267bfac03ee1d2cf4391",
+            "path": "res://assets/materials/runtime_candidates/technical_polymer/depth.png",
+            "sampled_by_material": false,
+            "sha256": "4929058aef73fafab0a5fcf020f055823c75dce915142c918e873413d445f6c1",
+            "sidecar": "res://assets/materials/runtime_candidates/technical_polymer/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-405f8b83ef0a2223de2aebe6f1f1ef3b.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "09178ab10a84280466d99ce683d8366740f4e5e6c9e345b478e96392a4c807dc",
+            "path": "res://assets/materials/runtime_candidates/technical_polymer/normal.png",
+            "sampled_by_material": true,
+            "sha256": "5b35c6319270f801ddfdb8f2b58fd1b42faf1871a66d9869f74df65a5fd0f08a",
+            "sidecar": "res://assets/materials/runtime_candidates/technical_polymer/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-d6f143b8ed56bb6c299aba276ba071ab.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "82ca63fc211ce137552025d704ae230cb81ad9268fc94743a73e254f51c33cb8",
+            "path": "res://assets/materials/runtime_candidates/technical_polymer/orm.png",
+            "sampled_by_material": true,
+            "sha256": "70ab15d6034b5e6eb5fcf830c64369a1ebe2478090ffc918c9077f833cdd638c",
+            "sidecar": "res://assets/materials/runtime_candidates/technical_polymer/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/technical_polymer/material.tres",
+        "material_sha256": "39f9c576b5a26e36be20d72da92092336a9f874ccd3eaf29e3c94a1c41214b6f",
+        "pattern": "organic",
+        "relief_m": 0.0008,
+        "revision": "refinedrgb_ff12f3e14aca",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "e80d50f768a0a581341ab1d85719d403b35addf98a2ce79233dd7574d984c094",
+        "tile_meters": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": "wood_oak",
+        "manifest_sha256": "95103eb988584686c88c4537be434bbb96499946130c9038259d688c60da8b45",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-3ac8699b4190c6142b715555e3337d22.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "7585aa419fd2489979ebd27afebbee842283b53d088608096c42dca6c3d98b6f",
+            "path": "res://assets/materials/runtime_candidates/wood_oak/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "22dc9c0c3c32c7b770c24116c13de9e11ffcdfac889aa86c14a0ddac1840ef26",
+            "sidecar": "res://assets/materials/runtime_candidates/wood_oak/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-a9f8ce0f2b55589a205597b06ea2cdf5.ctex"
+            ],
+            "initial_sidecar_sha256": "dd8e7096fae3979d5fad28701dd72426fa488dcb1a69e307e9e704544213f133",
+            "path": "res://assets/materials/runtime_candidates/wood_oak/depth.png",
+            "sampled_by_material": false,
+            "sha256": "32b5cb22686666b6c4aea8ac0645947a737012508ec661063a9e012a611ae5b8",
+            "sidecar": "res://assets/materials/runtime_candidates/wood_oak/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-4603801f9d6cbcf7f0f6ed09a3cee353.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "25600db293da372057d56a1ab524b68a4274a86fde546897f859bc2d28d1372b",
+            "path": "res://assets/materials/runtime_candidates/wood_oak/normal.png",
+            "sampled_by_material": true,
+            "sha256": "7080a2a9fd266a13d6de8491d29471a135012702a8d5e54aab0d72518ac58177",
+            "sidecar": "res://assets/materials/runtime_candidates/wood_oak/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-3b5ce08220afef8c2ed5e1412e1be543.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "c99ade8bbbfd19ab07ddd86871de822740a80a90fd8646a29f85881d201bd6d5",
+            "path": "res://assets/materials/runtime_candidates/wood_oak/orm.png",
+            "sampled_by_material": true,
+            "sha256": "cd7cf3caf76254c1122aa42e41c59e86e24a63822ca2393896dcfb3a81db0201",
+            "sidecar": "res://assets/materials/runtime_candidates/wood_oak/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/wood_oak/material.tres",
+        "material_sha256": "06c07eb81145377c10b4167a49249d729f6dca5c0e23b1553f8294e171b6d99e",
+        "pattern": "directional",
+        "relief_m": 0.0015,
+        "revision": "refinedrgb_95103eb98858",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            0.8333333333333334,
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "3f60fb1eef661c2e4904cdd98b91fbb37036dc7db12197735565f61d4b8e927b",
+        "tile_meters": [
+          1.2,
+          1.2
+        ]
+      },
+      {
+        "id": "leather",
+        "manifest_sha256": "c25a48b61b27f401d8af1b0886cd208b8669973ee244afcc5f1ade940b5ca704",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-3c87999cd398cd681c7500d9c61567f0.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "6feee047756ed42b23a6cce3ec25fb955dbaed0a35591b2c9548aaa453070bb1",
+            "path": "res://assets/materials/runtime_candidates/leather/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "2f565838a981c4e1d0a370d6cc19eaa51e7d499ec27ca4677072ed293fecab8d",
+            "sidecar": "res://assets/materials/runtime_candidates/leather/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-c7dcc690106d9a45766f9e2fd8e23a3d.ctex"
+            ],
+            "initial_sidecar_sha256": "ee109a7eeaf4b1a863d3510a7a847f922503eaa30b59540c4149ddf6239de3c2",
+            "path": "res://assets/materials/runtime_candidates/leather/depth.png",
+            "sampled_by_material": false,
+            "sha256": "526001c3889c348020d69ec80cd6536d535cddf157f14ad4b5201c2cfa793528",
+            "sidecar": "res://assets/materials/runtime_candidates/leather/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-638f554f03bcc89dad5f3be4e4095298.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "b4f3acb775418f952f850bccb548fbff00595f2ff40bf062f554ebaceaf69f2b",
+            "path": "res://assets/materials/runtime_candidates/leather/normal.png",
+            "sampled_by_material": true,
+            "sha256": "56679264d0d6c32ded7fac8a6aa3f83e2aa5d0a076d045c636a39a22290a4be7",
+            "sidecar": "res://assets/materials/runtime_candidates/leather/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-46657a940b00bd721a0fa5d89cfbd69e.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "c49ea1991f97b0df3782709df968e1070275d4e801728b3b515ab51b4eb22022",
+            "path": "res://assets/materials/runtime_candidates/leather/orm.png",
+            "sampled_by_material": true,
+            "sha256": "23f8dd6c2d5010933ae9041e2ea8002d14412cba50d7481c6885bd76066fb732",
+            "sidecar": "res://assets/materials/runtime_candidates/leather/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/leather/material.tres",
+        "material_sha256": "6e759992fd833df7c67d730da8edcc8fbf98780f2d976c67cede3189d2a2d9ee",
+        "pattern": "organic",
+        "relief_m": 0.001,
+        "revision": "refinedrgb_c25a48b61b27",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            2.857142857142857,
+            2.857142857142857,
+            2.857142857142857
+          ],
+          "uv1_triplanar": true,
+          "uv1_world_triplanar": true
+        },
+        "source_sha256": "bd7950ec4b246a349fdaa1544820009845eaf1a98a43c771b9930e6a88a7301b",
+        "tile_meters": [
+          0.35,
+          0.35
+        ]
+      },
+      {
+        "id": "fabric_technical",
+        "manifest_sha256": "92490837c5e9c93a3acbc5b4fbc8dbdede30c042c8645f8953cb401da73902dd",
+        "maps": {
+          "albedo.png": {
+            "expected_import_files": [
+              "res://.godot/imported/albedo.png-cacfb06d10d811cf6dcef0fd6c1ffe91.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "48494e38d4d66c2fcd3015c5404997406067c2ef04ab12ec95a8075a30497b44",
+            "path": "res://assets/materials/runtime_candidates/fabric_technical/albedo.png",
+            "sampled_by_material": true,
+            "sha256": "e5094d7e6d7421aad3eee259e1bd9b0ea23c4745c74b334f4bc546068fc66be7",
+            "sidecar": "res://assets/materials/runtime_candidates/fabric_technical/albedo.png.import"
+          },
+          "depth.png": {
+            "expected_import_files": [
+              "res://.godot/imported/depth.png-9d3fea122e84e404aff825e9746ea8a9.ctex"
+            ],
+            "initial_sidecar_sha256": "28c27c51872f2aac96b3add19b351d55f20ff3a746d120700afb20d45c75d278",
+            "path": "res://assets/materials/runtime_candidates/fabric_technical/depth.png",
+            "sampled_by_material": false,
+            "sha256": "24524e1dfe88d0fa8d36d5eb8b0bec5c4d78449cf2cf2ffbf3ac044856641bb3",
+            "sidecar": "res://assets/materials/runtime_candidates/fabric_technical/depth.png.import"
+          },
+          "normal.png": {
+            "expected_import_files": [
+              "res://.godot/imported/normal.png-114d878f7bc544a8f6734342cd1c31ed.s3tc.ctex"
+            ],
+            "initial_sidecar_sha256": "17cf4832390b1361bc2d73e530868620b37299d3d4e90a485d8b085dcf7f95a0",
+            "path": "res://assets/materials/runtime_candidates/fabric_technical/normal.png",
+            "sampled_by_material": true,
+            "sha256": "8c7470be13f62a2aafc20effb38d2696f92df888bb3675f4873baa6f5de57e8d",
+            "sidecar": "res://assets/materials/runtime_candidates/fabric_technical/normal.png.import"
+          },
+          "orm.png": {
+            "expected_import_files": [
+              "res://.godot/imported/orm.png-85a786754b30f5c8f4b990752f32032f.bptc.ctex"
+            ],
+            "initial_sidecar_sha256": "ad8947bc9e6e8443eea5b5978129c164d220fb6616fb503a4c443ea7e273b7a6",
+            "path": "res://assets/materials/runtime_candidates/fabric_technical/orm.png",
+            "sampled_by_material": true,
+            "sha256": "9306c6b33b2939d6c8ad1195c34315faeb907f5ec95e842199668b2d483f8b3d",
+            "sidecar": "res://assets/materials/runtime_candidates/fabric_technical/orm.png.import"
+          }
+        },
+        "material_path": "res://assets/materials/runtime_candidates/fabric_technical/material.tres",
+        "material_sha256": "dde0aca02de11a76a8d8fbd9d073fe08bc59329a065b4d512e3b05ae3452f8e2",
+        "pattern": "directional",
+        "relief_m": 0.00055,
+        "revision": "artisticrgb_92490837c5e9",
+        "runtime_size": [
+          1024,
+          1024
+        ],
+        "settings": {
+          "anisotropy": 0.0,
+          "anisotropy_enabled": false,
+          "ao_enabled": true,
+          "heightmap_enabled": false,
+          "normal_enabled": true,
+          "normal_scale": 1.0,
+          "texture_filter": 5,
+          "uv1_scale": [
+            10.0,
+            10.0,
+            10.0
+          ],
+          "uv1_triplanar": false,
+          "uv1_world_triplanar": false
+        },
+        "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+        "tile_meters": [
+          0.1,
+          0.1
+        ]
+      }
+    ],
+    "mobile": false,
+    "project_sha256": "da944c7a1cb7ed45ed51ca442679199224379729b5b947cf68c81dc8af9e6a46",
+    "promotion_ready": false,
+    "qualification": "Isolated runtime candidate library; imports and runtime/export tests pending; rights unverified; no master promotion",
+    "runtime_map_count": 72,
+    "schema_version": 1,
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+    "target": "desktop"
+  },
+  "manifest_sha256": "17b9f3a6518a4a67cf63ad53ce2f591cbdc6934c1696c9283360e6a94d7212fc",
+  "imports": [
+    {
+      "path": "res://.godot/imported/albedo.png-29fa557c8d6e5429f4bd96dc790ef6a0.bptc.ctex",
+      "sha256": "5bbb61b1cca57870c5293de4194b0599f73a5bf0793e4955f5632b461fbf51bf",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f096799895181e7743eaf484ac15c449.ctex",
+      "sha256": "e3a76f2ed052005ff9c223f2c33476274eb8b43d29ef601a11e6ab9e4c9364e8",
+      "bytes": 1525464
+    },
+    {
+      "path": "res://.godot/imported/normal.png-aa21839330cacb75ab5a6ff76c6ec487.s3tc.ctex",
+      "sha256": "26f8edad88fe9acb3c855826ab682f52fc42bd6d4f6a63ba7766515e52e1c1c1",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-af7c5057f588283bcf283e4ffcada5fc.bptc.ctex",
+      "sha256": "7334c26d29d022740d607cd63504cbbb0fc3cfca1a90eefab50008a975bda020",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-24d7c034a2b8ad5db1f12c007ebd16af.bptc.ctex",
+      "sha256": "4285283e12f368e64c39d5aa296f4e99c43009c2f3c87badd396cd9dc8328423",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/depth.png-fb85ac083fca45ad3cd05d309cc23051.ctex",
+      "sha256": "685b171ee714f0cfea58625e2a221eddd6633dcf507415f40367ab895da39eb8",
+      "bytes": 1497732
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a9c19ef2567adb47e7ce88bc1ffc8f09.s3tc.ctex",
+      "sha256": "52cddc2dc04ac5d2fb2f5164e8de5b4b5f1829728de04a6320458efcc79a056a",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/orm.png-9535db124ab17b3958f78c01c5730534.bptc.ctex",
+      "sha256": "4ebad1f979fa81924858a1c6f6f60f8242302ab864e4980f79fc49a7fe4027f3",
+      "bytes": 5592484
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-df4de1b7d1e2fda72b578a37259e0857.bptc.ctex",
+      "sha256": "3a40641da71b5e8d944c3de87c083d5a7b2a0ebb77632df19dc7bac04be17792",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-321671f66cab260c0ae4e4d21f484975.ctex",
+      "sha256": "caea889bac2b68b366b76f56e082e96dd911b46f6f9982ad0276ddb1b9caf76d",
+      "bytes": 1083054
+    },
+    {
+      "path": "res://.godot/imported/normal.png-334271dc19c2d25fe4f27f329b1e6b0f.s3tc.ctex",
+      "sha256": "81310226cf8de751adb31feae076fcfd8a9a22c0fcd5227febd0d2a23bc31580",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a4edc5e6ff95ae19a477c5cd1e94e3be.bptc.ctex",
+      "sha256": "27f17ff81543f4a710beaf6b30829838f5e1e20789e320cb287ca892ab255a7e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-609ae33cedb022c6bda13e57d08ccef3.bptc.ctex",
+      "sha256": "667df74bdd5c9bf947ea08d58ccc9b744ef546b2d95d685c1e96dc58e852a7dc",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-d0b60c78a7ab99c9dc313dc481f397ea.ctex",
+      "sha256": "4dcb63f731f1d25386cd8ae47ec50864b5be0ba3796ab6a506e5f15156fb3089",
+      "bytes": 997838
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4a3c78600d499eec492824ed3aa2fd2b.s3tc.ctex",
+      "sha256": "70cc2e22694d3dec80be5e958188c0567aa1bc6a7de4b45cd4bbd8336ed367c0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-4e8c06e30cd5b087a1d92e01920fa972.bptc.ctex",
+      "sha256": "13e8c4629ea84efb4b5a2c7d3cf068a345ed16f7cedce355354a505d33054ee8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-883b2b58c413dd2682142fe71b9a4f3f.bptc.ctex",
+      "sha256": "5940cf91d70dd219959b4572a08cbf8ddd26a57f99778c857266caa7b061ceef",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f5a1e4e24a4ed351e9b09cfd8f1f0235.ctex",
+      "sha256": "8ecef21b6ca893a9a25ee8e4bb0919a76e5dbdd0fefe6764249d971e3a3250cf",
+      "bytes": 1070658
+    },
+    {
+      "path": "res://.godot/imported/normal.png-76d061b09ccb47aeb7c35be8797c1fb0.s3tc.ctex",
+      "sha256": "42210bcd6a3957fa5ab991301bbe54a36d25fc126b126e2110ddcf1a3ba449ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-2b345f852065dab752ddcb2eaa0dd890.bptc.ctex",
+      "sha256": "0aff66a4f4175f9edc9792ff7455acbae769d7523c7a809a0e887f58f252566b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-97fb073e679d441ae597a0958043e0b5.bptc.ctex",
+      "sha256": "8f2cf7cc35bd13964ba97a81d29d23dd017815943c658bb801d7f5a030604af7",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-840ee548547a543875abb67e57585df4.ctex",
+      "sha256": "92546396dd1abc9961eebf56e84d45f17e3203f1740044b44cf5d2347ebbda12",
+      "bytes": 1010850
+    },
+    {
+      "path": "res://.godot/imported/normal.png-733cfb16c34ecbda2dde6a9211c2eee8.s3tc.ctex",
+      "sha256": "19d25dfba912bfdbb5495710b36da084b6cf42459ebb13d7ca411bebdc3844cb",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-8d97d0cdeb8f0895ae1416ddd27b09d7.bptc.ctex",
+      "sha256": "a64b31c56a9a099d0d83ff536a9714a94c6cbe5a05127f46f48bd35df8046136",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-b93dd92827d863892301730b3dba80f8.bptc.ctex",
+      "sha256": "2f61fe4b8f2994fbccbc7d52372e61d29b6e30af88967fc7c986add99211be33",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-5d810e61af736402ae91097c747b2cb9.ctex",
+      "sha256": "73c25847d7af35a98169b5311e7f8b03f49f3c291d76bd6ba64d6af4c598ba5e",
+      "bytes": 976466
+    },
+    {
+      "path": "res://.godot/imported/normal.png-7d906300261371510a4f8afa9ca1cd02.s3tc.ctex",
+      "sha256": "4dc368b473cce94194feb76cfae1379a20d1402a235236c8361fa7b741651fa0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-f373ea9f2cfc8ed621582f3594832f75.bptc.ctex",
+      "sha256": "3a885d5b1ce932634848396ab42f8767516a403df7fffd755bc807375f299fe5",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-153954799a7cb0ac5d7566d46313ae29.bptc.ctex",
+      "sha256": "26e533dc41892d87c66a9466652c449c3cfd39dcaae1e176c06f24934858b865",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-8a7cf1725e1280a00368c441a21006ab.ctex",
+      "sha256": "ee5179f9a38d4b7ccd0ab7c140adc655fa76b22a228cd1603a95ccd6051eaeef",
+      "bytes": 969800
+    },
+    {
+      "path": "res://.godot/imported/normal.png-8036586294d246bd6bc9d887a1323ab5.s3tc.ctex",
+      "sha256": "ab3f43fbc12433087c67a3b5502dfc4600d28972e5704baf22f615dac7ad464c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a7485f8ac1a9f4b4be303f9a423f07e6.bptc.ctex",
+      "sha256": "a7c0a5e40a2c7557ed36fd04fffc1a08a7be1376454a73153fcb344f3bbab44b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-20cf9c81da6a2ebbb08aac7504d11f88.bptc.ctex",
+      "sha256": "e0a125ada32d1b635b07401948f526f846085c3fcfc68a0b7b4e87786d0b106b",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-0a32d73fc80b595e8ff44a47c739929e.ctex",
+      "sha256": "34a44a0847f08def39e5918a45be2da8593241679a6bfcf4b1b4373c3b4c5ec3",
+      "bytes": 1048326
+    },
+    {
+      "path": "res://.godot/imported/normal.png-77f90aa189c817f354a9f527a20de949.s3tc.ctex",
+      "sha256": "ed193ee6b21012ffb6180b3c8a5adc4a5e93d612ee218aab40a87bf5f9c22e03",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-516fdaf79c7a7072c5f449ef32797145.bptc.ctex",
+      "sha256": "536ef82e52bcef93e8e8b2c26c718142aa33de3ef903fe83600c130d13d39dab",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-0ec9f611476352c717a59115c636e5b4.bptc.ctex",
+      "sha256": "da458c04afbd8583c6d1585a42cc8d7db6b3485fc7c06a1d62b2d8e811c29296",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-df0854fbab12bf09384b1a871ed7a872.ctex",
+      "sha256": "933cf9ed2572d6903dce7c1ea7575c45380bfe089596ce38e0bac88e3593a9ca",
+      "bytes": 1020288
+    },
+    {
+      "path": "res://.godot/imported/normal.png-918dab1c9ff5149828eeeca1ffee3460.s3tc.ctex",
+      "sha256": "938d2156ab1626af4cac052f86e38f52bbf79985615412a045e3c47146f4bde4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-2dfc47b5227fd742a73691b2cb62b75c.bptc.ctex",
+      "sha256": "fbfb878861211d582c2208ef422a7d6dde3767ab8f53646bc3e80eafdabb77aa",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-c727c3aa3474fccfdc57a99bf25b5f2d.bptc.ctex",
+      "sha256": "f27cfc11a3a1e4e08d32492341b865d86459cf0618dbd24a05ecfcab15f6db4a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c54fd3bb4c8828926dc2486f3fb688a4.ctex",
+      "sha256": "84b5a1c01b2abef0d2a3ddca21c75b69d5933efc013f8e7c7891faef5fe19a76",
+      "bytes": 931252
+    },
+    {
+      "path": "res://.godot/imported/normal.png-090b43bcd7a152c5e23d99d6c4900521.s3tc.ctex",
+      "sha256": "95283d1ad952fe7b3961386a6bf0e543da897d3bec90f8dc1273e059f372058c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-4f52999ad79316185365a167e8cf3813.bptc.ctex",
+      "sha256": "b64a471af6fb74a7b20cbd4138d45250ecdda29aa16c793c961fd6badd59f16a",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-771a8ebe0e8021e7c821cc2adb19cb31.bptc.ctex",
+      "sha256": "8478059a23ee517609b18364f77c30b3c6943f58c0f7ca90d5c879ea5b7cec1c",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-f7bc156755b0f3f391ffa2935b86f025.ctex",
+      "sha256": "3979fb75c42e74e3b2189cd859626fe95e689528a7311058b8eaa7034388f11f",
+      "bytes": 1117508
+    },
+    {
+      "path": "res://.godot/imported/normal.png-87636e8925189778740ee8f8d294386e.s3tc.ctex",
+      "sha256": "ff18f4f3487f9af3b98950bdc5b9da6d009a1234d03bb08e33af1868d25a6587",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-6bf1044e75b9c5e036c2f9fbcd429cfc.bptc.ctex",
+      "sha256": "e3bbd37b5dcd8236bd40bdb4764d26d63600b0ed331160d520f051c7f9149822",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-e09523abc4ea58dbea9d04fe0f4b0296.bptc.ctex",
+      "sha256": "acd6614e6b7d8f78e29cfb603473152336d38ba5961a0fded57b90e9cce121c4",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-77f2bcae5205a7d15d4a2e28ef6c9bc8.ctex",
+      "sha256": "b90581267d005543cad21d7ed1f8789d1d8d9069ecb6efc90aaed9e366b49ee6",
+      "bytes": 1079264
+    },
+    {
+      "path": "res://.godot/imported/normal.png-a90093f53b13ef2fe1a369712598ed85.s3tc.ctex",
+      "sha256": "5bec0af5c9d7297c8baadaeb99b231f1d8bb9bdb14576f91cba32879a2c21453",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-a9997cd12aeed18c762c59fc1c69888d.bptc.ctex",
+      "sha256": "92fba05a61b36a2504c9d9bd10a9ab33172147fe0d7650a609b487dfc986f0ec",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-542eb308d7634360fce2393c2165ba60.bptc.ctex",
+      "sha256": "fc52a43cfb4799facacbb8203435bccfd0fb0ef565e4cf3bd1ea4a4ed8f9f9a9",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-56f3854adb490d6bf1f6fa4bd1c1fff2.ctex",
+      "sha256": "3d0b7ab0c94f79fed39b73e1bc9fe0c808261d0ced3ff2098a249f7eba3a063a",
+      "bytes": 797530
+    },
+    {
+      "path": "res://.godot/imported/normal.png-d9e3eeba94e94635c4a040e92d18a800.s3tc.ctex",
+      "sha256": "7b6e952e40f50df810d099735051d74f8ae5592fdf25d2c9593bcbf3ccc1a6d0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-113151873aae447f3930daf361631bf8.bptc.ctex",
+      "sha256": "2341d645423087056ebd7e0193c396d43a29ec888a7b1908af7250d1bd907d35",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-2c20f9615029d75f4164529455b47f49.bptc.ctex",
+      "sha256": "c098dee583e21bf28fe199fd6e222c27c59b86e6d0ca69cae459bc5be90e1cd0",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-90b5d6402c3b39b679d08a5867ddc9cf.ctex",
+      "sha256": "3c8c5ba5d270922ab93b2b5dde7b5b8a0ea9e2566ff1eda9c6f8a0983808367c",
+      "bytes": 1024958
+    },
+    {
+      "path": "res://.godot/imported/normal.png-405f8b83ef0a2223de2aebe6f1f1ef3b.s3tc.ctex",
+      "sha256": "7e9487a8a75044db732b8f5ba2f62c4f5abd01bc261e25f57a0779bef8877606",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-d6f143b8ed56bb6c299aba276ba071ab.bptc.ctex",
+      "sha256": "1ab2959490a487a4370db07d39da626147ceaa2cf7562053d07cc16ec5cc4db8",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-3ac8699b4190c6142b715555e3337d22.bptc.ctex",
+      "sha256": "842ce4c91e4038e805b7ded4d2f267d853457bf447b4ed62b13988ada8bd3905",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-a9f8ce0f2b55589a205597b06ea2cdf5.ctex",
+      "sha256": "335d1c6c5cd1a6d7e56e41b4bbc3b2712033f87bd927e6f2f80dd85e54592cb2",
+      "bytes": 887788
+    },
+    {
+      "path": "res://.godot/imported/normal.png-4603801f9d6cbcf7f0f6ed09a3cee353.s3tc.ctex",
+      "sha256": "7a5ce325f04216737cd0f9e281f21cf96eda62a06765d8d4b7c3a52844941cd3",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-3b5ce08220afef8c2ed5e1412e1be543.bptc.ctex",
+      "sha256": "3c2ebca4d76793a8b6b31f3c69142573b8114c365e76e07de2cf41aa4a5e3240",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-3c87999cd398cd681c7500d9c61567f0.bptc.ctex",
+      "sha256": "7e781695b2797f4e841e9745b4d881ec90f05595a31dceeaf644aea488882c6e",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-c7dcc690106d9a45766f9e2fd8e23a3d.ctex",
+      "sha256": "2f9e302c8a6146ee32ea467081215d1794c969abc6574ff5d94b23adb6530db0",
+      "bytes": 1059656
+    },
+    {
+      "path": "res://.godot/imported/normal.png-638f554f03bcc89dad5f3be4e4095298.s3tc.ctex",
+      "sha256": "639c3dab62585f16f0a85a922a944b05577e9387ed1ddd9e761fe1349f3fd646",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-46657a940b00bd721a0fa5d89cfbd69e.bptc.ctex",
+      "sha256": "0643539666c1659b4c4c72f8bd61b1212155fd3574af83e5ff1ec11ccb7ec35d",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/albedo.png-cacfb06d10d811cf6dcef0fd6c1ffe91.bptc.ctex",
+      "sha256": "72988202a9aea5041c66b442c47850a331777e03c4ed7c3f00f2cb9ba25da7de",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/depth.png-9d3fea122e84e404aff825e9746ea8a9.ctex",
+      "sha256": "02dcd9b5b247679ec6d41fa0145752d8cde0ce711d123e5fc1ad8460469109b4",
+      "bytes": 987444
+    },
+    {
+      "path": "res://.godot/imported/normal.png-114d878f7bc544a8f6734342cd1c31ed.s3tc.ctex",
+      "sha256": "8991bfcf1d5f1b9d4ca4655ecd778bb657c538168bd7f21ac2cb821551d27b95",
+      "bytes": 1398180
+    },
+    {
+      "path": "res://.godot/imported/orm.png-85a786754b30f5c8f4b990752f32032f.bptc.ctex",
+      "sha256": "22ae67154205ca8e12a829702cfb618113d57e4138d5d6fd9bd33135a73014e5",
+      "bytes": 1398180
+    }
+  ],
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "completed": true,
+    "materials": 18,
+    "payload_bytes": 134219162,
+    "raw_png_absent": true,
+    "renderer": "forward_plus",
+    "selection_sha256": "02cb89d3c3cae9af9ca73ee4883cc8d090a1456faeab932c6b6cb5a02d5b7e53",
+    "textures": [
+      {
+        "bytes": 5592432,
+        "format": 22,
+        "id": "brick_red",
+        "map": "albedo.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 21,
+        "id": "brick_red",
+        "map": "normal.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 22,
+        "id": "brick_red",
+        "map": "orm.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592405,
+        "format": 0,
+        "id": "brick_red",
+        "map": "depth.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 22,
+        "id": "cobble_stone",
+        "map": "albedo.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 21,
+        "id": "cobble_stone",
+        "map": "normal.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592432,
+        "format": 22,
+        "id": "cobble_stone",
+        "map": "orm.png",
+        "mips": 12
+      },
+      {
+        "bytes": 5592405,
+        "format": 0,
+        "id": "cobble_stone",
+        "map": "depth.png",
+        "mips": 12
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "plaster_aged",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "plaster_aged",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "plaster_aged",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "plaster_aged",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "concrete_smooth",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "concrete_smooth",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "concrete_smooth",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "concrete_smooth",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "concrete_rough",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "concrete_rough",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "concrete_rough",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "concrete_rough",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "asphalt_road",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "asphalt_road",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "asphalt_road",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "asphalt_road",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "soil_dry",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "soil_dry",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "soil_dry",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "soil_dry",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "rock_natural",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "rock_natural",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "rock_natural",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "rock_natural",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "sand_dry",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "sand_dry",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "sand_dry",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "sand_dry",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "grass_ground",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "grass_ground",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "grass_ground",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "grass_ground",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "steel_plate",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "steel_plate",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "steel_plate",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "steel_plate",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "steel_corroded",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "steel_corroded",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "steel_corroded",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "steel_corroded",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "aluminum_painted",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "aluminum_painted",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "aluminum_painted",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "aluminum_painted",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "carbon_composite",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "carbon_composite",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "carbon_composite",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "carbon_composite",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "technical_polymer",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "technical_polymer",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "technical_polymer",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "technical_polymer",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "wood_oak",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "wood_oak",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "wood_oak",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "wood_oak",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "leather",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "leather",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "leather",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "leather",
+        "map": "depth.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "fabric_technical",
+        "map": "albedo.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 21,
+        "id": "fabric_technical",
+        "map": "normal.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398128,
+        "format": 22,
+        "id": "fabric_technical",
+        "map": "orm.png",
+        "mips": 11
+      },
+      {
+        "bytes": 1398101,
+        "format": 0,
+        "id": "fabric_technical",
+        "map": "depth.png",
+        "mips": 11
+      }
+    ]
+  },
+  "pack_sha256": "f73e4371939bb07d3a40e93947ca8004ec8469ef700d636235bd627f9cbebc0c",
+  "pack_bytes": 119922804,
+  "scalar_render_control": {
+    "adapter": "NVIDIA GeForce RTX 3060",
+    "image_hashes": [
+      "c52e6bfbc47f6c3e40d0b41c12f00fac7795fbc46cc6b536b2eec179b882abc9",
+      "c52e6bfbc47f6c3e40d0b41c12f00fac7795fbc46cc6b536b2eec179b882abc9",
+      "c52e6bfbc47f6c3e40d0b41c12f00fac7795fbc46cc6b536b2eec179b882abc9",
+      "1fcd61ab97479e11045a5fdbaba34c4eb31562057f71e871c42c8692f6ac1f8b"
+    ],
+    "positive_tint_control_changed": true,
+    "resolution": [
+      640,
+      480
+    ],
+    "scalar_storage": {
+      "metallic": false,
+      "roughness": false
+    },
+    "scalar_toggle_identical": true
+  },
+  "tests_passed": 4,
+  "limitations": [
+    "ORM roughness and metallic scalar properties are non-storage on Godot ORMMaterial3D; first binary export exposed metallic default 0. Removed scalar expectations and verified unchanged rendering in one steel A/B/A scene; tint positive control changed.",
+    "Runtime library uses metric UVs on directional/structured materials, triplanar organic, native depth not sampled.",
+    "Desktop PCK only; native .tres library not yet used by Android probe or game production.",
+    "No authoring originals in PCK; no public distribution or asset license approval."
+  ]
+}

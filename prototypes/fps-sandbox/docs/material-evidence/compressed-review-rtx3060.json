@@ -1,0 +1,935 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060",
+  "completed": true,
+  "manifest_sha256": "175ac7748cb5136c1cf61735fe45bad799161d501a1f8af68d5051cfec6b9f1d",
+  "qualification": "Loaded image format and mip payload; base-level decode errors; not actual total VRAM or performance",
+  "renderer": "forward_plus",
+  "textures": [
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "concrete_smooth",
+      "map": "albedo.png",
+      "max_error_8bit": 13,
+      "mean_absolute_error_8bit": 0.885401407877604,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9baad8b39641",
+      "rmse_8bit": 1.26175074738516
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "concrete_smooth",
+      "map": "normal.png",
+      "max_error_8bit": 3,
+      "mean_absolute_error_8bit": 0.782897472381592,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9baad8b39641",
+      "rmse_8bit": 1.07576039057879
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "concrete_smooth",
+      "map": "orm.png",
+      "max_error_8bit": 12,
+      "mean_absolute_error_8bit": 0.480734825134277,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9baad8b39641",
+      "rmse_8bit": 0.967795445217307
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "concrete_smooth",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_9baad8b39641",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "concrete_rough",
+      "map": "albedo.png",
+      "max_error_8bit": 58,
+      "mean_absolute_error_8bit": 1.82199160257975,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9b12db3a99fe",
+      "rmse_8bit": 2.59491969930663
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "concrete_rough",
+      "map": "normal.png",
+      "max_error_8bit": 24,
+      "mean_absolute_error_8bit": 4.24019956588745,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9b12db3a99fe",
+      "rmse_8bit": 5.70165557743538
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "concrete_rough",
+      "map": "orm.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 0.512167612711589,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9b12db3a99fe",
+      "rmse_8bit": 0.952343563072514
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "concrete_rough",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_9b12db3a99fe",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "asphalt_road",
+      "map": "albedo.png",
+      "max_error_8bit": 38,
+      "mean_absolute_error_8bit": 1.55143260955811,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_311720d1dc82",
+      "rmse_8bit": 2.11015723523961
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "asphalt_road",
+      "map": "normal.png",
+      "max_error_8bit": 12,
+      "mean_absolute_error_8bit": 1.5923867225647,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_311720d1dc82",
+      "rmse_8bit": 2.1947367174403
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "asphalt_road",
+      "map": "orm.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 0.438455581665039,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_311720d1dc82",
+      "rmse_8bit": 0.886392093489143
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "asphalt_road",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_311720d1dc82",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "soil_dry",
+      "map": "albedo.png",
+      "max_error_8bit": 74,
+      "mean_absolute_error_8bit": 2.14902114868164,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_d53df69a0a77",
+      "rmse_8bit": 3.12075588671784
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "soil_dry",
+      "map": "normal.png",
+      "max_error_8bit": 19,
+      "mean_absolute_error_8bit": 3.48416328430176,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_d53df69a0a77",
+      "rmse_8bit": 4.66454615553294
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "soil_dry",
+      "map": "orm.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 0.532810846964518,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_d53df69a0a77",
+      "rmse_8bit": 0.978527645156544
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "soil_dry",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_d53df69a0a77",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "rock_natural",
+      "map": "albedo.png",
+      "max_error_8bit": 48,
+      "mean_absolute_error_8bit": 1.64525095621745,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_2daed114ecc1",
+      "rmse_8bit": 2.40607996748581
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "rock_natural",
+      "map": "normal.png",
+      "max_error_8bit": 27,
+      "mean_absolute_error_8bit": 5.81968116760254,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_2daed114ecc1",
+      "rmse_8bit": 7.7107286666527
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "rock_natural",
+      "map": "orm.png",
+      "max_error_8bit": 14,
+      "mean_absolute_error_8bit": 0.523809750874837,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_2daed114ecc1",
+      "rmse_8bit": 1.05136421227287
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "rock_natural",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_2daed114ecc1",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "sand_dry",
+      "map": "albedo.png",
+      "max_error_8bit": 58,
+      "mean_absolute_error_8bit": 1.79059569040934,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_a97b580c85a5",
+      "rmse_8bit": 2.88369955114919
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "sand_dry",
+      "map": "normal.png",
+      "max_error_8bit": 25,
+      "mean_absolute_error_8bit": 5.18268871307373,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_a97b580c85a5",
+      "rmse_8bit": 6.87444934373671
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "sand_dry",
+      "map": "orm.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 0.488442420959473,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_a97b580c85a5",
+      "rmse_8bit": 0.937441845255742
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "sand_dry",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_a97b580c85a5",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "grass_ground",
+      "map": "albedo.png",
+      "max_error_8bit": 60,
+      "mean_absolute_error_8bit": 2.89508724212646,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_cd0941866906",
+      "rmse_8bit": 4.47308214317132
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "grass_ground",
+      "map": "normal.png",
+      "max_error_8bit": 22,
+      "mean_absolute_error_8bit": 4.34617900848389,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_cd0941866906",
+      "rmse_8bit": 5.78843926538305
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "grass_ground",
+      "map": "orm.png",
+      "max_error_8bit": 12,
+      "mean_absolute_error_8bit": 0.558244387308756,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_cd0941866906",
+      "rmse_8bit": 1.05631490353747
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "grass_ground",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_cd0941866906",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "steel_plate",
+      "map": "albedo.png",
+      "max_error_8bit": 8,
+      "mean_absolute_error_8bit": 0.859471321105957,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_330a544fec26",
+      "rmse_8bit": 1.20897425173299
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "steel_plate",
+      "map": "normal.png",
+      "max_error_8bit": 6,
+      "mean_absolute_error_8bit": 0.892256259918213,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_330a544fec26",
+      "rmse_8bit": 1.21524737849892
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "steel_plate",
+      "map": "orm.png",
+      "max_error_8bit": 3,
+      "mean_absolute_error_8bit": 0.0554784138997396,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_330a544fec26",
+      "rmse_8bit": 0.261385729513107
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "steel_plate",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_330a544fec26",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "steel_corroded",
+      "map": "albedo.png",
+      "max_error_8bit": 44,
+      "mean_absolute_error_8bit": 1.18918800354004,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_4bc2eb515672",
+      "rmse_8bit": 1.77781461968924
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "steel_corroded",
+      "map": "normal.png",
+      "max_error_8bit": 8,
+      "mean_absolute_error_8bit": 1.42506265640259,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_4bc2eb515672",
+      "rmse_8bit": 1.93940727125899
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "steel_corroded",
+      "map": "orm.png",
+      "max_error_8bit": 32,
+      "mean_absolute_error_8bit": 0.757686614990234,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_4bc2eb515672",
+      "rmse_8bit": 1.57527734645735
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "steel_corroded",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_4bc2eb515672",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "aluminum_painted",
+      "map": "albedo.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 1.04717636108398,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e4d2cf618dc7",
+      "rmse_8bit": 1.4384636344251
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "aluminum_painted",
+      "map": "normal.png",
+      "max_error_8bit": 6,
+      "mean_absolute_error_8bit": 1.11612272262573,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e4d2cf618dc7",
+      "rmse_8bit": 1.52754682278707
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "aluminum_painted",
+      "map": "orm.png",
+      "max_error_8bit": 15,
+      "mean_absolute_error_8bit": 0.594366073608398,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e4d2cf618dc7",
+      "rmse_8bit": 1.09720958160545
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "aluminum_painted",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_e4d2cf618dc7",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "carbon_composite",
+      "map": "albedo.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 1.1181370417277,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9c4421a887be",
+      "rmse_8bit": 1.55723059629113
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "carbon_composite",
+      "map": "normal.png",
+      "max_error_8bit": 8,
+      "mean_absolute_error_8bit": 1.0624303817749,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9c4421a887be",
+      "rmse_8bit": 1.41598329704477
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "carbon_composite",
+      "map": "orm.png",
+      "max_error_8bit": 9,
+      "mean_absolute_error_8bit": 0.5143829981486,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_9c4421a887be",
+      "rmse_8bit": 0.945104486787811
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "carbon_composite",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_9c4421a887be",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "technical_polymer",
+      "map": "albedo.png",
+      "max_error_8bit": 15,
+      "mean_absolute_error_8bit": 1.0082794825236,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c9e0bbb89ea9",
+      "rmse_8bit": 1.39601912139797
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "technical_polymer",
+      "map": "normal.png",
+      "max_error_8bit": 5,
+      "mean_absolute_error_8bit": 0.95234489440918,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c9e0bbb89ea9",
+      "rmse_8bit": 1.31029834465825
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "technical_polymer",
+      "map": "orm.png",
+      "max_error_8bit": 15,
+      "mean_absolute_error_8bit": 0.545277913411458,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c9e0bbb89ea9",
+      "rmse_8bit": 1.0747379782076
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "technical_polymer",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_c9e0bbb89ea9",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "wood_oak",
+      "map": "albedo.png",
+      "max_error_8bit": 20,
+      "mean_absolute_error_8bit": 0.843148231506348,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_95103eb98858",
+      "rmse_8bit": 1.21236514360762
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "wood_oak",
+      "map": "normal.png",
+      "max_error_8bit": 7,
+      "mean_absolute_error_8bit": 0.98369836807251,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_95103eb98858",
+      "rmse_8bit": 1.3884065913869
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "wood_oak",
+      "map": "orm.png",
+      "max_error_8bit": 14,
+      "mean_absolute_error_8bit": 0.533435503641764,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_95103eb98858",
+      "rmse_8bit": 1.02648085023187
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "wood_oak",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_95103eb98858",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "leather",
+      "map": "albedo.png",
+      "max_error_8bit": 65,
+      "mean_absolute_error_8bit": 1.62044048309326,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c25a48b61b27",
+      "rmse_8bit": 2.33139232102207
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "leather",
+      "map": "normal.png",
+      "max_error_8bit": 15,
+      "mean_absolute_error_8bit": 2.78875637054443,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c25a48b61b27",
+      "rmse_8bit": 3.72445459149247
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "leather",
+      "map": "orm.png",
+      "max_error_8bit": 15,
+      "mean_absolute_error_8bit": 0.542008717854818,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_c25a48b61b27",
+      "rmse_8bit": 1.09544865536962
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "leather",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_c25a48b61b27",
+      "rmse_8bit": 0.0
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "fabric_technical",
+      "map": "albedo.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 1.22568066914876,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e91dd70d8359",
+      "rmse_8bit": 1.65837066966188
+    },
+    {
+      "channels_compared": 2,
+      "format": 21,
+      "id": "fabric_technical",
+      "map": "normal.png",
+      "max_error_8bit": 21,
+      "mean_absolute_error_8bit": 3.21755933761597,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e91dd70d8359",
+      "rmse_8bit": 4.44260998788844
+    },
+    {
+      "channels_compared": 3,
+      "format": 22,
+      "id": "fabric_technical",
+      "map": "orm.png",
+      "max_error_8bit": 11,
+      "mean_absolute_error_8bit": 0.520535786946615,
+      "mip_levels": 11,
+      "payload_bytes": 1398128,
+      "revision": "refinedrgb_e91dd70d8359",
+      "rmse_8bit": 1.00774688901416
+    },
+    {
+      "channels_compared": 1,
+      "format": 0,
+      "id": "fabric_technical",
+      "map": "depth.png",
+      "max_error_8bit": 0,
+      "mean_absolute_error_8bit": 0.0,
+      "mip_levels": 11,
+      "payload_bytes": 1398101,
+      "revision": "refinedrgb_e91dd70d8359",
+      "rmse_8bit": 0.0
+    }
+  ],
+  "ctex_bytes": 77871174,
+  "payload_bytes": 83887275,
+  "source_revisions": [
+    {
+      "id": "concrete_smooth",
+      "manifest_sha256": "9baad8b39641f66b385f541a6c1f404ce8a9b5ee8bbb34f4d1ceabc519912de7",
+      "parent_manifest_sha256": "44952cbeccf5f93e08e1fb5991eb70100807f39826bdc6a69af339299c18fe66",
+      "parent_revision": "organicrgb_44952cbeccf5",
+      "relief_m": 0.002,
+      "revision": "refinedrgb_9baad8b39641",
+      "source_sha256": "46d762bb949c4d0ca2fbf954d047cdb93c8ea77b8f472c8244b9bafa13d4984b",
+      "tile_meters": [
+        2.08,
+        2.08
+      ]
+    },
+    {
+      "id": "concrete_rough",
+      "manifest_sha256": "9b12db3a99feb198dde4a7c9f2bce37dc2b7a0c168851f0f4a05156eb4f5642f",
+      "parent_manifest_sha256": "11c22e8c8bc15f9a0dc18b31c39a2fc45e9e44df4859b59108021ec5ef1ca300",
+      "parent_revision": "organicrgb_11c22e8c8bc1",
+      "relief_m": 0.007,
+      "revision": "refinedrgb_9b12db3a99fe",
+      "source_sha256": "d94856ca92018dcdc7948cd39e4a4cc60dee97175e156c861c41d87bc70b819e",
+      "tile_meters": [
+        1.23,
+        1.23
+      ]
+    },
+    {
+      "id": "asphalt_road",
+      "manifest_sha256": "311720d1dc829e36871516c4854789ed20bd1541fdd5d599608825ea349c6633",
+      "parent_manifest_sha256": "ffb899026324e62e37764bb02b7edf90ce06787c73e51c3df0b4e73c28d7313b",
+      "parent_revision": "organicrgb_ffb899026324",
+      "relief_m": 0.008,
+      "revision": "refinedrgb_311720d1dc82",
+      "source_sha256": "633dfa2db91a28d9d79b94c9ee25e807cd566025c0ff96ba54e1b2a15dd7f048",
+      "tile_meters": [
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "soil_dry",
+      "manifest_sha256": "d53df69a0a77397adc2fa036a86eea21959dbb2dffabe9f82627bc69da75aa49",
+      "parent_manifest_sha256": "8532682e1148972c24ffc1f8563d49c58265033f2b6ea2f35374edca372a382e",
+      "parent_revision": "terrainrgb_8532682e1148",
+      "relief_m": 0.025,
+      "revision": "refinedrgb_d53df69a0a77",
+      "source_sha256": "5f2c4174e4bcb47937407371e75a342cdb8ebce7ec5587729fdbfaa0c5befed7",
+      "tile_meters": [
+        4.0,
+        4.0
+      ]
+    },
+    {
+      "id": "rock_natural",
+      "manifest_sha256": "2daed114ecc1ec07a2aa13635008612c4d58bc7c3a70c56b6385932d0ff3fff1",
+      "parent_manifest_sha256": "6f81dd195c70ae31839d1f0c72b669e751cf18f48b1c7023632673d9d2871f7a",
+      "parent_revision": "terrainrgb_6f81dd195c70",
+      "relief_m": 0.035,
+      "revision": "refinedrgb_2daed114ecc1",
+      "source_sha256": "8aafae1183b49b5087af4add7f282d3226839e53ba1ea7741f9005dc2e658825",
+      "tile_meters": [
+        2.38,
+        2.38
+      ]
+    },
+    {
+      "id": "sand_dry",
+      "manifest_sha256": "a97b580c85a535c604f84944dc11e3cc6a20840c8e75ecbde8deff15bc2803f7",
+      "parent_manifest_sha256": "4163e40c021f6227b2799d7e9c88310e0c8ed1fa4d6f6f69b1e550055327c6b2",
+      "parent_revision": "terrainrgb_4163e40c021f",
+      "relief_m": 0.012,
+      "revision": "refinedrgb_a97b580c85a5",
+      "source_sha256": "d59e277d26f401ecec7cdcb4f01e1fc0be475f83611d0b6ddfc3f9bd3fb49fe6",
+      "tile_meters": [
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "id": "grass_ground",
+      "manifest_sha256": "cd0941866906f26402903db85d6f133b7a04f47837cbd5b0fae3e98b28879480",
+      "parent_manifest_sha256": "71ec2571b9833f13d66c311b62d47adb97b0779f52eb72ebc23e73a3ebe8c2a0",
+      "parent_revision": "terrainrgb_71ec2571b983",
+      "relief_m": 0.018,
+      "revision": "refinedrgb_cd0941866906",
+      "source_sha256": "04b8f97873cf871d38a51b3250bcb54a009e2710f3ac5568c385d3b8739184cb",
+      "tile_meters": [
+        2.51,
+        2.51
+      ]
+    },
+    {
+      "id": "steel_plate",
+      "manifest_sha256": "330a544fec2648b936087ad820e0f4ddf9b545351e3d9b07ae73e8eb05a7e6ca",
+      "parent_manifest_sha256": "c93a1f8da649bbd327b1af862d906bb35d949a751712e7d2a5b62b8f3266be19",
+      "parent_revision": "equipmentrgb_c93a1f8da649",
+      "relief_m": 0.0005,
+      "revision": "refinedrgb_330a544fec26",
+      "source_sha256": "9c6166d9f202d88f80bdad9fcf33264e7d8b29ee0f2bb919335df5c2df89bc45",
+      "tile_meters": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steel_corroded",
+      "manifest_sha256": "4bc2eb51567236e0402f06bc97a940cfe98c6b69492851c9c7946026bce1583a",
+      "parent_manifest_sha256": "5a06df3091b2c4df0a3cf4fb44434c52966999f2ed0e96dc8d705b11381171f9",
+      "parent_revision": "equipmentrgb_5a06df3091b2",
+      "relief_m": 0.003,
+      "revision": "refinedrgb_4bc2eb515672",
+      "source_sha256": "df6941182de4ee3d218b4a4454b85ab86b411fea8368c6141dc9492918962f12",
+      "tile_meters": [
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "id": "aluminum_painted",
+      "manifest_sha256": "e4d2cf618dc7f3cef734077b43dc9baf506272a55dd0b82522eee94de3f2d580",
+      "parent_manifest_sha256": "3341ec88018abb66ea7227315984fb0d4716f6e7a98c20ee4200f2ea167f79ba",
+      "parent_revision": "equipmentrgb_3341ec88018a",
+      "relief_m": 0.0005,
+      "revision": "refinedrgb_e4d2cf618dc7",
+      "source_sha256": "338815e7494aee2d4fcaca7d80fa36ac5c82f3a8499fb66409bdb07433b23c3f",
+      "tile_meters": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "carbon_composite",
+      "manifest_sha256": "9c4421a887be16a7d23fd91014300adb2434874092b3e872a4143fecf9d88adb",
+      "parent_manifest_sha256": "5753248c97ba6906f1e4defc4b0758b4a5080f3d03ad4f06c67d9f46e7993d30",
+      "parent_revision": "equipmentrgb_5753248c97ba",
+      "relief_m": 0.00035,
+      "revision": "refinedrgb_9c4421a887be",
+      "source_sha256": "9ded665ea189759cc194bf23ed3cc935e943abd2807c66a2b086893dd42e02a9",
+      "tile_meters": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "technical_polymer",
+      "manifest_sha256": "c9e0bbb89ea9e5091f93d69a79e378674dfaecdc17fa643949a85976a46dd9da",
+      "parent_manifest_sha256": "db774d9cbc0a98d748d1b572bdf799ed390de066f1b77c7b4c0babb9571a8f35",
+      "parent_revision": "equipmentrgb_db774d9cbc0a",
+      "relief_m": 0.0008,
+      "revision": "refinedrgb_c9e0bbb89ea9",
+      "source_sha256": "534f4604627496a81a8bbbd010a78478600218f87a0162b37e48e17dfcb45f38",
+      "tile_meters": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "wood_oak",
+      "manifest_sha256": "95103eb988584686c88c4537be434bbb96499946130c9038259d688c60da8b45",
+      "parent_manifest_sha256": "c0f644ccaa11b3cea0e1ebd19025f42ecf69b44b83b8713dca1cdd947b84e416",
+      "parent_revision": "equipmentrgb_c0f644ccaa11",
+      "relief_m": 0.0015,
+      "revision": "refinedrgb_95103eb98858",
+      "source_sha256": "3f60fb1eef661c2e4904cdd98b91fbb37036dc7db12197735565f61d4b8e927b",
+      "tile_meters": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "id": "leather",
+      "manifest_sha256": "c25a48b61b27f401d8af1b0886cd208b8669973ee244afcc5f1ade940b5ca704",
+      "parent_manifest_sha256": "7f7289205cdce62f7b254e8d8ecd164819e35fc191a3621b6c580ece2fb77a0b",
+      "parent_revision": "equipmentrgb_7f7289205cdc",
+      "relief_m": 0.001,
+      "revision": "refinedrgb_c25a48b61b27",
+      "source_sha256": "bd7950ec4b246a349fdaa1544820009845eaf1a98a43c771b9930e6a88a7301b",
+      "tile_meters": [
+        0.35,
+        0.35
+      ]
+    },
+    {
+      "id": "fabric_technical",
+      "manifest_sha256": "e91dd70d83599e1fb1837638e9c7b160e512c3bb1d7be39d8aca6e395e5537e6",
+      "parent_manifest_sha256": "3609c64f3f80b9a03885dd6a516da2e1eb4917310bdbf22bd58521f19931be02",
+      "parent_revision": "equipmentrgb_3609c64f3f80",
+      "relief_m": 0.00055,
+      "revision": "refinedrgb_e91dd70d8359",
+      "source_sha256": "5fb04a368e549b4ef0fd311c651b88eefe543790830135db9e35b01129f9779b",
+      "tile_meters": [
+        0.1,
+        0.1
+      ]
+    }
+  ],
+  "limitations": [
+    "15 earlier refined candidates, not three newer source variants or legacy masonry",
+    "Desktop Forward+ only; mobile import and actual devices not tested",
+    "Payload sum, not resident driver VRAM or frame benchmark",
+    "Base level decoded channel errors, not normal angular or temporal visual qualification",
+    "Source PNG raw file loading used only in isolated editor review"
+  ]
+}
