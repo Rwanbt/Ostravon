@@ -1,5 +1,6 @@
 extends RefCounted
 ## Laboratory-local material substitution; preserve original instance buffers.
+const BOTANICAL_PATH="res://assets/materials/vegetation/botanical_data.png"
 const SHADER=preload("res://systems/lighting/cinematic_vegetation.gdshader")
 var _nodes:Dictionary={}
 var _materials:Dictionary={}
@@ -11,6 +12,7 @@ var _wind:=Vector2.ZERO
 var _wet_response:=0.0
 var _enabled:=false
 var _senescence:=0.0
+var _botanical_texture:Texture2D
 var _instances:=0
 
 func attach(details:Node3D)->bool:
@@ -22,6 +24,9 @@ func attach(details:Node3D)->bool:
 		if not _materials.has(base):
 			var local:=ShaderMaterial.new()
 			local.shader=SHADER
+			if base.get_meta("botanical_detail",false):
+				if _botanical_texture==null: _botanical_texture=load(BOTANICAL_PATH) as Texture2D
+				if _botanical_texture!=null: local.set_shader_parameter("botanical_data",_botanical_texture)
 			for pair in [["tint",base.albedo_color],["roughness",base.roughness],["metallic",base.metallic],["specular",base.metallic_specular]]: local.set_shader_parameter(pair[0],pair[1])
 			_materials[base]=local
 		_nodes[node]=[base,_materials[base],node.extra_cull_margin]
@@ -54,10 +59,13 @@ func publish(receivers:RefCounted,moisture:float)->void:
 		var detail:=1.0 if _enabled and base.get_meta("leaf_detail",false) else 0.0
 		for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
 			if local.get_shader_parameter(key)!=detail: local.set_shader_parameter(key,detail)
+		var botanical:=detail if base.get_meta("botanical_detail",false) and _botanical_texture!=null else 0.0
+		if local.get_shader_parameter("vegetation_botanical")!=botanical: local.set_shader_parameter("vegetation_botanical",botanical)
 		var age:=_senescence*detail
 		if local.get_shader_parameter("vegetation_senescence")!=age: local.set_shader_parameter("vegetation_senescence",age)
 		if receivers!=null and receivers._variants.has(local):
 			var variant:ShaderMaterial=receivers._variants[local]
+			if variant.get_shader_parameter("vegetation_botanical")!=botanical: variant.set_shader_parameter("vegetation_botanical",botanical)
 			if variant.get_shader_parameter("vegetation_senescence")!=age: variant.set_shader_parameter("vegetation_senescence",age)
 			for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
 				if variant.get_shader_parameter(key)!=detail: variant.set_shader_parameter(key,detail)
@@ -87,3 +95,4 @@ func restore()->void:
 	_published.clear()
 	_values.clear()
 	_instances=0
+	_botanical_texture=null

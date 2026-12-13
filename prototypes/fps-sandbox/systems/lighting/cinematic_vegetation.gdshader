@@ -11,11 +11,14 @@ uniform float vegetation_moisture=0.0;
 uniform float vegetation_leaf_detail=0.0;
 uniform float vegetation_leaf_optics=0.0;
 uniform float vegetation_senescence=0.0;
+uniform float vegetation_botanical=0.0;
+uniform sampler2D botanical_data:filter_linear_mipmap,repeat_disable;
 uniform vec2 vegetation_wind=vec2(0.0);
 uniform float vegetation_phase=0.0;
 varying vec3 terrain_world_position;
 varying float blade_height;
 varying flat float plant_age_seed;
+varying float botanical_f0;
 void vertex(){
 	float height=max(VERTEX.y,0.0);
 	blade_height=height;
@@ -47,6 +50,17 @@ vec3 leaf_surface_normal(vec3 n,vec3 dpdx,vec3 dpdy,float dhdx,float dhdy) {
 	float magnitude=length(gradient);
 	return normalize(n-gradient*(min(magnitude,0.24)/max(magnitude,0.00001)));
 }
+// Four padded tiles; the data channels are linear height, pigment and wax.
+vec3 botanical_sample(vec2 uv,float morphology) {
+	float tile=clamp(floor(morphology*3.0+0.5),0.0,3.0);
+	vec2 coordinate=(vec2(tile*256.0+8.5,8.5)+uv*vec2(239.0,495.0))/vec2(1024.0,512.0);
+	// Limit the mip footprint to the replicated border and fade fine detail
+	// before the texture can sample a neighbouring morphology.
+	vec2 dx=dFdx(coordinate);
+	vec2 dy=dFdy(coordinate);
+	float footprint=max(length(dx*vec2(1024.0,512.0)),length(dy*vec2(1024.0,512.0)));
+	return textureGrad(botanical_data,coordinate,dx*min(1.0,8.0/max(footprint,0.001)),dy*min(1.0,8.0/max(footprint,0.001))).rgb;
+}
 void fragment(){
 	float moisture=clamp(vegetation_moisture,0.0,1.0);
 	float film=moisture*mix(0.65,1.0,smoothstep(0.0,0.28,blade_height));
@@ -55,6 +69,7 @@ void fragment(){
 	METALLIC=metallic;
 	SPECULAR=specular;
 	BACKLIGHT=vec3(0.0);
+	botanical_f0=0.04;
 	// UVs are authored per leaf; stems and seed heads use a negative sentinel.
 	// Screen-space filtering removes subpixel venation instead of aliasing.
 	if (vegetation_leaf_detail>0.0 && UV.y>=0.0) {
@@ -75,6 +90,12 @@ void fragment(){
 		float midrib=exp(-pow((uv.x-0.5)*22.0,2.0));
 		float side_ribs=pow(0.5+0.5*cos(6.283185*(uv.y*9.0-abs(uv.x-0.5)*2.2)),10.0);
 		float relief=(0.00013*midrib+0.000035*side_ribs)*sin(uv.y*PI);
+		vec3 surface_data=vec3(0.5);
+		float botanical_fade=vegetation_botanical*(1.0-smoothstep(0.015,0.055,footprint));
+		if (vegetation_botanical>0.0) {
+			surface_data=botanical_sample(uv,UV2.y);
+			relief=mix(relief,0.00018*surface_data.r,botanical_fade);
+		}
 		float dhdx=dFdx(relief);
 		float dhdy=dFdy(relief);
 		vec3 dpdx=dFdx(VERTEX);
@@ -96,6 +117,16 @@ void fragment(){
 			ROUGHNESS=mix(ROUGHNESS,mix(dry_roughness,0.30+0.12*midrib,film),optics);
 			SPECULAR=mix(SPECULAR,mix(0.36,0.52,film),optics);
 			NORMAL=leaf_surface_normal(normalize(NORMAL),dpdx,dpdy,dhdx*close_detail,dhdy*close_detail);
+			if (vegetation_botanical>0.0) {
+				float wax=mix(0.35,surface_data.b,botanical_fade);
+				float family=floor(morphology*3.0+0.5);
+				vec3 family_tint=family<0.5 ? vec3(0.91,1.02,0.82) : (family<1.5 ? vec3(1.08,0.98,0.76) : (family<2.5 ? vec3(0.86,1.04,0.95) : vec3(0.94,1.0,0.87)));
+				ALBEDO*=mix(vec3(1.0),family_tint,vegetation_botanical)*mix(1.0,0.76+0.48*surface_data.g,botanical_fade)*mix(1.0,0.94-0.04*(1.0-wax),film*vegetation_botanical);
+				vec3 absorption=family<1.5 ? vec3(3.0,1.6,4.0) : vec3(3.5,1.35,4.5);
+				BACKLIGHT=mix(BACKLIGHT,optics*0.52*exp(-optical_depth*absorption)*mix(vec3(1.0),vec3(0.84,0.96,0.88),film),vegetation_botanical);
+				ROUGHNESS=mix(ROUGHNESS,mix(0.82-0.18*wax,0.62-0.14*wax,film),vegetation_botanical);
+				SPECULAR=mix(SPECULAR,mix(0.29+0.09*wax,0.26+0.12*wax,film),vegetation_botanical);
+			}
 			if (vegetation_senescence>0.0) {
 				// Relative age is art-directed, not a calendar or biological simulation.
 				float age=clamp(vegetation_senescence,0.0,1.0);
@@ -116,8 +147,16 @@ void fragment(){
 				BACKLIGHT=mix(BACKLIGHT,optics*0.52*exp(-optical_depth*vec3(1.9,2.5,4.7))*mix(vec3(1.0),vec3(0.84,0.96,0.88),film)*(1.0-0.65*dry),yellow);
 				ROUGHNESS=mix(ROUGHNESS,mix(0.87,0.40,film),dry*optics);
 				SPECULAR=mix(SPECULAR,mix(0.25,0.46,film),dry*optics);
+				if (vegetation_botanical>0.0) {
+					ROUGHNESS=max(ROUGHNESS,mix(0.82,0.54,film));
+					SPECULAR=min(SPECULAR,0.35);
+				}
 			}
 		}
+	}
+	if (vegetation_botanical>0.0 && UV.y>=0.0 && UV2.x>0.0) {
+		// Match Godot dielectric F0 in the dedicated continuous receiver.
+		botanical_f0=mix(0.04,0.16*SPECULAR*SPECULAR,vegetation_botanical);
 	}
 	if (dot(cold_cover,cold_cover)>0.0) {
 		vec3 m=cold_masks(terrain_world_position,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));

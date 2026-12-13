@@ -149,3 +149,7 @@ Le réglage existant « Végétation réactive » active la réponse optique des
 ### C8.4d — Sénescence des feuilles
 
 Dans Shader, activer « Végétation réactive », puis régler « Sénescence des feuilles » de 0 (vert de référence) à 1 (vieillissement marqué). La pluie modifie l'aspect humide sans annuler le vieillissement. Le réglage est sauvegardé dans les profils v14 et les profils v1–v13 sont migrés avec une valeur de 0. Le traitement ne change ni la géométrie ni les tiges et masses lointaines. Il s'agit d'une approximation artistique manuelle, pas d'un cycle de saisons.
+
+### C8.4e — Matériaux botaniques
+
+« Végétation réactive » active désormais l'atlas botanique partagé sur le dressing affiné Forward+ : nervures adaptées aux quatre morphologies, pigmentation, microrelief et réponse de la cuticule humide. Les reflets sont atténués en natif et en PBR continu. Aucun champ de profil supplémentaire ; les profils v14 avec végétation active utilisent le rendu amélioré. La désactivation conserve la référence inactive. Les tiges et masses lointaines ne reçoivent pas le traitement foliaire. Voir C8.4e pour la reproduction de l'atlas et les mesures.

@@ -265,6 +265,7 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 	grass.cull_mode=BaseMaterial3D.CULL_DISABLED
 	grass.roughness=0.92
 	grass.set_meta("leaf_detail",true)
+	grass.set_meta("botanical_detail",true)
 	var habitat:=_noise(13781,0.045)
 	var local:=_noise(71837,0.19)
 	var species_field:=_noise(53119,0.024)

@@ -58,6 +58,9 @@ void light() {
 		float distribution = a2 / max(PI*denom*denom,0.00001);
 		float visibility = 0.5 / max(nl*sqrt(nv*nv*(1.0-a2)+a2)+nv*sqrt(nl*nl*(1.0-a2)+a2),0.001);
 		vec3 f0 = mix(vec3(0.04),ALBEDO,METALLIC);
+		#ifdef CLOUD_LEAF_BRDF
+		f0=mix(vec3(botanical_f0),ALBEDO,METALLIC);
+		#endif
 		#ifdef CLOUD_ORM_BRDF
 		f0=mix(vec3(0.16*orm_specular*orm_specular),ALBEDO,METALLIC);
 		if (orm_aniso_amount>0.001) {

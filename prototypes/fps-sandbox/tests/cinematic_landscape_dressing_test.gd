@@ -90,6 +90,21 @@ func _run()->void:
 	check(Details.uses_refined_dressing("forward_plus") and not Details.uses_refined_dressing("mobile") and not Details.uses_refined_dressing("gl_compatibility"),"Reduced backends retain legacy dressing")
 	var adapter:=Vegetation.new()
 	check(adapter.attach(a) and adapter.state().instances==grass_count,"All species attached to weather adapter")
+	adapter.configure(true,false,0.8,Vector2.ZERO,0.0,0.0,true)
+	adapter.publish(null,0.0)
+	var botanical:ShaderMaterial=adapter._published[0]
+	var texture:Texture2D=botanical.get_shader_parameter("botanical_data")
+	check(texture!=null and texture.get_size()==Vector2(1024,512) and botanical.get_shader_parameter("vegetation_botanical")==1.0,"Shared botanical data atlas enabled")
+	var image:Image=texture.get_image() if texture!=null else null
+	var distinct:Dictionary={}
+	if image!=null and not image.is_empty():
+		for family in 4:
+			var tile:=image.get_region(Rect2i(family*256,0,256,512))
+			distinct[hash(tile.get_data())]=true
+	check(image!=null and image.has_mipmaps() and distinct.size()==4,"Distinct four mipmapped atlas tiles")
+	adapter.configure(false,false,0.0,Vector2.ZERO,0.0,0.0,true)
+	adapter.publish(null,0.0)
+	check(botanical.get_shader_parameter("vegetation_botanical")==0.0,"Botanical detail reversible")
 	adapter.restore()
 	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," far=",a.get_meta("far_count")," far_triangles=",a.get_meta("far_triangles")," samples=",samples," max_error=",max_error)
 	a.free()
