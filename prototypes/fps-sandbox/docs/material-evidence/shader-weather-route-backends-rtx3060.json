@@ -1,0 +1,1885 @@
+{
+  "schema": 1,
+  "backends": [
+    {
+      "checks": 45,
+      "device": "NVIDIA GeForce RTX 3060",
+      "failures": 0,
+      "fixed_dt": 0.0166666666666667,
+      "fps_cap": 60,
+      "renderer": "forward_plus",
+      "resolution": "(1280, 720)",
+      "route_frames": 240,
+      "warmup_frames": 90,
+      "raw_report_sha256": "c89fd154f960f518287af405cfc9ad4377861a27eb10be0f201cce5329c01938",
+      "raw_report_bytes": 82944,
+      "runs": [
+        {
+          "gpu": {
+            "max_ms": 6.77799987792969,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.93700003623962,
+            "p95_ms": 6.02500009536743,
+            "p99_ms": 6.3899998664856,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 6.355,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.267,
+            "p95_ms": 0.352,
+            "p99_ms": 0.485,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 2.61299991607666,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.59599995613098,
+            "p95_ms": 2.28800010681152,
+            "p99_ms": 2.51999998092651,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 67.587,
+            "missing": 0,
+            "over_16_67": 119,
+            "over_33_33": 5,
+            "over_50": 1,
+            "p50_ms": 16.665,
+            "p95_ms": 22.8,
+            "p99_ms": 45.094,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.89599990844727,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.02600002288818,
+            "p95_ms": 6.54500007629395,
+            "p99_ms": 6.77099990844727,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 6.673,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.264,
+            "p95_ms": 0.365,
+            "p99_ms": 0.459,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 3.09999990463257,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.68499994277954,
+            "p95_ms": 2.26600003242493,
+            "p99_ms": 2.6010000705719,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 32.436,
+            "missing": 0,
+            "over_16_67": 121,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.668,
+            "p95_ms": 19.295,
+            "p99_ms": 23.14,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.75500011444092,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.95499992370605,
+            "p95_ms": 6.44799995422363,
+            "p99_ms": 6.67000007629395,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 1.381,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.414,
+            "p95_ms": 1.101,
+            "p99_ms": 1.255,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 4.42999982833862,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 2.63700008392334,
+            "p95_ms": 3.46499991416931,
+            "p99_ms": 3.87299990653992,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 58.025,
+            "missing": 0,
+            "over_16_67": 126,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.682,
+            "p95_ms": 18.391,
+            "p99_ms": 31.674,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.13600015640259,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.06300020217896,
+            "p95_ms": 6.60699987411499,
+            "p99_ms": 6.88800001144409,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 5.434,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.258,
+            "p95_ms": 0.353,
+            "p99_ms": 0.612,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 2.88700008392334,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.64900004863739,
+            "p95_ms": 2.30399990081787,
+            "p99_ms": 2.77699995040894,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 34.56,
+            "missing": 0,
+            "over_16_67": 129,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.684,
+            "p95_ms": 17.524,
+            "p99_ms": 31.497,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.80900001525879,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.37200021743774,
+            "p95_ms": 6.35300016403198,
+            "p99_ms": 6.66300010681152,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 1.48,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.322,
+            "p95_ms": 0.926,
+            "p99_ms": 1.367,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 4.56799983978271,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.99699997901917,
+            "p95_ms": 3.72199988365173,
+            "p99_ms": 4.38399982452393,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 81.12,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 6,
+            "over_50": 2,
+            "p50_ms": 16.666,
+            "p95_ms": 20.433,
+            "p99_ms": 45.893,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.50400018692017,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.94500017166138,
+            "p95_ms": 6.5939998626709,
+            "p99_ms": 6.96500015258789,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 5.491,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.232,
+            "p95_ms": 0.343,
+            "p99_ms": 0.461,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 8.17599964141846,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.27699995040894,
+            "p95_ms": 2.12599992752075,
+            "p99_ms": 5.10300016403198,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 106.999,
+            "missing": 0,
+            "over_16_67": 127,
+            "over_33_33": 13,
+            "over_50": 4,
+            "p50_ms": 16.693,
+            "p95_ms": 33.749,
+            "p99_ms": 66.657,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.21700000762939,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.22100019454956,
+            "p95_ms": 6.5789999961853,
+            "p99_ms": 7.06599998474121,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 4.305,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.343,
+            "p95_ms": 1.048,
+            "p99_ms": 1.758,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 4.24300003051758,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.87199997901917,
+            "p95_ms": 3.30200004577637,
+            "p99_ms": 3.78099989891052,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 35.882,
+            "missing": 0,
+            "over_16_67": 127,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.676,
+            "p95_ms": 17.941,
+            "p99_ms": 22.027,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.67999982833862,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.14699983596802,
+            "p95_ms": 6.61299991607666,
+            "p99_ms": 6.97499990463257,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 5.668,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.269,
+            "p95_ms": 0.38,
+            "p99_ms": 0.47,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 2.4210000038147,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.47399997711182,
+            "p95_ms": 1.98199999332428,
+            "p99_ms": 2.20600008964539,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 56.828,
+            "missing": 0,
+            "over_16_67": 121,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.675,
+            "p95_ms": 17.499,
+            "p99_ms": 32.169,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.38299989700317,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.29699993133545,
+            "p95_ms": 6.52099990844727,
+            "p99_ms": 6.75400018692017,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 6.433,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.247,
+            "p95_ms": 0.339,
+            "p99_ms": 0.574,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 4.7480001449585,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.62300002574921,
+            "p95_ms": 2.20000004768372,
+            "p99_ms": 2.44600009918213,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 33.632,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.658,
+            "p95_ms": 17.808,
+            "p99_ms": 23.254,
+            "samples": 240
+          }
+        }
+      ],
+      "tiers": [
+        {
+          "tier": 0,
+          "samples": 720,
+          "gpu_p50_ms": 5.84800004959106,
+          "gpu_p95_ms": 6.5789999961853,
+          "gpu_p99_ms": 6.91099977493286,
+          "gpu_max_ms": 7.67999982833862,
+          "repeat_median_ms": [
+            3.93700003623962,
+            5.94500017166138,
+            6.14699983596802
+          ],
+          "median_of_repeat_medians_ms": 5.94500017166138,
+          "repeat_span_ms": 2.2099997997284,
+          "wall_p99_ms": 49.087,
+          "wall_max_ms": 106.999,
+          "wall_over_33_33": 19,
+          "wall_over_50": 6,
+          "simulation_cpu_p95_median_ms": 0.352,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 5.56699991226196,
+              "gpu_p95_ms": 6.22200012207031,
+              "gpu_p99_ms": 6.39599990844727
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 5.86199998855591,
+              "gpu_p95_ms": 6.43499994277954,
+              "gpu_p99_ms": 7.00699996948242
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 6.05399990081787,
+              "gpu_p95_ms": 6.64099979400635,
+              "gpu_p99_ms": 7.50400018692017
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 5.95499992370605,
+              "gpu_p95_ms": 6.55200004577637,
+              "gpu_p99_ms": 6.6729998588562
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "samples": 720,
+          "gpu_p50_ms": 6.15999984741211,
+          "gpu_p95_ms": 6.56099987030029,
+          "gpu_p99_ms": 6.78999996185303,
+          "gpu_max_ms": 7.38299989700317,
+          "repeat_median_ms": [
+            6.02600002288818,
+            6.06300020217896,
+            6.29699993133545
+          ],
+          "median_of_repeat_medians_ms": 6.06300020217896,
+          "repeat_span_ms": 0.27099990844727007,
+          "wall_p99_ms": 23.254,
+          "wall_max_ms": 34.56,
+          "wall_over_33_33": 2,
+          "wall_over_50": 0,
+          "simulation_cpu_p95_median_ms": 0.353,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 5.81500005722046,
+              "gpu_p95_ms": 6.32399988174438,
+              "gpu_p99_ms": 6.77099990844727
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 6.15700006484985,
+              "gpu_p95_ms": 6.43900012969971,
+              "gpu_p99_ms": 6.88800001144409
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 6.24900007247925,
+              "gpu_p95_ms": 6.62900018692017,
+              "gpu_p99_ms": 6.73199987411499
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 6.20100021362305,
+              "gpu_p95_ms": 6.60200023651123,
+              "gpu_p99_ms": 6.89599990844727
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "samples": 720,
+          "gpu_p50_ms": 6.07000017166138,
+          "gpu_p95_ms": 6.49499988555908,
+          "gpu_p99_ms": 6.70599985122681,
+          "gpu_max_ms": 7.21700000762939,
+          "repeat_median_ms": [
+            5.95499992370605,
+            5.37200021743774,
+            6.22100019454956
+          ],
+          "median_of_repeat_medians_ms": 5.95499992370605,
+          "repeat_span_ms": 0.84899997711182,
+          "wall_p99_ms": 33.564,
+          "wall_max_ms": 81.12,
+          "wall_over_33_33": 8,
+          "wall_over_50": 3,
+          "simulation_cpu_p95_median_ms": 1.048,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 6.0460000038147,
+              "gpu_p95_ms": 6.46000003814697,
+              "gpu_p99_ms": 6.80900001525879
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 6.08699989318848,
+              "gpu_p95_ms": 6.56799983978271,
+              "gpu_p99_ms": 7.11399984359741
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 5.94299983978271,
+              "gpu_p95_ms": 6.49200010299683,
+              "gpu_p99_ms": 6.67000007629395
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 6.11299991607666,
+              "gpu_p95_ms": 6.37099981307983,
+              "gpu_p99_ms": 6.75500011444092
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "checks": 45,
+      "device": "NVIDIA GeForce RTX 3060",
+      "failures": 0,
+      "fixed_dt": 0.0166666666666667,
+      "fps_cap": 60,
+      "renderer": "mobile",
+      "resolution": "(1280, 720)",
+      "route_frames": 240,
+      "warmup_frames": 90,
+      "raw_report_sha256": "2089cf41eddfa11ec22eda8f82006a8b41d25744b327ef76f423c09030a48562",
+      "raw_report_bytes": 82863,
+      "runs": [
+        {
+          "gpu": {
+            "max_ms": 6.79400014877319,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.51599979400635,
+            "p95_ms": 6.43599987030029,
+            "p99_ms": 6.66800022125244,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 5.532,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.259,
+            "p95_ms": 0.381,
+            "p99_ms": 0.498,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 4.96000003814697,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.57799994945526,
+            "p95_ms": 2.09400010108948,
+            "p99_ms": 2.51399993896484,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 24.82,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.661,
+            "p95_ms": 18.23,
+            "p99_ms": 20.716,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.71000003814697,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.44700002670288,
+            "p95_ms": 6.41900014877319,
+            "p99_ms": 6.65199995040894,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 6.186,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.288,
+            "p95_ms": 0.397,
+            "p99_ms": 0.639,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 3.68600010871887,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.807000041008,
+            "p95_ms": 2.32100009918213,
+            "p99_ms": 2.61800003051758,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 54.228,
+            "missing": 0,
+            "over_16_67": 118,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.664,
+            "p95_ms": 18.216,
+            "p99_ms": 30.736,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.41800022125244,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.86800003051758,
+            "p95_ms": 5.53599977493286,
+            "p99_ms": 5.89799976348877,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 6.872,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.268,
+            "p95_ms": 0.37,
+            "p99_ms": 0.458,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 7.5789999961853,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.66400003433228,
+            "p95_ms": 2.17700004577637,
+            "p99_ms": 3.02300000190735,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 29.522,
+            "missing": 0,
+            "over_16_67": 118,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.652,
+            "p95_ms": 17.419,
+            "p99_ms": 23.402,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 8.75300025939941,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.95300006866455,
+            "p95_ms": 6.23899984359741,
+            "p99_ms": 7.27500009536743,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 5.886,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.262,
+            "p95_ms": 0.362,
+            "p99_ms": 0.412,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 2.8840000629425,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.59399998188019,
+            "p95_ms": 2.24900007247925,
+            "p99_ms": 2.34899997711182,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 82.137,
+            "missing": 0,
+            "over_16_67": 125,
+            "over_33_33": 8,
+            "over_50": 4,
+            "p50_ms": 16.687,
+            "p95_ms": 27.743,
+            "p99_ms": 74.389,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 8.74100017547607,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.30999994277954,
+            "p95_ms": 6.61800003051758,
+            "p99_ms": 6.9539999961853,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 4.025,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.26,
+            "p95_ms": 0.364,
+            "p99_ms": 0.459,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 2.97399997711182,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.7039999961853,
+            "p95_ms": 2.36500000953674,
+            "p99_ms": 2.69899988174438,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 21.647,
+            "missing": 0,
+            "over_16_67": 131,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.693,
+            "p95_ms": 17.35,
+            "p99_ms": 19.885,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.54699993133545,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.09499979019165,
+            "p95_ms": 6.42700004577637,
+            "p99_ms": 7.01000022888184,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 4.921,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.21,
+            "p95_ms": 0.351,
+            "p99_ms": 0.404,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 2.69700002670288,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.30499994754791,
+            "p95_ms": 2.16899991035461,
+            "p99_ms": 2.38499999046326,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 25.174,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.678,
+            "p95_ms": 20.267,
+            "p99_ms": 23.816,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.22599983215332,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.08900022506714,
+            "p95_ms": 5.88700008392334,
+            "p99_ms": 6.23799991607666,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 6.033,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.237,
+            "p95_ms": 0.348,
+            "p99_ms": 0.54,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "viewport_cpu": {
+            "max_ms": 2.5789999961853,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.5,
+            "p95_ms": 1.95299994945526,
+            "p99_ms": 2.27500009536743,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 55.887,
+            "missing": 0,
+            "over_16_67": 142,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.721,
+            "p95_ms": 22.263,
+            "p99_ms": 32.428,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 7.86299991607666,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.7189998626709,
+            "p95_ms": 5.46500015258789,
+            "p99_ms": 5.95699977874756,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 5.884,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.247,
+            "p95_ms": 0.348,
+            "p99_ms": 0.424,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "viewport_cpu": {
+            "max_ms": 2.53900003433228,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.68599998950958,
+            "p95_ms": 2.1800000667572,
+            "p99_ms": 2.29800009727478,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 19.018,
+            "missing": 0,
+            "over_16_67": 117,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.655,
+            "p95_ms": 17.698,
+            "p99_ms": 18.703,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 6.79500007629395,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.95499992370605,
+            "p95_ms": 6.3289999961853,
+            "p99_ms": 6.48299980163574,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 6.043,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.255,
+            "p95_ms": 0.373,
+            "p99_ms": 1.168,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "viewport_cpu": {
+            "max_ms": 7.56400012969971,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 1.64699995517731,
+            "p95_ms": 2.31800007820129,
+            "p99_ms": 3.11299991607666,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 44.364,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.67,
+            "p95_ms": 23.579,
+            "p99_ms": 32.283,
+            "samples": 240
+          }
+        }
+      ],
+      "tiers": [
+        {
+          "tier": 0,
+          "samples": 720,
+          "gpu_p50_ms": 4.62799978256226,
+          "gpu_p95_ms": 6.2350001335144,
+          "gpu_p99_ms": 6.79400014877319,
+          "gpu_max_ms": 7.86299991607666,
+          "repeat_median_ms": [
+            4.51599979400635,
+            4.09499979019165,
+            4.7189998626709
+          ],
+          "median_of_repeat_medians_ms": 4.51599979400635,
+          "repeat_span_ms": 0.6240000724792498,
+          "wall_p99_ms": 22.134,
+          "wall_max_ms": 25.174,
+          "wall_over_33_33": 0,
+          "wall_over_50": 0,
+          "simulation_cpu_p95_median_ms": 0.351,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 3.78500008583069,
+              "gpu_p95_ms": 5.95699977874756,
+              "gpu_p99_ms": 6.42700004577637
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 4.27799987792969,
+              "gpu_p95_ms": 4.78599977493286,
+              "gpu_p99_ms": 6.78200006484985
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 5.21299982070923,
+              "gpu_p95_ms": 6.69999980926514,
+              "gpu_p99_ms": 7.54400014877319
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.63899993896484,
+              "gpu_p95_ms": 6.26200008392334,
+              "gpu_p99_ms": 6.50799989700317
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "samples": 720,
+          "gpu_p50_ms": 5.20800018310547,
+          "gpu_p95_ms": 6.33599996566772,
+          "gpu_p99_ms": 6.66499996185303,
+          "gpu_max_ms": 8.75300025939941,
+          "repeat_median_ms": [
+            5.44700002670288,
+            4.95300006866455,
+            4.95499992370605
+          ],
+          "median_of_repeat_medians_ms": 4.95499992370605,
+          "repeat_span_ms": 0.4939999580383301,
+          "wall_p99_ms": 43.966,
+          "wall_max_ms": 82.137,
+          "wall_over_33_33": 10,
+          "wall_over_50": 5,
+          "simulation_cpu_p95_median_ms": 0.373,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 5.40700006484985,
+              "gpu_p95_ms": 6.25799989700317,
+              "gpu_p99_ms": 7.36600017547607
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 5.43599987030029,
+              "gpu_p95_ms": 6.1729998588562,
+              "gpu_p99_ms": 6.47700023651123
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 5.38700008392334,
+              "gpu_p95_ms": 6.53299999237061,
+              "gpu_p99_ms": 6.71000003814697
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.78599977493286,
+              "gpu_p95_ms": 5.24599981307983,
+              "gpu_p99_ms": 5.73600006103516
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "samples": 720,
+          "gpu_p50_ms": 4.7020001411438,
+          "gpu_p95_ms": 6.27099990844727,
+          "gpu_p99_ms": 6.80399990081787,
+          "gpu_max_ms": 8.74100017547607,
+          "repeat_median_ms": [
+            4.86800003051758,
+            4.30999994277954,
+            4.08900022506714
+          ],
+          "median_of_repeat_medians_ms": 4.30999994277954,
+          "repeat_span_ms": 0.7789998054504403,
+          "wall_p99_ms": 23.853,
+          "wall_max_ms": 55.887,
+          "wall_over_33_33": 1,
+          "wall_over_50": 1,
+          "simulation_cpu_p95_median_ms": 0.364,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 3.6029999256134,
+              "gpu_p95_ms": 6.44999980926514,
+              "gpu_p99_ms": 6.76000022888184
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 4.8439998626709,
+              "gpu_p95_ms": 6.30499982833862,
+              "gpu_p99_ms": 7.01200008392334
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 4.61399984359741,
+              "gpu_p95_ms": 5.88399982452393,
+              "gpu_p99_ms": 6.92899990081787
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.68800020217896,
+              "gpu_p95_ms": 6.1710000038147,
+              "gpu_p99_ms": 6.78800010681152
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "checks": 45,
+      "complete": true,
+      "device": "NVIDIA GeForce RTX 3060",
+      "failures": 0,
+      "fixed_dt": 0.0166666666666667,
+      "fps_cap": 60,
+      "prewarm_all_tiers": false,
+      "renderer": "gl_compatibility",
+      "resolution": "(1280, 720)",
+      "route_frames": 240,
+      "warmup_frames": 90,
+      "raw_report_sha256": "86fcfed6acc429b3c2cc036cd92c429ef54aee2ebb2ff30024c7409613ac5fff",
+      "raw_report_bytes": 83280,
+      "runs": [
+        {
+          "gpu": {
+            "max_ms": 8.6569995880127,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.09700012207031,
+            "p95_ms": 7.26599979400635,
+            "p99_ms": 7.6269998550415,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 0.396,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.226,
+            "p95_ms": 0.321,
+            "p99_ms": 0.36,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 11.5220003128052,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.58799982070923,
+            "p95_ms": 9.62199974060059,
+            "p99_ms": 10.5799999237061,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 68.629,
+            "missing": 0,
+            "over_16_67": 128,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.717,
+            "p95_ms": 19.578,
+            "p99_ms": 21.677,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 10.0030002593994,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.44600009918213,
+            "p95_ms": 8.02299976348877,
+            "p99_ms": 9.63199996948242,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 0.389,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.201,
+            "p95_ms": 0.307,
+            "p99_ms": 0.356,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 12.4399995803833,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.53999996185303,
+            "p95_ms": 9.50300025939941,
+            "p99_ms": 10.4759998321533,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 30.355,
+            "missing": 0,
+            "over_16_67": 138,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.79,
+            "p95_ms": 20.453,
+            "p99_ms": 28.92,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 8.81900024414062,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.90299987792969,
+            "p95_ms": 7.05299997329712,
+            "p99_ms": 8.6870002746582,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 0,
+          "simulation_cpu": {
+            "max_ms": 0.357,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.163,
+            "p95_ms": 0.286,
+            "p99_ms": 0.343,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 12.0729999542236,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.70300006866455,
+            "p95_ms": 9.20699977874756,
+            "p99_ms": 10.9119997024536,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 28.806,
+            "missing": 0,
+            "over_16_67": 129,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.707,
+            "p95_ms": 21.433,
+            "p99_ms": 25.662,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 9.09099960327148,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.91300010681152,
+            "p95_ms": 5.7960000038147,
+            "p99_ms": 8.58699989318848,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 2.142,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.204,
+            "p95_ms": 0.308,
+            "p99_ms": 0.352,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 17.8939990997314,
+            "missing": 0,
+            "over_16_67": 1,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.78700017929077,
+            "p95_ms": 9.16499996185303,
+            "p99_ms": 11.3079996109009,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 54.111,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 2,
+            "over_50": 1,
+            "p50_ms": 16.636,
+            "p95_ms": 21.346,
+            "p99_ms": 24.495,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 10.0670003890991,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.21799993515015,
+            "p95_ms": 8.7790002822876,
+            "p99_ms": 9.19299983978271,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 0.378,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.237,
+            "p95_ms": 0.329,
+            "p99_ms": 0.368,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 12.5279998779297,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.09000015258789,
+            "p95_ms": 9.36200046539307,
+            "p99_ms": 11.5209999084473,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 35.076,
+            "missing": 0,
+            "over_16_67": 156,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 17.273,
+            "p95_ms": 30.159,
+            "p99_ms": 31.53,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 9.11100006103516,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.65700006484985,
+            "p95_ms": 7.52199983596802,
+            "p99_ms": 8.97500038146973,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 1,
+          "simulation_cpu": {
+            "max_ms": 0.341,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.218,
+            "p95_ms": 0.31,
+            "p99_ms": 0.333,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 9.93400001525879,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.94000005722046,
+            "p95_ms": 9.0620002746582,
+            "p99_ms": 9.83300018310547,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 56.8,
+            "missing": 0,
+            "over_16_67": 133,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.807,
+            "p95_ms": 20.471,
+            "p99_ms": 30.339,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 9.29599952697754,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.23699998855591,
+            "p95_ms": 6.1230001449585,
+            "p99_ms": 7.42999982833862,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 13107,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 0.432,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.21,
+            "p95_ms": 0.319,
+            "p99_ms": 0.355,
+            "samples": 240
+          },
+          "snow_slots": 8192,
+          "splash_slots": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 10.8229999542236,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.92399978637695,
+            "p95_ms": 9.33199977874756,
+            "p99_ms": 10.1000003814697,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 32.079,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.726,
+            "p95_ms": 19.665,
+            "p99_ms": 22.428,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 9.14500045776367,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.69700002670288,
+            "p95_ms": 7.78999996185303,
+            "p99_ms": 8.22700023651123,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 1638,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 0.416,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.239,
+            "p95_ms": 0.322,
+            "p99_ms": 0.38,
+            "samples": 240
+          },
+          "snow_slots": 1024,
+          "splash_slots": 768,
+          "tier": 0,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 14.0279998779297,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.21600008010864,
+            "p95_ms": 10.1719999313354,
+            "p99_ms": 12.8269996643066,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 34.155,
+            "missing": 0,
+            "over_16_67": 148,
+            "over_33_33": 2,
+            "over_50": 0,
+            "p50_ms": 17.112,
+            "p95_ms": 29.621,
+            "p99_ms": 32.691,
+            "samples": 240
+          }
+        },
+        {
+          "gpu": {
+            "max_ms": 9.00899982452393,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.41300010681152,
+            "p95_ms": 6.90799999237061,
+            "p99_ms": 8.86699962615967,
+            "samples": 240
+          },
+          "projection_pending_frames": 0,
+          "rain_slots": 6554,
+          "round": 2,
+          "simulation_cpu": {
+            "max_ms": 0.882,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 0.188,
+            "p95_ms": 0.311,
+            "p99_ms": 0.367,
+            "samples": 240
+          },
+          "snow_slots": 4096,
+          "splash_slots": 1728,
+          "tier": 1,
+          "unfocused_frames": 0,
+          "viewport_cpu": {
+            "max_ms": 11.4370002746582,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.83799982070923,
+            "p95_ms": 9.32499980926514,
+            "p99_ms": 10.8100004196167,
+            "samples": 240
+          },
+          "wall": {
+            "max_ms": 89.27,
+            "missing": 0,
+            "over_16_67": 116,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.595,
+            "p95_ms": 20.625,
+            "p99_ms": 30.003,
+            "samples": 240
+          }
+        }
+      ],
+      "tiers": [
+        {
+          "tier": 0,
+          "samples": 720,
+          "gpu_p50_ms": 4.64200019836426,
+          "gpu_p95_ms": 7.66900014877319,
+          "gpu_p99_ms": 8.75699996948242,
+          "gpu_max_ms": 9.14500045776367,
+          "repeat_median_ms": [
+            4.09700012207031,
+            4.65700006484985,
+            4.69700002670288
+          ],
+          "median_of_repeat_medians_ms": 4.65700006484985,
+          "repeat_span_ms": 0.5999999046325701,
+          "wall_p99_ms": 31.079,
+          "wall_max_ms": 68.629,
+          "wall_over_33_33": 4,
+          "wall_over_50": 2,
+          "simulation_cpu_p95_median_ms": 0.321,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 4.45800018310547,
+              "gpu_p95_ms": 5.48199987411499,
+              "gpu_p99_ms": 9.08199977874756
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 5.03999996185303,
+              "gpu_p95_ms": 5.74900007247925,
+              "gpu_p99_ms": 7.39499998092651
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 4.9689998626709,
+              "gpu_p95_ms": 7.8270001411438,
+              "gpu_p99_ms": 8.6569995880127
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.22399997711182,
+              "gpu_p95_ms": 4.56899976730347,
+              "gpu_p99_ms": 4.79899978637695
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "samples": 720,
+          "gpu_p50_ms": 4.14300012588501,
+          "gpu_p95_ms": 7.85799980163574,
+          "gpu_p99_ms": 9.3730001449585,
+          "gpu_max_ms": 10.0030002593994,
+          "repeat_median_ms": [
+            4.44600009918213,
+            3.91300010681152,
+            4.41300010681152
+          ],
+          "median_of_repeat_medians_ms": 4.41300010681152,
+          "repeat_span_ms": 0.5329999923706099,
+          "wall_p99_ms": 28.92,
+          "wall_max_ms": 89.27,
+          "wall_over_33_33": 3,
+          "wall_over_50": 2,
+          "simulation_cpu_p95_median_ms": 0.308,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 4.42199993133545,
+              "gpu_p95_ms": 8.95100021362305,
+              "gpu_p99_ms": 9.63199996948242
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 3.97300004959106,
+              "gpu_p95_ms": 5.18200016021729,
+              "gpu_p99_ms": 5.7960000038147
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 3.94199991226196,
+              "gpu_p95_ms": 7.9539999961853,
+              "gpu_p99_ms": 9.09099960327148
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.45900011062622,
+              "gpu_p95_ms": 6.625,
+              "gpu_p99_ms": 6.88100004196167
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "samples": 720,
+          "gpu_p50_ms": 5.04400014877319,
+          "gpu_p95_ms": 8.42000007629395,
+          "gpu_p99_ms": 8.88899993896484,
+          "gpu_max_ms": 10.0670003890991,
+          "repeat_median_ms": [
+            4.90299987792969,
+            5.21799993515015,
+            5.23699998855591
+          ],
+          "median_of_repeat_medians_ms": 5.21799993515015,
+          "repeat_span_ms": 0.3340001106262198,
+          "wall_p99_ms": 30.841,
+          "wall_max_ms": 35.076,
+          "wall_over_33_33": 1,
+          "wall_over_50": 0,
+          "simulation_cpu_p95_median_ms": 0.319,
+          "segments": [
+            {
+              "segment": 0,
+              "gpu_p50_ms": 5.20900011062622,
+              "gpu_p95_ms": 5.66400003433228,
+              "gpu_p99_ms": 5.68800020217896
+            },
+            {
+              "segment": 1,
+              "gpu_p50_ms": 5.6230001449585,
+              "gpu_p95_ms": 8.82600021362305,
+              "gpu_p99_ms": 9.69200038909912
+            },
+            {
+              "segment": 2,
+              "gpu_p50_ms": 4.76999998092651,
+              "gpu_p95_ms": 5.52699995040894,
+              "gpu_p99_ms": 7.44899988174438
+            },
+            {
+              "segment": 3,
+              "gpu_p50_ms": 4.37599992752075,
+              "gpu_p95_ms": 7.01900005340576,
+              "gpu_p99_ms": 7.96600008010864
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
