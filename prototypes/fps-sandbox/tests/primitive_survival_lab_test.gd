@@ -80,6 +80,24 @@ func _check_first_playable(lab: Node) -> void:
 	_expect(Timber.is_axe("primitive_axe"), "The axe is compatible with the timber system")
 	_expect(survival.craft("primitive_axe") == Craft.Result.MISSING_INGREDIENTS,
 		"The axe cannot be crafted twice from nothing")
+	if merchant != null:
+		_check_stone_trade(lab.get_node("MiningFragments"), bag, merchant.economy())
+
+
+func _check_stone_trade(world: WorldItemField, bag: InventoryContainer, shop: MerchantEconomy) -> void:
+	for drop_id in world.drop_ids():
+		var stack: Dictionary = world.drop_snapshot(drop_id).get("stack", {})
+		if stack.get("item_id", "") != "lab_stone":
+			continue
+		_expect(world.request_pickup(bag, drop_id), "Collect a real stone for trade")
+		if _count(bag, "lab_stone") == 3:
+			break
+	var sale := {"item_id": "lab_stone", "quantity": 3, "buying": false}
+	_expect(shop.execute(sale) == MerchantEconomy.Result.ACCEPTED, "Sell three collected stones")
+	_expect(shop.player_credits() == 9 and _count(bag, "lab_stone") == 0, "Settle the sale once")
+	var purchase := {"item_id": "lab_wood", "quantity": 1, "buying": true}
+	_expect(shop.execute(purchase) == MerchantEconomy.Result.ACCEPTED, "Buy one replacement wood")
+	_expect(shop.player_credits() == 1 and _count(bag, "lab_wood") == 1, "Settle the purchase once")
 
 
 func _check_unarmed(lab: Node) -> void:

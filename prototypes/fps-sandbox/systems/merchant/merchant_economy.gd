@@ -11,8 +11,9 @@ const Bag = preload("res://systems/inventory/inventory_container.gd")
 const Catalog = preload("res://systems/inventory/item_catalog.gd")
 const MerchantCatalog = preload("res://systems/merchant/merchant_catalog.gd")
 
-const FIRST_STOCK_INSTANCE_ID: int = 5001
 const FIRST_TRANSFER_INSTANCE_ID: int = 700000
+# Reserve one ID per possible stock slot below transfers, away from primitive world drops.
+const FIRST_STOCK_INSTANCE_ID: int = FIRST_TRANSFER_INSTANCE_ID - Bag.MAX_SLOTS
 const MAX_CREDITS: int = MerchantCatalog.MAX_CREDITS
 
 enum Result { ACCEPTED, NOT_CONFIGURED, INVALID_REQUEST, NOT_TRADED,
