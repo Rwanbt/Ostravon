@@ -63,7 +63,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 	elif checked.wetness!=previous.wetness or checked.surface_wetness!=previous.surface_wetness:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
 	climate.configure_runoff(checked.runoff,checked.runoff_animation,checked.runoff_strength,checked.runoff_speed,checked.runoff_phase,restore_phase or previous.is_empty() or checked.runoff_phase!=previous.runoff_phase)
-	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase)
+	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase,checked.vegetation_senescence)
 	if restore_phase or previous.is_empty() or not checked.cold_simulation or previous.cold_simulation!=checked.cold_simulation:
 		cold.seed(Vector3(checked.snow_cover,checked.frost_cover,checked.condensation))
 	elif checked.snow_cover!=previous.snow_cover or checked.frost_cover!=previous.frost_cover or checked.condensation!=previous.condensation:

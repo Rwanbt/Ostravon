@@ -10,13 +10,17 @@ uniform float specular=0.5;
 uniform float vegetation_moisture=0.0;
 uniform float vegetation_leaf_detail=0.0;
 uniform float vegetation_leaf_optics=0.0;
+uniform float vegetation_senescence=0.0;
 uniform vec2 vegetation_wind=vec2(0.0);
 uniform float vegetation_phase=0.0;
 varying vec3 terrain_world_position;
 varying float blade_height;
+varying flat float plant_age_seed;
 void vertex(){
 	float height=max(VERTEX.y,0.0);
 	blade_height=height;
+	// Stable per-instance variation, independent of wind, frame and camera.
+	plant_age_seed=cold_hash(floor(MODEL_MATRIX[3].xyz*256.0));
 	float speed=length(vegetation_wind);
 	if(speed>0.0001){
 		vec2 direction=vegetation_wind/speed;
@@ -92,6 +96,27 @@ void fragment(){
 			ROUGHNESS=mix(ROUGHNESS,mix(dry_roughness,0.30+0.12*midrib,film),optics);
 			SPECULAR=mix(SPECULAR,mix(0.36,0.52,film),optics);
 			NORMAL=leaf_surface_normal(normalize(NORMAL),dpdx,dpdy,dhdx*close_detail,dhdy*close_detail);
+			if (vegetation_senescence>0.0) {
+				// Relative age is art-directed, not a calendar or biological simulation.
+				float age=clamp(vegetation_senescence,0.0,1.0);
+				float susceptibility=mix(1.12,0.80,morphology);
+				float local_age=clamp(age*(susceptibility+0.38*(plant_age_seed-0.5)),0.0,1.0);
+				float broad_pattern=0.5+0.5*sin(uv.y*13.0+uv.x*9.0+plant_age_seed*6.283185);
+				float margin=pow(abs(uv.x-0.5)*2.0,2.0);
+				float tip=smoothstep(0.40,1.0,uv.y);
+				float patch=mix(0.5,broad_pattern,close_detail);
+				float stress=local_age*(0.78+0.32*tip+0.18*margin+0.13*patch-0.15*midrib*close_detail);
+				float yellow=smoothstep(0.12,0.59,stress);
+				float dry=smoothstep(0.49,0.94,stress);
+				vec3 ochre=mix(vec3(0.40,0.32,0.075),vec3(0.30,0.25,0.075),morphology);
+				vec3 brown=mix(vec3(0.23,0.12,0.045),vec3(0.15,0.075,0.032),morphology);
+				// Rain wets senescent tissue without restoring its green pigment.
+				vec3 aged=mix(ochre,brown,dry)*mix(0.86,1.07,plant_age_seed)*mix(vec3(1.0),vec3(0.72,0.78,0.67),film);
+				ALBEDO=mix(ALBEDO,aged,yellow*optics);
+				BACKLIGHT=mix(BACKLIGHT,optics*0.52*exp(-optical_depth*vec3(1.9,2.5,4.7))*mix(vec3(1.0),vec3(0.84,0.96,0.88),film)*(1.0-0.65*dry),yellow);
+				ROUGHNESS=mix(ROUGHNESS,mix(0.87,0.40,film),dry*optics);
+				SPECULAR=mix(SPECULAR,mix(0.25,0.46,film),dry*optics);
+			}
 		}
 	}
 	if (dot(cold_cover,cold_cover)>0.0) {

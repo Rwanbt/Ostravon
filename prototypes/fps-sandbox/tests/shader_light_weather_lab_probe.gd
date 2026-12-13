@@ -73,6 +73,8 @@ func _run()->void:
 	panel._widgets.cloud_time.value=930.0
 	_select(panel._widgets.receiver,2)
 	panel._widgets.wetness.value=0.55
+	panel._widgets.vegetation.button_pressed=true
+	panel._widgets.vegetation_senescence.value=0.72
 	_select(panel._widgets.indirect,6)
 	panel._flush()
 	await frames(20)
@@ -110,6 +112,7 @@ func _run()->void:
 	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers and scene.passage_fixtures.active(),"Load through UI")
 	check(is_equal_approx(scene.cinematic.clouds.state().time,930.0),"Saved phase")
 	check(scene.cinematic.clouds.shape_mode==4 and panel._widgets.cloud_shape.get_selected_id()==4,"Saved atmospheric mode")
+	check(is_equal_approx(controller.settings.vegetation_senescence,0.72) and is_equal_approx(panel._widgets.vegetation_senescence.value,0.72),"Saved leaf senescence")
 	await capture("profiles")
 	await panel._capture()
 	var dir:=DirAccess.open(panel._store.directory.path_join("captures"))

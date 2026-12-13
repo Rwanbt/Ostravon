@@ -145,3 +145,7 @@ Forward+ ajoute des arbustes distants jusqu'aux zones de ±512 m, avec un budget
 ### C8.4c — Optique foliaire
 
 Le réglage existant « Végétation réactive » active la réponse optique des feuilles UV2 du dressing affiné : transmission en contre-jour, pigmentation, microrelief des nervures, rugosité sèche/humide. Les tiges et masses lointaines ne reçoivent pas cette transmission fine. La variante PBR continue tient compte des ombres nuageuses ; les ombres natives restent prises en charge. Aucun nouveau champ de profil. Le réglage désactivé restitue le matériau historique ; voir C8.4c pour les comparatifs GPU et les limites de l'approximation.
+
+### C8.4d — Sénescence des feuilles
+
+Dans Shader, activer « Végétation réactive », puis régler « Sénescence des feuilles » de 0 (vert de référence) à 1 (vieillissement marqué). La pluie modifie l'aspect humide sans annuler le vieillissement. Le réglage est sauvegardé dans les profils v14 et les profils v1–v13 sont migrés avec une valeur de 0. Le traitement ne change ni la géométrie ni les tiges et masses lointaines. Il s'agit d'une approximation artistique manuelle, pas d'un cycle de saisons.

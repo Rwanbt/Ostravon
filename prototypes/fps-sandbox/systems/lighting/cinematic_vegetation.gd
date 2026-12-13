@@ -10,6 +10,7 @@ var _animated:=true
 var _wind:=Vector2.ZERO
 var _wet_response:=0.0
 var _enabled:=false
+var _senescence:=0.0
 var _instances:=0
 
 func attach(details:Node3D)->bool:
@@ -33,8 +34,9 @@ func attach(details:Node3D)->bool:
 		_instances+=node.multimesh.instance_count
 	return not _nodes.is_empty()
 
-func configure(enabled:bool,animated:bool,wet_response:float,wind:Vector2,wind_response:float,value:float,restore_phase:bool)->void:
+func configure(enabled:bool,animated:bool,wet_response:float,wind:Vector2,wind_response:float,value:float,restore_phase:bool,senescence:float=0.0)->void:
 	_enabled=enabled
+	_senescence=clampf(senescence,0.0,1.0) if enabled and is_finite(senescence) else 0.0
 	_animated=animated
 	_wet_response=clampf(wet_response,0.0,1.0) if enabled else 0.0
 	_wind=wind*clampf(wind_response,0.0,1.0) if enabled else Vector2.ZERO
@@ -52,8 +54,11 @@ func publish(receivers:RefCounted,moisture:float)->void:
 		var detail:=1.0 if _enabled and base.get_meta("leaf_detail",false) else 0.0
 		for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
 			if local.get_shader_parameter(key)!=detail: local.set_shader_parameter(key,detail)
+		var age:=_senescence*detail
+		if local.get_shader_parameter("vegetation_senescence")!=age: local.set_shader_parameter("vegetation_senescence",age)
 		if receivers!=null and receivers._variants.has(local):
 			var variant:ShaderMaterial=receivers._variants[local]
+			if variant.get_shader_parameter("vegetation_senescence")!=age: variant.set_shader_parameter("vegetation_senescence",age)
 			for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:
 				if variant.get_shader_parameter(key)!=detail: variant.set_shader_parameter(key,detail)
 	for mat in current:
@@ -70,7 +75,7 @@ func tick(delta:float)->bool:
 	return true
 
 func state()->Dictionary:
-	return {"chunks":_nodes.size(),"instances":_instances,"materials":_published.size(),"phase":phase,"moisture":_values.get("vegetation_moisture",0.0),"wind":_wind}
+	return {"chunks":_nodes.size(),"instances":_instances,"materials":_published.size(),"phase":phase,"moisture":_values.get("vegetation_moisture",0.0),"wind":_wind,"senescence":_senescence}
 
 func restore()->void:
 	for node in _nodes:
