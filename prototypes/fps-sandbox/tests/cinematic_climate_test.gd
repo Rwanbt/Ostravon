@@ -31,7 +31,7 @@ func _run()->void:
 	c.tick(-1,0,15,90)
 	check(c.soil==1.0 and c.surfaces==1.0,"Negative delta rejected")
 	var data:=Profile.defaults()
-	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS: data.erase(key)
+	for key in Profile.CLIMATE_FIELDS+Profile.RAIN_FIELDS+Profile.PUDDLE_FIELDS: data.erase(key)
 	var migrated:=Profile.migrate_v1(data)
 	check(not migrated.is_empty() and not migrated.rain_simulation and migrated.surface_wetness==0.0,"Old profile dry defaults")
 	var path:="res://.godot/climate-profile-test-%d"%Time.get_ticks_usec()
@@ -47,5 +47,12 @@ func _run()->void:
 	check(store.save("Old",migrated,true) and is_equal_approx(store.load_profile("Old").surface_wetness,0.4),"Current version write/read")
 	store.remove("Old")
 	DirAccess.remove_absolute(path)
+	var version3:=Profile.defaults()
+	for key in Profile.PUDDLE_FIELDS: version3.erase(key)
+	version3.wetness=0.8
+	var migrated3:=Profile.migrate_v3(version3)
+	check(not migrated3.is_empty() and not migrated3.puddles and is_equal_approx(migrated3.wetness,0.8),"Version 3 migration retains moisture")
+	version3["unknown"]=1
+	check(Profile.migrate_v3(version3).is_empty(),"Reject malformed previous profile")
 	print("CLIMATE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

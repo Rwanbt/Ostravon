@@ -25,6 +25,11 @@ uniform vec2 slope_range = vec2(0.06, 0.32);
 uniform vec2 sand_range = vec2(-0.65, 0.55);
 uniform vec2 grass_range = vec2(-0.2, 1.15);
 uniform float wetness : hint_range(0.0, 1.0) = 0.0;
+// Opt-in shallow-water approximation; no extra texture reads or geometry.
+uniform bool puddles_enabled = false;
+uniform bool puddle_shelter = true;
+uniform float puddle_retention : hint_range(0.0, 1.0) = 0.65;
+uniform float puddle_roughness : hint_range(0.035, 0.25) = 0.075;
 uniform float macro_strength : hint_range(0.0, 1.0) = 0.14;
 // Optional natural breakup of existing automatic transition bands.
 // Painted coverage is unchanged; no new material texture fetches.
@@ -153,4 +158,25 @@ void fragment() {
 	ROUGHNESS = mix(roughness, min(roughness, 0.28), local_wet);
 	METALLIC = metal;
 	AO = occlusion;
+	if (puddles_enabled && puddle_retention > 0.0 && wetness > 0.35) {
+		// World-space micro-depressions are below the mesh resolution. Suppress
+		// standing water on steep slopes and dense grass, rather than flooding hills.
+		float slope = 1.0 - clamp(base_normal.y, 0.0, 1.0);
+		float flatness = 1.0 - smoothstep(0.0015, 0.024, slope);
+		float basin = terrain_noise(p * 0.56 + vec2(47.0, 13.0)) * 0.72
+			+ terrain_noise(p * 1.75 + vec2(8.0, 29.0)) * 0.28;
+		float fill = smoothstep(0.35, 1.0, wetness) * puddle_retention;
+		float level = mix(0.08, 0.61, fill);
+		float edge = max(fwidth(basin), 0.025);
+		float water = (1.0 - smoothstep(level-edge, level+edge, basin))
+			* flatness * (1.0 - weights.w * 0.9) * smoothstep(0.35, 0.55, wetness);
+		// Canopy footprint matches the lab; no standing water under the roof.
+		float shelter = smoothstep(-0.15, 0.25, min(5.0-abs(p.x),2.2-abs(p.y+0.3)));
+		water *= puddle_shelter ? 1.0 - shelter : 1.0;
+		ALBEDO *= mix(1.0, 0.76, water);
+		ROUGHNESS = mix(ROUGHNESS, puddle_roughness, water);
+		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(0.0,1.0,0.0,0.0)).xyz), water));
+		METALLIC = mix(METALLIC, 0.0, water);
+		SPECULAR = mix(0.5, 0.35, water);
+	}
 }
