@@ -15,6 +15,8 @@ const Hybrid = preload("res://systems/character/groom/rendering/scalp_hybrid_lod
 const Layered = preload("res://systems/character/groom/rendering/scalp_layered_preview.gd")
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
 const PickSurface = preload("res://systems/character/groom/anatomy/body_pick_surface.gd")
+const SectionTransport = preload("res://systems/character/groom/curves/reference_section_transport.gd")
+const SheetTransport = preload("res://systems/character/groom/curves/reference_sheet_transport.gd")
 const DenseContact = preload("res://systems/character/groom/rendering/scalp_dense_contact.gd")
 const RestContactStore = preload("res://systems/character/groom/rendering/scalp_rest_contact_store.gd")
 const MAX_CONTACT_REVIEW_ROOTS: int = 3072
@@ -69,6 +71,9 @@ var _coverage_head_inverse := Basis.IDENTITY
 var prepared_cache_path: String = ""
 # Explicit review slot, never read from an avatar profile.
 var rest_contact_cache_path: String = ""
+# Explicit native review only; never loaded from a character profile.
+var reference_sheet_review: bool = false
+var reference_section_review: bool = false
 # Internal one-shot candidate from the bounded avatar worker. Never loaded
 # from a profile or exposed as a general authoring cache.
 var async_source_candidate: Dictionary = {}
@@ -78,6 +83,10 @@ var _source_data: Dictionary = {}
 
 
 func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0, drape_transport: float = 0.0, lock_transport: float = 0.0, dense_contact: bool = false,lock_spread: float = 0.0,part_binding: bool = false,part_density: float = 0.0) -> Dictionary:
+	if reference_sheet_review and reference_section_review:
+		return {}
+	if (reference_sheet_review or reference_section_review) and (not source_only or count>MAX_OFFLINE_CONTACT_ROOTS or lock_transport!=1.0 or lock_spread<=0.0 or clump_strength>0.0 or flyaway>0.0 or lod_level!=FiberLod.REFERENCE or not prepared.get("pin_fractions",{}).is_empty() or prepared.get("curves",{}).size()!=768):
+		return {}
 	if not is_finite(lock_spread) or lock_spread<0.0 or lock_spread>1.0 or (lock_spread>0.0 and lock_transport<=0.0):
 		return {}
 	if not is_finite(part_density) or part_density<0.0 or part_density>1.0 or (part_density>0.0 and not part_binding):
@@ -152,6 +161,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			key.append_array(var_to_bytes(["center_part_binding",true]))
 		if part_density>0.0:
 			key.append_array(var_to_bytes(["part_density",part_density]))
+		if reference_sheet_review:
+			key.append_array(var_to_bytes(["reference_sheet_review_v30",true]))
+		if reference_section_review:
+			key.append_array(var_to_bytes(["reference_section_review_v31_1",true]))
 		if dense_contact:
 			key.append_array(var_to_bytes(["dense_rest_contact",true]))
 		if offline_contact and not rest_contact_cache_path.is_empty():
@@ -305,6 +318,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = IndependentCoils.apply(strands,coil_parents,compact_coils)
 		if strands.is_empty() or strands.coil_accepted==0:
 			return {}
+	if reference_sheet_review or reference_section_review:
+		strands = _sheet_review(body,head,fitted,prepared,samples,strands)
+		if strands.is_empty():
+			return {}
 	if dense_contact:
 		strands = _rest_contact_review(body,head,strands,offline_contact,key)
 		if strands.is_empty():
@@ -324,7 +341,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			return {}
 		mesh_ms = result.surface_mesh_ms
 	for metric: Variant in strands:
-		if str(metric).begins_with("coil_") or str(metric).begins_with("surface_contact_"):
+		if str(metric).begins_with("coil_") or str(metric).begins_with("surface_contact_") or str(metric).begins_with("sheet_"):
 			result[metric] = strands[metric]
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
@@ -512,6 +529,49 @@ static func _build_mesh(strands: Dictionary, samples: Dictionary, labels: Dictio
 ## Review-only: each line is corrected against the actual fitted rest
 ## triangles, before publication and optical baking. Failed solves retain
 ## the original line and are explicitly counted; never imply certification.
+## Evaluate the offline review in the body's anatomical coordinates; the
+## render source is in head skin space. Preserve exact fixed anchor points.
+func _sheet_review(body: MeshInstance3D,head: Transform3D,fitted: Dictionary,prepared: Dictionary,samples: Dictionary,strands: Dictionary) -> Dictionary:
+	var surface := PickSurface.new()
+	if not surface.fit(body) or not surface.is_rest_pose() or not surface.prepare_contacts():
+		return {}
+	var inverse: Transform3D = head.affine_inverse()
+	var local_strands: Dictionary = strands.duplicate()
+	var local_curves: Dictionary = {}
+	for id: int in strands.curves:
+		local_curves[id] = inverse*strands.curves[id]
+	local_strands.curves = local_curves
+	var local_guides: Dictionary = {}
+	for id: int in prepared.curves:
+		local_guides[id] = inverse*prepared.curves[id]
+	var local_samples: Dictionary = samples.duplicate()
+	var normals: PackedVector3Array = samples.normals.duplicate()
+	for i: int in normals.size():
+		normals[i] = (inverse.basis*normals[i]).normalized()
+	local_samples.normals = normals
+	var reviewed: Dictionary = SectionTransport.apply(local_strands,local_samples,fitted.positions,fitted.normals,local_guides,surface) if reference_section_review else SheetTransport.apply(local_strands,local_samples,fitted.positions,fitted.normals,local_guides,surface)
+	if reviewed.is_empty():
+		return {}
+	var result: Dictionary = strands.duplicate()
+	var curves: Dictionary = strands.curves.duplicate()
+	for id: int in reviewed.curves:
+		var old: PackedVector3Array = local_curves[id]
+		var line: PackedVector3Array = reviewed.curves[id]
+		if line==old:
+			continue
+		var posed: PackedVector3Array = strands.curves[id].duplicate()
+		for i: int in range(2,posed.size()):
+			posed[i] += head.basis*(line[i]-old[i])
+		curves[id] = posed
+	result.curves = curves
+	for metric: Variant in reviewed:
+		if str(metric).begins_with("sheet_"):
+			result[metric] = reviewed[metric]
+	result.sheet_review = reference_sheet_review
+	result.sheet_section_review = reference_section_review
+	return result
+
+
 func _rest_contact_review(body: MeshInstance3D,head: Transform3D,strands: Dictionary,offline: bool = false,request_key: PackedByteArray = PackedByteArray()) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var surface := PickSurface.new()

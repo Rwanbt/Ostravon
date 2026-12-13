@@ -45,6 +45,8 @@ func _run() -> void:
 	var shoulder_review: bool = false
 	var dry_contact_audit: bool = false
 	var offline_contact: bool = false
+	var sheet_review: bool = false
+	var section_review: bool = false
 	var rest_cache: String = ""
 	var gravity_generator: String = ""
 	var dry_finish_ab: bool = false
@@ -82,6 +84,8 @@ func _run() -> void:
 		shoulder_review = shoulder_review or arg=="--shoulder-review"
 		dry_contact_audit = dry_contact_audit or arg=="--dry-contact-audit"
 		offline_contact = offline_contact or arg=="--offline-contact"
+		sheet_review = sheet_review or arg=="--sheet-review"
+		section_review = section_review or arg=="--section-review"
 		if arg.begins_with("--rest-cache="):
 			rest_cache = arg.trim_prefix("--rest-cache=")
 		dry_finish_ab = dry_finish_ab or arg=="--dry-finish-ab"
@@ -110,6 +114,12 @@ func _run() -> void:
 		quit(1)
 		return
 	if not rest_cache.is_empty() and (not offline_contact or not rest_cache.is_absolute_path() or rest_cache.begins_with("res://") or rest_cache.begins_with("user://")):
+		quit(1)
+		return
+	if sheet_review and section_review:
+		quit(1)
+		return
+	if (sheet_review or section_review) and (style!="long_straight" or not gravity_drape or guide_count!=768 or lock_strength!=1.0 or lock_spread<=0.0 or count>49152):
 		quit(1)
 		return
 	if offline_contact and (style!="long_straight" or not gravity_drape or lock_strength!=1.0 or lock_spread<=0.0 or count>49152):
@@ -213,6 +223,8 @@ func _run() -> void:
 	lab.reference_part_density = part_density
 	lab.reference_dense_contact = offline_contact
 	backend._scalp_preview.rest_contact_cache_path = rest_cache
+	backend._scalp_preview.reference_sheet_review = sheet_review
+	backend._scalp_preview.reference_section_review = section_review
 	lab.hairline_density_menu.select(2)
 	lab.hairline_taper_menu.select(2)
 	lab.front_band_menu.select(lab.front_band_menu.get_item_index(50))
@@ -263,6 +275,12 @@ func _run() -> void:
 		_finish()
 		return
 	if part_density>0.0 and not expect(backend.fiber_stats.get("surface_part_density",-1.0)==part_density and backend.fiber_stats.get("surface_part_moved",0)>0,"Local part density reaches dense source"):
+		_finish()
+		return
+	if sheet_review and not expect(backend.fiber_stats.get("sheet_review",false) and backend.fiber_stats.get("sheet_changed",0)>0,"Collision-guarded sheet transport reached actual dense source"):
+		_finish()
+		return
+	if section_review and not expect(backend.fiber_stats.get("sheet_section_review",false) and backend.fiber_stats.get("sheet_changed",0)>0,"Section transport reached actual dense source"):
 		_finish()
 		return
 	if offline_contact and not expect(backend.fiber_stats.get("surface_contact_offline",false),"Offline contact stage reached GPU source"):
@@ -416,6 +434,8 @@ func _run() -> void:
 	report["lock_transport"] = lock_strength
 	report["lock_spread"] = lock_spread
 	report["offline_contact"] = offline_contact
+	report["sheet_review"] = sheet_review
+	report["section_review"] = section_review
 	report["rest_cache_requested"] = not rest_cache.is_empty()
 	report["dry_finish"] = dry_finish
 	report["dry_finish_ab"] = dry_finish_ab
