@@ -350,5 +350,5 @@ func _expect_quiet(condition: bool) -> void:
 
 
 func _finish() -> void:
-	print("Merchant test: %d checks, %d failures" % [_checks, _failures])
+	print("Merchant test: %d passed, %d failed" % [_checks - _failures, _failures])
 	quit(1 if _failures > 0 else 0)

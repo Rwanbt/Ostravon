@@ -168,5 +168,5 @@ func _expect(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
-	print("Merchant world lab test: %d checks, %d failures" % [_checks, _failures])
+	print("Merchant world lab test: %d passed, %d failed" % [_checks - _failures, _failures])
 	quit(1 if _failures > 0 else 0)

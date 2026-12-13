@@ -64,7 +64,9 @@ func _scene_for(key: String, variant: int) -> PackedScene:
 func _multimesh_group(parent: Node3D, key: String, scene: PackedScene,
 		placements: Array) -> int:
 	var parts: Array[Dictionary] = []
-	_collect_parts(scene.instantiate(), Transform3D.IDENTITY, parts)
+	var source := scene.instantiate()
+	_collect_parts(source, Transform3D.IDENTITY, parts)
+	source.free()
 	var created := 0
 	for part: Dictionary in parts:
 		var multimesh := MultiMesh.new()
