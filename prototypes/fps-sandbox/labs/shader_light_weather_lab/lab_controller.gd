@@ -1,5 +1,7 @@
 extends RefCounted
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
+const Vegetation=preload("res://systems/lighting/cinematic_vegetation.gd")
+var vegetation:=Vegetation.new()
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
 const Ripples=preload("res://systems/lighting/cinematic_ripples.gd")
 var ripples:=Ripples.new()
@@ -23,6 +25,7 @@ func start(scene:Node3D)->bool:
 	for key in ["normal_strengths","roughness_factors","tile_scales"]:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
+	if not vegetation.attach(scene.details): return false
 	if not rain.start(scene): return false
 	return apply(Profile.defaults())
 
@@ -44,6 +47,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 	elif checked.wetness!=previous.wetness or checked.surface_wetness!=previous.surface_wetness:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
 	climate.configure_runoff(checked.runoff,checked.runoff_animation,checked.runoff_strength,checked.runoff_speed,checked.runoff_phase,restore_phase or previous.is_empty() or checked.runoff_phase!=previous.runoff_phase)
+	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase)
 	_publish_climate()
 	_publish_rain()
 	ripples.configure(checked.puddles and checked.ripples,checked.ripple_animation,checked.rain_rate,checked.ripple_phase,restore_phase or previous.is_empty() or checked.ripple_phase!=previous.ripple_phase)
@@ -108,12 +112,14 @@ func _publish_climate()->void:
 		if material is ShaderMaterial and material.get_shader_parameter("wetness")!=climate.soil:
 			material.set_shader_parameter("wetness",climate.soil)
 	climate.publish(_scene.cloud_receivers,settings.rain_shelter)
+	vegetation.publish(_scene.cloud_receivers,climate.surfaces)
 
 func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
 	rain.tick(delta,_scene.player.first_person_camera.global_position)
 	if ripples.tick(delta): _publish_ripples()
 	climate.tick_runoff(delta)
+	vegetation.tick(delta)
 	if settings.rain_simulation:
 		_climate_elapsed+=delta
 		if _climate_elapsed>=0.1:
@@ -130,6 +136,7 @@ func snapshot()->Dictionary:
 		result.cloud_time=clampf(float(_scene.cinematic.clouds.state().time),0.0,7200.0)
 		result.ripple_phase=ripples.phase
 		result.runoff_phase=climate.runoff_phase
+		result.vegetation_phase=vegetation.phase
 	if not result.is_empty() and result.rain_simulation:
 		result.wetness=climate.soil
 		result.surface_wetness=climate.surfaces
@@ -144,6 +151,7 @@ func _publish_ripples()->void:
 
 func restore()->void:
 	rain.stop()
+	vegetation.restore()
 	climate.restore()
 
 func _publish_rain()->void:

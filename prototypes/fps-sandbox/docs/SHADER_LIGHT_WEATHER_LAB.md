@@ -18,7 +18,7 @@ Le lanceur prépare un runtime isolé par révision Git à partir du projet cour
 - **Météo** : nuages, couverture, qualité de densité, phase et vent, pluie visible, vitesse de chute et visibilité des gouttes, ombres, brumes, diffusion et profondeur.
 - **Shader** : récepteurs natifs/terrain/PBR, ombres progressives expérimentales, humidité du terrain et des surfaces, accumulation/séchage, protection sous abri, variations, anti-répétition, normales, rugosité et répétition des textures.
 - **Rendu** : échantillons des nuages, projection préintégrée, découpage de cuisson, demande HDR. Les diagnostics affichent FPS, temps GPU lorsqu'il est disponible, état du cache et nombre de récepteurs.
-- **Profils** : sauvegarde JSON version 6 (lecture et migration des versions 1 à 5), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
+- **Profils** : sauvegarde JSON version 7 (lecture et migration des versions 1 à 6), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
 
 Les champs numériques associent un curseur à une saisie précise. Les modifications sont regroupées sur 150 ms afin d'éviter une recuisson à chaque événement de glissement. F2 passe du panneau à la navigation FPS ; F2 ou Échap reviennent aux réglages. Les trois boutons de vue permettent de se placer dans le paysage, à l'entrée et dans le sas. La scène de revue FPS historique conserve ses propres raccourcis.
 
@@ -53,3 +53,7 @@ Après intégration de dev (004dae1), préparation d’un nouveau runtime local 
 ### C6.5 — Ruissellement
 
 65 paramètres, profils v6 avec migration v1–v5. Dans Shader, activer le ruissellement, régler l'intensité, la vitesse, l'animation et la phase. Les surfaces doivent être humides ; le toit réduit l'effet. Les réglages s'appliquent aux matériaux architecturaux compatibles et aux ORM adaptés en PBR continu. Les traînées sont une approximation optique : pas de transfert de masse, de drainage ni de gouttes tombant du toit.
+
+### C6.6 — Végétation réactive
+
+70 paramètres, profils v7 migrables depuis v1–v6. Dans Shader, activer la végétation réactive, régler la réponse à l'humidité, la flexion au vent, l'animation et la phase. Les touffes utilisent l'humidité des surfaces et le vecteur de vent existants ; le mouvement reste borné, sans modifier les instances. Le mode PBR continu conserve les paramètres. Effet désactivé par défaut, pas de simulation des arbres, de croissance ou de collision des feuilles.

@@ -1,0 +1,32 @@
+{
+	"checks": 35,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"original_parity_fraction": 0.0,
+	"results": [
+		{
+			"moisture_fraction": 0.0827430555555556,
+			"phase_fraction": 0.113802083333333,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"wind_fraction": 0.129357638888889
+		},
+		{
+			"moisture_fraction": 0.0905034722222222,
+			"phase_fraction": 0.113680555555556,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"wind_fraction": 0.129097222222222
+		}
+	],
+	"vegetation": {
+		"chunks": 41,
+		"instances": 10853,
+		"materials": 2,
+		"moisture": 0.0,
+		"phase": 2.021064,
+		"wind": "(12.0, 0.0)"
+	}
+}

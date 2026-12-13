@@ -1,7 +1,8 @@
 extends RefCounted
 ## Serializable, strictly bounded local review settings. No player preferences.
 const Presets=preload("res://systems/lighting/cinematic_presets.gd")
-const VERSION:=6
+const VERSION:=7
+const VEGETATION_FIELDS=["vegetation","vegetation_animation","vegetation_wet_response","vegetation_wind_response","vegetation_phase"]
 const RUNOFF_FIELDS=["runoff","runoff_animation","runoff_strength","runoff_speed","runoff_phase"]
 const RIPPLE_FIELDS=["ripples","ripple_animation","ripple_phase","ripple_strength"]
 const PUDDLE_FIELDS=["puddles","puddle_retention","puddle_roughness"]
@@ -23,13 +24,14 @@ const FLAGS={
 	"local_fog":["Brumes locales",true],"key_fill":["Modelé lumière / ombre",false],"depth":["Profondeur + SSAO + diffusion",false],
 	"grade":["Étalonnage doux",false],"hdr":["Demander HDR écran",false],
 	"weather_wetness":["Humidité terrain selon météo (manuel)",false],
-	"runoff":["Ruissellement des surfaces",false],"runoff_animation":["Animation du ruissellement",true],"ripples":["Ondulations de pluie",false],"ripple_animation":["Animation des ondulations",true],"puddles":["Flaques (expérimental)",false],"rain_visible":["Pluie visible (3D)",false],"rain_simulation":["Accumulation et séchage",false],"rain_shelter":["Protection par le toit",true],
+	"vegetation":["Végétation réactive",false],"vegetation_animation":["Animation de la végétation",true],"runoff":["Ruissellement des surfaces",false],"runoff_animation":["Animation du ruissellement",true],"ripples":["Ondulations de pluie",false],"ripple_animation":["Animation des ondulations",true],"puddles":["Flaques (expérimental)",false],"rain_visible":["Pluie visible (3D)",false],"rain_simulation":["Accumulation et séchage",false],"rain_shelter":["Protection par le toit",true],
 }
 # Label, minimum, maximum, step, default. Weather ranges come from Presets.
 const NUMBERS={
 	"cloud_time":["Phase de départ (s)",0.0,7200.0,1.0,0.0],"wind_x":["Vent X (m/s)",-20.0,20.0,0.1,7.0],"wind_z":["Vent Z (m/s)",-20.0,20.0,0.1,-3.0],
 	"rain_speed":["Vitesse de chute (m/s)",4.0,12.0,0.25,7.0],"rain_opacity":["Visibilité des gouttes",0.0,1.0,0.05,0.55],
 	"surface_wetness":["Humidité des surfaces",0.0,1.0,0.01,0.0],"rain_rate":["Intensité de pluie (relative)",0.0,1.0,0.01,0.0],"wet_time":["Temps de mouillage (s)",5.0,120.0,1.0,15.0],"dry_time":["Temps de séchage (s)",15.0,600.0,1.0,90.0],
+	"vegetation_wet_response":["Réaction des feuilles à l’humidité",0.0,1.0,0.01,0.8],"vegetation_wind_response":["Flexion au vent",0.0,1.0,0.01,0.65],"vegetation_phase":["Phase de végétation (rad)",0.0,TAU,0.01,0.0],
 	"runoff_strength":["Intensité du ruissellement",0.0,1.0,0.01,0.65],"runoff_speed":["Vitesse du ruissellement (m/s)",0.05,0.8,0.05,0.25],"runoff_phase":["Phase du ruissellement (m)",0.0,8.0,0.01,0.0],
 	"ripple_phase":["Phase des ondulations (s)",0.0,64.0,0.01,0.0],"ripple_strength":["Amplitude des ondulations",0.0,1.0,0.01,0.65],
 	"puddle_retention":["Rétention des flaques",0.0,1.0,0.01,0.65],"puddle_roughness":["Rugosité de l’eau",0.035,0.25,0.005,0.075],
@@ -46,7 +48,7 @@ const COLORS={"sun_color":"Teinte solaire","ambient_color":"Teinte ambiante","fo
 const SECTIONS={
 	"Lumière":["preset","sun_elevation","sun_azimuth","sun_energy","sun_size","sun_color","ambient_energy","ambient_color","key_fill","indirect","exposure","exposure_mode","grade"],
 	"Météo":["clouds","cloud_shape","cloud_coverage","cloud_shadows","cloud_animation","cloud_time","wind_x","wind_z","rain_visible","rain_rate","rain_speed","rain_opacity","local_fog","fog_density","fog_height_density","fog_color","volumetric_density","volumetric_anisotropy","depth"],
-	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","ripples","ripple_animation","ripple_phase","ripple_strength","runoff","runoff_animation","runoff_strength","runoff_speed","runoff_phase","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
+	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","ripples","ripple_animation","ripple_phase","ripple_strength","runoff","runoff_animation","runoff_strength","runoff_speed","runoff_phase","vegetation","vegetation_animation","vegetation_wet_response","vegetation_wind_response","vegetation_phase","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
 	"Rendu":["rain_quality","cloud_steps","cached","projection_strips","hdr"],
 }
 
@@ -109,16 +111,19 @@ static func _migrate(data:Variant,added:Array)->Dictionary:
 	return normalized(result)
 
 static func migrate_v1(data:Variant)->Dictionary:
-	return _migrate(data,CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS)
+	return _migrate(data,CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS)
 
 static func migrate_v2(data:Variant)->Dictionary:
-	return _migrate(data,RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS)
+	return _migrate(data,RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS)
 
 static func migrate_v3(data:Variant)->Dictionary:
-	return _migrate(data,PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS)
+	return _migrate(data,PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS)
 
 static func migrate_v4(data:Variant)->Dictionary:
-	return _migrate(data,RIPPLE_FIELDS+RUNOFF_FIELDS)
+	return _migrate(data,RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS)
 
 static func migrate_v5(data:Variant)->Dictionary:
-	return _migrate(data,RUNOFF_FIELDS)
+	return _migrate(data,RUNOFF_FIELDS+VEGETATION_FIELDS)
+
+static func migrate_v6(data:Variant)->Dictionary:
+	return _migrate(data,VEGETATION_FIELDS)
