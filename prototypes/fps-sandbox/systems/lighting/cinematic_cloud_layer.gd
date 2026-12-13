@@ -20,6 +20,7 @@ var shadows_enabled:=true
 var animation_enabled:=true
 var wind:=WIND
 var render_steps:=16
+var adaptive_sampling_scale:=1.0
 var refined_shape:=false
 var shape_mode:=0
 var _volume_texture:ImageTexture3D
@@ -77,6 +78,7 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 	_material.set_shader_parameter("cloud_thickness_m",THICKNESS)
 	if desktop:
 		_material.set_shader_parameter("cloud_steps",render_steps)
+		_material.set_shader_parameter("cloud_adaptive_sampling_scale",adaptive_sampling_scale)
 		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
 		_material.set_shader_parameter("cloud_volume_shape",shape_mode==2)
 		_material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
@@ -129,6 +131,12 @@ func set_render_steps(value:int)->bool:
 	if value not in [8,12,16,24]: return false
 	render_steps=value
 	if active and _desktop: _material.set_shader_parameter("cloud_steps",value)
+	return true
+
+func set_adaptive_sampling_scale(value:float)->bool:
+	if not is_finite(value) or value<1.0/3.0-0.000001 or value>1.0: return false
+	adaptive_sampling_scale=value
+	if active and _desktop: _material.set_shader_parameter("cloud_adaptive_sampling_scale",value)
 	return true
 
 func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:

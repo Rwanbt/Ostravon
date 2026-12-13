@@ -245,10 +245,12 @@ func state()->Dictionary:
 
 func stop()->void:
 	if not active: return
+	# Stop cloud projection before restoring profiles: at scene exit the sun
+	# may already be detached, so do not reapply cloud world transforms.
+	clouds.stop()
 	set_key_fill_profile(false)
 	set_depth_profile(false)
 	set_soft_grade(false)
-	clouds.stop()
 	_cloud_parent=null
 	if is_instance_valid(_world): _world.environment=_reference
 	if is_instance_valid(_sun):

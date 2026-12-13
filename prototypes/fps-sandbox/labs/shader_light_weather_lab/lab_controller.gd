@@ -1,6 +1,9 @@
 extends RefCounted
 const Budget=preload("res://labs/shader_light_weather_lab/render_budget.gd")
 var capability_changes:Array[String]=[]
+const Adaptive=preload("res://labs/shader_light_weather_lab/adaptive_quality.gd")
+var adaptive:=Adaptive.new()
+var adaptive_values:Dictionary={}
 const Profile=preload("res://labs/shader_light_weather_lab/lab_profile.gd")
 const Cold=preload("res://systems/lighting/cinematic_cold.gd")
 var cold:=Cold.new()
@@ -46,6 +49,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 	if checked.is_empty() or not is_instance_valid(_scene) or not _scene.cinematic.active:
 		last_error="Profil invalide ou scène indisponible."
 		return false
+	if adaptive.enabled and not stop_adaptive(): return false
 	var previous:=settings.duplicate(true)
 	if not _apply(checked,previous) or (restore_phase and not _scene.cinematic.clouds.set_time(checked.cloud_time)):
 		var reason:=last_error
@@ -174,8 +178,53 @@ func tick(delta:float)->void:
 			_climate_elapsed=0.0
 			_publish_climate()
 	var projection=_scene.cinematic.clouds.projection
-	if projection.state().strips!=settings.projection_strips and not projection.state().pending:
-		if not projection.set_strips(settings.projection_strips): last_error="Découpage de projection refusé."
+	var strips:int=adaptive_values.get("projection_strips",settings.projection_strips)
+	if projection.state().strips!=strips and not projection.state().pending:
+		if not projection.set_strips(strips): last_error="Découpage de projection refusé."
+
+func start_adaptive(target:int)->bool:
+	if settings.is_empty() or not is_instance_valid(_scene) or target not in Adaptive.TARGETS: return false
+	if adaptive.enabled and not stop_adaptive(): return false
+	if not adaptive.start(target): return false
+	adaptive_values=Adaptive.effective(settings,2)
+	return true
+
+func stop_adaptive()->bool:
+	if not adaptive.enabled: return true
+	if not _apply_adaptive_values(Adaptive.effective(settings,2)): return _fail("Restauration du budget manuel refusée.")
+	adaptive.stop()
+	adaptive_values.clear()
+	return true
+
+func observe_adaptive(delta:float,gpu_ms:float,valid:bool)->void:
+	if not adaptive.enabled: return
+	var old_tier:=adaptive.tier
+	var next:=adaptive.observe(delta,gpu_ms,valid)
+	if next<0: return
+	var next_values:=Adaptive.effective(settings,next)
+	if next_values==adaptive_values: return
+	if not _apply_adaptive_values(next_values):
+		_apply_adaptive_values(adaptive_values)
+		adaptive.tier=old_tier
+		adaptive.transitions-=1
+		adaptive.reset_window()
+		last_error="Adaptation graphique refusée."
+		return
+	adaptive_values=next_values
+
+func _apply_adaptive_values(values:Dictionary)->bool:
+	# Only the five budget fields are touched. No full profile apply, reseed,
+	# weather time reset, or renderer/lighting mode changes.
+	var clouds=_scene.cinematic.clouds
+	var wind:=Vector2(settings.wind_x,settings.wind_z)
+	if not clouds.set_render_steps(values.cloud_steps): return false
+	if not clouds.set_adaptive_sampling_scale(float(values.cloud_steps)/float(settings.cloud_steps)): return false
+	if not rain.configure(settings.rain_visible,settings.rain_rate,values.rain_quality,wind,settings.rain_speed,settings.rain_opacity,settings.rain_shelter): return false
+	if not snow.configure(settings.snow_visible,settings.snowfall,values.snow_quality,wind,settings.snow_speed,settings.snow_opacity,settings.rain_shelter): return false
+	if not splash.configure(settings.splash_visible,settings.rain_rate,values.splash_quality,effective_soil(),settings.splash_strength,wind,settings.rain_speed,settings.rain_shelter,cold.cover.x if settings.cold_enabled else 0.0,settings.splash_animation,settings.splash_phase,false): return false
+	var projection=clouds.projection
+	if not projection.state().pending and not projection.set_strips(values.projection_strips): return false
+	return true
 
 func snapshot()->Dictionary:
 	var result:=settings.duplicate(true)
@@ -203,6 +252,8 @@ func _publish_ripples()->void:
 		material.set_shader_parameter("puddle_ripple_rate",ripples.rate)
 
 func restore()->void:
+	adaptive.stop()
+	adaptive_values.clear()
 	rain.stop()
 	snow.stop()
 	splash.stop()

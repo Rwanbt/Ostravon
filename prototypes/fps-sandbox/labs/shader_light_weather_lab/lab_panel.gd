@@ -26,6 +26,9 @@ var _unavailable:=false
 var _apply_timer:Timer
 var _readout_clock:=0.0
 var _capture_busy:=false
+var _adaptive_toggle:CheckButton
+var _adaptive_target:OptionButton
+var _adaptive_status:Label
 
 func setup(scene:Node3D,controller:RefCounted)->void:
 	_scene=scene
@@ -85,6 +88,17 @@ func _build_panel()->void:
 		var content:=_tab(section)
 		if section=="Rendu":
 			_label(content,"Budgets de revue · moteur actif",&"MutedLabel")
+			_adaptive_toggle=CheckButton.new()
+			_adaptive_toggle.text="Qualité GPU adaptative"
+			content.add_child(_adaptive_toggle)
+			_adaptive_target=OptionButton.new()
+			for fps in _controller.Adaptive.TARGETS: _adaptive_target.add_item("Cible GPU : %d FPS"%fps,fps)
+			_adaptive_target.select(1)
+			content.add_child(_adaptive_target)
+			_adaptive_status=_label(content,"En jeu uniquement · plafond manuel préservé",&"MutedLabel")
+			_adaptive_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			_adaptive_toggle.toggled.connect(_toggle_adaptive)
+			_adaptive_target.item_selected.connect(_change_adaptive_target)
 			for tier in Budget.NAMES.size(): _button(content,Budget.NAMES[tier],_apply_budget.bind(tier))
 		for key in Profile.SECTIONS[section]: _add_control(content,key)
 	_build_profiles(_tab("Profils"))
@@ -234,6 +248,7 @@ func _flush()->bool:
 	return true
 
 func refresh_from_controller()->void:
+	if is_instance_valid(_adaptive_toggle): _adaptive_toggle.set_pressed_no_signal(_controller.adaptive.enabled)
 	_pending=_controller.settings.duplicate(true)
 	_refresh_widgets(_pending)
 
@@ -265,6 +280,17 @@ func _capability_status(message:String)->String:
 		var spec:Variant=Profile.OPTIONS.get(key,Profile.FLAGS.get(key,Profile.NUMBERS.get(key,[])))
 		labels.append(str(spec[0]) if not spec.is_empty() else key)
 	return message+" Repli moteur : "+", ".join(labels)
+
+func _toggle_adaptive(enabled:bool)->void:
+	if not _flush():
+		_adaptive_toggle.set_pressed_no_signal(_controller.adaptive.enabled)
+		return
+	var ok:bool=_controller.start_adaptive(_adaptive_target.get_selected_id()) if enabled else _controller.stop_adaptive()
+	_adaptive_toggle.set_pressed_no_signal(_controller.adaptive.enabled)
+	_status.text=("Adaptation en jeu · F2 pour tester." if enabled else "Budget manuel restauré.") if ok else _controller.last_error
+
+func _change_adaptive_target(_index:int)->void:
+	if _controller.adaptive.enabled: _toggle_adaptive(true)
 
 func _apply_budget(tier:int)->void:
 	if not _flush(): return
@@ -334,7 +360,8 @@ func _open_folder()->void:
 		_status.text="Impossible d'ouvrir le dossier local."
 
 func _remember_reference()->void:
-	if not _flush(): return
+	if not _flush() or not _controller.stop_adaptive(): return
+	refresh_from_controller()
 	_reference=_controller.snapshot()
 	_showing_reference=false
 	_compare.disabled=false
@@ -342,7 +369,8 @@ func _remember_reference()->void:
 	_status.text="Référence A mémorisée."
 
 func _toggle_reference()->void:
-	if not _flush(): return
+	if not _flush() or not _controller.stop_adaptive(): return
+	refresh_from_controller()
 	if _reference.is_empty(): return
 	if not _showing_reference:
 		_comparison=_controller.snapshot()
@@ -360,6 +388,9 @@ func _reset()->void:
 func _capture()->void:
 	if _capture_busy: return
 	if not _flush(): return
+	# A deterministic capture uses the manual profile.
+	if not _controller.stop_adaptive(): return
+	refresh_from_controller()
 	var folder:=_store.directory.path_join("captures")
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK:
 		_status.text="Dossier de captures inaccessible."
@@ -378,6 +409,7 @@ func _capture()->void:
 func set_editing(enabled:bool)->void:
 	_panel.visible=enabled
 	_play_hint.visible=not enabled
+	if not enabled: _play_hint.text="SHADER, LIGHT & MÉTÉO   ·   F2 / Échap : réglages"
 
 func show_unavailable(message:String)->void:
 	_unavailable=true
@@ -395,6 +427,10 @@ func _process(delta:float)->void:
 	var gpu:=RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	var hdr:Dictionary=_scene.HdrOutput.capabilities(get_window())
 	_metrics.text=RenderingServer.get_current_rendering_method()+" · %d FPS  ·  GPU %s\nCache %s  ·  HDR %s"%[Engine.get_frames_per_second(),"%.2f ms"%gpu if gpu>0.0 else "—",("calcul" if cache.pending else "prêt") if cache.ready else "inactif", "actif" if hdr.get("enabled",false) else "SDR"]
+	if _controller.adaptive.enabled:
+		var a=_controller.adaptive
+		_adaptive_status.text="Pause édition · palier %d/3 · p90 %.2f ms · %d changements"%[a.tier+1,a.p90_ms,a.transitions]
+	else: _adaptive_status.text="En jeu uniquement · plafond manuel préservé"
 	var memory:=MemoryMetrics.engine()
 	_metrics.text+="\nGPU moteur : %s · textures %s · buffers %s"%[MemoryMetrics.display_mib(memory.video_bytes),MemoryMetrics.display_mib(memory.texture_bytes),MemoryMetrics.display_mib(memory.buffer_bytes)]
 	if _scene.extended_cloud_receivers:

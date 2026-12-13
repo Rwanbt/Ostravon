@@ -6,6 +6,7 @@ const MAIN_MENU="res://ui/menus/main_menu.tscn"
 var lab_controller:=Controller.new()
 var lab_panel:CanvasLayer
 var editing:=true
+var _last_adaptive_draw_usec:=0
 
 func _ready()->void:
 	super._ready()
@@ -24,6 +25,7 @@ func _ready()->void:
 	hud.hide()
 	lab_panel.refresh_from_controller()
 	set_editing(true)
+	RenderingServer.frame_post_draw.connect(_observe_adaptive_frame)
 
 func set_editing(enabled:bool)->void:
 	if not landscape_ready: return
@@ -53,7 +55,17 @@ func _process(delta:float)->void:
 	super._process(delta)
 	lab_controller.tick(delta)
 
+func _observe_adaptive_frame()->void:
+	var now:=Time.get_ticks_usec()
+	var delta:=float(now-_last_adaptive_draw_usec)/1000000.0 if _last_adaptive_draw_usec>0 else 0.0
+	_last_adaptive_draw_usec=now
+	if not lab_controller.adaptive.enabled: return
+	# While editing, capturing or unfocused, do not collect evidence.
+	var valid:bool=not editing and get_window().has_focus() and not lab_panel._capture_busy
+	lab_controller.observe_adaptive(delta,RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),valid)
+
 func _exit_tree()->void:
+	if RenderingServer.frame_post_draw.is_connected(_observe_adaptive_frame): RenderingServer.frame_post_draw.disconnect(_observe_adaptive_frame)
 	cloud_receivers.restore()
 	lab_controller.restore()
 	super._exit_tree()
