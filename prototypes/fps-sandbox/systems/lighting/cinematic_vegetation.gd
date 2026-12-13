@@ -46,6 +46,14 @@ func publish(receivers:RefCounted,moisture:float)->void:
 		current.append(local)
 		if receivers!=null and receivers._variants.has(local): current.append(receivers._variants[local])
 	var values:Dictionary={"vegetation_moisture":clampf(moisture,0.0,1.0)*_wet_response,"vegetation_wind":_wind,"vegetation_phase":phase}
+	# Materials without authored leaf coordinates retain the exact old response.
+	for base in _materials:
+		var local:ShaderMaterial=_materials[base]
+		var detail:=1.0 if _enabled and base.get_meta("leaf_detail",false) else 0.0
+		if local.get_shader_parameter("vegetation_leaf_detail")!=detail: local.set_shader_parameter("vegetation_leaf_detail",detail)
+		if receivers!=null and receivers._variants.has(local):
+			var variant:ShaderMaterial=receivers._variants[local]
+			if variant.get_shader_parameter("vegetation_leaf_detail")!=detail: variant.set_shader_parameter("vegetation_leaf_detail",detail)
 	for mat in current:
 		for key in values:
 			if not _published.has(mat) or _values.get(key)!=values[key]: mat.set_shader_parameter(key,values[key])

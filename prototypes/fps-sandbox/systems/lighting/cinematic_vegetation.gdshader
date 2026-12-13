@@ -8,6 +8,7 @@ uniform float roughness=0.92;
 uniform float metallic=0.0;
 uniform float specular=0.5;
 uniform float vegetation_moisture=0.0;
+uniform float vegetation_leaf_detail=0.0;
 uniform vec2 vegetation_wind=vec2(0.0);
 uniform float vegetation_phase=0.0;
 varying vec3 terrain_world_position;
@@ -37,6 +38,19 @@ void fragment(){
 	ROUGHNESS=mix(roughness,min(roughness,0.36),film);
 	METALLIC=metallic;
 	SPECULAR=specular;
+	// UVs are authored per leaf; stems and seed heads use a negative sentinel.
+	// Screen-space filtering removes subpixel venation instead of aliasing.
+	if (vegetation_leaf_detail>0.0 && UV.y>=0.0) {
+		vec2 uv=clamp(UV,vec2(0.0),vec2(1.0));
+		float footprint=max(fwidth(uv.x),fwidth(uv.y));
+		float detail=vegetation_leaf_detail*(1.0-smoothstep(0.035,0.19,footprint));
+		float centre=1.0-smoothstep(0.015,0.065,abs(uv.x-0.5));
+		float ribs=1.0-smoothstep(0.045,0.16,abs(fract(uv.y*8.0-abs(uv.x-0.5)*1.8)-0.5));
+		float edge=smoothstep(0.27,0.5,abs(uv.x-0.5));
+		float variation=0.5+0.5*sin(uv.y*13.0+uv.x*7.0);
+		ALBEDO*=mix(vec3(1.0),vec3(0.94,1.04,0.91)*(0.91+0.18*centre+0.07*ribs+0.09*variation-0.08*edge),detail);
+		ROUGHNESS=mix(ROUGHNESS,mix(0.76,0.34,film)+0.08*edge,detail);
+	}
 	if (dot(cold_cover,cold_cover)>0.0) {
 		vec3 m=cold_masks(terrain_world_position,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));
 		ALBEDO=cold_albedo(ALBEDO,m);

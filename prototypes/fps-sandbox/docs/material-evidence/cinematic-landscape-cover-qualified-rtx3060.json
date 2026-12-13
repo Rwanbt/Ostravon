@@ -1,0 +1,73 @@
+{
+	"checks": 33,
+	"cover": [
+		{
+			"case": "cover_0",
+			"changed_fraction": 0.00578125,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 60,
+					"cover": false,
+					"p50_ms": 5.6230001449585,
+					"p95_ms": 5.94099998474121
+				},
+				{
+					"count": 60,
+					"cover": true,
+					"p50_ms": 6.43900012969971,
+					"p95_ms": 7.02699995040894
+				},
+				{
+					"count": 60,
+					"cover": false,
+					"p50_ms": 6.27199983596802,
+					"p95_ms": 6.39200019836426
+				}
+			]
+		},
+		{
+			"case": "cover_1",
+			"changed_fraction": 0.0163541666666667,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 60,
+					"cover": false,
+					"p50_ms": 6.54899978637695,
+					"p95_ms": 7.36899995803833
+				},
+				{
+					"count": 60,
+					"cover": true,
+					"p50_ms": 6.30299997329712,
+					"p95_ms": 6.3899998664856
+				},
+				{
+					"count": 60,
+					"cover": false,
+					"p50_ms": 6.13100004196167,
+					"p95_ms": 7.34100008010864
+				}
+			]
+		}
+	],
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"far_batches": 243,
+	"far_count": 5315,
+	"leaf": [
+		{
+			"changed_fraction": 0.0401736111111111,
+			"receiver": 0,
+			"restored_fraction": 0.0
+		},
+		{
+			"changed_fraction": 0.0399652777777778,
+			"receiver": 2,
+			"restored_fraction": 0.0
+		}
+	],
+	"placement_max_error_m": 0.00000667089295802725,
+	"placement_samples": 1163
+}

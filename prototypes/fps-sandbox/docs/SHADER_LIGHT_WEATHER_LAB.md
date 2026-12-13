@@ -137,3 +137,7 @@ Le paysage de revue utilise par défaut le maillage affiné de 172400 triangles 
 ### C8.4a — Végétation et détails naturels
 
 Sur Forward+, le laboratoire utilise quatre morphologies végétales et une distribution spatiale plus dense (43431 éléments), avec 649 rochers. Mobile et Compatibility conservent le dressing léger. Les réglages Végétation réactive, vent, humidité, phase et récepteurs PBR restent les mêmes ; aucun champ de profil supplémentaire. La densité et les deux niveaux géométriques sont fixes dans le monde pour cette itération. Les anciennes instances restent disponibles pour le banc A/B/A. La qualification de coût sur appareils modestes et l'extension du couvert lointain restent ouvertes.
+
+### C8.4b — Couvert distant et matériau des feuilles
+
+Forward+ ajoute des arbustes distants jusqu'aux zones de ±512 m, avec un budget fixe. Dans Shader, activer « Végétation réactive » pour bénéficier des nervures et variations de rugosité des feuilles en plus du vent et de l'humidité. Les anciens matériaux sans UV dédiées et le repli Mobile/Compatibility sont préservés. Le couvert est actuellement statique en distance ; le prochain lot traite les LOD dynamiques et les coûts en déplacement.

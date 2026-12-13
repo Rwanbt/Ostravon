@@ -138,7 +138,9 @@ static func build_legacy()->Node3D:
 ## popping or physics objects. A shared material retains the weather adapter.
 const GRASS_LIMIT:=65000
 const ROCK_LIMIT:=1400
-const BATCH_LIMIT:=320
+const BATCH_LIMIT:=580
+const FAR_LIMIT:=12000
+const FAR_TRIANGLE_LIMIT:=450000
 const GRASS_TRIANGLE_LIMIT:=5000000
 
 static func _noise(seed:int,frequency:float)->FastNoiseLite:
@@ -171,6 +173,7 @@ static func _scrub_mesh(near:bool)->ArrayMesh:
 		var side:=Vector3(-axis.z,0,axis.x)
 		for k in [base-side*0.003,tip,base+side*0.003]:
 			st.set_color(Color(0.19,0.14,0.073))
+			st.set_uv(Vector2(-1,-1))
 			st.add_vertex(k)
 		for row in (3 if near else 2):
 			var t:=0.30+float(row)*0.27
@@ -187,6 +190,7 @@ static func _scrub_mesh(near:bool)->ArrayMesh:
 					var c:=shade*(0.78 if j==1 else 1.0)
 					c.a=1.0
 					st.set_color(c)
+					st.set_uv([Vector2(0.5,0),Vector2(0,0.48),Vector2(0.5,0.48),Vector2(1,0.48),Vector2(0.5,1)][j])
 					st.add_vertex(points[j])
 	st.generate_normals()
 	return st.commit()
@@ -227,6 +231,7 @@ static func _meadow_mesh(species:int,near:bool)->ArrayMesh:
 			for index in ([0,3,1,1,3,4,1,4,2,2,4,5] if near else [0,3,2,2,3,5]):
 				# Retain a tapered but non-degenerate tip and per-half normals.
 				st.set_color(Color(shades[index].r,shades[index].g,shades[index].b,1.0))
+				st.set_uv(Vector2(float(index%3)*0.5,float(j+index/3)/float(segments)))
 				st.add_vertex(rows[index])
 		# Two taller stems with small crossed, tapered seed heads.
 		if species==1 and near and i<2:
@@ -235,22 +240,25 @@ static func _meadow_mesh(species:int,near:bool)->ArrayMesh:
 			var seed_color:=Color(0.29,0.26,0.12)
 			for p in [base-side*0.0025,stalk,base+side*0.0025]:
 				st.set_color(Color(0.17,0.19,0.065))
+				st.set_uv(Vector2(-1,-1))
 				st.add_vertex(p)
 			for cross_axis in [side,axis]:
 				var mid:=stalk.lerp(top,0.46)
 				for p in [stalk,mid-cross_axis*0.008,top,stalk,top,mid+cross_axis*0.008]:
 					st.set_color(seed_color)
+					st.set_uv(Vector2(-1,-1))
 					st.add_vertex(p)
 	st.generate_normals()
 	return st.commit()
 
 ## Deterministic plan separated from material loading for CPU qualification.
-static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Callable())->bool:
+static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Callable(),far_cover:bool=true)->bool:
 	if not is_instance_valid(root) or rock==null or root.get_child_count()!=0: return false
 	var grass:=StandardMaterial3D.new()
 	grass.vertex_color_use_as_albedo=true
 	grass.cull_mode=BaseMaterial3D.CULL_DISABLED
 	grass.roughness=0.92
+	grass.set_meta("leaf_detail",true)
 	var habitat:=_noise(13781,0.045)
 	var local:=_noise(71837,0.19)
 	var species_field:=_noise(53119,0.024)
@@ -336,11 +344,92 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 		if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
 		_instances(root,label,mesh,rock,transforms,colors)
 		rock_count+=transforms.size()
+	var far:=_populate_far(root,grass,_distant_scrub_mesh(),inspect_batch) if far_cover else Vector2i.ZERO
+	root.set_meta("far_count",far.x)
+	root.set_meta("far_triangles",far.y)
+	root.set_meta("near_grass_count",grass_count)
+	grass_count+=far.x
+	grass_triangles+=far.y
 	root.set_meta("grass_count",grass_count)
 	root.set_meta("species_counts",counts)
 	root.set_meta("grass_triangles",grass_triangles)
 	root.set_meta("rock_count",rock_count)
-	return grass_count>0 and grass_count<=GRASS_LIMIT and grass_triangles<=GRASS_TRIANGLE_LIMIT and rock_count<=ROCK_LIMIT and root.get_child_count()<=BATCH_LIMIT
+	return grass_count>0 and grass_count<=GRASS_LIMIT and grass_triangles<=GRASS_TRIANGLE_LIMIT and rock_count<=ROCK_LIMIT and root.get_child_count()<=BATCH_LIMIT and far.x<=FAR_LIMIT and far.y<=FAR_TRIANGLE_LIMIT
+
+## Compact canopy masses for the far band. Four irregular overlapping lobes
+## approximate foliage at sub-leaf screen sizes, rather than vanishing cards.
+## Each lobe has 20 triangles; no transparent overdraw or extra materials.
+static func _distant_scrub_mesh()->ArrayMesh:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=820311
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for lobe in 4:
+		var angle:=float(lobe)*TAU/4.0+rng.randf_range(-0.2,0.2)
+		var axis:=Vector3(cos(angle),0,sin(angle))
+		var centre:=axis*rng.randf_range(0.13,0.23)+Vector3.UP*rng.randf_range(0.18,0.24)
+		var radius:=rng.randf_range(0.23,0.34)
+		var height:=centre.y
+		var rings:Array[Vector3]=[]
+		for row in 2:
+			for j in 5:
+				var a:=TAU*float(j)/5.0+float(row)*0.28+angle
+				var radial:=radius*rng.randf_range(0.83,1.12)*(1.0 if row==0 else 0.79)
+				rings.append(centre+Vector3(cos(a)*radial,height*(-0.40 if row==0 else 0.43),sin(a)*radial))
+		var vertices:Array[Vector3]=[centre-Vector3.UP*height,centre+Vector3.UP*height*1.35]
+		vertices.append_array(rings)
+		var shade:=Color(0.085,0.145,0.049).lerp(Color(0.18,0.22,0.083),rng.randf()*0.72)
+		for j in 5:
+			var a:=2+j
+			var b:=2+(j+1)%5
+			var c:=7+j
+			var d:=7+(j+1)%5
+			for index in [0,b,a,a,b,c,b,d,c,c,d,1]:
+				var v:=vertices[index]
+				var tone:=shade*lerpf(0.66,1.18,clampf(v.y/0.55,0.0,1.0))
+				st.set_color(Color(tone.r,tone.g,tone.b,1.0))
+				st.set_uv(Vector2(-1,-1))
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+## Sparse scrub colonies extend the grassland into the valley shoulders.
+## Independent seed domain, rectangular exclusion matches the near grid.
+## Fixed 64m batches and simple geometry; no camera-dependent switching.
+static func _populate_far(root:Node3D,material:StandardMaterial3D,mesh:ArrayMesh,inspect_batch:Callable)->Vector2i:
+	var habitat:=_noise(87131,0.012)
+	var patch:=_noise(91521,0.055)
+	var total:=0
+	var triangles:=0
+	for cz in range(-8,8):
+		for cx in range(-8,8):
+			var rng:=RandomNumberGenerator.new()
+			rng.seed=341171+(cx+100)*7919+(cz+100)*104729
+			var transforms:Array[Transform3D]=[]
+			var colors:Array[Color]=[]
+			for iz in 11:
+				for ix in 11:
+					var x:=cx*64.0+(float(ix)+rng.randf_range(0.08,0.92))*64.0/11.0
+					var z:=cz*64.0+(float(iz)+rng.randf_range(0.08,0.92))*64.0/11.0
+					var edge:=Vector2(maxf(maxf(-104.0-x,x-104.0),0.0),maxf(maxf(-120.0-z,z-72.0),0.0)).length()
+					if edge<=0.0: continue
+					var h:=Terrain.surface_height_at(x,z)
+					var n:=Terrain.normal_at(x,z)
+					var climate:=habitat.get_noise_2d(x,z)*0.74+patch.get_noise_2d(x,z)*0.26
+					var probability:=smoothstep(0.0,22.0,edge)*smoothstep(0.80,0.96,n.y)*(1.0-smoothstep(85.0,145.0,h))*smoothstep(-0.33,0.36,climate)*0.82
+					if rng.randf()>probability: continue
+					var scale:=rng.randf_range(1.6,3.8)
+					var basis:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3(scale,scale*rng.randf_range(0.65,0.95),scale))
+					transforms.append(Transform3D(basis,Vector3(x,h-0.025,z)))
+					var shade:=rng.randf_range(0.72,1.02)
+					colors.append(Color(shade,shade*rng.randf_range(0.93,1.03),shade*rng.randf_range(0.76,0.99)))
+			if transforms.is_empty(): continue
+			var label:="Grass_Far_%d_%d"%[cx,cz]
+			if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
+			_instances(root,label,mesh,material,transforms,colors)
+			total+=transforms.size()
+			triangles+=transforms.size()*mesh.surface_get_array_len(0)/3
+	return Vector2i(total,triangles)
 
 static func uses_refined_dressing(renderer:String)->bool:
 	return renderer=="forward_plus"

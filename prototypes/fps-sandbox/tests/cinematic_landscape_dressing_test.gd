@@ -12,6 +12,8 @@ var samples:=0
 var max_error:=0.0
 var validated_meshes:Dictionary={}
 var geometry_valid:=true
+var uv_valid:=true
+var far_samples:=0
 func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh:ArrayMesh,repeat:bool)->void:
 	var digest:=HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
@@ -26,6 +28,10 @@ func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh
 		var arrays:=mesh.surface_get_arrays(0)
 		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+		uv_valid=uv_valid and uv.size()==vertices.size()
+		for coordinate in uv:
+			uv_valid=uv_valid and coordinate.is_finite() and (coordinate==Vector2(-1,-1) or (coordinate.x>=0 and coordinate.x<=1 and coordinate.y>=0 and coordinate.y<=1))
 		geometry_valid=geometry_valid and vertices.size()==normals.size() and vertices.size()%3==0
 		for i in range(0,vertices.size(),3):
 			geometry_valid=geometry_valid and (vertices[i+1]-vertices[i]).cross(vertices[i+2]-vertices[i]).length_squared()>1.0e-18
@@ -39,6 +45,9 @@ func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh
 		grounded=grounded and error<0.0002
 		clear=clear and (absf(p.x)>10.0 or absf(p.z)>13.0)
 		samples+=1
+		if label.begins_with("Grass_Far_"):
+			far_samples+=1
+			clear=clear and (p.x < -104 or p.x > 104 or p.z < -120 or p.z > 72)
 func _initialize()->void: _run.call_deferred()
 func check(ok:bool,label:String)->void:
 	checks+=1
@@ -70,12 +79,14 @@ func _run()->void:
 	check(grounded and clear,"Ground contact and clear pad")
 	check(mesh_valid,"One shared weather-compatible vegetation material")
 	check(a.get_meta("grass_triangles")<=Details.GRASS_TRIANGLE_LIMIT,"Bounded full geometry")
-	check(geometry_valid and validated_meshes.size()==8,"Eight finite nondegenerate plant meshes")
+	check(geometry_valid and validated_meshes.size()==9,"Nine finite nondegenerate plant meshes")
+	check(uv_valid,"Finite leaf UVs and stem sentinel")
+	check(a.get_meta("near_grass_count")==43431 and a.get_meta("far_count")>=1000 and a.get_meta("far_count")<=Details.FAR_LIMIT and far_samples>100,"Preserved near cover and bounded distant colonies")
 	check(Details.uses_refined_dressing("forward_plus") and not Details.uses_refined_dressing("mobile") and not Details.uses_refined_dressing("gl_compatibility"),"Reduced backends retain legacy dressing")
 	var adapter:=Vegetation.new()
 	check(adapter.attach(a) and adapter.state().instances==grass_count,"All species attached to weather adapter")
 	adapter.restore()
-	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," samples=",samples," max_error=",max_error)
+	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," far=",a.get_meta("far_count")," far_triangles=",a.get_meta("far_triangles")," samples=",samples," max_error=",max_error)
 	a.free()
 	b.free()
 	print("Landscape dressing: %d passed, %d failed"%[checks-failures,failures])
