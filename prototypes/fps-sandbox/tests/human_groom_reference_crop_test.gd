@@ -77,6 +77,9 @@ func _verify(body: MeshInstance3D,fitted: Dictionary,ids: Array[int],scale: floa
 	var top_count: int = 0
 	var forward_count: int = 0
 	var raised_count: int = 0
+	var left_count: int = 0
+	var right_count: int = 0
+	var curved_count: int = 0
 	var side_count: int = 0
 	var down_count: int = 0
 	var top_min: float = INF
@@ -102,11 +105,15 @@ func _verify(body: MeshInstance3D,fitted: Dictionary,ids: Array[int],scale: floa
 			var displacement: Vector3 = frame.basis*(points[-1]-points[1])
 			forward_count += int(displacement.z>0.015*scale)
 			raised_count += int((frame.basis*(points[-1]-points[-2])).dot(frame.basis.y)>0.0)
+			left_count += int(displacement.x< -0.003*scale)
+			right_count += int(displacement.x>0.003*scale)
+			var middle: int = points.size()/2
+			curved_count += int((points[middle]-points[1]).angle_to(points[-1]-points[middle])>deg_to_rad(12.0))
 		elif weight<0.01:
 			side_count += 1
 			side_min = minf(side_min,length)
 			side_max = maxf(side_max,length)
-			expect(length>=0.004*scale and length<=0.017*scale,"Tapered short zone")
+			expect(length>=0.0055*scale and length<=0.027*scale,"Fuller tapered short zone")
 			down_count += int((frame.basis*(points[-1]-points[1])).y<0.0)
 		for i: int in range(1,points.size()):
 			var a: Vector3 = frame*points[i-1]
@@ -120,10 +127,11 @@ func _verify(body: MeshInstance3D,fitted: Dictionary,ids: Array[int],scale: floa
 					reliable += 1
 					inward += int(contact.signed_distance< -0.002)
 	expect(top_count>10 and side_count>30 and top_max-top_min>0.004 and side_max-side_min>0.004,"Distinct variable lengths on actual scalp")
-	expect(forward_count>=top_count*0.8 and raised_count>=top_count*0.75,"Forward top and raised tips")
+	expect(forward_count>=top_count*0.8 and raised_count>=top_count*0.05 and raised_count<=top_count*0.5,"Forward top with minority raised tips")
+	expect(left_count>=top_count*0.1 and right_count>=top_count*0.1 and curved_count>=top_count*0.5,"Fan direction and curved locks")
 	expect(down_count>=side_count*0.8,"Short side/nape gravity direction")
 	expect(crossings==0 and inward==0 and reliable>0,"No observed free segment crossings or inward >2mm")
-	print("CROP top=",top_count," forward=",forward_count," raised=",raised_count," top_mm=",top_min*1000.0,"..",top_max*1000.0," side=",side_count," down=",down_count," side_mm=",side_min*1000.0,"..",side_max*1000.0," crossings=",crossings," inward=",inward," reliable=",reliable)
+	print("CROP top=",top_count," forward=",forward_count," raised=",raised_count," left=",left_count," right=",right_count," curved=",curved_count," top_mm=",top_min*1000.0,"..",top_max*1000.0," side=",side_count," down=",down_count," side_mm=",side_min*1000.0,"..",side_max*1000.0," crossings=",crossings," inward=",inward," reliable=",reliable)
 
 func expect(ok: bool,message: String) -> bool:
 	checks += 1

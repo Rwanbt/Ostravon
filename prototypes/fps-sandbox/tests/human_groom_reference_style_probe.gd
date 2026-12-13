@@ -29,12 +29,23 @@ func _run() -> void:
 		return
 	var style: String = "crop"
 	var count: int = 49152
+	var guide_count: int = 384
+	var look: bool = false
+	var fast: bool = false
+	var drape: bool = false
+	var compact: bool = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--style="):
 			style = arg.trim_prefix("--style=")
+		if arg.begins_with("--guides="):
+			guide_count = int(arg.trim_prefix("--guides="))
 		if arg.begins_with("--count="):
 			count = int(arg.trim_prefix("--count="))
-	if not style in ["crop","side_part","baseline"] or not count in [18432,49152,98304]:
+		look = look or arg=="--look"
+		fast = fast or arg=="--fast"
+		drape = drape or arg=="--drape"
+		compact = compact or arg=="--compact"
+	if not style in ["crop","side_part","curtains","afro","bob","long_straight","wavy","curly","baseline"] or not count in [18432,49152,98304] or not guide_count in [384,768] or (compact and (style!="afro" or drape)):
 		quit(1)
 		return
 	root.size = Vector2i(1600,1000)
@@ -46,14 +57,14 @@ func _run() -> void:
 		_finish()
 		return
 	var backend = lab.backend
-	var ids: Array[int] = Distribution.select(backend._neutral_roots.positions,384)
+	var ids: Array[int] = Distribution.select(backend._neutral_roots.positions,guide_count)
 	var generator: Script = load("res://systems/character/groom/curves/"+("anatomical_groom" if style=="baseline" else "reference_"+style)+".gd")
-	if not expect(generator!=null and ids.size()==384,"Reference generator and canonical roots"):
+	if not expect(generator!=null and ids.size()==guide_count,"Reference generator and canonical roots"):
 		_finish()
 		return
 	var started: int = Time.get_ticks_usec()
 	var curves: Dictionary = generator.generate(backend.fitted,ids,0.045,0,{"sweep":0.65,"front_lift_m":0.008,"hairline_flow":0.5}) if style=="baseline" else generator.generate(backend.fitted,ids,1.0)
-	if not expect(curves.size()==ids.size(),"Generate 384 real guides"):
+	if not expect(curves.size()==ids.size(),"Generate all requested real guides"):
 		_finish()
 		return
 	var corrected: Dictionary = Clearance.correct(backend.fitted,curves,lab.pick_surface)
@@ -61,7 +72,9 @@ func _run() -> void:
 		_finish()
 		return
 	var guides := Set.new()
-	if not expect(guides.replace_batch(corrected),"Valid editable document"):
+	var parameters: Dictionary = Set.DEFAULT_PARAMETERS.duplicate()
+	parameters["profile"] = {"curtains":2,"afro":9,"wavy":2,"curly":4}.get(style,0)
+	if not expect(guides.set_parameters(parameters) and guides.replace_batch(corrected),"Valid editable document"):
 		_finish()
 		return
 	lab.identity.groom.curves = guides
@@ -74,16 +87,17 @@ func _run() -> void:
 	var before: Dictionary = lab.identity.groom.to_dictionary()
 	lab.volume_toggle.button_pressed = true
 	lab.anatomical_toggle.button_pressed = true
-	lab.flow_toggle.button_pressed = true
+	lab.flow_toggle.button_pressed = not drape and style not in ["afro","curly"]
+	lab.reference_drape_transport = 1.0 if drape else 0.0
 	lab.hairline_density_menu.select(2)
 	lab.hairline_taper_menu.select(2)
 	lab.front_band_menu.select(lab.front_band_menu.get_item_index(50))
 	lab.hairline_irregularity_menu.select(lab.hairline_irregularity_menu.get_item_index(100))
-	lab.micro_strength.value = 25
+	lab.micro_strength.value = 15 if style in ["afro","curly"] else 35
 	lab.micro_flyaway.value = 20
 	lab.fiber_count_menu.select(lab.fiber_count_menu.get_item_index(count/768))
 	lab.fiber_width_menu.select(0)
-	lab.fiber_lod_menu.select(11)
+	lab.fiber_lod_menu.select(15 if compact else 11)
 	lab.fiber_filter_menu.select(2)
 	started = Time.get_ticks_usec()
 	lab.fiber_toggle.button_pressed = true
@@ -91,11 +105,19 @@ func _run() -> void:
 	if not expect(is_instance_valid(backend._ribbon_node) and backend.fiber_stats.get("fibers",0)==count and backend.fiber_stats.get("surface_omitted",-1)==0,"Exact dense GPU source"):
 		_finish()
 		return
-	backend.set_hair_settings({"color":Color("#4b3022"),"melanin":0.55,"redness":0.18})
+	var pigment: Color = Color("#241b17") if style=="afro" else Color("#4b3022")
+	backend.set_hair_settings({"color":pigment,"melanin":0.55,"redness":0.18})
 	lab.scalp_coverage_menu.select(4)
 	lab.scalp_coverage_menu.item_selected.emit(4)
 	lab.hair_lighting.apply(1,false)
-	backend.set_hair_occlusion(0.5)
+	if look:
+		backend.set_hair_settings({"primary_strength":0.88,"secondary_strength":0.45,"primary_roughness":0.19,"secondary_roughness":0.32,"transmission":0.18,"variation":0.8})
+		backend.set_advanced_hair_settings({"root_darkening":0.24,"tip_lightening":0.10,"ambient_fill":0.01})
+		lab.hair_lighting.apply(3,false)
+		backend.set_optical_hdr(true)
+		backend.set_hair_occlusion(0.32)
+	else:
+		backend.set_hair_occlusion(0.5)
 	var v: SubViewport = lab.preview.viewport
 	lab.preview.container.stretch = false
 	v.size = SIZE
@@ -110,15 +132,26 @@ func _run() -> void:
 	var bounds := AABB(fitted[0],Vector3.ZERO)
 	for point: Vector3 in fitted:
 		bounds = bounds.expand(point)
-	lab.preview.frame(backend.body.to_global(bounds.get_center()-Vector3(0,0.055,0)),0.56,false)
+	var offset: float = 0.055
+	var distance: float = 0.56
+	if style=="long_straight":
+		offset = 0.23
+		distance = 1.10
+	elif style in ["wavy","curly","bob","curtains"]:
+		offset = 0.11
+		distance = 0.78
+	lab.preview.frame(backend.body.to_global(bounds.get_center()-Vector3(0,offset,0)),distance,false)
 	backend.node.hide()
 	var skin: ShaderMaterial = backend._skin_surface
 	var bare: ShaderMaterial = Coverage.material()
 	var rows: Array[Dictionary] = []
-	for name: String in ["Front","Left","Back","Top"]:
+	for name: String in (["Front","Left"] if fast else ["Front","Left","Back","Top"]):
 		lab.preview.view(name)
 		lab.preview.camera.force_update_transform()
 		var stem: String = name.to_lower()
+		if fast:
+			await _image(stem)
+			continue
 		backend.fiber_node.hide()
 		backend.body.material_override = bare
 		var mask: Dictionary = Coverage.mask_pixels(await _image(stem+"-mask"))
@@ -134,7 +167,7 @@ func _run() -> void:
 		backend.body.material_override = skin
 		rows.append({"view":name,"coverage":Metrics.measure(geometry,mask.scalp)})
 	expect(lab.identity.groom.to_dictionary()==before,"Author document unchanged")
-	var report: Dictionary = {"style":style,"count":count,"guide_ms":guide_ms,"build_ms":build_ms,"radius_m":guides.parameters().fiber_radius_m,"stats":backend.fiber_stats,"views":rows,"adapter":RenderingServer.get_video_adapter_name()}
+	var report: Dictionary = {"style":style,"guide_count":guide_count,"count":count,"look":look,"fast":fast,"drape":drape,"compact":compact,"guide_ms":guide_ms,"build_ms":build_ms,"radius_m":guides.parameters().fiber_radius_m,"stats":backend.fiber_stats,"views":rows,"adapter":RenderingServer.get_video_adapter_name()}
 	var f: FileAccess = FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	if expect(f!=null,"Write report"):
 		f.store_string(JSON.stringify(report,"\t"))

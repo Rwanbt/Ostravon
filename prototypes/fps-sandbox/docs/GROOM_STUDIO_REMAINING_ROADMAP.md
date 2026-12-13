@@ -89,3 +89,8 @@ Voir [GROOM_STUDIO_P1_ADVANCED_LIBRARY.md](GROOM_STUDIO_P1_ADVANCED_LIBRARY.md) 
 ### Réorientation artistique — huit portraits approuvés
 
 La première bibliothèque P1 est refusée visuellement. Les huit nouvelles cibles (parité 4 hommes/4 femmes) et les deux premiers prototypes sont détaillés dans [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md). Aucun prototype accepté visuellement ni ajouté au créateur ; priorité à la reconstruction de chaque silhouette.
+
+
+### P1 — huit géométries de référence et transport distal
+
+Voir [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md), deuxième cycle. Les huit prototypes sont maintenant définis, non exposés au créateur. Le transport des longueurs et la génération directe des 768 racines corrigent deux causes d'écartement des mèches ; validation CPU ciblée et captures Forward+ de diagnostic. Fidélité des silhouettes, mèches/boucles et réponse optique encore insuffisantes, aucune validation artistique. Garder les réglages expérimentaux opt-in et mesurer ensuite le coût réel en jeu avant intégration.

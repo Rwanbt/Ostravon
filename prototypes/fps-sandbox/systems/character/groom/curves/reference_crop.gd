@@ -26,11 +26,11 @@ static func generate(fitted: Dictionary,ids: Array[int],scale: float = 1.0) -> D
 
 ## Blend across the upper temples, never assign a hard horizontal cut line.
 static func top_weight(q: Vector3,normal: Vector3) -> float:
-	var crown: float = smoothstep(0.18,0.65,normal.y)*smoothstep(0.18,0.68,q.y)
+	var crown: float = smoothstep(-0.02,0.72,normal.y)*smoothstep(-0.02,0.70,q.y)
 	# The fringe must originate at the anterior hairline as well as the
 	# horizontal crown. Otherwise a disconnected long crest leaves a buzzed
 	# forehead strip. Blend out before the temples.
-	var frontal: float = smoothstep(0.24,0.68,q.z)*(1.0-smoothstep(0.48,0.85,absf(q.x)))*smoothstep(-0.15,0.30,q.y)
+	var frontal: float = smoothstep(0.18,0.68,q.z)*(1.0-smoothstep(0.38,0.98,absf(q.x)))*smoothstep(-0.25,0.30,q.y)
 	return maxf(crown,frontal)
 
 static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: float) -> PackedVector3Array:
@@ -42,9 +42,10 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 	# Broad coherent clusters plus a small independent tip variation.
 	var cluster: float = sin(q.x*10.0+q.z*3.1)*cos(q.z*7.0-q.x*2.7)
 	var variation: float = rng.randf_range(-1.0,1.0)
-	var side_length: float = lerpf(0.0045,0.015,smoothstep(-0.88,0.62,q.y))
+	# Low taper, not a shaved upper-side strip.
+	var side_length: float = lerpf(0.0065,0.025,smoothstep(-0.88,0.55,q.y))
 	side_length *= 1.0+0.07*cluster+0.03*variation
-	var top_length: float = 0.055+0.007*cluster+0.0025*variation
+	var top_length: float = 0.055+0.008*cluster+0.0015*variation
 	var length: float = lerpf(side_length,top_length,top)*scale
 	var segments: int = maxi(4,ceili(length/0.004))
 	var first: float = minf(Anatomical.ROOT_EDGE,length/4.0)
@@ -53,7 +54,10 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 	var inverse: Basis = frame.transposed()
 	var previous: Vector3 = frame.y
 	var position: Vector3 = root+frame.y*first
-	var phase: float = rng.randf_range(0.0,TAU)
+	var phase: float = rng.randf_range(-0.3,0.3)
+	var fan: float = smoothstep(-0.25,0.85,q.z)
+	var lock_phase: float = q.x*7.0+q.z*5.0
+	var ridge: float = sin(lock_phase)
 	for i: int in range(1,segments):
 		var u: float = float(i)/float(segments-1)
 		var support: Vector4 = field.support(position)
@@ -61,12 +65,12 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 		var confidence: float = smoothstep(0.05,0.65,sampled.length())
 		var normal: Vector3 = frame.y
 		if confidence>0.0:
-			normal = frame.y.lerp(sampled.normalized(),confidence*(1.0-0.65*top)).normalized()
-		# Forward/diagonal flow, with neighboring roots sharing cluster
-		# shape. A loose bend and raised terminal tips avoid a flat cap.
-		var diagonal: float = 0.54+0.28*cluster+0.08*sin(TAU*u+phase)
-		var forward := Vector3(diagonal,-0.16,1.0)
-		var fall := Vector3(0.08*q.x,-1.0,0.16)
+			normal = frame.y.lerp(sampled.normalized(),confidence*(1.0-0.35*top)).normalized()
+		# Fan from crown into the front, then roll each correlated lock
+		# across its neighbors. Do not orient every tip to one diagonal.
+		var diagonal: float = lerpf(q.x*0.85,0.42+q.x*0.24,fan)+0.49*cluster+0.42*sin(TAU*u+lock_phase+phase)
+		var forward := Vector3(diagonal,-0.12,lerpf(0.48,1.0,fan)+0.17*ridge)
+		var fall := Vector3(0.13*q.x,-0.83,0.42+0.18*cluster)
 		var heading: Vector3 = fall.lerp(forward,top)
 		var tangent: Vector3 = heading.slide(normal)
 		if tangent.length_squared()<0.000001:
@@ -74,10 +78,12 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 		if tangent.length_squared()<0.000001:
 			tangent = frame.x
 		tangent = tangent.normalized()
-		var base_lift: float = lerpf(0.10,0.26,top)
-		var bend: float = top*(0.17*sin(TAU*u+cluster*1.6)+0.05*sin(TAU*u+phase))
-		var tip_lift: float = top*(0.13+0.10*cluster+0.05*variation)*smoothstep(0.58,1.0,u)
-		var lift: float = maxf(0.06,base_lift+bend+tip_lift)
+		var arch: float = sin(PI*u)
+		var base_lift: float = lerpf(0.20,0.24+(0.30+0.18*ridge)*arch,top)
+		var bend: float = top*(0.26*sin(TAU*u+lock_phase)+0.05*sin(TAU*u+phase))
+		# Most locks settle toward the scalp; a minority flick upward.
+		var tip_lift: float = top*(-0.40+0.49*cluster+0.08*variation)*smoothstep(0.53,1.0,u)
+		var lift: float = clampf(base_lift+bend+tip_lift,-0.33,0.88)
 		var desired: Vector3 = (tangent+normal*lift).normalized()
 		if confidence>0.01:
 			var unit: Vector3 = sampled.normalized()

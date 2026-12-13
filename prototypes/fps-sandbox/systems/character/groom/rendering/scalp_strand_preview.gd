@@ -69,7 +69,9 @@ var _source_token: int = 0
 var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> Dictionary:
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0, drape_transport: float = 0.0) -> Dictionary:
+	if not is_finite(drape_transport) or drape_transport<0.0 or drape_transport>1.0 or (drape_transport>0.0 and (flow_strength>0.0 or not coil_parents.is_empty() or compact_coils)):
+		return {}
 	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only) or (compact_coils and coil_parents.is_empty()):
 		return {}
 	if coil_parents.size()>768:
@@ -119,11 +121,15 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			key.append_array(var_to_bytes(["front_band_bias",front_band_bias]))
 		if hairline_irregularity>0.0:
 			key.append_array(var_to_bytes(["hairline_irregularity",hairline_irregularity]))
+		if drape_transport>0.0:
+			key.append_array(var_to_bytes(["drape_transport",drape_transport]))
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
 			evaluate_key = var_to_bytes([head,morphs])
 			expand_key = var_to_bytes([fitted.positions,fitted.normals,neutral.normals,prepared.curves,prepared.pin_fractions,flow_strength,labels,regional_taper])
+			if drape_transport>0.0:
+				expand_key.append_array(var_to_bytes(["drape_transport",drape_transport]))
 			clump_key = var_to_bytes([clump_strength,clump_radius_m,flyaway])
 	var key_ms: float = (Time.get_ticks_usec()-started)/1000.0
 	if sample_hit and not key.is_empty() and key==_last_key:
@@ -163,7 +169,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	# cached authoring diagnostics or mesh are accepted from disk.
 	var disk_key := PackedByteArray()
 	var disk_at: int = Time.get_ticks_usec()
-	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0:
+	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0 and drape_transport==0.0:
 		disk_key = PreparedStore.key_for(mesh,morphs,key)
 		var loaded: Dictionary = PreparedStore.load_slot(prepared_cache_path,disk_key)
 		if not loaded.is_empty() and loaded.source.curves.size()==count and loaded.source.radius==radius and loaded.source.visual_scale==visual_scale:
@@ -219,7 +225,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if flow_strength>0.0:
 			base_strands = FlowExpansion.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,candidate_weights,{"strength":flow_strength,"labels":labels,"regional_taper":regional_taper})
 		else:
-			base_strands = Strands.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,{"regional_taper":regional_taper})
+			base_strands = Strands.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,{"regional_taper":regional_taper,"drape_transport":drape_transport})
 	if base_strands.is_empty():
 		return {}
 	var strands: Dictionary = base_strands
@@ -274,6 +280,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	result.surface_front_band_count = samples.get("front_band_count",0)
 	result.surface_front_dense_count = samples.front_dense_count
 	result.surface_regional_taper = regional_taper
+	if drape_transport>0.0:
+		result.surface_drape_transport = drape_transport
 	var anterior_count: int = 0
 	for weight: float in samples.hairline_weights:
 		anterior_count += int(weight>=0.5)

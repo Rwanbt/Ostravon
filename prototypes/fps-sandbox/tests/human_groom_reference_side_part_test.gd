@@ -70,6 +70,9 @@ func _assess(fitted: Dictionary, ids: Array[int], surface: Surface, scale: float
 	var top_length: float = 0.0
 	var side_length: float = 0.0
 	var top_lift: float = 0.0
+	var top_lift_min: float = INF
+	var top_lift_max: float = 0.0
+	var curved_count: int = 0
 	var main_count: int = 0
 	var main_lateral: float = 0.0
 	var main_back: float = 0.0
@@ -105,6 +108,10 @@ func _assess(fitted: Dictionary, ids: Array[int], surface: Surface, scale: float
 			top_count += 1
 			top_length += arc
 			top_lift += lift
+			top_lift_min = minf(top_lift_min,lift)
+			top_lift_max = maxf(top_lift_max,lift)
+			var middle: int = line.size()/2
+			curved_count += int((line[middle]-line[1]).angle_to(line[-1]-line[middle])>deg_to_rad(12.0))
 			valid = valid and arc>=0.062*scale and arc<=0.100001*scale
 			var displacement: Vector3 = transform.basis*line[-1]
 			if region.lane< -0.8:
@@ -117,10 +124,11 @@ func _assess(fitted: Dictionary, ids: Array[int], surface: Surface, scale: float
 		if region.top<=0.01:
 			side_count += 1
 			side_length += arc
-			valid = valid and arc>=0.011999*scale and arc<=0.026*scale
+			valid = valid and arc>=0.011999*scale and arc<=0.033*scale
 	expect(valid and max_knots<=Set.MAX_POINTS and max_error<=0.000002,"Canonical local curve/length contract")
 	expect(top_count>20 and side_count>20 and top_length/maxi(1,top_count)>side_length/maxi(1,side_count)*2.8,"Distinct tapered regional lengths")
 	expect(top_lift/maxi(1,top_count)>0.009*scale,"Lifted sculpted top")
+	expect(top_lift_max-top_lift_min>0.008*scale and curved_count>=top_count*0.5,"Varied lifted arches and curved locks")
 	expect(main_count>10 and small_count>5 and main_lateral/maxi(1,main_count)< -0.012*scale and main_back<0.0 and small_lateral>0.0,"Opposed lateral part flow and swept-back main top")
 	expect(crossings==0 and inward==0,"No observed free segment crossing or reliable inward >2mm on sampled guides")
 	print("SIDE_PART ",name," scale=",scale," roots=",ids.size()," top=",top_count," sides=",side_count," mean_top_mm=",top_length/maxi(1,top_count)*1000.0," mean_side_mm=",side_length/maxi(1,side_count)*1000.0," lift_mm=",top_lift/maxi(1,top_count)*1000.0," main_count=",main_count," main_x_mm=",main_lateral/maxi(1,main_count)*1000.0," main_z_mm=",main_back/maxi(1,main_count)*1000.0," small_count=",small_count," small_x_mm=",small_lateral/maxi(1,small_count)*1000.0," knots=",max_knots," edge_error_um=",max_error*1e6," crossings=",crossings," inward=",inward," ms=",(Time.get_ticks_usec()-started)/1000.0)
