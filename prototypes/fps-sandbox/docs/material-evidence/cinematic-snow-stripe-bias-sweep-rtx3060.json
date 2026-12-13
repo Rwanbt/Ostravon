@@ -1,0 +1,9 @@
+{
+	"checks": 16,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"original_bias": 0.025000000372529,
+	"original_normal_bias": 0.0799999982118607,
+	"resolution": "(1280, 720)",
+	"restore": 0.0
+}

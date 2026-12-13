@@ -56,6 +56,16 @@ func _run()->void:
 	check(scene.editing and not scene.controls.is_captured(),"Editing releases FPS input")
 	check(panel._widgets.size()==Profile.defaults().size(),"Every profile field has a control")
 	await capture("light")
+	for tier in [0,2,1]:
+		var button:Button
+		for node in panel._tabs.find_children("*","Button",true,false):
+			if node.text==["Économique","Équilibré","Cinématique"][tier]: button=node
+		check(button!=null,"Budget button")
+		if button!=null: button.pressed.emit()
+		await frames(6)
+		check(controller.settings.cloud_steps==[8,16,24][tier] and controller.settings.splash_quality==[16,24,32][tier],"Budget applies via UI")
+	panel._reset()
+	await frames(10)
 	panel._remember_reference()
 	panel._widgets.sun_energy.value=1.3
 	_select(panel._widgets.cloud_shape,2)
@@ -70,6 +80,10 @@ func _run()->void:
 	check(scene.cinematic.clouds.shape_mode==2 and scene.extended_cloud_receivers,"Volume and PBR")
 	check(scene.cinematic.clouds.projection.state().ready,"Projection ready")
 	check(scene.local_bounce.active(),"Local bounce")
+	_select(panel._widgets.indirect,8)
+	panel._flush()
+	await frames(12)
+	check(scene.indirect_mode==8 and scene.passage_fixtures.active(),"Spatial lighting through UI")
 	var terrain:ShaderMaterial=scene.terrain.get_node("Landscape").material_override
 	check(is_equal_approx(float(terrain.get_shader_parameter("wetness")),0.55),"Wetness")
 	check(panel._widgets.cloud_shape.get_selected_id()==2 and panel._widgets.receiver.get_selected_id()==2 and not panel._widgets.cloud_animation.button_pressed,"Visible widgets agree with applied profile")
@@ -85,15 +99,15 @@ func _run()->void:
 	check(panel._store.names()==["Test couvert"],"Save through UI")
 	panel._toggle_reference()
 	await frames(10)
-	check(is_equal_approx(scene.sun.light_energy,1.85) and not scene.extended_cloud_receivers,"A reference")
+	check(is_equal_approx(scene.sun.light_energy,1.85) and not scene.extended_cloud_receivers and not scene.passage_fixtures.active(),"A reference")
 	panel._toggle_reference()
 	await frames(10)
-	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers,"B variant")
+	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers and scene.passage_fixtures.active(),"B variant")
 	panel._reset()
 	check(not scene.extended_cloud_receivers and scene.indirect_mode==0,"Reset")
 	panel._load_selected()
 	await frames(12)
-	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers,"Load through UI")
+	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers and scene.passage_fixtures.active(),"Load through UI")
 	check(is_equal_approx(scene.cinematic.clouds.state().time,930.0),"Saved phase")
 	await capture("profiles")
 	await panel._capture()

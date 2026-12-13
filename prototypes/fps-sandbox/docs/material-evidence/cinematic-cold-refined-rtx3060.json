@@ -1,0 +1,50 @@
+{
+	"checks": 62,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"frost_cover": 0.694515824317932,
+	"results": [
+		{
+			"condensation_fraction": 0.67234375,
+			"frost_fraction": 0.674635416666667,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"shelter_fraction": 0.000208333333333333,
+			"snow_fraction": 0.617534722222222,
+			"view": 0
+		},
+		{
+			"condensation_fraction": 0.739583333333333,
+			"frost_fraction": 0.612413194444444,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"shelter_fraction": 0.0752430555555555,
+			"snow_fraction": 0.191076388888889,
+			"view": 1
+		},
+		{
+			"condensation_fraction": 0.677378472222222,
+			"frost_fraction": 0.680138888888889,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"shelter_fraction": 0.000190972222222222,
+			"snow_fraction": 0.620104166666667,
+			"view": 0
+		},
+		{
+			"condensation_fraction": 0.753871527777778,
+			"frost_fraction": 0.616111111111111,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"shelter_fraction": 0.0815798611111111,
+			"snow_fraction": 0.191076388888889,
+			"view": 1
+		}
+	],
+	"snow_cover": 0.632120549678802,
+	"synchronized_materials": 32
+}

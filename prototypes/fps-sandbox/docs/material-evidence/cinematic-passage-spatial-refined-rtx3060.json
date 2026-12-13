@@ -1,0 +1,457 @@
+{
+	"checks": 113,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"rows": [
+		{
+			"case": "w0_p0",
+			"changed_fraction": 0.324774305555556,
+			"legacy_delta_fraction": 0.289131944444444,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.150146156549454,
+							"joint": 0.251563618996816,
+							"sky_visibility": 1.0,
+							"target": 0.150146150588989,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.166713640093803,
+							"joint": 0.346609545543088,
+							"sky_visibility": 1.0,
+							"target": 0.166713645458221,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.150959059596062,
+							"joint": 0.384502948393831,
+							"sky_visibility": 1.0,
+							"target": 0.150959061384201,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.137737736105919,
+							"joint": 0.251563618996816,
+							"sky_visibility": 0.625,
+							"target": 0.137737741470337,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.15074959397316,
+							"joint": 0.346609545543088,
+							"sky_visibility": 0.4375,
+							"target": 0.150749590396881,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.132551863789558,
+							"joint": 0.384502948393831,
+							"sky_visibility": 0.21875,
+							"target": 0.132551866769791,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		},
+		{
+			"case": "w1_p0",
+			"changed_fraction": 0.274305555555556,
+			"legacy_delta_fraction": 0.261909722222222,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.110752522945404,
+							"joint": 0.604921366938287,
+							"sky_visibility": 1.0,
+							"target": 0.11075252532959,
+							"transmission": 0.604921366938287,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0935265868902206,
+							"joint": 0.588580950933484,
+							"sky_visibility": 1.0,
+							"target": 0.0935265874862671,
+							"transmission": 0.588580950933484,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0722019672393799,
+							"joint": 0.510559086875861,
+							"sky_visibility": 1.0,
+							"target": 0.0722019636631012,
+							"transmission": 0.510559086875861,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.0929476916790009,
+							"joint": 0.604921366938287,
+							"sky_visibility": 0.625,
+							"target": 0.0929476928710938,
+							"transmission": 0.604921366938287,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0706197619438171,
+							"joint": 0.588580950933484,
+							"sky_visibility": 0.4375,
+							"target": 0.070619760453701,
+							"transmission": 0.588580950933484,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.04542126506567,
+							"joint": 0.510559086875861,
+							"sky_visibility": 0.21875,
+							"target": 0.0454212653636932,
+							"transmission": 0.510559086875861,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		},
+		{
+			"case": "w2_p0",
+			"changed_fraction": 0.312170138888889,
+			"legacy_delta_fraction": 0.318680555555556,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.0243629198521376,
+							"joint": 0.0,
+							"sky_visibility": 1.0,
+							"target": 0.0243629193305969,
+							"transmission": 1.0,
+							"visible": 0.0
+						},
+						{
+							"energy": 0.0996204614639282,
+							"joint": 0.666666666666667,
+							"sky_visibility": 1.0,
+							"target": 0.0996204587817192,
+							"transmission": 1.0,
+							"visible": 0.666666666666667
+						},
+						{
+							"energy": 0.0196991376578808,
+							"joint": 0.0,
+							"sky_visibility": 1.0,
+							"target": 0.0196991370618343,
+							"transmission": 1.0,
+							"visible": 0.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.0152268251404166,
+							"joint": 0.0,
+							"sky_visibility": 0.625,
+							"target": 0.0152268254756928,
+							"transmission": 1.0,
+							"visible": 0.0
+						},
+						{
+							"energy": 0.0881276279687881,
+							"joint": 0.666666666666667,
+							"sky_visibility": 0.4375,
+							"target": 0.0881276303529739,
+							"transmission": 1.0,
+							"visible": 0.666666666666667
+						},
+						{
+							"energy": 0.0043091862462461,
+							"joint": 0.0,
+							"sky_visibility": 0.21875,
+							"target": 0.00430918607860804,
+							"transmission": 1.0,
+							"visible": 0.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		},
+		{
+			"case": "w0_p1",
+			"changed_fraction": 0.686701388888889,
+			"legacy_delta_fraction": 0.592239583333333,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.150146156549454,
+							"joint": 0.251563618996816,
+							"sky_visibility": 1.0,
+							"target": 0.150146150588989,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.166713640093803,
+							"joint": 0.346609545543088,
+							"sky_visibility": 1.0,
+							"target": 0.166713645458221,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.150959059596062,
+							"joint": 0.384502948393831,
+							"sky_visibility": 1.0,
+							"target": 0.150959061384201,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.137737736105919,
+							"joint": 0.251563618996816,
+							"sky_visibility": 0.625,
+							"target": 0.137737741470337,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.15074959397316,
+							"joint": 0.346609545543088,
+							"sky_visibility": 0.4375,
+							"target": 0.150749590396881,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.132551863789558,
+							"joint": 0.384502948393831,
+							"sky_visibility": 0.21875,
+							"target": 0.132551866769791,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		},
+		{
+			"case": "w1_p1",
+			"changed_fraction": 0.666128472222222,
+			"legacy_delta_fraction": 0.579461805555556,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.110752522945404,
+							"joint": 0.604921366938287,
+							"sky_visibility": 1.0,
+							"target": 0.11075252532959,
+							"transmission": 0.604921366938287,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0935265868902206,
+							"joint": 0.588580950933484,
+							"sky_visibility": 1.0,
+							"target": 0.0935265874862671,
+							"transmission": 0.588580950933484,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0722019672393799,
+							"joint": 0.510559086875861,
+							"sky_visibility": 1.0,
+							"target": 0.0722019636631012,
+							"transmission": 0.510559086875861,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.0929476916790009,
+							"joint": 0.604921366938287,
+							"sky_visibility": 0.625,
+							"target": 0.0929476928710938,
+							"transmission": 0.604921366938287,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.0706197619438171,
+							"joint": 0.588580950933484,
+							"sky_visibility": 0.4375,
+							"target": 0.070619760453701,
+							"transmission": 0.588580950933484,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.04542126506567,
+							"joint": 0.510559086875861,
+							"sky_visibility": 0.21875,
+							"target": 0.0454212653636932,
+							"transmission": 0.510559086875861,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		},
+		{
+			"case": "w0_p2",
+			"changed_fraction": 0.00295138888888889,
+			"legacy_delta_fraction": 0.0025,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"samples": [
+				{
+					"mode": 0,
+					"patches": []
+				},
+				{
+					"mode": 6,
+					"patches": [
+						{
+							"energy": 0.150146156549454,
+							"joint": 0.251563618996816,
+							"sky_visibility": 1.0,
+							"target": 0.150146150588989,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.166713640093803,
+							"joint": 0.346609545543088,
+							"sky_visibility": 1.0,
+							"target": 0.166713645458221,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.150959059596062,
+							"joint": 0.384502948393831,
+							"sky_visibility": 1.0,
+							"target": 0.150959061384201,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 8,
+					"patches": [
+						{
+							"energy": 0.137737736105919,
+							"joint": 0.251563618996816,
+							"sky_visibility": 0.625,
+							"target": 0.137737741470337,
+							"transmission": 0.251563618996816,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.15074959397316,
+							"joint": 0.346609545543088,
+							"sky_visibility": 0.4375,
+							"target": 0.150749590396881,
+							"transmission": 0.346609545543088,
+							"visible": 1.0
+						},
+						{
+							"energy": 0.132551863789558,
+							"joint": 0.384502948393831,
+							"sky_visibility": 0.21875,
+							"target": 0.132551866769791,
+							"transmission": 0.384502948393831,
+							"visible": 1.0
+						}
+					]
+				},
+				{
+					"mode": 0,
+					"patches": []
+				}
+			]
+		}
+	]
+}

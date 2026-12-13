@@ -1,0 +1,84 @@
+{
+	"checks": 45,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"live": {
+		"callback_connected": true,
+		"focused_frames": 0,
+		"harness_p90_ms": 5.65899991989136,
+		"harness_samples": 480,
+		"harness_tier": 2,
+		"harness_transitions": 0,
+		"p90_ms": 0.0,
+		"tier": 2,
+		"transitions": 0
+	},
+	"recovered_fraction": 0.0,
+	"renderer": "forward_plus",
+	"results": [
+		{
+			"cloud_sampling_scale": 0.666666666666667,
+			"p90_ms": 25.0,
+			"rain_capacity": 8192,
+			"snow_capacity": 8192,
+			"splash_capacity": 1728,
+			"stage": "middle",
+			"tier": 1,
+			"values": {
+				"cloud_steps": 16,
+				"projection_strips": 2,
+				"rain_quality": 8192,
+				"snow_quality": 8192,
+				"splash_quality": 24
+			}
+		},
+		{
+			"cloud_sampling_scale": 0.333333333333333,
+			"p90_ms": 25.0,
+			"rain_capacity": 2048,
+			"snow_capacity": 2048,
+			"splash_capacity": 768,
+			"stage": "low",
+			"tier": 0,
+			"values": {
+				"cloud_steps": 8,
+				"projection_strips": 4,
+				"rain_quality": 2048,
+				"snow_quality": 2048,
+				"splash_quality": 16
+			}
+		},
+		{
+			"cloud_sampling_scale": 0.666666666666667,
+			"p90_ms": 6.0,
+			"rain_capacity": 8192,
+			"snow_capacity": 8192,
+			"splash_capacity": 1728,
+			"stage": "recover_middle",
+			"tier": 1,
+			"values": {
+				"cloud_steps": 16,
+				"projection_strips": 2,
+				"rain_quality": 8192,
+				"snow_quality": 8192,
+				"splash_quality": 24
+			}
+		},
+		{
+			"cloud_sampling_scale": 1.0,
+			"p90_ms": 6.0,
+			"rain_capacity": 16384,
+			"snow_capacity": 16384,
+			"splash_capacity": 3072,
+			"stage": "recover_manual",
+			"tier": 2,
+			"values": {
+				"cloud_steps": 24,
+				"projection_strips": 1,
+				"rain_quality": 16384,
+				"snow_quality": 16384,
+				"splash_quality": 32
+			}
+		}
+	]
+}

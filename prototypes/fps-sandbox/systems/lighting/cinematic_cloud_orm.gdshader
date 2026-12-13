@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://systems/lighting/cinematic_cold.gdshaderinc"
 #include "res://systems/materials/architecture/climate_wetness.gdshaderinc"
 
 // Limited to opaque, single-layer ORM materials in the review scene.
@@ -78,6 +79,13 @@ void fragment() {
 		ALBEDO*=response.x;
 		ROUGHNESS=response.y;
 		NORMAL_MAP_DEPTH*=response.z;
+	}
+	if (dot(cold_cover,cold_cover)>0.0) {
+		vec3 m=cold_masks((INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));
+		ALBEDO=cold_albedo(ALBEDO,m);
+		ROUGHNESS=cold_roughness(ROUGHNESS,m);
+		METALLIC*=1.0-max(m.x,m.y*0.7);
+		NORMAL_MAP_DEPTH*=1.0-0.65*m.x;
 	}
 }
 

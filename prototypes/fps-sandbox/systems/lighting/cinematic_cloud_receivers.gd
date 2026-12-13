@@ -31,7 +31,16 @@ func _plain_standard(base:StandardMaterial3D,grass:bool)->bool:
 func _variant(base:Material,grass:bool)->ShaderMaterial:
 	if _variants.has(base): return _variants[base]
 	var result:=ShaderMaterial.new()
-	if base is ShaderMaterial and base.shader!=null and base.shader.resource_path in SUPPORTED:
+	if grass and base is ShaderMaterial and base.shader!=null and base.shader.resource_path=="res://systems/lighting/cinematic_vegetation.gdshader":
+		var source:Shader=base.shader
+		if not _shaders.has(source):
+			var shader:=Shader.new()
+			shader.code=source.code+"\n#include \""+INCLUDE+"\"\n"
+			_shaders[source]=shader
+		result.shader=_shaders[source]
+		for uniform in source.get_shader_uniform_list():
+			result.set_shader_parameter(uniform.name,base.get_shader_parameter(uniform.name))
+	elif base is ShaderMaterial and base.shader!=null and base.shader.resource_path in SUPPORTED:
 		var source:Shader=base.shader
 		if not _shaders.has(source):
 			var code:=source.code

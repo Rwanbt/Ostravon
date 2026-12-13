@@ -1,0 +1,1734 @@
+{
+	"checkpoints": [
+		{
+			"driver": {
+				"driver_reported_mib": 167,
+				"gpu_entries": 1
+			},
+			"engine": {
+				"buffer_bytes": 3447082,
+				"nodes": 3,
+				"orphans": 0,
+				"resources": 648,
+				"static_bytes": 191001924,
+				"static_peak_bytes": 209034615,
+				"texture_bytes": 44823552,
+				"video_bytes": 51421776
+			},
+			"label": "empty",
+			"rss": {
+				"RssAnon": 389730304,
+				"RssFile": 332677120,
+				"RssShmem": 114126848,
+				"VmHWM": 836534272,
+				"VmRSS": 836534272
+			}
+		},
+		{
+			"assets": {
+				"scene_total": {
+					"base_level_texels": 28573696,
+					"mesh_nodes": 338,
+					"multimesh_capacity": 11279,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						}
+					],
+					"unique_array_mesh_indices": 333162,
+					"unique_array_mesh_vertices": 92789,
+					"unique_materials": 52,
+					"unique_meshes": 240,
+					"unique_textures": 28
+				},
+				"stage": {
+					"base_level_texels": 15728640,
+					"mesh_nodes": 209,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 72,
+					"unique_array_mesh_vertices": 31122,
+					"unique_materials": 22,
+					"unique_meshes": 209,
+					"unique_textures": 15
+				},
+				"terrain": {
+					"base_level_texels": 12582912,
+					"mesh_nodes": 1,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 247200,
+					"unique_array_mesh_vertices": 41401,
+					"unique_materials": 1,
+					"unique_meshes": 1,
+					"unique_textures": 12
+				},
+				"vegetation_rocks": {
+					"base_level_texels": 3145728,
+					"mesh_nodes": 44,
+					"multimesh_capacity": 11279,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 1512,
+					"unique_array_mesh_vertices": 393,
+					"unique_materials": 2,
+					"unique_meshes": 4,
+					"unique_textures": 3
+				}
+			},
+			"driver": {
+				"driver_reported_mib": 589,
+				"gpu_entries": 1
+			},
+			"engine": {
+				"buffer_bytes": 21457946,
+				"nodes": 1149,
+				"orphans": 0,
+				"resources": 675,
+				"static_bytes": 222155941,
+				"static_peak_bytes": 232984994,
+				"texture_bytes": 251963904,
+				"video_bytes": 313078480
+			},
+			"label": "defaults",
+			"rss": {
+				"RssAnon": 552546304,
+				"RssFile": 407166976,
+				"RssShmem": 183201792,
+				"VmHWM": 1142915072,
+				"VmRSS": 1142915072
+			}
+		},
+		{
+			"assets": {
+				"scene_total": {
+					"base_level_texels": 28846041,
+					"mesh_nodes": 289,
+					"multimesh_capacity": 47119,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ViewportTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 101,
+							"path": "",
+							"texels": 10201,
+							"width": 101
+						}
+					],
+					"unique_array_mesh_indices": 333162,
+					"unique_array_mesh_vertices": 92789,
+					"unique_materials": 51,
+					"unique_meshes": 239,
+					"unique_textures": 30
+				},
+				"stage": {
+					"base_level_texels": 16252928,
+					"mesh_nodes": 209,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ViewportTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						}
+					],
+					"unique_array_mesh_indices": 72,
+					"unique_array_mesh_vertices": 31122,
+					"unique_materials": 22,
+					"unique_meshes": 209,
+					"unique_textures": 17
+				},
+				"terrain": {
+					"base_level_texels": 13107200,
+					"mesh_nodes": 1,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						},
+						{
+							"class": "ViewportTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						}
+					],
+					"unique_array_mesh_indices": 247200,
+					"unique_array_mesh_vertices": 41401,
+					"unique_materials": 1,
+					"unique_meshes": 1,
+					"unique_textures": 14
+				},
+				"vegetation_rocks": {
+					"base_level_texels": 3670016,
+					"mesh_nodes": 44,
+					"multimesh_capacity": 11279,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						},
+						{
+							"class": "ViewportTexture",
+							"depth": 1,
+							"height": 512,
+							"path": "",
+							"texels": 262144,
+							"width": 512
+						}
+					],
+					"unique_array_mesh_indices": 1512,
+					"unique_array_mesh_vertices": 393,
+					"unique_materials": 2,
+					"unique_meshes": 4,
+					"unique_textures": 5
+				}
+			},
+			"driver": {
+				"driver_reported_mib": 594,
+				"gpu_entries": 1
+			},
+			"engine": {
+				"buffer_bytes": 25300046,
+				"nodes": 1107,
+				"orphans": 0,
+				"resources": 675,
+				"static_bytes": 226993310,
+				"static_peak_bytes": 232984994,
+				"texture_bytes": 280668672,
+				"video_bytes": 347723472
+			},
+			"label": "cinematic",
+			"rss": {
+				"RssAnon": 642150400,
+				"RssFile": 407228416,
+				"RssShmem": 183201792,
+				"VmHWM": 1232580608,
+				"VmRSS": 1232580608
+			}
+		},
+		{
+			"assets": {
+				"scene_total": {
+					"base_level_texels": 28321753,
+					"mesh_nodes": 289,
+					"multimesh_capacity": 11279,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "ImageTexture",
+							"depth": 1,
+							"height": 101,
+							"path": "",
+							"texels": 10201,
+							"width": 101
+						}
+					],
+					"unique_array_mesh_indices": 333162,
+					"unique_array_mesh_vertices": 92789,
+					"unique_materials": 51,
+					"unique_meshes": 239,
+					"unique_textures": 28
+				},
+				"stage": {
+					"base_level_texels": 15728640,
+					"mesh_nodes": 209,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_cast/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/realism_review/concrete_fine/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/aluminum_painted/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/asphalt_road/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/steel_plate/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 72,
+					"unique_array_mesh_vertices": 31122,
+					"unique_materials": 22,
+					"unique_meshes": 209,
+					"unique_textures": 15
+				},
+				"terrain": {
+					"base_level_texels": 12582912,
+					"mesh_nodes": 1,
+					"multimesh_capacity": 0,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/grass_ground/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/sand_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/soil_dry/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 247200,
+					"unique_array_mesh_vertices": 41401,
+					"unique_materials": 1,
+					"unique_meshes": 1,
+					"unique_textures": 12
+				},
+				"vegetation_rocks": {
+					"base_level_texels": 3145728,
+					"mesh_nodes": 44,
+					"multimesh_capacity": 11279,
+					"textures": [
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/albedo.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/normal.png",
+							"texels": 1048576,
+							"width": 1024
+						},
+						{
+							"class": "CompressedTexture2D",
+							"depth": 1,
+							"height": 1024,
+							"path": "res://assets/materials/runtime_candidates/rock_natural/orm.png",
+							"texels": 1048576,
+							"width": 1024
+						}
+					],
+					"unique_array_mesh_indices": 1512,
+					"unique_array_mesh_vertices": 393,
+					"unique_materials": 2,
+					"unique_meshes": 4,
+					"unique_textures": 3
+				}
+			},
+			"driver": {
+				"driver_reported_mib": 594,
+				"gpu_entries": 1
+			},
+			"engine": {
+				"buffer_bytes": 23572126,
+				"nodes": 1095,
+				"orphans": 0,
+				"resources": 675,
+				"static_bytes": 223596557,
+				"static_peak_bytes": 232984994,
+				"texture_bytes": 264630784,
+				"video_bytes": 329956752
+			},
+			"label": "off",
+			"rss": {
+				"RssAnon": 642174976,
+				"RssFile": 407228416,
+				"RssShmem": 183201792,
+				"VmHWM": 1232605184,
+				"VmRSS": 1232605184
+			}
+		},
+		{
+			"driver": {
+				"driver_reported_mib": 594,
+				"gpu_entries": 1
+			},
+			"engine": {
+				"buffer_bytes": 18581194,
+				"nodes": 3,
+				"orphans": 0,
+				"resources": 648,
+				"static_bytes": 206837391,
+				"static_peak_bytes": 232984994,
+				"texture_bytes": 175351296,
+				"video_bytes": 235684944
+			},
+			"label": "unloaded",
+			"rss": {
+				"RssAnon": 642187264,
+				"RssFile": 407359488,
+				"RssShmem": 183201792,
+				"VmHWM": 1232748544,
+				"VmRSS": 1232748544
+			}
+		}
+	],
+	"checks": 3,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"renderer": "forward_plus"
+}

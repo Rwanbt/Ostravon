@@ -1,6 +1,7 @@
 extends RefCounted
 ## Bounded local rain volume, rendered by one MultiMesh batch. No collision or
 ## gameplay authority. Roof intersection matches the static laboratory canopy.
+const InstanceBatch=preload("res://systems/lighting/cinematic_instance_batch.gd")
 const SHADER=preload("res://systems/lighting/cinematic_rain.gdshader")
 const MAX_DROPS:=16384
 const QUALITIES:=[2048,8192,16384]
@@ -19,10 +20,14 @@ var _shelter:=true
 var _enabled:=false
 var _light:=Vector3(-1,-1,-1)
 
+func _precipitation_shader()->Shader: return SHADER
+func _precipitation_name()->String: return "CinematicRain"
+func _speed_bounds()->Vector2: return Vector2(4.0,12.0)
+
 func start(parent:Node3D)->bool:
 	if is_instance_valid(_node) or not is_instance_valid(parent): return false
 	_node=MultiMeshInstance3D.new()
-	_node.name="CinematicRain"
+	_node.name=_precipitation_name()
 	_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_node.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
 	var quad:=QuadMesh.new()
@@ -30,15 +35,13 @@ func start(parent:Node3D)->bool:
 	var mesh:=MultiMesh.new()
 	mesh.transform_format=MultiMesh.TRANSFORM_3D
 	mesh.mesh=quad
-	mesh.instance_count=MAX_DROPS
-	for i in MAX_DROPS: mesh.set_instance_transform(i,Transform3D.IDENTITY)
 	mesh.visible_instance_count=0
 	_node.multimesh=mesh
 	# The vertex shader generates positions in view space; use a broad bound
 	# only for this local lab draw, with shadows and GI explicitly disabled.
 	_node.custom_aabb=AABB(Vector3(-900,-100,-900),Vector3(1800,300,1800))
 	_material=ShaderMaterial.new()
-	_material.shader=SHADER
+	_material.shader=_precipitation_shader()
 	_material.set_shader_parameter("rain_extent",EXTENT)
 	_node.material_override=_material
 	parent.add_child(_node)
@@ -46,7 +49,7 @@ func start(parent:Node3D)->bool:
 	return true
 
 func configure(enabled:bool,rate:float,quality:int,wind:Vector2,speed:float,opacity:float,shelter:bool)->bool:
-	if not is_instance_valid(_node) or not is_finite(rate) or rate<0.0 or rate>1.0 or quality not in QUALITIES or not wind.is_finite() or not is_finite(speed) or speed<4.0 or speed>12.0 or not is_finite(opacity) or opacity<0.0 or opacity>1.0: return false
+	if not is_instance_valid(_node) or not is_finite(rate) or rate<0.0 or rate>1.0 or quality not in QUALITIES or not wind.is_finite() or not is_finite(speed) or speed<_speed_bounds().x or speed>_speed_bounds().y or not is_finite(opacity) or opacity<0.0 or opacity>1.0: return false
 	_enabled=enabled
 	_rate=rate
 	_quality=quality
@@ -54,6 +57,7 @@ func configure(enabled:bool,rate:float,quality:int,wind:Vector2,speed:float,opac
 	_speed=speed
 	_opacity=opacity
 	_shelter=shelter
+	InstanceBatch.resize(_node.multimesh,quality if enabled else 0)
 	_node.multimesh.visible_instance_count=roundi(rate*quality) if enabled else 0
 	_node.visible=enabled and _node.multimesh.visible_instance_count>0
 	_material.set_shader_parameter("rain_wind",wind)
@@ -89,7 +93,7 @@ static func roof_blocks(point:Vector3,velocity:Vector3)->bool:
 	return absf(upstream.x)<5.0 and absf(upstream.z+0.3)<2.2
 
 func state()->Dictionary:
-	return {"active":is_instance_valid(_node) and _node.visible,"count":_node.multimesh.visible_instance_count if is_instance_valid(_node) else 0,"quality":_quality,"rate":_rate,"wind":_wind,"speed":_speed,"shelter":_shelter,"time":_time}
+	return {"active":is_instance_valid(_node) and _node.visible,"count":_node.multimesh.visible_instance_count if is_instance_valid(_node) else 0,"capacity":_node.multimesh.instance_count if is_instance_valid(_node) else 0,"quality":_quality,"rate":_rate,"wind":_wind,"speed":_speed,"shelter":_shelter,"time":_time}
 
 func stop()->void:
 	if is_instance_valid(_node): _node.free()

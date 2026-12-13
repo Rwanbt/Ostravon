@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Keep the review runtime in sync with the current game without editing masters.
 set -euo pipefail
+renderer=forward_plus
+if [[ "${1:-}" == --renderer ]]; then
+    renderer="${2:-}"
+    case "$renderer" in forward_plus|mobile|gl_compatibility) ;; *) printf 'Unsupported renderer: %s\n' "$renderer" >&2; exit 2 ;; esac
+    shift 2
+fi
 project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 repository="$(git -C "$project" rev-parse --show-toplevel)"
 base="$project/.godot/material-compressed-review"
@@ -47,7 +53,8 @@ mkdir -p "$runtime/labs/shader_light_weather_lab" "$project/.local_profiles/shad
 cp -- "$project"/labs/shader_light_weather_lab/*.gd "$project"/labs/shader_light_weather_lab/*.tscn "$runtime/labs/shader_light_weather_lab/"
 cp -- "$project"/systems/lighting/cinematic_*.gd "$project"/systems/lighting/cinematic_*.gdshader "$project"/systems/lighting/cinematic_*.gdshaderinc "$runtime/systems/lighting/"
 cp -- "$project"/systems/materials/architecture/{climate_wetness.gdshaderinc,realism_surface.gdshader,painted_metal_wear.gdshader,architectural_trim.gdshader} "$runtime/systems/materials/architecture/"
-cp -- "$project/labs/material_lab/cinematic_landscape_playable.gd" "$runtime/labs/material_lab/"
+cp -- "$project/systems/materials/terrain/terrain_textured.gdshader" "$project/systems/materials/terrain/puddle_ripples.gdshaderinc" "$project/systems/materials/terrain/snow_relief.gdshaderinc" "$runtime/systems/materials/terrain/"
+cp -- "$project/labs/material_lab/cinematic_landscape_playable.gd" "$project/labs/material_lab/material_realism_scene.gd" "$runtime/labs/material_lab/"
 cp -- "$project/ui/menus/main_menu.gd" "$runtime/ui/menus/"
 export OSTRAVON_SHADER_LAB_PROFILE_DIR="$project/.local_profiles/shader-light-weather"
 export TMPDIR="$runtime/.godot/c5-tmp" XDG_DATA_HOME="$runtime/.godot/user-data"
@@ -55,4 +62,4 @@ if [[ "${1:-}" == --check ]]; then
     godot --headless --path "$runtime" --check-only --script res://ui/menus/main_menu.gd
     exec godot --headless --path "$runtime" --check-only --script res://labs/shader_light_weather_lab/shader_light_weather_lab.gd
 fi
-exec godot --path "$runtime" --rendering-method forward_plus res://ui/menus/main_menu.tscn "$@"
+exec godot --path "$runtime" --rendering-method "$renderer" res://ui/menus/main_menu.tscn "$@"
