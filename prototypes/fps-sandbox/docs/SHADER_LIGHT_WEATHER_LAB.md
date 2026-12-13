@@ -10,7 +10,7 @@ Depuis `prototypes/fps-sandbox`, avec le runtime importé `game-runtime-linux-p5
 bash tools/materials/run_shader_light_weather_lab.sh
 ```
 
-Le lanceur synchronise uniquement les scripts de revue et ouvre le menu principal du runtime. `--check` vérifie la compilation sans ouvrir de fenêtre. Il ne télécharge aucune ressource et ne reconstruit pas la bibliothèque. Le runtime local est sous `.godot/material-compressed-review/`. Si celui-ci est absent, il faut d'abord préparer/importer la bibliothèque de revue avec les outils existants. Les profils persistants du lanceur sont écrits dans `.local_profiles/shader-light-weather/` du projet source, hors Git et hors du cache Godot. Le dossier peut être configuré via `OSTRAVON_SHADER_LAB_PROFILE_DIR` (chemin absolu).
+Le lanceur prépare un runtime isolé par révision Git à partir du projet courant et de la bibliothèque de revue locale vérifiée. Il conserve les captures des anciens runtimes, réimporte les ressources lors de la première utilisation, synchronise les scripts de revue et ouvre explicitement le menu principal. `--check` vérifie le menu et le lab sans ouvrir de fenêtre. Aucun téléchargement de ressources ni régénération des textures. Le runtime local est sous `.godot/material-compressed-review/`. Si celui-ci est absent, il faut d'abord préparer/importer la bibliothèque de revue avec les outils existants. Les profils persistants du lanceur sont écrits dans `.local_profiles/shader-light-weather/` du projet source, hors Git et hors du cache Godot. Le dossier peut être configuré via `OSTRAVON_SHADER_LAB_PROFILE_DIR` (chemin absolu).
 
 ## Utilisation
 
@@ -39,3 +39,5 @@ C6.2 : 53 paramètres. Dans Météo, activer « Pluie visible (3D) », régler s
 ### Intégration dans dev
 
 Les suites autonomes sont enregistrées dans `tests/scenarios.txt` avec les résumés standard du lanceur CI. Les vérifications nécessitant les ressources de revue locales restent des probes explicites : `material_artistic_rgb_actual_probe.gd`, `material_organic_rgb_probe.gd` (argument : révision réelle), `material_arena_live_probe.gd` (runtime compressé importé) et `material_realism_paving_mesh_probe.gd` (carte de profondeur originale épinglée). Elles ne sont pas remplacées par des résultats synthétiques en CI. Les ressources et préférences locales ne sont pas exportées sur le serveur.
+
+Après intégration de dev (004dae1), préparation d’un nouveau runtime local et réimport des 18 candidats + 4 matériaux de revue : 26/26 contrôles GPU de l’interface et du parcours réussis. Rapport `docs/material-evidence/shader-light-weather-lab-integrated-rtx3060.json`. L’ancien runtime était incompatible avec les composants de navigation ajoutés à dev.
