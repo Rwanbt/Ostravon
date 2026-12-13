@@ -2,6 +2,8 @@ extends RefCounted
 ## Independent anatomical strand preview. One sample owns exactly one parent;
 ## no blending, collision or physical length guarantee.
 const MAX_STRANDS: int = preload("res://systems/character/groom/data/scalp_preview_limits.gd").MAX_ROOTS
+const DrapeTransport = preload("res://systems/character/groom/rendering/scalp_drape_transport.gd")
+const LockTransport = preload("res://systems/character/groom/rendering/scalp_lock_transport.gd")
 const MAX_SAMPLES: int = 64
 const MAX_PINS: int = 8
 const EPS: float = 0.000001
@@ -69,8 +71,11 @@ static func _config(samples: Dictionary, positions: PackedVector3Array, normals:
 	if roots.size()>MAX_STRANDS or directions.size()!=roots.size() or parents.size()!=roots.size() or margins.size()!=roots.size():
 		return {}
 	var regional: Variant = options.get("regional_taper",0.0)
+	var drape_transport: Variant = options.get("drape_transport",0.0)
+	var lock_transport: Variant = options.get("lock_transport",0.0)
+	var lock_spread: Variant = options.get("lock_spread",0.0)
 	var regional_weights: Variant = samples.get("hairline_weights",PackedFloat32Array())
-	if not _range(regional,0.0,1.0):
+	if not _range(regional,0.0,1.0) or not _range(drape_transport,0.0,1.0) or not _range(lock_transport,0.0,1.0) or (drape_transport>0.0 and lock_transport>0.0) or not _range(lock_spread,0.0,1.0) or (lock_spread>0.0 and lock_transport<=0.0):
 		return {}
 	if regional>0.0:
 		if not regional_weights is PackedFloat32Array or regional_weights.size()!=roots.size():
@@ -79,15 +84,15 @@ static func _config(samples: Dictionary, positions: PackedVector3Array, normals:
 			if not _range(value,0.0,1.0):
 				return {}
 	for key: Variant in options:
-		if key not in ["hairline_width_m","hairline_min_length_scale","hairline_min_width_scale","regional_taper"]:
+		if key not in ["hairline_width_m","hairline_min_length_scale","hairline_min_width_scale","regional_taper","drape_transport","lock_transport","lock_spread"]:
 			return {}
 	var width: Variant = options.get("hairline_width_m",0.018)
-	var length_scale: Variant = options.get("hairline_min_length_scale",0.55)
+	var length_scale: Variant = options.get("hairline_min_length_scale",1.0 if lock_transport>0.0 else 0.55)
 	var width_scale: Variant = options.get("hairline_min_width_scale",0.45)
 	if not _range(width,0.001,0.05) or not _range(length_scale,0.25,1.0) or not _range(width_scale,0.25,1.0):
 		return {}
 	return {"positions":roots,"normals":directions,"parents":parents,"margins":margins,
-		"hairline_width":float(width),"min_length":float(length_scale),"min_width":float(width_scale),"regional_taper":float(regional),"regional_weights":regional_weights}
+		"hairline_width":float(width),"min_length":float(length_scale),"min_width":float(width_scale),"regional_taper":float(regional),"regional_weights":regional_weights,"drape_transport":float(drape_transport),"lock_transport":float(lock_transport),"lock_spread":float(lock_spread)}
 
 static func _range(value: Variant, lower: float, upper: float) -> bool:
 	return (value is float or value is int) and is_finite(float(value)) and value>=lower and value<=upper
@@ -219,16 +224,25 @@ static func _strand(id: int, config: Dictionary, parent: Dictionary) -> Dictiona
 	var length_scale: float = 1.0 if attached else lerpf(lerpf(config.min_length,minf(1.0,config.min_length+0.20),variation),1.0,width)
 	var width_scale: float = lerpf(lerpf(config.min_width,minf(1.0,config.min_width+0.20),variation),1.0,width)
 	var generated := PackedVector3Array()
-	generated.resize(points.size())
-	generated[0] = root
-	for i: int in range(1,points.size()):
-		var transported: Vector3 = root+rotation*(points[i]-points[0])*length_scale
-		if not attached or i==1:
-			generated[i] = transported
-			continue
-		var weight: float = parent.weights[i]
-		var offset: Vector3 = transported-points[i]
-		generated[i] = points[i]+(offset*weight if weight>=0.0 else offset.limit_length(MAX_TAIL_OFFSET_M)*(-weight))
+	if not attached and config.lock_transport>0.0:
+		generated = LockTransport.transport(points,parent.normal,root,normal,length_scale,config.lock_transport,config.lock_spread)
+		if generated.size()!=points.size():
+			return {"reason":"lock_transport_invalid"}
+	elif not attached and config.drape_transport>0.0:
+		generated = DrapeTransport.transport(points,parent.normal,root,normal,length_scale,config.drape_transport)
+		if generated.size()!=points.size():
+			return {"reason":"drape_transport_invalid"}
+	else:
+		generated.resize(points.size())
+		generated[0] = root
+		for i: int in range(1,points.size()):
+			var transported: Vector3 = root+rotation*(points[i]-points[0])*length_scale
+			if not attached or i==1:
+				generated[i] = transported
+				continue
+			var weight: float = parent.weights[i]
+			var offset: Vector3 = transported-points[i]
+			generated[i] = points[i]+(offset*weight if weight>=0.0 else offset.limit_length(MAX_TAIL_OFFSET_M)*(-weight))
 	for index: int in parent.indices:
 		generated[index] = points[index]
 	if (generated[1]-root).dot(normal)<=0.0:

@@ -6,6 +6,10 @@ const Avatar = preload("res://systems/character/human_preview_avatar.gd")
 const Stage = preload("res://labs/shared/human_preview_stage.gd")
 const Catalog = preload("res://systems/character/anatomy/human_catalog.gd")
 const Presets = preload("res://systems/character/groom/legacy/human_groom_presets.gd")
+const AdvancedRecipes = preload("res://systems/character/groom/data/advanced_groom_recipes.gd")
+const AdvancedLibrary = preload("res://systems/character/groom/data/advanced_groom_library.gd")
+const ADVANCED_THUMBNAIL_PATH = "res://assets/characters/human/hair/advanced_groom_thumbnails.png"
+const ADVANCED_THUMBNAIL_IDS: Array[String] = ["straight_short_sweep","straight_side_part","straight_long_part","wavy_soft","wavy_long","curl_3a","coil_4a","coil_4c"]
 const PROFILE_PATH = "user://ostravon_character_profile_v1.json"
 const MENU = "res://ui/menus/main_menu.tscn"
 const PLAY = "res://labs/character_lab/character_playable_lab.tscn"
@@ -30,6 +34,15 @@ var _link_irises: CheckButton
 var _skin: ColorPickerButton
 var _pigment: ColorPickerButton
 var _hair: OptionButton
+var _advanced_menu: OptionButton
+var _advanced_length: SpinBox
+var _advanced_apply: Button
+var _advanced_details: Label
+var _advanced_thumbnail: TextureRect
+var _advanced_atlas: Texture2D
+var _advanced_ids: Array[String] = []
+var _advanced_choice: String = ""
+var _advanced_scale: float = 1.0
 var _status: Label
 var _apply: Button
 var _save: Button
@@ -129,13 +142,15 @@ func _ready() -> void:
 	_heading(fields,"04   Peau et coiffure")
 	_skin = _color_row(fields,"Teint")
 	_skin.color_changed.connect(_skin_changed)
+	_heading(fields,"05   Coiffures")
 	_hair = OptionButton.new()
 	fields.add_child(_hair)
 	_hair.item_selected.connect(_hair_selected)
+	_build_advanced_library(fields)
 	_pigment = _color_row(fields,"Couleur des cheveux")
 	_pigment.color_changed.connect(_pigment_changed)
 	var help := Label.new()
-	help.text = "Les coiffures avancées importées sont conservées. Les coupes proposées utilisent les préréglages classiques ; leur remplacement est confirmé."
+	help.text = "Les coupes classiques restent disponibles. La bibliothèque avancée génère des guides éditables dans Groom Studio. Remplacer une coiffure avancée nécessite une confirmation."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.theme_type_variation = &"MutedLabel"
 	fields.add_child(help)
@@ -172,9 +187,9 @@ func _ready() -> void:
 	add_child(_exit)
 	_replace = ConfirmationDialog.new()
 	_replace.title = "Remplacer la coiffure avancée ?"
-	_replace.dialog_text = "Le brouillon utilisera une coupe classique. La sauvegarde reste intacte tant que vous n’enregistrez pas."
+	_replace.dialog_text = "Cette action remplace les guides de la coiffure dans le brouillon. La sauvegarde reste intacte tant que vous n’enregistrez pas."
 	_replace.confirmed.connect(_confirm_hair)
-	_replace.canceled.connect(func(): _choice = -1; _sync_controls())
+	_replace.canceled.connect(func(): _choice = -1; _advanced_choice = ""; _sync_controls())
 	add_child(_replace)
 	_sync_controls()
 	_changed()
@@ -191,6 +206,7 @@ func set_profile(value: RefCounted) -> bool:
 	profile = candidate
 	if is_node_ready():
 		_choice = -1
+		_advanced_choice = ""
 		_replace.hide()
 		_sync_controls()
 		_changed()
@@ -213,6 +229,7 @@ func suspend_preview() -> void:
 	_pending = null
 	_pending_profile = null
 	_choice = -1
+	_advanced_choice = ""
 	if is_node_ready():
 		_replace.hide()
 		_sync_controls()
@@ -252,6 +269,81 @@ func _color_row(parent: Control,title: String) -> ColorPickerButton:
 	button.custom_minimum_size = Vector2(70,32)
 	row.add_child(button)
 	return button
+
+func _build_advanced_library(fields: VBoxContainer) -> void:
+	_heading(fields,"Bibliothèque avancée · expérimentale")
+	_advanced_menu = OptionButton.new()
+	_advanced_menu.add_item("Choisir une coiffure avancée",0)
+	_advanced_menu.set_item_disabled(0,true)
+	for recipe: Dictionary in AdvancedRecipes.list_recipes():
+		_advanced_ids.append(str(recipe.id))
+		_advanced_menu.add_item(str(recipe.label),_advanced_ids.size())
+	fields.add_child(_advanced_menu)
+	_advanced_atlas = load(ADVANCED_THUMBNAIL_PATH) as Texture2D if ResourceLoader.exists(ADVANCED_THUMBNAIL_PATH) else null
+	_advanced_thumbnail = TextureRect.new()
+	_advanced_thumbnail.custom_minimum_size = Vector2(144,144)
+	_advanced_thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_advanced_thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_advanced_thumbnail.tooltip_text = "Capture réelle du rendu jeu à 3 072 fibres, sur le modèle de référence. La densité visuelle reste expérimentale."
+	fields.add_child(_advanced_thumbnail)
+	_advanced_details = Label.new()
+	_advanced_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_advanced_details.theme_type_variation = &"MutedLabel"
+	fields.add_child(_advanced_details)
+	var line := HBoxContainer.new()
+	fields.add_child(line)
+	var title := Label.new()
+	title.text = "Longueur de la recette"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(title)
+	_advanced_length = SpinBox.new()
+	_advanced_length.min_value = 75
+	_advanced_length.max_value = 125
+	_advanced_length.step = 5
+	_advanced_length.value = 100
+	_advanced_length.suffix = " %"
+	_advanced_length.custom_minimum_size.x = 100
+	line.add_child(_advanced_length)
+	_advanced_apply = _button(fields,"Appliquer la coiffure avancée",_request_advanced_hair)
+	_advanced_menu.item_selected.connect(func(_index: int): _update_advanced_details())
+	_advanced_length.value_changed.connect(func(_value: float): _update_advanced_details())
+	_advanced_menu.select(0)
+	_update_advanced_details()
+
+func _selected_advanced_id() -> String:
+	var index: int = _advanced_menu.selected-1
+	return _advanced_ids[index] if index>=0 and index<_advanced_ids.size() else ""
+
+func _update_advanced_details() -> void:
+	var recipe: Dictionary = AdvancedRecipes.get_recipe(_selected_advanced_id())
+	_advanced_apply.disabled = recipe.is_empty()
+	var tile: int = ADVANCED_THUMBNAIL_IDS.find(_selected_advanced_id())
+	_advanced_thumbnail.visible = tile>=0 and _advanced_atlas!=null
+	_advanced_thumbnail.texture = null
+	if _advanced_thumbnail.visible:
+		var texture := AtlasTexture.new()
+		texture.atlas = _advanced_atlas
+		texture.region = Rect2((tile%4)*192,int(tile/4.0)*192,192,192)
+		_advanced_thumbnail.texture = texture
+	_advanced_length.editable = not recipe.is_empty()
+	if recipe.is_empty():
+		_advanced_details.text = "Sélectionnez une recette pour préparer ses guides."
+		return
+	_advanced_details.text = "%.1f cm · %d guides éditables · rendu jeu expérimental"%[float(recipe.length_m)*_advanced_length.value,int(recipe.guide_count)]
+
+func _request_advanced_hair() -> void:
+	if _syncing or _suspended or _replace.visible:
+		return
+	var id: String = _selected_advanced_id()
+	if AdvancedRecipes.get_recipe(id).is_empty():
+		return
+	_choice = -1
+	_advanced_choice = id
+	_advanced_scale = _advanced_length.value*0.01
+	if profile.advanced_groom!=null:
+		_replace.popup_centered(Vector2i(500,180))
+	else:
+		_confirm_hair()
 
 func _sync_controls() -> void:
 	_syncing = true
@@ -342,12 +434,26 @@ func _hair_selected(index: int) -> void:
 	if _syncing or index<=0 or index>HAIR_NAMES.size():
 		return
 	_choice = index-1
+	_advanced_choice = ""
 	if profile.advanced_groom!=null:
 		_replace.popup_centered(Vector2i(500,180))
 	else:
 		_confirm_hair()
 
 func _confirm_hair() -> void:
+	if not _advanced_choice.is_empty():
+		var id: String = _advanced_choice
+		var scale: float = _advanced_scale
+		_advanced_choice = ""
+		_choice = -1
+		var candidate: RefCounted = AdvancedLibrary.build_profile(profile,self,id,scale)
+		if candidate==null:
+			_status.text = "Recette refusée pour cette anatomie ou longueur · coiffure conservée."
+			return
+		profile = candidate
+		_sync_controls()
+		_changed()
+		return
 	if _choice<0 or _choice>=HAIR_NAMES.size():
 		return
 	if Presets.apply(profile.dna.hair,"Hair",HAIR_NAMES[_choice]):

@@ -12,6 +12,11 @@ uniform float macro_motion_angle = 0.0;
 uniform sampler2D guide_motion_map : filter_nearest, repeat_disable;
 uniform sampler2D guide_motion_delta : filter_nearest, repeat_disable;
 varying float strand_tone;
+// Review-only dry, trimmed straight ends. Zero preserves legacy ribbons.
+uniform float portrait_dry_finish : hint_range(0.0, 1.0) = 0.0;
+// Review-only trimmed ends; independent of pigment and strand centerlines.
+// Keep most of the nominal diameter until the last few percent of arc.
+uniform float portrait_tip_finish : hint_range(0.0, 1.0) = 0.0;
 
 vec4 curve_knot(int index) {
 	int width = textureSize(curve_data, 0).x;
@@ -79,6 +84,23 @@ void vertex() {
 	vec3 local_side = normalize(transpose(mv) * side);
 	float f = knot.w;
 	float taper = mix(0.8,1.0,smoothstep(0.0,0.08,f)) * mix(1.0,0.12,smoothstep(0.7,1.0,f));
+	// A blunt cut preserves shaft diameter until close to the tip.
+	// Individual endpoints are still tapered, never square billboard ends.
+	if (portrait_dry_finish > 0.0) {
+		float cut_start = mix(0.84,0.91,clamp(INSTANCE_CUSTOM.z,0.0,1.0));
+		float dry_taper = mix(0.8,1.0,smoothstep(0.0,0.08,f)) * mix(1.0,0.12,smoothstep(cut_start,1.0,f));
+		taper = mix(taper,dry_taper,portrait_dry_finish);
+	}
+	if (portrait_tip_finish > 0.0) {
+		// Stable integer hash of the source id (not the compressed pigment
+		// range). The cut profile is independent of camera or frame time.
+		uint h = uint(source_id) * 747796405u + 2891336453u;
+		h = (h ^ (h >> 16u)) * 2246822519u;
+		float u = float(h & 65535u) / 65535.0;
+		float cut_start = mix(0.94,0.975,u);
+		float cut = mix(0.8,1.0,smoothstep(0.0,0.08,f)) * mix(1.0,0.12,smoothstep(cut_start,1.0,f));
+		taper = mix(taper,cut,portrait_tip_finish);
+	}
 	float radius = INSTANCE_CUSTOM.y * taper;
 	VERTEX = knot.xyz + local_side * (UV.y * radius);
 	NORMAL = normalize(cross(local_side, axis));
@@ -93,6 +115,8 @@ void vertex() {
 }
 uniform bool debug_coverage = false;
 uniform bool impostor_bake_mask = false;
+// Local look-development control. Unity retains the shared reference response.
+uniform float portrait_specular_gain : hint_range(1.0, 3.0) = 1.0;
 varying vec3 fiber_axis;
 varying vec3 optical_depth;
 varying float footprint;
@@ -164,7 +188,10 @@ void light() {
 	float r_azimuth = same * same;
 	float tt_azimuth = opposite * opposite;
 	float trt_azimuth = 0.25 + 0.75 * same;
-	float r = longitudinal(theta, primary_shift, primary_roughness, footprint) * r_azimuth;
+	// Stable fibre-to-fibre cuticle tilt variation breaks the continuous
+	// sheet-like highlight, without screen-space noise or flicker.
+	float tilt = (clamp(strand_tone,0.0,1.0)-0.5)*0.065*portrait_dry_finish;
+	float r = longitudinal(theta, primary_shift+tilt, primary_roughness, footprint) * r_azimuth;
 	float tt = longitudinal(theta, -0.5 * primary_shift, secondary_roughness, footprint) * tt_azimuth;
 	float trt = longitudinal(theta, secondary_shift, secondary_roughness, footprint) * trt_azimuth;
 	// Longer oblique paths are bounded, avoiding singular path lengths at
@@ -189,6 +216,6 @@ void light() {
 		irradiance *= mix(0.15, 1.0, local_visibility(l));
 	}
 	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + irradiance * diffuse, vec3(8.0));
-	SPECULAR_LIGHT = min(SPECULAR_LIGHT + irradiance * lobes * clamp(SPECULAR_AMOUNT, 0.0, 2.0), vec3(4.0));
+		SPECULAR_LIGHT = min(SPECULAR_LIGHT + irradiance * lobes * clamp(SPECULAR_AMOUNT, 0.0, 2.0) * portrait_specular_gain, vec3(4.0));
 	}
 }

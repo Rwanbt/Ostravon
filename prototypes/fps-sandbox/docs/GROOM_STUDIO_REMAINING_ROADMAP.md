@@ -81,3 +81,21 @@ See [GROOM_STUDIO_P1_PART_BAND.md](GROOM_STUDIO_P1_PART_BAND.md): explicit part 
 ### P1 — préservation du sommet et irrégularité frontale
 
 See [GROOM_STUDIO_P1_CROWN_EDGE.md](GROOM_STUDIO_P1_CROWN_EDGE.md): opt-in crown attenuation and bounded irregularity inside the scalp mask. Final crown100 recovers +4.270/+6.165 percentage points of whole-top coverage (short/long) versus part+band, but remains below the no-part baseline. Edge redistribution is measurable; frontal edge improvement is not demonstrated. Nine CPU suites (19,493 assertions) and six actual GPU probes (204 checks, including interim short50 mask) pass. Final short/long capture comparisons archived. Continue with targeted crown/edge shape and long-hair realism, not another uncontrolled density increase; no production defaults.
+
+### P1 — première bibliothèque avancée
+
+Voir [GROOM_STUDIO_P1_ADVANCED_LIBRARY.md](GROOM_STUDIO_P1_ADVANCED_LIBRARY.md) : huit recettes anatomiques, guides persistants et miniatures réelles, longueur 75–125%, création unifiée. Qualification visuelle encore insuffisante au budget avatar actuel de 3 072 fibres ; priorité suivante : densité d’aperçu/rendu exploitable et préparation plus fluide, avant extension de la bibliothèque.
+
+### Réorientation artistique — huit portraits approuvés
+
+La première bibliothèque P1 est refusée visuellement. Les huit nouvelles cibles (parité 4 hommes/4 femmes) et les deux premiers prototypes sont détaillés dans [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md). Aucun prototype accepté visuellement ni ajouté au créateur ; priorité à la reconstruction de chaque silhouette.
+
+
+### P1 — huit géométries de référence et transport distal
+
+Voir [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md), deuxième cycle. Les huit prototypes sont maintenant définis, non exposés au créateur. Le transport des longueurs et la génération directe des 768 racines corrigent deux causes d'écartement des mèches ; validation CPU ciblée et captures Forward+ de diagnostic. Fidélité des silhouettes, mèches/boucles et réponse optique encore insuffisantes, aucune validation artistique. Garder les réglages expérimentaux opt-in et mesurer ensuite le coût réel en jeu avant intégration.
+
+
+### P1 — revue utilisateur et priorité féminine
+
+Crop texturé et afro court acceptés sur les captures V3 ; préserver les générateurs et réglages associés. Les six autres sont refusés, priorité aux quatre féminines. Les générateurs V4, les nouveaux tests de mèches et le probe de morphologie féminine sont décrits dans [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md). Continuer à qualifier le profil, le drapé et la lisibilité des boucles avant toute intégration.

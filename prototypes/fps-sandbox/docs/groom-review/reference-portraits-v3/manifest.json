@@ -1,0 +1,109 @@
+{
+  "status": "user-approved",
+  "master": "reference-board-five-views.png",
+  "sha256": "ad2982b0d77c7fc65389e171925eabe7f7081e1d2946f18c75d2c6cb7c157323",
+  "size_px": [
+    1774,
+    887
+  ],
+  "source": "User-approved five-view generated sheet, 2026-12-13",
+  "notes": "Master preserved byte-for-byte. Individual images are lossless rectangular crops, not regenerated. LEFT/RIGHT follow the labels on the approved board. TOP is a downward-looking view, not a calibrated orthographic projection. V2 portraits remain preserved as historical references.",
+  "styles": [
+    {
+      "id": 1,
+      "name": "01-crop-texture",
+      "board": "01-crop-texture/five-views.png",
+      "views": {
+        "front": "01-crop-texture/front.png",
+        "left": "01-crop-texture/left.png",
+        "right": "01-crop-texture/right.png",
+        "back": "01-crop-texture/back.png",
+        "top": "01-crop-texture/top.png"
+      }
+    },
+    {
+      "id": 2,
+      "name": "02-raie-laterale",
+      "board": "02-raie-laterale/five-views.png",
+      "views": {
+        "front": "02-raie-laterale/front.png",
+        "left": "02-raie-laterale/left.png",
+        "right": "02-raie-laterale/right.png",
+        "back": "02-raie-laterale/back.png",
+        "top": "02-raie-laterale/top.png"
+      }
+    },
+    {
+      "id": 3,
+      "name": "03-rideaux-ondules",
+      "board": "03-rideaux-ondules/five-views.png",
+      "views": {
+        "front": "03-rideaux-ondules/front.png",
+        "left": "03-rideaux-ondules/left.png",
+        "right": "03-rideaux-ondules/right.png",
+        "back": "03-rideaux-ondules/back.png",
+        "top": "03-rideaux-ondules/top.png"
+      }
+    },
+    {
+      "id": 4,
+      "name": "04-afro-court",
+      "board": "04-afro-court/five-views.png",
+      "views": {
+        "front": "04-afro-court/front.png",
+        "left": "04-afro-court/left.png",
+        "right": "04-afro-court/right.png",
+        "back": "04-afro-court/back.png",
+        "top": "04-afro-court/top.png"
+      }
+    },
+    {
+      "id": 5,
+      "name": "05-carre-lisse",
+      "board": "05-carre-lisse/five-views.png",
+      "views": {
+        "front": "05-carre-lisse/front.png",
+        "left": "05-carre-lisse/left.png",
+        "right": "05-carre-lisse/right.png",
+        "back": "05-carre-lisse/back.png",
+        "top": "05-carre-lisse/top.png"
+      }
+    },
+    {
+      "id": 6,
+      "name": "06-longs-lisses",
+      "board": "06-longs-lisses/five-views.png",
+      "views": {
+        "front": "06-longs-lisses/front.png",
+        "left": "06-longs-lisses/left.png",
+        "right": "06-longs-lisses/right.png",
+        "back": "06-longs-lisses/back.png",
+        "top": "06-longs-lisses/top.png"
+      }
+    },
+    {
+      "id": 7,
+      "name": "07-mi-longs-ondules",
+      "board": "07-mi-longs-ondules/five-views.png",
+      "views": {
+        "front": "07-mi-longs-ondules/front.png",
+        "left": "07-mi-longs-ondules/left.png",
+        "right": "07-mi-longs-ondules/right.png",
+        "back": "07-mi-longs-ondules/back.png",
+        "top": "07-mi-longs-ondules/top.png"
+      }
+    },
+    {
+      "id": 8,
+      "name": "08-carre-boucle",
+      "board": "08-carre-boucle/five-views.png",
+      "views": {
+        "front": "08-carre-boucle/front.png",
+        "left": "08-carre-boucle/left.png",
+        "right": "08-carre-boucle/right.png",
+        "back": "08-carre-boucle/back.png",
+        "top": "08-carre-boucle/top.png"
+      }
+    }
+  ]
+}
