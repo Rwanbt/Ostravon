@@ -129,3 +129,7 @@ Dans Météo → Densité des nuages, choisir « Volume sculpté (exp.) » (Forw
 ### C8.2b — Volume atmosphérique
 
 Dans Météo → Densité des nuages, choisir « Volume atmosphérique (exp.) » (Forward+). Ce mode 4 utilise une couche 720–1080 m et une carte météo périodique de 9,6 km ; le vent est exprimé en m/s et les ombres partagent la nouvelle géométrie. Figer le vent pour la comparaison A/B avec « Volume sculpté (exp.) ». La projection préintégrée est recommandée avec les récepteurs PBR continus. Les profils v13 enregistrent cloud_shape=4 sans nouveau champ ; les budgets prédéfinis ne sélectionnent pas ce mode. Maj+F12 dans le paysage historique cycle cinq modes. La nouvelle échelle n'est pas encore une atmosphère planétaire ou une météo régionale. Les captures et limites de qualification sont documentées dans C8.2b.
+
+### C8.3 — Relief du laboratoire
+
+Le paysage de revue utilise par défaut le maillage affiné de 172400 triangles (ancienne version conservée pour les bancs). La zone jouable et sa collision restent identiques. Le placement des détails suit désormais les triangles rendus. Aucun nouveau paramètre de profil ; C8.3 reste une amélioration locale du laboratoire, sans qualification mobile. Voir la roadmap pour les mesures et les limites visuelles.

@@ -86,7 +86,7 @@ static func build()->Node3D:
 			var x:=rng.randf_range(-100,100)
 			var z:=rng.randf_range(-145,50)
 			if absf(x)<12 and absf(z)<15: continue
-			var y:=Terrain.height_at(x,z)
+			var y:=Terrain.surface_height_at(x,z)
 			var scale:=rng.randf_range(0.23,1.35)
 			if rng.randf()<0.08: scale*=2.0
 			var basis:=Basis.from_euler(Vector3(rng.randf_range(-0.15,0.15),rng.randf_range(0,TAU),rng.randf_range(-0.15,0.15))).scaled(Vector3(scale,scale*rng.randf_range(0.60,1.0),scale*rng.randf_range(0.7,1.2)))
@@ -113,8 +113,8 @@ static func build()->Node3D:
 				var x:=cx*20.0+rng.randf_range(-10,10)
 				var z:=cz*20.0+rng.randf_range(-10,10)
 				if absf(x)<11 and absf(z)<14: continue
-				var y:=Terrain.height_at(x,z)
-				var slope:=Vector2(Terrain.height_at(x+0.5,z)-y,Terrain.height_at(x,z+0.5)-y).length()*2.0
+				var y:=Terrain.surface_height_at(x,z)
+				var slope:=Vector2(Terrain.surface_height_at(x+0.5,z)-y,Terrain.surface_height_at(x,z+0.5)-y).length()*2.0
 				if slope>0.65 or patch_noise.get_noise_2d(x,z)<-0.18: continue
 				var s:=rng.randf_range(0.55,1.35)
 				transforms.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3(s,s,s)),Vector3(x,y-0.01,z)))

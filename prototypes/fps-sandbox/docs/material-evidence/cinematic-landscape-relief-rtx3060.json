@@ -1,0 +1,88 @@
+{
+	"checks": 42,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"legacy_triangles": 82400,
+	"refined_triangles": 172400,
+	"resolution": [
+		1280,
+		720
+	],
+	"rows": [
+		{
+			"case": "w0_v0",
+			"changed_fraction": 0.0561631944444444,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 90,
+					"p50_ms": 5.5,
+					"p95_ms": 5.76200008392334,
+					"refined": false
+				},
+				{
+					"count": 90,
+					"p50_ms": 6.31400012969971,
+					"p95_ms": 6.80299997329712,
+					"refined": true
+				},
+				{
+					"count": 90,
+					"p50_ms": 4.26700019836426,
+					"p95_ms": 11.3090000152588,
+					"refined": false
+				}
+			]
+		},
+		{
+			"case": "w1_v1",
+			"changed_fraction": 0.0672048611111111,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 90,
+					"p50_ms": 6.55800008773804,
+					"p95_ms": 7.23799991607666,
+					"refined": false
+				},
+				{
+					"count": 90,
+					"p50_ms": 6.51200008392334,
+					"p95_ms": 6.7020001411438,
+					"refined": true
+				},
+				{
+					"count": 90,
+					"p50_ms": 6.39699983596802,
+					"p95_ms": 7.16300010681152,
+					"refined": false
+				}
+			]
+		},
+		{
+			"case": "w2_v2",
+			"changed_fraction": 0.233611111111111,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"count": 90,
+					"p50_ms": 6.31199979782104,
+					"p95_ms": 7.03800010681152,
+					"refined": false
+				},
+				{
+					"count": 90,
+					"p50_ms": 4.64400005340576,
+					"p95_ms": 4.77299976348877,
+					"refined": true
+				},
+				{
+					"count": 90,
+					"p50_ms": 4.31099987030029,
+					"p95_ms": 4.60099983215332,
+					"refined": false
+				}
+			]
+		}
+	]
+}
