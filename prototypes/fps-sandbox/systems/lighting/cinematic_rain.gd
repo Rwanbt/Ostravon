@@ -19,10 +19,14 @@ var _shelter:=true
 var _enabled:=false
 var _light:=Vector3(-1,-1,-1)
 
+func _precipitation_shader()->Shader: return SHADER
+func _precipitation_name()->String: return "CinematicRain"
+func _speed_bounds()->Vector2: return Vector2(4.0,12.0)
+
 func start(parent:Node3D)->bool:
 	if is_instance_valid(_node) or not is_instance_valid(parent): return false
 	_node=MultiMeshInstance3D.new()
-	_node.name="CinematicRain"
+	_node.name=_precipitation_name()
 	_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_node.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
 	var quad:=QuadMesh.new()
@@ -38,7 +42,7 @@ func start(parent:Node3D)->bool:
 	# only for this local lab draw, with shadows and GI explicitly disabled.
 	_node.custom_aabb=AABB(Vector3(-900,-100,-900),Vector3(1800,300,1800))
 	_material=ShaderMaterial.new()
-	_material.shader=SHADER
+	_material.shader=_precipitation_shader()
 	_material.set_shader_parameter("rain_extent",EXTENT)
 	_node.material_override=_material
 	parent.add_child(_node)
@@ -46,7 +50,7 @@ func start(parent:Node3D)->bool:
 	return true
 
 func configure(enabled:bool,rate:float,quality:int,wind:Vector2,speed:float,opacity:float,shelter:bool)->bool:
-	if not is_instance_valid(_node) or not is_finite(rate) or rate<0.0 or rate>1.0 or quality not in QUALITIES or not wind.is_finite() or not is_finite(speed) or speed<4.0 or speed>12.0 or not is_finite(opacity) or opacity<0.0 or opacity>1.0: return false
+	if not is_instance_valid(_node) or not is_finite(rate) or rate<0.0 or rate>1.0 or quality not in QUALITIES or not wind.is_finite() or not is_finite(speed) or speed<_speed_bounds().x or speed>_speed_bounds().y or not is_finite(opacity) or opacity<0.0 or opacity>1.0: return false
 	_enabled=enabled
 	_rate=rate
 	_quality=quality

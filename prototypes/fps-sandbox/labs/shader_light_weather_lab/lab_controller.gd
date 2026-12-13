@@ -11,6 +11,8 @@ var ripples:=Ripples.new()
 const Rain=preload("res://systems/lighting/cinematic_rain.gd")
 var climate:=Climate.new()
 var rain:=Rain.new()
+const Snow=preload("res://systems/lighting/cinematic_snow.gd")
+var snow:=Snow.new()
 var _climate_elapsed:=0.0
 var settings:Dictionary={}
 var last_error:=""
@@ -29,7 +31,7 @@ func start(scene:Node3D)->bool:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
 	if not vegetation.attach(scene.details): return false
-	if not rain.start(scene): return false
+	if not rain.start(scene) or not snow.start(scene): return false
 	return apply(Profile.defaults())
 
 func apply(data:Dictionary,restore_phase:bool=false)->bool:
@@ -128,6 +130,7 @@ func _publish_cold()->void:
 func tick(delta:float)->void:
 	if settings.is_empty() or not is_instance_valid(_scene): return
 	rain.tick(delta,_scene.player.first_person_camera.global_position)
+	snow.tick(delta,_scene.player.first_person_camera.global_position)
 	if ripples.tick(delta): _publish_ripples()
 	climate.tick_runoff(delta)
 	vegetation.tick(delta)
@@ -172,6 +175,7 @@ func _publish_ripples()->void:
 
 func restore()->void:
 	rain.stop()
+	snow.stop()
 	cold.restore()
 	vegetation.restore()
 	climate.restore()
@@ -180,6 +184,11 @@ func _publish_rain()->void:
 	rain.configure(settings.rain_visible,settings.rain_rate,settings.rain_quality,Vector2(settings.wind_x,settings.wind_z),settings.rain_speed,settings.rain_opacity,settings.rain_shelter)
 	rain.set_light(_scene.sun,_scene.cinematic._env)
 	rain.tick(0.0,_scene.player.first_person_camera.global_position)
+	# Snowfall is an explicit artist input, independent of rain. Cold simulation
+	# uses the same rate but determines whether deposited snow can persist.
+	snow.configure(settings.snow_visible,settings.snowfall,settings.snow_quality,Vector2(settings.wind_x,settings.wind_z),settings.snow_speed,settings.snow_opacity,settings.rain_shelter)
+	snow.set_light(_scene.sun,_scene.cinematic._env)
+	snow.tick(0.0,_scene.player.first_person_camera.global_position)
 
 func change_preset(data:Dictionary,index:int)->Dictionary:
 	var result:=data.duplicate(true)

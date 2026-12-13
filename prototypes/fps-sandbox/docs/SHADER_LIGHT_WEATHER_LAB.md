@@ -18,7 +18,7 @@ Le lanceur prépare un runtime isolé par révision Git à partir du projet cour
 - **Météo** : nuages, couverture, qualité de densité, phase et vent, pluie visible, vitesse de chute et visibilité des gouttes, ombres, brumes, diffusion et profondeur.
 - **Shader** : récepteurs natifs/terrain/PBR, ombres progressives expérimentales, humidité du terrain et des surfaces, accumulation/séchage, protection sous abri, variations, anti-répétition, normales, rugosité et répétition des textures.
 - **Rendu** : échantillons des nuages, projection préintégrée, découpage de cuisson, demande HDR. Les diagnostics affichent FPS, temps GPU lorsqu'il est disponible, état du cache et nombre de récepteurs.
-- **Profils** : sauvegarde JSON version 8 (lecture et migration des versions 1 à 7), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
+- **Profils** : sauvegarde JSON version 9 (lecture et migration des versions 1 à 8), chargement, remplacement et suppression avec confirmation, réinitialisation, comparaison A/B séquentielle et capture PNG sans interface. La comparaison conserve les réglages, pas un deuxième viewport simultané ; désactiver l'animation du vent pour des comparaisons reproductibles. Les captures n'ont pas valeur de benchmark HDR.
 
 Les champs numériques associent un curseur à une saisie précise. Les modifications sont regroupées sur 150 ms afin d'éviter une recuisson à chaque événement de glissement. F2 passe du panneau à la navigation FPS ; F2 ou Échap reviennent aux réglages. Les trois boutons de vue permettent de se placer dans le paysage, à l'entrée et dans le sas. La scène de revue FPS historique conserve ses propres raccourcis.
 
@@ -61,3 +61,7 @@ Après intégration de dev (004dae1), préparation d’un nouveau runtime local 
 ### C6.7 — Neige, givre et condensation
 
 79 paramètres, profils v8 migrables depuis v1–v7. Dans Shader, activer les effets froids et régler les couvertures manuelles ou activer l'évolution thermique simplifiée. Températures air/surface, humidité relative et intensité de neige pilotent l'évolution des couvertures ; les diagnostics montrent leurs niveaux réels. Les profils enregistrent l'état réel en simulation. Les dépôts sont des approximations optiques, sans flocons visibles, épaisseur de neige, fonte transférée à l'eau, changement de friction ni buée sur verre. L'option protection par le toit existante réduit les dépôts de neige et de givre ; la condensation peut se produire sous abri.
+
+### C6.7b — Neige visible
+
+83 paramètres, profils v9 migrables depuis v1–v8. Dans Météo, activer la neige 3D, régler l'intensité de neige (partagée avec l'accumulation), la vitesse de chute et la visibilité. Le vent est partagé avec la pluie. Dans Rendu, choisir le budget de flocons. Pluie et neige peuvent coexister. La protection sous abri reste limitée au toit du sas et à la trajectoire moyenne ; aucun dépôt individuel ni collision de flocon. La phase des particules n'est pas sauvegardée.
