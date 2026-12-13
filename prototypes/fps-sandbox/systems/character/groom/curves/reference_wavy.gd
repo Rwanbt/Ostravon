@@ -3,101 +3,125 @@ extends RefCounted
 ## silhouette is independently authored rather than a texture on a drape.
 const Generator = preload("res://systems/character/groom/curves/anatomical_groom.gd")
 const Set = preload("res://systems/character/groom/data/guide_set.gd")
+const Distribution = preload("res://systems/character/groom/anatomy/scalp_guide_distribution.gd")
 
 static func generate(fitted: Dictionary, ids: Array[int], scale: float = 1.0) -> Dictionary:
-	return _generate(fitted,ids,scale,false)
-
-static func _generate(fitted: Dictionary, ids: Array[int], scale: float, curly: bool) -> Dictionary:
 	if not is_finite(scale) or scale<0.75 or scale>1.25 or ids.is_empty() or ids.size()>Set.ROOT_COUNT or not Generator._valid_fitted(fitted):
 		return {}
 	var bounds := AABB(fitted.positions[0],Vector3.ZERO)
-	for p: Vector3 in fitted.positions:
-		bounds = bounds.expand(p)
+	for point: Vector3 in fitted.positions:
+		bounds = bounds.expand(point)
 	if not bounds.has_volume():
 		return {}
+	# Stable groups independent of requested subset. A guide's lock has
+	# spatially coherent shape, but maintains a small separate cross section.
+	var anchors: Array[int] = Distribution.select(fitted.positions,160)
+	var locks: Dictionary = {}
+	for id: int in anchors:
+		locks[id] = _wave_path(bounds,fitted.positions[id],fitted.frames[id],id,scale)
 	var result: Dictionary[int,PackedVector3Array] = {}
 	for id: int in ids:
 		if id<0 or id>=Set.ROOT_COUNT or result.has(id):
 			return {}
-		var curve: PackedVector3Array = _curve(bounds,fitted.positions[id],fitted.frames[id],id,scale,curly)
+		var root: Vector3 = fitted.positions[id]
+		var frame: Basis = fitted.frames[id]
+		var own: PackedVector3Array = _wave_path(bounds,root,frame,id,scale)
+		var parent: int = -1
+		var distance: float = 0.024*0.024
+		for candidate: int in anchors:
+			if _wave_bank(bounds,root)!=_wave_bank(bounds,fitted.positions[candidate]) or frame.y.dot(fitted.frames[candidate].y)<0.70:
+				continue
+			var d: float = root.distance_squared_to(fitted.positions[candidate])
+			if d<distance:
+				parent = candidate
+				distance = d
+		var inverse: Basis = frame.transposed()
+		var curve := PackedVector3Array([Vector3.ZERO,Vector3.UP*0.0025])
+		for i: int in range(2,own.size()):
+			var point: Vector3 = own[i]
+			if parent>=0 and parent!=id:
+				var t: float = float(i-1)/float(own.size()-2)
+				var offset: Vector3 = root-fitted.positions[parent]
+				var lock: PackedVector3Array = locks[parent]
+				var gather: float = smoothstep(0.18,0.65,t)*0.83
+				point = point.lerp(lock[i]+offset*lerpf(0.26,0.48,smoothstep(0.82,1.0,t)),gather)
+			curve.append(inverse*(point-root))
 		if not Set.valid_curve(id,curve):
 			return {}
 		result[id] = curve
 	return result
 
-static func _curve(bounds: AABB, root: Vector3, frame: Basis, id: int, scale: float, curly: bool) -> PackedVector3Array:
+static func _wave_bank(bounds: AABB,root: Vector3) -> int:
+	var q: Vector3 = (root-bounds.get_center())/(bounds.size*0.5)
+	return (0 if q.z> -0.22 else 2)+int(q.x>=0.025)
+
+static func _wave_path(bounds: AABB,root: Vector3,frame: Basis,id: int,scale: float) -> PackedVector3Array:
 	var center: Vector3 = bounds.get_center()
-	var q: Vector3 = (root-center)/(bounds.size*0.5)
-	var side: float = -1.0 if q.x<0.035 else 1.0
-	var front: float = smoothstep(-0.55,0.38,q.z)
-	var back: float = 1.0-smoothstep(-0.75,-0.15,q.z)
-	var high: float = smoothstep(-0.1,0.8,q.y)
-	var cluster: float = sin(q.z*11.0+q.x*8.0)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42081+id*173
-	var jitter: float = rng.randf_range(-1.0,1.0)
-	# Root lanes cover front, side and posterior separately. Rear strands
-	# fall behind the neck; anterior locks stay to the outside of the face.
-	var z_tip: float = center.z+lerpf(-0.095,0.135,front)-back*0.015
-	var x_tip: float = center.x+side*lerpf(0.085,0.112,front)
-	var y_tip: float = bounds.end.y-(0.282+0.022*back-0.038*front*high)
-	var fringe: float = 0.0
-	if curly:
-		y_tip = bounds.end.y-(0.173+0.02*back-0.045*front*high)
-		x_tip = center.x+side*lerpf(0.095,0.114,front)
-		z_tip = center.z+lerpf(-0.090,0.105,front)-back*0.012
-		# Forehead ringlets are a separate short layer. The front-most
-		# central roots stay in front of the forehead, instead of all
-		# being swept sideways into a visible central part.
-		fringe = smoothstep(0.58,0.87,q.z)*(1.0-smoothstep(0.18,0.68,absf(q.x)))
-		y_tip = lerpf(y_tip,bounds.end.y-0.105-0.012*cluster,fringe)
-		x_tip = lerpf(x_tip,center.x+q.x*0.068+side*0.010,fringe)
-		z_tip = lerpf(z_tip,center.z+bounds.size.z*0.5+0.035,fringe)
-	y_tip += 0.013*cluster+0.003*jitter
-	var target := Vector3(x_tip,y_tip,z_tip)
-	target = root+(target-root)*scale
-	var outward := Vector3(side,0,lerpf(-0.55,0.12,front)).normalized()
-	var lift: float = (0.037 if curly else 0.021)*scale
-	var p0: Vector3 = root+frame.y*0.0025
-	var p1: Vector3 = root+frame.y*lift+outward*lerpf(0.040 if curly else 0.027,0.005,fringe)*scale
-	# Strong lateral escape near the scalp, then descend on the outside
-	# of the cheek and shoulder. Inward taper is part of the end envelope.
-	var p2: Vector3 = Vector3(center.x+side*lerpf(0.100,0.125,front),lerpf(root.y,target.y,0.58),lerpf(root.z,target.z,0.78))
-	p2 = p2.lerp(Vector3(target.x,lerpf(root.y,target.y,0.45),target.z+0.008),fringe)
-	p2 = root+(p2-root)*scale
-	var points := PackedVector3Array([Vector3.ZERO,Vector3.UP*0.0025])
-	var inverse: Basis = frame.transposed()
-	var knots: int = 62 if curly else 49
-	var phase: float = 1.25*q.z+0.8*sin(q.x*4.0+q.z*3.0)+0.15*jitter
-	var previous_axis: Vector3 = (p1-p0).normalized()
-	var radial: Vector3 = Vector3(side,0,0).slide(previous_axis).normalized()
-	if radial.length_squared()<0.5:
-		radial = Generator._side(previous_axis)
-	for i: int in range(1,knots):
-		var t: float = float(i)/float(knots-1)
-		var u: float = 1.0-t
-		var position: Vector3 = p0*u*u*u+3.0*p1*u*u*t+3.0*p2*u*t*t+target*t*t*t
-		var tangent: Vector3 = ((p1-p0)*3.0*u*u+(p2-p1)*6.0*u*t+(target-p2)*3.0*t*t).normalized()
-		radial = (Quaternion(previous_axis,tangent)*radial).slide(tangent).normalized()
-		if radial.length_squared()<0.5:
-			radial = Generator._side(tangent)
-		var binormal: Vector3 = tangent.cross(radial).normalized()
-		var envelope: float = smoothstep(0.015,0.22,t)*(1.0-0.25*smoothstep(0.85,1.0,t))
-		if curly:
-			# Defined ringlets: parallel-transported radial frame, multiple
-			# coherent turns and subtle phase/size variation between locks.
-			var turn: float = TAU*lerpf(2.4+0.6*high,1.8,fringe)*t+phase*2.7
-			var amplitude: float = (0.016+0.003*cluster+0.001*jitter)*envelope*scale
-			position += (radial*cos(turn)+binormal*sin(turn))*amplitude
+	var half: Vector3 = bounds.size*0.5
+	var q: Vector3 = (root-center)/half
+	var side: float = -1.0 if q.x<0.025 else 1.0
+	var front: bool = q.z> -0.22
+	var bank: float = 1.0-smoothstep(-0.22,0.94,q.z)
+	var depth: float = smoothstep(0.0,0.85,q.y)
+	var lane: float = sin(q.z*9.2+q.x*5.7)
+	var phase: float = 1.25*sin(q.z*7.5+q.x*10.0)+0.75*lane+0.38*side+0.28*sin(id*2.399963)
+	var wave_start: float = lerpf(0.13,0.25,0.5+0.5*sin(q.z*8.0-q.x*6.0))
+	var side_x: float = lerpf(half.x*0.87,half.x+0.021,bank) if front else absf(q.x)*half.x*1.10+0.016
+	var front_z: float = half.z+0.010+0.010*bank if front else -half.z-0.017
+	# Layers: anterior locks sweep near cheek then settle into front
+	# shoulder banks; rear layers curve separately behind the neck.
+	var hem_x: float = lerpf(half.x*0.91,half.x+0.035,bank) if front else side_x*1.12
+	var hem_y: float = bounds.end.y-(0.291-0.063*depth+0.022*lane)
+	var hem_z: float = center.z+front_z+(0.006 if front else -0.016)
+	# Fill the side/ear lane before directing the lower waves to either
+	# side of the shoulder. Do not send all lateral roots immediately
+	# forward or backward; that produced a visible shaved-looking gap.
+	var bridge: float = smoothstep(0.15,0.58,absf(q.x))*(1.0-smoothstep(0.30,0.88,absf(q.z+0.22)))
+	var lane_z: float = lerpf(-half.z-0.014,half.z+0.010,smoothstep(-0.75,0.30,q.z))
+	var cap_z: float = lerpf(front_z,lane_z,bridge)
+	# Intermediate lateral locks descend over the ear before spreading at the shoulder.
+	var shoulder_bridge: float = bridge*(1.0-smoothstep(0.15,0.50,absf(q.z+0.22)))
+	hem_z = lerpf(hem_z,center.z+lane_z+0.022,shoulder_bridge*0.82)
+	var cap_x: float = lerpf(side_x,half.x+0.028,bridge)
+	hem_x = lerpf(hem_x,half.x+0.044,shoulder_bridge)
+	var start: Vector3 = root+frame.y*0.0025
+	var lift: Vector3 = root+frame.y*(0.020+0.009*depth)+Vector3(side*0.013,0,0)
+	var cap: Vector3 = Vector3(center.x+side*(cap_x+0.009),maxf(root.y-0.025,bounds.end.y-0.065),center.z+cap_z)
+	var cheek: Vector3 = Vector3(center.x+side*(cap_x+0.009),bounds.end.y-0.115,center.z+cap_z)
+	var end: Vector3 = Vector3(center.x+side*hem_x,hem_y,hem_z)
+	lift = root+(lift-root)*scale
+	cap = root+(cap-root)*scale
+	cheek = root+(cheek-root)*scale
+	end = root+(end-root)*scale
+	# Cap and lower drape have distinct longitudinal tangents. Use a
+	# continuous two-piece cubic; a wave starts while leaving the crown
+	# and relaxes at the ends. Large front-facing S curves have depth,
+	# not just planar offsets.
+	var join_tangent: Vector3 = Vector3(side*0.005,-0.038,-0.003 if front else -0.004)*scale
+	var control2: Vector3 = cheek-join_tangent
+	var low_control: Vector3 = cheek+join_tangent*1.35
+	var low_end_control: Vector3 = end+Vector3.UP*0.047*scale
+	var result := PackedVector3Array([root,start])
+	const SEGMENTS: int = 60
+	for i: int in range(1,SEGMENTS+1):
+		var t: float = float(i)/SEGMENTS
+		var position: Vector3
+		if t<0.42:
+			# Cap control follows the main side part rather than uniform radial lift.
+			position = start.bezier_interpolate(lift,cap.lerp(control2,0.45),cheek,t/0.42)
 		else:
-			var turn: float = TAU*(1.65+0.35*high)*t+phase
-			var amplitude: float = (0.020+0.005*cluster)*envelope*scale
-			# Keep the S visibly in the frontal plane, with depth also
-			# varying. The planar wave is not a helical texture.
-			var lateral: Vector3 = Vector3(side,0,0).slide(tangent).normalized()
-			if lateral.length_squared()<0.5:
-				lateral = radial
-			position += lateral*sin(turn)*amplitude+Vector3(0,0,sin(turn+0.7)*amplitude*0.4)
-		points.append(inverse*(position-root))
-		previous_axis = tangent
-	return points
+			position = cheek.bezier_interpolate(low_control,low_end_control,end,(t-0.42)/0.58)
+		var wave_t: float = maxf(0.0,(t-wave_start)/(1.0-wave_start))
+		var envelope: float = smoothstep(0.0,0.30,wave_t)*(1.0-0.52*smoothstep(0.80,1.0,wave_t))
+		var turn: float = TAU*(1.55+0.32*depth+0.13*lane)*wave_t+phase
+		var amplitude: float = (0.016+0.005*lane)*envelope*scale
+		var wave_x: float = sin(turn)*amplitude
+		if front and t>0.20:
+			# Preserve the cheek/eye opening as the inner forelock swings
+			# inward. Limit only the inward displacement, not the whole S.
+			var room: float = maxf(0.0,side*(position.x-center.x)-half.x*0.82)
+			wave_x = maxf(wave_x,-room)
+		position.x += side*wave_x
+		position.z += sin(turn+0.85)*amplitude*0.78
+		result.append(position)
+	return result

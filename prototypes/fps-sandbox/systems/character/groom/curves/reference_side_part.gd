@@ -7,7 +7,7 @@ const Set = preload("res://systems/character/groom/data/guide_set.gd")
 const Guide = preload("res://systems/character/groom/curves/guide_curve.gd")
 const MIN_SCALE: float = 0.75
 const MAX_SCALE: float = 1.25
-const PART_X: float = 0.34
+const PART_X: float = 0.49
 
 ## Region from the complete fitted canonical scalp, not from selected IDs.
 ## Normal/height/temple transitions keep a continuous length envelope.
@@ -21,7 +21,7 @@ static func _region(bounds: AABB, root: Vector3, normal: Vector3) -> Dictionary:
 	var central: float = 1.0-smoothstep(0.58,0.95,absf(x))
 	var top: float = smoothstep(0.04,0.76,normal.y)*smoothstep(0.34,0.77,height)
 	top = maxf(top,front*central*smoothstep(0.48,0.74,height))
-	var part: float = PART_X-0.09*smoothstep(-0.65,0.80,z)
+	var part: float = PART_X-0.04*smoothstep(-0.65,0.80,z)
 	var signed_lane: float = 2.0*smoothstep(-0.045,0.045,x-part)-1.0
 	var main: float = 1.0-smoothstep(-0.055,0.055,x-part)
 	var part_band: float = (1.0-smoothstep(0.012,0.060,absf(x-part)))*smoothstep(-0.50,0.15,z)
@@ -32,11 +32,11 @@ static func _region(bounds: AABB, root: Vector3, normal: Vector3) -> Dictionary:
 	var top_length: float = clampf(0.065+0.023*front+0.009*main+0.005*lock-0.002*part_band,0.065,0.100)
 	var length: float = lerpf(side_length,top_length,top)
 	var crown: float = 1.0-smoothstep(-0.72,-0.10,z)
-	var top_flow := Vector3(signed_lane*(1.05+0.24*main+0.18*lock),-0.06,-0.75-0.16*lock)
+	var top_flow := Vector3(signed_lane*(0.65+0.65*main+0.18*lock),-0.12,-0.83-0.20*lock)
 	top_flow = top_flow.lerp(Vector3(0.35*x,-0.15,-1.0),crown*0.85)
 	var side_flow := Vector3(0.16*x,-0.83,-0.45)
 	var flow: Vector3 = side_flow.lerp(top_flow,top).normalized()
-	var lift: float = lerpf(0.0035,0.015+0.010*front+0.004*main+0.005*lock,top)*(1.0-0.25*part_band*top)
+	var lift: float = lerpf(0.0035,0.012+0.012*front+0.008*main+0.004*lock,top)*(1.0-0.56*part_band*top)
 	return {"top":top,"length":length,"flow":flow,"lift":lift,"front":front,"lane":signed_lane,"lock":lock,"phase":phase,"crown":crown}
 
 static func generate(fitted: Dictionary, ids: Array[int], scale: float = 1.0) -> Dictionary:
@@ -73,7 +73,16 @@ static func _curve(field: Generator.ScalpField, frame: Basis, root: Vector3, reg
 		var raw_normal := Vector3(support.x,support.y,support.z)
 		var confidence: float = smoothstep(0.0,0.65,raw_normal.length())
 		var normal: Vector3 = raw_normal.normalized() if confidence>0.01 else frame.y
-		var curved: Vector3 = direction.rotated(Vector3.UP,top*(1.0-0.5*region.crown)*0.34*sin(PI*t+region.phase))
+		var curved: Vector3 = direction.rotated(Vector3.UP,top*(1.0-0.5*region.crown)*0.32*sin(PI*t+region.phase))
+		# Once the sweep reaches the side of the crown, turn it back/down
+		# around the head instead of allowing an unsupported lateral wing.
+		var half_width: float = field.bounds.size.x*0.5
+		var lateral: float = (position.x-field.bounds.get_center().x)/half_width
+		var wing: float = smoothstep(0.82,1.08,absf(lateral))*smoothstep(0.16,0.58,t)*top
+		if curved.x*lateral>0.0:
+			curved.x = lerpf(curved.x,-signf(lateral)*0.25,wing)
+		curved.z -= wing*0.45
+		curved.y -= wing*0.36
 		var tangent: Vector3 = curved.slide(normal)
 		if tangent.length_squared()<0.000001:
 			tangent = previous.slide(normal)
@@ -83,12 +92,12 @@ static func _curve(field: Generator.ScalpField, frame: Basis, root: Vector3, reg
 		# High front lift then a rounded, settled sweep. A shared spatial
 		# envelope produces coherent locks; no independent random phase.
 		var arch: float = sin(PI*t)
-		var gap_target: float = lerpf(region.lift*scale,0.0045*scale,smoothstep(0.60,1.0,t))
+		var gap_target: float = lerpf(region.lift*scale,0.0025*scale,smoothstep(0.48,0.94,t))
 		gap_target += scale*top*arch*(0.004+0.004*sin(TAU*t+region.phase))
 		var lift: float = clampf((gap_target-support.w)/0.014,-0.40,0.95)
 		lift = lerpf(lerpf(0.20,1.05,top),lift,smoothstep(0.0,0.28,t))
 		var supported: Vector3 = (tangent+normal*lift).normalized()
-		var free: Vector3 = (curved+Vector3.DOWN*lerpf(0.15,0.50,smoothstep(0.35,1.0,t))).normalized()
+		var free: Vector3 = (curved+Vector3.DOWN*lerpf(0.18,1.10,smoothstep(0.38,1.0,t))).normalized()
 		var desired: Vector3 = free.lerp(supported,confidence).normalized()
 		if desired.length_squared()<0.5:
 			desired = supported

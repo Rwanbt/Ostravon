@@ -34,9 +34,12 @@ var _faces: Array[Vector3i] = []
 var _sample_faces := PackedInt32Array()
 var _shape_deltas: Array[PackedVector3Array] = []
 var _bound_triangles := PackedInt32Array()
+var part_resample_stats: Dictionary = {}
 
 
-func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0) -> bool:
+func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: int, density_bias: float = 0.0, front_volume: float = 0.0, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0, part_density: float = 0.0) -> bool:
+	if not is_finite(part_density) or part_density<0.0 or part_density>1.0:
+		return false
 	if not is_finite(density_bias) or density_bias<0.0 or density_bias>1.0 or not is_finite(front_volume) or front_volume<0.0 or front_volume>1.0 or not is_finite(front_band_bias) or front_band_bias<0.0 or front_band_bias>1.0 or not is_finite(hairline_irregularity) or hairline_irregularity<0.0 or hairline_irregularity>1.0:
 		return false
 	if mesh==null or mesh.get_surface_count()!=1 or count<1 or count>MAX_SAMPLES or canonical_positions.size()!=Roots.CANONICAL_COUNT:
@@ -55,6 +58,9 @@ func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: 
 	var generated: Dictionary = _generate(vertices,indices,candidates,count,density_bias,front_volume,front_band_bias,hairline_irregularity)
 	if generated.is_empty():
 		return false
+	var resample_stats: Dictionary = {}
+	if part_density>0.0:
+		resample_stats = _redistribute_part(vertices,indices,generated,canonical_positions,part_density)
 	var tree: Dictionary = _parent_tree(canonical_positions)
 	var assigned := PackedInt32Array()
 	assigned.resize(count)
@@ -82,7 +88,131 @@ func configure(mesh: ArrayMesh, canonical_positions: PackedVector3Array, count: 
 	_bound_triangles = triangles.duplicate()
 	_shape_deltas.clear()
 	_bound_mesh = mesh
+	part_resample_stats = resample_stats
 	return true
+
+
+## Opt-in neutral-only redistribution. Every accepted replacement occupies
+## its donor ID, keeps the donor's side/depth bucket, and lies on a real
+## scalp triangle. All untouched sample barycentrics remain exact.
+static func _redistribute_part(vertices: PackedVector3Array,indices: PackedInt32Array,generated: Dictionary,canonical: PackedVector3Array,strength: float) -> Dictionary:
+	var bounds := AABB(canonical[0],Vector3.ZERO)
+	for root: Vector3 in canonical:
+		bounds = bounds.expand(root)
+	var center: Vector3 = bounds.get_center()
+	var half: Vector3 = bounds.size*0.5
+	var positions: PackedVector3Array = generated.positions
+	var faces: PackedInt32Array = generated.triangles
+	var barys: PackedVector3Array = generated.weights
+	var margins_out: PackedFloat32Array = generated.margins
+	var hairline_out: PackedFloat32Array = generated.hairline_weights
+	var spacing: float = float(generated.spacing)*0.82
+	var grid: Dictionary = {}
+	var donors: Dictionary = {}
+	for id: int in positions.size():
+		var point: Vector3 = positions[id]
+		_insert(grid,_cell(point,spacing),id)
+		var x: float = absf(point.x-center.x)
+		if x<0.008 or x>=0.020 or not _part_crown(point,center,half):
+			continue
+		var a: Vector3 = vertices[faces[id*3]]
+		var b: Vector3 = vertices[faces[id*3+1]]
+		var c: Vector3 = vertices[faces[id*3+2]]
+		if (c-a).cross(b-a).normalized().y<0.35:
+			continue
+		_insert(donors,_part_bucket(point,center),id)
+	var budgets: Dictionary = {}
+	var total_budget: int = 0
+	for bucket: Vector3i in donors:
+		var ids: Array = donors[bucket]
+		# Keep at least 70% of local donor roots. Stable index ordering
+		# selects from the finest progressive sampling stages first.
+		var budget: int = floori(ids.size()*0.30*strength)
+		budgets[bucket] = budget
+		total_budget += budget
+	var eligible: PackedInt32Array = PackedInt32Array()
+	var cumulative := PackedFloat64Array()
+	var total_area: float = 0.0
+	for offset: int in range(0,indices.size(),3):
+		var a: Vector3 = vertices[indices[offset]]
+		var b: Vector3 = vertices[indices[offset+1]]
+		var c: Vector3 = vertices[indices[offset+2]]
+		if minf(a.x,minf(b.x,c.x))>center.x+0.008 or maxf(a.x,maxf(b.x,c.x))<center.x-0.008:
+			continue
+		if maxf(a.y,maxf(b.y,c.y))<center.y or minf(a.z,minf(b.z,c.z))>center.z+0.80*half.z or maxf(a.z,maxf(b.z,c.z))<center.z-0.55*half.z:
+			continue
+		var cross: Vector3 = (c-a).cross(b-a)
+		var area: float = cross.length()*0.5
+		if area<MIN_TRIANGLE_AREA or cross.normalized().y<0.35:
+			continue
+		total_area += area
+		eligible.append(offset)
+		cumulative.append(total_area)
+	var moved: PackedInt32Array = PackedInt32Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED+1601
+	if total_area>0.0 and total_budget>0:
+		for attempt: int in total_budget*180:
+			if moved.size()>=total_budget:
+				break
+			var selected: int = mini(cumulative.bsearch(rng.randf()*total_area),eligible.size()-1)
+			var offset: int = eligible[selected]
+			var ia: int = indices[offset]
+			var ib: int = indices[offset+1]
+			var ic: int = indices[offset+2]
+			var bary: Vector3 = _random_bary(rng)
+			var point: Vector3 = vertices[ia]*bary.x+vertices[ib]*bary.y+vertices[ic]*bary.z
+			var x: float = absf(point.x-center.x)
+			if x<0.002 or x>=0.008 or not _part_crown(point,center,half):
+				continue
+			var margin: float = Mask.signed_margin(point)
+			if margin<=0.0:
+				continue
+			var bucket: Vector3i = _part_bucket(point,center)
+			if budgets.get(bucket,0)<=0:
+				continue
+			var cell: Vector3i = _cell(point,spacing)
+			if not _spaced(point,cell,spacing,positions,grid):
+				continue
+			var donor_ids: Array = donors[bucket]
+			var id: int = donor_ids.pop_back()
+			grid[_cell(positions[id],spacing)].erase(id)
+			positions[id] = point
+			faces[id*3] = ia
+			faces[id*3+1] = ib
+			faces[id*3+2] = ic
+			barys[id] = bary
+			margins_out[id] = margin
+			hairline_out[id] = Hairline.weight(point,margin)
+			_insert(grid,cell,id)
+			budgets[bucket] -= 1
+			moved.append(id)
+	generated.positions = positions
+	generated.triangles = faces
+	generated.weights = barys
+	generated.margins = margins_out
+	generated.hairline_weights = hairline_out
+	var front_dense_count: int = 0
+	var front_band_count: int = 0
+	for id: int in positions.size():
+		var point: Vector3 = positions[id]
+		var margin: float = margins_out[id]
+		front_dense_count += int(Hairline.front_weight(point,margin)>=0.5)
+		front_band_count += int(margin>=0.007 and margin<0.018 and rad_to_deg(atan2(absf(point.x),point.z-Mask.CENTER_Z))<65.0)
+	generated.front_dense_count = front_dense_count
+	generated.front_band_count = front_band_count
+	if not moved.is_empty():
+		generated.spacing = spacing
+	return {"moved":moved,"budget":total_budget,"spacing_floor_m":spacing}
+
+
+static func _part_crown(point: Vector3,center: Vector3,half: Vector3) -> bool:
+	var q: Vector3 = (point-center)/half
+	return q.y>=0.0 and q.z>=-0.55 and q.z<=0.80
+
+
+static func _part_bucket(point: Vector3,center: Vector3) -> Vector3i:
+	return Vector3i(int(point.x>=center.x),0,floori((point.z-center.z)/0.006))
 
 
 ## The mask can cross triangle interiors. Only a conservative bounding-box
@@ -325,6 +455,63 @@ func _cache_shapes() -> bool:
 		cache.append(delta)
 	_shape_deltas = cache
 	return true
+
+
+## Experimental center-part binding. Use neutral barycentrics and normals,
+## never the current morph: root identity and the sampler's original nearest
+## parent IDs remain untouched. Only wrong-side roots near the crown qualify.
+func part_parent_ids(neutral: Dictionary) -> Dictionary:
+	var canonical: Variant = neutral.get("positions")
+	var normals: Variant = neutral.get("normals")
+	if not canonical is PackedVector3Array or not normals is PackedVector3Array or canonical.size()!=Roots.CANONICAL_COUNT or normals.size()!=canonical.size() or weights.is_empty() or parents.size()!=weights.size() or weights.size()!=_sample_faces.size():
+		return {}
+	var bounds := AABB(canonical[0],Vector3.ZERO)
+	for id: int in canonical.size():
+		if not canonical[id].is_finite() or not normals[id].is_finite() or absf(normals[id].length_squared()-1.0)>0.001:
+			return {}
+		bounds = bounds.expand(canonical[id])
+	if not bounds.has_volume():
+		return {}
+	var center: Vector3 = bounds.get_center()
+	var half: Vector3 = bounds.size*0.5
+	var output: PackedInt32Array = parents.duplicate()
+	var changed: int = 0
+	var refused: int = 0
+	for id: int in weights.size():
+		var face: Vector3i = _faces[_sample_faces[id]]
+		var a: Vector3 = _base_vertices[face.x]
+		var b: Vector3 = _base_vertices[face.y]
+		var c: Vector3 = _base_vertices[face.z]
+		var bary: Vector3 = weights[id]
+		var p: Vector3 = a*bary.x+b*bary.y+c*bary.z
+		var q: Vector3 = (p-center)/half
+		if absf(q.x)>0.35 or q.z< -0.55 or q.z>0.80:
+			continue
+		var normal: Vector3 = (c-a).cross(b-a).normalized()
+		if normal.y<0.35:
+			continue
+		var side: float = 1.0 if q.x>=0.0 else -1.0
+		var parent: int = parents[id]
+		if parent<0 or parent>=canonical.size():
+			return {}
+		if (canonical[parent].x-center.x)*side>=0.0:
+			continue
+		var maximum: float = minf(0.012,p.distance_to(canonical[parent])+0.004)
+		var best_distance: float = maximum
+		var best: int = -1
+		for candidate: int in canonical.size():
+			if (canonical[candidate].x-center.x)*side<0.0 or normals[candidate].dot(normal)<0.85:
+				continue
+			var distance: float = p.distance_to(canonical[candidate])
+			if distance<best_distance or (distance==best_distance and (best<0 or candidate<best)):
+				best_distance = distance
+				best = candidate
+		if best>=0:
+			output[id] = best
+			changed += 1
+		else:
+			refused += 1
+	return {"parents":output,"changed":changed,"refused":refused}
 
 
 ## Evaluate the same stored body triangles after actual blend-shape morphs.

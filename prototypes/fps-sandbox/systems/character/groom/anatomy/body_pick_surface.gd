@@ -194,6 +194,23 @@ func is_rest_pose() -> bool:
 	return _pose_valid and _posed_normals.is_empty()
 
 
+## Exact static contact inputs, including the neutral reference normals
+## used to validate signed contacts. Never expose mutable packed arrays.
+func rest_contact_fingerprint() -> String:
+	if not is_rest_pose():
+		return ""
+	var ctx := HashingContext.new()
+	if ctx.start(HashingContext.HASH_SHA256)!=OK:
+		return ""
+	for bytes: PackedByteArray in [_vertices.to_byte_array(),_neutral.to_byte_array(),_reference_normals.to_byte_array(),_triangles.to_byte_array()]:
+		var length := PackedByteArray()
+		length.resize(8)
+		length.encode_u64(0,bytes.size())
+		if ctx.update(length)!=OK or (not bytes.is_empty() and ctx.update(bytes)!=OK):
+			return ""
+	return ctx.finish().hex_encode()
+
+
 ## Changes on geometry replacement or invalidation, not contact warmup.
 func geometry_revision() -> int:
 	return _geometry_revision

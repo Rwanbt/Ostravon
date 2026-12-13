@@ -14,6 +14,11 @@ const HairCards = preload("res://systems/character/groom/rendering/scalp_hair_ca
 const Hybrid = preload("res://systems/character/groom/rendering/scalp_hybrid_lod.gd")
 const Layered = preload("res://systems/character/groom/rendering/scalp_layered_preview.gd")
 const SkinSurface = preload("res://systems/character/groom/anatomy/body_skin_surface.gd")
+const PickSurface = preload("res://systems/character/groom/anatomy/body_pick_surface.gd")
+const DenseContact = preload("res://systems/character/groom/rendering/scalp_dense_contact.gd")
+const RestContactStore = preload("res://systems/character/groom/rendering/scalp_rest_contact_store.gd")
+const MAX_CONTACT_REVIEW_ROOTS: int = 3072
+const MAX_OFFLINE_CONTACT_ROOTS: int = 49152
 var _flow_weights: Dictionary = {}
 var _flow_labels: Dictionary = {}
 var _flow_normals := PackedVector3Array()
@@ -25,6 +30,7 @@ var _density_bias: float = 0.0
 var _front_volume: float = 0.0
 var _front_band_bias: float = 0.0
 var _hairline_irregularity: float = 0.0
+var _part_density: float = 0.0
 var _neutral_positions := PackedVector3Array()
 var _sampler_id: int = 0
 var _sampler_state := PackedByteArray()
@@ -61,6 +67,8 @@ var _coverage_result: Dictionary = {}
 var _coverage_normals := PackedVector3Array()
 var _coverage_head_inverse := Basis.IDENTITY
 var prepared_cache_path: String = ""
+# Explicit review slot, never read from an avatar profile.
+var rest_contact_cache_path: String = ""
 # Internal one-shot candidate from the bounded avatar worker. Never loaded
 # from a profile or exposed as a general authoring cache.
 var async_source_candidate: Dictionary = {}
@@ -69,7 +77,20 @@ var _source_token: int = 0
 var _source_data: Dictionary = {}
 
 
-func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0, drape_transport: float = 0.0) -> Dictionary:
+func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: Transform3D, prepared: Dictionary, count: int, radius: float, visual_scale: float, volume_options: Dictionary, flow_strength: float = 0.0, labels: Dictionary = {}, density_bias: float = 0.0, regional_taper: float = 0.0, clump_strength: float = 0.0, clump_radius_m: float = 0.006, flyaway: float = 0.0, lod_level: int = FiberLod.REFERENCE, front_volume: float = 0.0, source_only: bool = false, coil_parents: Dictionary = {}, compact_coils: bool = false, front_band_bias: float = 0.0, hairline_irregularity: float = 0.0, drape_transport: float = 0.0, lock_transport: float = 0.0, dense_contact: bool = false,lock_spread: float = 0.0,part_binding: bool = false,part_density: float = 0.0) -> Dictionary:
+	if not is_finite(lock_spread) or lock_spread<0.0 or lock_spread>1.0 or (lock_spread>0.0 and lock_transport<=0.0):
+		return {}
+	if not is_finite(part_density) or part_density<0.0 or part_density>1.0 or (part_density>0.0 and not part_binding):
+		return {}
+	if part_binding and (lock_transport!=1.0 or lock_spread<=0.0 or flow_strength>0.0 or clump_strength>0.0 or flyaway>0.0 or not prepared.get("pin_fractions",{}).is_empty() or lod_level!=FiberLod.REFERENCE):
+		return {}
+	# Full-density correction is an explicit authoring-only GPU source review.
+	var offline_contact: bool = dense_contact and source_only and lock_transport==1.0 and lock_spread>0.0
+	var contact_cap: int = MAX_OFFLINE_CONTACT_ROOTS if offline_contact else MAX_CONTACT_REVIEW_ROOTS
+	if dense_contact and (count>contact_cap or lock_transport<=0.0 or clump_strength>0.0 or flyaway>0.0 or lod_level!=FiberLod.REFERENCE or not prepared.get("pin_fractions",{}).is_empty()):
+		return {}
+	if not is_finite(lock_transport) or lock_transport<0.0 or lock_transport>1.0 or (lock_transport>0.0 and (drape_transport>0.0 or flow_strength>0.0 or not coil_parents.is_empty() or compact_coils)):
+		return {}
 	if not is_finite(drape_transport) or drape_transport<0.0 or drape_transport>1.0 or (drape_transport>0.0 and (flow_strength>0.0 or not coil_parents.is_empty() or compact_coils)):
 		return {}
 	if not FiberLod.valid_level(lod_level) or (not coil_parents.is_empty() and not source_only) or (compact_coils and coil_parents.is_empty()):
@@ -106,7 +127,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var mesh: ArrayMesh = body.mesh
 	var mesh_state: Array = _surface_state(mesh)
 	var morphs: PackedFloat32Array = SkinSurface.morph_weights(body)
-	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and front_band_bias==_front_band_bias and hairline_irregularity==_hairline_irregularity and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
+	var sample_hit: bool = not _mesh_dirty and mesh==_mesh and mesh_state==_mesh_state and count==_count and density_bias==_density_bias and front_volume==_front_volume and front_band_bias==_front_band_bias and hairline_irregularity==_hairline_irregularity and part_density==_part_density and neutral.positions==_neutral_positions and sampler!=null and sampler.get_instance_id()==_sampler_id and _binding_state(sampler)==_sampler_state
 	# Exact typed bytes, not a hash or approximate vector equality. No
 	# object references in the key: only inputs consumed by the pipeline.
 	var evaluate_key := PackedByteArray()
@@ -123,6 +144,18 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			key.append_array(var_to_bytes(["hairline_irregularity",hairline_irregularity]))
 		if drape_transport>0.0:
 			key.append_array(var_to_bytes(["drape_transport",drape_transport]))
+		if lock_transport>0.0:
+			key.append_array(var_to_bytes(["lock_transport",lock_transport]))
+		if lock_spread>0.0:
+			key.append_array(var_to_bytes(["lock_spread",lock_spread]))
+		if part_binding:
+			key.append_array(var_to_bytes(["center_part_binding",true]))
+		if part_density>0.0:
+			key.append_array(var_to_bytes(["part_density",part_density]))
+		if dense_contact:
+			key.append_array(var_to_bytes(["dense_rest_contact",true]))
+		if offline_contact and not rest_contact_cache_path.is_empty():
+			key.append_array(var_to_bytes(["rest_contact_slot",rest_contact_cache_path]))
 		if key.size()>MAX_KEY_BYTES:
 			key.clear()
 		else:
@@ -130,6 +163,16 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			expand_key = var_to_bytes([fitted.positions,fitted.normals,neutral.normals,prepared.curves,prepared.pin_fractions,flow_strength,labels,regional_taper])
 			if drape_transport>0.0:
 				expand_key.append_array(var_to_bytes(["drape_transport",drape_transport]))
+			if lock_transport>0.0:
+				expand_key.append_array(var_to_bytes(["lock_transport",lock_transport]))
+			if lock_spread>0.0:
+				expand_key.append_array(var_to_bytes(["lock_spread",lock_spread]))
+			if part_binding:
+				evaluate_key.append_array(var_to_bytes(["center_part_binding",neutral.normals]))
+				expand_key.append_array(var_to_bytes(["center_part_binding",true]))
+			if part_density>0.0:
+				evaluate_key.append_array(var_to_bytes(["part_density",part_density]))
+				expand_key.append_array(var_to_bytes(["part_density",part_density]))
 			clump_key = var_to_bytes([clump_strength,clump_radius_m,flyaway])
 	var key_ms: float = (Time.get_ticks_usec()-started)/1000.0
 	if sample_hit and not key.is_empty() and key==_last_key:
@@ -144,7 +187,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			reused.surface_expand_cache_hit = true
 			reused.surface_clump_cache_hit = clumping
 			reused.surface_key_ms = key_ms
-			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms","coil_ms"]:
+			for metric: String in ["surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","flow_weights_ms","flow_ms","clump_ms","drape_ms","frontal_length_ms","lod_selection_ms","card_build_ms","layered_build_ms","coil_ms","surface_contact_ms"]:
 				if reused.has(metric):
 					reused[metric] = 0.0
 			reused.surface_build_ms = (Time.get_ticks_usec()-started)/1000.0
@@ -169,7 +212,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	# cached authoring diagnostics or mesh are accepted from disk.
 	var disk_key := PackedByteArray()
 	var disk_at: int = Time.get_ticks_usec()
-	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0 and drape_transport==0.0:
+	if not prepared_cache_path.is_empty() and source_only and count<=PreparedStore.MAX_ROOTS and prepared.pin_fractions.is_empty() and not key.is_empty() and lod_level==FiberLod.REFERENCE and coil_parents.is_empty() and flow_strength==0.0 and not clumping and density_bias==0.0 and regional_taper==0.0 and front_volume==0.0 and front_band_bias==0.0 and hairline_irregularity==0.0 and drape_transport==0.0 and lock_transport==0.0 and not dense_contact:
 		disk_key = PreparedStore.key_for(mesh,morphs,key)
 		var loaded: Dictionary = PreparedStore.load_slot(prepared_cache_path,disk_key)
 		if not loaded.is_empty() and loaded.source.curves.size()==count and loaded.source.radius==radius and loaded.source.visual_scale==visual_scale:
@@ -184,7 +227,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	var candidate_sampler: Samples = sampler
 	if not sample_hit:
 		candidate_sampler = Samples.new()
-		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume,front_band_bias,hairline_irregularity):
+		if not candidate_sampler.configure(mesh,neutral.positions,count,density_bias,front_volume,front_band_bias,hairline_irregularity,part_density):
 			return {}
 	var sample_ms: float = 0.0 if sample_hit else (Time.get_ticks_usec()-sample_at)/1000.0
 	var evaluated_at: int = Time.get_ticks_usec()
@@ -193,6 +236,13 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	if samples.is_empty():
 		return {}
 	if not evaluate_hit:
+		if part_binding:
+			var remap: Dictionary = candidate_sampler.part_parent_ids(neutral)
+			if remap.is_empty():
+				return {}
+			samples.parents = remap.parents
+			samples.part_changed = remap.changed
+			samples.part_refused = remap.refused
 		samples.positions = head*samples.positions
 		var normals: PackedVector3Array = samples.normals
 		for index: int in normals.size():
@@ -225,7 +275,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		if flow_strength>0.0:
 			base_strands = FlowExpansion.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,candidate_weights,{"strength":flow_strength,"labels":labels,"regional_taper":regional_taper})
 		else:
-			base_strands = Strands.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,{"regional_taper":regional_taper,"drape_transport":drape_transport})
+			base_strands = Strands.expand(samples,head*fitted.positions,canonical_normals,prepared.curves,prepared.pin_fractions,{"regional_taper":regional_taper,"drape_transport":drape_transport,"lock_transport":lock_transport,"lock_spread":lock_spread})
 	if base_strands.is_empty():
 		return {}
 	var strands: Dictionary = base_strands
@@ -255,6 +305,10 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = IndependentCoils.apply(strands,coil_parents,compact_coils)
 		if strands.is_empty() or strands.coil_accepted==0:
 			return {}
+	if dense_contact:
+		strands = _rest_contact_review(body,head,strands,offline_contact,key)
+		if strands.is_empty():
+			return {}
 	var result: Dictionary
 	var mesh_ms: float = 0.0
 	if source_only:
@@ -270,7 +324,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			return {}
 		mesh_ms = result.surface_mesh_ms
 	for metric: Variant in strands:
-		if str(metric).begins_with("coil_"):
+		if str(metric).begins_with("coil_") or str(metric).begins_with("surface_contact_"):
 			result[metric] = strands[metric]
 	result.surface_samples = count
 	result.surface_density_bias = density_bias
@@ -282,6 +336,18 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 	result.surface_regional_taper = regional_taper
 	if drape_transport>0.0:
 		result.surface_drape_transport = drape_transport
+	if lock_transport>0.0:
+		result.surface_lock_transport = lock_transport
+	if lock_spread>0.0:
+		result.surface_lock_spread = lock_spread
+	if part_binding:
+		result.surface_part_binding = true
+		result.surface_part_changed = samples.part_changed
+		result.surface_part_refused = samples.part_refused
+	if part_density>0.0:
+		result.surface_part_density = part_density
+		result.surface_part_moved = candidate_sampler.part_resample_stats.get("moved",PackedInt32Array()).size()
+		result.surface_part_budget = candidate_sampler.part_resample_stats.get("budget",0)
 	var anterior_count: int = 0
 	for weight: float in samples.hairline_weights:
 		anterior_count += int(weight>=0.5)
@@ -339,6 +405,7 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		_front_volume = front_volume
 		_front_band_bias = front_band_bias
 		_hairline_irregularity = hairline_irregularity
+		_part_density = part_density
 		_neutral_positions = neutral.positions.duplicate()
 		sampler = candidate_sampler
 		_sampler_id = sampler.get_instance_id()
@@ -442,6 +509,82 @@ static func _build_mesh(strands: Dictionary, samples: Dictionary, labels: Dictio
 ## The token is local to this preview and expires on the next successful build
 ## or invalidation. Borrowed source dictionaries are read-only; packed arrays
 ## are copy-on-write. No duplicate population is retained for lazy bakes.
+## Review-only: each line is corrected against the actual fitted rest
+## triangles, before publication and optical baking. Failed solves retain
+## the original line and are explicitly counted; never imply certification.
+func _rest_contact_review(body: MeshInstance3D,head: Transform3D,strands: Dictionary,offline: bool = false,request_key: PackedByteArray = PackedByteArray()) -> Dictionary:
+	var started: int = Time.get_ticks_usec()
+	var surface := PickSurface.new()
+	if not surface.fit(body):
+		return {}
+	var slot_key: String = ""
+	var disk_ms: float = 0.0
+	if offline and not rest_contact_cache_path.is_empty() and strands.get("omitted",0)==0:
+		slot_key = RestContactStore.key_for(surface,head,request_key)
+		if not slot_key.is_empty():
+			var disk_at: int = Time.get_ticks_usec()
+			var restored: Dictionary = RestContactStore.load_slot(rest_contact_cache_path,slot_key,strands.curves)
+			disk_ms = (Time.get_ticks_usec()-disk_at)/1000.0
+			if not restored.is_empty():
+				var hit: Dictionary = strands.duplicate()
+				hit.curves = restored.curves
+				hit.surface_contact_review = true
+				hit.surface_contact_offline = true
+				hit.surface_contact_grid_cells = restored.grid_cells
+				hit.surface_contact_changed = restored.changed
+				hit.surface_contact_failed = 0
+				hit.surface_contact_corrected_edges = restored.corrected_edges
+				hit.surface_contact_ms = 0.0
+				hit.surface_contact_disk_hit = true
+				hit.surface_contact_disk_ms = disk_ms
+				return hit
+	if not surface.prepare_contacts():
+		return {}
+	var inverse: Transform3D = head.affine_inverse()
+	var output: Dictionary = strands.duplicate()
+	var curves: Dictionary = strands.curves.duplicate()
+	var changed: int = 0
+	var failed: int = 0
+	var corrected_edges: int = 0
+	var cache: Dictionary = DenseContact.create_cache(surface) if offline else {}
+	var processed: int = 0
+	for id: int in curves:
+		processed += 1
+		if offline and processed%8192==0:
+			print("OFFLINE_CONTACT processed=",processed,"/",curves.size()," changed=",changed," failed=",failed," elapsed_ms=",(Time.get_ticks_usec()-started)/1000.0)
+		var original: PackedVector3Array = strands.curves[id]
+		var local: PackedVector3Array = inverse*original
+		var candidate: Dictionary = DenseContact.correct_with_stats(local,surface,cache)
+		if candidate.is_empty():
+			failed += 1
+			continue
+		var line: PackedVector3Array = candidate.points
+		corrected_edges += int(candidate.corrected_edges)
+		if line!=local:
+			var posed: PackedVector3Array = head*line
+			posed[0] = original[0]
+			posed[1] = original[1]
+			curves[id] = posed
+			changed += 1
+	output.curves = curves
+	output.surface_contact_review = true
+	if offline:
+		output.surface_contact_offline = true
+		output.surface_contact_grid_cells = cache.get("cells",{}).size()
+	output.surface_contact_changed = changed
+	output.surface_contact_failed = failed
+	output.surface_contact_corrected_edges = corrected_edges
+	output.surface_contact_ms = (Time.get_ticks_usec()-started)/1000.0
+	if not slot_key.is_empty():
+		output.surface_contact_disk_hit = false
+		output.surface_contact_disk_write = false
+		if failed==0:
+			var write_at: int = Time.get_ticks_usec()
+			output.surface_contact_disk_write = RestContactStore.save_slot(rest_contact_cache_path,slot_key,strands.curves,curves,corrected_edges,cache.get("cells",{}).size())
+			disk_ms += (Time.get_ticks_usec()-write_at)/1000.0
+		output.surface_contact_disk_ms = disk_ms
+	return output
+
 func _publish_source(strands: Dictionary, samples: Dictionary, radius: float, visual_scale: float, head: Transform3D) -> void:
 	_source_revision += 1
 	_source_token = _source_revision

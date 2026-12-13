@@ -112,6 +112,11 @@ var flow_row: HBoxContainer
 var flow_toggle: CheckBox
 var flow_strength_menu: OptionButton
 var reference_drape_transport: float = 0.0
+var reference_lock_transport: float = 0.0
+var reference_lock_spread: float = 0.0
+var reference_part_binding: bool = false
+var reference_part_density: float = 0.0
+var reference_dense_contact: bool = false
 var volume_controls: VBoxContainer
 var volume_spread: SpinBox
 var volume_clump: SpinBox
@@ -1261,7 +1266,7 @@ func _toggle_fibers(enabled: bool) -> void:
 		float(front_volume_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
 		float(front_band_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
 		float(hairline_irregularity_menu.get_selected_id())*0.01 if anatomical_toggle.button_pressed else 0.0,
-		reference_drape_transport if enabled else 0.0):
+		reference_drape_transport if enabled else 0.0,reference_lock_transport if enabled else 0.0,reference_dense_contact and enabled,reference_lock_spread if enabled else 0.0,reference_part_binding and enabled,reference_part_density if enabled else 0.0):
 		if enabled and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id()!=0:
 			var rejected_cards: bool = fiber_lod_menu.get_selected_id()==3
 			var rejected_ribbon: bool = fiber_lod_menu.get_selected_id() in [11,12,13,14,15]

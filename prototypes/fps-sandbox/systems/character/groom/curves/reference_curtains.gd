@@ -37,7 +37,7 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 	var front: float = smoothstep(-0.35,0.65,q.z)
 	var forelock: float = front*smoothstep(-0.45,0.40,q.y)
 	var side_layer: float = smoothstep(0.42,0.85,absf(q.x))*smoothstep(-0.72,-0.05,q.y)
-	var length: float = (lerpf(0.065,0.143,upper)+0.035*forelock+0.024*side_layer+0.007*cluster+0.003*variation)*scale
+	var length: float = (lerpf(0.072,0.158,upper)+0.044*forelock+0.032*side_layer+0.007*cluster+0.003*variation)*scale
 	var segments: int = maxi(5,ceili(length/0.0045))
 	var first: float = minf(0.0025,length/4.0)
 	var edge: float = (length-first)/(segments-1)
@@ -49,31 +49,32 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 	var part: float = smoothstep(0.0,0.09,absf(q.x))
 	var phase: float = cluster*0.42+variation*0.08
 	var anterior: float = front*smoothstep(-0.65,-0.05,q.y)
+	var frontal_wave: float = maxf(anterior,forelock*0.94)
 	for i: int in range(1,segments):
 		var u: float = float(i)/float(segments-1)
-		var rise: float = 1.0-smoothstep(0.12,0.38,u)
+		var rise: float = 1.0-smoothstep(0.15,0.41,u)
 		var fall: float = smoothstep(0.20,0.48,u)
-		var flare: float = smoothstep(0.69,0.98,u)
+		var flare: float = smoothstep(0.73,0.99,u)
 		# Explicit S tangent envelope in the frontal plane. First arch
 		# sideways and up, then bend inward at the temple, then curl out.
 		# Position feedback bounds the inward waist outside the eye lane.
 		var outward: float = side*(position.x-center.x)/half.x
-		var safe_lane: float = lerpf(0.72,0.91,anterior)
-		var outer_lane: float = 1.20+0.13*cluster+0.08*side_layer
+		var safe_lane: float = lerpf(0.70,0.82,anterior)
+		var outer_lane: float = 1.05+0.14*cluster+0.12*side_layer
 		var medial: float = 1.0-smoothstep(safe_lane-0.18,safe_lane,outward)
-		var crest: float = clampf((outer_lane-outward)*1.8,-0.55,1.0)
-		var waist: float = -0.65*sin(PI*smoothstep(0.32,0.78,u)+phase)
-		var lateral: float = lerpf(crest,waist,fall)+0.98*flare
+		var crest: float = clampf((outer_lane-outward)*1.55,-0.55,0.85)
+		var waist: float = -0.92*sin(PI*smoothstep(0.32,0.78,u)+phase)
+		var lateral: float = lerpf(crest,waist,fall)+0.92*flare
 		lateral = lerpf(lateral,maxf(lateral,0.94),medial*anterior)
-		var vertical: float = lerpf(0.62*rise,-1.0,fall)
-		vertical += flare*(0.66+0.19*cluster)*anterior
+		var vertical: float = lerpf(1.12*rise,-1.0,fall)
+		vertical += flare*(1.18+0.24*cluster)*anterior
 		vertical = lerpf(vertical,maxf(vertical,0.04),medial*anterior)
-		var depth: float = lerpf(-0.46,0.32,front)*rise-0.15*fall
-		depth += 0.26*sin(TAU*u+phase)*anterior-0.35*(1.0-part)*rise
+		var depth: float = lerpf(-0.40,0.48,front)*rise+0.22*frontal_wave*fall
+		depth += 0.35*sin(TAU*u+phase)*frontal_wave-0.35*(1.0-part)*rise
 		var heading := Vector3(side*lateral,vertical,depth)
 		# The short back follows gravity and turns softly at the nape.
-		var rear := Vector3(side*0.20*sin(TAU*u+phase),-1.0,-0.28*rise+0.22*flare)
-		heading = rear.lerp(heading,maxf(anterior,side_layer*0.85))
+		var rear := Vector3(side*(0.22*sin(TAU*u+phase)+0.30*flare),-1.0+0.88*flare,-0.28*rise+0.32*flare)
+		heading = rear.lerp(heading,maxf(frontal_wave,side_layer*0.90))
 		# Only near the scalp, project into a lifted tangent. Farther away,
 		# retain gravity and the authored wave rather than snapping to roots.
 		var support: Vector4 = field.support(position)
@@ -87,7 +88,7 @@ static func _guide(field: Anatomical.ScalpField,frame: Basis,id: int,scale: floa
 				tangent = previous.slide(normal)
 			if tangent.length_squared()<0.000001:
 				tangent = frame.x
-			var gap_target: float = lerpf(0.005,0.027,maxf(upper*rise,side_layer*0.75))
+			var gap_target: float = lerpf(0.005,0.033,maxf(upper*rise,side_layer*0.75))
 			var lift: float = clampf((gap_target-support.w)/0.020,-0.12,0.85)
 			var surface_axis: Vector3 = (tangent.normalized()+normal*lift).normalized()
 			desired = desired.lerp(surface_axis,confidence).normalized()

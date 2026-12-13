@@ -94,3 +94,8 @@ La première bibliothèque P1 est refusée visuellement. Les huit nouvelles cibl
 ### P1 — huit géométries de référence et transport distal
 
 Voir [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md), deuxième cycle. Les huit prototypes sont maintenant définis, non exposés au créateur. Le transport des longueurs et la génération directe des 768 racines corrigent deux causes d'écartement des mèches ; validation CPU ciblée et captures Forward+ de diagnostic. Fidélité des silhouettes, mèches/boucles et réponse optique encore insuffisantes, aucune validation artistique. Garder les réglages expérimentaux opt-in et mesurer ensuite le coût réel en jeu avant intégration.
+
+
+### P1 — revue utilisateur et priorité féminine
+
+Crop texturé et afro court acceptés sur les captures V3 ; préserver les générateurs et réglages associés. Les six autres sont refusés, priorité aux quatre féminines. Les générateurs V4, les nouveaux tests de mèches et le probe de morphologie féminine sont décrits dans [GROOM_REFERENCE_REPRODUCTION.md](GROOM_REFERENCE_REPRODUCTION.md). Continuer à qualifier le profil, le drapé et la lisibilité des boucles avant toute intégration.
