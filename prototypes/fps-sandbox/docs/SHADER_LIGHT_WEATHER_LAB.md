@@ -103,3 +103,13 @@ Le diagnostic du panneau affiche les allocations GPU suivies par Godot, les text
 ### C7.4 — Qualité GPU adaptative
 
 Dans Rendu, choisir d'abord les budgets manuels (plafond), activer Qualité GPU adaptative, sélectionner la cible 30/60/90/120 FPS, puis F2 pour jouer. La cible désigne un temps GPU, ne modifie pas la limite FPS. Le contrôleur réduit la densité des précipitations et les pas du ciel, étale les cuissons nuageuses, puis restaure graduellement le plafond. Les phénomènes météo et le modèle d'éclairage restent identiques. Les mesures sont suspendues en édition et hors focus. Le diagnostic indique le palier, p90 et nombre de changements. Désactiver l'option restaure le plafond ; modifier les réglages, appliquer un autre budget, charger un profil, comparer A/B ou capturer une image quitte l'adaptation. Les profils sauvegardent le plafond manuel et l'état climatique, pas l'état temporaire du contrôleur. Aucun changement de format (94 paramètres v12). Le banc `tests/shader_weather_adaptive_playable_probe.gd` vérifie les transitions via des temps injectés, puis les mesures GPU réelles dans un harnais indépendant. La qualification de la boucle en fenêtre active reste nécessaire : le compositeur Wayland n'a pas accordé le focus aux essais automatisés. Voir la roadmap pour les chiffres et limites.
+
+### C7.5 — Qualification d'endurance
+
+Synchroniser `tests/shader_weather_endurance_probe.gd` et les dépendances des bancs précédents (`shader_weather_route_benchmark.gd`, `shader_weather_benchmark_stats.gd`, `cinematic_puddle_playable_probe.gd`, `shader_light_weather_lab_probe.gd`) dans un runtime de revue importé à jour. Exemple depuis le projet :
+
+```bash
+python3 tools/materials/run_weather_endurance.py --runtime "$runtime" --renderer forward_plus --name desktop-60s --frames 3600 --target 120 --resolution 1280x720 --focused
+```
+
+Le mode `--focused` mesure le callback de production avec le vrai focus ; laisser la fenêtre active. Sans cette option, le banc utilise les temps GPU réels dans un harnais indépendant. La résolution effective est enregistrée, et un résultat inférieur à la demande ou sans mesures GPU complètes retourne le code 2 (rapport fonctionnel conservé). `--frames` accepte 1200–21600, par multiples de 240 ; `--godot` permet de choisir l'exécutable, `--display-driver` est facultatif. Les rapports et captures restent dans `.godot/weather-endurance-<nom>/` du runtime ; les checkpoints `partial.json` permettent de lire les résultats intermédiaires. Le banc ne modifie pas le profil utilisateur, ne constitue pas un export mobile et ne garantit pas les FPS affichés. Résultats Linux RTX 3060 dans la roadmap ; autres appareils non qualifiés.
