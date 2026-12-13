@@ -1,0 +1,72 @@
+{
+	"cases": [
+		{
+			"atmospheric": false,
+			"case": "low",
+			"changed_fraction": 0.0,
+			"opacity": 0.0,
+			"pass": true,
+			"preserved": true,
+			"sculpted": false,
+			"swapped": true,
+			"updates": 2
+		},
+		{
+			"atmospheric": false,
+			"case": "high",
+			"changed_fraction": 0.0,
+			"opacity": 0.99755859375,
+			"pass": true,
+			"preserved": true,
+			"sculpted": false,
+			"swapped": true,
+			"updates": 2
+		},
+		{
+			"atmospheric": false,
+			"case": "low",
+			"changed_fraction": 0.0,
+			"opacity": 0.0,
+			"pass": true,
+			"preserved": true,
+			"sculpted": true,
+			"swapped": true,
+			"updates": 2
+		},
+		{
+			"atmospheric": false,
+			"case": "high",
+			"changed_fraction": 0.0,
+			"opacity": 0.99267578125,
+			"pass": true,
+			"preserved": true,
+			"sculpted": true,
+			"swapped": true,
+			"updates": 2
+		},
+		{
+			"atmospheric": true,
+			"case": "low",
+			"changed_fraction": 0.0,
+			"opacity": 0.0,
+			"pass": true,
+			"preserved": true,
+			"sculpted": true,
+			"swapped": true,
+			"updates": 2
+		},
+		{
+			"atmospheric": true,
+			"case": "high",
+			"changed_fraction": 0.0,
+			"opacity": 0.99267578125,
+			"pass": true,
+			"preserved": true,
+			"sculpted": true,
+			"swapped": true,
+			"updates": 2
+		}
+	],
+	"device": "NVIDIA GeForce RTX 3060",
+	"passed": true
+}

@@ -109,18 +109,22 @@ float sunlight_transmission(vec3 position, vec3 sun, float thickness, float loca
 	// Two directional optical-depth samples attenuate light inside the
 	// volume. The march ends at the slab top and stays bounded at low sun.
 	float light_distance = clamp((cloud_base_m + thickness - position.y)
-		/ max(sun.y, 0.12), 0.0, thickness * 3.0);
+		/ max(sun.y, cloud_atmospheric_volume ? 0.05 : 0.12), 0.0, thickness * (cloud_atmospheric_volume ? 6.0 : 3.0));
 	if (cloud_sculpted_volume) {
 		// Four midpoint samples of the same volume, integrated in metres.
 		// The bounded path avoids the near-horizon singularity; this is a
 		// single-scattering approximation, not a multiple-scattering solve.
 		if (sun.y <= 0.0) { return 0.0; }
-		float interval = light_distance*0.25;
 		float depth = 0.0;
-		for (int i=0; i<4; i++) {
-			depth += volume_density(position+sun*((float(i)+0.5)*interval),thickness)*interval;
+		int count = cloud_atmospheric_volume ? 6 : 4;
+		for (int i=0; i<6; i++) {
+			if (i>=count) { break; }
+			float a = float(i)/float(count);
+			float b = float(i+1)/float(count);
+			if (cloud_atmospheric_volume) { a*=a; b*=b; }
+			depth += volume_density(position+sun*(light_distance*(a+b)*0.5),thickness)*light_distance*(b-a);
 		}
-		return exp(-EXTINCTION_PER_METER*cloud_strength*depth);
+		return exp(-cloud_extinction(thickness)*cloud_strength*depth);
 	}
 	float density_near = volume_density(position + sun * light_distance * 0.18, thickness);
 	float density_far = volume_density(position + sun * light_distance * 0.57, thickness);
@@ -138,18 +142,18 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 	float thickness = max(cloud_thickness_m, 1.0);
 	// The horizontal limit and fade avoid both a singularity and a visible
 	// hard cutoff where the finite cloud slab meets the horizon.
-	if (abs(ray.y) < 0.04 || cloud_coverage <= 0.0 || cloud_strength <= 0.0) {
+	if (abs(ray.y) < (cloud_atmospheric_volume ? 0.025 : 0.04) || cloud_coverage <= 0.0 || cloud_strength <= 0.0) {
 		return vec4(0.0);
 	}
 	float near_plane = (cloud_base_m - origin.y) / ray.y;
 	float far_plane = (cloud_base_m + thickness - origin.y) / ray.y;
 	float entry = max(min(near_plane, far_plane), 0.0);
-	float exit_distance = min(max(near_plane, far_plane), MAX_CLOUD_DISTANCE);
+	float exit_distance = min(max(near_plane, far_plane), cloud_atmospheric_volume ? 18000.0 : MAX_CLOUD_DISTANCE);
 	if (exit_distance <= entry) {
 		return vec4(0.0);
 	}
-	float horizon_fade = smoothstep(0.04, 0.22, abs(ray.y));
-	float distance_fade = 1.0 - smoothstep(650.0, 1800.0, entry);
+	float horizon_fade = cloud_atmospheric_volume ? smoothstep(0.025,0.085,abs(ray.y)) : smoothstep(0.04, 0.22, abs(ray.y));
+	float distance_fade = 1.0 - (cloud_atmospheric_volume ? smoothstep(4500.0,16000.0,entry) : smoothstep(650.0, 1800.0, entry));
 	float visibility = horizon_fade * distance_fade;
 	if (visibility <= 0.001) {
 		return vec4(0.0);
@@ -185,7 +189,7 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 		vec3 position = origin + ray * (entry + distance_along + interval * sample_offset);
 		float density = volume_density(position, thickness);
 		if (density > 0.001) {
-			float opacity = 1.0 - exp(-density * EXTINCTION_PER_METER * cloud_strength * interval);
+			float opacity = 1.0 - exp(-density * cloud_extinction(thickness) * cloud_strength * interval);
 			float light = sunlight_transmission(position, sun, thickness, density);
 			vec3 direct = sun_color * min(sun_energy, 2.0) * sun_visible
 				* (0.34 + forward_glow) * light;
@@ -213,7 +217,7 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 				}
 				// Aerial perspective between camera and cloud: in-scattered sky
 				// light reduces distant contrast without a full-screen filter.
-				float air=exp(-0.00055*(entry+distance_along));
+				float air=exp(-(cloud_atmospheric_volume ? 0.00013 : 0.00055)*(entry+distance_along));
 				vec3 air_light=clear_atmosphere(ray,sun,sun_color,sun_energy);
 				sample_ambient=mix(air_light,sample_ambient,air);
 				direct*=air;
@@ -247,7 +251,7 @@ void sky() {
 			ALPHA = 0.0;
 		} else {
 			vec3 atmosphere = clear_atmosphere(ray, sun, sun_color, sun_energy);
-			vec4 clouds = march_clouds(vec3(0.0), ray, sun, sun_color, sun_energy, 4, false);
+			vec4 clouds = march_clouds(vec3(0.0), ray, sun, sun_color, sun_energy, cloud_atmospheric_volume ? 8 : 4, false);
 			COLOR = max(atmosphere * (1.0 - clouds.a) + clouds.rgb, vec3(0.0)) * energy;
 		}
 	} else if (AT_HALF_RES_PASS) {

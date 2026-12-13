@@ -49,9 +49,17 @@ func _run()->void:
 	check(c.set_shape_mode(2) and c.state().shape_mode==2,"Volume mode available")
 	var volume:ImageTexture3D=c._volume_texture
 	check(volume!=null and c._material.get_shader_parameter("cloud_volume")==volume,"Volume bound to sky")
-	check(not c.set_shape_mode(4) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	check(not c.set_shape_mode(5) and c.state().shape_mode==2,"Invalid mode rejected atomically")
 	check(c.set_shape_mode(3) and c.state().shape_mode==3 and c._material.get_shader_parameter("cloud_sculpted_volume"),"Sculpted mode available")
 	check(c._volume_texture==volume and c.state().field_sha256==footprint and c.projection.state().sculpted,"Sculpted projection shares original resources")
+	check(c.set_time(40.0),"Fix wind time before atmospheric switch")
+	var old_phase:Vector2=c.state().phase
+	check(c.set_shape_mode(4) and c.state().base==c.ATM_BASE and c.state().period==c.ATM_PERIOD,"Atmospheric geometry selected")
+	check(c.state().phase.is_equal_approx(Layer.Field.wind_phase(c.wind,40.0,c.ATM_PERIOD)),"Wind remains measured in metres per second")
+	check(c.projection.state().atmospheric and c.projection.state().period==c.ATM_PERIOD and c.projection.state().base==c.ATM_BASE,"Matching atmospheric bake")
+	check(c._material.get_shader_parameter("cloud_field")==variant.get_shader_parameter("cloud_field") and variant.get_shader_parameter("cloud_period_m")==c.ATM_PERIOD,"Terrain and sky share atmospheric tile")
+	check(c.state().field_sha256!=footprint and c._volume_texture==volume,"New weather tile reuses volume")
+	check(c.set_shape_mode(3) and c.state().phase==old_phase and c.state().field_sha256==footprint and not c.projection.state().atmospheric,"Sculpted geometry and phase restored")
 	check(c.set_shape_mode(2) and not c._material.get_shader_parameter("cloud_sculpted_volume") and not c.projection.state().sculpted,"Legacy density and projection restored")
 	check(c.set_shape_mode(0) and c.set_shape_mode(2) and c._volume_texture==volume,"Volume reused")
 	check(c.set_shape_mode(0) and c.state().field_sha256==footprint,"Volume reference restored")

@@ -1,6 +1,12 @@
 // Canonical linear 3D density for the sky and its projected direct shadows.
 // Including shaders provide the shared textures, phase, coverage and slab.
 const float CLOUD_EXTINCTION_PER_METER = 0.075;
+uniform bool cloud_atmospheric_volume = false;
+
+// Keep vertical optical depth comparable when extending the geometric slab.
+float cloud_extinction(float thickness) {
+	return CLOUD_EXTINCTION_PER_METER * (cloud_atmospheric_volume ? 100.0/max(thickness,1.0) : 1.0);
+}
 
 float cloud_density_3d(vec3 position, float thickness) {
 	float height_fraction = (position.y - cloud_base_m) / thickness;
@@ -9,6 +15,9 @@ float cloud_density_3d(vec3 position, float thickness) {
 	float macro = textureLod(cloud_field, uv, 0.0).r - (1.0-cloud_coverage);
 	if (macro < -0.07) { return 0.0; }
 	vec3 p = vec3(uv, (position.y-cloud_base_m)/cloud_period_m);
+	if (cloud_atmospheric_volume) {
+		p = vec3(uv*2.0,height_fraction*0.0625);
+	}
 	if (cloud_sculpted_volume) {
 		// Integer horizontal shear preserves the shared tile and wind wrap.
 		// Broad updraft cores rise higher; bases remain comparatively flat.
@@ -47,7 +56,7 @@ float cloud_solar_optical_depth(vec3 position, vec3 sun, float stop_depth) {
 	float interval = (exit_distance-entry)/16.0;
 	float depth = 0.0;
 	for (int i=0; i<16; i++) {
-		depth += cloud_density_3d(position+sun*(entry+(float(i)+0.5)*interval),cloud_thickness_m)*interval*CLOUD_EXTINCTION_PER_METER;
+		depth += cloud_density_3d(position+sun*(entry+(float(i)+0.5)*interval),cloud_thickness_m)*interval*cloud_extinction(cloud_thickness_m);
 		// All contributions are nonnegative. Once the silhouette threshold
 		// is crossed, the remaining samples cannot change its classification.
 		if (depth >= stop_depth) { break; }

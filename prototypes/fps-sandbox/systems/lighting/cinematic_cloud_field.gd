@@ -28,6 +28,21 @@ static func generate(seed: int = DEFAULT_SEED) -> Image:
 	return Image.create_from_data(RESOLUTION, RESOLUTION, false, Image.FORMAT_R8, pixels)
 
 
+## Build a larger periodic weather tile from two differently oriented
+## copies of the original field. Integer transforms preserve wind wrapping.
+static func atmospheric_field(source: Image) -> Image:
+	if not is_instance_valid(source) or source.is_empty() or source.get_format()!=Image.FORMAT_R8: return null
+	var pixels:=PackedByteArray()
+	pixels.resize(RESOLUTION*RESOLUTION)
+	for y in RESOLUTION:
+		for x in RESOLUTION:
+			var uv:=(Vector2(x,y)+Vector2.ONE*0.5)/float(RESOLUTION)
+			var a:=sample_uv(source,Vector2(2.0*uv.x+uv.y,-uv.x+2.0*uv.y)+Vector2(0.17,0.31))
+			var b:=sample_uv(source,Vector2(uv.x-uv.y,uv.x+uv.y)+Vector2(0.63,0.19))
+			pixels[y*RESOLUTION+x]=roundi(clampf(0.5+0.90*(a-0.5)+0.45*(b-0.5),0.0,1.0)*255.0)
+	return Image.create_from_data(RESOLUTION,RESOLUTION,false,Image.FORMAT_R8,pixels)
+
+
 static func _noise(seed: int, stream: int, octaves: int) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
 	noise.seed = posmod(posmod(seed, 2147483647) + stream * 104729, 2147483647)

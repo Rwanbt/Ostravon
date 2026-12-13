@@ -43,6 +43,8 @@ func _run()->void:
 	sculpted.cloud_shape=3
 	check(Profile.normalized(sculpted).cloud_shape==3,"Sculpted mode accepted")
 	sculpted.cloud_shape=4
+	check(Profile.normalized(sculpted).cloud_shape==4,"Atmospheric mode accepted")
+	sculpted.cloud_shape=5
 	check(Profile.normalized(sculpted).is_empty(),"Unknown density rejected")
 	check(store.save("Test A",data),"Save new profile")
 	check(store.names()==["Test A"],"List profile")
