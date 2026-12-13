@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "recipes": [
+    {
+      "id": "primitive_rope",
+      "display_name": "Corde",
+      "station": "hands",
+      "seconds": 1.0,
+      "ingredients": [{"item_id": "primitive_fiber", "quantity": 3}],
+      "result": {"item_id": "primitive_rope", "quantity": 1}
+    },
+    {
+      "id": "primitive_axe",
+      "display_name": "Hache primitive",
+      "station": "hands",
+      "seconds": 2.0,
+      "ingredients": [
+        {"item_id": "primitive_branch", "quantity": 2},
+        {"item_id": "lab_stone", "quantity": 1},
+        {"item_id": "primitive_rope", "quantity": 1}
+      ],
+      "result": {"item_id": "primitive_axe", "quantity": 1}
+    },
+    {
+      "id": "primitive_pickaxe",
+      "display_name": "Pioche primitive",
+      "station": "hands",
+      "seconds": 2.0,
+      "ingredients": [
+        {"item_id": "primitive_branch", "quantity": 2},
+        {"item_id": "lab_stone", "quantity": 2},
+        {"item_id": "primitive_rope", "quantity": 1}
+      ],
+      "result": {"item_id": "primitive_pickaxe", "quantity": 1}
+    },
+    {
+      "id": "primitive_bench",
+      "display_name": "Établi rudimentaire",
+      "station": "hands",
+      "seconds": 4.0,
+      "ingredients": [
+        {"item_id": "lab_wood", "quantity": 6},
+        {"item_id": "lab_stone", "quantity": 4},
+        {"item_id": "primitive_rope", "quantity": 2}
+      ],
+      "result": {"item_id": "primitive_bench", "quantity": 1}
+    },
+    {
+      "id": "primitive_bow",
+      "display_name": "Arc rudimentaire",
+      "station": "bench",
+      "seconds": 5.0,
+      "ingredients": [
+        {"item_id": "lab_wood", "quantity": 3},
+        {"item_id": "primitive_rope", "quantity": 2}
+      ],
+      "result": {"item_id": "primitive_bow", "quantity": 1}
+    },
+    {
+      "id": "primitive_arrow",
+      "display_name": "Flèches",
+      "station": "bench",
+      "seconds": 2.0,
+      "ingredients": [
+        {"item_id": "primitive_branch", "quantity": 2},
+        {"item_id": "lab_stone", "quantity": 1}
+      ],
+      "result": {"item_id": "primitive_arrow", "quantity": 5}
+    },
+    {
+      "id": "primitive_chisel",
+      "display_name": "Burin",
+      "station": "bench",
+      "seconds": 3.0,
+      "ingredients": [
+        {"item_id": "lab_stone", "quantity": 2},
+        {"item_id": "primitive_branch", "quantity": 1}
+      ],
+      "result": {"item_id": "primitive_chisel", "quantity": 1}
+    },
+    {
+      "id": "primitive_hammer",
+      "display_name": "Marteau",
+      "station": "bench",
+      "seconds": 3.0,
+      "ingredients": [
+        {"item_id": "primitive_branch", "quantity": 1},
+        {"item_id": "lab_stone", "quantity": 2},
+        {"item_id": "primitive_rope", "quantity": 1}
+      ],
+      "result": {"item_id": "primitive_hammer", "quantity": 1}
+    },
+    {
+      "id": "primitive_chest",
+      "display_name": "Coffre",
+      "station": "bench",
+      "seconds": 6.0,
+      "ingredients": [
+        {"item_id": "lab_wood", "quantity": 8},
+        {"item_id": "primitive_rope", "quantity": 2}
+      ],
+      "result": {"item_id": "primitive_chest", "quantity": 1}
+    }
+  ]
+}

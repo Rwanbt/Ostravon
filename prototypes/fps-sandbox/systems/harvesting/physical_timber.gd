@@ -25,6 +25,9 @@ const HINGE_RELEASE_ANGLE := 0.32
 const HINGE_TIMEOUT := 1.15
 const STOCK_ID := "lab_wood"
 const REQUIRED_TOOL := "lab_axe"
+# The primitive axe is a distinct catalogue item, but it drives the same felling
+# rules: one tool family, one timber contract.
+const PRIMITIVE_TOOL := "primitive_axe"
 # The demo drops use IDs 1001–1003. This single lab tree reserves 2001 by default.
 # Distinct ids keep several trees independent: the bag refuses a duplicate.
 const DEFAULT_STOCK_INSTANCE_ID := 2001
@@ -165,9 +168,19 @@ func _trunk_instance(model: Node, node_name: String = "") -> MeshInstance3D:
 	return null
 
 
+# A primitive axe and the lab axe share one felling contract. Static so input
+# adapters can classify a tool without owning a tree instance.
+static func is_axe(item_id: String) -> bool:
+	return item_id == REQUIRED_TOOL or item_id == PRIMITIVE_TOOL
+
+
+func accepts_tool(item_id: String) -> bool:
+	return is_axe(item_id)
+
+
 # The input adapter supplies a current, unobstructed world hit and resolved equipment.
 func strike(equipment: InventoryToolEquipment, world_hit: Variant = null) -> Dictionary:
-	if not equipment.matches_tool(REQUIRED_TOOL):
+	if not accepts_tool(str(equipment.active_tool().get("item_id", ""))):
 		return {}
 	var contact := preview_contact(world_hit)
 	if contact.is_empty():

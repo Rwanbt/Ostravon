@@ -94,6 +94,16 @@ suite|inventory_world_group_test|60
 suite|inventory_world_loop_test|60
 suite|merchant_test|60
 suite|merchant_world_lab_test|60
+suite|craft_transaction_test|60
+suite|crafting_panel_test|60
+suite|primitive_asset_integration_test|60
+suite|primitive_survival_lab_test|60
+suite|quickbar_universal_test|150
+suite|quickbar_multi_test|120
+suite|radial_menu_test|150
+suite|survival_profile_test|60
+suite|timber_independence_test|90
+suite|woody_bush_test|90
 suite|jump_slide_landing_test|60
 suite|network_command_test|60
 suite|network_snapshot_buffer_test|60

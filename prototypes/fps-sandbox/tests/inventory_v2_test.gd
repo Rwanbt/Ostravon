@@ -34,8 +34,8 @@ func _run() -> void:
 	_expect(overlay.call("capacity") == 20, "Default capacity is five by four")
 	var grid := slots[0].get_parent() as GridContainer
 	_expect(grid != null and grid.columns == 5, "Grid lays out five columns")
-	_expect(shortcuts.size() == 6, "Overlay exposes 6 quick slots")
-	_expect(hud != null and hud.get("_slots").size() == 6, "HUD exposes 6 slots")
+	_expect(shortcuts.size() == 9, "Overlay exposes 9 quick slots")
+	_expect(hud != null and hud.get("_slots").size() == 9, "HUD exposes 9 slots")
 	var quickbar: RefCounted = overlay.get("_quickbar")
 	var bag: RefCounted = overlay.get("_bag")
 	overlay.call("_select", false, 0)
@@ -51,21 +51,25 @@ func _run() -> void:
 	# A click equips what a cell holds; giving an item to a cell stays a drag.
 	var weapon: Node = overlay.get("_weapon")
 	var equipment: RefCounted = overlay.get("_equipment")
-	overlay.call("_select", true, 2)
+	overlay.call("_select", true, 5)
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
 		"Clicking a tool cell carries the tool")
-	_expect(overlay.call("_active_highlight") == 2, "The carried tool lights its cell")
+	_expect(overlay.call("_active_highlight") == 5, "The carried tool lights its cell")
 	_expect(not weapon.equipped, "Carrying a tool stows the firearm")
-	overlay.call("_select", true, 2)
+	overlay.call("_select", true, 5)
 	_expect(equipment.call("active_tool").is_empty(), "Second press frees the hands")
 	_expect(overlay.call("_active_highlight") == -1, "Nothing is active with free hands")
 	overlay.call("_hands_free")
 	_expect(equipment.call("active_tool").is_empty(), "Freeing the hands clears the tool")
 	_expect(overlay.call("_active_highlight") == -1, "Free hands light no cell")
 	var payload := {"quick": false, "index": 0, "id": int(bag.slot(0)["instance_id"])}
-	overlay.call("_drop", true, 2, payload)
-	_expect(overlay.get("_active") == 2, "Active slot follows a successful assignment")
-	_expect(quickbar.call("resolve", 2)["item_id"] == "lab_axe", "Tool slot accepts the axe")
+	overlay.call("_drop", true, 5, payload)
+	_expect(quickbar.call("resolve", 5)["item_id"] == "lab_axe", "Tool slot accepts the axe")
+	_expect(overlay.call("_active_highlight") == -1,
+		"Assigning a shortcut alone does not carry the tool")
+	overlay.call("_select", true, 5)
+	_expect(overlay.call("_active_highlight") == 5,
+		"The equipped cell is the only active one")
 	# The weapon block owns the ammo readout; the strip must not repeat it.
 	_expect(hud.get("_quantities")[0] == "", "HUD does not repeat the pistol ammo")
 	_expect(bag.call("weight_grams") > 0, "Bag weight is reported")
@@ -73,17 +77,17 @@ func _run() -> void:
 	_expect(backdrop != null
 		and backdrop.get_script().resource_path.ends_with("inventory_drop_zone.gd"),
 		"The outside-the-panel surface stays the drop target")
-	# One active cell: the carried weapon wins over the last assignment.
-	_expect(overlay.call("_active_highlight") == 2,
-		"The assigned cell is active while no weapon is carried")
+	# One active cell: the carried weapon wins over the equipped tool.
+	_expect(overlay.call("_active_highlight") == 5,
+		"The equipped cell is active while no weapon is carried")
 	weapon.equipped = true
 	weapon.current_slot = Weapon.Slot.SMG
 	_expect(overlay.call("_active_highlight") == 1,
 		"The carried weapon takes over the active cell")
 	weapon.equipped = false
 	weapon.current_slot = Weapon.Slot.PISTOL
-	_expect(overlay.call("_active_highlight") == 2,
-		"Holstering returns the assignment highlight")
+	_expect(overlay.call("_active_highlight") == 5,
+		"Holstering the weapon returns the equipped tool highlight")
 	overlay.call("_open")
 	_expect(overlay.get("_overlay").visible, "Opening shows the panel")
 	_expect(hud.get("_suspended") == true, "Opening suspends the HUD")

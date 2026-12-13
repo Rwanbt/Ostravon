@@ -30,9 +30,9 @@ func _run() -> void:
 	var view := lab.get("_view") as Node3D
 	var weapon := player.get_node("GunplayWeapon") as GunplayWeapon
 	local.set_capture(true)
-	_key(KEY_4)
+	_key(KEY_1)
 	await _frames(2)
-	_check(weapon.equipped, "4 equips the test firearm")
+	_check(weapon.equipped, "1 equips the test firearm")
 	_key(KEY_6)
 	await _frames(2)
 	_check(inventory.tool_equipment().matches_tool("lab_pickaxe") and not weapon.equipped
@@ -420,11 +420,11 @@ func _key(code: Key) -> void:
 	press.physical_keycode = code
 	press.keycode = code
 	press.pressed = true
-	Input.parse_input_event(press)
+	get_root().push_input(press)
 	var release := InputEventKey.new()
 	release.physical_keycode = code
 	release.keycode = code
-	Input.parse_input_event(release)
+	get_root().push_input(release)
 
 
 func _frames(count: int) -> void:

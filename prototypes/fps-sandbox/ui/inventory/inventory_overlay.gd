@@ -12,16 +12,21 @@ const WorldField = preload("res://systems/inventory/world_item_field.gd")
 const Equipment = preload("res://systems/inventory/inventory_tool_equipment.gd")
 const ToolView = preload("res://labs/harvesting_lab/tool_view.gd")
 const GrenadeHandling = preload("res://systems/inventory/grenade_handling.gd")
+const Radial = preload("res://ui/inventory/inventory_radial.gd")
 const ACTION: StringName = &"toggle_inventory"
 const INTERACT: StringName = &"interact"
 const HOLSTER: StringName = &"holster_weapon"
 const FIRE: StringName = &"fire"
 const GRENADE: StringName = &"grenade"
 const GRENADE_VIEW_PATH := "res://ui/inventory/grenade_view.gd"
-# The quickbar has independent bindings; firearm selection remains owned by
-# GunplayWeaponInput. Default digits 4–9 select these six slots.
-const QUICKBAR_ACTIONS = InputBindings.QUICKBAR_ACTIONS
-const ROLE_NAMES: Array[String] = ["ARME I", "ARME II", "OUTIL", "SOIN", "BOUCLIER", "LIBRE"]
+# Nine universal shortcuts. Keys 1-3 keep their historical weapon actions so
+# scenes without this overlay still select firearms; the overlay routes them to
+# the same universal cells as keys 4-9.
+const SLOT_ACTIONS: Array[StringName] = [
+	&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3",
+	&"inventory_quickbar_1", &"inventory_quickbar_2", &"inventory_quickbar_3",
+	&"inventory_quickbar_4", &"inventory_quickbar_5", &"inventory_quickbar_6",
+]
 const SWING_INTERVAL := 0.6
 const DEFAULT_COLUMNS := 5
 const DEFAULT_ROWS := 4
@@ -45,6 +50,7 @@ var _equipment: Equipment
 var _view: ToolView
 var _grenades: GrenadeHandling
 var _grenade_view: Node3D
+var _radial: Radial
 var _swing_cooldown := 0.0
 var _forestry: PhysicalTimber
 var _strike_instance := 0
@@ -69,7 +75,6 @@ var _selection: Array[int] = []
 var _split_quantity := 1
 var _transfer_container: Bag
 var _b_armed := false
-var _active: int = 0
 var _mass: Label
 var _meter: ProgressBar
 var _detail_icon: TextureRect
@@ -90,6 +95,9 @@ var _starting_tool_id := ""
 var _delegated_tool_id := ""
 var _forestry_pickup := Callable()
 var _context_interaction := Callable()
+var _profile_items: Array[Dictionary] = []
+var _profile_max_weight_grams: int = 0
+var _profile_configured := false
 
 
 func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPanel,
@@ -108,6 +116,15 @@ func setup(controls: LocalFpsInput, pause: PauseMenu, calibration: FpsSettingsPa
 func setup_tool_lab(view: ToolView, starting_tool_id: String) -> void:
 	_view = view
 	_starting_tool_id = starting_tool_id
+
+
+## Optional session profile, consumed once by _seed(). Without it the sandbox
+## fixture below stays authoritative, so every existing lab keeps its bag.
+## @pre Call before the overlay enters the tree.
+func configure_starting_load(items: Array[Dictionary], max_weight_grams: int) -> void:
+	_profile_items = items.duplicate(true)
+	_profile_max_weight_grams = max_weight_grams
+	_profile_configured = true
 
 
 func delegate_tool_strike(tool_id: String) -> void:
@@ -168,6 +185,7 @@ func _ready() -> void:
 	_connect_weapon()
 	_build_tool_view()
 	_build_grenade_view()
+	_build_radial()
 	_overlay.hide()
 	_initialized = true
 	var preferences := get_node_or_null("/root/Preferences") as PlayerPreferences
@@ -181,8 +199,11 @@ func _seed() -> bool:
 		_catalog = _catalog_source
 	elif _catalog.load_file("res://systems/inventory/lab_items.json") != OK:
 		return false
-	if _bag.configure(_catalog, capacity(), 30000) != OK:
+	var max_weight := _profile_max_weight_grams if _profile_configured else 30000
+	if _bag.configure(_catalog, capacity(), max_weight) != OK:
 		return false
+	if _profile_configured:
+		return _seed_profile()
 	var ids: Array[String] = ["lab_axe", "lab_pickaxe", "lab_bandage", "lab_shield_cell",
 		"lab_component", "lab_ammo", "lab_wood", "lab_stone"]
 	var amounts: Array[int] = [1, 1, 5, 2, 12, 60, 6, 3]
@@ -210,11 +231,35 @@ func _seed() -> bool:
 			return false
 	_quickbar = Quickbar.new(_bag)
 	_equipment = Equipment.new(_bag, _quickbar)
+	# Defaults preserve the historical item keys 6-9 and put the three existing
+	# firearm slots on keys 1-3. Any cell can still be rebound to anything.
+	var ok := _quickbar.bind_weapon(0, GunplayWeapon.Slot.PISTOL) == Quickbar.Result.ACCEPTED \
+		and _quickbar.bind_weapon(1, GunplayWeapon.Slot.SMG) == Quickbar.Result.ACCEPTED
+	if _weapon != null and _weapon.arena_sniper:
+		ok = ok and _quickbar.bind_weapon(2, GunplayWeapon.Slot.SNIPER) == Quickbar.Result.ACCEPTED
 	var mining := _starting_tool_id == "lab_pickaxe"
-	return _quickbar.bind_slot(2, 2 if mining else 1) == Quickbar.Result.ACCEPTED \
-		and _quickbar.bind_slot(3, 3) == Quickbar.Result.ACCEPTED \
-		and _quickbar.bind_slot(4, 4) == Quickbar.Result.ACCEPTED \
-		and _quickbar.bind_slot(5, 1 if mining else 2) == Quickbar.Result.ACCEPTED
+	ok = ok and _quickbar.bind_slot(5, 2 if mining else 1) == Quickbar.Result.ACCEPTED \
+		and _quickbar.bind_slot(6, 3) == Quickbar.Result.ACCEPTED \
+		and _quickbar.bind_slot(7, 4) == Quickbar.Result.ACCEPTED \
+		and _quickbar.bind_slot(8, 1 if mining else 2) == Quickbar.Result.ACCEPTED
+	return ok
+
+
+# A profile starts from its own list. Slots stay unbound on purpose: the player
+# assigns the crafted tool to a shortcut through the existing move flow.
+func _seed_profile() -> bool:
+	_quickbar = Quickbar.new(_bag)
+	_equipment = Equipment.new(_bag, _quickbar)
+	var next_instance := 1
+	for entry: Dictionary in _profile_items:
+		var destination := _bag.first_free_slot()
+		if destination < 0:
+			return false
+		if _bag.insert(destination, next_instance, str(entry["item_id"]),
+				int(entry["quantity"])) != Bag.Result.ACCEPTED:
+			return false
+		next_instance += 1
+	return true
 
 
 func _input(event: InputEvent) -> void:
@@ -335,6 +380,8 @@ func _notification(what: int) -> void:
 
 
 func _open() -> void:
+	if _radial != null:
+		_radial.cancel()
 	_controls.set_suspended(true)
 	_controls.set_capture(false)
 	_move_source = {}
@@ -401,6 +448,18 @@ func _build_grenade_view() -> void:
 	_weapon.camera.add_child(view)
 	_grenade_view = view
 	view.connect("released", _release_grenade)
+
+
+func _build_radial() -> void:
+	if _controls == null:
+		return
+	_radial = Radial.new()
+	_radial.name = "RadialMenu"
+	add_child(_radial)
+	if _radial.configure(self, _controls, _pause) != OK:
+		push_error("Radial menu initialization failed")
+		_radial.queue_free()
+		_radial = null
 
 
 # 0 frees the hands. The firearm half stays owned by GunplayWeaponInput, so the
@@ -663,8 +722,8 @@ func _build_detail_rows() -> Control:
 func _build_strip() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	for index in range(6):
-		var slot := _make_slot(true, index, Palette.QUICK_SIZE)
+	for index in range(Quickbar.SLOT_COUNT):
+		var slot := _make_slot(true, index, Palette.QUICK_SIZE, _clear_shortcut)
 		_shortcuts.append(slot)
 		row.add_child(slot)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -697,6 +756,11 @@ func _build_context() -> Control:
 	action_row.add_child(_split_label)
 	_context_button(action_row, "+", _split_more)
 	_split_button = _context_button(action_row, "DIVISER", _split_focused)
+	var order_row := HBoxContainer.new()
+	order_row.add_theme_constant_override("separation", 4)
+	column.add_child(order_row)
+	_context_button(order_row, "RÉORDONNER", _reorder_focused)
+	_context_button(order_row, "RETIRER", _remove_focused_shortcut)
 	var drop_row := HBoxContainer.new()
 	drop_row.add_theme_constant_override("separation", 4)
 	column.add_child(drop_row)
@@ -725,9 +789,10 @@ func _build_hud() -> void:
 	_hud.setup(_pause)
 
 
-func _make_slot(quick: bool, index: int, minimum: Vector2) -> ItemSlot:
+func _make_slot(quick: bool, index: int, minimum: Vector2,
+		clear: Callable = Callable()) -> ItemSlot:
 	var slot := ItemSlot.new()
-	slot.configure(quick, index, minimum, _payload, _can_drop, _drop)
+	slot.configure(quick, index, minimum, _payload, _can_drop, _drop, clear)
 	slot.pressed.connect(_press_slot.bind(quick, index))
 	slot.focus_entered.connect(_focus_slot.bind(quick, index))
 	slot.mouse_entered.connect(_hover.bind(quick, index))
@@ -736,7 +801,7 @@ func _make_slot(quick: bool, index: int, minimum: Vector2) -> ItemSlot:
 
 
 # Spatial neighbours are not enough for two different layouts in one panel:
-# the grid wraps inside its rows, then drops into the six-cell strip, and the
+# the grid wraps inside its rows, then drops into the nine-cell strip, and the
 # strip climbs back to the last row. Explicit paths keep D-pad order stable.
 func _wire_focus() -> void:
 	for index in range(_slots.size()):
@@ -836,7 +901,7 @@ func _stack_id(quick: bool, index: int) -> int:
 func _update_action_hint() -> void:
 	if _action_hint == null:
 		return
-	_action_hint.text = "%s · ACTIVER   %s · DÉPLACER   %s · DÉPOSER   %s · RETOUR" % [
+	_action_hint.text = "%s · ACTIVER   %s · DÉPLACER   %s · DÉPOSER   %s · RETOUR   CLIC DROIT · RETIRER" % [
 		_gamepad_label(&"ui_accept", "A / Croix"), _gamepad_label(INTERACT, "Y / Triangle"),
 		_gamepad_label(&"reload", "X / Carré"), _gamepad_label(&"ui_cancel", "B / Rond")]
 
@@ -983,6 +1048,33 @@ func _split_focused() -> void:
 	_flash("PILE DIVISÉE")
 
 
+# Gamepad/keyboard-safe reorder: rotates the selected shortcut one step inside
+# its own cell, wrapping. It never touches the bag or the equipped object.
+func _reorder_focused() -> void:
+	if not _focused_quick:
+		_flash("SÉLECTIONNER UNE CASE")
+		return
+	if _quickbar.entry_count(_focused_index) <= 1:
+		_flash("UN SEUL OBJET")
+		return
+	_quickbar.rotate(_focused_index, 1)
+	_refresh()
+	_flash("ORDRE MODIFIÉ")
+
+
+# Gamepad-accessible individual removal: never touches the bag object itself.
+func _remove_focused_shortcut() -> void:
+	if not _focused_quick:
+		_flash("SÉLECTIONNER UNE CASE")
+		return
+	if _quickbar.remove_at(_focused_index, _quickbar.selected(_focused_index)) \
+			!= Quickbar.Result.ACCEPTED:
+		_flash("AUCUN OBJET")
+		return
+	_refresh()
+	_flash("OBJET RETIRÉ")
+
+
 func _next_instance_id() -> int:
 	var candidate := 1
 	for index in range(_bag.capacity()):
@@ -1067,7 +1159,11 @@ func _complete_move(quick: bool, index: int) -> void:
 	if data.get("quick", false) == quick and int(data.get("index", -1)) == index:
 		_flash("DÉPLACEMENT ANNULÉ")
 		return
-	var moved := _drop(quick, index, data)
+	# Moving a bag stack onto an occupied cell is an explicit multi-object add;
+	# the gamepad move flow never silently replaces an existing group.
+	var append: bool = quick and not bool(data.get("quick", false)) \
+		and _quickbar.entry_count(index) > 0
+	var moved := _drop(quick, index, data, append)
 	var control := _focus_control(quick, index)
 	if control != null:
 		control.grab_focus()
@@ -1097,29 +1193,127 @@ func _drop_focused_to_world() -> void:
 	_drop_world(data)
 
 
-# A click on a shortcut equips what it holds: the firearm for 1-2, a tool for
-# 3-6. Clicking the cell that is already active puts the hands free. Giving an
-# item to a cell goes through the move flow (Y, then A) or pointer drag.
+# A selected cell acts from its content, never from its number. Tools equip,
+# firearm entries select the existing weapon slot, other items stay selectable
+# without a fake hand action or an automatic consumption.
 func _use_quick_slot(index: int) -> void:
 	if index < 0 or index >= Quickbar.SLOT_COUNT:
 		return
-	if index == _active_highlight():
+	# Only the selected object itself can be holstered by a second press; the
+	# cell may contain several objects and still hold the carried tool.
+	if _selected_entry_equipped(index):
 		_hands_free()
 		return
-	if index < 2:
-		var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
-		var accepted := is_instance_valid(_weapon) and _weapon.request_weapon(slot_id)
+	_equip_quick_entry(index)
+
+
+# Equips the selected object without the second-press holster. Used by the
+# radial validation and by direct keys after their own holster check.
+func _equip_quick_entry(index: int) -> void:
+	if index < 0 or index >= Quickbar.SLOT_COUNT:
+		return
+	var weapon_slot := _quickbar.weapon_slot(index)
+	if weapon_slot >= 0:
+		if not is_instance_valid(_weapon) or not _weapon.firearms_enabled:
+			_flash("AUCUNE ARME")
+			_refresh()
+			return
+		var accepted := _weapon.request_weapon(weapon_slot)
 		_flash("ARME" if accepted else "REFUSÉ")
 		_refresh()
 		return
-	_equip_index(index)
+	var stack := _quickbar.resolve(index)
+	if stack.is_empty():
+		_flash("CASE VIDE")
+		_refresh()
+		return
+	var item_id := str(stack["item_id"])
+	var category := str(_catalog.definition(item_id).get("category", ""))
+	if category == "tool":
+		_equip_index(index)
+		return
+	if category == "weapon":
+		# The bow and future inventory weapons need their own presentation; the
+		# cell is valid and selected-ready, but no fake swing is produced.
+		_flash("%s — équipement à venir" % _catalog.definition(item_id)["display_name"])
+		return
+	# Medical, consumable, resource, ammo, shield and constructible entries are
+	# assignable and selectable; selection never consumes or equips them.
+	_flash("%s — objet sélectionné" % _catalog.definition(item_id)["display_name"])
+
+
+# --- Radial data and validation -------------------------------------------
+
+# Read-only snapshot for the radial. Every entry references an existing object;
+# no copy is created. The radial keeps its own preview position and only calls
+# radial_commit() on release.
+func radial_snapshot() -> Array:
+	_quickbar.reconcile()
+	var equipped_slot := _equipped_slot()
+	var equipped_instance := _equipment.equipped_instance() if _equipment != null else 0
+	var current_weapon := int(_weapon.current_slot) if is_instance_valid(_weapon) and _weapon.equipped else -1
+	var snapshot: Array = []
+	for index in range(Quickbar.SLOT_COUNT):
+		var entries: Array = []
+		for position in range(_quickbar.entry_count(index)):
+			var entry := _quickbar.entry_at(index, position)
+			var data := {}
+			if int(entry.get("kind", 0)) == Quickbar.Kind.WEAPON:
+				var weapon_slot := int(entry.get("weapon", -1))
+				if not is_instance_valid(_weapon) or not _weapon.firearms_enabled:
+					continue
+				data = {"kind": "weapon", "weapon_slot": weapon_slot,
+					"name": _weapon_name(weapon_slot), "icon": _weapon_icon(weapon_slot),
+					"quantity": 0, "position": position + 1,
+					"equipped": weapon_slot == current_weapon}
+			else:
+				var stack := _quickbar.stack_of_instance(int(entry.get("item", 0)))
+				if stack.is_empty():
+					continue
+				var item_id := str(stack["item_id"])
+				data = {"kind": "item", "item_id": item_id,
+					"name": str(_catalog.definition(item_id)["display_name"]),
+					"icon": item_id, "quantity": int(stack["quantity"]),
+					"position": position + 1,
+					"equipped": int(stack["instance_id"]) == equipped_instance}
+			entries.append(data)
+		var chosen := clampi(_quickbar.selected(index), 0, maxi(0, entries.size() - 1))
+		snapshot.append({"slot": index, "entries": entries, "count": entries.size(),
+			"selected": chosen, "equipped": index == equipped_slot})
+	return snapshot
+
+
+func radial_commit(slot: int, position: int) -> bool:
+	if _quickbar.select(slot, position) != Quickbar.Result.ACCEPTED:
+		return false
+	_refresh()
+	_equip_quick_entry(slot)
+	return true
+
+
+func radial_free_hands() -> void:
+	_hands_free()
+
+
+func radial_can_open() -> bool:
+	return _initialized and _controls != null and _controls.is_captured() \
+		and not _overlay.visible and (_pause == null or not _pause.is_open()) \
+		and (_calibration == null or not _calibration.is_open())
+
+
+func radial_equipped_slot() -> int:
+	return _equipped_slot()
 
 
 func _payload(quick: bool, index: int) -> Dictionary:
-	if quick and index < 2:
-		return {}
-	var stack := _quickbar.resolve(index) if quick else _bag.slot(index)
-	return {} if stack.is_empty() else {"quick": quick, "index": index, "id": stack["instance_id"]}
+	if quick:
+		var weapon_slot := _quickbar.weapon_slot(index)
+		if weapon_slot >= 0:
+			return {"quick": true, "index": index, "id": -1, "weapon": weapon_slot}
+		var stack := _quickbar.resolve(index)
+		return {} if stack.is_empty() else {"quick": true, "index": index, "id": stack["instance_id"]}
+	var stack := _bag.slot(index)
+	return {} if stack.is_empty() else {"quick": false, "index": index, "id": stack["instance_id"]}
 
 
 func _can_drop(quick: bool, index: int, data: Variant) -> bool:
@@ -1130,19 +1324,38 @@ func _can_drop(quick: bool, index: int, data: Variant) -> bool:
 	if _payload(data["quick"], data["index"]) != data:
 		return false
 	if quick:
-		return index >= 2 and (not data["quick"] or data["index"] != index)
+		# Every cell accepts every kind; only the source cell is refused.
+		return not data["quick"] or data["index"] != index
 	return not data["quick"] and data["index"] != index
 
 
-func _drop(quick: bool, index: int, data: Variant) -> bool:
+func _drop(quick: bool, index: int, data: Variant, append: bool = false) -> bool:
 	if not _can_drop(quick, index, data):
 		return false
 	if quick:
-		var binding := _quickbar.exchange(data["index"], index) if data["quick"] \
-			else _quickbar.bind_slot(index, data["id"])
+		var was_occupied := _quickbar.entry_count(index) > 0
+		var adding := append or Input.is_key_pressed(KEY_CTRL) \
+			or Input.is_key_pressed(KEY_META)
+		var binding: Quickbar.Result
+		if data["quick"]:
+			if adding:
+				var source_entry := _quickbar.entry_at(data["index"], _quickbar.selected(data["index"]))
+				binding = _quickbar.add_entry(index, source_entry)
+			else:
+				binding = _quickbar.exchange(data["index"], index)
+		elif adding:
+			binding = _quickbar.add_item(index, data["id"])
+		else:
+			binding = _quickbar.bind_slot(index, data["id"])
 		if binding == Quickbar.Result.ACCEPTED:
-			_active = index
-		_flash("ASSIGNÉ" if binding == Quickbar.Result.ACCEPTED else "REFUSÉ")
+			if adding:
+				_flash("AJOUTÉ")
+			elif was_occupied:
+				_flash("REMPLACÉ")
+			else:
+				_flash("ASSIGNÉ")
+		else:
+			_flash("REFUSÉ")
 		_refresh()
 		return binding == Quickbar.Result.ACCEPTED
 	var source_index: int = data["index"]
@@ -1158,6 +1371,18 @@ func _drop(quick: bool, index: int, data: Variant) -> bool:
 	if result != Bag.Result.ACCEPTED:
 		_flash("REFUSÉ")
 	return result == Bag.Result.ACCEPTED
+
+
+func _clear_shortcut(index: int, all: bool = false) -> void:
+	var outcome: Quickbar.Result
+	if all:
+		outcome = _quickbar.clear_slot(index)
+	else:
+		outcome = _quickbar.remove_at(index, _quickbar.selected(index))
+	if outcome != Quickbar.Result.ACCEPTED:
+		return
+	_refresh()
+	_flash("RACCOURCI RETIRÉ" if all else "OBJET RETIRÉ")
 
 
 func _accept_world_drop(data: Variant) -> bool:
@@ -1212,23 +1437,12 @@ func _refresh() -> void:
 		_selected_id = 0
 	if _focused_index >= 0:
 		_focused_id = _stack_id(_focused_quick, _focused_index)
-	if _active >= 2 and _quickbar.resolve(_active).is_empty():
-		# The assigned item left the bag: its cell must not stay lit.
-		_active = 0
 	_update_view()
 	for index in range(_slots.size()):
 		var stack := _bag.slot(index)
 		_show_stack(_slots[index], stack, "", _is_selected_id(int(stack.get("instance_id", 0))))
 	for index in range(_shortcuts.size()):
-		if index < 2:
-			_show_weapon(index)
-			continue
-		var stack := _quickbar.resolve(index)
-		var selected := index == _active_highlight()
-		if stack.is_empty():
-			_shortcuts[index].present(null, ROLE_NAMES[index], "", _quickbar_caption(index), selected)
-		else:
-			_show_stack(_shortcuts[index], stack, _quickbar_caption(index), selected)
+		_show_quick_entry(index)
 	_update_weight()
 	_update_details()
 	_update_hud()
@@ -1257,8 +1471,8 @@ func _refresh_context() -> void:
 
 
 func _quickbar_slot_key(event: InputEvent) -> bool:
-	for index in range(QUICKBAR_ACTIONS.size()):
-		if not event.is_action_pressed(QUICKBAR_ACTIONS[index], false, true):
+	for index in range(SLOT_ACTIONS.size()):
+		if not event.is_action_pressed(SLOT_ACTIONS[index], false, true):
 			continue
 		get_viewport().set_input_as_handled()
 		_use_quick_slot(index)
@@ -1267,9 +1481,11 @@ func _quickbar_slot_key(event: InputEvent) -> bool:
 
 
 func _quickbar_caption(index: int) -> String:
-	var event := InputBindings.primary_event(QUICKBAR_ACTIONS[index])
+	if index < 0 or index >= SLOT_ACTIONS.size():
+		return ""
+	var event := InputBindings.primary_event(SLOT_ACTIONS[index])
 	if event == null:
-		event = InputBindings.primary_event(QUICKBAR_ACTIONS[index], InputBindings.Device.GAMEPAD)
+		event = InputBindings.primary_event(SLOT_ACTIONS[index], InputBindings.Device.GAMEPAD)
 	return InputBindings.describe(event)
 
 
@@ -1279,45 +1495,98 @@ func _on_preferences_changed(section: StringName, _key: StringName) -> void:
 		_refresh()
 
 
-# One state at a time: the weapon really carried wins, then the tool, then the
-# last accepted assignment. A tool can never stay equipped behind a firearm.
+# The lit cell is the object actually carried, never the last assignment. This
+# is what lets a freshly dropped tool equip on the first key press.
 func _active_highlight() -> int:
+	return _equipped_slot()
+
+
+func _equipped_slot() -> int:
 	if is_instance_valid(_weapon) and _weapon.equipped:
-		return int(_weapon.current_slot) if _weapon.current_slot < GunplayWeapon.Slot.SNIPER else -1
+		return _quickbar.slot_of_weapon(int(_weapon.current_slot))
 	if _equipment != null:
 		var tool := _equipment.active_tool()
 		if not tool.is_empty():
-			return _quick_index_of(int(tool["instance_id"]))
-	return _active if _active >= 2 else -1
-
-
-func _quick_index_of(instance_id: int) -> int:
-	for index in range(Quickbar.SLOT_COUNT):
-		var stack := _quickbar.resolve(index)
-		if not stack.is_empty() and int(stack["instance_id"]) == instance_id:
-			return index
+			return _quickbar.slot_of_instance(int(tool["instance_id"]))
 	return -1
 
 
-func _show_weapon(index: int) -> void:
-	if not is_instance_valid(_weapon):
-		_shortcuts[index].present(null, ROLE_NAMES[index], "", _quickbar_caption(index), false)
+func _selected_entry_equipped(index: int) -> bool:
+	var entry := _quickbar.selected_entry(index)
+	if entry.is_empty():
+		return false
+	if int(entry.get("kind", 0)) == Quickbar.Kind.WEAPON:
+		return is_instance_valid(_weapon) and _weapon.equipped \
+			and int(_weapon.current_slot) == int(entry.get("weapon", -1))
+	if _equipment == null:
+		return false
+	var tool := _equipment.active_tool()
+	return not tool.is_empty() and int(tool["instance_id"]) == int(entry.get("item", 0))
+
+
+func _show_quick_entry(index: int) -> void:
+	var caption := _quickbar_caption(index)
+	var selected := index == _equipped_slot()
+	var count := _quickbar.entry_count(index)
+	var position := _quickbar.selected(index) + 1
+	var weapon_slot := _quickbar.weapon_slot(index)
+	if weapon_slot >= 0:
+		_show_weapon_entry(index, weapon_slot, caption, selected, count, position)
 		return
-	var slot_id := GunplayWeapon.Slot.PISTOL if index == 0 else GunplayWeapon.Slot.SMG
-	var name_text: String = _weapon.config_for(slot_id).display_name
-	var texture := _icons.texture("lab_pistol" if index == 0 else "smg")
-	_shortcuts[index].present(texture, name_text, "", _quickbar_caption(index),
-		index == _active_highlight())
+	var stack := _quickbar.resolve(index)
+	if stack.is_empty():
+		_shortcuts[index].present(null, "", "", caption, false)
+		return
+	_show_stack(_shortcuts[index], stack, caption, selected, count, position,
+		_entry_names(index))
 
 
-func _show_stack(slot: ItemSlot, stack: Dictionary, caption: String, selected: bool) -> void:
+func _entry_names(index: int) -> String:
+	var names: Array[String] = []
+	for position in range(_quickbar.entry_count(index)):
+		var entry := _quickbar.entry_at(index, position)
+		if entry.is_empty():
+			continue
+		if int(entry.get("kind", 0)) == InventoryQuickbar.Kind.WEAPON:
+			var slot := int(entry.get("weapon", -1))
+			names.append(_weapon_name(slot))
+		else:
+			var stack := _quickbar.stack_of_instance(int(entry.get("item", 0)))
+			if not stack.is_empty():
+				names.append(str(_catalog.definition(str(stack["item_id"]))["display_name"]))
+	return ", ".join(names)
+
+
+func _weapon_name(weapon_slot: int) -> String:
+	if not is_instance_valid(_weapon) or weapon_slot < 0:
+		return ""
+	return _weapon.config_for(weapon_slot).display_name
+
+
+func _show_weapon_entry(index: int, weapon_slot: int, caption: String, selected: bool,
+		count: int, position: int) -> void:
+	if not is_instance_valid(_weapon) or not _weapon.firearms_enabled:
+		_shortcuts[index].present(null, "", "", caption, false)
+		return
+	_shortcuts[index].present(_icons.texture(_weapon_icon(weapon_slot)),
+		_weapon_name(weapon_slot), "", caption, selected, count, position,
+		_entry_names(index))
+
+
+func _weapon_icon(weapon_slot: int) -> String:
+	return "smg" if weapon_slot == GunplayWeapon.Slot.SMG \
+		or weapon_slot == GunplayWeapon.Slot.SNIPER else "lab_pistol"
+
+
+func _show_stack(slot: ItemSlot, stack: Dictionary, caption: String, selected: bool,
+		count: int = 0, position: int = 0, details: String = "") -> void:
 	if stack.is_empty():
 		slot.present(null, "", "", caption, selected)
 		return
 	var item_id: String = stack["item_id"]
 	var name_text: String = _catalog.definition(item_id)["display_name"]
 	slot.present(_icons.texture(item_id), name_text, _quantity_text(int(stack["quantity"])),
-		caption, selected)
+		caption, selected, count, position, details)
 
 
 func _update_weight() -> void:
@@ -1369,12 +1638,12 @@ func _update_view() -> void:
 
 
 func _update_hud() -> void:
-	for index in range(6):
+	for index in range(Quickbar.SLOT_COUNT):
 		_hud.set_caption(index, _quickbar_caption(index))
-		if index < 2:
-			# The weapon block already owns the ammo readout; never repeat it here.
-			_hud.show_entry(index, _icons.texture("lab_pistol" if index == 0 else "smg") \
-				if is_instance_valid(_weapon) else null, "")
+		var weapon_slot := _quickbar.weapon_slot(index)
+		if weapon_slot >= 0:
+			var available := is_instance_valid(_weapon) and _weapon.firearms_enabled
+			_hud.show_entry(index, _icons.texture(_weapon_icon(weapon_slot)) if available else null, "")
 			continue
 		var stack := _quickbar.resolve(index)
 		if stack.is_empty():
@@ -1382,7 +1651,7 @@ func _update_hud() -> void:
 		else:
 			_hud.show_entry(index, _icons.texture(stack["item_id"]),
 				_quantity_text(int(stack["quantity"])))
-	_hud.set_active(_active_highlight())
+	_hud.set_active(_equipped_slot())
 
 
 func _flash(message: String) -> void:

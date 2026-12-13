@@ -72,6 +72,14 @@ var hit_flash: float = 0.0
 var elapsed: float = 0.0
 var first_shot_time: float = -1.0
 var kill_time: float = -1.0
+## A survival session can carry no firearm at all. The node still exists because
+## it also owns the melee presentation (bare-hand punch), but every draw, reload
+## and shot is refused and ammunition stays at zero.
+var firearms_enabled: bool = true
+## Emitted by the presentation when the fist reaches the contact beat of the
+## shared melee pose. Gameplay listens to it so a harvest lands on the impact
+## instead of on the click.
+signal strike_contact
 var _target_started: Dictionary[int, float] = {}
 var fire_status: FireStatus = FireStatus.NONE
 var _trigger_expires: float = -1.0
@@ -139,10 +147,36 @@ func ammo_for(slot: Slot) -> GunplayAmmunition:
 func restock() -> void:
 	for slot in _magazines.size():
 		var definition := _configs[slot]
-		_magazines[slot].stock(definition.capacity(), definition.reserve_capacity)
+		if firearms_enabled:
+			_magazines[slot].stock(definition.capacity(), definition.reserve_capacity)
+		else:
+			_magazines[slot].stock(0, 0)
+
+
+## Removes every firearm from a session: no ammunition, no draw, no input.
+## @pre Call after the node is ready, so the magazines exist.
+func disable_firearms() -> void:
+	firearms_enabled = false
+	ammo.stock(0, 0)
+	for magazine: GunplayAmmunition in _magazines:
+		magazine.stock(0, 0)
+	set_equipped(false)
+	var input := get_node_or_null("Input") as Node
+	if input != null:
+		input.set_process_unhandled_input(false)
+		input.set_physics_process(false)
+
+
+## Presentation-only fist strike. It reuses the shared melee pose (first-person
+## arms, torso accent and the world punch) without damage, ammunition or a
+## drawn weapon; strike_contact marks the impact beat.
+func present_bare_strike() -> void:
+	fired.emit({"melee": true, "bare_hands": true})
 
 
 func select_weapon(slot: Slot) -> void:
+	if not firearms_enabled:
+		return
 	if slot != current_slot:
 		_change_weapon(slot, weapon_revision + 1)
 	set_equipped(true)
@@ -174,6 +208,8 @@ func sensitivity_multiplier() -> float:
 
 
 func set_equipped(value: bool) -> void:
+	if value and not firearms_enabled:
+		return
 	if equipped == value:
 		return
 	equipped = value

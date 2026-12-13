@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "first_playable",
+  "inventory": {"max_weight_grams": 12000},
+  "credits": 0,
+  "items": [],
+  "loose_branches": 4,
+  "woody_bushes": 5,
+  "bush_hits": 2,
+  "bush_yields": [2, 1],
+  "bush_respawn_seconds": 0.0,
+  "loose_stones": 14,
+  "fiber_patches": 6,
+  "fiber_yield": 4,
+  "fiber_respawn_seconds": 20.0
+}
