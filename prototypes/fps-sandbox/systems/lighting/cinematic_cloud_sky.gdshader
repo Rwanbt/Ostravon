@@ -11,6 +11,8 @@ uniform float cloud_thickness_m : hint_range(1.0, 500.0) = 70.0;
 uniform float cloud_coverage : hint_range(0.0, 1.0) = 0.5;
 uniform float cloud_strength : hint_range(0.0, 2.0) = 1.0;
 uniform int cloud_steps : hint_range(4, 24) = 16;
+// Relative to the existing refined march; 1.0 preserves the manual reference.
+uniform float cloud_adaptive_sampling_scale = 1.0;
 uniform float sky_energy : hint_range(0.0, 4.0) = 1.0;
 // World direction TO the sun. Zero selects the directional light built-in.
 uniform vec3 cloud_sun_direction = vec3(0.0);
@@ -147,7 +149,7 @@ vec4 march_clouds(vec3 origin, vec3 ray, vec3 sun, vec3 sun_color, float sun_ene
 		// Keep the reference cost unchanged. The detailed profile uses more
 		// samples plus a deterministic direction-space offset to break bands.
 		max_steps = cloud_refined_shape ? MAX_VIEW_STEPS : 48;
-		float target_steps = cloud_refined_shape ? 28.0 : float(steps);
+		float target_steps = cloud_refined_shape ? 28.0 * clamp(cloud_adaptive_sampling_scale, 0.333333, 1.0) : float(steps);
 		step_length = max(thickness / target_steps, span / float(max_steps));
 		if (cloud_refined_shape) {
 			vec3 cell = floor(ray * 2048.0);

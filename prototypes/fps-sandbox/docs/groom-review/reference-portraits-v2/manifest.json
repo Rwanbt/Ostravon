@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01-crop-texture",
+    "source_png": "03.png",
+    "sha256_original": "24617a8fc95f0832efa219e4ac1126d539e721d469d140f5fcf0db9068c90316",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "01-crop-texture.jpg"
+  },
+  {
+    "id": "02-raie-laterale",
+    "source_png": "02.png",
+    "sha256_original": "87f60a260b6c614aed8b5d99ea6aae2a72fe5009187eba5b748ba417b4c6b90f",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "02-raie-laterale.jpg"
+  },
+  {
+    "id": "03-rideaux-ondules",
+    "source_png": "08.png",
+    "sha256_original": "0cbad586aeaa38e835cc2476f35671f5c74792cb4475393f78a212164c1b59da",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "03-rideaux-ondules.jpg"
+  },
+  {
+    "id": "04-afro-court",
+    "source_png": "04.png",
+    "sha256_original": "bb15d0090c62063098a848bb54c9e7e946789d49f6e2e3c845a4d05415d23480",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "04-afro-court.jpg"
+  },
+  {
+    "id": "05-carre-lisse",
+    "source_png": "06.png",
+    "sha256_original": "8704a75658e756e9accb753b10e96104499a4f17fd9e68342a26bef9556ecc08",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "05-carre-lisse.jpg"
+  },
+  {
+    "id": "06-longs-lisses",
+    "source_png": "01.png",
+    "sha256_original": "2c7127f692f7d18fac105bef908d504b43a8c1d4ca1ebaffc3291fb103f688ce",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "06-longs-lisses.jpg"
+  },
+  {
+    "id": "07-mi-longs-ondules",
+    "source_png": "05.png",
+    "sha256_original": "2ceebafd2e8e433b3469e3c958715c347ae0761b1cb853e0f1f00c9a576245a0",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "07-mi-longs-ondules.jpg"
+  },
+  {
+    "id": "08-carre-boucle",
+    "source_png": "07.png",
+    "sha256_original": "fd94e5775f87f272094d9473ba84e9087b1189145548a341c3212b536ca38c02",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "reference_jpg": "08-carre-boucle.jpg"
+  }
+]

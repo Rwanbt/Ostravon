@@ -1,0 +1,127 @@
+{
+	"checks": 24,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"rows": [
+		{
+			"ambient": 0.649999976158142,
+			"exposure": 1.0,
+			"sky_contribution": 0.600000023841858,
+			"sun_energy": 1.85000002384186,
+			"variant": 0,
+			"weather": 0
+		},
+		{
+			"ambient": 0.454999983310699,
+			"exposure": 1.0,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 1.85000002384186,
+			"variant": 1,
+			"weather": 0
+		},
+		{
+			"ambient": 0.324999988079071,
+			"exposure": 1.0,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 1.85000002384186,
+			"variant": 2,
+			"weather": 0
+		},
+		{
+			"ambient": 0.454999983310699,
+			"exposure": 1.0,
+			"sky_contribution": 1.0,
+			"sun_energy": 1.85000002384186,
+			"variant": 3,
+			"weather": 0
+		},
+		{
+			"ambient": 0.552500009536743,
+			"exposure": 1.0,
+			"sky_contribution": 1.0,
+			"sun_energy": 1.85000002384186,
+			"variant": 4,
+			"weather": 0
+		},
+		{
+			"ambient": 0.850000023841858,
+			"exposure": 1.13999998569489,
+			"sky_contribution": 0.600000023841858,
+			"sun_energy": 0.649999976158142,
+			"variant": 0,
+			"weather": 1
+		},
+		{
+			"ambient": 0.595000028610229,
+			"exposure": 1.13999998569489,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 0.649999976158142,
+			"variant": 1,
+			"weather": 1
+		},
+		{
+			"ambient": 0.425000011920929,
+			"exposure": 1.13999998569489,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 0.649999976158142,
+			"variant": 2,
+			"weather": 1
+		},
+		{
+			"ambient": 0.595000028610229,
+			"exposure": 1.13999998569489,
+			"sky_contribution": 1.0,
+			"sun_energy": 0.649999976158142,
+			"variant": 3,
+			"weather": 1
+		},
+		{
+			"ambient": 0.722500026226044,
+			"exposure": 1.13999998569489,
+			"sky_contribution": 1.0,
+			"sun_energy": 0.649999976158142,
+			"variant": 4,
+			"weather": 1
+		},
+		{
+			"ambient": 0.550000011920929,
+			"exposure": 1.10000002384186,
+			"sky_contribution": 0.600000023841858,
+			"sun_energy": 1.64999997615814,
+			"variant": 0,
+			"weather": 2
+		},
+		{
+			"ambient": 0.385000020265579,
+			"exposure": 1.10000002384186,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 1.64999997615814,
+			"variant": 1,
+			"weather": 2
+		},
+		{
+			"ambient": 0.275000005960464,
+			"exposure": 1.10000002384186,
+			"sky_contribution": 0.850000023841858,
+			"sun_energy": 1.64999997615814,
+			"variant": 2,
+			"weather": 2
+		},
+		{
+			"ambient": 0.385000020265579,
+			"exposure": 1.10000002384186,
+			"sky_contribution": 1.0,
+			"sun_energy": 1.64999997615814,
+			"variant": 3,
+			"weather": 2
+		},
+		{
+			"ambient": 0.467500001192093,
+			"exposure": 1.10000002384186,
+			"sky_contribution": 1.0,
+			"sun_energy": 1.64999997615814,
+			"variant": 4,
+			"weather": 2
+		}
+	]
+}

@@ -4,6 +4,7 @@ extends RefCounted
 const Field=preload("res://systems/lighting/cinematic_cloud_field.gd")
 const Volume=preload("res://systems/lighting/cinematic_cloud_volume.gd")
 const CloudProjection=preload("res://systems/lighting/cinematic_cloud_projection.gd")
+const MobileSky=preload("res://systems/lighting/cinematic_cloud_sky_mobile.gdshader")
 const SkyShader=preload("res://systems/lighting/cinematic_cloud_sky.gdshader")
 const NativeShadow=preload("res://systems/lighting/cinematic_cloud_native_shadow.gd")
 const TerrainCloud=preload("res://systems/lighting/cinematic_cloud_terrain.gd")
@@ -19,6 +20,7 @@ var shadows_enabled:=true
 var animation_enabled:=true
 var wind:=WIND
 var render_steps:=16
+var adaptive_sampling_scale:=1.0
 var refined_shape:=false
 var shape_mode:=0
 var _volume_texture:ImageTexture3D
@@ -67,18 +69,20 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 	_sky=Sky.new()
 	_sky.resource_local_to_scene=true
 	_sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
-	_sky.radiance_size=Sky.RADIANCE_SIZE_128
+	_sky.radiance_size=Sky.RADIANCE_SIZE_128 if desktop else Sky.RADIANCE_SIZE_64
 	_material=ShaderMaterial.new()
-	_material.shader=SkyShader
+	_material.shader=SkyShader if desktop else MobileSky
 	_material.set_shader_parameter("cloud_field",_texture)
 	_material.set_shader_parameter("cloud_period_m",PERIOD)
 	_material.set_shader_parameter("cloud_base_m",BASE)
 	_material.set_shader_parameter("cloud_thickness_m",THICKNESS)
-	_material.set_shader_parameter("cloud_steps",render_steps if desktop else 6)
-	_material.set_shader_parameter("cloud_refined_shape",refined_shape and desktop)
-	_material.set_shader_parameter("cloud_volume_shape",shape_mode==2)
-	_material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter and desktop)
-	if _volume_texture!=null: _material.set_shader_parameter("cloud_volume",_volume_texture)
+	if desktop:
+		_material.set_shader_parameter("cloud_steps",render_steps)
+		_material.set_shader_parameter("cloud_adaptive_sampling_scale",adaptive_sampling_scale)
+		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
+		_material.set_shader_parameter("cloud_volume_shape",shape_mode==2)
+		_material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
+		if _volume_texture!=null: _material.set_shader_parameter("cloud_volume",_volume_texture)
 	_material.set_shader_parameter("cloud_camera_origin",_camera_origin)
 	_sky.sky_material=_material
 	active=true
@@ -126,7 +130,13 @@ func set_wind(value:Vector2)->bool:
 func set_render_steps(value:int)->bool:
 	if value not in [8,12,16,24]: return false
 	render_steps=value
-	if active: _material.set_shader_parameter("cloud_steps",value if _desktop else 6)
+	if active and _desktop: _material.set_shader_parameter("cloud_steps",value)
+	return true
+
+func set_adaptive_sampling_scale(value:float)->bool:
+	if not is_finite(value) or value<1.0/3.0-0.000001 or value>1.0: return false
+	adaptive_sampling_scale=value
+	if active and _desktop: _material.set_shader_parameter("cloud_adaptive_sampling_scale",value)
 	return true
 
 func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
@@ -166,7 +176,7 @@ func set_shape_mode(mode:int)->bool:
 		_volume_texture=texture
 	shape_mode=mode
 	refined_shape=mode>0
-	if active:
+	if active and _desktop:
 		_material.set_shader_parameter("cloud_refined_shape",refined_shape)
 		_material.set_shader_parameter("cloud_volume_shape",mode==2)
 		if mode==2: _material.set_shader_parameter("cloud_volume",_volume_texture)
@@ -188,7 +198,7 @@ func set_soft_projection(enabled:bool)->void:
 
 func set_cinematic_scatter(enabled:bool)->void:
 	cinematic_scatter=enabled and _desktop
-	if active: _material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
+	if active and _desktop: _material.set_shader_parameter("cloud_cinematic_scatter",cinematic_scatter)
 
 func _sync_projection()->void:
 	if not active: return

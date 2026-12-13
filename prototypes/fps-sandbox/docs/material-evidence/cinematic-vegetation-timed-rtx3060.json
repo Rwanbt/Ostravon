@@ -1,0 +1,62 @@
+{
+	"checks": 43,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"original_parity_fraction": 0.0,
+	"results": [
+		{
+			"moisture_fraction": 0.0588888888888889,
+			"phase_fraction": 0.113802083333333,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"wind_fraction": 0.129357638888889
+		},
+		{
+			"moisture_fraction": 0.0588715277777778,
+			"phase_fraction": 0.113663194444444,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"wind_fraction": 0.129114583333333
+		}
+	],
+	"timings": [
+		{
+			"enabled": false,
+			"max_ms": 3.28299999237061,
+			"p50_ms": 3.10700011253357,
+			"p95_ms": 3.13899993896484,
+			"samples": 60
+		},
+		{
+			"enabled": true,
+			"max_ms": 5.80299997329712,
+			"p50_ms": 5.05299997329712,
+			"p95_ms": 5.3769998550415,
+			"samples": 60
+		},
+		{
+			"enabled": true,
+			"max_ms": 6.08400011062622,
+			"p50_ms": 5.53000020980835,
+			"p95_ms": 5.64499998092651,
+			"samples": 60
+		},
+		{
+			"enabled": false,
+			"max_ms": 6.20300006866455,
+			"p50_ms": 5.75699996948242,
+			"p95_ms": 5.83400011062622,
+			"samples": 60
+		}
+	],
+	"vegetation": {
+		"chunks": 41,
+		"instances": 10853,
+		"materials": 2,
+		"moisture": 0.0,
+		"phase": 1.0,
+		"wind": "(0.0, 0.0)"
+	}
+}

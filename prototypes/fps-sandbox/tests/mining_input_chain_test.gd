@@ -296,9 +296,19 @@ func _pickup_fragment(world: WorldItemField, bag: Bag, player: FpsController,
 	await _frames(4)
 	_check(world.drop_snapshot(drop_id).is_empty() and bag.weight_grams() == before + grams,
 		"E credits exactly %d g of %s" % [grams, item_id])
+	_check(not world.request_pickup(bag, drop_id) and bag.weight_grams() == before + grams,
+		"A stale fragment ID cannot credit the bag twice")
+	# A second press on the original sight line can legitimately pick up a
+	# different fragment as nearby bodies settle. Isolate the empty-sight
+	# input check from the stale-ID transaction check above.
+	player.get_node("ViewPivot").rotation.x = deg_to_rad(80.0)
+	await _frames(4)
+	_check(world.aimed_drop_id() == 0, "Retry sight contains no other fragment")
+	var remaining_ids := world.drop_ids()
 	_key(KEY_E)
 	await _frames(4)
-	_check(bag.weight_grams() == before + grams, "E cannot credit the same fragment twice")
+	_check(bag.weight_grams() == before + grams and world.drop_ids() == remaining_ids,
+		"E cannot credit the same fragment twice")
 	var stack := _find_stack(bag, item_id)
 	_check(not stack.is_empty(), "The %s pickup appears in the bag" % item_id)
 	return {

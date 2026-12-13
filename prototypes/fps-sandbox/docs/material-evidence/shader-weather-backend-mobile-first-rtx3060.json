@@ -1,0 +1,49 @@
+{
+	"adapted": [
+		"cloud_shape",
+		"receiver",
+		"indirect",
+		"local_fog",
+		"depth"
+	],
+	"checks": 14,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"renderer": "mobile",
+	"resolution": "(1280, 720)",
+	"timings": [
+		{
+			"gpu_p50_ms": 5.27600002288818,
+			"gpu_p95_ms": 6.30000019073486,
+			"gpu_samples": 90,
+			"rain_slots": 1638,
+			"snow_slots": 1024,
+			"splash_slots": 768,
+			"tier": 0,
+			"wall_p50_ms": 16.703,
+			"wall_p95_ms": 25.655
+		},
+		{
+			"gpu_p50_ms": 5.08699989318848,
+			"gpu_p95_ms": 5.77199983596802,
+			"gpu_samples": 90,
+			"rain_slots": 6554,
+			"snow_slots": 4096,
+			"splash_slots": 1728,
+			"tier": 1,
+			"wall_p50_ms": 16.723,
+			"wall_p95_ms": 18.34
+		},
+		{
+			"gpu_p50_ms": 5.25500011444092,
+			"gpu_p95_ms": 7.11999988555908,
+			"gpu_samples": 90,
+			"rain_slots": 13107,
+			"snow_slots": 8192,
+			"splash_slots": 3072,
+			"tier": 2,
+			"wall_p50_ms": 16.704,
+			"wall_p95_ms": 21.332
+		}
+	]
+}

@@ -1,0 +1,471 @@
+{
+	"checkpoints": [
+		{
+			"engine": {
+				"buffer_bytes": 3447082,
+				"nodes": 3,
+				"orphans": 0,
+				"resources": 646,
+				"static_bytes": 190958208,
+				"static_peak_bytes": 209165871,
+				"texture_bytes": 44823552,
+				"video_bytes": 51421776
+			},
+			"focused": true,
+			"label": "empty",
+			"rss": {
+				"RssAnon": 389832704,
+				"RssFile": 332529664,
+				"RssShmem": 114126848,
+				"VmHWM": 836489216,
+				"VmRSS": 836489216
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 21457946,
+				"nodes": 1149,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 222111693,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 251963904,
+				"video_bytes": 313078480
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 0,
+				"instance_transform_payload_bytes": 0,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 0,
+				"snow_capacity": 0,
+				"splash_capacity": 0,
+				"splash_height_payload_bytes": 0,
+				"terrain_vertices": 41401
+			},
+			"label": "defaults",
+			"rss": {
+				"RssAnon": 551690240,
+				"RssFile": 407080960,
+				"RssShmem": 183201792,
+				"VmHWM": 1141972992,
+				"VmRSS": 1141972992
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 21457454,
+				"nodes": 1095,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 221791437,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 240120832,
+				"video_bytes": 301234832
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 0,
+				"instance_transform_payload_bytes": 0,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 0,
+				"snow_capacity": 0,
+				"splash_capacity": 0,
+				"splash_height_payload_bytes": 0,
+				"terrain_vertices": 41401
+			},
+			"label": "off_initial",
+			"rss": {
+				"RssAnon": 551907328,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1142251520,
+				"VmRSS": 1142251520
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 21691226,
+				"nodes": 1145,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 222496457,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 252021248,
+				"video_bytes": 313369104
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 0,
+				"instance_transform_payload_bytes": 233472,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 2048,
+				"snow_capacity": 2048,
+				"splash_capacity": 768,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_0_tier_0",
+			"rss": {
+				"RssAnon": 553902080,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1144246272,
+				"VmRSS": 1144246272
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 22327130,
+				"nodes": 1145,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 223227449,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 276211712,
+				"video_bytes": 338195472
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 0,
+				"instance_transform_payload_bytes": 869376,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 8192,
+				"snow_capacity": 8192,
+				"splash_capacity": 1728,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_0_tier_1",
+			"rss": {
+				"RssAnon": 556273664,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1146617856,
+				"VmRSS": 1146617856
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 25300046,
+				"nodes": 1107,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 227039522,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 280668672,
+				"video_bytes": 347723472
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 1720320,
+				"pbr_receivers": {
+					"architecture": 27,
+					"grass": 41,
+					"orm_tri": 3,
+					"orm_uv": 95,
+					"solids": 95,
+					"unsupported": 2,
+					"variants": 23
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 4194304,
+				"projection_viewports": 2,
+				"rain_capacity": 16384,
+				"snow_capacity": 16384,
+				"splash_capacity": 3072,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_0_tier_2",
+			"rss": {
+				"RssAnon": 645902336,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1236246528,
+				"VmRSS": 1236246528
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 23572126,
+				"nodes": 1095,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 223479785,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 264630784,
+				"video_bytes": 329956752
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 0,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 0,
+				"snow_capacity": 0,
+				"splash_capacity": 0,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_0_off",
+			"rss": {
+				"RssAnon": 645902336,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1236246528,
+				"VmRSS": 1236246528
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 25300046,
+				"nodes": 1107,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 227054026,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 280668672,
+				"video_bytes": 347723472
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 1720320,
+				"pbr_receivers": {
+					"architecture": 27,
+					"grass": 41,
+					"orm_tri": 3,
+					"orm_uv": 95,
+					"solids": 95,
+					"unsupported": 2,
+					"variants": 23
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 4194304,
+				"projection_viewports": 2,
+				"rain_capacity": 16384,
+				"snow_capacity": 16384,
+				"splash_capacity": 3072,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_1_tier_2",
+			"rss": {
+				"RssAnon": 655179776,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1245523968,
+				"VmRSS": 1245523968
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 23572126,
+				"nodes": 1095,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 223500185,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 264630784,
+				"video_bytes": 329956752
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 0,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 0,
+				"snow_capacity": 0,
+				"splash_capacity": 0,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_1_off",
+			"rss": {
+				"RssAnon": 655179776,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1245523968,
+				"VmRSS": 1245523968
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 25300046,
+				"nodes": 1107,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 227064858,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 280668672,
+				"video_bytes": 347723472
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 1720320,
+				"pbr_receivers": {
+					"architecture": 27,
+					"grass": 41,
+					"orm_tri": 3,
+					"orm_uv": 95,
+					"solids": 95,
+					"unsupported": 2,
+					"variants": 23
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 4194304,
+				"projection_viewports": 2,
+				"rain_capacity": 16384,
+				"snow_capacity": 16384,
+				"splash_capacity": 3072,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_2_tier_2",
+			"rss": {
+				"RssAnon": 664338432,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1254682624,
+				"VmRSS": 1254682624
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 23572126,
+				"nodes": 1095,
+				"orphans": 0,
+				"resources": 673,
+				"static_bytes": 223511017,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 264630784,
+				"video_bytes": 329956752
+			},
+			"focused": true,
+			"inventory": {
+				"cloud_field_payload_bytes": 262144,
+				"cloud_volume_payload_bytes": 262144,
+				"instance_transform_payload_bytes": 0,
+				"pbr_receivers": {
+					"architecture": 0,
+					"grass": 0,
+					"orm_tri": 0,
+					"orm_uv": 0,
+					"solids": 0,
+					"unsupported": 0,
+					"variants": 0
+				},
+				"projection_rgba16f_color_payload_estimate_bytes": 0,
+				"projection_viewports": 0,
+				"rain_capacity": 0,
+				"snow_capacity": 0,
+				"splash_capacity": 0,
+				"splash_height_payload_bytes": 40804,
+				"terrain_vertices": 41401
+			},
+			"label": "cycle_2_off",
+			"rss": {
+				"RssAnon": 664338432,
+				"RssFile": 407142400,
+				"RssShmem": 183201792,
+				"VmHWM": 1254682624,
+				"VmRSS": 1254682624
+			}
+		},
+		{
+			"engine": {
+				"buffer_bytes": 18581194,
+				"nodes": 3,
+				"orphans": 0,
+				"resources": 646,
+				"static_bytes": 206679467,
+				"static_peak_bytes": 232944070,
+				"texture_bytes": 175351296,
+				"video_bytes": 235684944
+			},
+			"focused": true,
+			"label": "unloaded",
+			"rss": {
+				"RssAnon": 664346624,
+				"RssFile": 407273472,
+				"RssShmem": 183201792,
+				"VmHWM": 1254821888,
+				"VmRSS": 1254821888
+			}
+		}
+	],
+	"checks": 27,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"mode": "bounded",
+	"renderer": "forward_plus"
+}

@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://systems/lighting/cinematic_cold.gdshaderinc"
 #include "res://systems/materials/architecture/climate_wetness.gdshaderinc"
 
 uniform sampler2D trim_albedo : source_color, filter_linear_mipmap, repeat_enable;
@@ -34,5 +35,12 @@ void fragment() {
 		ALBEDO*=response.x;
 		ROUGHNESS=response.y;
 		NORMAL_MAP_DEPTH*=response.z;
+	}
+	if (dot(cold_cover,cold_cover)>0.0) {
+		vec3 m=cold_masks((INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));
+		ALBEDO=cold_albedo(ALBEDO,m);
+		ROUGHNESS=cold_roughness(ROUGHNESS,m);
+		METALLIC*=1.0-max(m.x,m.y*0.7);
+		NORMAL_MAP_DEPTH*=1.0-0.65*m.x;
 	}
 }

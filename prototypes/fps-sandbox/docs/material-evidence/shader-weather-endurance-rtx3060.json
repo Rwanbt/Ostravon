@@ -1,0 +1,3032 @@
+{
+  "schema": 1,
+  "scope": "One physical Linux desktop; renderer tests are not physical mobile tests. Actual resolutions and focus differ. Raw reports retained locally. Final report check count excludes the write assertion.",
+  "runs": [
+    {
+      "checkpoints": [
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227425910,
+            "static_peak_bytes": 237496950,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "label": "warmup",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 650039296,
+            "RssFile": 423436288,
+            "RssShmem": 196595712,
+            "VmHWM": 1270071296,
+            "VmRSS": 1270071296
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231765742,
+            "static_peak_bytes": 237525710,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.4520001411438,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.95599985122681,
+            "p95_ms": 6.78900003433228,
+            "p99_ms": 7.17899990081787,
+            "samples": 240
+          },
+          "label": "lap_0",
+          "lap": 0,
+          "melt_water": 0.0210415474273644,
+          "p90_ms": 5.60300016403198,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649961472,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270059008,
+            "VmRSS": 1270059008
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.274687528610229,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 119.197,
+            "missing": 0,
+            "over_16_67": 116,
+            "over_33_33": 9,
+            "over_50": 1,
+            "p50_ms": 16.629,
+            "p95_ms": 32.397,
+            "p99_ms": 47.772,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231787286,
+            "static_peak_bytes": 237547254,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 10.7919998168945,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.37599992752075,
+            "p95_ms": 7.01200008392334,
+            "p99_ms": 9.36999988555908,
+            "samples": 240
+          },
+          "label": "lap_1",
+          "lap": 1,
+          "melt_water": 0.0305391098539308,
+          "p90_ms": 6.81500005722046,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649961472,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270059008,
+            "VmRSS": 1270059008
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.262843877077103,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 1,
+          "wall": {
+            "max_ms": 272.643,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 19,
+            "over_50": 8,
+            "p50_ms": 16.649,
+            "p95_ms": 43.628,
+            "p99_ms": 100.837,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231809070,
+            "static_peak_bytes": 237569038,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.11600017547607,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.08199977874756,
+            "p95_ms": 6.73600006103516,
+            "p99_ms": 6.96600008010864,
+            "samples": 240
+          },
+          "label": "lap_2",
+          "lap": 2,
+          "melt_water": 0.0396517430121847,
+          "p90_ms": 5.7979998588562,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649977856,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270075392,
+            "VmRSS": 1270075392
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.251185029745102,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 38.26,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 6,
+            "over_50": 0,
+            "p50_ms": 16.698,
+            "p95_ms": 26.685,
+            "p99_ms": 36.636,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231830998,
+            "static_peak_bytes": 237590966,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.92700004577637,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.45499992370605,
+            "p95_ms": 6.92899990081787,
+            "p99_ms": 7.27600002288818,
+            "samples": 240
+          },
+          "label": "lap_3",
+          "lap": 3,
+          "melt_water": 0.04789181760192,
+          "p90_ms": 7.07399988174438,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649990144,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270087680,
+            "VmRSS": 1270087680
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.240354731678963,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 100.892,
+            "missing": 0,
+            "over_16_67": 121,
+            "over_33_33": 10,
+            "over_50": 4,
+            "p50_ms": 16.675,
+            "p95_ms": 33.055,
+            "p99_ms": 69.639,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231853046,
+            "static_peak_bytes": 237613014,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 10.4020004272461,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.96500015258789,
+            "p95_ms": 6.94999980926514,
+            "p99_ms": 9.02299976348877,
+            "samples": 240
+          },
+          "label": "lap_4",
+          "lap": 4,
+          "melt_water": 0.0555598257339647,
+          "p90_ms": 5.94299983978271,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649994240,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270091776,
+            "VmRSS": 1270091776
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.229991301894188,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 80.878,
+            "missing": 0,
+            "over_16_67": 118,
+            "over_33_33": 10,
+            "over_50": 5,
+            "p50_ms": 16.625,
+            "p95_ms": 22.443,
+            "p99_ms": 57.017,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 231874662,
+            "static_peak_bytes": 237634630,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.91400003433228,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.27699995040894,
+            "p95_ms": 6.91599988937378,
+            "p99_ms": 7.33199977874756,
+            "samples": 240
+          },
+          "label": "lap_5",
+          "lap": 5,
+          "melt_water": 0.0628866529430807,
+          "p90_ms": 6.77400016784668,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649994240,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270091776,
+            "VmRSS": 1270091776
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.219789683818817,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 23.327,
+            "missing": 0,
+            "over_16_67": 118,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.66,
+            "p95_ms": 18.013,
+            "p99_ms": 21.228,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227565830,
+            "static_peak_bytes": 237634630,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "label": "restored",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 649994240,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1270091776,
+            "VmRSS": 1270091776
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 29677726,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 224267209,
+            "static_peak_bytes": 237653438,
+            "texture_bytes": 297785344,
+            "video_bytes": 370789776
+          },
+          "label": "disabled",
+          "rain_capacity": 0,
+          "rss": {
+            "RssAnon": 681299968,
+            "RssFile": 423501824,
+            "RssShmem": 196595712,
+            "VmHWM": 1301397504,
+            "VmRSS": 1301397504
+          },
+          "snow_capacity": 0,
+          "splash_capacity": 0
+        },
+        {
+          "engine": {
+            "buffer_bytes": 24686794,
+            "nodes": 3,
+            "orphans": 0,
+            "resources": 649,
+            "static_bytes": 207179083,
+            "static_peak_bytes": 237653438,
+            "texture_bytes": 208505344,
+            "video_bytes": 276517456
+          },
+          "label": "unloaded",
+          "rss": {
+            "RssAnon": 681287680,
+            "RssFile": 423632896,
+            "RssShmem": 196595712,
+            "VmHWM": 1301516288,
+            "VmRSS": 1301516288
+          }
+        }
+      ],
+      "checks": 33,
+      "complete": true,
+      "failures": 0,
+      "hardware": {
+        "api": "1.4.351",
+        "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "display": "Wayland",
+        "fixed_dt": 0.0166666666666667,
+        "focus_policy": "independent diagnostic harness; production focus gate remains enabled",
+        "fps_cap": 60,
+        "godot": "4.7.2-stable (official)",
+        "gpu": "NVIDIA GeForce RTX 3060",
+        "logical_cpus": 16,
+        "os": "Linux",
+        "os_version": "26.04",
+        "physical_ram_bytes": 32483913728,
+        "renderer": "forward_plus",
+        "requested_frames": 1440,
+        "target_gpu_fps": 120,
+        "vendor": "NVIDIA"
+      },
+      "resolution": "(1600, 900)",
+      "schema": 1,
+      "transitions": [],
+      "raw_report_sha256": "875e348923400fb92b7a394314e9220c79829ed360359687b033c7f4b754adaa",
+      "run": "forward-first",
+      "summary": {
+        "gpu_samples": 1440,
+        "wall_samples": 1440,
+        "gpu_p50_ms": 6.25899982452393,
+        "gpu_p95_ms": 6.88600015640259,
+        "gpu_p99_ms": 7.4210000038147,
+        "wall_p99_ms": 50.887,
+        "wall_over_33_33": 54,
+        "wall_seconds": 25.776947,
+        "unfocused_frames": 1,
+        "video_bytes_min": 388556496,
+        "video_bytes_max": 388556496,
+        "rss_bytes_min": 1270059008,
+        "rss_bytes_max": 1270091776,
+        "max_orphans": 0
+      }
+    },
+    {
+      "checkpoints": [
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163297728,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "label": "warmup",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487374848,
+            "RssFile": 422731776,
+            "RssShmem": 182153216,
+            "VmHWM": 1092259840,
+            "VmRSS": 1092259840
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163945502,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 8.81099987030029,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.06199979782104,
+            "p95_ms": 6.17999982833862,
+            "p99_ms": 7.58900022506714,
+            "samples": 240
+          },
+          "label": "lap_0",
+          "lap": 0,
+          "melt_water": 0.0210415474273644,
+          "p90_ms": 0.0,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487325696,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092276224,
+            "VmRSS": 1092276224
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.274687528610229,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 43.069,
+            "missing": 0,
+            "over_16_67": 116,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.642,
+            "p95_ms": 17.548,
+            "p99_ms": 18.189,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163967046,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 8.74699974060059,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.93400001525879,
+            "p95_ms": 6.5939998626709,
+            "p99_ms": 6.83799982070923,
+            "samples": 240
+          },
+          "label": "lap_1",
+          "lap": 1,
+          "melt_water": 0.0305391098539308,
+          "p90_ms": 6.61499977111816,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487337984,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092288512,
+            "VmRSS": 1092288512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.262843877077103,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 18.63,
+            "missing": 0,
+            "over_16_67": 123,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.671,
+            "p95_ms": 17.486,
+            "p99_ms": 18.12,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163989110,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 8.87800025939941,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.06699991226196,
+            "p95_ms": 5.66400003433228,
+            "p99_ms": 7.01100015640259,
+            "samples": 240
+          },
+          "label": "lap_2",
+          "lap": 2,
+          "melt_water": 0.0396517430121847,
+          "p90_ms": 4.99599981307983,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487354368,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092304896,
+            "VmRSS": 1092304896
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.251185029745102,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 114.529,
+            "missing": 0,
+            "over_16_67": 114,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.655,
+            "p95_ms": 17.586,
+            "p99_ms": 18.611,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 164010702,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 9.98200035095215,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.11999988555908,
+            "p95_ms": 6.77099990844727,
+            "p99_ms": 7.11199998855591,
+            "samples": 240
+          },
+          "label": "lap_3",
+          "lap": 3,
+          "melt_water": 0.04789181760192,
+          "p90_ms": 4.3270001411438,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487387136,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092337664,
+            "VmRSS": 1092337664
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.240354731678963,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 29.295,
+            "missing": 0,
+            "over_16_67": 117,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.65,
+            "p95_ms": 17.454,
+            "p99_ms": 18.299,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 164032246,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 9.14400005340576,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.90700006484985,
+            "p95_ms": 6.47300004959106,
+            "p99_ms": 8.38500022888184,
+            "samples": 240
+          },
+          "label": "lap_4",
+          "lap": 4,
+          "melt_water": 0.0555598257339647,
+          "p90_ms": 3.73799991607666,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487378944,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092329472,
+            "VmRSS": 1092329472
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.229991301894188,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 18.366,
+            "missing": 0,
+            "over_16_67": 111,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.638,
+            "p95_ms": 17.587,
+            "p99_ms": 18.091,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 164053862,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "gpu": {
+            "max_ms": 7.73699998855591,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.18200016021729,
+            "p95_ms": 6.19099998474121,
+            "p99_ms": 7.24100017547607,
+            "samples": 240
+          },
+          "label": "lap_5",
+          "lap": 5,
+          "melt_water": 0.0628866529430807,
+          "p90_ms": 5.00400018692017,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487395328,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092345856,
+            "VmRSS": 1092345856
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.219789683818817,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 20.789,
+            "missing": 0,
+            "over_16_67": 110,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.642,
+            "p95_ms": 17.732,
+            "p99_ms": 19.031,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163432164,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 152214528,
+            "video_bytes": 206494512
+          },
+          "label": "restored",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 487395328,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092345856,
+            "VmRSS": 1092345856
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 10957166,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 161421452,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 150319616,
+            "video_bytes": 202878896
+          },
+          "label": "disabled",
+          "rain_capacity": 0,
+          "rss": {
+            "RssAnon": 487591936,
+            "RssFile": 422797312,
+            "RssShmem": 182153216,
+            "VmHWM": 1092542464,
+            "VmRSS": 1092542464
+          },
+          "snow_capacity": 0,
+          "splash_capacity": 0
+        },
+        {
+          "engine": {
+            "buffer_bytes": 5966234,
+            "nodes": 3,
+            "orphans": 0,
+            "resources": 649,
+            "static_bytes": 144107580,
+            "static_peak_bytes": 171983320,
+            "texture_bytes": 90700800,
+            "video_bytes": 138267760
+          },
+          "label": "unloaded",
+          "rss": {
+            "RssAnon": 487600128,
+            "RssFile": 422928384,
+            "RssShmem": 182153216,
+            "VmHWM": 1092681728,
+            "VmRSS": 1092681728
+          }
+        }
+      ],
+      "checks": 33,
+      "complete": true,
+      "failures": 0,
+      "hardware": {
+        "api": "1.4.351",
+        "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "display": "Wayland",
+        "fixed_dt": 0.0166666666666667,
+        "focus_policy": "independent diagnostic harness; production focus gate remains enabled",
+        "fps_cap": 60,
+        "godot": "4.7.2-stable (official)",
+        "gpu": "NVIDIA GeForce RTX 3060",
+        "logical_cpus": 16,
+        "os": "Linux",
+        "os_version": "26.04",
+        "physical_ram_bytes": 32483913728,
+        "renderer": "mobile",
+        "requested_frames": 1440,
+        "target_gpu_fps": 120,
+        "vendor": "NVIDIA"
+      },
+      "resolution": "(423, 494)",
+      "schema": 1,
+      "transitions": [],
+      "raw_report_sha256": "992a4e9666a1e97df2279fded55fc0d7a9dbab7d8b60a9db5e88f496434439b7",
+      "run": "mobile-first",
+      "summary": {
+        "gpu_samples": 1440,
+        "wall_samples": 1440,
+        "gpu_p50_ms": 4.04699993133545,
+        "gpu_p95_ms": 6.47800016403198,
+        "gpu_p99_ms": 7.34100008010864,
+        "wall_p99_ms": 18.299,
+        "wall_over_33_33": 2,
+        "wall_seconds": 23.992670999999998,
+        "unfocused_frames": 1440,
+        "video_bytes_min": 206494512,
+        "video_bytes_max": 206494512,
+        "rss_bytes_min": 1092276224,
+        "rss_bytes_max": 1092345856,
+        "max_orphans": 0
+      }
+    },
+    {
+      "checkpoints": [
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 140153840,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "label": "warmup",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235110400,
+            "RssFile": 219123712,
+            "RssShmem": 42643456,
+            "VmHWM": 496877568,
+            "VmRSS": 496877568
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 151693288,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 6.70699977874756,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.06400012969971,
+            "p95_ms": 6.0,
+            "p99_ms": 6.40899991989136,
+            "samples": 240
+          },
+          "label": "lap_0",
+          "lap": 0,
+          "melt_water": 0.0210415474273644,
+          "p90_ms": 6.03700017929077,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235110400,
+            "RssFile": 219189248,
+            "RssShmem": 42643456,
+            "VmHWM": 496943104,
+            "VmRSS": 496943104
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.274687528610229,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 32.062,
+            "missing": 0,
+            "over_16_67": 123,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.751,
+            "p95_ms": 21.605,
+            "p99_ms": 24.134,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 151714832,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 6.30200004577637,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.14499998092651,
+            "p95_ms": 5.61199998855591,
+            "p99_ms": 5.9980001449585,
+            "samples": 240
+          },
+          "label": "lap_1",
+          "lap": 1,
+          "melt_water": 0.0305391098539308,
+          "p90_ms": 5.43400001525879,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235028480,
+            "RssFile": 219189248,
+            "RssShmem": 42643456,
+            "VmHWM": 496861184,
+            "VmRSS": 496861184
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.262843877077103,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 61.591,
+            "missing": 0,
+            "over_16_67": 114,
+            "over_33_33": 2,
+            "over_50": 1,
+            "p50_ms": 16.577,
+            "p95_ms": 21.141,
+            "p99_ms": 30.855,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 151737840,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 6.89099979400635,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.48199987411499,
+            "p95_ms": 6.26999998092651,
+            "p99_ms": 6.60200023651123,
+            "samples": 240
+          },
+          "label": "lap_2",
+          "lap": 2,
+          "melt_water": 0.0396517430121847,
+          "p90_ms": 6.03299999237061,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235032576,
+            "RssFile": 219189248,
+            "RssShmem": 42643456,
+            "VmHWM": 496865280,
+            "VmRSS": 496865280
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.251185029745102,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 25.844,
+            "missing": 0,
+            "over_16_67": 114,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.584,
+            "p95_ms": 21.434,
+            "p99_ms": 22.833,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 151757912,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 7.2020001411438,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.28200006484985,
+            "p95_ms": 6.05999994277954,
+            "p99_ms": 6.35500001907349,
+            "samples": 240
+          },
+          "label": "lap_3",
+          "lap": 3,
+          "melt_water": 0.04789181760192,
+          "p90_ms": 5.80000019073486,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235032576,
+            "RssFile": 219189248,
+            "RssShmem": 42643456,
+            "VmHWM": 496865280,
+            "VmRSS": 496865280
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.240354731678963,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 49.363,
+            "missing": 0,
+            "over_16_67": 121,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.676,
+            "p95_ms": 20.64,
+            "p99_ms": 24.22,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 151779920,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 7.65199995040894,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.61700010299683,
+            "p95_ms": 6.53000020980835,
+            "p99_ms": 6.82200002670288,
+            "samples": 240
+          },
+          "label": "lap_4",
+          "lap": 4,
+          "melt_water": 0.0555598257339647,
+          "p90_ms": 6.53000020980835,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 235008000,
+            "RssFile": 219189248,
+            "RssShmem": 42643456,
+            "VmHWM": 496840704,
+            "VmRSS": 496840704
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.229991301894188,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 34.078,
+            "missing": 0,
+            "over_16_67": 137,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.899,
+            "p95_ms": 26.541,
+            "p99_ms": 32.187,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 152223976,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "gpu": {
+            "max_ms": 7.63100004196167,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.41099977493286,
+            "p95_ms": 6.40500020980835,
+            "p99_ms": 6.72399997711182,
+            "samples": 240
+          },
+          "label": "lap_5",
+          "lap": 5,
+          "melt_water": 0.0628866529430807,
+          "p90_ms": 6.28999996185303,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 240799744,
+            "RssFile": 219189248,
+            "RssShmem": 43651072,
+            "VmHWM": 503640064,
+            "VmRSS": 503640064
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.219789683818817,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 9,
+          "wall": {
+            "max_ms": 142.009,
+            "missing": 0,
+            "over_16_67": 142,
+            "over_33_33": 8,
+            "over_50": 3,
+            "p50_ms": 17.064,
+            "p95_ms": 30.085,
+            "p99_ms": 65.432,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 17053002,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 140709668,
+            "static_peak_bytes": 153699050,
+            "texture_bytes": 69075123,
+            "video_bytes": 86128125
+          },
+          "label": "restored",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 240799744,
+            "RssFile": 219189248,
+            "RssShmem": 43651072,
+            "VmHWM": 503640064,
+            "VmRSS": 503640064
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 15332682,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 138998400,
+            "static_peak_bytes": 158818628,
+            "texture_bytes": 69075123,
+            "video_bytes": 84407805
+          },
+          "label": "disabled",
+          "rain_capacity": 0,
+          "rss": {
+            "RssAnon": 241004544,
+            "RssFile": 219189248,
+            "RssShmem": 43651072,
+            "VmHWM": 503844864,
+            "VmRSS": 503844864
+          },
+          "snow_capacity": 0,
+          "splash_capacity": 0
+        },
+        {
+          "engine": {
+            "buffer_bytes": 10050902,
+            "nodes": 3,
+            "orphans": 0,
+            "resources": 649,
+            "static_bytes": 124651691,
+            "static_peak_bytes": 158818628,
+            "texture_bytes": 30512483,
+            "video_bytes": 40563385
+          },
+          "label": "unloaded",
+          "rss": {
+            "RssAnon": 241012736,
+            "RssFile": 219254784,
+            "RssShmem": 43651072,
+            "VmHWM": 503918592,
+            "VmRSS": 503918592
+          }
+        }
+      ],
+      "checks": 33,
+      "complete": true,
+      "failures": 0,
+      "hardware": {
+        "api": "3.3.0 NVIDIA 615.71.09",
+        "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "display": "Wayland",
+        "fixed_dt": 0.0166666666666667,
+        "focus_policy": "independent diagnostic harness; production focus gate remains enabled",
+        "fps_cap": 60,
+        "godot": "4.7.2-stable (official)",
+        "gpu": "NVIDIA GeForce RTX 3060",
+        "logical_cpus": 16,
+        "os": "Linux",
+        "os_version": "26.04",
+        "physical_ram_bytes": 32483913728,
+        "renderer": "gl_compatibility",
+        "requested_frames": 1440,
+        "target_gpu_fps": 120,
+        "vendor": "NVIDIA"
+      },
+      "resolution": "(1600, 900)",
+      "schema": 1,
+      "transitions": [],
+      "raw_report_sha256": "ff36a1d6cbe9d20e02fdd4a8c6917dff9929ad9c95a53c32e4f23c4d2c7bff10",
+      "run": "compatibility-first",
+      "summary": {
+        "gpu_samples": 1440,
+        "wall_samples": 1440,
+        "gpu_p50_ms": 5.32499980926514,
+        "gpu_p95_ms": 6.2480001449585,
+        "gpu_p99_ms": 6.66900014877319,
+        "wall_p99_ms": 32.187,
+        "wall_over_33_33": 12,
+        "wall_seconds": 24.960519,
+        "unfocused_frames": 9,
+        "video_bytes_min": 86128125,
+        "video_bytes_max": 86128125,
+        "rss_bytes_min": 496840704,
+        "rss_bytes_max": 503640064,
+        "max_orphans": 0
+      }
+    },
+    {
+      "checkpoints": [
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227430270,
+            "static_peak_bytes": 237501310,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "label": "warmup",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642420736,
+            "RssFile": 423849984,
+            "RssShmem": 196030464,
+            "VmHWM": 1262301184,
+            "VmRSS": 1262301184
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227449070,
+            "static_peak_bytes": 237529606,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.38399982452393,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.91099977493286,
+            "p95_ms": 6.55800008773804,
+            "p99_ms": 6.87900018692017,
+            "samples": 240
+          },
+          "label": "lap_0",
+          "lap": 0,
+          "melt_water": 0.0210415474273644,
+          "p90_ms": 5.44000005722046,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642334720,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262280704,
+            "VmRSS": 1262280704
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.274687528610229,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 20.04,
+            "missing": 0,
+            "over_16_67": 128,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.688,
+            "p95_ms": 18.522,
+            "p99_ms": 19.953,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227470766,
+            "static_peak_bytes": 237551302,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.36800003051758,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.25699996948242,
+            "p95_ms": 6.83500003814697,
+            "p99_ms": 7.1269998550415,
+            "samples": 240
+          },
+          "label": "lap_1",
+          "lap": 1,
+          "melt_water": 0.0305391098539308,
+          "p90_ms": 6.94999980926514,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642334720,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262280704,
+            "VmRSS": 1262280704
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.262843877077103,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 45.386,
+            "missing": 0,
+            "over_16_67": 124,
+            "over_33_33": 3,
+            "over_50": 0,
+            "p50_ms": 16.691,
+            "p95_ms": 21.886,
+            "p99_ms": 36.979,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227492334,
+            "static_peak_bytes": 237572870,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.12799978256226,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.86800003051758,
+            "p95_ms": 6.59899997711182,
+            "p99_ms": 6.92999982833862,
+            "samples": 240
+          },
+          "label": "lap_2",
+          "lap": 2,
+          "melt_water": 0.0396517430121847,
+          "p90_ms": 5.94799995422363,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642338816,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262284800,
+            "VmRSS": 1262284800
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.251185029745102,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 39.857,
+            "missing": 0,
+            "over_16_67": 113,
+            "over_33_33": 2,
+            "over_50": 0,
+            "p50_ms": 16.624,
+            "p95_ms": 17.843,
+            "p99_ms": 22.691,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227513926,
+            "static_peak_bytes": 237594462,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.26999998092651,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.27400016784668,
+            "p95_ms": 6.68800020217896,
+            "p99_ms": 6.9850001335144,
+            "samples": 240
+          },
+          "label": "lap_3",
+          "lap": 3,
+          "melt_water": 0.04789181760192,
+          "p90_ms": 6.56500005722046,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642342912,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262288896,
+            "VmRSS": 1262288896
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.240354731678963,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 32.259,
+            "missing": 0,
+            "over_16_67": 120,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.664,
+            "p95_ms": 18.724,
+            "p99_ms": 26.616,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227535638,
+            "static_peak_bytes": 237616174,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.05999994277954,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.88199996948242,
+            "p95_ms": 6.7960000038147,
+            "p99_ms": 6.93699979782104,
+            "samples": 240
+          },
+          "label": "lap_4",
+          "lap": 4,
+          "melt_water": 0.0555598257339647,
+          "p90_ms": 5.69600009918213,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642322432,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262268416,
+            "VmRSS": 1262268416
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.229991301894188,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 50.673,
+            "missing": 0,
+            "over_16_67": 126,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.694,
+            "p95_ms": 22.971,
+            "p99_ms": 31.63,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227557254,
+            "static_peak_bytes": 237637790,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 8.06999969482422,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.40199995040894,
+            "p95_ms": 6.93599987030029,
+            "p99_ms": 7.21099996566772,
+            "samples": 240
+          },
+          "label": "lap_5",
+          "lap": 5,
+          "melt_water": 0.0628866529430807,
+          "p90_ms": 6.93599987030029,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642326528,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262272512,
+            "VmRSS": 1262272512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.219789683818817,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 33.034,
+            "missing": 0,
+            "over_16_67": 110,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.635,
+            "p95_ms": 19.153,
+            "p99_ms": 23.639,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227578942,
+            "static_peak_bytes": 237659478,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.0149998664856,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.05399990081787,
+            "p95_ms": 6.66499996185303,
+            "p99_ms": 6.90999984741211,
+            "samples": 240
+          },
+          "label": "lap_6",
+          "lap": 6,
+          "melt_water": 0.0694823857713416,
+          "p90_ms": 5.9210000038147,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642326528,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262272512,
+            "VmRSS": 1262272512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.210313022136688,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 59.69,
+            "missing": 0,
+            "over_16_67": 124,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.693,
+            "p95_ms": 21.652,
+            "p99_ms": 30.438,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227600342,
+            "static_peak_bytes": 237680878,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.39499998092651,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.375,
+            "p95_ms": 6.75500011444092,
+            "p99_ms": 7.12400007247925,
+            "samples": 240
+          },
+          "label": "lap_7",
+          "lap": 7,
+          "melt_water": 0.0755908708223786,
+          "p90_ms": 6.66300010681152,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642326528,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262272512,
+            "VmRSS": 1262272512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.201244965195656,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 21.502,
+            "missing": 0,
+            "over_16_67": 119,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.656,
+            "p95_ms": 18.48,
+            "p99_ms": 19.906,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227621982,
+            "static_peak_bytes": 237702518,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.2189998626709,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.00099992752075,
+            "p95_ms": 6.63399982452393,
+            "p99_ms": 6.93499994277954,
+            "samples": 240
+          },
+          "label": "lap_8",
+          "lap": 8,
+          "melt_water": 0.0812375842999289,
+          "p90_ms": 5.51100015640259,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642326528,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262272512,
+            "VmRSS": 1262272512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.192567840218544,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 32.28,
+            "missing": 0,
+            "over_16_67": 117,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.656,
+            "p95_ms": 20.324,
+            "p99_ms": 29.508,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227643670,
+            "static_peak_bytes": 237724206,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.07999992370605,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.3769998550415,
+            "p95_ms": 6.99100017547607,
+            "p99_ms": 7.07399988174438,
+            "samples": 240
+          },
+          "label": "lap_9",
+          "lap": 9,
+          "melt_water": 0.0865934769068886,
+          "p90_ms": 7.01999998092651,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642326528,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262272512,
+            "VmRSS": 1262272512
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.184026211500168,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 71.919,
+            "missing": 0,
+            "over_16_67": 121,
+            "over_33_33": 2,
+            "over_50": 1,
+            "p50_ms": 16.669,
+            "p95_ms": 21.183,
+            "p99_ms": 33.207,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 227665214,
+            "static_peak_bytes": 237745750,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.58699989318848,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.08199977874756,
+            "p95_ms": 6.9520001411438,
+            "p99_ms": 7.19299983978271,
+            "samples": 240
+          },
+          "label": "lap_10",
+          "lap": 10,
+          "melt_water": 0.091376235420619,
+          "p90_ms": 5.72200012207031,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 642330624,
+            "RssFile": 423915520,
+            "RssShmem": 196030464,
+            "VmHWM": 1262276608,
+            "VmRSS": 1262276608
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.176091551780701,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 0,
+          "wall": {
+            "max_ms": 33.354,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.672,
+            "p95_ms": 19.902,
+            "p99_ms": 31.53,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 228114630,
+            "static_peak_bytes": 238195166,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.68300008773804,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.30299997329712,
+            "p95_ms": 6.95100021362305,
+            "p99_ms": 7.05700016021729,
+            "samples": 240
+          },
+          "label": "lap_11",
+          "lap": 11,
+          "melt_water": 0.095767154854035,
+          "p90_ms": 6.81899976730347,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 643510272,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1264463872,
+            "VmRSS": 1264463872
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.168499007821083,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 17,
+          "wall": {
+            "max_ms": 124.15,
+            "missing": 0,
+            "over_16_67": 125,
+            "over_33_33": 4,
+            "over_50": 3,
+            "p50_ms": 16.685,
+            "p95_ms": 24.32,
+            "p99_ms": 58.041,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 228136318,
+            "static_peak_bytes": 238216854,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.49200010299683,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.73099994659424,
+            "p95_ms": 6.93400001525879,
+            "p99_ms": 7.21600008010864,
+            "samples": 240
+          },
+          "label": "lap_12",
+          "lap": 12,
+          "melt_water": 0.0998999897806446,
+          "p90_ms": 6.81899976730347,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 643522560,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1264476160,
+            "VmRSS": 1264476160
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.16102497279644,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 51.409,
+            "missing": 0,
+            "over_16_67": 125,
+            "over_33_33": 3,
+            "over_50": 1,
+            "p50_ms": 16.692,
+            "p95_ms": 21.434,
+            "p99_ms": 41.006,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 228160498,
+            "static_peak_bytes": 238241034,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.82800006866455,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.30600023269653,
+            "p95_ms": 7.07499980926514,
+            "p99_ms": 7.50699996948242,
+            "samples": 240
+          },
+          "label": "lap_13",
+          "lap": 13,
+          "melt_water": 0.10355906039842,
+          "p90_ms": 6.81899976730347,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 643538944,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1264492544,
+            "VmRSS": 1264492544
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.154082015156746,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 232,
+          "wall": {
+            "max_ms": 260.448,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 10,
+            "over_50": 2,
+            "p50_ms": 16.674,
+            "p95_ms": 32.23,
+            "p99_ms": 48.437,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 24,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 228182042,
+            "static_peak_bytes": 238262578,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "gpu": {
+            "max_ms": 7.33900022506714,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 5.68499994277954,
+            "p95_ms": 6.74599981307983,
+            "p99_ms": 7.21700000762939,
+            "samples": 240
+          },
+          "label": "lap_14",
+          "lap": 14,
+          "melt_water": 0.106886659560292,
+          "p90_ms": 6.81899976730347,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 643551232,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1264504832,
+            "VmRSS": 1264504832
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.147438496351242,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 116.506,
+            "missing": 0,
+            "over_16_67": 113,
+            "over_33_33": 2,
+            "over_50": 1,
+            "p50_ms": 16.644,
+            "p95_ms": 18.835,
+            "p99_ms": 33.267,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 31405646,
+            "nodes": 1123,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 228195778,
+            "static_peak_bytes": 238262578,
+            "texture_bytes": 313823232,
+            "video_bytes": 388556496
+          },
+          "label": "restored",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 643551232,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1264504832,
+            "VmRSS": 1264504832
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 29677726,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 224985241,
+            "static_peak_bytes": 238283398,
+            "texture_bytes": 297785344,
+            "video_bytes": 370789776
+          },
+          "label": "disabled",
+          "rain_capacity": 0,
+          "rss": {
+            "RssAnon": 677945344,
+            "RssFile": 423915520,
+            "RssShmem": 197038080,
+            "VmHWM": 1298898944,
+            "VmRSS": 1298898944
+          },
+          "snow_capacity": 0,
+          "splash_capacity": 0
+        },
+        {
+          "engine": {
+            "buffer_bytes": 24686794,
+            "nodes": 3,
+            "orphans": 0,
+            "resources": 649,
+            "static_bytes": 207808395,
+            "static_peak_bytes": 238283398,
+            "texture_bytes": 208505344,
+            "video_bytes": 276517456
+          },
+          "label": "unloaded",
+          "rss": {
+            "RssAnon": 677953536,
+            "RssFile": 424046592,
+            "RssShmem": 197038080,
+            "VmHWM": 1299038208,
+            "VmRSS": 1299038208
+          }
+        }
+      ],
+      "checks": 69,
+      "complete": true,
+      "failures": 0,
+      "hardware": {
+        "api": "1.4.351",
+        "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "display": "Wayland",
+        "fixed_dt": 0.0166666666666667,
+        "focus_policy": "production callback, real focus gate",
+        "fps_cap": 60,
+        "godot": "4.7.2-stable (official)",
+        "gpu": "NVIDIA GeForce RTX 3060",
+        "logical_cpus": 16,
+        "os": "Linux",
+        "os_version": "26.04",
+        "physical_ram_bytes": 32483913728,
+        "production_callback_connected": true,
+        "production_p90_ms": 6.81899976730347,
+        "production_valid_window_observed": true,
+        "renderer": "forward_plus",
+        "requested_frames": 3600,
+        "target_gpu_fps": 120,
+        "vendor": "NVIDIA"
+      },
+      "resolution": "(1600, 900)",
+      "schema": 1,
+      "transitions": [],
+      "raw_report_sha256": "b34caa036676f06af9fe95dc98ccf2c8bc4ac68650e4144001fbce3553bd30d7",
+      "run": "forward-focused",
+      "summary": {
+        "gpu_samples": 3600,
+        "wall_samples": 3600,
+        "gpu_p50_ms": 6.19500017166138,
+        "gpu_p95_ms": 6.86199998855591,
+        "gpu_p99_ms": 7.12900018692017,
+        "wall_p99_ms": 32.766,
+        "wall_over_33_33": 29,
+        "wall_seconds": 61.103838,
+        "unfocused_frames": 729,
+        "video_bytes_min": 388556496,
+        "video_bytes_max": 388556496,
+        "rss_bytes_min": 1262268416,
+        "rss_bytes_max": 1264504832,
+        "max_orphans": 0
+      }
+    },
+    {
+      "checkpoints": [
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163150846,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "label": "warmup",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490754048,
+            "RssFile": 422830080,
+            "RssShmem": 183201792,
+            "VmHWM": 1096785920,
+            "VmRSS": 1096785920
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163170078,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 7.75799989700317,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.32600021362305,
+            "p95_ms": 6.29500007629395,
+            "p99_ms": 6.84700012207031,
+            "samples": 240
+          },
+          "label": "lap_0",
+          "lap": 0,
+          "melt_water": 0.0210415474273644,
+          "p90_ms": 3.94600009918213,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490668032,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096765440,
+            "VmRSS": 1096765440
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.274687528610229,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 55.823,
+            "missing": 0,
+            "over_16_67": 122,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.67,
+            "p95_ms": 18.168,
+            "p99_ms": 32.183,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163191622,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 8.28899955749512,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.92199993133545,
+            "p95_ms": 7.53700017929077,
+            "p99_ms": 7.90700006484985,
+            "samples": 240
+          },
+          "label": "lap_1",
+          "lap": 1,
+          "melt_water": 0.0305391098539308,
+          "p90_ms": 5.05900001525879,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490668032,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096765440,
+            "VmRSS": 1096765440
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.262843877077103,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 33.565,
+            "missing": 0,
+            "over_16_67": 130,
+            "over_33_33": 1,
+            "over_50": 0,
+            "p50_ms": 16.69,
+            "p95_ms": 17.635,
+            "p99_ms": 32.003,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163213334,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 8.42500019073486,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.6800000667572,
+            "p95_ms": 7.44000005722046,
+            "p99_ms": 7.75,
+            "samples": 240
+          },
+          "label": "lap_2",
+          "lap": 2,
+          "melt_water": 0.0396517430121847,
+          "p90_ms": 5.98400020599365,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490668032,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096765440,
+            "VmRSS": 1096765440
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.251185029745102,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 67.911,
+            "missing": 0,
+            "over_16_67": 123,
+            "over_33_33": 2,
+            "over_50": 1,
+            "p50_ms": 16.683,
+            "p95_ms": 17.646,
+            "p99_ms": 32.465,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163234926,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 7.91400003433228,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.94300007820129,
+            "p95_ms": 7.07600021362305,
+            "p99_ms": 7.71999979019165,
+            "samples": 240
+          },
+          "label": "lap_3",
+          "lap": 3,
+          "melt_water": 0.04789181760192,
+          "p90_ms": 7.05499982833862,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490672128,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096769536,
+            "VmRSS": 1096769536
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.240354731678963,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 33.122,
+            "missing": 0,
+            "over_16_67": 128,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.695,
+            "p95_ms": 18.369,
+            "p99_ms": 22.2,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163256470,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 7.21999979019165,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 4.15999984741211,
+            "p95_ms": 6.40399980545044,
+            "p99_ms": 6.81699991226196,
+            "samples": 240
+          },
+          "label": "lap_4",
+          "lap": 4,
+          "melt_water": 0.0555598257339647,
+          "p90_ms": 6.42899990081787,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490668032,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096765440,
+            "VmRSS": 1096765440
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.229991301894188,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 32.123,
+            "missing": 0,
+            "over_16_67": 127,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 16.695,
+            "p95_ms": 22.162,
+            "p99_ms": 31.09,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {
+            "cloud_steps": 8,
+            "projection_strips": 1,
+            "rain_quality": 16384,
+            "snow_quality": 16384,
+            "splash_quality": 32
+          },
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163278182,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "gpu": {
+            "max_ms": 8.82800006866455,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 3.89199995994568,
+            "p95_ms": 6.89499998092651,
+            "p99_ms": 8.46599960327148,
+            "samples": 240
+          },
+          "label": "lap_5",
+          "lap": 5,
+          "melt_water": 0.0628866529430807,
+          "p90_ms": 4.73099994659424,
+          "projection_pending_frames": 0,
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490680320,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096777728,
+            "VmRSS": 1096777728
+          },
+          "snow_capacity": 16384,
+          "snow_cover": 0.219789683818817,
+          "splash_capacity": 3072,
+          "tier": 2,
+          "unfocused_frames": 240,
+          "wall": {
+            "max_ms": 54.895,
+            "missing": 0,
+            "over_16_67": 137,
+            "over_33_33": 1,
+            "over_50": 1,
+            "p50_ms": 16.705,
+            "p95_ms": 17.372,
+            "p99_ms": 31.95,
+            "samples": 240
+          }
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 12677770,
+            "nodes": 1161,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 163285138,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 161356800,
+            "video_bytes": 215636784
+          },
+          "label": "restored",
+          "rain_capacity": 16384,
+          "rss": {
+            "RssAnon": 490680320,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096777728,
+            "VmRSS": 1096777728
+          },
+          "snow_capacity": 16384,
+          "splash_capacity": 3072
+        },
+        {
+          "effective": {},
+          "engine": {
+            "buffer_bytes": 10957166,
+            "nodes": 1111,
+            "orphans": 0,
+            "resources": 676,
+            "static_bytes": 161275598,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 159461888,
+            "video_bytes": 212021168
+          },
+          "label": "disabled",
+          "rain_capacity": 0,
+          "rss": {
+            "RssAnon": 490680320,
+            "RssFile": 422895616,
+            "RssShmem": 183201792,
+            "VmHWM": 1096777728,
+            "VmRSS": 1096777728
+          },
+          "snow_capacity": 0,
+          "splash_capacity": 0
+        },
+        {
+          "engine": {
+            "buffer_bytes": 5966234,
+            "nodes": 3,
+            "orphans": 0,
+            "resources": 649,
+            "static_bytes": 143974768,
+            "static_peak_bytes": 171845176,
+            "texture_bytes": 99843072,
+            "video_bytes": 147410032
+          },
+          "label": "unloaded",
+          "rss": {
+            "RssAnon": 490688512,
+            "RssFile": 423026688,
+            "RssShmem": 183201792,
+            "VmHWM": 1096916992,
+            "VmRSS": 1096916992
+          }
+        }
+      ],
+      "checks": 33,
+      "complete": true,
+      "failures": 0,
+      "hardware": {
+        "api": "1.4.351",
+        "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "display": "Wayland",
+        "fixed_dt": 0.0166666666666667,
+        "focus_policy": "independent diagnostic harness; production focus gate remains enabled",
+        "fps_cap": 60,
+        "godot": "4.7.2-stable (official)",
+        "gpu": "NVIDIA GeForce RTX 3060",
+        "logical_cpus": 16,
+        "os": "Linux",
+        "os_version": "26.04",
+        "physical_ram_bytes": 32483913728,
+        "renderer": "mobile",
+        "requested_frames": 1440,
+        "requested_resolution": "(1280, 720)",
+        "requested_resolution_met": true,
+        "target_gpu_fps": 120,
+        "vendor": "NVIDIA"
+      },
+      "resolution": "(1280, 720)",
+      "schema": 1,
+      "transitions": [],
+      "raw_report_sha256": "16290cc9cd829700fda8b77683b58949bdf326183a78d385d128929ed53a7692",
+      "run": "mobile-sized",
+      "summary": {
+        "gpu_samples": 1440,
+        "wall_samples": 1440,
+        "gpu_p50_ms": 3.99499988555908,
+        "gpu_p95_ms": 6.85099983215332,
+        "gpu_p99_ms": 7.75799989700317,
+        "wall_p99_ms": 31.952,
+        "wall_over_33_33": 5,
+        "wall_seconds": 24.251362,
+        "unfocused_frames": 1440,
+        "video_bytes_min": 215636784,
+        "video_bytes_max": 215636784,
+        "rss_bytes_min": 1096765440,
+        "rss_bytes_max": 1096777728,
+        "max_orphans": 0
+      }
+    }
+  ]
+}

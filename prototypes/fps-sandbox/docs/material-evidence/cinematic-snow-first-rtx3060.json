@@ -1,0 +1,29 @@
+{
+	"checks": 40,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"results": [
+		{
+			"exposed_fraction": 0.00225694444444444,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"sheltered_fraction": 0.00225694444444444,
+			"view": 0
+		},
+		{
+			"exposed_fraction": 0.00154513888888889,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"sheltered_fraction": 0.00137152777777778,
+			"view": 1
+		},
+		{
+			"exposed_fraction": 0.00046875,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"sheltered_fraction": 0.0,
+			"view": 2
+		}
+	],
+	"retained_cover": 0.633407235145569
+}

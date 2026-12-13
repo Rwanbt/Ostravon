@@ -3,6 +3,7 @@ extends "res://labs/material_lab/industrial_playable.gd"
 const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
 const Details=preload("res://labs/material_lab/cinematic_landscape_details.gd")
 const BounceBalance=preload("res://systems/lighting/cinematic_bounce_balance.gd")
+const PassageFixtures=preload("res://systems/lighting/cinematic_passage_fixtures.gd")
 const LocalBounce=preload("res://systems/lighting/cinematic_local_bounce.gd")
 const Indirect=preload("res://systems/lighting/cinematic_indirect.gd")
 const LocalFog=preload("res://systems/lighting/cinematic_local_fog.gd")
@@ -10,10 +11,14 @@ const Exposure=preload("res://systems/lighting/cinematic_exposure.gd")
 const HdrOutput=preload("res://systems/lighting/cinematic_hdr_output.gd")
 const CloudReceivers=preload("res://systems/lighting/cinematic_cloud_receivers.gd")
 const OUTDOOR_SPAWN:=Vector2(-16,15)
+# The landscape expands the passage shadow range from 24 m to 110 m.
+# Qualify its bias separately: the passage value causes terrain self-shadowing.
+const LANDSCAPE_SHADOW_BIAS:=0.10
 var landscape_ready:=false
 var indirect:=Indirect.new()
 var balanced_bounce:=BounceBalance.new()
 var local_bounce:=LocalBounce.new()
+var passage_fixtures:=PassageFixtures.new()
 var indirect_mode:=0
 var exposure_meter:=Exposure.new()
 var hdr_output:=HdrOutput.new()
@@ -21,7 +26,7 @@ var native_cloud_shadows:=true
 var extended_cloud_receivers:=false
 var cloud_receivers:=CloudReceivers.new()
 var _light_masks:Dictionary={}
-const INDIRECT_NAMES:=["OFF","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","REBONDS LOCAUX","REBONDS + SSIL"]
+const INDIRECT_NAMES:=["OFF","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","REBONDS LOCAUX","REBONDS + SSIL","LUMIÈRE SPATIALE"]
 var terrain:Node3D
 var details:Node3D
 var local_fog_enabled:=true
@@ -50,6 +55,7 @@ func _ready()->void:
 	_create_boundary()
 	player.first_person_camera.far=1800.0
 	sun.directional_shadow_max_distance=110.0
+	sun.shadow_bias=LANDSCAPE_SHADOW_BIAS
 	var y:=Terrain.height_at(OUTDOOR_SPAWN.x,OUTDOOR_SPAWN.y)
 	player.set_spawn_transform(Transform3D(Basis(Vector3.UP,-0.18),Vector3(OUTDOOR_SPAWN.x,y+0.04,OUTDOOR_SPAWN.y)))
 	cinematic.landscape_scale=true
@@ -69,6 +75,7 @@ func _ready()->void:
 		p.y=Terrain.height_at(p.x,p.z)+float(profile.size.y)*0.52
 		profile.position=p
 	landscape_ready=true
+	if RenderingServer.get_current_rendering_method()=="gl_compatibility": clouds_enabled=false
 	set_cinematic_state(0,0.0)
 	_refresh_notice()
 
@@ -191,6 +198,7 @@ func set_adaptive_exposure(enabled:bool,profile:int=Exposure.Mode.COMFORT)->bool
 func set_indirect_mode(mode:int)->bool:
 	if mode<0 or mode>=INDIRECT_NAMES.size(): return false
 	if mode==0:
+		passage_fixtures.restore()
 		local_bounce.restore()
 		balanced_bounce.restore()
 		indirect.restore()
@@ -204,15 +212,19 @@ func set_indirect_mode(mode:int)->bool:
 	if world==null: return false
 	var desktop:=RenderingServer.get_current_rendering_method()=="forward_plus"
 	if not desktop: return false
+	passage_fixtures.restore()
 	local_bounce.restore()
 	balanced_bounce.restore()
 	indirect.restore()
 	var ok:bool
 	if mode>=6:
-		ok=local_bounce.start(stage,desktop)
+		ok=local_bounce.start(stage,desktop,mode==8)
+		if ok and mode==8: ok=passage_fixtures.start(stage,desktop)
 		if ok and mode==7: ok=balanced_bounce.apply(world.environment,false,desktop)
 		if ok: local_bounce.tick(0.1,sun,world.environment,cinematic.clouds)
-		else: local_bounce.restore()
+		else:
+			passage_fixtures.restore()
+			local_bounce.restore()
 	else:
 		ok=balanced_bounce.apply(world.environment,mode==5,desktop) if mode>=4 else indirect.apply(world.environment,mode,desktop)
 	indirect_mode=mode if ok else 0
@@ -321,6 +333,7 @@ func _process(delta:float)->void:
 	_update_local_fog()
 
 func _exit_tree()->void:
+	passage_fixtures.restore()
 	local_bounce.restore()
 	cloud_receivers.restore()
 	hdr_output.restore()

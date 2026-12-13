@@ -396,7 +396,7 @@ static func lighting(parent: Node) -> DirectionalLight3D:
 	env.ambient_light_energy=0.65
 	env.ambient_light_sky_contribution=0.45
 	env.tonemap_mode=Environment.TONE_MAPPER_AGX
-	env.ssao_enabled=true
+	env.ssao_enabled=RenderingServer.get_current_rendering_method()!="mobile"
 	env.ssao_radius=0.25
 	env.ssao_intensity=0.7
 	var world:=WorldEnvironment.new()

@@ -1,0 +1,29 @@
+{
+	"checks": 36,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"results": [
+		{
+			"changed_fraction": 0.375625,
+			"no_snow_fraction": 0.0,
+			"receiver": 0,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"zero_depth_fraction": 0.0
+		},
+		{
+			"changed_fraction": 0.375972222222222,
+			"no_snow_fraction": 0.0,
+			"receiver": 2,
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"zero_depth_fraction": 0.0
+		}
+	],
+	"silhouette": {
+		"distant_m": 0.0,
+		"foundation_m": 0.0,
+		"near_m": 0.0916666666666667,
+		"off_m": 0.0
+	}
+}

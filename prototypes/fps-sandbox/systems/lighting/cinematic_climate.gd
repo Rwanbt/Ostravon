@@ -7,6 +7,11 @@ var surfaces:=0.0
 var _nodes:Dictionary={}
 var _materials:Dictionary={}
 var _published:Dictionary={}
+var runoff_phase:=0.0
+var _runoff_enabled:=false
+var _runoff_strength:=0.65
+var _runoff_speed:=0.25
+var _runoff_animated:=true
 
 static func integrate(value:float,target:float,seconds:float,delta:float)->float:
 	return clampf(lerpf(value,target,1.0-exp(-maxf(delta,0.0)/maxf(seconds,0.001))),0.0,1.0)
@@ -32,6 +37,22 @@ func attach(stage:Node3D)->bool:
 		node.material_override=local
 	return not _nodes.is_empty()
 
+func configure_runoff(enabled:bool,animated:bool,strength:float,speed:float,phase:float,restore_phase:bool)->void:
+	_runoff_enabled=enabled
+	_runoff_animated=animated
+	_runoff_strength=clampf(strength,0.0,1.0)
+	_runoff_speed=clampf(speed,0.05,0.8)
+	if restore_phase: runoff_phase=fposmod(phase,8.0)
+
+func tick_runoff(delta:float)->bool:
+	if not _runoff_enabled or not _runoff_animated or _runoff_strength<=0.0 or surfaces<=0.06 or not is_finite(delta) or delta<=0.0: return false
+	runoff_phase=fposmod(runoff_phase+delta*_runoff_speed,8.0)
+	for material in _published:
+		var cached:Array=_published[material]
+		material.set_shader_parameter("climate_runoff_phase",runoff_phase)
+		cached[4]=runoff_phase
+	return true
+
 func publish(receivers:RefCounted,shelter:bool)->void:
 	var current:Dictionary={}
 	for material in _materials.values(): current[material]=true
@@ -41,12 +62,16 @@ func publish(receivers:RefCounted,shelter:bool)->void:
 		for base in receivers._variants:
 			if base is ORMMaterial3D or (base is ShaderMaterial and base.shader!=null and base.shader.resource_path in Receivers.SUPPORTED):
 				current[receivers._variants[base]]=true
-	var value:=Vector2(surfaces,1.0 if shelter else 0.0)
+	var value:=[surfaces,shelter,_runoff_enabled,_runoff_strength,runoff_phase]
 	for material in current:
-		if _published.get(material,Vector2(-1,-1))==value: continue
-		material.set_shader_parameter("climate_wetness",surfaces)
-		material.set_shader_parameter("climate_shelter",shelter)
-		_published[material]=value
+		var prior:Array=_published.get(material,[])
+		if prior==value: continue
+		if prior.is_empty() or prior[0]!=value[0]: material.set_shader_parameter("climate_wetness",surfaces)
+		if prior.is_empty() or prior[1]!=value[1]: material.set_shader_parameter("climate_shelter",shelter)
+		if prior.is_empty() or prior[2]!=value[2]: material.set_shader_parameter("climate_runoff_enabled",_runoff_enabled)
+		if prior.is_empty() or prior[3]!=value[3]: material.set_shader_parameter("climate_runoff_strength",_runoff_strength)
+		if prior.is_empty() or prior[4]!=value[4]: material.set_shader_parameter("climate_runoff_phase",runoff_phase)
+		_published[material]=value.duplicate()
 	for material in _published.keys():
 		if not current.has(material): _published.erase(material)
 

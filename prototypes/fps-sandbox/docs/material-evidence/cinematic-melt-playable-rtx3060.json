@@ -1,0 +1,55 @@
+{
+	"checks": 28,
+	"device": "NVIDIA GeForce RTX 3060",
+	"drained_water": 0.210013614968494,
+	"failures": 0,
+	"puddle_fraction": 0.04859375,
+	"resolution": "(1280, 720)",
+	"restored_fraction": 0.0,
+	"retained_water": 0.570876193297853,
+	"states": [
+		{
+			"balance": {
+				"after": 0.26900870052492,
+				"before": 0.0,
+				"captured": 0.283468663692474,
+				"drained": 0.0144599631675548,
+				"overflow": 0.0,
+				"snow_loss": 0.283468663692474
+			},
+			"delta": 30.0,
+			"effective_soil": 0.26900870052492,
+			"snow": 0.716531336307526,
+			"water": 0.26900870052492
+		},
+		{
+			"balance": {
+				"after": 0.532769679885945,
+				"before": 0.26900870052492,
+				"captured": 0.348651885986328,
+				"drained": 0.0848909066253024,
+				"overflow": 0.0,
+				"snow_loss": 0.348651885986328
+			},
+			"delta": 60.0,
+			"effective_soil": 0.532769679885945,
+			"snow": 0.367879450321198,
+			"water": 0.532769679885945
+		},
+		{
+			"balance": {
+				"after": 0.570876193297853,
+				"before": 0.532769679885945,
+				"captured": 0.27090747654438,
+				"drained": 0.232800963132472,
+				"overflow": 0.0,
+				"snow_loss": 0.27090747654438
+			},
+			"delta": 120.0,
+			"effective_soil": 0.570876193297853,
+			"snow": 0.0969719737768173,
+			"water": 0.570876193297853
+		}
+	],
+	"wet_fraction": 0.972552083333333
+}
