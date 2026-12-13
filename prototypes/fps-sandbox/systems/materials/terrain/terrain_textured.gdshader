@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://systems/lighting/cinematic_cold.gdshaderinc"
 #include "res://systems/materials/terrain/puddle_ripples.gdshaderinc"
+#include "res://systems/materials/terrain/snow_relief.gdshaderinc"
 
 uniform sampler2D soil_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -42,6 +43,9 @@ uniform float breakup_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float breakup_scale_m : hint_range(2.0, 64.0) = 8.0;
 varying vec3 terrain_world_position;
 varying vec3 terrain_world_normal;
+varying vec3 terrain_substrate_position;
+varying vec3 terrain_relief_normal;
+varying float terrain_snow_geometry;
 varying vec4 terrain_paint;
 
 float terrain_hash(vec2 p) {
@@ -103,8 +107,24 @@ vec2 planar_gradient(vec2 rg, float strength) {
 }
 
 void vertex() {
-	terrain_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	terrain_substrate_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	terrain_world_normal = MODEL_NORMAL_MATRIX * NORMAL;
+	terrain_relief_normal = terrain_world_normal;
+	terrain_snow_geometry = 0.0;
+	if (snow_relief_enabled && snow_relief_depth>0.0 && cold_cover.x>0.0) {
+		vec2 p=terrain_substrate_position.xz;
+		float up=normalize(terrain_world_normal).y;
+		if (snow_relief_region(p)>0.0 && up>0.45) {
+			float height=snow_relief_height(p,up);
+			terrain_snow_geometry=snow_relief_coverage(p,up);
+			float dx=snow_relief_height(p+vec2(0.5,0.0),up)-snow_relief_height(p-vec2(0.5,0.0),up);
+			float dz=snow_relief_height(p+vec2(0.0,0.5),up)-snow_relief_height(p-vec2(0.0,0.5),up);
+			terrain_relief_normal=normalize(normalize(terrain_world_normal)-vec3(dx,0.0,dz));
+			VERTEX+=inverse(mat3(MODEL_MATRIX))*vec3(0.0,height,0.0);
+			NORMAL=normalize(transpose(mat3(MODEL_MATRIX))*terrain_relief_normal);
+		}
+	}
+	terrain_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	terrain_paint = COLOR;
 }
 
@@ -113,7 +133,7 @@ void fragment() {
 	vec2 dx = dFdx(p);
 	vec2 dy = dFdy(p);
 	float footprint = max(length(dx), length(dy));
-	vec4 weights = terrain_weights(terrain_world_position, terrain_world_normal, terrain_paint, footprint);
+	vec4 weights = terrain_weights(terrain_substrate_position, terrain_world_normal, terrain_paint, footprint);
 	// No fract() before sampling: continuous world UVs, explicit metric
 	// derivatives per layer and hardware repeat/mip filtering across chunks.
 	vec2 soil_uv = p * tile_scales.x;
@@ -144,7 +164,7 @@ void fragment() {
 		+ planar_gradient(textureGrad(rock_normal, rock_uv, rock_dx, rock_dy).rg, normal_strengths.y) * weights.y
 		+ planar_gradient(textureGrad(sand_normal, sand_uv, sand_dx, sand_dy).rg, normal_strengths.z) * weights.z
 		+ planar_gradient(textureGrad(grass_normal, grass_uv, grass_dx, grass_dy).rg, normal_strengths.w) * weights.w;
-	vec3 base_normal = normalize(terrain_world_normal);
+	vec3 base_normal = normalize(terrain_relief_normal);
 	vec3 world_gradient = vec3(gradient.x, 0.0, gradient.y);
 	world_gradient -= base_normal * dot(base_normal, world_gradient);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(base_normal - world_gradient), 0.0)).xyz);
@@ -155,11 +175,16 @@ void fragment() {
 		color *= breakup_gain(p, footprint);
 	}
 	float local_wet = clamp(wetness, 0.0, 1.0) * mix(0.35, 1.0,
-		1.0 - smoothstep(-0.45, 0.9, terrain_world_position.y + (patch_noise - 0.5) * 0.4));
+		1.0 - smoothstep(-0.45, 0.9, terrain_substrate_position.y + (patch_noise - 0.5) * 0.4));
 	ALBEDO = color * mix(1.0, 0.58, local_wet * (1.0 - metal));
 	ROUGHNESS = mix(roughness, min(roughness, 0.28), local_wet);
 	METALLIC = metal;
 	AO = occlusion;
+	vec3 m=vec3(0.0);
+	if (dot(cold_cover,cold_cover)>0.0) {
+		m=cold_masks(terrain_substrate_position,normalize(terrain_world_normal));
+		m.x=max(m.x,terrain_snow_geometry);
+	}
 	if (puddles_enabled && puddle_retention > 0.0 && wetness > 0.35) {
 		// World-space micro-depressions are below the mesh resolution. Suppress
 		// standing water on steep slopes and dense grass, rather than flooding hills.
@@ -175,6 +200,7 @@ void fragment() {
 		// Canopy footprint matches the lab; no standing water under the roof.
 		float shelter = smoothstep(-0.15, 0.25, min(5.0-abs(p.x),2.2-abs(p.y+0.3)));
 		water *= puddle_shelter ? 1.0 - shelter : 1.0;
+		water *= 1.0-m.x;
 		ALBEDO *= mix(1.0, 0.76, water);
 		ROUGHNESS = mix(ROUGHNESS, puddle_roughness, water);
 		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(ripple_water_normal(p,footprint),0.0)).xyz), water));
@@ -182,10 +208,17 @@ void fragment() {
 		SPECULAR = mix(0.5, 0.35, water);
 	}
 	if (dot(cold_cover,cold_cover)>0.0) {
-		vec3 m=cold_masks(terrain_world_position,base_normal);
 		ALBEDO=cold_albedo(ALBEDO,m);
 		ROUGHNESS=cold_roughness(ROUGHNESS,m);
 		METALLIC*=1.0-max(m.x,m.y*0.7);
 		NORMAL=normalize(mix(NORMAL,normalize((VIEW_MATRIX*vec4(base_normal,0.0)).xyz),m.x*0.7));
+		if (terrain_snow_geometry>0.0) {
+			float layer=smoothstep(0.0,0.5,terrain_snow_geometry)*m.x;
+			vec2 snow_gradient=snow_surface_gradient(p,footprint);
+			vec3 snow_normal=normalize(base_normal-vec3(snow_gradient.x,0.0,snow_gradient.y));
+			NORMAL=normalize(mix(NORMAL,normalize((VIEW_MATRIX*vec4(snow_normal,0.0)).xyz),layer));
+			AO=mix(AO,0.96,layer);
+			ALBEDO*=mix(1.0,mix(0.94,1.02,terrain_noise(p*2.7)),layer);
+		}
 	}
 }

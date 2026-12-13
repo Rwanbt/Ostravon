@@ -108,7 +108,7 @@ func _apply_lighting(data:Dictionary)->bool:
 func _apply_terrain(data:Dictionary)->void:
 	var materials:Array[ShaderMaterial]=[_base_material]
 	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
-	var values:Dictionary={"puddles_enabled":data.puddles,"puddle_ripples_enabled":data.ripples,"puddle_ripple_strength":data.ripple_strength,"puddle_shelter":data.rain_shelter,"puddle_retention":data.puddle_retention,"puddle_roughness":data.puddle_roughness,"macro_strength":data.macro,"patch_strength":data.patch,"breakup_strength":data.breakup,"breakup_scale_m":data.breakup_scale,
+	var values:Dictionary={"snow_relief_enabled":data.snow_relief,"snow_relief_depth":data.snow_relief_depth,"puddles_enabled":data.puddles,"puddle_ripples_enabled":data.ripples,"puddle_ripple_strength":data.ripple_strength,"puddle_shelter":data.rain_shelter,"puddle_retention":data.puddle_retention,"puddle_roughness":data.puddle_roughness,"macro_strength":data.macro,"patch_strength":data.patch,"breakup_strength":data.breakup,"breakup_scale_m":data.breakup_scale,
 		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
 	for material in materials:
 		for key in values: material.set_shader_parameter(key,values[key])

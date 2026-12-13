@@ -32,10 +32,17 @@ func _run()->void:
 	rain.stop()
 	check(parent.get_child_count()==0,"Cleanup")
 	var old:=Profile.defaults()
-	for key in Profile.SNOW_FIELDS: old.erase(key)
+	for key in Profile.SNOW_FIELDS+Profile.RELIEF_FIELDS: old.erase(key)
 	old.snowfall=0.8
 	var migrated:=Profile.migrate_v8(old)
 	check(not migrated.is_empty() and not migrated.snow_visible and is_equal_approx(migrated.snowfall,0.8),"Preserve v8 snowfall")
+	var version9:=Profile.defaults()
+	for key in Profile.RELIEF_FIELDS: version9.erase(key)
+	version9.snow_visible=true
+	var migrated9:=Profile.migrate_v9(version9)
+	check(not migrated9.is_empty() and migrated9.snow_visible and not migrated9.snow_relief,"Previous profile remains opt-in")
+	migrated9.snow_relief_depth=0.13
+	check(Profile.normalized(migrated9).is_empty(),"Visual thickness bounded")
 	parent.free()
 	print("SNOW: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

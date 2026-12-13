@@ -47,7 +47,7 @@ mkdir -p "$runtime/labs/shader_light_weather_lab" "$project/.local_profiles/shad
 cp -- "$project"/labs/shader_light_weather_lab/*.gd "$project"/labs/shader_light_weather_lab/*.tscn "$runtime/labs/shader_light_weather_lab/"
 cp -- "$project"/systems/lighting/cinematic_*.gd "$project"/systems/lighting/cinematic_*.gdshader "$project"/systems/lighting/cinematic_*.gdshaderinc "$runtime/systems/lighting/"
 cp -- "$project"/systems/materials/architecture/{climate_wetness.gdshaderinc,realism_surface.gdshader,painted_metal_wear.gdshader,architectural_trim.gdshader} "$runtime/systems/materials/architecture/"
-cp -- "$project/systems/materials/terrain/terrain_textured.gdshader" "$project/systems/materials/terrain/puddle_ripples.gdshaderinc" "$runtime/systems/materials/terrain/"
+cp -- "$project/systems/materials/terrain/terrain_textured.gdshader" "$project/systems/materials/terrain/puddle_ripples.gdshaderinc" "$project/systems/materials/terrain/snow_relief.gdshaderinc" "$runtime/systems/materials/terrain/"
 cp -- "$project/labs/material_lab/cinematic_landscape_playable.gd" "$runtime/labs/material_lab/"
 cp -- "$project/ui/menus/main_menu.gd" "$runtime/ui/menus/"
 export OSTRAVON_SHADER_LAB_PROFILE_DIR="$project/.local_profiles/shader-light-weather"
