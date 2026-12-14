@@ -153,3 +153,7 @@ Dans Shader, activer « Végétation réactive », puis régler « Sénescence d
 ### C8.4e — Matériaux botaniques
 
 « Végétation réactive » active désormais l'atlas botanique partagé sur le dressing affiné Forward+ : nervures adaptées aux quatre morphologies, pigmentation, microrelief et réponse de la cuticule humide. Les reflets sont atténués en natif et en PBR continu. Aucun champ de profil supplémentaire ; les profils v14 avec végétation active utilisent le rendu amélioré. La désactivation conserve la référence inactive. Les tiges et masses lointaines ne reçoivent pas le traitement foliaire. Voir C8.4e pour la reproduction de l'atlas et les mesures.
+
+### C8.4f — Écorce et rameaux secs
+
+Sur le dressing Forward+, les arbustes disposent de branches effilées en volume. « Végétation réactive » active les fibres et fissures de l'écorce et du bois sec, la réponse humide et la compatibilité avec les ombres PBR continues. Les feuilles et les tiges non ligneuses conservent leurs matériaux ; le curseur de sénescence n'altère pas le bois. Aucun changement de format de profil. Voir C8.4f pour les budgets et limites de qualification.

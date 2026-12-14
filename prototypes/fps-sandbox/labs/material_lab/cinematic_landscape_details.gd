@@ -156,6 +156,36 @@ static func _habitat(x:float,z:float,patch:FastNoiseLite,local:FastNoiseLite)->f
 	var field:=patch.get_noise_2d(x,z)*0.75+local.get_noise_2d(x,z)*0.25
 	return smoothstep(2.0,9.0,outside)*(1.0-smoothstep(0.06,0.22,slope))*lerpf(0.12,1.0,smoothstep(-0.38,0.36,field))
 
+## Branch-local cylindrical UVs avoid world-space grain sliding during wind.
+static func _wood_branch(st:SurfaceTool,base:Vector3,tip:Vector3,radius:float,sides:int,dry:bool)->void:
+	var tangent:=(tip-base).normalized()
+	var across:=tangent.cross(Vector3.UP).normalized()
+	if across.length_squared()<0.01: across=Vector3.RIGHT
+	var around:=tangent.cross(across).normalized()
+	var color:=Color(0.23,0.17,0.10) if dry else Color(0.19,0.14,0.073)
+	for side in sides:
+		var points:Array[Vector3]=[]
+		var uv:Array[Vector2]=[]
+		for row in 2:
+			for corner in 2:
+				var u:=float(side+corner)/float(sides)
+				var angle:=TAU*u
+				var outward:=across*cos(angle)+around*sin(angle)
+				points.append(base.lerp(tip,float(row))+outward*radius*(1.0 if row==0 else 0.30))
+				uv.append(Vector2(u,float(row)))
+		for k in [0,2,1,1,2,3]:
+			st.set_color(color)
+			st.set_uv(uv[k])
+			# x=0: opaque, y=0.5/1: living bark / dry exposed twig.
+			st.set_uv2(Vector2(0,1.0 if dry else 0.5))
+			st.add_vertex(points[k])
+		# Close the tapered tip, avoiding an open tube in close review.
+		for k in [3,2,4]:
+			st.set_color(color)
+			st.set_uv(uv[k] if k<4 else (uv[2]+uv[3])*0.5)
+			st.set_uv2(Vector2(0,1.0 if dry else 0.5))
+			st.add_vertex(points[k] if k<4 else tip)
+
 ## Small low shrub: branched silhouettes with paired, folded elliptical
 ## leaves; the same rooted wind shader still applies, within its cull margin.
 static func _scrub_mesh(near:bool)->ArrayMesh:
@@ -171,11 +201,10 @@ static func _scrub_mesh(near:bool)->ArrayMesh:
 		var reach:=rng.randf_range(0.13,0.25)
 		var tip:=base+axis*reach+Vector3.UP*h
 		var side:=Vector3(-axis.z,0,axis.x)
-		for k in [base-side*0.003,tip,base+side*0.003]:
-			st.set_color(Color(0.19,0.14,0.073))
-			st.set_uv(Vector2(-1,-1))
-			st.set_uv2(Vector2.ZERO)
-			st.add_vertex(k)
+		_wood_branch(st,base,tip,0.0045,6 if near else 3,false)
+		if i%3==0:
+			var fork:=base.lerp(tip,0.42)
+			_wood_branch(st,fork,fork+axis*0.075+side*0.045+Vector3.UP*0.065,0.0025,4 if near else 3,true)
 		for row in (3 if near else 2):
 			var t:=0.30+float(row)*0.27
 			var stem:=base.lerp(tip,t)

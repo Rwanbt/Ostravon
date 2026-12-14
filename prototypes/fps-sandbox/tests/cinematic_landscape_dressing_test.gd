@@ -14,6 +14,7 @@ var validated_meshes:Dictionary={}
 var geometry_valid:=true
 var uv_valid:=true
 var far_samples:=0
+var wood_vertices:=[0,0]
 func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh:ArrayMesh,repeat:bool)->void:
 	var digest:=HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
@@ -33,7 +34,10 @@ func inspect(label:String,transforms:Array[Transform3D],colors:Array[Color],mesh
 		uv_valid=uv_valid and optics.size()==vertices.size()
 		for k in optics.size():
 			var o:=optics[k]
-			uv_valid=uv_valid and o.is_finite() and o.x>=0 and o.x<=1 and o.y>=0 and o.y<=1 and ((uv[k].y<0)==(o.x==0))
+			uv_valid=uv_valid and o.is_finite() and o.x>=0 and o.x<=1 and o.y>=0 and o.y<=1 and (uv[k].y<0 if o==Vector2.ZERO else uv[k].y>=0)
+			if o.x==0 and o.y>=0.5:
+				wood_vertices[1 if o.y>=0.75 else 0]+=1
+				uv_valid=uv_valid and o.y in [0.5,1.0]
 		uv_valid=uv_valid and uv.size()==vertices.size()
 		for coordinate in uv:
 			uv_valid=uv_valid and coordinate.is_finite() and (coordinate==Vector2(-1,-1) or (coordinate.x>=0 and coordinate.x<=1 and coordinate.y>=0 and coordinate.y<=1))
@@ -85,7 +89,8 @@ func _run()->void:
 	check(mesh_valid,"One shared weather-compatible vegetation material")
 	check(a.get_meta("grass_triangles")<=Details.GRASS_TRIANGLE_LIMIT,"Bounded full geometry")
 	check(geometry_valid and validated_meshes.size()==9,"Nine finite nondegenerate plant meshes")
-	check(uv_valid,"Finite leaf UVs and stem sentinel")
+	check(uv_valid,"Finite leaf, woody branch UVs and stem sentinel")
+	check(wood_vertices.min()>0,"Living bark and exposed dry twig geometry")
 	check(a.get_meta("near_grass_count")==43431 and a.get_meta("far_count")>=1000 and a.get_meta("far_count")<=Details.FAR_LIMIT and far_samples>100,"Preserved near cover and bounded distant colonies")
 	check(Details.uses_refined_dressing("forward_plus") and not Details.uses_refined_dressing("mobile") and not Details.uses_refined_dressing("gl_compatibility"),"Reduced backends retain legacy dressing")
 	var adapter:=Vegetation.new()
@@ -95,6 +100,7 @@ func _run()->void:
 	var botanical:ShaderMaterial=adapter._published[0]
 	var texture:Texture2D=botanical.get_shader_parameter("botanical_data")
 	check(texture!=null and texture.get_size()==Vector2(1024,512) and botanical.get_shader_parameter("vegetation_botanical")==1.0,"Shared botanical data atlas enabled")
+	check(botanical.get_shader_parameter("vegetation_wood")==1.0,"Wood detail enabled")
 	var image:Image=texture.get_image() if texture!=null else null
 	var distinct:Dictionary={}
 	if image!=null and not image.is_empty():
@@ -105,8 +111,9 @@ func _run()->void:
 	adapter.configure(false,false,0.0,Vector2.ZERO,0.0,0.0,true)
 	adapter.publish(null,0.0)
 	check(botanical.get_shader_parameter("vegetation_botanical")==0.0,"Botanical detail reversible")
+	check(botanical.get_shader_parameter("vegetation_wood")==0.0,"Wood detail reversible")
 	adapter.restore()
-	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," far=",a.get_meta("far_count")," far_triangles=",a.get_meta("far_triangles")," samples=",samples," max_error=",max_error)
+	print("DRESSING counts=",counts," grass=",grass_count," rocks=",a.get_meta("rock_count")," batches=",a.get_child_count()," triangles=",a.get_meta("grass_triangles")," build_ms=",elapsed," far=",a.get_meta("far_count")," far_triangles=",a.get_meta("far_triangles")," wood_vertices=",wood_vertices," samples=",samples," max_error=",max_error)
 	a.free()
 	b.free()
 	print("Landscape dressing: %d passed, %d failed"%[checks-failures,failures])

@@ -61,10 +61,13 @@ func publish(receivers:RefCounted,moisture:float)->void:
 			if local.get_shader_parameter(key)!=detail: local.set_shader_parameter(key,detail)
 		var botanical:=detail if base.get_meta("botanical_detail",false) and _botanical_texture!=null else 0.0
 		if local.get_shader_parameter("vegetation_botanical")!=botanical: local.set_shader_parameter("vegetation_botanical",botanical)
+		var wood:=detail if base.get_meta("botanical_detail",false) else 0.0
+		if local.get_shader_parameter("vegetation_wood")!=wood: local.set_shader_parameter("vegetation_wood",wood)
 		var age:=_senescence*detail
 		if local.get_shader_parameter("vegetation_senescence")!=age: local.set_shader_parameter("vegetation_senescence",age)
 		if receivers!=null and receivers._variants.has(local):
 			var variant:ShaderMaterial=receivers._variants[local]
+			if variant.get_shader_parameter("vegetation_wood")!=wood: variant.set_shader_parameter("vegetation_wood",wood)
 			if variant.get_shader_parameter("vegetation_botanical")!=botanical: variant.set_shader_parameter("vegetation_botanical",botanical)
 			if variant.get_shader_parameter("vegetation_senescence")!=age: variant.set_shader_parameter("vegetation_senescence",age)
 			for key in ["vegetation_leaf_detail","vegetation_leaf_optics"]:

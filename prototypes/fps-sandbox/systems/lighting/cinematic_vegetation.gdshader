@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://systems/lighting/cinematic_cold.gdshaderinc"
+#include "res://systems/lighting/cinematic_wood.gdshaderinc"
 // Local laboratory grass: original vertex colors and instance colors retained.
 // A quadratic bend preserves the rooted vertices and bounds displacement.
 uniform vec4 tint:source_color=vec4(1.0);
@@ -12,6 +13,7 @@ uniform float vegetation_leaf_detail=0.0;
 uniform float vegetation_leaf_optics=0.0;
 uniform float vegetation_senescence=0.0;
 uniform float vegetation_botanical=0.0;
+uniform float vegetation_wood=0.0;
 uniform sampler2D botanical_data:filter_linear_mipmap,repeat_disable;
 uniform vec2 vegetation_wind=vec2(0.0);
 uniform float vegetation_phase=0.0;
@@ -72,7 +74,7 @@ void fragment(){
 	botanical_f0=0.04;
 	// UVs are authored per leaf; stems and seed heads use a negative sentinel.
 	// Screen-space filtering removes subpixel venation instead of aliasing.
-	if (vegetation_leaf_detail>0.0 && UV.y>=0.0) {
+	if (vegetation_leaf_detail>0.0 && UV.y>=0.0 && UV2.x>0.0) {
 		vec2 uv=clamp(UV,vec2(0.0),vec2(1.0));
 		float footprint=max(fwidth(uv.x),fwidth(uv.y));
 		float detail=vegetation_leaf_detail*(1.0-smoothstep(0.035,0.19,footprint));
@@ -158,6 +160,29 @@ void fragment(){
 		// Match Godot dielectric F0 in the dedicated continuous receiver.
 		botanical_f0=mix(0.04,0.16*SPECULAR*SPECULAR,vegetation_botanical);
 	}
+	if (vegetation_wood>0.0) {
+		// Compute derivatives for the whole quad, including non-wood fragments.
+		float dry=step(0.75,UV2.y);
+		vec3 grain=wood_pattern(clamp(UV,vec2(0.0),vec2(1.0)),dry);
+		float footprint=max(fwidth(UV.x),fwidth(UV.y));
+		float fine=1.0-smoothstep(0.025,0.095,footprint);
+		float dhdx=dFdx(grain.x);
+		float dhdy=dFdy(grain.x);
+		vec3 dpdx=dFdx(VERTEX);
+		vec3 dpdy=dFdy(VERTEX);
+		if (UV2.x==0.0 && UV2.y>=0.5 && UV.y>=0.0) {
+			float strength=clamp(vegetation_wood,0.0,1.0);
+			vec3 bark=mix(vec3(0.16,0.105,0.058),vec3(0.28,0.22,0.15),dry);
+			bark*=mix(1.0,grain.y,fine)*mix(0.88,1.12,plant_age_seed);
+			bark*=mix(vec3(1.0),vec3(0.59,0.64,0.68),film);
+			ALBEDO=mix(ALBEDO,bark*tint.rgb,strength);
+			ROUGHNESS=mix(ROUGHNESS,mix(0.87+0.06*dry,0.62+0.09*dry,film)+0.04*grain.z*fine,strength);
+			SPECULAR=mix(SPECULAR,mix(0.28,0.35,film),strength);
+			botanical_f0=mix(0.04,0.16*SPECULAR*SPECULAR,strength);
+			NORMAL=leaf_surface_normal(normalize(NORMAL),dpdx,dpdy,dhdx*fine*strength,dhdy*fine*strength);
+		}
+	}
+
 	if (dot(cold_cover,cold_cover)>0.0) {
 		vec3 m=cold_masks(terrain_world_position,normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz));
 		ALBEDO=cold_albedo(ALBEDO,m);
