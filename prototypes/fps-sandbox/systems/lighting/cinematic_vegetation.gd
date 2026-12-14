@@ -34,6 +34,9 @@ func attach(details:Node3D)->bool:
 		# The shader bend uses local height squared but a world-space
 		# direction. Bound the maximum wet gust, including taller seed heads.
 		var h:=maxf(0.0,node.multimesh.mesh.get_aabb().end.y)
+		if node.has_meta("lod_reduced"):
+			var reduced:Mesh=node.get_meta("lod_reduced")
+			h=maxf(h,reduced.get_aabb().end.y)
 		var bend_margin:=1.7*1.16*h*h
 		node.extra_cull_margin=maxf(node.extra_cull_margin,maxf(0.35,bend_margin))
 		_instances+=node.multimesh.instance_count

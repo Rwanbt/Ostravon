@@ -55,6 +55,9 @@ func _run()->void:
 	await frames(12)
 	check(scene.editing and not scene.controls.is_captured(),"Editing releases FPS input")
 	check(panel._widgets.size()==Profile.defaults().size(),"Every profile field has a control")
+	panel._process(0.5)
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		check(panel._metrics.text.contains("LOD végétal") and controller.vegetation_lod.state().eligible_batches>0,"Live vegetation LOD diagnostics")
 	await capture("light")
 	for tier in [0,2,1]:
 		var button:Button

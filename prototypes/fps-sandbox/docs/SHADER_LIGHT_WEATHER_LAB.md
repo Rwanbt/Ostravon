@@ -165,3 +165,7 @@ Sur Forward+, « Végétation réactive » active la colonisation procédurale d
 ### C8.4h — Litière et humus
 
 Sur Forward+, le terrain de revue utilise une carte locale dérivée du dressing. « Végétation réactive » active les feuilles mortes, brindilles et humus ; « Sénescence des feuilles » influence la densité des débris. Les flaques et la neige restent composées avec le couvert. Aucun nouveau champ de profil, aucune géométrie ou collision supplémentaire. La décomposition est une apparence statique, pas une simulation biologique. Voir C8.4h pour la qualification et les limites.
+
+### C8.5a — LOD dynamique de la végétation
+
+En Forward+, les lots détaillés du paysage changent automatiquement de maillage en fonction de la distance à la caméra (32/44 m avec hystérésis). Les instances et matériaux sont conservés. Le diagnostic indique le nombre de lots réduits et le nombre de triangles végétaux actifs avant culling, rapporté à la géométrie de référence. Le réglage Végétation réactive continue à gérer les effets climatiques indépendamment du LOD ; aucun nouveau champ de profil. Les backends réduits gardent leur géométrie historique. Voir C8.5a pour les mesures et limites.

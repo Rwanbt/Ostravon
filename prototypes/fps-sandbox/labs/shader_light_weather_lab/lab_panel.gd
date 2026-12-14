@@ -433,6 +433,9 @@ func _process(delta:float)->void:
 	else: _adaptive_status.text="En jeu uniquement · plafond manuel préservé"
 	var memory:=MemoryMetrics.engine()
 	_metrics.text+="\nGPU moteur : %s · textures %s · buffers %s"%[MemoryMetrics.display_mib(memory.video_bytes),MemoryMetrics.display_mib(memory.texture_bytes),MemoryMetrics.display_mib(memory.buffer_bytes)]
+	var lod:Dictionary=_controller.vegetation_lod.state()
+	if lod.eligible_batches>0:
+		_metrics.text+="\nLOD végétal : %d/%d lots réduits · %.2f/%.2f M tri."%[lod.reduced_batches,lod.eligible_batches,lod.active_triangles/1000000.0,lod.reference_triangles/1000000.0]
 	if _scene.extended_cloud_receivers:
 		var state:Dictionary=_scene.cloud_receivers.state()
 		_metrics.text+="\nPBR : %d récepteurs · %d exclus"%[state.architecture+state.grass+state.solids+state.orm_uv+state.orm_tri,state.unsupported]
