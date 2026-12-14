@@ -85,6 +85,24 @@ func _run()->void:
 		if material==null: material=node.material_override
 		mesh_valid=mesh_valid and material==node.material_override
 	check(exact,"Deterministic source geometry, colors and transforms before GPU upload")
+	var field:Image=a.get_meta("litter_field")
+	var field2:Image=b.get_meta("litter_field")
+	var sources:Vector2i=a.get_meta("litter_sources")
+	check(field.get_size()==Vector2i(512,512) and field.has_mipmaps() and field.get_data()==field2.get_data(),"Deterministic mipmapped actual-source litter map")
+	check(sources.x>=43431 and sources.x<=grass_count and sources.y==649,"Litter map derived from actual placed sources")
+	var clear_field:=true
+	for y in range(243,269):
+		for x in range(246,266):
+			var pixel:=field.get_pixel(x,y)
+			clear_field=clear_field and pixel.r==0.0 and pixel.g==0.0
+	check(clear_field,"No litter on walking pad")
+	var covered:=0
+	for y in range(0,512,4):
+		for x in range(0,512,4):
+			var pixel:=field.get_pixel(x,y)
+			covered+=int(pixel.r>0.1 or pixel.g>0.1)
+	check(covered>500 and covered<12000,"Bounded spatial litter cover")
+	print("LITTER sources=",sources," sampled_covered=",covered)
 	check(grounded and clear,"Ground contact and clear pad")
 	check(mesh_valid,"One shared weather-compatible vegetation material")
 	check(a.get_meta("grass_triangles")<=Details.GRASS_TRIANGLE_LIMIT,"Bounded full geometry")

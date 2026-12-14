@@ -161,3 +161,7 @@ Sur le dressing Forward+, les arbustes disposent de branches effilées en volume
 ### C8.4g — Mousses et lichens
 
 Sur Forward+, « Végétation réactive » active la colonisation procédurale des rochers et du bois des arbustes. L'humidité influence la couleur et la rugosité, et le couvert froid reste applicable. La colonisation est statique, sans simulation de croissance ; aucune texture, géométrie ni entrée de profil supplémentaire. Les rochers utilisent une copie locale du shader de surface ORM partagé, avec une réponse climatique également en natif. Désactiver la végétation réactive retire le couvert biologique, sans retirer le shader de roche ni ses effets climatiques. Voir C8.4g pour les comparatifs et les limites.
+
+### C8.4h — Litière et humus
+
+Sur Forward+, le terrain de revue utilise une carte locale dérivée du dressing. « Végétation réactive » active les feuilles mortes, brindilles et humus ; « Sénescence des feuilles » influence la densité des débris. Les flaques et la neige restent composées avec le couvert. Aucun nouveau champ de profil, aucune géométrie ou collision supplémentaire. La décomposition est une apparence statique, pas une simulation biologique. Voir C8.4h pour la qualification et les limites.

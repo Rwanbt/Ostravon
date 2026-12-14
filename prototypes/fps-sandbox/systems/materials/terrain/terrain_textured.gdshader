@@ -62,6 +62,8 @@ float terrain_noise(vec2 p) {
 		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), f.x), f.y);
 }
 
+#include "res://systems/materials/terrain/terrain_litter.gdshaderinc"
+
 float breakup_band(vec2 q, float pixel_footprint) {
 	float signal = 2.0 * smoothstep(0.12, 0.88, terrain_noise(q)) - 1.0;
 	return signal * (1.0 - smoothstep(0.15, 0.65, pixel_footprint));
@@ -180,6 +182,32 @@ void fragment() {
 	ROUGHNESS = mix(roughness, min(roughness, 0.28), local_wet);
 	METALLIC = metal;
 	AO = occlusion;
+	vec3 litter_substrate=ALBEDO;
+	if (litter_enabled) {
+		vec2 field_uv=(p+vec2(256.0))/512.0;
+		vec2 habitat=texture(litter_field,field_uv).rg;
+		float inside=step(0.0,field_uv.x)*step(field_uv.x,1.0)*step(0.0,field_uv.y)*step(field_uv.y,1.0);
+		float pad_guard=smoothstep(1.0,5.0,length(max(abs(p)-vec2(10.0,13.0),vec2(0.0))));
+		vec3 leaf;
+		float decay;
+		vec4 litter=litter_fragment(p,footprint,habitat*inside*pad_guard,base_normal.y,leaf,decay);
+		vec3 humus=mix(vec3(0.075,0.049,0.026),vec3(0.035,0.025,0.014),decay);
+		vec3 twig=vec3(0.20,0.12,0.065);
+		float organic=max(litter.x,max(litter.y,litter.z));
+		float wet_tone=mix(1.0,0.59,local_wet);
+		ALBEDO=mix(mix(mix(ALBEDO,humus*wet_tone,litter.x),leaf*wet_tone,litter.y),twig*wet_tone,litter.z);
+		ROUGHNESS=mix(ROUGHNESS,mix(0.94,0.65,local_wet),organic);
+		AO=mix(AO,0.77,litter.x);
+		METALLIC*=1.0-organic;
+		vec3 vx=dFdx(VERTEX),vy=dFdy(VERTEX);
+		vec3 n=normalize(NORMAL),r1=cross(vy,n),r2=cross(n,vx);
+		float det=dot(vx,r1);
+		float hx=dFdx(litter.w),hy=dFdy(litter.w);
+		if (abs(det)>1e-12) {
+			vec3 g=(r1*hx+r2*hy)/det;
+			NORMAL=normalize(n-g*min(1.0,0.35/max(length(g),0.00001)));
+		}
+	}
 	vec3 m=vec3(0.0);
 	if (dot(cold_cover,cold_cover)>0.0) {
 		m=cold_masks(terrain_substrate_position,normalize(terrain_world_normal));
@@ -201,6 +229,7 @@ void fragment() {
 		float shelter = smoothstep(-0.15, 0.25, min(5.0-abs(p.x),2.2-abs(p.y+0.3)));
 		water *= puddle_shelter ? 1.0 - shelter : 1.0;
 		water *= 1.0-m.x;
+		if (litter_enabled) { ALBEDO=mix(ALBEDO,litter_substrate,water); }
 		ALBEDO *= mix(1.0, 0.76, water);
 		ROUGHNESS = mix(ROUGHNESS, puddle_roughness, water);
 		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(ripple_water_normal(p,footprint),0.0)).xyz), water));

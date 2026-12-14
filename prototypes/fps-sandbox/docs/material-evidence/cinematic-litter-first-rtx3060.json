@@ -1,0 +1,113 @@
+{
+	"checks": 49,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"instances": 48746,
+	"rows": [
+		{
+			"changed_fraction": 0.205590277777778,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 3.06200003623962,
+					"p95_ms": 3.11199998855591,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 4.43900012969971,
+					"p95_ms": 11.0109996795654,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 3.49799990653992,
+					"p95_ms": 5.26200008392334,
+					"samples": 45
+				}
+			],
+			"view": "ground"
+		},
+		{
+			"changed_fraction": 0.0,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 3.41199994087219,
+					"p95_ms": 3.41700005531311,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 5.82100009918213,
+					"p95_ms": 5.86999988555908,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 6.31500005722046,
+					"p95_ms": 6.71400022506714,
+					"samples": 45
+				}
+			],
+			"view": "pad"
+		},
+		{
+			"changed_fraction": 0.205590277777778,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 3.04500007629395,
+					"p95_ms": 3.06800007820129,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 3.50200009346008,
+					"p95_ms": 10.5530004501343,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 3.42199993133545,
+					"p95_ms": 5.2649998664856,
+					"samples": 45
+				}
+			],
+			"view": "ground"
+		},
+		{
+			"changed_fraction": 0.0,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 6.16900014877319,
+					"p95_ms": 6.71099996566772,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 3.95099997520447,
+					"p95_ms": 11.6479997634888,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 3.59800004959106,
+					"p95_ms": 5.32600021362305,
+					"samples": 45
+				}
+			],
+			"view": "pad"
+		}
+	],
+	"triangles": 4936928
+}

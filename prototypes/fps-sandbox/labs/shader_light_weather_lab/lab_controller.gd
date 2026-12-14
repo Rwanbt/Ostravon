@@ -29,6 +29,7 @@ var _scene:Node3D
 var _terrain:MeshInstance3D
 var _base_material:ShaderMaterial
 var _base_uniforms:Dictionary={}
+var _litter_texture:Texture2D
 
 func start(scene:Node3D)->bool:
 	if not is_instance_valid(scene) or not scene.landscape_ready: return false
@@ -40,7 +41,10 @@ func start(scene:Node3D)->bool:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
 	if not vegetation.attach(scene.details): return false
-	if RenderingServer.get_current_rendering_method()=="forward_plus": climate.attach_rocks(scene.details)
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		climate.attach_rocks(scene.details)
+		var field:Image=scene.details.get_meta("litter_field",null)
+		if field!=null: _litter_texture=ImageTexture.create_from_image(field)
 	if not rain.start(scene) or not snow.start(scene) or not splash.start(scene): return false
 	return apply(Profile.defaults())
 
@@ -134,6 +138,9 @@ func _apply_terrain(data:Dictionary)->void:
 		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
 	for material in materials:
 		for key in values: material.set_shader_parameter(key,values[key])
+		material.set_shader_parameter("litter_enabled",data.vegetation and _litter_texture!=null)
+		material.set_shader_parameter("litter_senescence",data.vegetation_senescence)
+		if _litter_texture!=null: material.set_shader_parameter("litter_field",_litter_texture)
 
 func _manual_soil(data:Dictionary)->float:
 	return float(_scene.cinematic.state().profile.wetness) if data.weather_wetness else float(data.wetness)

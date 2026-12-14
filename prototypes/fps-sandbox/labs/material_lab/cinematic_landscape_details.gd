@@ -1,5 +1,6 @@
 extends RefCounted
 ## Original deterministic near-field dressing. Static visual only.
+const LitterField=preload("res://labs/material_lab/cinematic_litter_field.gd")
 const Terrain=preload("res://labs/material_lab/cinematic_landscape_terrain.gd")
 const ROCK_PATH="res://assets/materials/runtime_candidates/rock_natural/material.tres"
 
@@ -298,6 +299,7 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 	var habitat:=_noise(13781,0.045)
 	var local:=_noise(71837,0.19)
 	var species_field:=_noise(53119,0.024)
+	var litter:=LitterField.new()
 	var meshes:Array[ArrayMesh]=[]
 	for lod in 2:
 		for species in 4: meshes.append(_meadow_mesh(species,lod==0))
@@ -353,6 +355,7 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 				var colors:=main_colors if variant==0 else scrub_colors
 				if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
 				_instances(root,label,mesh,grass,transforms,colors)
+				litter.add_batch(transforms,1 if species==3 else 0)
 				counts[species]+=transforms.size()
 				grass_count+=transforms.size()
 				grass_triangles+=transforms.size()*mesh.surface_get_array_len(0)/3
@@ -379,8 +382,11 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 		var mesh:=_rock_mesh(621+variant,true)
 		if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
 		_instances(root,label,mesh,rock,transforms,colors)
+		litter.add_batch(transforms,2)
 		rock_count+=transforms.size()
-	var far:=_populate_far(root,grass,_distant_scrub_mesh(),inspect_batch) if far_cover else Vector2i.ZERO
+	var far:=_populate_far(root,grass,_distant_scrub_mesh(),inspect_batch,litter) if far_cover else Vector2i.ZERO
+	root.set_meta("litter_field",litter.image())
+	root.set_meta("litter_sources",Vector2i(litter.plant_sources,litter.rock_sources))
 	root.set_meta("far_count",far.x)
 	root.set_meta("far_triangles",far.y)
 	root.set_meta("near_grass_count",grass_count)
@@ -433,7 +439,7 @@ static func _distant_scrub_mesh()->ArrayMesh:
 ## Sparse scrub colonies extend the grassland into the valley shoulders.
 ## Independent seed domain, rectangular exclusion matches the near grid.
 ## Fixed 64m batches and simple geometry; no camera-dependent switching.
-static func _populate_far(root:Node3D,material:StandardMaterial3D,mesh:ArrayMesh,inspect_batch:Callable)->Vector2i:
+static func _populate_far(root:Node3D,material:StandardMaterial3D,mesh:ArrayMesh,inspect_batch:Callable,litter:RefCounted)->Vector2i:
 	var habitat:=_noise(87131,0.012)
 	var patch:=_noise(91521,0.055)
 	var total:=0
@@ -464,6 +470,7 @@ static func _populate_far(root:Node3D,material:StandardMaterial3D,mesh:ArrayMesh
 			var label:="Grass_Far_%d_%d"%[cx,cz]
 			if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
 			_instances(root,label,mesh,material,transforms,colors)
+			litter.add_batch(transforms,1)
 			total+=transforms.size()
 			triangles+=transforms.size()*mesh.surface_get_array_len(0)/3
 	return Vector2i(total,triangles)

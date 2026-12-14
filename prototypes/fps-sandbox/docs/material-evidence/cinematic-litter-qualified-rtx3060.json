@@ -1,0 +1,127 @@
+{
+	"checks": 61,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"instances": 48746,
+	"rows": [
+		{
+			"changed_fraction": 0.940104166666667,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 3.06900000572205,
+					"p95_ms": 3.08100008964539,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 4.3600001335144,
+					"p95_ms": 10.9250001907349,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 4.22499990463257,
+					"p95_ms": 5.60799980163574,
+					"samples": 45
+				}
+			],
+			"view": "ground"
+		},
+		{
+			"changed_fraction": 0.0,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 6.25500011444092,
+					"p95_ms": 6.36899995803833,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 3.72399997711182,
+					"p95_ms": 11.3229999542236,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 4.01300001144409,
+					"p95_ms": 4.0310001373291,
+					"samples": 45
+				}
+			],
+			"view": "pad"
+		},
+		{
+			"receiver": 0,
+			"weather": {
+				"snow_litter_fraction": 0.0648090277777778,
+				"wet_litter_fraction": 0.849097222222222
+			}
+		},
+		{
+			"changed_fraction": 0.94015625,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 3.11100006103516,
+					"p95_ms": 3.34699988365173,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 6.48699998855591,
+					"p95_ms": 6.5310001373291,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 5.38199996948242,
+					"p95_ms": 11.8090000152588,
+					"samples": 45
+				}
+			],
+			"view": "ground"
+		},
+		{
+			"changed_fraction": 0.0,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"litter": false,
+					"p50_ms": 5.76000022888184,
+					"p95_ms": 5.84000015258789,
+					"samples": 45
+				},
+				{
+					"litter": true,
+					"p50_ms": 3.65700006484985,
+					"p95_ms": 11.3570003509521,
+					"samples": 45
+				},
+				{
+					"litter": false,
+					"p50_ms": 3.62100005149841,
+					"p95_ms": 3.89100003242493,
+					"samples": 45
+				}
+			],
+			"view": "pad"
+		},
+		{
+			"receiver": 2,
+			"weather": {
+				"snow_litter_fraction": 0.0646180555555556,
+				"wet_litter_fraction": 0.848315972222222
+			}
+		}
+	],
+	"triangles": 4936928
+}
