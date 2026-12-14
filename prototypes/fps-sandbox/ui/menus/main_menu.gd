@@ -6,6 +6,7 @@ extends Control
 const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
+const FIRST_PLAYABLE := "res://labs/world_lab_v02/world_lab_v02_first_playable.tscn"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
 const SHADER_WEATHER_LAB := "res://labs/shader_light_weather_lab/shader_light_weather_lab.tscn"
@@ -88,6 +89,8 @@ func _ready() -> void:
 	actions_scroll.add_child(_buttons)
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
+	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(FIRST_PLAYABLE):
+		_button("First Playable (survie primitive)", func(): _open(FIRST_PLAYABLE))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
 		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
