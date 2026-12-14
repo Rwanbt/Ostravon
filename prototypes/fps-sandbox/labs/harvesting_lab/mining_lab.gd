@@ -85,7 +85,7 @@ func _ready() -> void:
 		_status.text = "Initialisation du sac impossible."
 
 
-func _build_inventory(weapon: GunplayWeapon) -> bool:
+func _build_inventory(weapon: GunplayWeapon, profile: Dictionary = {}) -> bool:
 	var pause := PauseMenu.new()
 	pause.setup(_local_input, null)
 	add_child(pause)
@@ -93,6 +93,11 @@ func _build_inventory(weapon: GunplayWeapon) -> bool:
 	inventory.name = "MiningInventory"
 	inventory.setup(_local_input, pause, null, weapon, _world, _catalog)
 	inventory.setup_tool_lab(_view, PICKAXE_ID)
+	if not profile.is_empty():
+		var items: Array[Dictionary] = []
+		for entry: Dictionary in profile.get("items", []):
+			items.append(entry)
+		inventory.configure_starting_load(items, int(profile.get("max_weight_grams", 0)))
 	add_child(inventory)
 	_bag = inventory.inventory_bag()
 	_equipment = inventory.tool_equipment()

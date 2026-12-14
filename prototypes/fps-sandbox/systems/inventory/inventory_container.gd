@@ -207,6 +207,96 @@ func transfer_stack_auto(destination: InventoryContainer, source_index: int) -> 
 	return Result.ACCEPTED
 
 
+# Authority-only synchronous transaction. Move exactly `quantity` units of one
+# item into `destination`, filling compatible stacks first. A partial move into
+# an empty slot consumes a fresh authority instance ID. Nothing changes when any
+# later slot cannot fit, so a shop can settle money only after ACCEPTED.
+# @pre No yield between planning and commit. `next_instance_id` is authority-owned.
+func transfer_item_auto(destination: InventoryContainer, item_id: String,
+		quantity: int, next_instance_id: int) -> Result:
+	if _catalog == null or destination == null or destination._catalog == null:
+		return Result.NOT_CONFIGURED
+	if _catalog != destination._catalog:
+		return Result.CATALOG_MISMATCH
+	if destination == self:
+		return Result.INVALID_SELECTION
+	var definition := _catalog.definition(item_id)
+	if definition.is_empty():
+		return Result.UNKNOWN_ITEM
+	if quantity <= 0 or quantity > _item_quantity(item_id):
+		return Result.INVALID_QUANTITY
+	if next_instance_id <= 0:
+		return Result.INVALID_INSTANCE
+	var source_copy := _transaction_copy()
+	var destination_copy := destination._transaction_copy()
+	var plan := source_copy._move_item_units(destination_copy, item_id, quantity,
+		next_instance_id)
+	if plan["result"] != Result.ACCEPTED:
+		return int(plan["result"])
+	_slots = source_copy._slots
+	destination._slots = destination_copy._slots
+	return Result.ACCEPTED
+
+
+func _item_quantity(item_id: String) -> int:
+	var total: int = 0
+	for stack: Dictionary in _slots:
+		if not stack.is_empty() and stack["item_id"] == item_id:
+			total += int(stack["quantity"])
+	return total
+
+
+func _move_item_units(destination: InventoryContainer, item_id: String, quantity: int,
+		next_instance_id: int) -> Dictionary:
+	var remaining := quantity
+	var next_id := next_instance_id
+	var max_stack := int(_catalog.definition(item_id)["max_stack"])
+	for index in range(_slots.size()):
+		if remaining <= 0:
+			break
+		var stack := _slots[index]
+		if stack.is_empty() or stack["item_id"] != item_id:
+			continue
+		var from_stack := mini(remaining, int(stack["quantity"]))
+		var moved := 0
+		while moved < from_stack:
+			var current := _slots[index]
+			var destination_index := destination._compatible_target(current)
+			var empty := destination_index < 0
+			var room := max_stack
+			if empty:
+				destination_index = destination.first_free_slot()
+				if destination_index < 0:
+					return {"result": Result.OCCUPIED}
+			else:
+				room = max_stack - int(destination._slots[destination_index]["quantity"])
+			var take := mini(from_stack - moved, room)
+			if take <= 0:
+				return {"result": Result.INVALID_SELECTION}
+			var split_id := 0
+			if empty and take < int(current["quantity"]):
+				split_id = next_id
+				next_id += 1
+			var result := transfer_to(destination, index, destination_index,
+				int(current["instance_id"]), take, split_id)
+			if result != Result.ACCEPTED:
+				return {"result": result}
+			moved += take
+			remaining -= take
+	return {"result": Result.ACCEPTED if remaining == 0 else Result.INVALID_QUANTITY}
+
+
+func _compatible_target(stack: Dictionary) -> int:
+	var max_stack := int(_catalog.definition(stack["item_id"])["max_stack"])
+	for index in range(_slots.size()):
+		var existing := _slots[index]
+		if existing.is_empty() or not _stacks_compatible(stack, existing):
+			continue
+		if int(existing["quantity"]) < max_stack:
+			return index
+	return -1
+
+
 func _fill_compatible_slots(destination: InventoryContainer, source_index: int) -> Result:
 	var source := _slots[source_index]
 	var max_stack := int(_catalog.definition(source["item_id"])["max_stack"])

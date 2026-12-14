@@ -40,7 +40,7 @@ func _run() -> void:
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",
 		"Key 6 equips the axe held in slot 3")
 	_expect(not weapon.equipped, "Equipping the axe stows the firearm")
-	_expect(overlay.call("_active_highlight") == 2, "The strip lights slot 3")
+	_expect(overlay.call("_active_highlight") == 5, "The strip lights the axe cell (key 6)")
 	_expect(view != null and view.visible, "The tool view follows the axe")
 
 	# Digit 9 addresses slot 6, it does not walk through the tools.
@@ -48,7 +48,7 @@ func _run() -> void:
 	await process_frame
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_pickaxe",
 		"Key 9 equips the pickaxe held in slot 6")
-	_expect(overlay.call("_active_highlight") == 5, "The strip lights slot 6")
+	_expect(overlay.call("_active_highlight") == 8, "The strip lights the pickaxe cell (key 9)")
 
 	# Weapon digit 1 selects the pistol: the firearm wins and the tool is gone.
 	_press(KEY_1)
@@ -64,22 +64,21 @@ func _run() -> void:
 	_expect(weapon.equipped and equipment.call("active_tool").is_empty(),
 		"A rapid weapon/tool/weapon sequence leaves one state")
 
-	# The sniper is independent of the axe's shortcut.
+	# The sniper now owns its own universal cell instead of hiding the axe cell.
 	_press(KEY_3)
 	await process_frame
 	_expect(weapon.equipped and weapon.current_slot == GunplayWeapon.Slot.SNIPER,
-		"Weapon key 3 selects the sniper, not the axe")
-	_expect(overlay.call("_active_highlight") == -1, "Sniper does not light the axe cell")
+		"Weapon key 3 selects the sniper")
+	_expect(overlay.call("_active_highlight") == 2, "The sniper lights its own cell")
 	_press(KEY_2)
 	await process_frame
 	_expect(weapon.current_slot == GunplayWeapon.Slot.SMG, "Weapon key 2 selects the secondary")
-	# The separate quickbar can still select both firearm cells.
+	# Keys 4-5 are free cells in the new default layout: they change nothing.
 	_press(KEY_4)
 	await process_frame
-	_expect(weapon.current_slot == GunplayWeapon.Slot.PISTOL, "Quickbar key 4 selects cell 1")
-	_press(KEY_5)
-	await process_frame
-	_expect(weapon.current_slot == GunplayWeapon.Slot.SMG, "Quickbar key 5 selects cell 2")
+	_expect(weapon.equipped and weapon.current_slot == GunplayWeapon.Slot.SMG
+		and equipment.call("active_tool").is_empty(),
+		"An empty universal cell changes no equipment")
 	var pause := overlay.get("_pause") as PauseMenu
 	pause.open()
 	_press(KEY_6)
@@ -92,9 +91,9 @@ func _run() -> void:
 	remap.physical_keycode = KEY_6
 	_expect(preferences.rebind(&"weapon_slot_3", remap) == &"inventory_quickbar_3",
 		"Remapping sniper to the axe key swaps the bindings")
-	_expect(overlay.call("_quickbar_caption", 2) == "3", "Inventory label follows the remap")
+	_expect(overlay.call("_quickbar_caption", 5) == "3", "Inventory label follows the remap")
 	var hud: Node = overlay.get("_hud")
-	_expect(hud.get("_captions")[2].text == "3", "In-game label follows the remap")
+	_expect(hud.get("_captions")[5].text == "3", "In-game label follows the remap")
 	_press(KEY_3)
 	await process_frame
 	_expect(equipment.call("active_tool").get("item_id", "") == "lab_axe",

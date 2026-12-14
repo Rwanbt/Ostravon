@@ -14,6 +14,17 @@
     {"id":"lab_stone","category":"resource","display_name":"Pierre","description":"Ressource de récolte expérimentale.","weight_grams":1000,"max_stack":20},
     {"id":"lab_iron_ore","category":"resource","display_name":"Minerai de fer","description":"Ressource de récolte expérimentale.","weight_grams":750,"max_stack":20},
     {"id":"lab_frag_grenade","category":"grenade","display_name":"Grenade HE-FRAG","description":"Grenade explosive à main. Se prend dans le sac et se lance.","weight_grams":420,"max_stack":1},
-    {"id":"lab_smoke_grenade","category":"grenade","display_name":"Grenade fumigène","description":"Grenade fumigène à main. Se prend dans le sac et se lance.","weight_grams":540,"max_stack":1}
+    {"id":"lab_smoke_grenade","category":"grenade","display_name":"Grenade fumigène","description":"Grenade fumigène à main. Se prend dans le sac et se lance.","weight_grams":540,"max_stack":1},
+    {"id":"primitive_branch","category":"resource","display_name":"Branche","description":"Branche ramass\u00e9e \u00e0 mains nues.","weight_grams":250,"max_stack":20},
+    {"id":"primitive_fiber","category":"resource","display_name":"Fibres v\u00e9g\u00e9tales","description":"Fibres cueillies dans la v\u00e9g\u00e9tation.","weight_grams":40,"max_stack":30},
+    {"id":"primitive_rope","category":"resource","display_name":"Corde","description":"Corde tress\u00e9e \u00e0 partir de fibres.","weight_grams":150,"max_stack":10},
+    {"id":"primitive_axe","category":"tool","display_name":"Hache primitive","description":"Hache rudimentaire en pierre et en bois.","weight_grams":1000,"max_stack":1},
+    {"id":"primitive_pickaxe","category":"tool","display_name":"Pioche primitive","description":"Pioche rudimentaire en pierre et en bois.","weight_grams":1400,"max_stack":1},
+    {"id":"primitive_bench","category":"equipment","display_name":"\u00c9tabli rudimentaire","description":"\u00c9tabli de fortune pour les recettes avanc\u00e9es.","weight_grams":4500,"max_stack":1},
+    {"id":"primitive_bow","category":"weapon","display_name":"Arc rudimentaire","description":"Arc simple en bois et en corde.","weight_grams":700,"max_stack":1},
+    {"id":"primitive_arrow","category":"ammo","display_name":"Fl\u00e8che","description":"Fl\u00e8che taill\u00e9e dans une branche.","weight_grams":30,"max_stack":30},
+    {"id":"primitive_chisel","category":"tool","display_name":"Burin","description":"Burin de tailleur de pierre.","weight_grams":350,"max_stack":1},
+    {"id":"primitive_hammer","category":"tool","display_name":"Marteau","description":"Marteau d'assemblage.","weight_grams":900,"max_stack":1},
+    {"id":"primitive_chest","category":"equipment","display_name":"Coffre","description":"Coffre de rangement rudimentaire.","weight_grams":6000,"max_stack":1}
   ]
 }

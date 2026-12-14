@@ -11,13 +11,23 @@ extends "res://labs/harvesting_lab/mining_lab.gd"
 const PvpBlockout = preload("res://labs/world_lab_v02/pvp_blockout.gd")
 const Timber = preload("res://systems/harvesting/physical_timber.gd")
 const Vegetation = preload("res://labs/world_lab_v02/vegetation_builder.gd")
+const MerchantShop = preload("res://systems/merchant/merchant_shop.gd")
+const MerchantBook = preload("res://systems/merchant/merchant_catalog.gd")
 
 const AXE_ID := "lab_axe"
+const PRIMITIVE_AXE_ID := "primitive_axe"
+const PROFILE_PATH := "res://systems/primitive/first_playable.json"
+const RECIPES_PATH := "res://systems/crafting/recipes_primitive.json"
+const SANDBOX_PROFILE := "sandbox"
 const TERRAIN_FULL_GAME := 3
 const NETWORK_SPAWN_SPACING := 3.0
 const NETWORK_SPAWN_CLEARANCE := 0.15
 const AXE_SWING_INTERVAL := 0.6
 const MANIFEST_PATH := "res://labs/world_lab_v02/placement_manifest_v02.json"
+const MERCHANT_CATALOG_PATH := "res://systems/merchant/merchant_catalog.json"
+# Local to the Refuge: floor top (0.2), back-right corner, facing the west door.
+const MERCHANT_REFUGE_POSITION := Vector3(2.35, 0.2, 1.15)
+const MERCHANT_REFUGE_YAW := -PI / 2.0
 # Mining deposits and timber logs must never share an instance id: the bag
 # refuses duplicates. Trees start at 3101, away from the mining demo ids.
 const FIRST_STOCK_INSTANCE_ID := 3101
@@ -34,6 +44,16 @@ var _network_mode := false
 var _network_terrain: Node3D
 var _terrain_camera: Camera3D
 var network_ready := false
+
+## "sandbox" keeps the validated session as is. "first_playable" starts empty
+## and hands and enables the primitive loop. Override with --profile=<id>.
+@export var starting_profile: String = SANDBOX_PROFILE
+
+var _profile: SurvivalProfile
+var _recipes: RecipeCatalog
+var _primitive: PrimitiveSurvival
+var _crafting: CraftingPanel
+var _merchant: MerchantShop
 
 
 @onready var _world_metrics: Label = $Hud/Metrics
@@ -53,11 +73,12 @@ func _ready() -> void:
 	if _network_mode:
 		_ready_network_map()
 		return
+	_resolve_profile()
 	super._ready()
 	if not _ready_for_input:
 		return
 	var inventory := $MiningInventory as InventoryOverlay
-	inventory.delegate_tool_strike(AXE_ID)
+	inventory.delegate_tool_strike(_strike_tool_id())
 	inventory.delegate_forestry_pickup(_pickup_timber)
 	_wood_diagnostic = "--diagnose-wood" in OS.get_cmdline_user_args()
 	_bind_terrain()
@@ -67,8 +88,101 @@ func _ready() -> void:
 	_build_vegetation()
 	_build_pvp_blockout()
 	_metrics = _world_metrics
-	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables." \
-		% [_harvestable_total, _tree_total]
+	var merchant_ready := _setup_merchant(inventory)
+	var primitive_ready := _setup_primitive()
+	inventory.delegate_context_interaction(_context_interact)
+	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables%s%s." \
+		% [_harvestable_total, _tree_total, ", comptoir prêt" if merchant_ready else "",
+			", départ primitif" if primitive_ready else ""]
+
+
+# The profile must be known before the inventory overlay seeds its bag, so this
+# runs before super._ready(). Recipes need the item catalog, which the parent
+# loads first: they are validated once the parent is ready.
+func _resolve_profile() -> void:
+	var requested := starting_profile
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--profile="):
+			requested = argument.trim_prefix("--profile=")
+	if requested.is_empty() or requested == SANDBOX_PROFILE:
+		return
+	var profile := SurvivalProfile.new()
+	if profile.load_file(PROFILE_PATH) != OK or profile.id() != requested:
+		push_error("Unknown or invalid survival profile: %s" % requested)
+		return
+	_profile = profile
+
+
+func _load_recipes() -> bool:
+	var recipes := RecipeCatalog.new()
+	if recipes.load_file(RECIPES_PATH, _catalog) != OK:
+		push_error("Primitive recipes: %s" % recipes.last_error)
+		return false
+	_recipes = recipes
+	return true
+
+
+func _profile_block() -> Dictionary:
+	if _profile == null:
+		return {}
+	return {"items": _profile.starting_items(),
+		"max_weight_grams": _profile.max_weight_grams()}
+
+
+func _build_inventory(weapon: GunplayWeapon, profile: Dictionary = {}) -> bool:
+	var block := profile if not profile.is_empty() else _profile_block()
+	# Disable firearms before the overlay seeds its HUD and quickbar, so the
+	# session never displays nor selects a weapon.
+	if _profile != null and weapon != null:
+		weapon.disable_firearms()
+	return super._build_inventory(weapon, block)
+
+
+func _strike_tool_id() -> String:
+	return PRIMITIVE_AXE_ID if _profile != null else AXE_ID
+
+
+func _has_axe() -> bool:
+	if _equipment == null:
+		return false
+	return Timber.is_axe(str(_equipment.active_tool().get("item_id", "")))
+
+
+func _setup_primitive() -> bool:
+	if _profile == null:
+		return false
+	if not _load_recipes():
+		return false
+	var survival := PrimitiveSurvival.new()
+	survival.name = "PrimitiveSurvival"
+	add_child(survival)
+	if survival.configure(_profile, _catalog, _recipes, _bag, _equipment, _world,
+			_player, _local_input, _status) != OK:
+		push_error("Primitive survival initialization failed")
+		survival.queue_free()
+		return false
+	survival.populate($Spawn.global_transform)
+	var panel := CraftingPanel.new()
+	panel.name = "CraftingPanel"
+	add_child(panel)
+	var pause := get_node_or_null("PauseMenu") as PauseMenu
+	if panel.configure(_local_input, pause, _world, _catalog, _recipes, _bag,
+			survival.craft, survival.can_craft) != OK:
+		push_error("Crafting panel initialization failed")
+		panel.queue_free()
+		survival.queue_free()
+		return false
+	_primitive = survival
+	_crafting = panel
+	_instructions.text = "Mains nues : clic gauche pour cueillir un buisson, E pour les plantes à fibres et les branches au sol, K pour fabriquer."
+	return true
+
+
+# One context handler for E: the primitive patch first, then the merchant.
+func _context_interact() -> bool:
+	if _primitive != null and _primitive.context_interact():
+		return true
+	return _merchant != null and _merchant.try_interact()
 
 
 func _ready_network_map() -> void:
@@ -103,6 +217,30 @@ func _build_pvp_blockout() -> void:
 	blockout.name = "PvpBlockout"
 	add_child(blockout)
 	blockout.build($Terrain3D.get("data"), _manifest_placements())
+
+
+# Solo only: the network map path returns before _ready(), so the playtest map
+# keeps exactly the same node set. The merchant lives inside the existing Refuge.
+func _setup_merchant(inventory: InventoryOverlay) -> bool:
+	var book := MerchantBook.new()
+	if book.load_file(MERCHANT_CATALOG_PATH, _catalog) != OK:
+		push_error("Merchant catalog: %s" % book.last_error)
+		return false
+	# The primitive profile starts without money; the shop catalogue stays shared.
+	if _profile != null:
+		book.player_credits = _profile.credits()
+	var merchant := MerchantShop.new()
+	merchant.name = "Merchant"
+	add_child(merchant)
+	merchant.global_transform = $Refuge.global_transform * Transform3D(
+		Basis(Vector3.UP, MERCHANT_REFUGE_YAW), MERCHANT_REFUGE_POSITION)
+	var refreshed := Callable(inventory, "refresh")
+	if merchant.configure(_player, _local_input, $Hud, _bag, _catalog, book, refreshed) != OK:
+		push_error("Merchant initialization failed")
+		merchant.queue_free()
+		return false
+	_merchant = merchant
+	return true
 
 
 func network_spawn(slot: int) -> Transform3D:
@@ -198,13 +336,20 @@ func _spawn_timber() -> bool:
 
 func _prompt_text() -> String:
 	var hit := _world.tool_hit(REACH_METERS)
+	var bush := _bush_for_hit(hit)
+	if bush != null:
+		return bush.prompt_text()
 	var tree := _tree_for_hit(hit)
 	if tree == null:
 		return super._prompt_text()
 	if tree.is_log_hit(hit):
 		return "%s — E pour récupérer la grume" % tree.display_name
-	if not _equipment.matches_tool(AXE_ID):
-		return ""
+	# A cut tree still owns a body: naming its state avoids reading it as a
+	# tree that refuses to fall.
+	if tree.state == Timber.State.LOG_READY:
+		return "%s — Grume au sol : E pour récupérer" % tree.display_name
+	if not _has_axe():
+		return "%s — Une hache est nécessaire" % tree.display_name
 	if tree.state == Timber.State.FALLEN and hit.get("collider") == tree.get_node_or_null("FallingTrunk"):
 		if tree.preview_contact(hit).is_empty():
 			return "%s — Viser le pied du tronc pour débiter" % tree.display_name
@@ -237,6 +382,15 @@ func _tree_for_hit(hit: Dictionary) -> PhysicalTimber:
 	return null
 
 
+func _bush_for_hit(hit: Dictionary) -> WoodyBush:
+	var node := hit.get("collider") as Node
+	while node != null:
+		if node is WoodyBush:
+			return node as WoodyBush
+		node = node.get_parent()
+	return null
+
+
 func _manifest_placements() -> Array:
 	var text := FileAccess.get_file_as_string(MANIFEST_PATH)
 	if text.is_empty():
@@ -265,7 +419,7 @@ func _input(event: InputEvent) -> void:
 				event.as_text(), tool, _local_input.is_captured()])
 			if not _local_input.is_captured():
 				_wood_trace("input rejected: mouse not captured")
-			elif _equipment.matches_tool(AXE_ID):
+			elif _has_axe():
 				_axe_requested = true
 				get_viewport().set_input_as_handled()
 				return
@@ -287,7 +441,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _swing_axe() -> void:
-	if not _local_input.is_captured() or not _equipment.matches_tool(AXE_ID):
+	if not _local_input.is_captured() or not _has_axe():
 		_wood_trace("swing rejected: capture or axe lost")
 		return
 	if _cooldown > 0.0:
@@ -322,7 +476,7 @@ func _resolve_impact() -> void:
 	if not _local_input.is_captured():
 		_wood_trace("impact rejected: mouse not captured")
 		return
-	if not _equipment.matches_tool(AXE_ID) \
+	if not _has_axe() \
 			or _equipment.active_tool().get("instance_id", 0) != _striking_instance:
 		_wood_trace("impact rejected: active axe changed")
 		return
@@ -348,6 +502,8 @@ func _strike_tree(tree: PhysicalTimber, hit: Dictionary) -> void:
 		_wood_trace("local_hit=%s contact=%s state=%s" % [
 			collider.to_local(hit["position"]), preview, tree.state])
 	if preview.is_empty():
+		if tree.state == Timber.State.LOG_READY:
+			_status.text = "%s — Grume au sol : E pour récupérer" % tree.display_name
 		_wood_trace("impact rejected: collider or cut band incompatible with timber state %s" % tree.state)
 		return
 	_wood_trace("calling strike")

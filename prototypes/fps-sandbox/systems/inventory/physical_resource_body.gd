@@ -11,6 +11,11 @@ signal settled(at: Vector3)
 
 const FALLBACK_SIZE := 0.24
 const SIZE_FACTOR := 1.8
+# Harvest objects keep their authored size: a branch must read as a branch, not
+# as an oversized fragment. Only mined shards use the fragment enlargement.
+const GEOMETRY_SCALE_BY_ID: Dictionary = {
+	"primitive_branch": 1.0,
+}
 const LAUNCH_SPEED := 1.4
 const SETTLE_SPEED := 0.25
 const SETTLE_ANGULAR := 0.5
@@ -29,14 +34,23 @@ const RESOURCE_LAYER := 4
 var item_id := ""
 var bounds: AABB
 var _quiet := 0.0
+var _geometry_scale := SIZE_FACTOR
 
 
 static func supports(catalog_item_id: String) -> bool:
-	return catalog_item_id == "lab_stone" or catalog_item_id == "lab_iron_ore"
+	return catalog_item_id == "lab_stone" or catalog_item_id == "lab_iron_ore" \
+		or catalog_item_id == "primitive_branch"
 
 
-func configure(catalog_item_id: String) -> void:
+static func geometry_scale_for(catalog_item_id: String) -> float:
+	return float(GEOMETRY_SCALE_BY_ID.get(catalog_item_id, SIZE_FACTOR))
+
+
+# @pre geometry_scale <= 0 means the catalogue's own authored scale.
+func configure(catalog_item_id: String, geometry_scale: float = 0.0) -> void:
 	item_id = catalog_item_id
+	var requested := geometry_scale if geometry_scale > 0.0 else geometry_scale_for(item_id)
+	_geometry_scale = requested if is_finite(requested) and requested > 0.0 else SIZE_FACTOR
 	name = "FallingFragment"
 	mass = 2.0
 	continuous_cd = true
@@ -56,8 +70,9 @@ func configure(catalog_item_id: String) -> void:
 	_scale_geometry()
 
 
-func launch(catalog_item_id: String, from: Vector3, outward: Vector3) -> void:
-	configure(catalog_item_id)
+func launch(catalog_item_id: String, from: Vector3, outward: Vector3,
+		geometry_scale: float = 0.0) -> void:
+	configure(catalog_item_id, geometry_scale)
 	# A tiny spawn spread: bodies created at the exact same point interpenetrate
 	# before the solver can separate them, which reads as broken physics.
 	position = from + Vector3(randf_range(-0.06, 0.06), 0.0, randf_range(-0.06, 0.06))
@@ -68,11 +83,12 @@ func launch(catalog_item_id: String, from: Vector3, outward: Vector3) -> void:
 # The factor scales the geometry and its convex shapes, never the physics body:
 # scaling a body makes the solver jitter and the rolling unreliable.
 func _scale_geometry() -> void:
+	var total := _geometry_scale * ItemModels.scale_for(item_id)
 	for child in get_children():
 		if child is Node3D:
 			var node := child as Node3D
-			node.position *= SIZE_FACTOR
-			node.scale = Vector3.ONE * SIZE_FACTOR
+			node.position *= total
+			node.scale = Vector3.ONE * total
 
 
 # Impulses vary a little so a pile never repeats one identical trajectory.
@@ -98,7 +114,8 @@ func _add_geometry() -> void:
 		_add_fallback()
 		return
 	var shift := -model_bounds.get_center()
-	bounds = AABB(-model_bounds.size * SIZE_FACTOR * 0.5, model_bounds.size * SIZE_FACTOR)
+	var total := _geometry_scale * ItemModels.scale_for(item_id)
+	bounds = AABB(-model_bounds.size * total * 0.5, model_bounds.size * total)
 	model.position += shift
 	for entry in meshes:
 		var transform: Transform3D = entry[0]
@@ -136,7 +153,7 @@ func _bounds_of(meshes: Array) -> AABB:
 
 func _add_fallback() -> void:
 	var size := Vector3(FALLBACK_SIZE, FALLBACK_SIZE, FALLBACK_SIZE)
-	bounds = AABB(-size * SIZE_FACTOR * 0.5, size * SIZE_FACTOR)
+	bounds = AABB(-size * _geometry_scale * 0.5, size * _geometry_scale)
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var visual := MeshInstance3D.new()

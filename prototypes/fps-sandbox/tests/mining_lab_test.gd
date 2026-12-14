@@ -23,7 +23,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var lab := current_scene
-	_expect(int(lab.get("_equipment").call("equip", 2)) == 0, "Pickaxe equipped for controlled impacts")
+	_expect(int(lab.get("_equipment").call("equip", 5)) == 0, "Pickaxe equipped for controlled impacts")
 	_expect(lab.get("_ready_for_input") == true, "Lab initialized")
 	var nodes := _deposits(lab)
 	_expect(nodes.size() == 3, "Three deposits spawned")

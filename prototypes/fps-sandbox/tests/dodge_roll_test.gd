@@ -88,8 +88,14 @@ func _check_contract() -> void:
 		elif event is InputEventJoypadButton:
 			buttons.append((event as InputEventJoypadButton).button_index)
 	_expect(keys.has(KEY_X), "dodge_roll is bound to X")
-	_expect(buttons.has(JOY_BUTTON_LEFT_SHOULDER),
-		"dodge_roll is bound to the left shoulder button")
+	_expect(not buttons.has(JOY_BUTTON_LEFT_SHOULDER),
+		"LB is reserved for the radial menu")
+	var radial_buttons: Array[JoyButton] = []
+	for event in InputMap.action_get_events(&"radial_open"):
+		if event is InputEventJoypadButton:
+			radial_buttons.append((event as InputEventJoypadButton).button_index)
+	_expect(radial_buttons.has(JOY_BUTTON_LEFT_SHOULDER),
+		"The radial opens with LB")
 	_expect(is_equal_approx(_player.roll_speed, 6.0), "roll_speed defaults to 6.0 m/s")
 	_expect(is_equal_approx(_player.roll_duration, 0.55), "roll_duration defaults to 0.55 s")
 	_expect(is_equal_approx(_player.roll_cooldown, 0.60), "roll_cooldown defaults to 0.60 s")

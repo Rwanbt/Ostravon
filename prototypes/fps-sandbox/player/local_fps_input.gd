@@ -38,6 +38,7 @@ var ads_sensitivity: float = 1.0
 var _active := false
 var _captured := false
 var _suspended := false
+var _look_suspended := false
 # A crouch tap shorter than one physics tick is invisible to Input polling.
 var _crouch_tap_pending := false
 var _crouch_release_pending := false
@@ -108,6 +109,14 @@ func set_suspended(suspended: bool) -> void:
 		_player.set_move_intent(Vector2.ZERO, false, false)
 
 
+## The radial menu reads the same mouse/stick while it is open; look must freeze
+## without suspending movement or the whole input capture.
+func set_look_suspended(suspended: bool) -> void:
+	_look_suspended = suspended
+	if suspended:
+		_reset_gamepad_look()
+
+
 func _exit_tree() -> void:
 	if _captured:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -138,7 +147,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index != MOUSE_BUTTON_LEFT:
 			return
 		_set_capture(true)
-	elif event is InputEventMouseMotion and _captured:
+	elif event is InputEventMouseMotion and _captured and not _look_suspended:
 		var motion: Vector2 = event.screen_relative
 		var multiplier := 1.0
 		if _weapon != null:
@@ -158,7 +167,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## deflection profile; the per-zoom axis scale and the optional time stages
 ## (acceleration, sustained boost) are applied on top of the resulting turn.
 func _sample_gamepad_look(delta: float) -> void:
-	if not _captured or _suspended or not InputMap.has_action(&"look_left"):
+	if not _captured or _suspended or _look_suspended or not InputMap.has_action(&"look_left"):
 		_reset_gamepad_look()
 		return
 	# Read raw strength so the configurable radial dead zone is applied once.
