@@ -40,6 +40,7 @@ func start(scene:Node3D)->bool:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
 	if not vegetation.attach(scene.details): return false
+	if RenderingServer.get_current_rendering_method()=="forward_plus": climate.attach_rocks(scene.details)
 	if not rain.start(scene) or not snow.start(scene) or not splash.start(scene): return false
 	return apply(Profile.defaults())
 
@@ -146,6 +147,7 @@ func _publish_climate()->void:
 		if material is ShaderMaterial and material.get_shader_parameter("wetness")!=soil:
 			material.set_shader_parameter("wetness",soil)
 	climate.publish(_scene.cloud_receivers,settings.rain_shelter)
+	climate.publish_rocks(_scene.cloud_receivers,settings.vegetation)
 	vegetation.publish(_scene.cloud_receivers,climate.surfaces)
 	_publish_cold()
 

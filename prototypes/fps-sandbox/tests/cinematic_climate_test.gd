@@ -87,5 +87,43 @@ func _run()->void:
 	c.seed(1.0,1.0)
 	c.configure_runoff(false,true,1.0,0.5,0.0,true)
 	check(not c.tick_runoff(1.0),"Disabled runoff is inert")
+	var stage:=Node3D.new()
+	var details:=Node3D.new()
+	var rock:=ORMMaterial3D.new()
+	rock.resource_name="rock_natural"
+	var img:=Image.create(4,4,false,Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	var tex:=ImageTexture.create_from_image(img)
+	rock.albedo_texture=tex
+	rock.normal_texture=tex
+	rock.orm_texture=tex
+	rock.normal_enabled=true
+	var node:=MultiMeshInstance3D.new()
+	node.name="RockCluster0"
+	node.material_override=rock
+	details.add_child(node)
+	var excluded:=MultiMeshInstance3D.new()
+	excluded.name="RockClusterSteel"
+	var steel:=rock.duplicate() as ORMMaterial3D
+	steel.resource_name="steel_plate"
+	excluded.material_override=steel
+	details.add_child(excluded)
+	check(c.attach_rocks(details) and c.state().rock_nodes==1 and excluded.material_override==steel,"Only named rock batches substituted")
+	var local:=node.material_override as ShaderMaterial
+	var receivers:=Climate.Receivers.new()
+	check(receivers.attach(stage,details),"Native rock has continuous receiver")
+	var variant:=node.material_override as ShaderMaterial
+	c.publish_rocks(receivers,true)
+	c.seed(0.7,0.8)
+	c.publish(receivers,false)
+	check(local.get_shader_parameter("bio_colonization")==1.0 and variant.get_shader_parameter("bio_colonization")==1.0 and is_equal_approx(float(variant.get_shader_parameter("climate_wetness")),0.8),"Shared rock cover and climate")
+	check(receivers._variants[steel].get_shader_parameter("bio_colonization")==null or receivers._variants[steel].get_shader_parameter("bio_colonization")==0.0,"Steel excluded from colonization")
+	c.publish_rocks(receivers,false)
+	check(local.get_shader_parameter("bio_colonization")==0.0 and variant.get_shader_parameter("bio_colonization")==0.0,"Colonization reversible")
+	receivers.restore()
+	c.restore()
+	check(node.material_override==rock and excluded.material_override==steel,"Original resources restored")
+	stage.free()
+	details.free()
 	print("CLIMATE "," ",checks-failures," passed, ",failures," failed")
 	quit(0 if failures==0 else 1)

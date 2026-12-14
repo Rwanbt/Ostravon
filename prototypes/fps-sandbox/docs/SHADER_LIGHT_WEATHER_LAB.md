@@ -157,3 +157,7 @@ Dans Shader, activer « Végétation réactive », puis régler « Sénescence d
 ### C8.4f — Écorce et rameaux secs
 
 Sur le dressing Forward+, les arbustes disposent de branches effilées en volume. « Végétation réactive » active les fibres et fissures de l'écorce et du bois sec, la réponse humide et la compatibilité avec les ombres PBR continues. Les feuilles et les tiges non ligneuses conservent leurs matériaux ; le curseur de sénescence n'altère pas le bois. Aucun changement de format de profil. Voir C8.4f pour les budgets et limites de qualification.
+
+### C8.4g — Mousses et lichens
+
+Sur Forward+, « Végétation réactive » active la colonisation procédurale des rochers et du bois des arbustes. L'humidité influence la couleur et la rugosité, et le couvert froid reste applicable. La colonisation est statique, sans simulation de croissance ; aucune texture, géométrie ni entrée de profil supplémentaire. Les rochers utilisent une copie locale du shader de surface ORM partagé, avec une réponse climatique également en natif. Désactiver la végétation réactive retire le couvert biologique, sans retirer le shader de roche ni ses effets climatiques. Voir C8.4g pour les comparatifs et les limites.

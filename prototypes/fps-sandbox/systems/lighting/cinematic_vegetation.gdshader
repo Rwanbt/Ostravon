@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://systems/lighting/cinematic_cold.gdshaderinc"
 #include "res://systems/lighting/cinematic_wood.gdshaderinc"
+#include "res://systems/lighting/cinematic_colonization.gdshaderinc"
 // Local laboratory grass: original vertex colors and instance colors retained.
 // A quadratic bend preserves the rooted vertices and bounds displacement.
 uniform vec4 tint:source_color=vec4(1.0);
@@ -19,11 +20,13 @@ uniform vec2 vegetation_wind=vec2(0.0);
 uniform float vegetation_phase=0.0;
 varying vec3 terrain_world_position;
 varying float blade_height;
+varying vec3 bio_local_position;
 varying flat float plant_age_seed;
 varying float botanical_f0;
 void vertex(){
 	float height=max(VERTEX.y,0.0);
 	blade_height=height;
+	bio_local_position=VERTEX;
 	// Stable per-instance variation, independent of wind, frame and camera.
 	plant_age_seed=cold_hash(floor(MODEL_MATRIX[3].xyz*256.0));
 	float speed=length(vegetation_wind);
@@ -181,6 +184,14 @@ void fragment(){
 			botanical_f0=mix(0.04,0.16*SPECULAR*SPECULAR,strength);
 			NORMAL=leaf_surface_normal(normalize(NORMAL),dpdx,dpdy,dhdx*fine*strength,dhdy*fine*strength);
 		}
+	}
+
+	float bio_footprint=2.0*length(fwidth(bio_local_position));
+	if (bio_colonization>0.0 && vegetation_wood>0.0 && UV2.x==0.0 && UV2.y>=0.5 && UV.y>=0.0) {
+		vec3 world_n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
+		vec3 cover=bio_cover(bio_local_position*2.0,world_n,1.0,plant_age_seed,bio_footprint);
+		ALBEDO=bio_albedo(ALBEDO,cover,film);
+		ROUGHNESS=bio_roughness(ROUGHNESS,cover,film);
 	}
 
 	if (dot(cold_cover,cold_cover)>0.0) {
