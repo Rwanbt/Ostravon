@@ -21,3 +21,14 @@ prototypes/fps-sandbox/assets/objects/ostravon-*_Wood*
 
 # Terrain3D transient assembly file
 prototypes/fps-sandbox/addons/terrain_3d/bin/*.TMP
+
+# Optional local developer visualization tools and their generated artifacts.
+.dev-tools/
+.archify/
+archify-out/
+graphify-out/
+/.agents/skills/archify/
+/.agents/skills/archify-pr/
+/.claude/skills/archify/
+/.claude/skills/archify-pr/
+/tools/dev/__pycache__/
