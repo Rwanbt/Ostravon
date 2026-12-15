@@ -94,6 +94,7 @@ suite|inventory_world_group_test|60
 suite|inventory_world_loop_test|60
 suite|merchant_test|60
 suite|merchant_world_lab_test|60
+suite|construction_lab_test|60
 suite|craft_transaction_test|60
 suite|crafting_panel_test|60
 suite|primitive_asset_integration_test|60
