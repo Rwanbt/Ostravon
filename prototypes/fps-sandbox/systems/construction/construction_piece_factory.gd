@@ -7,10 +7,12 @@ extends RefCounted
 ## GLB; when that path is absent or fails to load, the factory builds the
 ## provisional primitive described by `primitive` and `base_size`.
 
-const PIECES_COLLISION_LAYER: int = 1 << 1
-const PREVIEW_ALPHA: float = 0.55
-const PREVIEW_VALID_COLOR := Color(0.22, 0.9, 0.4, PREVIEW_ALPHA)
-const PREVIEW_INVALID_COLOR := Color(0.95, 0.22, 0.18, PREVIEW_ALPHA)
+const PIECES_COLLISION_LAYER: int = ConstructionLayers.CONSTRUCTIONS
+const PREVIEW_COLLISION_LAYER: int = ConstructionLayers.PREVIEW
+const PREVIEW_ALPHA: float = 0.30
+const PREVIEW_VALID_COLOR := Color(0.30, 0.80, 0.50, PREVIEW_ALPHA)
+const PREVIEW_INVALID_COLOR := Color(0.88, 0.34, 0.30, PREVIEW_ALPHA)
+const HIGHLIGHT_COLOR := Color(0.95, 0.82, 0.30, 0.38)
 const FALLBACK_COLOR := Color(0.72, 0.55, 0.38)
 
 
@@ -71,6 +73,8 @@ static func build_visual(profile: Dictionary) -> Node3D:
 static func build_preview(profile: Dictionary) -> Node3D:
 	var root := build_visual(profile)
 	root.name = "ConstructionPreview"
+	for node: Node in _mesh_instances(root):
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_preview_valid(root, true)
 	return root
 
@@ -83,6 +87,19 @@ static func set_preview_valid(preview_root: Node3D, valid: bool) -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for node: Node in _mesh_instances(preview_root):
 		(node as MeshInstance3D).material_override = material
+
+
+static func set_highlighted(root: Node3D, enabled: bool) -> void:
+	var material: StandardMaterial3D = null
+	if enabled:
+		material = StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = HIGHLIGHT_COLOR
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	for node: Node in _mesh_instances(root):
+		(node as MeshInstance3D).material_overlay = material
 
 
 static func uses_model(profile: Dictionary) -> bool:

@@ -9,13 +9,17 @@ extends RefCounted
 ## 3D asset loaded.
 
 const SCHEMA_VERSION: int = 1
-const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "wall", "workbench"]
+const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "small_floor",
+	"wall", "half_wall", "workbench"]
 const PRIMITIVES: Array[String] = ["box", "cylinder"]
 const ORIGINS: Array[String] = ["bottom_center"]
 const ID_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const DEFAULT_SETTINGS: Dictionary = {
-	"max_snap_distance_m": 1.4,
+	"max_snap_distance_m": 2.0,
 	"rotation_step_degrees": 90.0,
+	"free_rotation_step_degrees": 22.5,
+	"grid_step_m": 1.0,
+	"module_m": 2.0,
 	"max_reach_m": 7.0,
 }
 
@@ -102,6 +106,32 @@ func rotation_steps() -> int:
 	return maxi(1, int(round(360.0 / float(_settings["rotation_step_degrees"]))))
 
 
+func grid_step() -> float:
+	return float(_settings["grid_step_m"])
+
+
+func module_size() -> float:
+	return float(_settings["module_m"])
+
+
+func profile_rotation_step_degrees(profile: Dictionary, free_mode: bool = false) -> float:
+	if free_mode:
+		return float(_settings["free_rotation_step_degrees"])
+	return float(profile.get("rotation_step_degrees", _settings["rotation_step_degrees"]))
+
+
+func profile_rotation_steps(profile: Dictionary, free_mode: bool = false) -> int:
+	return maxi(1, int(round(360.0 / profile_rotation_step_degrees(profile, free_mode))))
+
+
+func profile_rotation_radians(profile: Dictionary, free_mode: bool = false) -> float:
+	return deg_to_rad(profile_rotation_step_degrees(profile, free_mode))
+
+
+func grid_step_for(profile: Dictionary) -> float:
+	return float(profile.get("grid_step_m", _settings["grid_step_m"]))
+
+
 func _validate_settings(raw: Variant) -> Dictionary:
 	if raw == null:
 		return DEFAULT_SETTINGS.duplicate(true)
@@ -114,9 +144,10 @@ func _validate_settings(raw: Variant) -> Dictionary:
 			if not _is_number(input[key]) or float(input[key]) <= 0.0:
 				return {"error": "settings.%s must be positive" % key}
 			result[key] = float(input[key])
-	var step := float(result["rotation_step_degrees"])
-	if not is_equal_approx(fmod(360.0, step), 0.0) or step < 15.0:
-		return {"error": "settings.rotation_step_degrees must divide 360"}
+	for key: String in ["rotation_step_degrees", "free_rotation_step_degrees"]:
+		var step := float(result[key])
+		if not is_equal_approx(fmod(360.0, step), 0.0) or step < 15.0:
+			return {"error": "settings.%s must divide 360" % key}
 	return result
 
 
@@ -153,6 +184,12 @@ func _validate_profile(entry: Dictionary) -> String:
 		return "%s: build_seconds must be positive" % label
 	if entry.has("health_max") and (not _is_integer(entry["health_max"], 1, 1000000)):
 		return "%s: health_max must be a positive integer" % label
+	if entry.has("rotation_step_degrees"):
+		if not _is_number(entry["rotation_step_degrees"]) or float(entry["rotation_step_degrees"]) < 15.0 \
+				or not is_equal_approx(fmod(360.0, float(entry["rotation_step_degrees"])), 0.0):
+			return "%s: rotation_step_degrees must divide 360" % label
+	if entry.has("grid_step_m") and (not _is_number(entry["grid_step_m"]) or float(entry["grid_step_m"]) <= 0.0):
+		return "%s: grid_step_m must be positive" % label
 	if not entry.get("anchors") is Array or (entry["anchors"] as Array).is_empty():
 		return "%s: anchors must be a non-empty array" % label
 	var anchor_ids: Dictionary[String, bool] = {}
@@ -195,6 +232,12 @@ func _validate_anchor(anchor: Dictionary) -> String:
 	var normal := _vector3(anchor["normal"])
 	if normal.length() < 0.99 or normal.length() > 1.01:
 		return "anchor %s normal must be a unit vector" % id
+	if anchor.has("tangent"):
+		if not _is_vector3(anchor["tangent"]):
+			return "anchor %s tangent must be three numbers" % id
+		var tangent := _vector3(anchor["tangent"])
+		if tangent.length() < 0.01:
+			return "anchor %s tangent must not be zero" % id
 	if not anchor.get("accepts") is Array or (anchor["accepts"] as Array).is_empty():
 		return "anchor %s accepts must be a non-empty array" % id
 	for role: Variant in anchor["accepts"]:

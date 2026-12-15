@@ -1,9 +1,11 @@
-# Construction Lab — P0.1
+# Construction Lab — P0.1.1
 
-Laboratoire autonome pour expérimenter les fondations de construction sans
-toucher First Playable, le menu principal, `dev` ou le serveur DEV. Aucun asset
-définitif n'est produit : les pièces utilisent une géométrie provisoire et le
-seul modèle réutilisé est l'établi primitif existant.
+Laboratoire autonome pour expérimenter l'assemblage modulaire, les trois modes
+de placement et l'ergonomie de construction sans toucher First Playable, le menu
+principal, `dev` ou le serveur DEV. Aucun asset définitif n'est produit : les
+pièces utilisent une géométrie provisoire et le seul modèle réutilisé est
+l'établi primitif existant. Le commit P0.1 `5a01905` reste la référence
+reproductible ; P0.1.1 suspend P0.2-A1 (aucune consommation de ressources).
 
 ## Lancement
 
@@ -13,8 +15,15 @@ seul modèle réutilisé est l'établi primitif existant.
   res://labs/construction_lab/construction_lab.tscn
 ```
 
-Ou ouvrir `labs/construction_lab/construction_lab.tscn` dans Godot 4.7.2 et
-lancer **F6**.
+Scène de recette dédiée (zones « structure régulière » et « structure libre ») :
+
+```powershell
+& 'C:\Dev\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe' `
+  --path 'C:\Users\scott\Documents\Projet par défaut\Jeux vidéo\Ostravon-construction-v01\prototypes\fps-sandbox' `
+  res://labs/construction_lab/construction_recette.tscn
+```
+
+Ou ouvrir l'une des scènes dans Godot 4.7.2 et lancer **F6**.
 
 ## Commandes
 
@@ -24,77 +33,129 @@ lancer **F6**.
 | ZQSD / WASD (flèches) | vol horizontal |
 | Espace / E, Ctrl / C | monter, descendre |
 | Maj | vitesse accélérée |
-| 1 à 6 | sélectionner Fondation, Poteau, Poutre horizontale, Plancher, Mur, Établi |
-| R / Maj+R / molette | rotation par pas de 90° autour du point d'accrochage |
+| `M` | cycler Accrochage intelligent → Grille magnétique → Placement libre |
+| `Tab` / `Maj+Tab` | choisir une autre ancre compatible lorsque plusieurs sont proches |
+| `1` à `9` | Fondation, Plancher, Petit plancher, Mur, Demi-mur, Poteau, Poutre 1 m, Poutre 2 m, Établi |
+| `R` / `Maj+R` / molette | rotation par pas du mode courant (90° modulaire, 22,5° libre) |
 | Clic gauche | poser la pièce sélectionnée si le placement est valide |
-| Clic droit | démonter la pièce visée |
+| Clic droit | démonter la pièce exactement mise en surbrillance |
 
 L'aperçu translucide est **vert** quand le placement est valide et **rouge**
-quand il est refusé ; le motif est affiché en bas du panneau (collision, surface
-non supportée, aucun point d'accrochage compatible, hors de portée, etc.).
+quand il est refusé ; le motif est affiché en bas du panneau. Le point
+d'accrochage retenu est matérialisé par une petite sphère jaune, le réticule
+central est visible, la pièce visée pour le démontage est surlignée en jaune et
+la grille magnétique n'apparaît qu'en mode Grille.
 
-## Recette humaine proposée
+## Trame modulaire P0.1.1
 
-1. **Sol** : sélectionner `1` Fondation, viser le sol plat et clic gauche.
-   La fondation apparaît.
-2. **Refus** : sélectionner `3` Poutre puis viser le sol : l'aperçu est rouge
-   (« surface non supportée »), le clic gauche ne crée rien. Sélectionner `4`
-   Plancher ou `5` Mur sur le sol : même refus.
-3. **Accrochage** : sélectionner `2` Poteau et viser un coin du dessus de la
-   fondation (les quatre coins sont des points d'accrochage configurables).
-   Poser deux poteaux sur deux coins.
-4. **Poutre** : sélectionner `3` Poutre, viser le côté d'un poteau (hauteur
-   ~1,9 m) ou son sommet : la poutre s'aligne sur le point d'accrochage.
-5. **Rotation** : avant de poser, appuyer sur `R` ou la molette : la pièce
-   pivote de 90° par pas discrets (par exemple une poutre sur le sommet d'un
-   poteau change d'axe).
-6. **Enchaînement** : viser le centre du dessus de la fondation avec `4`
-   Plancher, poser ; puis viser le centre du plancher avec `5` Mur, poser.
-   Un plancher peut aussi s'étendre sur le côté d'un autre plancher. Viser le
-   dessus d'un plancher permet de poser poteau, mur ou établi.
-7. **Collision** : viser le sol juste à gauche ou à droite d'une pièce déjà
-   posée avec une pièce plus large, ou viser le sol devant un bloc obstacle
-   (`ObstacleA` / `ObstacleB`) : l'aperçu devient rouge (« collision ») et le
-   clic gauche ne crée rien.
-8. **Établi** : sélectionner `6` Établi, viser le sol plat : il se pose avec
-   son modèle GLB existant, ou sur le dessus d'une fondation / d'un plancher.
-9. **Démontage** : clic droit sur une pièce posée : elle disparaît et le
-   compteur « Pièces posées » diminue. Un second clic droit au même endroit ne
-   retire rien de plus.
+Trame commune : module 2 m, sous-module 1 m, hauteur de mur et de poteau 2,5 m.
+Origine `bottom_center` pour toutes les pièces, 1 unité Godot = 1 m.
 
-## Profils P0.1
-
-Les profils sont dans `systems/construction/construction_profiles.json`.
-Origine au centre de la base (`bottom_center`), unités en mètres.
-
-| Profil | Rôle | Dimensions (m) | Ancres configurées |
+| Profil | Rôle | Dimensions (L × H × P) | Usage |
 | --- | --- | --- | --- |
-| `foundation` | foundation | 2,00 × 0,30 × 2,00 | `top_center` (plancher, mur, établi), `post_nw/ne/sw/se` (poteau) |
-| `post` | post | 0,22 × 2,40 × 0,22 | `base`, `top`, `side_px/nx/pz/nz` (poutre) |
-| `beam` | beam | 2,00 × 0,22 × 0,22 | `end_a`, `end_b`, `bottom_center` (poteau) |
-| `floor` | floor | 1,48 × 0,14 × 1,48 | `base`, `top_center`, `side_px/nx/pz/nz` |
-| `wall` | wall | 1,48 × 2,20 × 0,14 | `base` |
-| `workbench` | workbench | 1,40 × 0,85 × 0,70 | `base` — modèle `ostravon-workbench-primitive-v01.glb` |
+| `foundation` | foundation | 2,00 × 0,30 × 2,00 | Plateau 2 × 2 m, s'assemblage bord à bord par `side_*` |
+| `floor` | floor | 2,00 × 0,14 × 2,00 | Recouvrement complet d'une fondation, bords `wall_*` et `sub_*` |
+| `small_floor` | small_floor | 1,00 × 0,14 × 1,00 | Sous-module 1 × 1 m, côtés `side_*` et coins poteaux |
+| `wall` | wall | 2,00 × 2,50 × 0,14 | Mur 2 m, base sur bord de fondation/plancher, côtés `side_px/nx` |
+| `half_wall` | half_wall | 1,00 × 2,50 × 0,14 | Demi-largeur 1 m, s'accroche aux bords et entre murs |
+| `post` | post | 0,22 × 2,50 × 0,22 | Coins/intersections 1 m, empilement vertical, ancres poutre `beam_*` |
+| `beam_1m` | beam | 1,00 × 0,22 × 0,22 | Poutre nominale 1 m entre deux poteaux espacés de 1 m |
+| `beam_2m` | beam | 2,00 × 0,22 × 0,22 | Poutre nominale 2 m entre deux poteaux espacés de 2 m |
+| `workbench` | workbench | 1,40 × 0,85 × 0,70 | Établi existant, placement au sol ou sur fondation/plancher |
 
-Chaque ancre déclare une `position` locale, une `normale` sortante et la liste
-`accepts` des rôles admis. Les réglages `max_snap_distance_m` (1,4 m),
-`rotation_step_degrees` (90°) et `max_reach_m` (7 m) sont dans le même document.
+Toutes les pièces construites sont sur le calque de collision `16`
+(OST-DEC-012) ; l'aperçu reste sans collider (calque `32`) et non bloquant.
 
-## Extensions déclarées, non implémentées en P0.1
+## Modes de placement
 
-Le document et l'état portent déjà les champs nécessaires aux lots suivants,
-sans aucun comportement associé :
+- **Accrochage intelligent** : recherche les ancres compatibles proches de la
+  visée (bords, coins, extrémités, intersections), choisit la plus proche avec
+  hystérésis pour éviter les oscillations, et permet de changer d'ancre avec
+  `Tab` quand plusieurs sont à portée. L'orientation est dérivée de la pièce
+  cible (tangente d'ancre) : un mur sur le bord est ou ouest s'aligne
+  automatiquement le long de Z.
+- **Grille magnétique** : accroche au sol sur une grille locale de 2 m
+  (fondation/plancher) ou 1 m (poteau/établi), dont l'origine et l'orientation
+  sont dérivées de la fondation ou du plancher existant le plus proche ; grille
+  discrète visible uniquement dans ce mode. Les niveaux verticaux restent
+  assurés par les ancres des pièces.
+- **Placement libre** : aucune aimantation (position exacte au point visé),
+  rotation fine par pas de 22,5°, conservation des restrictions de surface et
+  des validations de collision.
 
-- `requirements` (liste `item_id` / `quantity`) et `build_seconds` par profil :
-  consommation des ressources et construction progressive à brancher plus tard
-  via l'inventaire et le crafting existants ;
-- `health_max` par profil et `health` par pièce : intégrité structurelle future ;
-- `uid` monotone alloué par `ConstructionState`, `revision`, `state` et
-  `length_scale` par pièce : base d'un futur document persistant et d'une
-  autorité serveur (commandes validées côté autorité, un seul vocabulaire avec
-  `ArenaNetworkSession` / `PhysicalTimber`).
+## Audit P0.1 et corrections P0.1.1
 
-Ne sont volontairement **pas** implémentés : consommation d'inventaire, établi
-fonctionnel, construction progressive, graphe d'appuis / effondrement,
-sauvegarde, réseau, portage, collisions entre joueurs et pièces, génération
-d'assets.
+| Symptôme P0.1 | Cause identifiée | Correction P0.1.1 |
+| --- | --- | --- |
+| Aimantation presque inexistante | Peu d'ancres (5–7 par pièce), distance 1,4 m, pas d'ancres latérales | Ancres modulaires denses (plusieurs par bord/coin), distance 1,6 m, tangentes d'orientation |
+| Fondations difficiles à juxtaposer | Aucune ancre latérale de fondation | `side_px/nx/pz/nz` → fondations bord à bord à 2 m exactement |
+| Poutres incompatibles avec espacements | Une seule poutre de 2 m, ancres de poteau au sommet uniquement | `beam_1m` et `beam_2m` avec extrémités aux centres de poteaux, ancres `beam_*` à hauteur 2,39 m |
+| Murs au milieu des fondations | Ancre `top_center` unique pour mur/plancher/établi | Ancres `wall_*` sur les quatre bords, orientation dérivée du bord |
+| Espaces entre murs | Mur large de 1,48 m sans accrochage latéral | Mur 2 m + ancres latérales `side_px/nx`, demi-mur 1 m compatible |
+| Planchers trop petits | Plancher 1,48 m sur fondation 2 m | Plancher 2 m = empreinte fondation, petit plancher 1 m |
+| Poteaux difficiles à placer | Coins à ±0,86 m sans ancre centrale | Ancres 3 × 3 (coins, milieux, centre), base sur fondation/plancher/petit plancher, empilement `top` |
+| Rotation peu satisfaisante | Pas global 90°, orientation non héritée de la cible | Pas par profil (90°) + mode libre 22,5°, orientation héritée de la tangente cible, angle affiché |
+| Pas de surbrillance au démontage | Aucun retour de cible | Surbrillance jaune de la pièce visée, démontage de l'uid surligné uniquement, cible affichée dans le HUD |
+| Liberté insuffisante | Un seul mode d'accrochage | Trois modes partageant le même solveur : intelligent, grille, libre |
+
+## Recette humaine proposée (P0.1.1)
+
+1. **Lancement** : ouvrir `construction_recette.tscn` ; vérifier le réticule
+   central, le HUD compact (mode, rotation, cible, démontage visé) et l'aperçu
+   translucide discret.
+2. **Mode intelligent — fondations** : sélectionner `1` Fondation, poser une
+   fondation au sol. Viser le côté d'une fondation existante et poser : la
+   deuxième fondation se juxtapose bord à bord (aucun espace). Recommencer pour
+   former un carré de quatre fondations.
+3. **Planchers** : sélectionner `2` Plancher, viser le dessus de chaque
+   fondation : le plancher recouvre exactement le module. Tester `3` Petit
+   plancher sur un quart de plancher (sous-module 1 m).
+4. **Murs et angles** : sélectionner `4` Mur, viser chacun des quatre bords
+   d'un plancher : le mur s'oriente sur le bord. Viser le côté d'un mur et
+   poser (`R` pour tourner de 90°) : deux murs contigus puis un angle droit.
+   Sélectionner `5` Demi-mur pour un module de 1 m.
+5. **Poteaux** : sélectionner `6` Poteau, viser un coin puis le centre d'une
+   fondation/plancher : le poteau s'aligne sur l'intersection ; viser son sommet
+   pour l'empiler.
+6. **Poutres** : poser deux poteaux espacés de 2 m puis sélectionner `8` Poutre
+   2 m, viser le côté d'un poteau : la poutre relie exactement les deux centres.
+   Refaire avec deux poteaux espacés de 1 m et `7` Poutre 1 m : aucun
+   dépassement ni espace.
+7. **Grille magnétique** : appuyer sur `M` jusqu'au mode Grille ; vérifier la
+   grille discrète alignée sur la fondation existante, poser une fondation au
+   sol sur la grille (2 m) puis un poteau (1 m).
+8. **Placement libre** : appuyer sur `M` jusqu'au mode Libre ; vérifier
+   l'absence d'aimantation et la rotation par pas de 22,5° (`R`), tout en
+   conservant le refus de collision et de surface non supportée.
+9. **Ancre multiple** : en mode intelligent, viser le bord d'un plancher avec un
+   demi-mur ; utiliser `Tab` pour changer d'ancre compatible et vérifier que le
+   point jaune suit l'ancre retenue.
+10. **Démontage ciblé** : viser une pièce : elle est surlignée en jaune et le
+    HUD affiche « Démontage visé : uid … ». Clic droit : seule cette pièce est
+    démontée ; un second clic au même endroit ne retire rien.
+11. **Établi (critère validé P0.1)** : sélectionner `9` Établi, le poser au sol
+    avec rotation puis sur le dessus d'une fondation ; vérifier que le modèle
+    GLB existant est conservé.
+
+## Tests automatisés
+
+```powershell
+& 'C:\Dev\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe' `
+  --headless --path 'C:\Users\scott\Documents\Projet par défaut\Jeux vidéo\Ostravon-construction-v01\prototypes\fps-sandbox' `
+  --fixed-fps 60 --script res://tests/construction_p011_test.gd
+```
+
+La suite `construction_lab_test.gd` (non-régression P0.1 adaptée aux nouvelles
+dimensions) et `construction_p011_test.gd` (assemblages modulaires, modes,
+rotation, ancres, surbrillance) doivent toutes deux terminer avec 0 échec.
+
+## Limites P0.1.1
+
+- Aucune consommation de ressources, aucun inventaire, aucune transaction
+  (P0.2-A1 suspendue et conservée hors de ce lot).
+- Aucune toiture (P0.2-A2), aucun établi fonctionnel ni coffre (P0.3), aucun
+  graphe d'appuis ou effondrement, aucun portage physique.
+- Aucune sauvegarde, aucun réseau, aucun nouvel asset définitif.
+- Les collisions de joint (murs/poteaux/poutres) tolèrent le léger
+  recouvrement géométrique nécessaire aux jonctions modulaires ; les
+  fondations, planchers, établis et obstacles restent bloquants.

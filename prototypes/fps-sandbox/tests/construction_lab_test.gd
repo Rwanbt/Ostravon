@@ -1,8 +1,10 @@
 extends SceneTree
 
-## Targeted P0.1 checks for the isolated Construction Lab: profile validation,
-## valid placement, typed refusals, collisions, snapping, rotation, chained
-## pieces, dismantling and preview feedback.
+## Targeted P0.1.1 compatibility checks for the isolated Construction Lab:
+## modular profile validation, valid/invalid placement, typed refusals,
+## collisions, snapping, rotation, chained pieces, workbench preservation and
+## dismantling. Supersedes the P0.1 coordinates now that modular dimensions and
+## anchors are the reference contract; workbench placement is unchanged.
 
 const Catalog = preload("res://systems/construction/construction_catalog.gd")
 const State = preload("res://systems/construction/construction_state.gd")
@@ -57,11 +59,12 @@ func _run() -> void:
 
 
 func _check_catalog() -> void:
-	_expect(_catalog.size() == 6, "Six construction profiles load")
-	for profile_id: String in ["foundation", "post", "beam", "floor", "wall", "workbench"]:
+	_expect(_catalog.size() == 9, "Nine P0.1.1 construction profiles load")
+	for profile_id: String in ["foundation", "floor", "small_floor", "wall", "half_wall",
+			"post", "beam_1m", "beam_2m", "workbench"]:
 		_expect(_catalog.contains(profile_id), "Profile exists: %s" % profile_id)
-	_expect(is_equal_approx(_catalog.max_snap_distance(), 1.4), "Snap distance comes from the profile document")
-	_expect(_catalog.rotation_steps() == 4, "Rotation uses four 90 degree steps")
+	_expect(is_equal_approx(_catalog.max_snap_distance(), 1.6), "Snap distance comes from the profile document")
+	_expect(_catalog.rotation_steps() == 4, "Modular rotation uses four 90 degree steps")
 	_expect(Factory.uses_model(_catalog.profile("workbench")), "The workbench reuses its existing GLB asset")
 	var invalid := Catalog.new()
 	_expect(invalid.load_json("{") != OK and not invalid.last_error.is_empty(), "Malformed JSON is rejected")
@@ -78,7 +81,7 @@ func _check_preview_feedback() -> void:
 	if not meshes.is_empty():
 		var valid_material := meshes[0].material_override as StandardMaterial3D
 		_expect(valid_material != null and valid_material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA,
-			"Preview is transparent before placement")
+			"Preview is translucent before placement")
 		_expect(valid_material != null and valid_material.albedo_color.g > valid_material.albedo_color.r,
 			"Valid preview uses the green indicator")
 		Factory.set_preview_valid(preview, false)
@@ -91,7 +94,7 @@ func _check_preview_feedback() -> void:
 func _check_valid_and_invalid() -> void:
 	var ground_origin := Vector3(0.0, 5.0, 0.0)
 	var down := Vector3.DOWN
-	var beam_ground := _world.try_place("beam", Vector3(-4.0, 5.0, 3.0), down)
+	var beam_ground := _world.try_place("beam_2m", Vector3(-4.0, 5.0, 3.0), down)
 	_expect(not bool(beam_ground.get("ok", false)) and str(beam_ground.get("reason", "")) == Placement.UNSUPPORTED_SURFACE,
 		"A beam cannot be placed on the ground")
 	var floor_ground := _world.try_place("floor", Vector3(-4.0, 5.0, 4.0), down)
@@ -121,7 +124,7 @@ func _check_valid_and_invalid() -> void:
 	_expect(_state.revision == 1 and _state.next_uid() == 2, "State revision and uid allocation advance once")
 	await _frames(2)
 
-	var wrong_anchor := _world.try_place("beam", Vector3(0.86, 1.0, 0.86), down, 0)
+	var wrong_anchor := _world.try_place("beam_2m", Vector3(0.99, 5.0, -0.99), down, 0)
 	_expect(not bool(wrong_anchor.get("ok", false)) and str(wrong_anchor.get("reason", "")) == Placement.NO_COMPATIBLE_ANCHOR,
 		"A beam is refused on a foundation corner that only accepts posts")
 	_expect(_state.piece_count() == 1 and _state.next_uid() == 2, "Anchor refusal leaves the registry unchanged")
@@ -129,47 +132,47 @@ func _check_valid_and_invalid() -> void:
 
 func _check_collisions() -> void:
 	var down := Vector3.DOWN
-	var obstacle := _world.evaluate("foundation", Vector3(1.8, 5.0, -1.2), down, 0)
+	var obstacle := _world.evaluate("foundation", Vector3(6.6, 5.0, -3.0), down, 0)
 	_expect(not bool(obstacle.get("ok", false)) and str(obstacle.get("reason", "")) == Placement.COLLISION,
 		"A foundation overlapping a lab obstacle is refused for collision")
 	_expect(bool(obstacle.get("has_transform", false)), "A collision refusal keeps its transform for the red preview")
 	var before_uid := _state.next_uid()
-	var refused := _world.try_place("foundation", Vector3(1.8, 5.0, -1.2), down, 0)
+	var refused := _world.try_place("foundation", Vector3(6.6, 5.0, -3.0), down, 0)
 	_expect(not bool(refused.get("ok", false)) and _state.piece_count() == 1 and _state.next_uid() == before_uid,
 		"Collision refusal creates no piece and no uid")
 	var against_piece := _world.try_place("workbench", Vector3(1.2, 5.0, 0.0), down, 0)
 	_expect(not bool(against_piece.get("ok", false)) and str(against_piece.get("reason", "")) == Placement.COLLISION,
 		"A workbench overlapping the placed foundation is refused for collision")
-	var occupied := _world.evaluate("foundation", Vector3(0.0, 5.0, 0.0), Vector3.DOWN, 0)
+	var occupied := _world.evaluate("foundation", Vector3(0.0, 5.0, 0.0), down, 0)
 	_expect(not bool(occupied.get("ok", false)) and str(occupied.get("reason", "")) == Placement.NO_COMPATIBLE_ANCHOR,
 		"Aiming a foundation at an existing foundation top is refused as NO_COMPATIBLE_ANCHOR")
 
 
 func _check_snap_rotation_and_chain() -> void:
 	var down := Vector3.DOWN
-	var post_nw := _world.try_place("post", Vector3(-0.86, 1.0, -0.86), down, 0)
+	var post_nw := _world.try_place("post", Vector3(-0.99, 5.0, -0.99), down, 0)
 	_expect(bool(post_nw.get("ok", false)) and int(post_nw.get("uid", 0)) == 2,
 		"Post snaps to foundation corner post_nw")
 	_expect(str(post_nw.get("target_anchor", "")) == "post_nw" and str(post_nw.get("piece_anchor", "")) == "base",
 		"Post reports the paired anchors post_nw -> base")
-	_expect(_near((post_nw["transform"] as Transform3D).origin, Vector3(-0.86, 0.3, -0.86)),
+	_expect(_near((post_nw["transform"] as Transform3D).origin, Vector3(-1.0, 0.3, -1.0)),
 		"Post origin matches the corner anchor position")
 	await _frames(2)
-	var post_se := _world.try_place("post", Vector3(0.86, 1.0, 0.86), down, 0)
+	var post_se := _world.try_place("post", Vector3(0.99, 5.0, 0.99), down, 0)
 	_expect(bool(post_se.get("ok", false)) and int(post_se.get("uid", 0)) == 3,
 		"A second post snaps to the opposite foundation corner")
 	await _frames(2)
 
-	var beam_side := _world.try_place("beam", Vector3(2.5, 2.2, 0.86), Vector3.LEFT, 0)
+	var beam_side := _world.try_place("beam_2m", Vector3(3.0, 2.69, 1.0), Vector3.LEFT, 0)
 	_expect(bool(beam_side.get("ok", false)) and int(beam_side.get("uid", 0)) == 4,
-		"Beam snaps to the side of the second post")
-	_expect(str(beam_side.get("target_anchor", "")) == "side_px" and str(beam_side.get("piece_anchor", "")) == "end_a",
-		"Beam reports side_px -> end_a")
-	_expect(_near((beam_side["transform"] as Transform3D).origin, Vector3(1.97, 2.09, 0.86)),
-		"Beam spans outward from the post side")
+		"Beam snaps to the side of the second post at beam level")
+	_expect(str(beam_side.get("target_anchor", "")) == "beam_px" and str(beam_side.get("piece_anchor", "")) == "end_a",
+		"Beam reports beam_px -> end_a")
+	_expect(_near((beam_side["transform"] as Transform3D).origin, Vector3(2.0, 2.58, 1.0)),
+		"Beam spans outward from the post centre line")
 	await _frames(2)
 
-	var floor_solution := _world.try_place("floor", Vector3(0.0, 1.0, 0.0), down, 0)
+	var floor_solution := _world.try_place("floor", Vector3(0.0, 5.0, 0.0), down, 0)
 	_expect(bool(floor_solution.get("ok", false)) and int(floor_solution.get("uid", 0)) == 5,
 		"Floor snaps to the foundation top centre")
 	_expect(str(floor_solution.get("target_anchor", "")) == "top_center" and str(floor_solution.get("piece_anchor", "")) == "base",
@@ -178,38 +181,35 @@ func _check_snap_rotation_and_chain() -> void:
 		"Floor rests on the foundation top")
 	await _frames(2)
 
-	var wall_solution := _world.try_place("wall", Vector3(0.0, 1.5, 0.0), down, 0)
+	var wall_solution := _world.try_place("wall", Vector3(0.0, 2.0, -0.93), down, 0)
 	_expect(bool(wall_solution.get("ok", false)) and int(wall_solution.get("uid", 0)) == 6,
-		"Wall snaps to the floor top centre")
-	_expect(_near((wall_solution["transform"] as Transform3D).origin, Vector3(0.0, 0.44, 0.0)),
-		"Wall rests on the floor top")
+		"Wall snaps to the floor north edge")
+	_expect(_near((wall_solution["transform"] as Transform3D).origin, Vector3(0.0, 0.44, -0.93)),
+		"Wall rests on the floor top edge")
 	await _frames(2)
 	_expect(_state.piece_count() == 6 and _world.piece_node_count() == 6,
 		"Six chained pieces exist in state and scene")
 	_expect(_state.contains(1) and _state.contains(2) and _state.contains(3) and _state.contains(4)
 		and _state.contains(5) and _state.contains(6), "The chain keeps all six uids")
 
-	var top_origin := Vector3(-0.86, 4.0, -0.86)
-	var beam_top_zero := _world.evaluate("beam", top_origin, down, 0)
-	var beam_top_rotated := _world.evaluate("beam", top_origin, down, 1)
-	_expect(bool(beam_top_zero.get("ok", false)) and bool(beam_top_rotated.get("ok", false)),
-		"Beam on the first post top is valid in both rotations")
-	_expect(str(beam_top_zero.get("piece_anchor", "")) == "bottom_center",
-		"Beam on a post top uses its bottom_center anchor")
-	var zero_transform: Transform3D = beam_top_zero["transform"]
-	var rotated_transform: Transform3D = beam_top_rotated["transform"]
-	var expected_basis := Basis(Vector3.UP, PI * 0.5)
-	_expect(_near(zero_transform.origin, Vector3(-0.86, 2.7, -0.86))
+	var wall_zero := _world.evaluate("half_wall", Vector3(0.0, 2.0, 0.93), down, 0)
+	var wall_rotated := _world.evaluate("half_wall", Vector3(0.0, 2.0, 0.93), down, 1)
+	_expect(bool(wall_zero.get("ok", false)) and bool(wall_rotated.get("ok", false)),
+		"Half-wall edge anchor is valid in both rotations")
+	var zero_transform: Transform3D = wall_zero["transform"]
+	var rotated_transform: Transform3D = wall_rotated["transform"]
+	_expect(_near(zero_transform.origin, Vector3(-0.5, 0.44, 0.93))
 		and _near(rotated_transform.origin, zero_transform.origin),
-		"Rotated beam pivots around the snap anchor")
-	_expect((rotated_transform.basis * Vector3(1.0, 0.0, 0.0)).is_equal_approx(expected_basis * Vector3(1.0, 0.0, 0.0)),
-		"90 degree rotation turns the beam axis to -Z")
-	_expect(int(beam_top_rotated.get("rotation_steps", -1)) == 1 and is_equal_approx(float(beam_top_rotated.get("yaw_degrees", 0.0)), 90.0),
+		"Rotated half-wall pivots around the snap anchor")
+	_expect(absf((rotated_transform.basis * Vector3(1.0, 0.0, 0.0)).dot(Vector3.BACK)) > 0.99,
+		"90 degree rotation turns the half-wall width toward Z")
+	_expect(int(wall_rotated.get("rotation_steps", -1)) == 1 and is_equal_approx(float(wall_rotated.get("yaw_degrees", 0.0)), 90.0),
 		"Rotation is reported as a discrete 90 degree step")
-	var negative := _world.evaluate("beam", top_origin, down, -1)
+	var negative := _world.evaluate("half_wall", Vector3(0.0, 2.0, 0.93), down, -1)
 	_expect(int(negative.get("rotation_steps", -1)) == 3 and is_equal_approx(float(negative.get("yaw_degrees", 0.0)), 270.0),
 		"Negative rotation wraps deterministically to 270 degrees")
 
+	var expected_basis := Basis(Vector3.UP, PI * 0.5)
 	var workbench_yaw := _world.try_place("workbench", Vector3(-4.0, 5.0, 3.0), down, 1)
 	_expect(bool(workbench_yaw.get("ok", false)) and int(workbench_yaw.get("uid", 0)) == 7,
 		"The existing workbench asset places on the ground with rotation")
