@@ -1,12 +1,21 @@
 // Static ecological suitability, not growth or a biological simulation.
 // Local coordinates keep colonies attached to moving vegetation.
 uniform float bio_colonization=0.0;
-vec3 bio_cover(vec3 p,vec3 world_normal,float wood,float seed,float footprint) {
+// Opt-in: preserve the historical path for other scenes and backends.
+uniform bool organic_detail_lod=false;
+float organic_distance_weight(float distance_m) {
+	return organic_detail_lod ? 1.0-smoothstep(24.0,48.0,distance_m) : 1.0;
+}
+vec3 bio_cover(vec3 p,vec3 world_normal,float wood,float seed,float footprint,float distance_weight) {
 	vec3 q=p+vec3(seed*13.0,seed*7.0,seed*19.0);
 	float macro=cold_noise(q*3.1);
 	float patch=cold_noise(q*17.0+vec3(3.0,8.0,1.0));
-	float edge_detail=mix(cold_noise(q*45.0+vec3(7.0,2.0,4.0)),0.5,smoothstep(0.008,0.04,footprint));
-	float grain=mix(cold_noise(q*92.0),0.5,smoothstep(0.004,0.025,footprint));
+	float edge_weight=(1.0-smoothstep(0.008,0.04,footprint))*distance_weight;
+	float grain_weight=(1.0-smoothstep(0.004,0.025,footprint))*distance_weight;
+	float edge_detail=0.5;
+	float grain=0.5;
+	if (!organic_detail_lod || edge_weight>0.0) { edge_detail=mix(0.5,cold_noise(q*45.0+vec3(7.0,2.0,4.0)),edge_weight); }
+	if (!organic_detail_lod || grain_weight>0.0) { grain=mix(0.5,cold_noise(q*92.0),grain_weight); }
 	float exposure=clamp(0.47+0.38*world_normal.y-0.18*world_normal.z,0.0,1.0);
 	float low=1.0-smoothstep(0.04,0.32,p.y);
 	float suitability=mix(exposure,0.45*exposure+0.55*low,wood);

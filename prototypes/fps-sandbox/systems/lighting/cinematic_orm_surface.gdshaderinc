@@ -85,13 +85,18 @@ void fragment() {
 	}
 	if (bio_colonization>0.0) {
 		vec3 world_n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
-		vec3 cover=bio_cover(bio_local_position,world_n,0.0,bio_seed,length(fwidth(bio_local_position)));
+		vec3 cover=bio_cover(bio_local_position,world_n,0.0,bio_seed,length(fwidth(bio_local_position)),organic_distance_weight(length(VERTEX)));
 		float film=climate_local_film(terrain_world_position,world_n);
 		ALBEDO=bio_albedo(ALBEDO,cover,film);
 		ROUGHNESS=bio_roughness(ROUGHNESS,cover,film);
 		float coat=max(cover.x,cover.y);
-		float height=cover.x*(0.0025+0.0025*cover.z)+cover.y*(0.00035+0.0005*cover.z);
-		vec2 relief=bio_normal_offset(normalize(NORMAL),normalize(TANGENT),normalize(BINORMAL),dFdx(VERTEX),dFdy(VERTEX),dFdx(height),dFdy(height));
+		float height=(cover.x*(0.0025+0.0025*cover.z)+cover.y*(0.00035+0.0005*cover.z))*organic_distance_weight(length(VERTEX));
+		vec3 vx=dFdx(VERTEX),vy=dFdy(VERTEX);
+		float hx=dFdx(height),hy=dFdy(height);
+		vec2 relief=vec2(0.0);
+		if (!organic_detail_lod || abs(hx)+abs(hy)>0.0) {
+			relief=bio_normal_offset(normalize(NORMAL),normalize(TANGENT),normalize(BINORMAL),vx,vy,hx,hy);
+		}
 		NORMAL_MAP.xy=clamp(mix(NORMAL_MAP.xy,vec2(0.5),coat*0.70)+0.5*relief,vec2(0.03),vec2(0.97));
 		NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,1.0,coat);
 		METALLIC*=1.0-max(cover.x,cover.y);

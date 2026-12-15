@@ -28,7 +28,11 @@ func sample_patch(img:Image,index:int)->Vector3:
 
 func _run()->void:
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=1 or RegEx.create_from_string("^res://[.]godot/leaf-optics-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+	if args.size() not in [1,2] or RegEx.create_from_string("^res://[.]godot/leaf-optics-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+		quit(1)
+		return
+	var far_lod:=args.size()==2 and args[1]=="far-lod"
+	if args.size()==2 and not far_lod:
 		quit(1)
 		return
 	output=args[0]
@@ -56,15 +60,15 @@ func _run()->void:
 	var camera:=Camera3D.new()
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.size=2.4
-	camera.far=12.0
-	camera.position=Vector3(0,0,3)
+	camera.far=80.0 if far_lod else 12.0
+	camera.position=Vector3(0,0,60 if far_lod else 3)
 	stage.add_child(camera)
 	camera.make_current()
 	var sun:=DirectionalLight3D.new()
 	sun.light_energy=1.0
 	sun.shadow_enabled=true
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance=12.0
+	sun.directional_shadow_max_distance=80.0 if far_lod else 12.0
 	sun.shadow_bias=0.005
 	sun.shadow_normal_bias=0.0
 	stage.add_child(sun)
@@ -111,6 +115,7 @@ func _run()->void:
 		var mat:ShaderMaterial=details.get_child(0).material_override
 		check(mat.get_shader_parameter("vegetation_leaf_optics")==1.0,"Optics published")
 		mat.set_shader_parameter("vegetation_leaf_detail",0.0)
+		mat.set_shader_parameter("organic_detail_lod",far_lod)
 		if receiver==2:
 			mat.set_shader_parameter("cloud_field",cloud)
 			mat.set_shader_parameter("cloud_sun_direction",Vector3(0,1,0))
@@ -173,7 +178,7 @@ func _run()->void:
 	if report==null:
 		quit(1)
 		return
-	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"device":RenderingServer.get_video_adapter_name(),"results":results},"\t"))
+	report.store_string(JSON.stringify({"far_lod":far_lod,"checks":checks,"failures":failures,"device":RenderingServer.get_video_adapter_name(),"results":results},"\t"))
 	report.close()
 	print("LEAF OPTICS: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)

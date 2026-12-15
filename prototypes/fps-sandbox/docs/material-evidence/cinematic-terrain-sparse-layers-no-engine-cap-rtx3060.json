@@ -1,0 +1,258 @@
+{
+	"buffer_sha256": "a747f1a01432fc760e3e9ab8b9f46471e4099783ed4cd92b2741de12f44a375f",
+	"candidate": "sparse",
+	"checks": 88,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"movement": [
+		{
+			"enabled": false,
+			"max_ms": 8.27000045776367,
+			"p50_ms": 6.40700006484985,
+			"p95_ms": 7.60099983215332,
+			"samples": 240,
+			"visible_primitives_p50": 1435094
+		},
+		{
+			"enabled": true,
+			"max_ms": 6.80800008773804,
+			"p50_ms": 6.33799982070923,
+			"p95_ms": 6.65500020980835,
+			"samples": 240,
+			"visible_primitives_p50": 1435094
+		},
+		{
+			"enabled": false,
+			"max_ms": 6.94799995422363,
+			"p50_ms": 6.41599988937378,
+			"p95_ms": 6.69500017166138,
+			"samples": 240,
+			"visible_primitives_p50": 1435094
+		}
+	],
+	"rows": [
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.43200016021729,
+						"p95_ms": 7.23099994659424,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 6.43800020217896,
+						"p95_ms": 7.01800012588501,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.40799999237061,
+						"p95_ms": 6.55100011825562,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.00000483387787998826,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"triangles": 3035958,
+			"view": 0
+		},
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.5770001411438,
+						"p95_ms": 6.68300008773804,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 6.09700012207031,
+						"p95_ms": 7.12799978256226,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.57000017166138,
+						"p95_ms": 7.38399982452393,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.0000125726238238039,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"triangles": 2543702,
+			"view": 1
+		},
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.67500019073486,
+						"p95_ms": 7.08699989318848,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 6.52299976348877,
+						"p95_ms": 7.19500017166138,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 4.29899978637695,
+						"p95_ms": 5.73000001907349,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.00000444807543384808,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"triangles": 3011382,
+			"view": 2
+		},
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.34700012207031,
+						"p95_ms": 6.75099992752075,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 6.58300018310547,
+						"p95_ms": 7.10900020599365,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.38199996948242,
+						"p95_ms": 6.59100008010864,
+						"samples": 75,
+						"visible_primitives_p50": 1728508
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.00000497004431154993,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"triangles": 3035958,
+			"view": 0
+		},
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.55800008773804,
+						"p95_ms": 7.11399984359741,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 6.32800006866455,
+						"p95_ms": 7.07399988174438,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.31500005722046,
+						"p95_ms": 6.56400012969971,
+						"samples": 75,
+						"visible_primitives_p50": 1269208
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.0000119371836384137,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"triangles": 2543702,
+			"view": 1
+		},
+		{
+			"cases": [
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 4.25500011444092,
+						"p95_ms": 4.50600004196167,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				},
+				{
+					"enabled": true,
+					"timing": {
+						"p50_ms": 4.05700016021729,
+						"p95_ms": 5.75600004196167,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				},
+				{
+					"enabled": false,
+					"timing": {
+						"p50_ms": 6.52899980545044,
+						"p95_ms": 7.10200023651123,
+						"samples": 75,
+						"visible_primitives_p50": 469692
+					}
+				}
+			],
+			"changed_fraction": 0.0,
+			"mean_rgb_error": 0.00000487926657553072,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"triangles": 3011382,
+			"view": 2
+		}
+	],
+	"uncapped": true
+}

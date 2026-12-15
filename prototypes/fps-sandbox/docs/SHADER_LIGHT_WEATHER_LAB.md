@@ -169,3 +169,7 @@ Sur Forward+, le terrain de revue utilise une carte locale dérivée du dressing
 ### C8.5a — LOD dynamique de la végétation
 
 En Forward+, les lots détaillés du paysage changent automatiquement de maillage en fonction de la distance à la caméra (32/44 m avec hystérésis). Les instances et matériaux sont conservés. Le diagnostic indique le nombre de lots réduits et le nombre de triangles végétaux actifs avant culling, rapporté à la géométrie de référence. Le réglage Végétation réactive continue à gérer les effets climatiques indépendamment du LOD ; aucun nouveau champ de profil. Les backends réduits gardent leur géométrie historique. Voir C8.5a pour les mesures et limites.
+
+### C8.5b — Candidats d'optimisation des matériaux
+
+Le laboratoire Forward+ dispose de deux contrôles internes de comparaison : `set_organic_detail_lod()` (fondu des microdétails à distance) et `set_terrain_sparse_layers()` (évite les lectures des couches de poids exactement nul). Les deux restent désactivés par défaut, car les gains GPU ne sont pas stables. Aucun nouveau champ de profil et aucune réduction automatique du détail. Le LOD géométrique de C8.5a reste actif. Voir les rapports C8.5b pour les mesures, le protocole et la limite VSync.

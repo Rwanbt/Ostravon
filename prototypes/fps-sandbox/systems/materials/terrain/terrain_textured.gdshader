@@ -27,6 +27,8 @@ uniform vec4 metallic_factors = vec4(1.0);
 uniform vec2 slope_range = vec2(0.06, 0.32);
 uniform vec2 sand_range = vec2(-0.65, 0.55);
 uniform vec2 grass_range = vec2(-0.2, 1.15);
+// Optional exact-zero layer rejection. No weight threshold or re-normalization.
+uniform bool terrain_sparse_layers=false;
 uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 // Opt-in shallow-water approximation; no extra texture reads or geometry.
 uniform bool puddles_enabled = false;
@@ -150,22 +152,45 @@ void fragment() {
 	vec2 rock_dy = dy * tile_scales.y;
 	vec2 sand_dy = dy * tile_scales.z;
 	vec2 grass_dy = dy * tile_scales.w;
-	// Fixed budget: 4 layers x 3 textureGrad fetches.
-	vec3 color = textureGrad(soil_albedo, soil_uv, soil_dx, soil_dy).rgb * soil_tint.rgb * weights.x
-		+ textureGrad(rock_albedo, rock_uv, rock_dx, rock_dy).rgb * rock_tint.rgb * weights.y
-		+ textureGrad(sand_albedo, sand_uv, sand_dx, sand_dy).rgb * sand_tint.rgb * weights.z
-		+ textureGrad(grass_albedo, grass_uv, grass_dx, grass_dy).rgb * grass_tint.rgb * weights.w;
-	vec3 soil_pbr = textureGrad(soil_orm, soil_uv, soil_dx, soil_dy).rgb;
-	vec3 rock_pbr = textureGrad(rock_orm, rock_uv, rock_dx, rock_dy).rgb;
-	vec3 sand_pbr = textureGrad(sand_orm, sand_uv, sand_dx, sand_dy).rgb;
-	vec3 grass_pbr = textureGrad(grass_orm, grass_uv, grass_dx, grass_dy).rgb;
+	// At most 4 layers x 3 textureGrad fetches. All explicit gradients
+	// are evaluated before branching, so mip selection stays unchanged.
+	vec3 soil_color=vec3(0.0);
+	vec3 soil_pbr=vec3(0.0);
+	vec2 soil_gradient=vec2(0.0);
+	if (!terrain_sparse_layers || weights.x!=0.0) {
+		soil_color=textureGrad(soil_albedo,soil_uv,soil_dx,soil_dy).rgb*soil_tint.rgb*weights.x;
+		soil_pbr=textureGrad(soil_orm,soil_uv,soil_dx,soil_dy).rgb;
+		soil_gradient=planar_gradient(textureGrad(soil_normal,soil_uv,soil_dx,soil_dy).rg,normal_strengths.x)*weights.x;
+	}
+	vec3 rock_color=vec3(0.0);
+	vec3 rock_pbr=vec3(0.0);
+	vec2 rock_gradient=vec2(0.0);
+	if (!terrain_sparse_layers || weights.y!=0.0) {
+		rock_color=textureGrad(rock_albedo,rock_uv,rock_dx,rock_dy).rgb*rock_tint.rgb*weights.y;
+		rock_pbr=textureGrad(rock_orm,rock_uv,rock_dx,rock_dy).rgb;
+		rock_gradient=planar_gradient(textureGrad(rock_normal,rock_uv,rock_dx,rock_dy).rg,normal_strengths.y)*weights.y;
+	}
+	vec3 sand_color=vec3(0.0);
+	vec3 sand_pbr=vec3(0.0);
+	vec2 sand_gradient=vec2(0.0);
+	if (!terrain_sparse_layers || weights.z!=0.0) {
+		sand_color=textureGrad(sand_albedo,sand_uv,sand_dx,sand_dy).rgb*sand_tint.rgb*weights.z;
+		sand_pbr=textureGrad(sand_orm,sand_uv,sand_dx,sand_dy).rgb;
+		sand_gradient=planar_gradient(textureGrad(sand_normal,sand_uv,sand_dx,sand_dy).rg,normal_strengths.z)*weights.z;
+	}
+	vec3 grass_color=vec3(0.0);
+	vec3 grass_pbr=vec3(0.0);
+	vec2 grass_gradient=vec2(0.0);
+	if (!terrain_sparse_layers || weights.w!=0.0) {
+		grass_color=textureGrad(grass_albedo,grass_uv,grass_dx,grass_dy).rgb*grass_tint.rgb*weights.w;
+		grass_pbr=textureGrad(grass_orm,grass_uv,grass_dx,grass_dy).rgb;
+		grass_gradient=planar_gradient(textureGrad(grass_normal,grass_uv,grass_dx,grass_dy).rg,normal_strengths.w)*weights.w;
+	}
+	vec3 color=soil_color+rock_color+sand_color+grass_color;
 	float occlusion = dot(weights, vec4(soil_pbr.r, rock_pbr.r, sand_pbr.r, grass_pbr.r));
 	float roughness = dot(weights, vec4(soil_pbr.g, rock_pbr.g, sand_pbr.g, grass_pbr.g) * roughness_factors);
 	float metal = dot(weights, vec4(soil_pbr.b, rock_pbr.b, sand_pbr.b, grass_pbr.b) * metallic_factors);
-	vec2 gradient = planar_gradient(textureGrad(soil_normal, soil_uv, soil_dx, soil_dy).rg, normal_strengths.x) * weights.x
-		+ planar_gradient(textureGrad(rock_normal, rock_uv, rock_dx, rock_dy).rg, normal_strengths.y) * weights.y
-		+ planar_gradient(textureGrad(sand_normal, sand_uv, sand_dx, sand_dy).rg, normal_strengths.z) * weights.z
-		+ planar_gradient(textureGrad(grass_normal, grass_uv, grass_dx, grass_dy).rg, normal_strengths.w) * weights.w;
+	vec2 gradient=soil_gradient+rock_gradient+sand_gradient+grass_gradient;
 	vec3 base_normal = normalize(terrain_relief_normal);
 	vec3 world_gradient = vec3(gradient.x, 0.0, gradient.y);
 	world_gradient -= base_normal * dot(base_normal, world_gradient);
@@ -190,7 +215,7 @@ void fragment() {
 		float pad_guard=smoothstep(1.0,5.0,length(max(abs(p)-vec2(10.0,13.0),vec2(0.0))));
 		vec3 leaf;
 		float decay;
-		vec4 litter=litter_fragment(p,footprint,habitat*inside*pad_guard,base_normal.y,leaf,decay);
+		vec4 litter=litter_fragment(p,footprint,habitat*inside*pad_guard,base_normal.y,length(VERTEX),leaf,decay);
 		vec3 humus=mix(vec3(0.075,0.049,0.026),vec3(0.035,0.025,0.014),decay);
 		vec3 twig=vec3(0.20,0.12,0.065);
 		float organic=max(litter.x,max(litter.y,litter.z));
@@ -203,7 +228,7 @@ void fragment() {
 		vec3 n=normalize(NORMAL),r1=cross(vy,n),r2=cross(n,vx);
 		float det=dot(vx,r1);
 		float hx=dFdx(litter.w),hy=dFdy(litter.w);
-		if (abs(det)>1e-12) {
+		if (abs(det)>1e-12 && (!organic_detail_lod || abs(hx)+abs(hy)>0.0)) {
 			vec3 g=(r1*hx+r2*hy)/det;
 			NORMAL=normalize(n-g*min(1.0,0.35/max(length(g),0.00001)));
 		}

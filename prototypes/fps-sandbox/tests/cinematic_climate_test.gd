@@ -110,9 +110,12 @@ func _run()->void:
 	details.add_child(excluded)
 	check(c.attach_rocks(details) and c.state().rock_nodes==1 and excluded.material_override==steel,"Only named rock batches substituted")
 	var local:=node.material_override as ShaderMaterial
+	check(local.get_shader_parameter("organic_detail_lod") in [null,false],"Rock shader LOD opt-in only")
+	local.set_shader_parameter("organic_detail_lod",true)
 	var receivers:=Climate.Receivers.new()
 	check(receivers.attach(stage,details),"Native rock has continuous receiver")
 	var variant:=node.material_override as ShaderMaterial
+	check(variant.get_shader_parameter("organic_detail_lod")==true and receivers._variants[steel].get_shader_parameter("organic_detail_lod") in [null,false],"Rock shader LOD copied, steel excluded")
 	c.publish_rocks(receivers,true)
 	c.seed(0.7,0.8)
 	c.publish(receivers,false)

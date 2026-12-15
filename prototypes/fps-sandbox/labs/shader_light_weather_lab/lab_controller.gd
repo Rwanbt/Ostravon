@@ -32,6 +32,8 @@ var _terrain:MeshInstance3D
 var _base_material:ShaderMaterial
 var _base_uniforms:Dictionary={}
 var _litter_texture:Texture2D
+var _organic_detail_lod:=false
+var _terrain_sparse_layers:=false
 
 func start(scene:Node3D)->bool:
 	if not is_instance_valid(scene) or not scene.landscape_ready: return false
@@ -99,6 +101,7 @@ func _apply(data:Dictionary,previous:Dictionary)->bool:
 	if not _apply_clouds(data,previous): return false
 	if not _apply_lighting(data): return false
 	_apply_terrain(data)
+	_publish_organic_detail_lod()
 	return true
 
 func _apply_clouds(data:Dictionary,previous:Dictionary)->bool:
@@ -141,9 +144,33 @@ func _apply_terrain(data:Dictionary)->void:
 		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
 	for material in materials:
 		for key in values: material.set_shader_parameter(key,values[key])
+		material.set_shader_parameter("organic_detail_lod",_organic_detail_lod and _litter_texture!=null)
+		material.set_shader_parameter("terrain_sparse_layers",_terrain_sparse_layers)
 		material.set_shader_parameter("litter_enabled",data.vegetation and _litter_texture!=null)
 		material.set_shader_parameter("litter_senescence",data.vegetation_senescence)
 		if _litter_texture!=null: material.set_shader_parameter("litter_field",_litter_texture)
+
+## Internal A/B switch; not a new saved-profile field. Keep native and
+## continuous receiver copies synchronized, including after a mode change.
+func set_organic_detail_lod(enabled:bool)->void:
+	_organic_detail_lod=enabled and RenderingServer.get_current_rendering_method()=="forward_plus" and _litter_texture!=null
+	_publish_organic_detail_lod()
+
+func _publish_organic_detail_lod()->void:
+	if not is_instance_valid(_scene) or not is_instance_valid(_terrain): return
+	var materials:Array[ShaderMaterial]=[_base_material]
+	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
+	for mat in vegetation._materials.values()+climate._rock_materials.values():
+		materials.append(mat)
+		if _scene.cloud_receivers._variants.has(mat): materials.append(_scene.cloud_receivers._variants[mat])
+	for mat in materials:
+		if mat.get_shader_parameter("organic_detail_lod")!=_organic_detail_lod: mat.set_shader_parameter("organic_detail_lod",_organic_detail_lod)
+
+func set_terrain_sparse_layers(enabled:bool)->void:
+	_terrain_sparse_layers=enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+	if not is_instance_valid(_terrain): return
+	for mat in [_base_material,_terrain.material_override]:
+		if mat is ShaderMaterial: mat.set_shader_parameter("terrain_sparse_layers",_terrain_sparse_layers)
 
 func _manual_soil(data:Dictionary)->float:
 	return float(_scene.cinematic.state().profile.wetness) if data.weather_wetness else float(data.wetness)
@@ -266,6 +293,8 @@ func _publish_ripples()->void:
 		material.set_shader_parameter("puddle_ripple_rate",ripples.rate)
 
 func restore()->void:
+	set_organic_detail_lod(false)
+	set_terrain_sparse_layers(false)
 	adaptive.stop()
 	adaptive_values.clear()
 	rain.stop()
