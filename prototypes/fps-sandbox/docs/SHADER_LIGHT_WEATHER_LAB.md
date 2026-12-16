@@ -173,3 +173,7 @@ En Forward+, les lots détaillés du paysage changent automatiquement de maillag
 ### C8.5b — Candidats d'optimisation des matériaux
 
 Le laboratoire Forward+ dispose de deux contrôles internes de comparaison : `set_organic_detail_lod()` (fondu des microdétails à distance) et `set_terrain_sparse_layers()` (évite les lectures des couches de poids exactement nul). Les deux restent désactivés par défaut, car les gains GPU ne sont pas stables. Aucun nouveau champ de profil et aucune réduction automatique du détail. Le LOD géométrique de C8.5a reste actif. Voir les rapports C8.5b pour les mesures, le protocole et la limite VSync.
+
+### C8.5c — Diagnostic des coûts GPU
+
+Le banc de développement `tests/cinematic_render_cost_probe.gd` compare des ablations réversibles sur un profil météo figé à trois échelles internes 3D. Argument utilisateur supplémentaire `shadows` : banc ciblé sur les casters et distances d'ombre à 1080p nominal. Rapports JSON avec mesures brutes GPU, mémoire et dérive des références. Aucun changement de profil ou de réglage de rendu par défaut. Voir C8.5c pour les limites de mesure et les priorités d'optimisation.
