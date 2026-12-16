@@ -2,6 +2,8 @@ extends RefCounted
 ## A phase-independent optical opacity tile. Rebuild only for sun/coverage changes.
 const SHADER=preload("res://systems/lighting/cinematic_cloud_projection.gdshader")
 const SIZE:=512
+## Emitted only after the front texture and matching sun/coverage are published.
+signal published
 var _viewports:Array[SubViewport]=[]
 var _materials:Array[ShaderMaterial]=[]
 var _rects:Array[ColorRect]=[]
@@ -115,6 +117,7 @@ func _finish_frame()->void:
 			_begin_job()
 		else:
 			RenderingServer.frame_post_draw.disconnect(_finish_frame)
+		published.emit()
 
 func texture()->Texture2D:
 	return _viewports[_front].get_texture() if _ready and active() else null

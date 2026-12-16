@@ -253,19 +253,25 @@ func _sync_projection()->void:
 			if _terrain_material!=null: _terrain_material.set_shader_parameter("cloud_projection",null)
 			projection.stop()
 		if not projection.active():
+			if not projection.published.is_connected(_publish_projection): projection.published.connect(_publish_projection)
 			projection.start(_parent,_active_texture(),_volume_texture,period_m(),base_m(),thickness_m(),shape_mode>=3,shape_mode==4)
 		projection.update(_sun.global_basis.z.normalized(),_coverage)
 	else:
 		if _native_enabled: native_shadow.set_projection(null)
 		if _terrain_material!=null: _terrain_material.set_shader_parameter("cloud_projection",null)
 		projection.stop()
+	_publish_projection()
+
+## Publish coherent bake immediately, even when the director is frozen.
+## No rebake, no simulation advance, and no render readback.
+func _publish_projection()->void:
+	if not active: return
 	var map:=projection.texture()
 	if _native_enabled: native_shadow.set_projection(map,projection.published_sun())
 	if _terrain_material!=null:
-		_terrain_material.set_shader_parameter("cloud_cached_projection",map!=null)
-		_terrain_material.set_shader_parameter("cloud_projection",map)
-		_terrain_material.set_shader_parameter("cloud_projection_sun",projection.published_sun())
-		_terrain_material.set_shader_parameter("cloud_base_m",base_m())
+		for pair in [["cloud_cached_projection",map!=null],["cloud_projection",map],["cloud_projection_sun",projection.published_sun()],["cloud_base_m",base_m()]]:
+			if _terrain_material.get_shader_parameter(pair[0])!=pair[1]:
+				_terrain_material.set_shader_parameter(pair[0],pair[1])
 
 func attach_native(terrain_height:Callable,center:Vector2)->bool:
 	if not active: return false
@@ -331,6 +337,7 @@ func stop()->void:
 	if not active: return
 	restore_physical()
 	native_shadow.stop()
+	if projection.published.is_connected(_publish_projection): projection.published.disconnect(_publish_projection)
 	projection.stop()
 	_native_enabled=false
 	_restore_terrain()

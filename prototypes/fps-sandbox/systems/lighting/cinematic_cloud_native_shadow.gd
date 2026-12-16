@@ -27,6 +27,7 @@ var _sculpted := false
 var _atmospheric := false
 var _cached := false
 var _projection_texture:Texture2D
+var _projection_sun:=Vector3.ZERO
 var _soft_projection:=false
 
 func set_soft_projection(enabled:bool)->void:
@@ -35,7 +36,9 @@ func set_soft_projection(enabled:bool)->void:
 
 func set_projection(texture:Texture2D, baked_sun:Vector3=Vector3.ZERO)->bool:
 	if not is_instance_valid(_group): return false
-	_material.set_shader_parameter("cloud_projection_sun",baked_sun)
+	if _projection_sun!=baked_sun:
+		_projection_sun=baked_sun
+		_material.set_shader_parameter("cloud_projection_sun",baked_sun)
 	if texture==_projection_texture: return true
 	_projection_texture=texture
 	_cached=texture!=null
@@ -198,6 +201,7 @@ func stop() -> void:
 	_atmospheric = false
 	_cached = false
 	_projection_texture = null
+	_projection_sun = Vector3.ZERO
 	_coverage = 0.0
 	_phase = Vector2.ZERO
 	_sun_direction = Vector3.UP

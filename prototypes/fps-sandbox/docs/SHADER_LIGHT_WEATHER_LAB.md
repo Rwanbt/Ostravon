@@ -177,3 +177,7 @@ Le laboratoire Forward+ dispose de deux contrôles internes de comparaison : `se
 ### C8.5c — Diagnostic des coûts GPU
 
 Le banc de développement `tests/cinematic_render_cost_probe.gd` compare des ablations réversibles sur un profil météo figé à trois échelles internes 3D. Argument utilisateur supplémentaire `shadows` : banc ciblé sur les casters et distances d'ombre à 1080p nominal. Rapports JSON avec mesures brutes GPU, mémoire et dérive des références. Aucun changement de profil ou de réglage de rendu par défaut. Voir C8.5c pour les limites de mesure et les priorités d'optimisation.
+
+### C8.5d — Cache optique publié sans attendre la météo
+
+La fin de cuisson transmet immédiatement la texture de projection aux adaptateurs natif et terrain, même lorsque le directeur est figé. La référence du banc de coût vérifie le cache effectivement attaché avant chronométrage. L'argument `cache` compare le repli direct, le cache et le candidat UV au vertex (fixture de test, non actif dans le runtime). Aucun nouveau réglage utilisateur. Les mesures historiques C8.5c sont à distinguer du régime stabilisé C8.5d.

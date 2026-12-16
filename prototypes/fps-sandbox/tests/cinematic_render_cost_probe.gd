@@ -27,6 +27,12 @@ var _shadow_modes:Dictionary={}
 var _shadow_distance:float
 var _cloud_casters:Node3D
 var _cloud_casters_visible:bool
+var _cost_native:RefCounted
+var _projection:Texture2D
+var _baked_sun:Vector3
+var _cache_test:=false
+var _cache_experiment:ShaderMaterial
+const CACHED_VERTEX_EXPERIMENT=preload("res://tests/fixtures/cinematic_cloud_cached_vertex_experiment.gdshader")
 const SHADOW_MODES:=["vegetation_shadows","rock_shadows","cloud_proxy_shadows","shadow_range_75","shadow_range_55"]
 
 func _configure(mode:String)->void:
@@ -42,6 +48,11 @@ func _configure(mode:String)->void:
 	for node in _rocks: node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if mode=="rock_shadows" else _shadow_modes[node]
 	if is_instance_valid(_cloud_casters): _cloud_casters.visible=_cloud_casters_visible and mode!="cloud_proxy_shadows"
 	_scene.sun.directional_shadow_max_distance=75.0 if mode=="shadow_range_75" else (55.0 if mode=="shadow_range_55" else _shadow_distance)
+	if _cache_test:
+		_cache_experiment.set_shader_parameter("cloud_cached_projection",mode!="live_projection")
+		_cache_experiment.set_shader_parameter("cloud_projection",_projection)
+		_cache_experiment.set_shader_parameter("cloud_projection_sun",_baked_sun)
+		_cache_experiment.set_shader_parameter("cloud_cached_vertex_uv",mode=="cached_vertex")
 
 func _measure(mode:String)->Dictionary:
 	_configure(mode)
@@ -75,10 +86,11 @@ func _measure(mode:String)->Dictionary:
 
 func _run()->void:
 	var args:=OS.get_cmdline_user_args()
-	if args.size() not in [1,2] or (args.size()==2 and args[1]!="shadows") or RegEx.create_from_string("^res://[.]godot/render-cost-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+	if args.size() not in [1,2] or (args.size()==2 and args[1] not in ["shadows","cache"]) or RegEx.create_from_string("^res://[.]godot/render-cost-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
 		quit(1)
 		return
-	var shadow_only:=args.size()==2
+	var shadow_only:=args.size()==2 and args[1]=="shadows"
+	_cache_test=args.size()==2 and args[1]=="cache"
 	output=args[0]
 	if DirAccess.dir_exists_absolute(output) or DirAccess.make_dir_absolute(output)!=OK:
 		quit(1)
@@ -148,6 +160,28 @@ func _run()->void:
 	scene.cinematic.tick(20.0,camera.global_position)
 	c.tick(0.0)
 	c.vegetation_lod.update(camera.global_position,10000)
+	# The optical bake completes asynchronously. Do not time a direct
+	# fallback while claiming to measure the cached path.
+	var clouds=scene.cinematic.clouds
+	_cost_native=clouds.native_shadow
+	for i in 120:
+		if clouds.projection.state().ready and not clouds.projection.state().pending and _cost_native.state().cached_projection: break
+		await RenderingServer.frame_post_draw
+	check(clouds.projection.state().ready and not clouds.projection.state().pending and _cost_native.state().cached_projection,"Completed bake automatically published while director frozen")
+	_projection=clouds.projection.texture()
+	_baked_sun=clouds.projection.published_sun()
+	if _projection==null or not _cost_native.state().cached_projection:
+		quit(1)
+		return
+	check(_cost_native._material.get_shader_parameter("cloud_projection")==_projection and _cost_native._material.get_shader_parameter("cloud_projection_sun")==_baked_sun,"Native uses coherent published texture and sun")
+	if _cache_test:
+		# Retain the rejected vertex variant only in the comparison fixture.
+		_cache_experiment=ShaderMaterial.new()
+		_cache_experiment.shader=CACHED_VERTEX_EXPERIMENT
+		for uniform in _cost_native._material.shader.get_shader_uniform_list():
+			var value:Variant=_cost_native._material.get_shader_parameter(uniform.name)
+			if value!=null: _cache_experiment.set_shader_parameter(uniform.name,value)
+		for tile in _cost_native._group.get_children(): tile.material_override=_cache_experiment
 	_terrain=c._terrain
 	_original=_terrain.material_override
 	_simple.albedo_color=Color(0.32,0.28,0.20)
@@ -185,15 +219,16 @@ func _run()->void:
 		var ref_image:=root.get_texture().get_image()
 		check(ref_image.save_png(output.path_join("reference_%d.png"%nominal.y))==OK,"Reference capture")
 		var comparisons:Array[Dictionary]=[]
-		var order:=SHADOW_MODES.duplicate() if shadow_only else MODES.duplicate()
+		var order: Array = ["live_projection","cached_vertex","cloud_proxy_shadows"] if _cache_test else (SHADOW_MODES.duplicate() if shadow_only else MODES.duplicate())
 		if scale==1.5 and not shadow_only: order.reverse()
 		for mode in order:
 			var off:=await _measure(mode)
 			var visual:Dictionary={}
-			if shadow_only:
+			if shadow_only or _cache_test:
 				var ablated_image:=root.get_texture().get_image()
-				check(ablated_image.save_png(output.path_join(mode+".png"))==OK,"Shadow ablation capture")
+				check(ablated_image.save_png(output.path_join("%d_%s.png"%[nominal.y,mode]))==OK,"Shadow ablation capture")
 				visual={"changed_fraction":difference(ref_image,ablated_image)}
+				if mode=="cached_vertex": check(visual.changed_fraction<0.005,"Cached vertex UV preserves shadow image")
 			var after:=await _measure("reference")
 			var bracket:=Stats.bracket(ref.gpu.p50_ms,off.gpu.p50_ms,after.gpu.p50_ms)
 			check(not bracket.is_empty(),"Valid paired measurement")
@@ -214,11 +249,13 @@ func _run()->void:
 		if partial!=null:
 			partial.store_string(JSON.stringify(rows,"\t"))
 			partial.close()
+	if _cache_test:
+		for tile in _cost_native._group.get_children(): tile.material_override=_cost_native._material
 	var report:=FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	if report==null:
 		quit(1)
 		return
-	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"device":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"samples_per_case":SAMPLES,"warmup_frames":WARMUP,"fps_cap":60,"reference_profile":data,"shadow_only":shadow_only,"reference_shadow_distance":_shadow_distance,"empty_memory":empty,"rows":rows},"\t"))
+	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"device":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"samples_per_case":SAMPLES,"warmup_frames":WARMUP,"fps_cap":60,"reference_profile":data,"shadow_only":shadow_only,"cache_test":_cache_test,"projection_state":clouds.projection.state(),"native_cached":_cost_native.state().cached_projection,"reference_shadow_distance":_shadow_distance,"empty_memory":empty,"rows":rows},"\t"))
 	report.close()
 	print("RENDER COST: %d passed, %d failed"%[checks-failures,failures])
 	quit(0 if failures==0 else 1)
