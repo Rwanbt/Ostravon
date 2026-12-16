@@ -10,7 +10,9 @@ extends RefCounted
 
 const SCHEMA_VERSION: int = 1
 const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "small_floor",
-	"wall", "half_wall", "workbench"]
+	"wall", "half_wall", "workbench", "door_frame", "window_wall", "stair"]
+const CATEGORIES: Array[String] = ["foundations", "structure", "walls", "openings",
+	"floors", "access", "furniture"]
 const PRIMITIVES: Array[String] = ["box", "cylinder"]
 const ORIGINS: Array[String] = ["bottom_center"]
 const ID_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
@@ -84,6 +86,14 @@ func ids() -> Array[String]:
 
 func size() -> int:
 	return _profiles.size()
+
+
+func profiles_in_category(category_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for profile_id: String in _order:
+		if str(_profiles[profile_id].get("category", "")) == category_id:
+			result.append(profile_id)
+	return result
 
 
 func settings() -> Dictionary:
@@ -160,6 +170,8 @@ func _validate_profile(entry: Dictionary) -> String:
 		return "%s: missing display_name" % label
 	if not entry.get("role") is String or not ROLES.has(entry["role"]):
 		return "%s: unknown role" % label
+	if not entry.get("category") is String or not CATEGORIES.has(entry["category"]):
+		return "%s: unknown category" % label
 	if not _is_vector3(entry.get("base_size")) or _vector3(entry["base_size"]).x <= 0.0 \
 			or _vector3(entry["base_size"]).y <= 0.0 or _vector3(entry["base_size"]).z <= 0.0:
 		return "%s: base_size must be three positive numbers" % label
@@ -190,6 +202,14 @@ func _validate_profile(entry: Dictionary) -> String:
 			return "%s: rotation_step_degrees must divide 360" % label
 	if entry.has("grid_step_m") and (not _is_number(entry["grid_step_m"]) or float(entry["grid_step_m"]) <= 0.0):
 		return "%s: grid_step_m must be positive" % label
+	if entry.has("collision_boxes"):
+		var boxes_error := _validate_collision_boxes(entry["collision_boxes"])
+		if not boxes_error.is_empty():
+			return "%s: %s" % [label, boxes_error]
+	if entry.has("opening"):
+		var opening_error := _validate_opening(entry["opening"], _vector3(entry["base_size"]))
+		if not opening_error.is_empty():
+			return "%s: %s" % [label, opening_error]
 	if not entry.get("anchors") is Array or (entry["anchors"] as Array).is_empty():
 		return "%s: anchors must be a non-empty array" % label
 	var anchor_ids: Dictionary[String, bool] = {}
@@ -221,6 +241,38 @@ func _validate_requirements(raw: Variant) -> String:
 	return ""
 
 
+func _validate_collision_boxes(raw: Variant) -> String:
+	if not raw is Array or (raw as Array).is_empty():
+		return "collision_boxes must be a non-empty array"
+	for item: Variant in raw:
+		if not item is Dictionary:
+			return "collision box must be an object"
+		var box: Dictionary = item
+		if not _is_vector3(box.get("center")) or not _is_vector3(box.get("size")):
+			return "collision box center and size must be three numbers"
+		var size := _vector3(box["size"])
+		if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+			return "collision box size must be positive"
+	return ""
+
+
+func _validate_opening(raw: Variant, base_size: Vector3) -> String:
+	if not raw is Dictionary:
+		return "opening must be an object"
+	var opening: Dictionary = raw
+	for key: String in ["width", "height", "sill"]:
+		if not _is_number(opening.get(key)):
+			return "opening.%s must be a number" % key
+	var width := float(opening["width"])
+	var height := float(opening["height"])
+	var sill := float(opening["sill"])
+	if width <= 0.0 or height <= 0.0 or sill < 0.0:
+		return "opening dimensions must be positive"
+	if width > base_size.x + 0.001 or sill + height > base_size.y + 0.001:
+		return "opening must fit inside base_size"
+	return ""
+
+
 func _validate_anchor(anchor: Dictionary) -> String:
 	var id: Variant = anchor.get("id")
 	if not id is String or not _valid_id(id):
@@ -238,6 +290,13 @@ func _validate_anchor(anchor: Dictionary) -> String:
 		var tangent := _vector3(anchor["tangent"])
 		if tangent.length() < 0.01:
 			return "anchor %s tangent must not be zero" % id
+	if anchor.has("span"):
+		var span: Variant = anchor["span"]
+		if not span is Array or (span as Array).size() != 2 \
+				or not _is_vector3((span as Array)[0]) or not _is_vector3((span as Array)[1]):
+			return "anchor %s span must be two 3D points" % id
+		if _vector3((span as Array)[0]).is_equal_approx(_vector3((span as Array)[1])):
+			return "anchor %s span must not be zero length" % id
 	if not anchor.get("accepts") is Array or (anchor["accepts"] as Array).is_empty():
 		return "anchor %s accepts must be a non-empty array" % id
 	for role: Variant in anchor["accepts"]:

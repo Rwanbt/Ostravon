@@ -50,10 +50,11 @@ func _run() -> void:
 func _check_profiles_and_validation() -> void:
 	var catalog := Catalog.new()
 	_expect(catalog.load_file(PROFILES_PATH) == OK, "P0.1.1 profiles load")
-	_expect(catalog.size() == 9, "Nine modular profiles load")
+	_expect(catalog.size() == 12, "P0.1.2 catalog keeps the nine P0.1.1 profiles and adds three")
 	var expected_ids := ["foundation", "floor", "small_floor", "wall", "half_wall",
 		"post", "beam_1m", "beam_2m", "workbench"]
-	_expect(catalog.ids() == expected_ids, "Profile order exposes the nine modular entries")
+	_expect(catalog.ids().slice(0, 9) == expected_ids,
+		"P0.1.1 profile order is preserved as the catalog prefix")
 	var expected_sizes := {
 		"foundation": Vector3(2.0, 0.3, 2.0),
 		"floor": Vector3(2.0, 0.14, 2.0),
@@ -425,8 +426,8 @@ func _check_lab_scene() -> void:
 	_expect(hud_text.contains("Accrochage intelligent") and hud_text.contains("Rotation")
 		and hud_text.contains("Démontage visé"),
 		"HUD exposes mode, rotation and dismantle target without resource costs")
-	_expect(hud_text.contains("P0.1.1") and not hud_text.contains("Ressources disponibles"),
-		"P0.1.1 HUD stays focused on assembly and contains no P0.2-A1 resource display")
+	_expect(hud_text.contains("P0.1.2") and not hud_text.contains("Ressources disponibles"),
+		"Construction HUD stays focused on assembly and contains no P0.2-A1 resource display")
 	var rects := scene.find_children("*", "ColorRect", true, false)
 	_expect(rects.size() >= 2, "Central reticle bars exist in the Construction Lab HUD")
 	var snap_marker: MeshInstance3D = scene.get("_snap_marker") as MeshInstance3D

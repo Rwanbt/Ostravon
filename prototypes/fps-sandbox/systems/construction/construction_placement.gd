@@ -1,13 +1,14 @@
 class_name ConstructionPlacement
 extends RefCounted
 
-## Pure placement solver shared by the three P0.1.1 modes.
+## Pure placement solver shared by the three placement modes.
 ##
-## SMART searches compatible anchors near the aimed hit; GRID aligns ground
-## placement to a local grid derived from an existing foundation/floor; FREE
-## disables snapping while keeping the profile and collision restrictions. No
-## physics query lives here: the caller supplies the aim hit and checks the
-## returned transform for collision.
+## SMART searches compatible anchors near the aimed hit, including direct hits
+## on an anchor's rim/end span; GRID aligns ground placement to a local grid
+## derived from an existing foundation/floor; FREE disables snapping while
+## keeping the profile and collision restrictions. No physics query lives here:
+## the caller supplies the aim hit and checks the returned transform for
+## collision.
 
 const OK := "OK"
 const NO_TARGET := "NO_TARGET"
@@ -27,8 +28,15 @@ const MODES: Array[String] = [MODE_SMART, MODE_GRID, MODE_FREE]
 # between two close sockets while the aim point moves a few millimetres.
 const ANCHOR_HYSTERESIS := 0.35
 # Angles above this threshold are on the struck face; grazing hits fall back to
-# refusing rather than snapping through the piece.
+# refusing rather than snapping through the piece, unless the hit lands directly
+# on a declared anchor rim/end span.
 const MIN_FACE_ALIGNMENT := 0.25
+const SPAN_HIT_RADIUS := 0.35
+const SUPPORT_ROLES: Array[String] = ["foundation", "floor", "small_floor"]
+const CANDIDATE_NORMAL_ALIGNMENT := 0.9
+const SUPPORT_ORIENTATION_WEIGHT := 4.0
+const POST_FALLBACK_HORIZONTAL_RANGE := 0.6
+const POST_FALLBACK_VERTICAL_RANGE := 2.75
 
 
 static func resolve(
@@ -220,16 +228,42 @@ static func _resolve_anchor(
 		var local_normal := _to_vector3(anchor.get("normal", [])).normalized()
 		var world_pos: Vector3 = target_origin * local_pos
 		var world_normal := (target_origin.basis * local_normal).normalized()
-		if world_normal.dot(hit_normal) < MIN_FACE_ALIGNMENT:
+		var span_distance := INF
+		if anchor.has("span"):
+			span_distance = _distance_to_world_span(hit_point, anchor["span"], target_origin)
+		var face_aligned := world_normal.dot(hit_normal) >= MIN_FACE_ALIGNMENT
+		var direct_hit := span_distance <= SPAN_HIT_RADIUS
+		if not face_aligned and not direct_hit:
 			continue
+		var candidate_distance := hit_point.distance_to(world_pos)
+		if anchor.has("span"):
+			candidate_distance = minf(candidate_distance, span_distance)
 		compatible.append({
 			"id": str(anchor["id"]),
 			"anchor": anchor,
 			"position": world_pos,
 			"normal": world_normal,
-			"distance": hit_point.distance_to(world_pos),
+			"distance": candidate_distance,
 			"index": compatible.size(),
 		})
+	var fallback_used := false
+	if compatible.is_empty() and candidate_role == "post":
+		var fallback := _fallback_post_anchor(catalog, state, hit_point)
+		if not fallback.is_empty():
+			target_uid = int(fallback["target_uid"])
+			target_piece = state.piece(target_uid)
+			target_profile = catalog.profile(str(target_piece.get("profile_id", "")))
+			target_origin = target_piece["transform"]
+			target_role = str(target_profile.get("role", ""))
+			compatible.append({
+				"id": str(fallback["id"]),
+				"anchor": fallback["anchor"],
+				"position": fallback["position"],
+				"normal": fallback["normal"],
+				"distance": float(fallback["distance"]),
+				"index": 0,
+			})
+			fallback_used = true
 	if compatible.is_empty():
 		failure["reason"] = NO_COMPATIBLE_ANCHOR
 		return failure
@@ -244,11 +278,14 @@ static func _resolve_anchor(
 	var selected := _select_candidate(catalog, in_range, target_uid, options)
 	var chosen := in_range[selected]
 	var target_anchor: Dictionary = chosen["anchor"]
-	var candidate_anchor := _pick_candidate_anchor(profile, target_role, chosen["normal"])
-	if candidate_anchor.is_empty():
+	var candidate_options := _candidate_anchor_options(profile, target_role,
+		chosen["normal"])
+	if candidate_options.is_empty():
 		failure["reason"] = NO_COMPATIBLE_ANCHOR
 		return failure
 	var target_position: Vector3 = chosen["position"]
+	var candidate_anchor := _choose_candidate_anchor(catalog, state, candidate_options,
+		target_anchor, target_origin.basis, target_position, chosen["normal"])
 	var aligned_basis := _aligned_basis(target_anchor, target_origin.basis,
 		candidate_anchor, chosen["normal"])
 	var candidate_pos := _to_vector3(candidate_anchor.get("position", []))
@@ -270,6 +307,8 @@ static func _resolve_anchor(
 	failure["snap_distance"] = float(chosen["distance"])
 	failure["candidate_count"] = in_range.size()
 	failure["candidate_index"] = selected
+	failure["candidate_anchor_count"] = candidate_options.size()
+	failure["fallback_anchor"] = fallback_used
 	failure["rotation_steps"] = normalized
 	failure["rotation_total_steps"] = steps
 	failure["yaw_degrees"] = float(normalized) * step_degrees
@@ -363,22 +402,128 @@ static func grid_frame_for(catalog: ConstructionCatalog, state: ConstructionStat
 	return {"origin": Vector3.ZERO, "yaw": 0.0, "source_uid": 0}
 
 
-static func _pick_candidate_anchor(profile: Dictionary, target_role: String,
-		target_normal: Vector3) -> Dictionary:
-	var opposing := -target_normal
-	var best: Dictionary = {}
+static func _candidate_anchor_options(profile: Dictionary, target_role: String,
+		target_normal: Vector3) -> Array[Dictionary]:
+	var opposing := -target_normal.normalized()
 	var best_score := -INF
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
 		if not _accepts(anchor, target_role):
 			continue
-		var normal := _to_vector3(anchor.get("normal", [])).normalized()
-		var score := normal.dot(opposing)
-		# Deterministic tie-break: the first declared anchor wins.
+		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
+		if score > best_score:
+			best_score = score
+	var result: Array[Dictionary] = []
+	if best_score < CANDIDATE_NORMAL_ALIGNMENT:
+		return result
+	for raw: Variant in profile.get("anchors", []):
+		var anchor: Dictionary = raw
+		if not _accepts(anchor, target_role):
+			continue
+		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
+		if score >= best_score - 0.001:
+			result.append(anchor)
+	return result
+
+
+static func _choose_candidate_anchor(catalog: ConstructionCatalog, state: ConstructionState,
+		options: Array[Dictionary], target_anchor: Dictionary, target_basis: Basis,
+		target_position: Vector3, target_normal_world: Vector3) -> Dictionary:
+	if options.size() == 1:
+		return options[0]
+	var best: Dictionary = options[0]
+	var best_score := -INF
+	for option: Dictionary in options:
+		var basis := _aligned_basis(target_anchor, target_basis, option,
+			target_normal_world)
+		var origin := target_position - basis * _to_vector3(option.get("position", []))
+		var score := _support_alignment_score(catalog, state, origin, basis)
 		if score > best_score + 0.0001:
 			best_score = score
-			best = anchor
+			best = option
 	return best
+
+
+static func _support_alignment_score(catalog: ConstructionCatalog, state: ConstructionState,
+		origin: Vector3, basis: Basis) -> float:
+	var basis_x := Vector3(basis.x.x, 0.0, basis.x.z)
+	if basis_x.length_squared() < 0.0001:
+		basis_x = Vector3.RIGHT
+	basis_x = basis_x.normalized()
+	var found := false
+	var best := 0.0
+	for piece: Dictionary in state.pieces():
+		var piece_transform: Transform3D = piece["transform"]
+		if piece_transform.origin.y >= origin.y - 0.1:
+			continue
+		var profile := catalog.profile(str(piece.get("profile_id", "")))
+		if not SUPPORT_ROLES.has(str(profile.get("role", ""))):
+			continue
+		var support_x := Vector3(piece_transform.basis.x.x, 0.0,
+			piece_transform.basis.x.z).normalized()
+		var orientation_match := absf(basis_x.dot(support_x))
+		var dx := origin.x - piece_transform.origin.x
+		var dz := origin.z - piece_transform.origin.z
+		var score := orientation_match * SUPPORT_ORIENTATION_WEIGHT - sqrt(dx * dx + dz * dz)
+		if not found or score > best:
+			best = score
+			found = true
+	return best if found else 0.0
+
+
+static func _fallback_post_anchor(catalog: ConstructionCatalog, state: ConstructionState,
+		hit_point: Vector3) -> Dictionary:
+	var best: Dictionary = {}
+	var best_horizontal := INF
+	var best_3d := INF
+	for piece: Dictionary in state.pieces():
+		var profile := catalog.profile(str(piece.get("profile_id", "")))
+		if not SUPPORT_ROLES.has(str(profile.get("role", ""))):
+			continue
+		var piece_transform: Transform3D = piece["transform"]
+		for raw: Variant in profile.get("anchors", []):
+			var anchor: Dictionary = raw
+			if not _accepts(anchor, "post"):
+				continue
+			var world_pos: Vector3 = piece_transform * _to_vector3(anchor.get("position", []))
+			var world_normal: Vector3 = (piece_transform.basis
+				* _to_vector3(anchor.get("normal", [])).normalized()).normalized()
+			if world_normal.y < 0.5:
+				continue
+			if world_pos.y > hit_point.y + 0.05:
+				continue
+			var vertical := hit_point.y - world_pos.y
+			if vertical > POST_FALLBACK_VERTICAL_RANGE:
+				continue
+			var dx := hit_point.x - world_pos.x
+			var dz := hit_point.z - world_pos.z
+			var horizontal := sqrt(dx * dx + dz * dz)
+			if horizontal > POST_FALLBACK_HORIZONTAL_RANGE:
+				continue
+			var distance_3d := hit_point.distance_to(world_pos)
+			if horizontal < best_horizontal - 0.0001 \
+					or (is_equal_approx(horizontal, best_horizontal) and distance_3d < best_3d):
+				best_horizontal = horizontal
+				best_3d = distance_3d
+				best = {
+					"target_uid": int(piece.get("uid", 0)),
+					"id": str(anchor["id"]),
+					"anchor": anchor,
+					"position": world_pos,
+					"normal": world_normal,
+					"distance": horizontal,
+				}
+	return best
+
+
+static func _distance_to_world_span(point: Vector3, raw_span: Variant,
+		target_origin: Transform3D) -> float:
+	if not raw_span is Array or (raw_span as Array).size() != 2:
+		return INF
+	var start: Vector3 = target_origin * _to_vector3((raw_span as Array)[0])
+	var end: Vector3 = target_origin * _to_vector3((raw_span as Array)[1])
+	var closest := Geometry3D.get_closest_point_to_segment(point, start, end)
+	return point.distance_to(closest)
 
 
 static func _nearest_anchor(a: Dictionary, b: Dictionary) -> bool:

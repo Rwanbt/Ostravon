@@ -12,9 +12,14 @@ const PIECES_COLLISION_LAYER: int = ConstructionLayers.CONSTRUCTIONS
 const QUERY_MASK: int = WORLD_COLLISION_LAYER | PIECES_COLLISION_LAYER
 const COLLISION_SHRINK_MARGIN: float = 0.02
 # Modular joints (wall corners, post/wall and beam/post overlaps) interpenetrate
-# slightly; only non-joint piece overlaps remain placement collisions.
-const SHELL_ROLES: Array[String] = ["post", "wall", "half_wall", "beam"]
+# slightly. The allowance is bounded below by overlap extents/volume so free
+# placement cannot bury two structural shells inside each other.
+const SHELL_ROLES: Array[String] = ["post", "wall", "half_wall", "beam", "door_frame", "window_wall"]
 const SUPPORT_ROLES: Array[String] = ["foundation", "floor", "small_floor"]
+const JOINT_AXIS_TOLERANCE: float = 0.26
+const POST_SUPPORT_EDGE_TOLERANCE: float = 0.16
+const POST_SUPPORT_MAX_VOLUME: float = 0.02
+const SHELL_JOINT_MAX_VOLUME: float = 0.08
 const GROUND_SIZE := Vector3(30.0, 0.2, 30.0)
 # Obstacles sit at the edge of the build area so the central 2 m / 1 m modular
 # platform stays free for assembly tests.
@@ -143,41 +148,101 @@ func placement_block_reason(profile: Dictionary, candidate: Transform3D) -> Stri
 		if collider == null:
 			continue
 		var existing_profile := catalog.profile(str(collider.get_meta("profile_id", "")))
-		if not _joint_overlap_allowed(candidate_role, str(existing_profile.get("role", ""))):
+		var existing_transform := Transform3D.IDENTITY
+		if collider is Node3D:
+			existing_transform = (collider as Node3D).global_transform
+		if not _joint_overlap_allowed(candidate_role, str(existing_profile.get("role", "")),
+				profile, candidate, existing_profile, existing_transform):
 			return ConstructionPlacement.COLLISION
 	return ""
 
 
-func _joint_overlap_allowed(candidate_role: String, existing_role: String) -> bool:
-	if SHELL_ROLES.has(candidate_role) and SHELL_ROLES.has(existing_role):
-		return true
-	if candidate_role == "post" and SUPPORT_ROLES.has(existing_role):
-		return true
-	if existing_role == "post" and SUPPORT_ROLES.has(candidate_role):
-		return true
-	return false
+func _joint_overlap_allowed(candidate_role: String, existing_role: String,
+		candidate_profile: Dictionary, candidate_transform: Transform3D,
+		existing_profile: Dictionary, existing_transform: Transform3D) -> bool:
+	var post_support := (candidate_role == "post" and SUPPORT_ROLES.has(existing_role)) \
+		or (existing_role == "post" and SUPPORT_ROLES.has(candidate_role))
+	if not post_support and (not SHELL_ROLES.has(candidate_role) or not SHELL_ROLES.has(existing_role)):
+		return false
+	var extents := _aabb_overlap_extents(candidate_profile, candidate_transform,
+		existing_profile, existing_transform)
+	if post_support:
+		var min_horizontal := minf(extents.x, extents.z)
+		var volume := extents.x * extents.y * extents.z
+		return min_horizontal <= POST_SUPPORT_EDGE_TOLERANCE and volume <= POST_SUPPORT_MAX_VOLUME
+	if candidate_role == "beam" or existing_role == "beam":
+		return extents.x <= JOINT_AXIS_TOLERANCE and extents.y <= JOINT_AXIS_TOLERANCE \
+			and extents.z <= JOINT_AXIS_TOLERANCE
+	if candidate_role == "post" and existing_role == "post":
+		return false
+	var large_axes := 0
+	for extent: float in [extents.x, extents.y, extents.z]:
+		if extent > JOINT_AXIS_TOLERANCE:
+			large_axes += 1
+	var volume := extents.x * extents.y * extents.z
+	return large_axes <= 1 and volume <= SHELL_JOINT_MAX_VOLUME
+
+
+func _aabb_overlap_extents(first_profile: Dictionary, first_transform: Transform3D,
+		second_profile: Dictionary, second_transform: Transform3D) -> Vector3:
+	var first_box := _profile_aabb(first_profile, first_transform)
+	var second_box := _profile_aabb(second_profile, second_transform)
+	var overlap_min := Vector3(
+		maxf(first_box.position.x, second_box.position.x),
+		maxf(first_box.position.y, second_box.position.y),
+		maxf(first_box.position.z, second_box.position.z)
+	)
+	var first_end := first_box.position + first_box.size
+	var second_end := second_box.position + second_box.size
+	var overlap_max := Vector3(
+		minf(first_end.x, second_end.x),
+		minf(first_end.y, second_end.y),
+		minf(first_end.z, second_end.z)
+	)
+	return Vector3(
+		maxf(0.0, overlap_max.x - overlap_min.x),
+		maxf(0.0, overlap_max.y - overlap_min.y),
+		maxf(0.0, overlap_max.z - overlap_min.z)
+	)
+
+
+func _profile_aabb(profile: Dictionary, transform_value: Transform3D) -> AABB:
+	var size := ConstructionPieceFactory.profile_size(profile)
+	var half_x := size.x * 0.5
+	var half_z := size.z * 0.5
+	var minimum := Vector3(INF, INF, INF)
+	var maximum := Vector3(-INF, -INF, -INF)
+	for x: float in [-half_x, half_x]:
+		for y: float in [0.0, size.y]:
+			for z: float in [-half_z, half_z]:
+				var point := transform_value * Vector3(x, y, z)
+				minimum = minimum.min(point)
+				maximum = maximum.max(point)
+	return AABB(minimum, maximum - minimum)
 
 
 func _overlap_hits(space: PhysicsDirectSpaceState3D, profile: Dictionary,
 		candidate: Transform3D, mask: int) -> Array[Dictionary]:
-	var size := ConstructionPieceFactory.profile_size(profile)
-	# Shrinking separates legitimate face contact from a real interpenetration.
-	var queried_size := Vector3(
-		maxf(0.02, size.x - COLLISION_SHRINK_MARGIN * 2.0),
-		maxf(0.02, size.y - COLLISION_SHRINK_MARGIN * 2.0),
-		maxf(0.02, size.z - COLLISION_SHRINK_MARGIN * 2.0)
-	)
-	var shape := BoxShape3D.new()
-	shape.size = queried_size
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.transform = Transform3D(candidate.basis, candidate * Vector3(0.0, size.y * 0.5, 0.0))
-	query.collision_mask = mask
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
 	var hits: Array[Dictionary] = []
-	for result: Dictionary in space.intersect_shape(query, 16):
-		hits.append(result)
+	for box: Dictionary in ConstructionPieceFactory.collision_boxes(profile):
+		var box_size: Vector3 = box["size"]
+		# Shrinking separates legitimate face contact from a real interpenetration.
+		var queried_size := Vector3(
+			maxf(0.02, box_size.x - COLLISION_SHRINK_MARGIN * 2.0),
+			maxf(0.02, box_size.y - COLLISION_SHRINK_MARGIN * 2.0),
+			maxf(0.02, box_size.z - COLLISION_SHRINK_MARGIN * 2.0)
+		)
+		var shape := BoxShape3D.new()
+		shape.size = queried_size
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape
+		query.transform = Transform3D(candidate.basis,
+			candidate * (box["center"] as Vector3))
+		query.collision_mask = mask
+		query.collide_with_bodies = true
+		query.collide_with_areas = false
+		for result: Dictionary in space.intersect_shape(query, 16):
+			hits.append(result)
 	return hits
 
 

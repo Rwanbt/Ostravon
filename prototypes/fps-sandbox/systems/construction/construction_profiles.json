@@ -52,7 +52,8 @@
           ],
           "accepts": [
             "floor",
-            "workbench"
+            "workbench",
+            "stair"
           ]
         },
         {
@@ -157,7 +158,21 @@
             0
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -0.93
+            ],
+            [
+              1.0,
+              0.3,
+              -0.93
+            ]
           ]
         },
         {
@@ -178,7 +193,21 @@
             0
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              0.93
+            ],
+            [
+              1.0,
+              0.3,
+              0.93
+            ]
           ]
         },
         {
@@ -199,7 +228,21 @@
             1
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              0.93,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -220,7 +263,21 @@
             1
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -242,6 +299,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -0.93
+            ],
+            [
+              0.0,
+              0.3,
+              -0.93
+            ]
           ]
         },
         {
@@ -263,6 +332,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              0.93
+            ],
+            [
+              0.0,
+              0.3,
+              0.93
+            ]
           ]
         },
         {
@@ -284,6 +365,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.3,
+              -0.93
+            ],
+            [
+              1.0,
+              0.3,
+              -0.93
+            ]
           ]
         },
         {
@@ -305,6 +398,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.3,
+              0.93
+            ],
+            [
+              1.0,
+              0.3,
+              0.93
+            ]
           ]
         },
         {
@@ -326,6 +431,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              0.93,
+              0.3,
+              0.0
+            ]
           ]
         },
         {
@@ -347,6 +464,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.3,
+              0.0
+            ]
           ]
         },
         {
@@ -368,6 +497,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              0.0
+            ],
+            [
+              0.93,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -389,6 +530,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              0.0
+            ],
+            [
+              -0.93,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -599,6 +752,18 @@
           ],
           "accepts": [
             "foundation"
+          ],
+          "span": [
+            [
+              1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              1.0,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -620,6 +785,18 @@
           ],
           "accepts": [
             "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              -1.0,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -641,6 +818,18 @@
           ],
           "accepts": [
             "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              1.0
+            ],
+            [
+              1.0,
+              0.3,
+              1.0
+            ]
           ]
         },
         {
@@ -662,9 +851,22 @@
           ],
           "accepts": [
             "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              1.0,
+              0.3,
+              -1.0
+            ]
           ]
         }
-      ]
+      ],
+      "category": "foundations"
     },
     {
       "id": "floor",
@@ -730,7 +932,8 @@
             0
           ],
           "accepts": [
-            "workbench"
+            "workbench",
+            "stair"
           ]
         },
         {
@@ -835,7 +1038,21 @@
             0
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -0.93
+            ],
+            [
+              1.0,
+              0.14,
+              -0.93
+            ]
           ]
         },
         {
@@ -856,7 +1073,21 @@
             0
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              0.93
+            ],
+            [
+              1.0,
+              0.14,
+              0.93
+            ]
           ]
         },
         {
@@ -877,7 +1108,21 @@
             1
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              0.93,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -898,7 +1143,21 @@
             1
           ],
           "accepts": [
-            "wall"
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -920,6 +1179,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -0.93
+            ],
+            [
+              0.0,
+              0.14,
+              -0.93
+            ]
           ]
         },
         {
@@ -941,6 +1212,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              0.93
+            ],
+            [
+              0.0,
+              0.14,
+              0.93
+            ]
           ]
         },
         {
@@ -962,6 +1245,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.14,
+              -0.93
+            ],
+            [
+              1.0,
+              0.14,
+              -0.93
+            ]
           ]
         },
         {
@@ -983,6 +1278,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.14,
+              0.93
+            ],
+            [
+              1.0,
+              0.14,
+              0.93
+            ]
           ]
         },
         {
@@ -1004,6 +1311,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              0.93,
+              0.14,
+              0.0
+            ]
           ]
         },
         {
@@ -1025,6 +1344,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.14,
+              0.0
+            ]
           ]
         },
         {
@@ -1046,6 +1377,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              0.0
+            ],
+            [
+              0.93,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -1067,6 +1410,18 @@
           ],
           "accepts": [
             "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              0.0
+            ],
+            [
+              -0.93,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -1278,6 +1633,18 @@
           "accepts": [
             "floor",
             "small_floor"
+          ],
+          "span": [
+            [
+              1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              1.0,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -1300,6 +1667,18 @@
           "accepts": [
             "floor",
             "small_floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              -1.0,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -1322,6 +1701,18 @@
           "accepts": [
             "floor",
             "small_floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              1.0
+            ],
+            [
+              1.0,
+              0.14,
+              1.0
+            ]
           ]
         },
         {
@@ -1344,9 +1735,286 @@
           "accepts": [
             "floor",
             "small_floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              1.0,
+              0.14,
+              -1.0
+            ]
+          ]
+        },
+        {
+          "id": "support_n",
+          "position": [
+            0.0,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_s",
+          "position": [
+            0.0,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_e",
+          "position": [
+            0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_w",
+          "position": [
+            -0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_beam_n",
+          "position": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_s",
+          "position": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_e",
+          "position": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_w",
+          "position": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_nw",
+          "position": [
+            -1.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_ne",
+          "position": [
+            1.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_sw",
+          "position": [
+            -1.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_se",
+          "position": [
+            1.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
           ]
         }
-      ]
+      ],
+      "category": "floors"
     },
     {
       "id": "small_floor",
@@ -1437,6 +2105,18 @@
           "accepts": [
             "small_floor",
             "floor"
+          ],
+          "span": [
+            [
+              0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              0.5,
+              0.14,
+              0.5
+            ]
           ]
         },
         {
@@ -1459,6 +2139,18 @@
           "accepts": [
             "small_floor",
             "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              -0.5,
+              0.14,
+              0.5
+            ]
           ]
         },
         {
@@ -1481,6 +2173,18 @@
           "accepts": [
             "small_floor",
             "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              0.5
+            ],
+            [
+              0.5,
+              0.14,
+              0.5
+            ]
           ]
         },
         {
@@ -1503,6 +2207,18 @@
           "accepts": [
             "small_floor",
             "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              0.5,
+              0.14,
+              -0.5
+            ]
           ]
         },
         {
@@ -1673,7 +2389,8 @@
             "post"
           ]
         }
-      ]
+      ],
+      "category": "floors"
     },
     {
       "id": "wall",
@@ -1740,7 +2457,21 @@
           ],
           "accepts": [
             "wall",
-            "half_wall"
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
           ]
         },
         {
@@ -1762,10 +2493,58 @@
           ],
           "accepts": [
             "wall",
-            "half_wall"
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
           ]
         }
-      ]
+      ],
+      "category": "walls"
     },
     {
       "id": "half_wall",
@@ -1833,7 +2612,21 @@
           ],
           "accepts": [
             "wall",
-            "half_wall"
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.5,
+              0.0,
+              0.0
+            ],
+            [
+              0.5,
+              2.5,
+              0.0
+            ]
           ]
         },
         {
@@ -1855,10 +2648,58 @@
           ],
           "accepts": [
             "wall",
-            "half_wall"
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.0,
+              0.0
+            ],
+            [
+              -0.5,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              2.5,
+              0.0
+            ],
+            [
+              0.5,
+              2.5,
+              0.0
+            ]
           ]
         }
-      ]
+      ],
+      "category": "walls"
     },
     {
       "id": "post",
@@ -1926,7 +2767,8 @@
             0
           ],
           "accepts": [
-            "post"
+            "post",
+            "floor"
           ]
         },
         {
@@ -2013,7 +2855,8 @@
             "beam"
           ]
         }
-      ]
+      ],
+      "category": "structure"
     },
     {
       "id": "beam_1m",
@@ -2080,8 +2923,42 @@
           "accepts": [
             "post"
           ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.22,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.22,
+              0.0
+            ],
+            [
+              0.5,
+              0.22,
+              0.0
+            ]
+          ]
         }
-      ]
+      ],
+      "category": "structure"
     },
     {
       "id": "beam_2m",
@@ -2148,8 +3025,42 @@
           "accepts": [
             "post"
           ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.22,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.22,
+              0.0
+            ],
+            [
+              1.0,
+              0.22,
+              0.0
+            ]
+          ]
         }
-      ]
+      ],
+      "category": "structure"
     },
     {
       "id": "workbench",
@@ -2197,6 +3108,584 @@
             "foundation",
             "floor",
             "small_floor"
+          ]
+        }
+      ],
+      "category": "furniture"
+    },
+    {
+      "id": "door_frame",
+      "display_name": "Encadrement de porte",
+      "role": "door_frame",
+      "category": "openings",
+      "base_size": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#b08a60",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 3
+        }
+      ],
+      "build_seconds": 0.9,
+      "health_max": 90,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "opening": {
+        "width": 0.9,
+        "height": 2.1,
+        "sill": 0.0
+      },
+      "collision_boxes": [
+        {
+          "center": [
+            -0.725,
+            1.25,
+            0.0
+          ],
+          "size": [
+            0.55,
+            2.5,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.725,
+            1.25,
+            0.0
+          ],
+          "size": [
+            0.55,
+            2.5,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            2.3,
+            0.0
+          ],
+          "size": [
+            0.9,
+            0.4,
+            0.14
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window_wall",
+      "display_name": "Mur fenêtre",
+      "role": "window_wall",
+      "category": "openings",
+      "base_size": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#b59065",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 3
+        }
+      ],
+      "build_seconds": 0.9,
+      "health_max": 100,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "opening": {
+        "width": 1.0,
+        "height": 1.0,
+        "sill": 0.9
+      },
+      "collision_boxes": [
+        {
+          "center": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "size": [
+            2.0,
+            0.9,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            2.2,
+            0.0
+          ],
+          "size": [
+            2.0,
+            0.6,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            -0.75,
+            1.4,
+            0.0
+          ],
+          "size": [
+            0.5,
+            1.0,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.75,
+            1.4,
+            0.0
+          ],
+          "size": [
+            0.5,
+            1.0,
+            0.14
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "display_name": "Escalier provisoire",
+      "role": "stair",
+      "category": "access",
+      "base_size": [
+        2.0,
+        2.5,
+        2.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": true,
+      "primitive": "box",
+      "color": "#987657",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 4
+        }
+      ],
+      "build_seconds": 1.0,
+      "health_max": 90,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "collision_boxes": [
+        {
+          "center": [
+            0.0,
+            0.125,
+            -0.9
+          ],
+          "size": [
+            2.0,
+            0.25,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.25,
+            -0.7
+          ],
+          "size": [
+            2.0,
+            0.5,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.375,
+            -0.5
+          ],
+          "size": [
+            2.0,
+            0.75,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.5,
+            -0.29999999999999993
+          ],
+          "size": [
+            2.0,
+            1.0,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.625,
+            -0.09999999999999998
+          ],
+          "size": [
+            2.0,
+            1.25,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.75,
+            0.10000000000000009
+          ],
+          "size": [
+            2.0,
+            1.5,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.875,
+            0.30000000000000004
+          ],
+          "size": [
+            2.0,
+            1.75,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ],
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.125,
+            0.7000000000000002
+          ],
+          "size": [
+            2.0,
+            2.25,
+            0.2
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.25,
+            0.9000000000000001
+          ],
+          "size": [
+            2.0,
+            2.5,
+            0.2
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
           ]
         }
       ]

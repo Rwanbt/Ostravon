@@ -59,7 +59,7 @@ func _run() -> void:
 
 
 func _check_catalog() -> void:
-	_expect(_catalog.size() == 9, "Nine P0.1.1 construction profiles load")
+	_expect(_catalog.size() == 12, "Twelve P0.1.2 construction profiles load")
 	for profile_id: String in ["foundation", "floor", "small_floor", "wall", "half_wall",
 			"post", "beam_1m", "beam_2m", "workbench"]:
 		_expect(_catalog.contains(profile_id), "Profile exists: %s" % profile_id)

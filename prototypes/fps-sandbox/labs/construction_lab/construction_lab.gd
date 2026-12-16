@@ -1,10 +1,11 @@
 extends Node3D
 
-## Autonomous Construction Lab (P0.1.1).
+## Autonomous Construction Lab (P0.1.2).
 ##
 ## Not referenced by the main menu, First Playable or any shared scene. It
 ## evaluates the shared placement solver in three modes (smart anchor, magnetic
-## grid, free placement), modular snapping, rotation, collision validation,
+## grid, free placement), direct edge/end snapping, multi-level support,
+## openings/stairs, the construction radial menu, collision validation,
 ## dismantling highlight and visual feedback before any shared integration.
 
 const PROFILES_PATH := "res://systems/construction/construction_profiles.json"
@@ -43,6 +44,7 @@ var _rig: Node3D
 var _camera: Camera3D
 var _hud: RichTextLabel
 var _status: Label
+var _radial: ConstructionRadial
 var _preview: Node3D
 var _preview_profile_id: String = ""
 var _preview_valid: bool = false
@@ -131,6 +133,8 @@ func _apply_look() -> void:
 
 func _process(delta: float) -> void:
 	if _catalog == null or _world == null:
+		return
+	if _radial != null and _radial.is_open():
 		return
 	_move_camera(delta)
 	_update_hover()
@@ -256,6 +260,9 @@ func _update_grid_visual() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _catalog == null:
 		return
+	if _radial != null and _radial.is_open():
+		_radial.handle_input(event)
+		return
 	if event is InputEventMouseMotion and _mouse_captured:
 		var motion := event as InputEventMouseMotion
 		_yaw -= motion.relative.x * MOUSE_SENSITIVITY
@@ -288,6 +295,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_mouse_captured(not _mouse_captured)
 			KEY_M:
 				_cycle_mode()
+			KEY_B:
+				_toggle_radial()
 			KEY_R:
 				_rotate(-1 if key.shift_pressed else 1)
 			KEY_TAB:
@@ -327,6 +336,27 @@ func _dismantle_aimed() -> void:
 		_hovered_uid = 0
 	else:
 		_last_action = "Démontage refusé : %s." % _reason_label(str(result.get("reason", "")))
+
+
+func _toggle_radial() -> void:
+	if _radial == null:
+		return
+	if _radial.is_open():
+		_radial.cancel_menu()
+		return
+	_anchor_cycle = 0
+	_radial.open_menu(_current_profile_id())
+	_last_action = "Menu radial."
+
+
+func _on_radial_piece_selected(profile_id: String) -> void:
+	if _catalog == null:
+		return
+	var index := _catalog.ids().find(profile_id)
+	if index < 0:
+		return
+	_select_profile(index)
+	_last_action = "Pièce : %s." % str(_catalog.profile(profile_id).get("display_name", profile_id))
 
 
 func _cycle_mode() -> void:
@@ -402,7 +432,7 @@ func _build_hud() -> void:
 	add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(14.0, 14.0)
-	panel.custom_minimum_size = Vector2(570.0, 0.0)
+	panel.custom_minimum_size = Vector2(560.0, 0.0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.04, 0.05, 0.06, 0.68)
 	style.set_content_margin_all(10.0)
@@ -416,13 +446,20 @@ func _build_hud() -> void:
 	_hud.bbcode_enabled = true
 	_hud.fit_content = true
 	_hud.scroll_active = false
-	_hud.custom_minimum_size = Vector2(550.0, 0.0)
+	_hud.custom_minimum_size = Vector2(540.0, 0.0)
 	_hud.add_theme_font_size_override("normal_font_size", 13)
 	column.add_child(_hud)
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 13)
 	column.add_child(_status)
 	_build_reticle(layer)
+	_radial = ConstructionRadial.new()
+	_radial.name = "ConstructionRadial"
+	layer.add_child(_radial)
+	var radial_error := _radial.configure(_catalog)
+	if radial_error != OK:
+		push_error("ConstructionRadial configuration failed: %d" % radial_error)
+	_radial.piece_selected.connect(_on_radial_piece_selected)
 
 
 func _build_reticle(layer: CanvasLayer) -> void:
@@ -461,14 +498,7 @@ func _update_hud_error(message: String) -> void:
 func _update_hud() -> void:
 	if _hud == null:
 		return
-	var ids := _catalog.ids()
 	var selected := _current_profile_id()
-	var names: Array[String] = []
-	for index in ids.size():
-		var label := "[%d] %s" % [index + 1, _catalog.profile(ids[index])["display_name"]]
-		if ids[index] == selected:
-			label = "[color=#ffd27f][b]%s[/b][/color]" % label
-		names.append(label)
 	var valid := bool(_last_solution.get("ok", false))
 	var reason := _reason_label(str(_last_solution.get("reason", "")))
 	var profile := _catalog.profile(selected)
@@ -496,16 +526,15 @@ func _update_hud() -> void:
 		var piece := _state.piece(_hovered_uid)
 		var piece_name := str(_catalog.profile(str(piece.get("profile_id", ""))).get("display_name", "pièce"))
 		dismantle_target = "uid %d — %s" % [_hovered_uid, piece_name]
+	var piece_name := str(profile.get("display_name", selected))
 	_hud.text = "\n".join([
-		"[b]Ostravon — Construction Lab (P0.1.1)[/b]",
-		"Mode : [b]%s[/b] (M)   Rotation : %d° (pas %d°, R / molette)" % [
-			str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees],
-		"Pièce : [b]%s[/b]   Pièces posées : %d" % [selected, _state.piece_count()],
-		"Choix : " + "  ".join(names),
-		"Cible : %s" % target,
-		"Démontage visé : %s" % dismantle_target,
+		"[b]Ostravon — Construction Lab (P0.1.2)[/b]",
+		"Pièce : [b]%s[/b]  ·  Mode : [b]%s[/b] (M)  ·  Rotation : %d° (pas %d°, R)  ·  Posées : %d" % [
+			piece_name, str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees,
+			_state.piece_count()],
+		"Cible : %s  ·  Démontage visé : %s" % [target, dismantle_target],
 		"Dernière action : %s" % _last_action,
-		"[color=#9fb3c8]ZQSD/WASD vol · Espace/Ctrl vertical · Maj rapide · M mode · Tab ancre · R rotation · clic G poser · clic D démonter · Échap souris[/color]",
+		"[color=#9fb3c8]B menu radial · 1–9 pièces · Tab ancre · clic G poser · clic D démonter · ZQSD vol · Espace/Ctrl vertical · Échap souris[/color]",
 	])
 	_status.text = "PLACEMENT VALIDE" if valid else "PLACEMENT INVALIDE : %s" % reason
 	_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.5) if valid else Color(1.0, 0.4, 0.35))

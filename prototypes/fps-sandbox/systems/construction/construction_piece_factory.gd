@@ -5,7 +5,9 @@ extends RefCounted
 ##
 ## The domain never calls this factory. A profile may reference an existing
 ## GLB; when that path is absent or fails to load, the factory builds the
-## provisional primitive described by `primitive` and `base_size`.
+## P0.1.2 primitive wood kit from reused plank/log assets and existing wood
+## textures. Logical dimensions, anchors and collision boxes stay owned by the
+## profile document.
 
 const PIECES_COLLISION_LAYER: int = ConstructionLayers.CONSTRUCTIONS
 const PREVIEW_COLLISION_LAYER: int = ConstructionLayers.PREVIEW
@@ -15,6 +17,20 @@ const PREVIEW_INVALID_COLOR := Color(0.88, 0.34, 0.30, PREVIEW_ALPHA)
 const HIGHLIGHT_COLOR := Color(0.95, 0.82, 0.30, 0.38)
 const FALLBACK_COLOR := Color(0.72, 0.55, 0.38)
 
+const WOOD_PLANK_MODEL := "res://assets/environment/construction/ostravon-pine-plank.glb"
+const WOOD_LOG_MODEL := "res://assets/environment/forestry/ostravon-pine-log.glb"
+const WOOD_TEXTURE_PATH := "res://assets/objects/ostravon-workbench-primitive-v01_Wood_Weathered_Color.jpg"
+const WOOD_PLANK_LENGTH := 2.0
+const WOOD_PLANK_THICKNESS := 0.044
+const WOOD_PLANK_WIDTH := 0.182
+const WOOD_LOG_LENGTH := 2.0
+const WOOD_LOG_DIAMETER_Y := 0.253
+const WOOD_LOG_DIAMETER_Z := 0.252
+const PLANK_ASSET_TAG := "ostravon-pine-plank"
+const LOG_ASSET_TAG := "ostravon-pine-log"
+const WOOD_BASE_COLOR := Color(0.78, 0.66, 0.50)
+const JOIST_WIDTH := 0.12
+
 
 static func build_body(profile: Dictionary) -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -22,15 +38,34 @@ static func build_body(profile: Dictionary) -> StaticBody3D:
 	body.collision_mask = 0
 	body.set_meta("profile_id", str(profile.get("id", "")))
 	body.add_child(build_visual(profile))
-	var size := profile_size(profile)
-	var collider := CollisionShape3D.new()
-	collider.name = "Collider"
-	var shape := BoxShape3D.new()
-	shape.size = size
-	collider.shape = shape
-	collider.position = Vector3(0.0, size.y * 0.5, 0.0)
-	body.add_child(collider)
+	var boxes := collision_boxes(profile)
+	for index in range(boxes.size()):
+		var box: Dictionary = boxes[index]
+		var collider := CollisionShape3D.new()
+		collider.name = "Collider" if index == 0 else "Collider_%d" % (index + 1)
+		var shape := BoxShape3D.new()
+		shape.size = box["size"]
+		collider.shape = shape
+		collider.position = box["center"]
+		body.add_child(collider)
 	return body
+
+
+static func collision_boxes(profile: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var raw: Variant = profile.get("collision_boxes", [])
+	if raw is Array and not (raw as Array).is_empty():
+		for item: Variant in raw:
+			if item is Dictionary:
+				var box: Dictionary = item
+				result.append({
+					"center": _to_vector3(box.get("center", []), Vector3.ZERO),
+					"size": _to_vector3(box.get("size", []), Vector3.ONE * 0.1),
+				})
+		return result
+	var size := profile_size(profile)
+	result.append({"center": Vector3(0.0, size.y * 0.5, 0.0), "size": size})
+	return result
 
 
 static func build_visual(profile: Dictionary) -> Node3D:
@@ -44,30 +79,179 @@ static func build_visual(profile: Dictionary) -> Node3D:
 				return instance as Node3D
 			if instance != null:
 				instance.free()
+	return _build_wood_kit(profile)
+
+
+static func _build_wood_kit(profile: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Visual"
+	var role := str(profile.get("role", ""))
 	var size := profile_size(profile)
+	var material := _wood_material()
+	match role:
+		"foundation":
+			_build_foundation_kit(root, size, material)
+		"floor", "small_floor":
+			_build_floor_kit(root, size, material)
+		"wall", "half_wall":
+			_build_plank_wall_kit(root, size, material)
+		"door_frame", "window_wall":
+			_build_opening_kit(root, profile, size, material)
+		"post":
+			_build_post_kit(root, size, material)
+		"beam":
+			_build_beam_kit(root, size, material)
+		"stair":
+			_build_stair_kit(root, profile, size, material)
+		_:
+			_add_wood_box(root, size, Vector3(0.0, size.y * 0.5, 0.0), material)
+	return root
+
+
+static func _build_foundation_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+	var base_height := maxf(0.05, size.y - WOOD_PLANK_THICKNESS)
+	_add_wood_box(root, Vector3(size.x, base_height, size.z),
+		Vector3(0.0, base_height * 0.5, 0.0), material)
+	_add_plank_deck(root, size.x, size.z, size.y, material)
+
+
+static func _build_floor_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+	var deck_bottom := maxf(0.02, size.y - WOOD_PLANK_THICKNESS)
+	var joist_count := 3 if size.x > 1.2 else 2
+	for index in range(joist_count):
+		var ratio := 0.0 if joist_count == 1 else float(index) / float(joist_count - 1)
+		var x := lerpf(-size.x * 0.36, size.x * 0.36, ratio)
+		_add_wood_box(root, Vector3(JOIST_WIDTH, deck_bottom, size.z * 0.96),
+			Vector3(x, deck_bottom * 0.5, 0.0), material)
+	_add_plank_deck(root, size.x, size.z, size.y, material)
+
+
+static func _add_plank_deck(root: Node3D, width: float, depth: float, top_y: float,
+		material: StandardMaterial3D) -> void:
+	var count := maxi(1, int(round(depth / WOOD_PLANK_WIDTH)))
+	var plank_depth := depth / float(count)
+	var scale_z := plank_depth / WOOD_PLANK_WIDTH
+	var center_y := top_y - WOOD_PLANK_THICKNESS * 0.5
+	for index in range(count):
+		var z := -depth * 0.5 + (float(index) + 0.5) * plank_depth
+		_add_plank(root, Vector3(0.0, center_y, z),
+			Vector3(width / WOOD_PLANK_LENGTH, 1.0, scale_z), material,
+			Transform3D.IDENTITY)
+
+
+static func _build_plank_wall_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+	var rows := maxi(1, int(round(size.y / WOOD_PLANK_WIDTH)))
+	var board_height := size.y / float(rows)
+	var core_thickness := maxf(0.02, size.z - WOOD_PLANK_THICKNESS * 2.0 - 0.01)
+	_add_wood_box(root, Vector3(maxf(0.05, size.x - 0.06), maxf(0.05, size.y - 0.06),
+		core_thickness), Vector3(0.0, size.y * 0.5, 0.0), material)
+	var face_offset := size.z * 0.5 - WOOD_PLANK_THICKNESS * 0.5
+	for layer in [-1.0, 1.0]:
+		for row in range(rows):
+			var y := (float(row) + 0.5) * board_height
+			_add_plank(root, Vector3(0.0, y, layer * face_offset),
+				Vector3(size.x / WOOD_PLANK_LENGTH, 1.0, board_height / WOOD_PLANK_WIDTH),
+				material, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+
+
+static func _build_opening_kit(root: Node3D, profile: Dictionary, _size: Vector3,
+		material: StandardMaterial3D) -> void:
+	for box: Dictionary in collision_boxes(profile):
+		_add_wood_box(root, box["size"], box["center"], material)
+
+
+static func _build_post_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+	var scale := Vector3(size.y / WOOD_LOG_LENGTH, size.x / WOOD_LOG_DIAMETER_Y,
+		size.z / WOOD_LOG_DIAMETER_Z)
+	var center := Vector3(0.0, size.y * 0.5, 0.0)
+	var rotation := Basis(Vector3.BACK, PI * 0.5)
+	if not _add_log(root, center, scale, rotation, material):
+		_add_wood_box(root, size, center, material)
+
+
+static func _build_beam_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+	var scale := Vector3(size.x / WOOD_LOG_LENGTH, size.y / WOOD_LOG_DIAMETER_Y,
+		size.z / WOOD_LOG_DIAMETER_Z)
+	var center := Vector3(0.0, size.y * 0.5, 0.0)
+	if not _add_log(root, center, scale, Basis.IDENTITY, material):
+		_add_wood_box(root, size, center, material)
+
+
+static func _build_stair_kit(root: Node3D, profile: Dictionary, _size: Vector3,
+		material: StandardMaterial3D) -> void:
+	for box: Dictionary in collision_boxes(profile):
+		_add_wood_box(root, box["size"], box["center"], material)
+
+
+static func _add_wood_box(root: Node3D, size: Vector3, center: Vector3,
+		material: StandardMaterial3D) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = "ProvisionalMesh"
-	if str(profile.get("primitive", "box")) == "cylinder":
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = minf(size.x, size.z) * 0.5
-		cylinder.bottom_radius = minf(size.x, size.z) * 0.5
-		cylinder.height = size.y
-		cylinder.radial_segments = 12
-		cylinder.rings = 1
-		mesh_instance.mesh = cylinder
-	else:
-		var box := BoxMesh.new()
-		box.size = size
-		mesh_instance.mesh = box
-	mesh_instance.position = Vector3(0.0, size.y * 0.5, 0.0)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.from_string(str(profile.get("color", "")), FALLBACK_COLOR)
-	material.roughness = 0.9
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_instance.mesh = box
+	mesh_instance.position = center
 	mesh_instance.material_override = material
 	root.add_child(mesh_instance)
-	return root
+	return mesh_instance
+
+
+static func _add_plank(root: Node3D, center: Vector3, scale: Vector3,
+		material: StandardMaterial3D, extra_transform: Transform3D) -> void:
+	var local_basis := extra_transform.basis * Basis.from_scale(scale)
+	var transform_value := Transform3D(local_basis, center + extra_transform.origin)
+	var node := _instantiate_asset(root, WOOD_PLANK_MODEL, PLANK_ASSET_TAG, transform_value)
+	if node == null:
+		var fallback_size := Vector3(WOOD_PLANK_LENGTH * scale.x, WOOD_PLANK_THICKNESS * scale.y,
+			WOOD_PLANK_WIDTH * scale.z)
+		_add_wood_box(root, fallback_size, center, material)
+
+
+static func _add_log(root: Node3D, center: Vector3, scale: Vector3, rotation: Basis,
+		material: StandardMaterial3D) -> bool:
+	var basis := rotation * Basis.from_scale(scale)
+	var node := _instantiate_asset(root, WOOD_LOG_MODEL, LOG_ASSET_TAG,
+		Transform3D(basis, center))
+	if node != null:
+		return true
+	var fallback_size := Vector3(WOOD_LOG_LENGTH * scale.x, WOOD_LOG_DIAMETER_Y * scale.y,
+		WOOD_LOG_DIAMETER_Z * scale.z)
+	_add_wood_box(root, fallback_size, center, material)
+	return false
+
+
+static func _instantiate_asset(root: Node3D, path: String, asset_tag: String,
+		transform_value: Transform3D) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return null
+	var instance := packed.instantiate()
+	if not instance is Node3D:
+		if instance != null:
+			instance.free()
+		return null
+	var node := instance as Node3D
+	node.transform = transform_value
+	node.set_meta("kit_asset", asset_tag)
+	root.add_child(node)
+	return node
+
+
+static func _wood_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = WOOD_BASE_COLOR
+	if ResourceLoader.exists(WOOD_TEXTURE_PATH):
+		var texture := load(WOOD_TEXTURE_PATH) as Texture2D
+		if texture != null:
+			material.albedo_texture = texture
+			material.uv1_triplanar = true
+			material.uv1_scale = Vector3(1.0, 1.0, 1.0)
+			material.albedo_color = Color.WHITE
+	material.roughness = 0.88
+	material.metallic = 0.0
+	return material
 
 
 static func build_preview(profile: Dictionary) -> Node3D:
@@ -108,10 +292,13 @@ static func uses_model(profile: Dictionary) -> bool:
 
 
 static func profile_size(profile: Dictionary) -> Vector3:
-	var raw: Variant = profile.get("base_size", [])
-	if not raw is Array or (raw as Array).size() != 3:
-		return Vector3.ONE * 0.1
-	var values: Array = raw
+	return _to_vector3(profile.get("base_size", []), Vector3.ONE * 0.1)
+
+
+static func _to_vector3(value: Variant, fallback: Vector3) -> Vector3:
+	if not value is Array or (value as Array).size() != 3:
+		return fallback
+	var values: Array = value
 	return Vector3(float(values[0]), float(values[1]), float(values[2]))
 
 
