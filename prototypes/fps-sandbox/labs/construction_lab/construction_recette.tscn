@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://labs/construction_lab/construction_lab.gd" id="1"]
 [ext_resource type="Script" path="res://labs/construction_lab/construction_world.gd" id="2"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -12,6 +14,13 @@ ambient_light_energy = 0.6
 
 [node name="ConstructionLab" type="Node3D"]
 script = ExtResource("1")
+prebuilt_cabin = true
+start_in_fps = true
+player_spawn = Vector3(2, 0, -3.8)
+player_spawn_yaw_degrees = 180.0
+free_camera_start = Vector3(-4.5, 4.8, -5)
+free_camera_yaw_degrees = -145.0
+free_camera_pitch_degrees = -19.0
 
 [node name="World" type="Node3D" parent="."]
 script = ExtResource("2")
@@ -24,28 +33,25 @@ transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.6
 shadow_enabled = true
 
 [node name="CameraRig" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 4.8, -5)
 
 [node name="Camera" type="Camera3D" parent="CameraRig"]
 current = true
 fov = 70.0
 
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, -3.8)
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("4_input")
+
 [node name="ZoneReguliere" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 9)
 
 [node name="Label" type="Label3D" parent="ZoneReguliere"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-text = "Structure régulière — accrochage / grille"
-font_size = 32
-pixel_size = 0.008
-billboard = 1
-
-[node name="ZoneLibre" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.05, 0)
-
-[node name="Label" type="Label3D" parent="ZoneLibre"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-text = "Structure libre — mode libre"
+text = "Zone libre — construction / démontage"
 font_size = 32
 pixel_size = 0.008
 billboard = 1

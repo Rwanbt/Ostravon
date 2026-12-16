@@ -44,6 +44,7 @@ var state: ConstructionState
 var _pieces_by_uid: Dictionary[int, StaticBody3D] = {}
 var _environment_built: bool = false
 var _hovered_uid: int = 0
+var _recipe_step_count: int = 0
 
 
 func setup(new_catalog: ConstructionCatalog, new_state: ConstructionState) -> void:
@@ -244,6 +245,25 @@ func _overlap_hits(space: PhysicsDirectSpaceState3D, profile: Dictionary,
 		for result: Dictionary in space.intersect_shape(query, 16):
 			hits.append(result)
 	return hits
+
+
+func place_for_recipe(profile_id: String, transform_value: Transform3D) -> int:
+	if catalog == null or state == null or not catalog.contains(profile_id):
+		return 0
+	var placed := state.place(profile_id, transform_value)
+	if not bool(placed.get("ok", false)):
+		return 0
+	var uid := int(placed["uid"])
+	add_piece_node(uid, profile_id, transform_value)
+	return uid
+
+
+func add_recipe_step(center: Vector3, size: Vector3) -> StaticBody3D:
+	_recipe_step_count += 1
+	var body := _add_static_box("RecipeStep_%d" % _recipe_step_count, center, size,
+		Color(0.55, 0.43, 0.30), "obstacle")
+	body.set_meta("construction_surface", "obstacle")
+	return body
 
 
 func try_place(

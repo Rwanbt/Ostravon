@@ -1,14 +1,25 @@
 extends Node3D
 
-## Autonomous Construction Lab (P0.1.2).
+## Autonomous Construction Lab (P0.1.3).
 ##
 ## Not referenced by the main menu, First Playable or any shared scene. It
 ## evaluates the shared placement solver in three modes (smart anchor, magnetic
 ## grid, free placement), direct edge/end snapping, multi-level support,
 ## openings/stairs, the construction radial menu, collision validation,
 ## dismantling highlight and visual feedback before any shared integration.
+## The existing FpsController scene can be toggled with V (player collisions on
+## layers 8/16) while the fly camera remains the alternative build mode.
 
 const PROFILES_PATH := "res://systems/construction/construction_profiles.json"
+const CONTROL_MODE_FREE := "FREE_CAMERA"
+const CONTROL_MODE_FPS := "FPS"
+const CONTROL_MODE_LABELS: Dictionary = {
+	CONTROL_MODE_FREE: "Caméra libre",
+	CONTROL_MODE_FPS: "Joueur FPS",
+}
+const RETICLE_COLOR_VALID := Color(0.42, 0.95, 0.58, 0.95)
+const RETICLE_COLOR_INVALID := Color(1.0, 0.42, 0.36, 0.95)
+const RETICLE_COLOR_HOVER := Color(1.0, 0.78, 0.24, 0.98)
 const MOVE_SPEED := 6.0
 const SPRINT_MULTIPLIER := 2.0
 const MOUSE_SENSITIVITY := 0.0025
@@ -19,7 +30,7 @@ const MIN_HEIGHT := 0.5
 const MAX_HEIGHT := 12.0
 const GRID_VISUAL_EXTENT := 9
 const GRID_VISUAL_HEIGHT := 0.025
-const SNAP_MARKER_RADIUS := 0.045
+const SNAP_MARKER_RADIUS := 0.055
 const MODE_LABELS: Dictionary = {
 	ConstructionPlacement.MODE_SMART: "Accrochage intelligent",
 	ConstructionPlacement.MODE_GRID: "Grille magnétique",
@@ -37,14 +48,27 @@ const REASON_LABELS: Dictionary = {
 	"UNKNOWN_PIECE": "pièce inconnue",
 }
 
+@export_group("Lab setup")
+@export var prebuilt_cabin := false
+@export var start_in_fps := false
+@export var player_spawn := Vector3(0.0, 0.0, 5.0)
+@export var player_spawn_yaw_degrees := 0.0
+@export var free_camera_start := Vector3(0.0, 2.4, 6.5)
+@export var free_camera_yaw_degrees := 0.0
+@export var free_camera_pitch_degrees := -16.0
+
 var _catalog: ConstructionCatalog
 var _state: ConstructionState
 var _world: ConstructionWorld
 var _rig: Node3D
 var _camera: Camera3D
+var _player: FpsController
+var _local_input: LocalFpsInput
+var _control_mode: String = CONTROL_MODE_FREE
 var _hud: RichTextLabel
 var _status: Label
 var _radial: ConstructionRadial
+var _reticle_bars: Array[ColorRect] = []
 var _preview: Node3D
 var _preview_profile_id: String = ""
 var _preview_valid: bool = false
@@ -81,17 +105,95 @@ func _ready() -> void:
 	_world.build_environment()
 	_rig = get_node("CameraRig") as Node3D
 	_camera = _rig.get_node("Camera") as Camera3D
-	_rig.position = Vector3(0.0, 2.4, 6.5)
-	_yaw = 0.0
-	_pitch = -0.28
+	_rig.position = free_camera_start
+	_yaw = deg_to_rad(free_camera_yaw_degrees)
+	_pitch = clampf(deg_to_rad(free_camera_pitch_degrees), -MAX_PITCH, MAX_PITCH)
 	_apply_look()
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun != null:
 		sun.rotation_degrees = Vector3(-50.0, -30.0, 0.0)
 	_build_visual_helpers()
 	_build_hud()
-	_set_mouse_captured(true)
 	_select_profile(0)
+	_setup_player()
+	if prebuilt_cabin:
+		ConstructionRecipe.build(_world)
+	_apply_control_mode(CONTROL_MODE_FPS if start_in_fps else CONTROL_MODE_FREE)
+
+
+func _setup_player() -> void:
+	_player = get_node_or_null("Player") as FpsController
+	if _player == null:
+		push_error("Construction Lab requires the existing FpsPlayer scene instance")
+		return
+	_local_input = _player.get_node_or_null("LocalInput") as LocalFpsInput
+	if _local_input == null:
+		push_error("Construction Lab Player requires the existing LocalFpsInput")
+		return
+	_player.collision_layer = ConstructionLayers.PLAYER
+	_player.collision_mask = ConstructionLayers.WORLD | ConstructionLayers.CONSTRUCTIONS
+	_player.set_physics_process(false)
+	_disable_lab_weapon()
+	var spawn_basis := Basis(Vector3.UP, deg_to_rad(player_spawn_yaw_degrees))
+	_player.set_spawn_transform(Transform3D(spawn_basis, player_spawn))
+	var visual := _player.get_node_or_null("CharacterVisual") as Node3D
+	if visual != null:
+		visual.visible = false
+
+
+func _disable_lab_weapon() -> void:
+	var weapon := _player.get_node_or_null("GunplayWeapon") as GunplayWeapon
+	if weapon == null:
+		return
+	weapon.firearms_enabled = false
+	weapon.set_physics_process(false)
+	weapon.set_process(false)
+	var weapon_input := weapon.get_node_or_null("Input")
+	if weapon_input != null:
+		weapon_input.set_physics_process(false)
+		weapon_input.set_process_unhandled_input(false)
+		weapon_input.set_process(false)
+	var visual := weapon.get_node_or_null("Visual")
+	if visual is Node3D:
+		(visual as Node3D).visible = false
+	if visual != null:
+		visual.set_process(false)
+
+
+func _toggle_control_mode() -> void:
+	_apply_control_mode(CONTROL_MODE_FPS if _control_mode == CONTROL_MODE_FREE else CONTROL_MODE_FREE)
+
+
+func _apply_control_mode(mode: String) -> void:
+	if mode != CONTROL_MODE_FPS:
+		mode = CONTROL_MODE_FREE
+	_control_mode = mode
+	if _control_mode == CONTROL_MODE_FPS and _player != null and _local_input != null:
+		_mouse_captured = false
+		_player.set_physics_process(true)
+		var visual := _player.get_node_or_null("CharacterVisual") as Node3D
+		if visual != null:
+			visual.visible = true
+		_local_input.set_suspended(false)
+		_local_input.activate()
+		_player.first_person_camera.make_current()
+		_anchor_cycle = 0
+		_last_action = "Mode joueur FPS (V pour caméra libre)."
+		return
+	if _local_input != null:
+		if _local_input.is_captured():
+			_local_input.set_capture(false)
+		_local_input.set_suspended(true)
+	if _player != null:
+		_player.set_move_intent(Vector2.ZERO, false, false)
+		_player.set_physics_process(false)
+		var visual := _player.get_node_or_null("CharacterVisual") as Node3D
+		if visual != null:
+			visual.visible = false
+	if _camera != null:
+		_camera.make_current()
+	_set_mouse_captured(true)
+	_last_action = "Mode caméra libre (V pour joueur FPS)."
 
 
 func _build_visual_helpers() -> void:
@@ -136,7 +238,8 @@ func _process(delta: float) -> void:
 		return
 	if _radial != null and _radial.is_open():
 		return
-	_move_camera(delta)
+	if _control_mode == CONTROL_MODE_FREE:
+		_move_camera(delta)
 	_update_hover()
 	_refresh_preview()
 	_update_grid_visual()
@@ -167,8 +270,14 @@ func _move_camera(delta: float) -> void:
 		_rig.global_position = position
 
 
+func _active_camera() -> Camera3D:
+	if _control_mode == CONTROL_MODE_FPS and _player != null:
+		return _player.first_person_camera
+	return _camera
+
+
 func _update_hover() -> void:
-	var hit := _world.raycast(_camera.global_position, _ray_direction(), MAX_RAY_DISTANCE)
+	var hit := _world.raycast(_active_camera().global_position, _ray_direction(), MAX_RAY_DISTANCE)
 	var uid := 0
 	if bool(hit.get("valid", false)) and str(hit.get("surface", "")) == "piece":
 		uid = int(hit.get("piece_uid", 0))
@@ -190,7 +299,7 @@ func _refresh_preview() -> void:
 	var profile_id := _current_profile_id()
 	if profile_id.is_empty():
 		return
-	var solution := _world.evaluate(profile_id, _camera.global_position, _ray_direction(),
+	var solution := _world.evaluate(profile_id, _active_camera().global_position, _ray_direction(),
 		_yaw_steps, MAX_RAY_DISTANCE, _mode, _placement_options())
 	_last_solution = solution
 	if bool(solution.get("ok", false)) and str(solution.get("target_kind", "")) == "anchor":
@@ -232,7 +341,8 @@ func _update_grid_visual() -> void:
 	if _mode != ConstructionPlacement.MODE_GRID:
 		_grid_mesh.visible = false
 		return
-	var reference := Vector3(_camera.global_position.x, 0.0, _camera.global_position.z)
+	var active_camera := _active_camera()
+	var reference := Vector3(active_camera.global_position.x, 0.0, active_camera.global_position.z)
 	var frame := _world.grid_frame(reference)
 	var origin: Vector3 = frame.get("origin", Vector3.ZERO)
 	var frame_yaw := float(frame.get("yaw", 0.0))
@@ -263,7 +373,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _radial != null and _radial.is_open():
 		_radial.handle_input(event)
 		return
-	if event is InputEventMouseMotion and _mouse_captured:
+	var fps_captured := _control_mode == CONTROL_MODE_FPS \
+		and _local_input != null and _local_input.is_captured()
+	if event is InputEventMouseMotion and _control_mode == CONTROL_MODE_FREE and _mouse_captured:
 		var motion := event as InputEventMouseMotion
 		_yaw -= motion.relative.x * MOUSE_SENSITIVITY
 		_pitch = clampf(_pitch - motion.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
@@ -271,28 +383,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_look()
 		return
 	if event is InputEventMouseButton and event.pressed:
+		if _control_mode == CONTROL_MODE_FPS and not fps_captured:
+			return
+		var build_captured := fps_captured if _control_mode == CONTROL_MODE_FPS else _mouse_captured
 		var button := event as InputEventMouseButton
 		match button.button_index:
 			MOUSE_BUTTON_LEFT:
-				if not _mouse_captured:
+				if _control_mode == CONTROL_MODE_FREE and not _mouse_captured:
 					_set_mouse_captured(true)
-				else:
+				elif build_captured:
 					_place_selected()
 			MOUSE_BUTTON_RIGHT:
-				if _mouse_captured:
+				if build_captured:
 					_dismantle_aimed()
 			MOUSE_BUTTON_WHEEL_UP:
-				if _mouse_captured:
+				if build_captured:
 					_rotate(1)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				if _mouse_captured:
+				if build_captured:
 					_rotate(-1)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := event as InputEventKey
 		match key.physical_keycode:
 			KEY_ESCAPE:
-				_set_mouse_captured(not _mouse_captured)
+				if _control_mode == CONTROL_MODE_FREE:
+					_set_mouse_captured(not _mouse_captured)
+			KEY_V:
+				_toggle_control_mode()
 			KEY_M:
 				_cycle_mode()
 			KEY_B:
@@ -309,7 +427,8 @@ func _place_selected() -> void:
 	var profile_id := _current_profile_id()
 	if profile_id.is_empty():
 		return
-	var result := _world.try_place(profile_id, _camera.global_position, _ray_direction(),
+	var active_camera := _active_camera()
+	var result := _world.try_place(profile_id, active_camera.global_position, _ray_direction(),
 		_yaw_steps, MAX_RAY_DISTANCE, _mode, _placement_options())
 	if bool(result.get("ok", false)):
 		_last_action = "Posé : %s (uid %d)." % [_catalog.profile(profile_id)["display_name"], int(result["uid"])]
@@ -345,8 +464,15 @@ func _toggle_radial() -> void:
 		_radial.cancel_menu()
 		return
 	_anchor_cycle = 0
+	if _control_mode == CONTROL_MODE_FPS and _local_input != null:
+		_local_input.set_suspended(true)
 	_radial.open_menu(_current_profile_id())
 	_last_action = "Menu radial."
+
+
+func _on_radial_closed() -> void:
+	if _control_mode == CONTROL_MODE_FPS and _local_input != null:
+		_local_input.set_suspended(false)
 
 
 func _on_radial_piece_selected(profile_id: String) -> void:
@@ -418,7 +544,7 @@ func _current_profile_id() -> String:
 
 
 func _ray_direction() -> Vector3:
-	return -_camera.global_transform.basis.z
+	return -_active_camera().global_transform.basis.z
 
 
 func _set_mouse_captured(captured: bool) -> void:
@@ -433,6 +559,7 @@ func _build_hud() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(14.0, 14.0)
 	panel.custom_minimum_size = Vector2(560.0, 0.0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.04, 0.05, 0.06, 0.68)
 	style.set_content_margin_all(10.0)
@@ -448,9 +575,11 @@ func _build_hud() -> void:
 	_hud.scroll_active = false
 	_hud.custom_minimum_size = Vector2(540.0, 0.0)
 	_hud.add_theme_font_size_override("normal_font_size", 13)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_hud)
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 13)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_status)
 	_build_reticle(layer)
 	_radial = ConstructionRadial.new()
@@ -460,6 +589,7 @@ func _build_hud() -> void:
 	if radial_error != OK:
 		push_error("ConstructionRadial configuration failed: %d" % radial_error)
 	_radial.piece_selected.connect(_on_radial_piece_selected)
+	_radial.menu_closed.connect(_on_radial_closed)
 
 
 func _build_reticle(layer: CanvasLayer) -> void:
@@ -473,6 +603,7 @@ func _build_reticle(layer: CanvasLayer) -> void:
 		var bar := ColorRect.new()
 		bar.color = color
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_reticle_bars.append(bar)
 		bar.anchor_left = 0.5
 		bar.anchor_top = 0.5
 		bar.anchor_right = 0.5
@@ -524,20 +655,29 @@ func _update_hud() -> void:
 	var dismantle_target := "aucune"
 	if _hovered_uid != 0 and _state.contains(_hovered_uid):
 		var piece := _state.piece(_hovered_uid)
-		var piece_name := str(_catalog.profile(str(piece.get("profile_id", ""))).get("display_name", "pièce"))
-		dismantle_target = "uid %d — %s" % [_hovered_uid, piece_name]
+		var hovered_piece_name := str(_catalog.profile(str(piece.get("profile_id", ""))).get("display_name", "pièce"))
+		dismantle_target = "[color=#ffd27f][b]uid %d — %s[/b][/color]" % [_hovered_uid, hovered_piece_name]
 	var piece_name := str(profile.get("display_name", selected))
 	_hud.text = "\n".join([
-		"[b]Ostravon — Construction Lab (P0.1.2)[/b]",
-		"Pièce : [b]%s[/b]  ·  Mode : [b]%s[/b] (M)  ·  Rotation : %d° (pas %d°, R)  ·  Posées : %d" % [
-			piece_name, str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees,
-			_state.piece_count()],
+		"[b]Ostravon — Construction Lab (P0.1.3)[/b]",
+		"Vue : [b]%s[/b] (V)  ·  Pièce : [b]%s[/b]  ·  Mode : [b]%s[/b] (M)  ·  Rotation : %d° (pas %d°, R)  ·  Posées : %d" % [
+			str(CONTROL_MODE_LABELS.get(_control_mode, _control_mode)), piece_name,
+			str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees, _state.piece_count()],
 		"Cible : %s  ·  Démontage visé : %s" % [target, dismantle_target],
 		"Dernière action : %s" % _last_action,
-		"[color=#9fb3c8]B menu radial · 1–9 pièces · Tab ancre · clic G poser · clic D démonter · ZQSD vol · Espace/Ctrl vertical · Échap souris[/color]",
+		"[color=#9fb3c8]B radial · V vue · 1–9 pièces · Tab ancre · G poser · D démonter · ZQSD · Échap souris[/color]",
 	])
 	_status.text = "PLACEMENT VALIDE" if valid else "PLACEMENT INVALIDE : %s" % reason
 	_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.5) if valid else Color(1.0, 0.4, 0.35))
+	_refresh_reticle_color(valid)
+
+
+func _refresh_reticle_color(valid: bool) -> void:
+	var color := RETICLE_COLOR_VALID if valid else RETICLE_COLOR_INVALID
+	if _hovered_uid != 0:
+		color = RETICLE_COLOR_HOVER
+	for bar: ColorRect in _reticle_bars:
+		bar.color = color
 
 
 func _reason_label(reason: String) -> String:

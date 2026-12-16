@@ -10,7 +10,8 @@ extends RefCounted
 
 const SCHEMA_VERSION: int = 1
 const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "small_floor",
-	"wall", "half_wall", "workbench", "door_frame", "window_wall", "stair"]
+	"floor_opening", "wall", "half_wall", "workbench", "door_frame", "window_wall",
+	"stair"]
 const CATEGORIES: Array[String] = ["foundations", "structure", "walls", "openings",
 	"floors", "access", "furniture"]
 const PRIMITIVES: Array[String] = ["box", "cylinder"]

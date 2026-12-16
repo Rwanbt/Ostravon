@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://labs/construction_lab/construction_lab.gd" id="1"]
 [ext_resource type="Script" path="res://labs/construction_lab/construction_world.gd" id="2"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -29,3 +31,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 6.5)
 [node name="Camera" type="Camera3D" parent="CameraRig"]
 current = true
 fov = 70.0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("4_input")

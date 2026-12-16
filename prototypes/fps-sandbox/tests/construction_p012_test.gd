@@ -51,16 +51,16 @@ func _run() -> void:
 func _check_profiles_kit_and_validation() -> void:
 	var catalog := Catalog.new()
 	_expect(catalog.load_file(PROFILES_PATH) == OK, "P0.1.2 profiles load")
-	_expect(catalog.size() == 12, "Twelve construction profiles load")
+	_expect(catalog.size() == 13, "Thirteen construction profiles load after P0.1.3")
 	var expected_prefix := ["foundation", "floor", "small_floor", "wall", "half_wall",
 		"post", "beam_1m", "beam_2m", "workbench"]
 	_expect(catalog.ids().slice(0, 9) == expected_prefix,
 		"P0.1.1 shortcuts 1-9 keep their profile order")
-	_expect(catalog.ids().slice(9) == ["door_frame", "window_wall", "stair"],
-		"P0.1.2 appends door frame, window wall and provisional stair")
+	_expect(catalog.ids().slice(9) == ["door_frame", "window_wall", "stair", "floor_opening"],
+		"P0.1.2 pieces remain and P0.1.3 appends the floor opening")
 	var expected_category_counts := {
 		"foundations": 1, "structure": 3, "walls": 2, "openings": 2,
-		"floors": 2, "access": 1, "furniture": 1,
+		"floors": 3, "access": 1, "furniture": 1,
 	}
 	_expect(Catalog.CATEGORIES.size() == 7, "Seven construction categories are declared")
 	for category_id: String in Catalog.CATEGORIES:
@@ -69,7 +69,8 @@ func _check_profiles_kit_and_validation() -> void:
 	var expected_sizes := {
 		"door_frame": Vector3(2.0, 2.5, 0.14),
 		"window_wall": Vector3(2.0, 2.5, 0.14),
-		"stair": Vector3(2.0, 2.5, 2.0),
+		"stair": Vector3(2.0, 2.64, 4.0),
+		"floor_opening": Vector3(2.0, 0.14, 4.0),
 	}
 	for profile_id: String in expected_sizes:
 		_expect(_near(Factory.profile_size(catalog.profile(profile_id)), expected_sizes[profile_id], 0.001),
@@ -96,17 +97,26 @@ func _check_profiles_kit_and_validation() -> void:
 		"Window wall colliders preserve the clear window and surrounding wall")
 	var stair := catalog.profile("stair")
 	var stair_boxes := Factory.collision_boxes(stair)
-	var stair_steps_ok := stair_boxes.size() == 10
+	var stair_steps_ok := stair_boxes.size() == 12
+	var stair_rise := 2.64 / 12.0
+	var stair_tread := 4.0 / 12.0
 	for index in range(stair_boxes.size()):
-		var expected_height := float(index + 1) * 0.25
-		var expected_z := -1.0 + (float(index) + 0.5) * 0.2
+		var expected_height := float(index + 1) * stair_rise
+		var expected_z := -2.0 + (float(index) + 0.5) * stair_tread
 		stair_steps_ok = stair_steps_ok \
 			and _near(Vector3(float(stair_boxes[index]["size"].x), float(stair_boxes[index]["size"].y),
-				float(stair_boxes[index]["size"].z)), Vector3(2.0, expected_height, 0.2), 0.001) \
+				float(stair_boxes[index]["size"].z)), Vector3(1.6, expected_height, stair_tread), 0.001) \
 			and absf(float(stair_boxes[index]["center"].z) - expected_z) <= 0.001
-	_expect(stair_steps_ok, "Provisional stair has ten 0.25 m rises and 0.20 m runs over its 2 m grid footprint")
-	_expect(str(stair["role"]) == "stair" and bool(stair["ground_allowed"]),
-		"Provisional stair is a grid-aligned 2 m x 2.5 m x 2 m access profile")
+	_expect(stair_steps_ok, "P0.1.3 stair has twelve 0.22 m rises and 0.333 m treads over 4 m")
+	_expect(str(stair["role"]) == "stair" and not bool(stair["ground_allowed"])
+		and int(stair["collision_boxes"].size()) == 12,
+		"P0.1.3 stair is a 2 m x 2.64 m x 4 m access profile supported by a floor")
+	var opening_profile := catalog.profile("floor_opening")
+	_expect(str(opening_profile["role"]) == "floor_opening"
+		and Factory.collision_boxes(opening_profile).size() == 2
+		and _clear_of_colliders(opening_profile, Vector3(0.0, 0.07, 0.0))
+		and _inside_a_collider(opening_profile, Vector3(-0.975, 0.07, 0.0)),
+		"Floor opening keeps a clear 1.90 m x 4 m hole between two edge trims")
 	for pid: String in ["wall", "half_wall", "door_frame", "window_wall"]:
 		var base_anchor := _find_anchor(catalog.profile(pid), "side_px")
 		var top_anchor := _find_anchor(catalog.profile(pid), "top_center")
@@ -361,22 +371,26 @@ func _check_openings_and_stair() -> void:
 	world.try_place("floor", Vector3(0, 5, -2), DOWN)
 	var stair := world.try_place("stair", Vector3(0, 5, -2), DOWN)
 	_expect(bool(stair.get("ok", false))
-		and _near(stair["transform"].origin, Vector3(0, 0.44, -2), 0.002)
+		and _near(stair["transform"].origin, Vector3(0, 0.44, -3), 0.002)
 		and str(stair.get("target_anchor", "")) == "top_center"
 		and str(stair.get("piece_anchor", "")) == "base",
-		"Provisional stair snaps on a floor module centre aligned with the frame")
+		"P0.1.3 stair snaps on a floor module centre with its 2 x 4 m footprint offset to the frame")
 	if bool(stair.get("ok", false)):
 		var stair_body := world.piece_node(int(stair["uid"]))
 		_expect(stair_body != null and stair_body.collision_layer == Layers.CONSTRUCTIONS
-			and _collision_shape_count(stair_body) == 10,
-			"Placed stair uses layer 16 with ten step colliders")
-		var landing := (stair["transform"] as Transform3D) * Vector3(0.0, 2.5, 1.0)
-		_expect(_near(landing, Vector3(0, 2.94, -1), 0.002),
-			"Stair top landing reaches 2.94 m exactly at the north edge z = -1")
-		var upper_floor_clear := world.placement_block_reason(_profile(ctx, "floor"),
-			Transform3D(Basis.IDENTITY, Vector3(0, 2.94, 0)))
-		_expect(upper_floor_clear.is_empty(),
-			"An upper floor placed over the adjacent room meets the stair landing without collision")
+			and _collision_shape_count(stair_body) == 12,
+			"Placed stair uses layer 16 with twelve step colliders")
+		var landing := (stair["transform"] as Transform3D) * Vector3(0.0, 2.64, 2.0)
+		_expect(_near(landing, Vector3(0, 3.08, -1), 0.002),
+			"Stair top landing reaches 3.08 m exactly at the top edge z = -1")
+		var solid_floor_blocked := world.placement_block_reason(_profile(ctx, "floor"),
+			Transform3D(Basis.IDENTITY, Vector3(0, 2.94, -2)))
+		_expect(solid_floor_blocked == Placement.COLLISION,
+			"A solid floor cannot be placed through the stair volume")
+		var opening_clear := world.placement_block_reason(_profile(ctx, "floor_opening"),
+			Transform3D(Basis.IDENTITY, Vector3(0, 2.94, -3)))
+		_expect(opening_clear.is_empty(),
+			"The adapted floor opening lets the stair pass without collision")
 		var buried_floor := world.placement_block_reason(_profile(ctx, "floor"),
 			Transform3D(Basis.IDENTITY, Vector3(0, 0.44, -2)))
 		_expect(buried_floor == Placement.COLLISION,
@@ -450,9 +464,10 @@ func _check_radial_and_lab() -> void:
 			flattened.append(str(profile_id))
 	_expect(category_ids == Catalog.CATEGORIES,
 		"Radial categories follow foundations, structure, walls, openings, floors, access, furniture order")
-	_expect(flattened.size() == 12 and flattened.has("stair") and flattened.has("door_frame")
-		and flattened.has("window_wall") and flattened.has("workbench"),
-		"Radial lists every construction piece including the new openings and stair")
+	_expect(flattened.size() == 13 and flattened.has("stair") and flattened.has("door_frame")
+		and flattened.has("window_wall") and flattened.has("floor_opening")
+		and flattened.has("workbench"),
+		"Radial lists every construction piece including openings, stair and floor opening")
 	_expect(radial.has_method("_draw_piece_glyph") and radial.has_method("handle_input"),
 		"Radial provides visual piece previews and input handling")
 	_radial_selected = ""
@@ -498,10 +513,10 @@ func _check_radial_and_lab() -> void:
 	await _frames(3)
 	var labels := scene.find_children("*", "RichTextLabel", true, false)
 	var hud_text := "" if labels.is_empty() else (labels[0] as RichTextLabel).text
-	_expect(hud_text.contains("P0.1.2") and hud_text.contains("Accrochage intelligent")
+	_expect(hud_text.contains("P0.1.3") and hud_text.contains("Accrochage intelligent")
 		and hud_text.contains("Rotation") and hud_text.contains("Démontage visé")
-		and hud_text.contains("B menu radial") and not hud_text.contains("Ressources disponibles"),
-		"Compact P0.1.2 HUD keeps mode, rotation, dismantle target and radial shortcut without resource UI")
+		and hud_text.contains("B radial") and not hud_text.contains("Ressources disponibles"),
+		"Compact P0.1.3 HUD keeps mode, rotation, dismantle target and radial shortcut without resource UI")
 	_expect(hud_text.length() < 700 and not hud_text.contains("Choix :"),
 		"HUD drops the long piece list in favour of the radial menu")
 	var lab_radial: ConstructionRadial = scene.get("_radial") as ConstructionRadial

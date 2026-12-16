@@ -14,7 +14,7 @@ const PREVIEW_COLLISION_LAYER: int = ConstructionLayers.PREVIEW
 const PREVIEW_ALPHA: float = 0.30
 const PREVIEW_VALID_COLOR := Color(0.30, 0.80, 0.50, PREVIEW_ALPHA)
 const PREVIEW_INVALID_COLOR := Color(0.88, 0.34, 0.30, PREVIEW_ALPHA)
-const HIGHLIGHT_COLOR := Color(0.95, 0.82, 0.30, 0.38)
+const HIGHLIGHT_COLOR := Color(1.0, 0.78, 0.22, 0.55)
 const FALLBACK_COLOR := Color(0.72, 0.55, 0.38)
 
 const WOOD_PLANK_MODEL := "res://assets/environment/construction/ostravon-pine-plank.glb"
@@ -95,7 +95,7 @@ static func _build_wood_kit(profile: Dictionary) -> Node3D:
 			_build_floor_kit(root, size, material)
 		"wall", "half_wall":
 			_build_plank_wall_kit(root, size, material)
-		"door_frame", "window_wall":
+		"door_frame", "window_wall", "floor_opening":
 			_build_opening_kit(root, profile, size, material)
 		"post":
 			_build_post_kit(root, size, material)

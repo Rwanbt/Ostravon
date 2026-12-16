@@ -9,6 +9,7 @@ extends Control
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
 
 signal piece_selected(profile_id: String)
+signal menu_closed
 
 const SEGMENT_GAP := deg_to_rad(2.2)
 const CENTER_DEADZONE_PIXELS := 14.0
@@ -42,6 +43,7 @@ var _previous_label: Label
 var _next_label: Label
 var _hint_label: Label
 var _footer: VBoxContainer
+var _segment_labels: Array[Label] = []
 
 
 func configure(catalog: ConstructionCatalog) -> Error:
@@ -59,6 +61,7 @@ func configure(catalog: ConstructionCatalog) -> Error:
 		})
 		_preview.append(0)
 	_build()
+	_refresh_segment_labels()
 	visible = false
 	set_process(false)
 	resized.connect(_layout)
@@ -111,6 +114,15 @@ func _build() -> void:
 	_hint_label.add_theme_color_override("font_color", Palette.MUTED)
 	_hint_label.text = "Souris : catégorie · Molette : pièce · Clic gauche : choisir · B / Échap : fermer"
 	_footer.add_child(_hint_label)
+	for index in range(_categories.size()):
+		var segment_label := Label.new()
+		segment_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		segment_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		segment_label.add_theme_font_size_override("font_size", 10)
+		segment_label.add_theme_color_override("font_color", Palette.MUTED)
+		segment_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(segment_label)
+		_segment_labels.append(segment_label)
 
 
 func open_menu(current_profile_id: String) -> void:
@@ -236,6 +248,15 @@ func selected_profile_id() -> String:
 
 func snapshot() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	_collect_snapshot(result)
+	return result
+
+
+func segment_labels() -> Array[Label]:
+	return _segment_labels.duplicate()
+
+
+func _collect_snapshot(result: Array[Dictionary]) -> void:
 	for category_index in range(_categories.size()):
 		var category: Dictionary = _categories[category_index]
 		var selected := ""
@@ -248,13 +269,15 @@ func snapshot() -> Array[Dictionary]:
 			"entries": entries.duplicate(),
 			"selected_profile_id": selected,
 		})
-	return result
 
 
 func _close() -> void:
+	var was_open := _open
 	_open = false
 	visible = false
 	_mouse_vector = Vector2.ZERO
+	if was_open:
+		menu_closed.emit()
 
 
 func _update_target(vector: Vector2, stick: bool) -> bool:
@@ -293,6 +316,7 @@ func _refresh() -> void:
 		_category_label.text = ""
 		_previous_label.text = ""
 		_next_label.text = ""
+		_refresh_segment_labels()
 		queue_redraw()
 		return
 	var category: Dictionary = _categories[_target]
@@ -312,7 +336,19 @@ func _refresh() -> void:
 		_name_label.text = str(profile.get("display_name", entries[position]))
 		_previous_label.text = str(_catalog.profile(str(entries[posmod(position - 1, count)])).get("display_name", "")) if count > 1 else ""
 		_next_label.text = str(_catalog.profile(str(entries[posmod(position + 1, count)])).get("display_name", "")) if count > 1 else ""
+	_refresh_segment_labels()
 	queue_redraw()
+
+
+func _refresh_segment_labels() -> void:
+	for index in range(_segment_labels.size()):
+		var label := _segment_labels[index]
+		if index >= _categories.size():
+			label.text = ""
+			continue
+		label.text = str(_categories[index]["label"])
+		label.add_theme_color_override("font_color",
+			Palette.ACCENT if index == _target else Palette.MUTED)
 
 
 func _layout() -> void:
@@ -334,6 +370,11 @@ func _layout() -> void:
 	_footer.offset_right = -70
 	_footer.offset_top = -116
 	_footer.offset_bottom = -18
+	for index in range(_segment_labels.size()):
+		var label := _segment_labels[index]
+		label.size = Vector2(104.0, 16.0)
+		var direction := _direction_for(index)
+		label.position = _center + direction * (_outer_radius - 12.0) - label.size * 0.5
 	queue_redraw()
 
 

@@ -35,6 +35,10 @@ const SPAN_HIT_RADIUS := 0.35
 const SUPPORT_ROLES: Array[String] = ["foundation", "floor", "small_floor"]
 const CANDIDATE_NORMAL_ALIGNMENT := 0.9
 const SUPPORT_ORIENTATION_WEIGHT := 4.0
+const SUPPORT_COVERAGE_WEIGHT := 8.0
+const SUPPORT_CENTER_WEIGHT := 0.05
+const OPENING_STAIR_BONUS := 6.0
+const COVERAGE_SAMPLES := 7
 const POST_FALLBACK_HORIZONTAL_RANGE := 0.6
 const POST_FALLBACK_VERTICAL_RANGE := 2.75
 
@@ -284,7 +288,7 @@ static func _resolve_anchor(
 		failure["reason"] = NO_COMPATIBLE_ANCHOR
 		return failure
 	var target_position: Vector3 = chosen["position"]
-	var candidate_anchor := _choose_candidate_anchor(catalog, state, candidate_options,
+	var candidate_anchor := _choose_candidate_anchor(catalog, state, profile, candidate_options,
 		target_anchor, target_origin.basis, target_position, chosen["normal"])
 	var aligned_basis := _aligned_basis(target_anchor, target_origin.basis,
 		candidate_anchor, chosen["normal"])
@@ -427,8 +431,8 @@ static func _candidate_anchor_options(profile: Dictionary, target_role: String,
 
 
 static func _choose_candidate_anchor(catalog: ConstructionCatalog, state: ConstructionState,
-		options: Array[Dictionary], target_anchor: Dictionary, target_basis: Basis,
-		target_position: Vector3, target_normal_world: Vector3) -> Dictionary:
+		profile: Dictionary, options: Array[Dictionary], target_anchor: Dictionary,
+		target_basis: Basis, target_position: Vector3, target_normal_world: Vector3) -> Dictionary:
 	if options.size() == 1:
 		return options[0]
 	var best: Dictionary = options[0]
@@ -437,7 +441,7 @@ static func _choose_candidate_anchor(catalog: ConstructionCatalog, state: Constr
 		var basis := _aligned_basis(target_anchor, target_basis, option,
 			target_normal_world)
 		var origin := target_position - basis * _to_vector3(option.get("position", []))
-		var score := _support_alignment_score(catalog, state, origin, basis)
+		var score := _support_alignment_score(catalog, state, profile, origin, basis)
 		if score > best_score + 0.0001:
 			best_score = score
 			best = option
@@ -445,30 +449,81 @@ static func _choose_candidate_anchor(catalog: ConstructionCatalog, state: Constr
 
 
 static func _support_alignment_score(catalog: ConstructionCatalog, state: ConstructionState,
-		origin: Vector3, basis: Basis) -> float:
+		profile: Dictionary, origin: Vector3, basis: Basis) -> float:
 	var basis_x := Vector3(basis.x.x, 0.0, basis.x.z)
 	if basis_x.length_squared() < 0.0001:
 		basis_x = Vector3.RIGHT
 	basis_x = basis_x.normalized()
-	var found := false
-	var best := 0.0
+	var candidate_rect := _profile_footprint(profile, Transform3D(basis, origin))
+	var support_rects: Array[Rect2] = []
+	var support_orientations: Array[float] = []
+	var nearest_distance := INF
 	for piece: Dictionary in state.pieces():
 		var piece_transform: Transform3D = piece["transform"]
 		if piece_transform.origin.y >= origin.y - 0.1:
 			continue
-		var profile := catalog.profile(str(piece.get("profile_id", "")))
-		if not SUPPORT_ROLES.has(str(profile.get("role", ""))):
+		var support_profile := catalog.profile(str(piece.get("profile_id", "")))
+		if not SUPPORT_ROLES.has(str(support_profile.get("role", ""))):
 			continue
+		var support_rect := _profile_footprint(support_profile, piece_transform)
 		var support_x := Vector3(piece_transform.basis.x.x, 0.0,
 			piece_transform.basis.x.z).normalized()
-		var orientation_match := absf(basis_x.dot(support_x))
+		support_rects.append(support_rect)
+		support_orientations.append(absf(basis_x.dot(support_x)))
 		var dx := origin.x - piece_transform.origin.x
 		var dz := origin.z - piece_transform.origin.z
-		var score := orientation_match * SUPPORT_ORIENTATION_WEIGHT - sqrt(dx * dx + dz * dz)
-		if not found or score > best:
-			best = score
-			found = true
-	return best if found else 0.0
+		nearest_distance = minf(nearest_distance, sqrt(dx * dx + dz * dz))
+	if support_rects.is_empty():
+		return 0.0
+	var covered := 0
+	var samples := COVERAGE_SAMPLES * COVERAGE_SAMPLES
+	for ix in range(COVERAGE_SAMPLES):
+		var u := (float(ix) + 0.5) / float(COVERAGE_SAMPLES)
+		var px := lerpf(candidate_rect.position.x, candidate_rect.end.x, u)
+		for iz in range(COVERAGE_SAMPLES):
+			var v := (float(iz) + 0.5) / float(COVERAGE_SAMPLES)
+			var pz := lerpf(candidate_rect.position.y, candidate_rect.end.y, v)
+			var point := Vector2(px, pz)
+			for support_rect: Rect2 in support_rects:
+				if support_rect.has_point(point):
+					covered += 1
+					break
+	var coverage := float(covered) / float(samples)
+	var orientation_match := 0.0
+	for index in range(support_rects.size()):
+		if candidate_rect.intersects(support_rects[index]):
+			orientation_match = maxf(orientation_match, support_orientations[index])
+	var score := coverage * SUPPORT_COVERAGE_WEIGHT \
+		+ orientation_match * SUPPORT_ORIENTATION_WEIGHT \
+		- nearest_distance * SUPPORT_CENTER_WEIGHT
+	if str(profile.get("role", "")) == "floor_opening":
+		for piece: Dictionary in state.pieces():
+			var piece_profile := catalog.profile(str(piece.get("profile_id", "")))
+			if str(piece_profile.get("role", "")) != "stair":
+				continue
+			var stair_transform: Transform3D = piece["transform"]
+			var dx := origin.x - stair_transform.origin.x
+			var dz := origin.z - stair_transform.origin.z
+			if dx * dx + dz * dz <= 0.04:
+				score += OPENING_STAIR_BONUS
+				break
+	return score
+
+
+static func _profile_footprint(profile: Dictionary, transform_value: Transform3D) -> Rect2:
+	var size := _profile_size(profile)
+	var half_x := size.x * 0.5
+	var half_z := size.z * 0.5
+	var minimum := Vector2(INF, INF)
+	var maximum := Vector2(-INF, -INF)
+	for x: float in [-half_x, half_x]:
+		for z: float in [-half_z, half_z]:
+			var point := transform_value * Vector3(x, 0.0, z)
+			minimum.x = minf(minimum.x, point.x)
+			minimum.y = minf(minimum.y, point.z)
+			maximum.x = maxf(maximum.x, point.x)
+			maximum.y = maxf(maximum.y, point.z)
+	return Rect2(minimum, maximum - minimum)
 
 
 static func _fallback_post_anchor(catalog: ConstructionCatalog, state: ConstructionState,

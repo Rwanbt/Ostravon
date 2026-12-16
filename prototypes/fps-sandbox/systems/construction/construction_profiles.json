@@ -1632,7 +1632,8 @@
           ],
           "accepts": [
             "floor",
-            "small_floor"
+            "small_floor",
+            "floor_opening"
           ],
           "span": [
             [
@@ -1666,7 +1667,8 @@
           ],
           "accepts": [
             "floor",
-            "small_floor"
+            "small_floor",
+            "floor_opening"
           ],
           "span": [
             [
@@ -1700,7 +1702,8 @@
           ],
           "accepts": [
             "floor",
-            "small_floor"
+            "small_floor",
+            "floor_opening"
           ],
           "span": [
             [
@@ -1734,7 +1737,8 @@
           ],
           "accepts": [
             "floor",
-            "small_floor"
+            "small_floor",
+            "floor_opening"
           ],
           "span": [
             [
@@ -1998,6 +2002,363 @@
             1.0,
             0.0,
             1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_half_n_w",
+          "position": [
+            -0.5,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_n_e",
+          "position": [
+            0.5,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_s_w",
+          "position": [
+            -0.5,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_s_e",
+          "position": [
+            0.5,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_e_n",
+          "position": [
+            0.93,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_e_s",
+          "position": [
+            0.93,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_w_n",
+          "position": [
+            -0.93,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_w_s",
+          "position": [
+            -0.93,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_beam_half_n_w",
+          "position": [
+            -0.5,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_n_e",
+          "position": [
+            0.5,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_s_w",
+          "position": [
+            -0.5,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_s_e",
+          "position": [
+            0.5,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_e_n",
+          "position": [
+            1.0,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_e_s",
+          "position": [
+            1.0,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_w_n",
+          "position": [
+            -1.0,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_w_s",
+          "position": [
+            -1.0,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_center",
+          "position": [
+            0.0,
+            0.0,
+            0.0
           ],
           "normal": [
             0.0,
@@ -2435,7 +2796,8 @@
           ],
           "accepts": [
             "foundation",
-            "floor"
+            "floor",
+            "floor_opening"
           ]
         },
         {
@@ -2590,7 +2952,8 @@
           "accepts": [
             "foundation",
             "floor",
-            "small_floor"
+            "small_floor",
+            "floor_opening"
           ]
         },
         {
@@ -3200,7 +3563,8 @@
           ],
           "accepts": [
             "foundation",
-            "floor"
+            "floor",
+            "floor_opening"
           ]
         },
         {
@@ -3409,7 +3773,8 @@
           ],
           "accepts": [
             "foundation",
-            "floor"
+            "floor",
+            "floor_opening"
           ]
         },
         {
@@ -3526,11 +3891,11 @@
       "category": "access",
       "base_size": [
         2.0,
-        2.5,
-        2.0
+        2.64,
+        4.0
       ],
       "origin": "bottom_center",
-      "ground_allowed": true,
+      "ground_allowed": false,
       "primitive": "box",
       "color": "#987657",
       "requirements": [
@@ -3547,121 +3912,220 @@
         {
           "center": [
             0.0,
-            0.125,
-            -0.9
+            0.11,
+            -1.8333333333333333
           ],
           "size": [
-            2.0,
-            0.25,
-            0.2
+            1.6,
+            0.22,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            0.25,
-            -0.7
+            0.22,
+            -1.5
           ],
           "size": [
-            2.0,
-            0.5,
-            0.2
+            1.6,
+            0.44,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            0.375,
+            0.33,
+            -1.1666666666666667
+          ],
+          "size": [
+            1.6,
+            0.66,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.44,
+            -0.8333333333333335
+          ],
+          "size": [
+            1.6,
+            0.88,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.55,
             -0.5
           ],
           "size": [
-            2.0,
-            0.75,
-            0.2
+            1.6,
+            1.1,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            0.5,
-            -0.29999999999999993
+            0.66,
+            -0.16666666666666674
           ],
           "size": [
-            2.0,
-            1.0,
-            0.2
+            1.6,
+            1.32,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            0.625,
-            -0.09999999999999998
+            0.77,
+            0.16666666666666652
           ],
           "size": [
-            2.0,
-            1.25,
-            0.2
+            1.6,
+            1.54,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            0.75,
-            0.10000000000000009
-          ],
-          "size": [
-            2.0,
-            1.5,
-            0.2
-          ]
-        },
-        {
-          "center": [
-            0.0,
-            0.875,
-            0.30000000000000004
-          ],
-          "size": [
-            2.0,
-            1.75,
-            0.2
-          ]
-        },
-        {
-          "center": [
-            0.0,
-            1.0,
+            0.88,
             0.5
           ],
           "size": [
-            2.0,
-            2.0,
-            0.2
+            1.6,
+            1.76,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            1.125,
-            0.7000000000000002
+            0.99,
+            0.833333333333333
           ],
           "size": [
-            2.0,
-            2.25,
-            0.2
+            1.6,
+            1.98,
+            0.3333333333333333
           ]
         },
         {
           "center": [
             0.0,
-            1.25,
-            0.9000000000000001
+            1.1,
+            1.1666666666666665
           ],
           "size": [
-            2.0,
-            2.5,
-            0.2
+            1.6,
+            2.2,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.21,
+            1.5
+          ],
+          "size": [
+            1.6,
+            2.42,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.32,
+            1.833333333333333
+          ],
+          "size": [
+            1.6,
+            2.64,
+            0.3333333333333333
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "floor_opening",
+      "display_name": "Ouverture de plancher",
+      "role": "floor_opening",
+      "category": "floors",
+      "base_size": [
+        2.0,
+        0.14,
+        4.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#a9825c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.6,
+      "health_max": 70,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "collision_boxes": [
+        {
+          "center": [
+            -0.975,
+            0.07,
+            0.0
+          ],
+          "size": [
+            0.05,
+            0.14,
+            4.0
+          ]
+        },
+        {
+          "center": [
+            0.975,
+            0.07,
+            0.0
+          ],
+          "size": [
+            0.05,
+            0.14,
+            4.0
           ]
         }
       ],
@@ -3684,8 +4148,524 @@
             0.0
           ],
           "accepts": [
-            "foundation",
             "floor"
+          ]
+        },
+        {
+          "id": "support_n",
+          "position": [
+            0.0,
+            0.0,
+            -1.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_s",
+          "position": [
+            0.0,
+            0.0,
+            1.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_e",
+          "position": [
+            0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_w",
+          "position": [
+            -0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_beam_n",
+          "position": [
+            0.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_s",
+          "position": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_e",
+          "position": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_w",
+          "position": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_nw",
+          "position": [
+            -1.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_ne",
+          "position": [
+            1.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_sw",
+          "position": [
+            -1.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_se",
+          "position": [
+            1.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_center",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "side_px_n",
+          "position": [
+            1.0,
+            0.07,
+            -1.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_px_s",
+          "position": [
+            1.0,
+            0.07,
+            1.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_nx_n",
+          "position": [
+            -1.0,
+            0.07,
+            -1.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_nx_s",
+          "position": [
+            -1.0,
+            0.07,
+            1.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "wall_w_n",
+          "position": [
+            -0.93,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -2.0
+            ],
+            [
+              -0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_s",
+          "position": [
+            -0.93,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              0.0
+            ],
+            [
+              -0.93,
+              0.14,
+              2.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_n",
+          "position": [
+            0.93,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -2.0
+            ],
+            [
+              0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_s",
+          "position": [
+            0.93,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              0.0
+            ],
+            [
+              0.93,
+              0.14,
+              2.0
+            ]
           ]
         }
       ]
