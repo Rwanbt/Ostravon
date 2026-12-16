@@ -293,6 +293,7 @@ suite|cinematic_passage_fixtures_test|60
 suite|cinematic_cloud_field_test|60
 suite|cinematic_cloud_layer_test|60
 suite|cinematic_cloud_native_shadow_test|60
+suite|cinematic_cloud_shadow_overlap_test|60
 suite|cinematic_cloud_receiver_sync_test|60
 suite|cinematic_cloud_volume_test|60
 suite|cinematic_exposure_test|60
