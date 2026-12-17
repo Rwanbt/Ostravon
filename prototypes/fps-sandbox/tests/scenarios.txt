@@ -343,3 +343,4 @@ network|parity-degraded|--parity --rtt 100 --jitter 8 --loss 5
 network|projectiles|--projectiles
 network|projectiles-degraded|--projectiles --rtt 100 --jitter 8 --loss 5
 network|pvp-sprint|--pvp-sprint
+suite|construction_p014_test|150

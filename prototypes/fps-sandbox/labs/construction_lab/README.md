@@ -1,13 +1,12 @@
-# Construction Lab — P0.1.3
+# Construction Lab — P0.1.4
 
-Laboratoire autonome pour expérimenter l'assemblage modulaire, l'accrochage
-direct par bords/extrémités, la construction à deux niveaux, les ouvertures,
-l'escalier praticable, le menu radial et le contrôleur FPS existant. Aucun
-changement n'est apporté à First Playable, au menu principal, à `dev`, au
-serveur DEV ou à #91. Les comportements validés en P0.1.1 restent couverts par
-leurs suites de tests. Le travail P0.2-A1 reste suspendu dans `stash@{0}` :
-aucune consommation de ressources, aucun inventaire, aucune transaction, aucun
-réseau, aucune persistance.
+Laboratoire autonome de Construction Factory. **P0.1.4 n'est pas validée
+humainement** : ce lot corrige les causes racines reproduites après la recette
+P0.1.3 et prépare une nouvelle scène de recette. Aucun changement n'est apporté
+à First Playable, au menu principal, à `dev`, au serveur DEV, à #91 ou à
+l'Asset Factory B.1. Le travail P0.2-A1 reste suspendu dans `stash@{0}` :
+aucune ressource consommée, aucun inventaire, aucune transaction, aucun réseau,
+aucune persistance, aucun asset définitif.
 
 ## Lancement
 
@@ -17,234 +16,251 @@ réseau, aucune persistance.
   res://labs/construction_lab/construction_lab.tscn
 ```
 
-Scène de recette avec la cabane à deux niveaux **préconstruite** (48 pièces :
-fondations, planchers, murs, porte, fenêtres, escalier et ouverture de
-plancher), jouable directement en FPS :
+Nouvelle scène de recette P0.1.4 (cabane + stations séparées + zone vide) :
 
 ```powershell
 & 'C:\Dev\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe' `
   --path 'C:\Users\scott\Documents\Projet par défaut\Jeux vidéo\Ostravon-construction-v01\prototypes\fps-sandbox' `
-  res://labs/construction_lab/construction_recette.tscn
+  res://labs/construction_lab/construction_recette_p014.tscn
 ```
 
-Ou ouvrir l'une des scènes dans Godot 4.7.2 et lancer **F6**.
+La scène P0.1.3 `construction_recette.tscn` est conservée (cabane 4 × 8 m,
+48 pièces) pour la non-régression et la recette d'entrée/escalier.
 
 ## Commandes
 
 | Entrée | Action |
 | --- | --- |
-| `V` | basculer **Caméra libre** ↔ **Joueur FPS** (contrôleur existant) |
-| ZQSD / WASD | vol en caméra libre ; déplacement du joueur FPS en mode FPS |
-| Souris | visée libre en caméra libre ; regard du joueur FPS en mode FPS |
-| Espace / Ctrl | monter / descendre en caméra libre ; saut / accroupissement FPS en mode FPS |
-| Maj | vitesse accélérée (vol ou sprint FPS) |
-| `B` | ouvrir / fermer le menu radial de construction |
-| `M` | cycler Accrochage intelligent → Grille magnétique → Placement libre |
-| `Tab` / `Maj+Tab` | changer d'ancre compatible lorsque plusieurs sont proches |
-| `1` à `9` | raccourcis P0.1.1 conservés : Fondation, Plancher, Petit plancher, Mur, Demi-mur, Poteau, Poutre 1 m, Poutre 2 m, Établi |
-| `R` / `Maj+R` / molette | rotation par pas du mode courant (90° modulaire, 22,5° libre) |
-| Clic gauche | poser la pièce sélectionnée si le placement est valide |
-| Clic droit | démonter la pièce exactement mise en surbrillance |
-| Échap | libérer la souris en caméra libre / en mode FPS |
+| `V` | basculer Caméra libre ↔ Joueur FPS (contrôleur existant) |
+| `T` | en caméra libre : placer le joueur au sol sous la caméra et passer en FPS |
+| `F3` | activer/désactiver le debug (ancres, pivots, volumes de collision, motif détaillé) |
+| ZQSD / WASD | vol en caméra libre ; déplacement du joueur FPS |
+| Souris | regard libre / regard FPS ; clic gauche poser, clic droit démonter |
+| Espace / Ctrl | vertical en caméra libre ; saut / accroupissement en FPS |
+| `B` | menu radial de construction (7 catégories, aperçus, molette, clic gauche) |
+| `M` | Accrochage intelligent → Grille magnétique → Placement libre |
+| `Tab` / `Maj+Tab` | changer d'ancre compatible |
+| `1`–`9` | raccourcis P0.1.1 conservés (fondation, plancher, petit plancher, mur, demi-mur, poteau, poutre 1 m, poutre 2 m, établi) |
+| `R` / `Maj+R` / molette | rotation par pas (90° modulaire, 22,5° libre) |
+| `Échap` | libérer la souris ; le ciblage/démontage est alors désactivé et affiché « aucune » |
 
-En mode **Joueur FPS**, le contrôleur existant `player/fps_player.tscn` est
-utilisé tel quel (aucun second contrôleur) ; son arme de gunplay est désactivée
-dans le lab. Le joueur utilise le calque `8` (`PLAYER`) et un masque
-`1 | 16` (`WORLD | CONSTRUCTIONS`, valeur 17), ce qui active les collisions
-joueur/constructions sur le calque `16` conformément à OST-DEC-012. Les pièces
-restent des `StaticBody3D` statiques sur le calque `16`. `V` permet de
-revenir à la caméra libre pour construire, démonter ou inspecter, puis de
-reprendre la marche.
+Le contrôleur existant `player/fps_player.tscn` est réutilisé tel quel (un seul
+`FpsController`, arme de gunplay désactivée dans le lab). Le joueur utilise le
+calque `8` et le masque `1 | 16` (17) ; les constructions restent statiques
+sur le calque `16` (OST-DEC-012). Seule cette instance de lab règle
+`max_step_height = 0.46 m` pour franchir naturellement les seuils de plancher
+modulaires à 0,44 m ; le contrôleur partagé n'est pas modifié.
 
-Dans le menu radial (`B`) : la souris vise une catégorie, la molette change
-l'aperçu de pièce, le clic gauche confirme et `B`, Échap ou le clic droit
-ferment sans changer de pièce. Les sept quartiers affichent un aperçu dessiné
-de la pièce et un libellé court de catégorie ; le libellé actif est accentué.
-En mode FPS, l'ouverture du radial suspend regard et déplacement puis les
-restaure à la fermeture.
+## Causes racines reproduites et corrections P0.1.4
 
-## Trame et profils P0.1.3
+| Défaut humain | Cause racine mesurée | Correction P0.1.4 | Preuve automatisée |
+| --- | --- | --- | --- |
+| Planchers semblant léviter | Platelage visuel à `y=0.096..0.14`, solives internes récessées à `0.96 m` du bord : bande vide de 9,6 cm sur tout le pourtour entre support et plancher | 4 rives de pourtour pleine largeur/hauteur `0..0.096 m` sous le platelage ; aucun changement des collisions/dimensions | 4 rims couvrent les 4 bords ; capture réelle `p014_cabin_front/west.png` |
+| Artefacts aux angles de murs | Deux murs perpendiculaires se chevauchent sur `0.14 × 0.14 × 2.5 m` avec faces extérieures et dessus coplanaires | Règle visuelle générique : murs X pleine largeur, murs Z coupés de l'épaisseur du mur X (0,14 m) au raccord ; collisions/ancres inchangées, ordre indifférent, reconstruit à la pose/dépose | Méta `_wall_trim_*` = 0,14 m ; captures avant/après |
+| Superposition de fondations incorrecte | Aucune ancre verticale ; le mode libre empilait sur le dessus et tolérait 2 cm de recouvrement (marge de requête 0,02) | Ancres `top_center → base` : empilement exact +0,30 m ; marge de collision ramenée à 0,002 m ; le chevauchement libre de 1 cm est refusé | Empilements à 0,30/0,60 m, plancher à 0,90 m, overlap 1 cm → COLLISION |
+| Poutres impossibles / trop restrictives | Le solveur exigeait `normale candidate · -normale cible ≥ 0,9` : les ancres `beam_pz/nz` (normales perpendiculaires aux extrémités ±X) étaient rejetées ; une poutre existante masquait aussi la face du poteau | Suppression du seuil de normale candidat (alignement par repère ancre) ; extrémités de poutre acceptent `post` et `beam` ; fallback d'ancre occultée ; joint poutre/mur en bande haute de 0,34 m (top plate) | 4 directions, 3 poutres sur un même poteau, prolongement colinéaire, angle 90° par `R`, ordre poutre→mur |
+| Mur/porte/fenêtre impossible entre deux poteaux | Le rayon horizontal traverse le vide entre poteaux ou touche un poteau/stair sans ancre murale ; aucune « tranche » verticale de mur n'était ciblable | **Slots verticaux de visée** au-dessus des ancres murales des planchers/fondations/ouvertures (hauteur 2,5 m) ; un rayon qui traverse le plan du slot cible l'ancre même si la géométrie est occultée | Mur, porte et fenêtre posés entre poteaux en visant à hauteur de mur ; porte 0,90 × 2,10 m, fenêtre 1,00 × 1,00 m |
+| Impossible de fermer le mur derrière l'escalier | Le premier impact est le corps de l'escalier, sans ancre murale compatible | Slot vertical du bord de plancher derrière l'escalier, vérifié sans collision avec la largeur 1,60 m de l'escalier | Mur ouest posé à `x=-0,93` avec escalier présent ; slot=true |
+| Saut quasi obligatoire pour entrer | Seuil terrain→plancher = 0,30 + 0,14 = 0,44 m > `max_step_height` 0,26 m ; la marche de porche P0.1.3 était un correctif spécifique à la cabane | Suppression de la marche de porche ; réglage local du lab à 0,46 m sur le contrôleur existant | Entrée directe sans saut sur `construction_recette.tscn` |
+| Escalier très désagréable | 12 boîtes de marches solides : le contrôleur sautait de 0,22 m à chaque marche | Collision de marche **wedge convexe solide** sous les marches visuelles : pente continue 33,4°, même volume/empreinte, aucun changement visuel ni de profil | Voir mesures ci-dessous |
+| Cible de démontage affichée ≠ démontage | Le survol/highlight continuait quand la souris était libérée (ou hors capture FPS) alors que le clic droit était ignoré ; cible périmée | Survol et surbrillance uniquement si le pointeur de construction est actif ; libération/ciblage radial effacent la cible ; message explicite si souris libérée | Cible affichée = uid supprimé ; libération → uid 0 et HUD sans uid |
 
-Trame commune : module 2 m, sous-module 1 m, hauteur de mur et de poteau 2,5 m,
-origine `bottom_center`, 1 unité Godot = 1 m.
+### Mesures escalier avant/après (contrôleur FPS existant, 60 Hz)
 
-| Profil | Rôle | Catégorie | Dimensions (L × H × P) | Usage |
-| --- | --- | --- | --- | --- |
-| `foundation` | foundation | foundations | 2,00 × 0,30 × 2,00 | Plateau 2 × 2 m, juxtaposition par bords |
-| `floor` | floor | floors | 2,00 × 0,14 × 2,00 | Plancher, posable au sol sur fondation ou en hauteur sur murs, demi-murs, poutres, poteaux |
-| `small_floor` | small_floor | floors | 1,00 × 0,14 × 1,00 | Sous-module 1 × 1 m |
-| `floor_opening` | floor_opening | floors | 2,00 × 0,14 × 4,00 | Ouverture de plancher 2 × 4 m : trou clair 1,90 × 4,00 m entre deux bandeaux de rive de 0,05 m ; se pose sur murs/poutres/poteaux ou contre un plancher supérieur |
-| `wall` | wall | walls | 2,00 × 2,50 × 0,14 | Mur 2 m |
-| `half_wall` | half_wall | walls | 1,00 × 2,50 × 0,14 | Demi-largeur 1 m |
-| `door_frame` | door_frame | openings | 2,00 × 2,50 × 0,14 | Encadrement de porte, passage clair 0,90 × 2,10 m |
-| `window_wall` | window_wall | openings | 2,00 × 2,50 × 0,14 | Mur à fenêtre, passage clair 1,00 × 1,00 m, allège 0,90 m |
-| `post` | post | structure | 0,22 × 2,50 × 0,22 | Poteau de coin/intersection, empilement, support de plancher |
-| `beam_1m` | beam | structure | 1,00 × 0,22 × 0,22 | Poutre 1 m entre poteaux, support de plancher |
-| `beam_2m` | beam | structure | 2,00 × 0,22 × 0,22 | Poutre 2 m entre poteaux, support de plancher |
-| `stair` | stair | access | 2,00 × 2,64 × 4,00 | Escalier provisoire 12 marches, largeur utile 1,60 m, montée vers +Z local |
-| `workbench` | workbench | furniture | 1,40 × 0,85 × 0,70 | Établi existant, GLB conservé |
-
-Toutes les pièces construites restent sur le calque `16` ; l'aperçu reste sans
-collider (calque `32`) et non bloquant.
-
-## Modularité — causes identifiées et corrigées
-
-Les murs et planchers 2 × 2 ancrés sur les bords étaient déjà à faces planes
-(joints testés sur les quatre orientations). Les espaces/écarts de jonction
-P0.1.2 venaient du **choix des ancres de support du plancher supérieur** :
-
-- un plancher posé sur un **demi-mur** de 1 m était centré sur le milieu du
-  demi-mur (`±0,5 m`) au lieu du centre de la tuile, soit un décalage de
-  0,50 m ; de même pour une **poutre de 1 m** centrée sur une demi-arête ;
-- un plancher posé sur un **poteau central** choisissait une ancre de coin et
-  se décalait d'un mètre ;
-- une **ouverture de plancher** 2 × 4 m pouvait être alignée sur deux paires de
-  tuiles différentes sans référence à l'escalier placé dessous.
-
-Corrections P0.1.3 : ancres `support_half_*`, `support_beam_half_*` et
-`support_post_center` ; sélection d'ancre par **couverture d'échantillons** de
-l'empreinte au-dessus des supports inférieurs et orientation, au lieu de la
-seule distance au centre le plus proche ; bonus d'alignement de l'ouverture sur
-l'escalier existant ; ancres de continuation murale sur les rives de
-l'ouverture ; les planchers et ouvertures acceptent leurs jonctions latérales
-réciproques. Les tests mesurent les faces extérieures des joints
-mur/plancher/demi-mur/poutre 1 m/poteau central/ouverture (écart ≤ 1–2 mm).
-
-Les ancres de portes/fenêtres sont inchangées : passages clairs 0,90 × 2,10 m
-et 1,00 × 1,00 m, allège 0,90 m, colliders composites ajourés (3 boîtes pour
-la porte, 4 pour la fenêtre).
-
-## Escalier et ouverture de plancher
-
-- **Escalier** : emprise 2 × 4 m sur deux modules, hauteur 2,64 m (du dessus
-  du plancher bas au dessus du plancher haut), 12 marches de **0,22 m** de
-  hauteur et **0,333 m** de giron, largeur utile **1,60 m**, pente
-  **33,4°**. L'ancre `base` est décalée de 1 m vers +Z local : viser le centre
-  d'une tuile de plancher place l'escalier à cheval sur cette tuile et la
-  tuile précédente, montée vers +Z local.
-- **Ouverture de plancher** : profil `floor_opening` 2,00 × 0,14 × 4,00 m,
-  trou clair 1,90 × 4,00 m encadré par deux bandeaux de rive de 0,05 m. Elle
-  se pose sur les sommets de murs/poutres/poteaux ou contre un plancher
-  supérieur ; le solveur choisit alors l'alignement sur l'escalier déjà posé.
-  Ses rives portent des ancres murales (`wall_w_n/s`, `wall_e_n/s`) pour
-  poursuivre les murs du deuxième niveau au-dessus de l'ouverture.
-- Un plancher plein posé à travers l'escalier est refusé par collision ;
-  l'ouverture laisse passer l'escalier sans collision. Les tests FPS montent
-  et descendent les 12 marches **sans saut** (step-up du contrôleur existant)
-  et sans traversée ; un rayon vertical au-dessus de l'escalier confirme que
-  la tête reste dégagée à travers l'ouverture.
-
-## Construction sur plusieurs niveaux
-
-- Plancher supérieur sur sommet de mur (`top_center`), poutre (`top_center`)
-  ou poteau (`top`), à 2,94 m au-dessus d'un rez-de-chaussée sur fondation.
-- Murs, encadrements de porte, murs fenêtre et demi-murs se poursuivent au
-  deuxième niveau sur les bords du plancher supérieur (base à 3,08 m) ou sur
-  les rives de l'ouverture de plancher.
-- Règles de collision bornées : joints structurels tolérés seulement dans une
-  enveloppe locale (murs/poutres/poteaux/ouvertures), poteau/support autorisé
-  uniquement en rive, poutres limitées à une pénétration locale ; pas
-  d'intégrité structurelle avancée ni d'effondrement.
-
-## Kit visuel primitif en bois et assets réutilisés
-
-| Asset réutilisé | Origine | Emploi dans le kit |
+| Mesure | P0.1.3 (marches solides) | P0.1.4 (rampe convexe) |
 | --- | --- | --- |
-| `assets/environment/construction/ostravon-pine-plank.glb` (planche 2,00 × 0,044 × 0,182 m, 12 triangles) | copié depuis `Assets-Ostravon/Asset-Factory/productions/harvest-construction-v01/glb/` | platelage fondations/planchers, parement avant/arrière des murs et demi-murs |
-| `assets/environment/forestry/ostravon-pine-log.glb` (bûche 2,00 × 0,253 × 0,252 m, 384 triangles) | projet FPS Sandbox existant | poteaux et poutres 1 m/2 m |
-| `assets/objects/ostravon-workbench-primitive-v01_Wood_Weathered_Color.jpg` | projet existant | matériau bois triplanaire des boîtes procédurales (fondation, solives, cadres porte/fenêtre, escalier 12 marches, bandeaux d'ouverture) |
-| `assets/objects/ostravon-workbench-primitive-v01.glb` | projet existant | établi conservé inchangé |
+| Montée : `max Δy` joueur / caméra par frame | 0,222 m / 0,104 m | **0,034 m / 0,036 m** |
+| Montée : frames avec saut vertical > 0,12 m / inversions | 11 / 10 | **0 / 0** |
+| Descente : `max Δy` joueur / caméra par frame | 0,193 m / 0,111 m | **0,051 m / 0,054 m** |
+| Descente : frames avec saut > 0,12 m / inversions | 4 / 0 | **0 / 0** |
+| Saut (`last_jump_airtime`) | non requis | **0** |
+| Entrée sans marche de porche | bloquée à `z=-1,32` (seuil 0,44 > 0,26) | **franchie jusqu'à `z≈+0,26`, y=0,44** |
 
-Aucun nouvel asset définitif n'est produit : les dimensions logiques, ancres
-et collisions restent la seule autorité du profil JSON. Le contrat de
-préparation de la Construction Asset Factory (dimensions, pivot, ancres,
-collisions, matériaux, UV, orientation, inventaire et workflows) est consigné
-dans le Vault privé, pas dans ce dépôt.
+Le wedge est généré pour le rôle `stair` à partir de `base_size` et de la
+largeur des boîtes de marche : prisme triangulaire plein de `x ±0,80`,
+`z ±2,00`, dessus incliné de `y=0` à `y=2,64`. Les `collision_boxes` du profil
+restent les 12 boîtes de marche pour les requêtes de pose ; le corps physique
+utilise le wedge solide (pas de traversée sous pente, ordre de pose préservé).
 
-## Ergonomie P0.1.3
+## Ergonomie et debug
 
-- Réticule central coloré : vert quand le placement est valide, rouge quand il
-  est refusé, ambre quand une pièce est visée pour le démontage.
-- Surbrillance de démontage renforcée, cible « Démontage visé » colorée dans
-  le HUD, nom de pièce affiché ; clic droit démonte uniquement la pièce
-  surlignée.
-- Marqueur d'ancre jaune légèrement agrandi, aperçu translucide conservé.
-- HUD compact : vue (caméra libre/FPS), pièce, mode de placement, rotation,
-  nombre de pièces, cible, démontage visé, dernière action et rappel des
-  touches (`V`, `B`, `M`, `Tab`, `1–9`, clics, Échap).
-- Menu radial à sept catégories, aperçus dessinés, libellés courts, molette
-  et confirmation ; les trois modes de placement `M` sont inchangés.
+- **F3** (désactivé par défaut) : overlay `ConstructionDebugOverlay` avec pivots
+  (croix cyan), ancres (croix jaune + normale + tangente + `span`), volumes de
+  collision logiques (boîtes orange) et volume d'aperçu (vert). Le HUD ajoute
+  une ligne `DEBUG F3` : code et libellé du motif de refus, uid/cible, ancre
+  cible → ancre pièce, index/nombre de candidats, nombre d'ancres candidates,
+  slot utilisé et distance d'accrochage.
+- Ciblage : le **slot vertical** d'un bord de plancher/fondation/ouverture est
+  une grande zone de visée (2,5 m de haut) ; plus besoin de viser précisément le
+  centre d'une arête ou de contourner un poteau/un escalier.
+- Réticule : vert valide, rouge refusé, ambre pièce visée pour le démontage ;
+  HUD compact ; `T` place le joueur sous la caméra libre pour tester une station
+  en FPS puis `V` revient à la caméra libre.
+- Surbrillance de démontage renforcée (alpha 0,55), nom et uid surlignés dans
+  le HUD ; clic droit démonte uniquement l'uid réellement affiché.
 
-## Recette humaine — cabane à deux niveaux jouable
+## Matrice explicite des assemblages P0.1.4
 
-La scène `construction_recette.tscn` démarre en **Joueur FPS** devant la
-cabane préconstruite (4 × 8 m, deux niveaux : 2 × 4 modules au sol, loft à
-l'étage avec ouvertures).
+| Assemblage | Statut | Ancres / règle | Remarque |
+| --- | --- | --- | --- |
+| Fondation → fondation horizontal | **Autorisé** | `side_px/nx/pz/nz → side_nx/px/nz/pz` | 2,00 m exact, rotations 90° |
+| Fondation → fondation vertical | **Autorisé** | `top_center → base` | +0,30 m exact, empilement répétable |
+| Fondation → poteau | **Autorisé** | `post_* → base` | coins/milieux/centre ; **débord de poteau .11 m suspendu (contrat dimensionnel)** |
+| Poteau → poteau vertical | **Autorisé** | `top → base` | +2,50 m ; pas d'empilement latéral |
+| Poteau → poutre (+X/-X/+Z/-Z) | **Autorisé** | `beam_px/nx/pz/nz → end_a/end_b` | 4 directions, rotations et plusieurs poutres sur un même poteau |
+| Poutre → poutre prolongement | **Autorisé** | `end_a/end_b → end_a/end_b` | colinéaire bout à bout, 2 m / 1 m |
+| Poutre → poutre perpendiculaire | **Autorisé au bout avec `R`** | `end_* → end_*` + rotation 90° | pivot autour du point de jonction ; T en milieu de poutre sans poteau : **non supporté** |
+| Poutre → mur (top plate) | **Autorisé en bande haute** | collision poutre/mur : sommet à ±0,26 m du sommet mur, parallèle, recouvrement épais. ≤0,26 m | Une poutre enterrée au milieu du mur reste **refusée** |
+| Mur → mur horizontal | **Autorisé** | `side_px/nx → side_nx/px` | 2 m + 1 m compatible, angle par `R` |
+| Mur/door/window → mur vertical | **Autorisé** | `top_center → base` | +2,50 m exact (mur → porte → fenêtre testé) |
+| Mur/porte/fenêtre entre poteaux | **Autorisé par slot vertical** | slot de bord de plancher/ouverture, aligné sur la ligne mur `±0,93 m` | **décalage d'axe poteau/mur .07 m suspendu (contrat dimensionnel)** |
+| Mur derrière/le long de l'escalier | **Autorisé par slot vertical** | slot de bord libre, collision vérifiée | Refusé si le mur traverse réellement le volume de l'escalier |
+| Plancher sur murs / demi-murs / poutres / poteaux | **Autorisé** | `top_center/top → support_*` | ancres quart/demi/centre, alignement par couverture d'empreinte |
+| Escalier sur plancher/fondation | **Autorisé** | `top_center → base` (décalage +1 m Z) | `ground_allowed=false`, emprise 2 × 4 m |
+| Ouverture de plancher sur mur/poutre/poteau ou contre plancher | **Autorisé** | `support_*`, `side_px/nx_n/s` | choisit l'alignement sur l'escalier existant |
+| Mur périphérique sur rive d'ouverture | **Autorisé** | `wall_w/e_n/s` + slot | 4 modules testés en cabane |
+| Plancher plein à travers l'escalier | **Refusé collision** | wedge solide vs boîte plancher | l'ouverture de plancher laisse passer |
+| Chevauchement libre > 2 mm / poutres colinéaires superposées / poteau dans support | **Refusé collision** | marge 0,002 m, tolérances de joint bornées | pas de désactivation globale des collisions |
 
-1. **Entrée** : depuis le spawn extérieur nord, avancer vers la porte (ZQSD) :
-   le marchepied de porche (0,22 m) puis le plancher (0,44 m) se franchissent
-   sans saut ; la porte laisse passer le joueur, le mur plein la bloque.
-2. **Rez-de-chaussée** : entrer dans la pièce, longer le couloir est jusqu'au
-   pied de l'escalier situé dans la bande ouest (centre x = 0, première
-   marche à z ≈ 1 m), puis monter vers +Z (sud) sans saut. Vérifier que le
-   joueur reste sur les marches et ne traverse ni les murs ni le plancher.
-3. **Étage** : le palier haut arrive au niveau du plancher supérieur
-   (3,08 m) sur la tuile ouest sud ; traverser le loft vers l'est en passant
-   au-dessus du vide de l'ouverture 2 × 4 m, vérifier les fenêtres et
-   l'absence de blocage.
-4. **Descente** : revenir au palier, descendre l'escalier vers -Z jusqu'au
-   rez-de-chaussée ; vérifier que la descente se fait sans saut ni chute à
-   travers les marches.
-5. **Construction alternative** : appuyer sur `V` pour passer en caméra libre,
-   inspecter la cabane, démonter une pièce (clic droit) puis la reposer ou
-   ajouter un mur/une ouverture ; `V` revient au joueur FPS. `B` ouvre le menu
-   radial (libellés de catégories, molette, clic gauche), `M` cycle les trois
-   modes de placement. La scène `construction_lab.tscn` permet de construire
-   une cabane depuis le sol avec les mêmes pièces.
-6. **Points à observer** : jonctions mur/plancher aux angles et à l'étage,
-   alignement de l'ouverture sur l'escalier, passage de porte et de fenêtre,
-   dégagement de tête dans l'escalier, lisibilité du réticule et du démontage.
-   Les observations humaines seront consignées séparément des tests.
+## Contrat dimensionnel — incompatibilité identifiée, options suspendues
+
+L'audit P0.1.4 confirme une incohérence du référentiel 2,00 m actuel :
+- fondation/plancher : empreinte **2,00 × 2,00 m** (bords à ±1,00) ;
+- mur/porte/fenêtre : largeur **2,00 m**, épaisseur **0,14 m**, ligne d'axe à
+  **±0,93 m** (face extérieure à ±1,00) ;
+- poteau : section **0,22 × 0,22 m** ; ses ancres de coin de plateforme sont à
+  **±1,00 m**, donc son axe est à 0,07 m de l'axe du mur et son corps dépasse
+  de **0,11 m** hors du coin de plateforme (x=[0,89 ; 1,11] pour un bord à 1) ;
+- poutres 1/2 m : longueur entre axes de poteaux espacés de 1/2 m, cohérente
+  avec les ancres poteau mais pas avec des poteaux rentrés de 0,11 m.
+
+Trois sections de largeur différente (panneau 2,00, mur 0,14 centré à 0,07 du
+bord, poteau 0,22 aux coins) ne peuvent pas être simultanément à fleur du même
+bord de 2,00 m. Une modification du contrat dimensionnel partagé (Asset Factory
+B.1) **n'a pas été appliquée silencieusement**. Options soumises à Scott :
+
+- **Option A — conserver le contrat 2,00 m actuel (recommandée pour ne pas
+  casser B.1)** : acter le poteau aux coins comme poteau de charpente avec
+  débord 0,11 m et le décalage mur/poteau 0,07 m comme Reveal assumé ; P0.1.4
+  conserve les corrections d'ancres/règles/visuels ci-dessus.
+- **Option B — trame sur axes de poteaux 2,00 m** : poteau 0,22 centré aux
+  nœuds de la trame ; murs/portes/fenêtres **1,78 m** de large utile entre
+  poteaux (ou 2,00 m centre-à-centre avec demi-poteau couvert) ; planchers et
+  fondations redéfinis entre axes (2,00 m) ou avec rive périphérique ; poutres
+  1/2 m inchangées ; impact fort Asset Factory B.1 et tests P0.1.1 à migrer.
+- **Option C — aligner poteau sur le mur** : réduire le poteau à 0,14 m de
+  section (ou épaissir le mur à 0,22 m), recentrer les ancres de coin à 0,93 m
+  pour supprimer le débord ; impact sur poteaux/poutres 0,22 et sur B.1.
+
+Tant que Scott/Erwan n'ont pas choisi, les défauts « poteaux dépassant les
+coins » et « décalage d'axe mur/poteau » restent **documentés et non corrigés**
+par changement de dimensions ; les règles d'assemblage et de ciblage P0.1.4
+sont génériques et compatibles avec l'option A.
+
+## Nouvelle scène de recette P0.1.4
+
+`construction_recette_p014.tscn` démarre en FPS devant la cabane (48 pièces,
+sans marche de porche) et contient 64 pièces de stations (112 au total) + 7
+panneaux `Label3D` :
+
+| Zone | Emplacement | Contenu / usage |
+| --- | --- | --- |
+| Cabane 2 niveaux | centre, `x[-1..3]`, `z[-1..7]` | 48 pièces, porte, 3 fenêtres, escalier + ouverture, murs périphériques ; tester entrée directe, montée/descente |
+| Fondations | ouest-nord, `x[-11..-7]`, `z[-7..-3]` | 2 × 2 fondations + une fondation empilée ; tester juxtaposition/empilement/ordre |
+| Charpente | est-nord, `x[5..11]`, `z[-8..-2]` | croix de 5 poteaux + 3 poutres 2 m ; **ajouter la 4e poutre +Z** sur la face sud du poteau central |
+| Remplissages muraux | est, `x[4..12]`, `z[1..3]` | 5 poteaux + mur/porte/fenêtre préconstruits sur 3 travées ; **4e travée vide** pour tester mur/porte/fenêtre entre poteaux au slot vertical |
+| Jonctions | ouest, `x[-11..-7]`, `z[1..5]` | mur en L sur 4 tuiles ; compléter les côtés est/sud, tester T/croix/angles |
+| Escalier | est-sud, `x[5..7]`, `z[6..12]` | 3 tuiles au sol, escalier + ouverture + palier haut sur 4 poteaux ; tester montée/descente séparément |
+| Construction libre | ouest-sud, zone vide `x[-13..-3]`, `z[7..13]` | aucun préconstruit ; poser librement avec `B`/`M`/`R`/`F3` |
+
+Les obstacles `ObstacleA/B` du lab vide sont retirés de cette scène pour ne pas
+empiéter sur les stations. `T` en caméra libre place le joueur sous la caméra
+pour tester une station en FPS, `V` revient à la caméra libre, `F3` affiche les
+diagnostics.
+
+## Grille de recette humaine P0.1.4 (à remplir par Scott)
+
+1. **Entrée cabane** : depuis le spawn, avancer jusqu'à la porte sans sauter ;
+   noter OK/AM/KO (avant : saut quasi obligatoire).
+2. **Escalier montée** : monter les 12 marches jusqu'au loft ; noter fluidité
+   caméra, accrochages, saut nécessaire ou non (avant : très désagréable).
+3. **Escalier descente** : redescendre jusqu'au sol ; noter fluidité/contact.
+4. **Dégagement de tête** : vérifier l'absence de collision de tête dans
+   l'ouverture 2 × 4 m au-dessus de l'escalier.
+5. **Fondations** : sur la station Fondations, poser une fondation adjacente
+   puis une fondation sur le dessus ; vérifier superposition exacte, pas de
+   décalage vertical.
+6. **Planchers** : vérifier sur la cabane et les stations que les planchers ne
+   semblent plus léviter (rive visible sous le platelage).
+7. **Artefacts** : tourner autour des angles de murs et des portes/fenêtres ;
+   vérifier absence de z-fighting/trous/textures déchirées aux jonctions.
+8. **Poteaux/poutres** : sur la station Charpente, ajouter la poutre +Z sur le
+   poteau central ; vérifier aussi plusieurs poutres sur un même poteau et un
+   prolongement/angle poutre-poutre.
+9. **Mur entre poteaux** : dans la 4e travée vide des Remplissages, poser un
+   mur en visant le slot entre les poteaux à hauteur de mur.
+10. **Porte entre poteaux** : même travée, poser l'encadrement de porte ; puis
+    mur fenêtre ; vérifier passages clairs 0,90 × 2,10 m et 1,00 × 1,00 m.
+11. **Fermeture derrière l'escalier** : sur la station Escalier ou la cabane,
+    fermer le mur latéral derrière/le long de l'escalier ; vérifier acceptation
+    et absence de collision avec les marches.
+12. **Poteaux aux coins** : observer les coins de plateforme ; noter si le
+    débord de 0,11 m et le décalage mur/poteau 0,07 m restent gênants et se
+    prononcer sur l'option dimensionnelle A/B/C (§ précédent).
+13. **Ciblage/démontage** : viser une pièce, vérifier surbrillance + HUD, clic
+    droit ; libérer la souris (Échap) et vérifier que la cible affichée
+    disparaît et que le démontage est clairement indisponible.
+14. **Debug F3** : activer F3, vérifier ancres/pivots/volumes/motif de refus,
+    puis désactiver et vérifier que le HUD normal revient.
+15. **Menu radial et modes** : `B` (7 catégories, molette, clic gauche), `M`
+    (3 modes), `Tab` (ancre), `R` (rotation), `T`/`V` (joueur/caméra).
+16. **Construction libre** : dans la zone vide, construire un petit assemblage
+    multi-niveaux et vérifier l'absence de régression.
 
 ## Tests automatisés
 
 ```powershell
-& 'C:\Dev\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe' `
-  --headless --path 'C:\Users\scott\Documents\Projet par défaut\Jeux vidéo\Ostravon-construction-v01\prototypes\fps-sandbox' `
-  --fixed-fps 60 --script res://tests/construction_p013_test.gd
+$godot = 'C:\Dev\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
+$proj = 'C:\Users\scott\Documents\Projet par défaut\Jeux vidéo\Ostravon-construction-v01\prototypes\fps-sandbox'
+& $godot --headless --path $proj --fixed-fps 60 --script res://tests/construction_p014_test.gd
+& $godot --headless --path $proj --fixed-fps 60 --script res://tests/construction_p013_test.gd
+& $godot --headless --path $proj --fixed-fps 60 --script res://tests/construction_p012_test.gd
+& $godot --headless --path $proj --fixed-fps 60 --script res://tests/construction_p011_test.gd
+& $godot --headless --path $proj --fixed-fps 60 --script res://tests/construction_lab_test.gd
 ```
 
-Suites attendues à 0 échec :
+Vérification en **rendu réel** (sans `--headless`, 4 captures PNG non vides) :
 
-- `construction_p013_test.gd` : contrat des profils/kit, jonctions sans espace
-  (demi-mur, poutre 1 m, poteau central, ouverture/escalier, mur sur rive),
-  scène de recette préconstruite, intégration d'un seul `FpsController`
-  existant, collisions mur/porte, montée et descente de l'escalier sans saut,
-  radial avec libellés, réticule vert/rouge/ambre ;
-- `construction_p011_test.gd`, `construction_lab_test.gd`,
-  `construction_p012_test.gd` : non-régression P0.1.1/P0.1.2 (adaptées aux
-  contrats explicitement révisés : nombre de profils, escalier P0.1.3,
-  ouverture de plancher) ;
-- régressions ciblées hors construction : `craft_transaction_test`,
-  `inventory_v2_test`, `harvest_transaction_test`.
+```powershell
+& $godot --path $proj --script res://tests/construction_p014_render_test.gd -- --outdir='C:\Users\scott\AppData\Local\Temp\opencode\p014_render'
+```
 
-## Limites P0.1.3
+- `construction_p014_test.gd` : 70 vérifications (profils/kit visuel,
+  fondations/ordres, poutres 4 directions + top plate, slots muraux/porte/
+  fenêtre/derrière escalier, rotation, empilement vertical murs, trims visuels,
+  entrée sans saut, fluidité escalier avant/après, debug F3, cible de
+  démontage, scène P0.1.4 112 pièces/7 labels/zone vide).
+- `construction_p013_test.gd` 86, `construction_p012_test.gd` 99,
+  `construction_p011_test.gd` 104, `construction_lab_test.gd` 67 : toutes à 0
+  échec (adaptations explicites : escalier ramp, HUD P0.1.4, empilement
+  fondation auparavant refusé).
+- Régressions ciblées : `craft_transaction_test` 54, `inventory_v2_test` 37,
+  `harvest_transaction_test` 43.
+- `construction_p014_render_test.gd` : 5 vérifications de rendu réel.
 
-- Aucune consommation de ressources, aucun inventaire, aucune transaction :
-  P0.2-A1 reste suspendue dans `stash@{0}`.
-- Aucune toiture (P0.2-A2), aucun établi fonctionnel/coffre (P0.3), aucun
-  graphe d'appuis ou effondrement, aucun portage physique, aucune sauvegarde
-  ni réseau. Les collisions/ouverture de l'escalier sont des règles de pose.
-- L'activation des collisions joueur/constructions est **locale au
-  Construction Lab** (calque 8 + masque 17 du joueur, pièces sur calque 16) ;
-  la matrice complète des masques OST-DEC-012 reste à valider avec Erwan.
-- Le contrôleur FPS existant apporte sa marche, sa montée de marche, sa chute
-  et ses capacités ; le lab désactive son arme et n'ajoute ni animation dédiée
-  ni feedback de pas spécifique à la cabane.
-- Les marches de l'escalier sont des boîtes solides provisoires et l'ouverture
-  n'a pas de garde-corps : la prudence latérale sur l'escalier reste à évaluer
-  humainement.
-- Kit visuel primitif : planches/bûches existantes et boîtes bois procédurales,
-  sans asset définitif ni optimisation de rendu.
-- Les ressentis de plaisir/ergonomie/liberté créative, la praticabilité
-  perçue et les réglages fins restent à évaluer par la recette humaine.
+## Limites P0.1.4
+
+- **Validation humaine P0.1.4 non faite** : les mesures automatiques ne
+  remplacent pas le plaisir, la fluidité ressentie, l'ergonomie et la liberté
+  créative. La grille de recette ci-dessus reste à remplir.
+- **Contrat dimensionnel suspendu** : débord des poteaux aux coins (0,11 m) et
+  décalage d'axe mur/poteau (0,07 m) non modifiés ; options A/B/C à valider.
+  T en milieu de poutre sans poteau non supporté.
+- P0.2 non entamée : pas de toiture, ressources, coffre/établi fonctionnel,
+  intégrité avancée, portage, sauvegarde, réseau. Kit visuel primitif toujours
+  provisoire (pas de refonte artistique, pas d'asset définitif).
+- La rampe d'escalier est un prisme solide sous les marches visuelles ; les
+  pieds en vue troisième personne peuvent clipser légèrement les marches
+  visuelles, sans effet sur la caméra FPS ni les collisions de pose.
+- Le mode libre reste permissif sur les surfaces autorisées ; seules les
+  collisions hors tolérances (0,002 m, joints bornés) sont refusées.

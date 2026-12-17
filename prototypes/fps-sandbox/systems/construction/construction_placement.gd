@@ -33,7 +33,9 @@ const ANCHOR_HYSTERESIS := 0.35
 const MIN_FACE_ALIGNMENT := 0.25
 const SPAN_HIT_RADIUS := 0.35
 const SUPPORT_ROLES: Array[String] = ["foundation", "floor", "small_floor"]
-const CANDIDATE_NORMAL_ALIGNMENT := 0.9
+const WALL_ROLES: Array[String] = ["wall", "half_wall", "door_frame", "window_wall"]
+const SLOT_EDGE_TOLERANCE := 0.03
+const SLOT_VERTICAL_TOLERANCE := 0.08
 const SUPPORT_ORIENTATION_WEIGHT := 4.0
 const SUPPORT_COVERAGE_WEIGHT := 8.0
 const SUPPORT_CENTER_WEIGHT := 0.05
@@ -418,8 +420,6 @@ static func _candidate_anchor_options(profile: Dictionary, target_role: String,
 		if score > best_score:
 			best_score = score
 	var result: Array[Dictionary] = []
-	if best_score < CANDIDATE_NORMAL_ALIGNMENT:
-		return result
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
 		if not _accepts(anchor, target_role):
@@ -579,6 +579,130 @@ static func _distance_to_world_span(point: Vector3, raw_span: Variant,
 	var end: Vector3 = target_origin * _to_vector3((raw_span as Array)[1])
 	var closest := Geometry3D.get_closest_point_to_segment(point, start, end)
 	return point.distance_to(closest)
+
+
+## Vertical aim slots for wall-like pieces on floor/foundation/opening edges.
+## A ray crossing the upright strip above a wall anchor is enough to target
+## that slot even when another piece (stairs, post) hides the floor edge.
+static func find_slot_hits(catalog: ConstructionCatalog, state: ConstructionState,
+		profile_id: String, ray_origin: Vector3, ray_direction: Vector3,
+		max_distance: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if catalog == null or state == null or not catalog.contains(profile_id):
+		return result
+	var profile := catalog.profile(profile_id)
+	var role := str(profile.get("role", ""))
+	if not WALL_ROLES.has(role):
+		return result
+	var curtain_height := _profile_size(profile).y
+	var ray_dir := ray_direction.normalized()
+	if ray_dir.length_squared() < 0.000001:
+		return result
+	for piece: Dictionary in state.pieces():
+		var uid := int(piece.get("uid", 0))
+		var target_profile := catalog.profile(str(piece.get("profile_id", "")))
+		var target_role := str(target_profile.get("role", ""))
+		if not _has_anchor_accepting(profile, target_role):
+			continue
+		var target_origin: Transform3D = piece["transform"]
+		for raw: Variant in target_profile.get("anchors", []):
+			var anchor: Dictionary = raw
+			if not _accepts(anchor, role) or not anchor.has("span"):
+				continue
+			var local_normal := _to_vector3(anchor.get("normal", [])).normalized()
+			var world_normal := (target_origin.basis * local_normal).normalized()
+			if world_normal.y < 0.5:
+				continue
+			var raw_span: Variant = anchor["span"]
+			if not raw_span is Array or (raw_span as Array).size() != 2:
+				continue
+			var span_start: Vector3 = target_origin * _to_vector3((raw_span as Array)[0])
+			var span_end: Vector3 = target_origin * _to_vector3((raw_span as Array)[1])
+			var edge := Vector3(span_end.x - span_start.x, 0.0, span_end.z - span_start.z)
+			var edge_length := edge.length()
+			if edge_length < 0.05:
+				continue
+			var edge_dir := edge / edge_length
+			var plane_normal := edge_dir.cross(Vector3.UP).normalized()
+			var denominator := ray_dir.dot(plane_normal)
+			if absf(denominator) < 0.0001:
+				continue
+			var anchor_position: Vector3 = target_origin * _to_vector3(anchor.get("position", []))
+			var plane_point := Vector3(span_start.x, anchor_position.y, span_start.z)
+			var ray_distance := (plane_point - ray_origin).dot(plane_normal) / denominator
+			if ray_distance <= 0.05 or ray_distance > max_distance:
+				continue
+			var point := ray_origin + ray_dir * ray_distance
+			var lateral := Vector3(point.x - span_start.x, 0.0, point.z - span_start.z).dot(edge_dir)
+			if lateral < -SLOT_EDGE_TOLERANCE or lateral > edge_length + SLOT_EDGE_TOLERANCE:
+				continue
+			var height := point.y - anchor_position.y
+			if height < -SLOT_VERTICAL_TOLERANCE or height > curtain_height + SLOT_VERTICAL_TOLERANCE:
+				continue
+			result.append({
+				"target_uid": uid,
+				"anchor_id": str(anchor.get("id", "")),
+				"anchor_position": anchor_position,
+				"anchor_normal": world_normal,
+				"hit_point": point,
+				"ray_distance": ray_distance,
+				"index": result.size(),
+			})
+	result.sort_custom(_nearest_slot)
+	return result
+
+
+## Nearby compatible anchors on any piece when the first ray hit is an
+## occluding piece without a matching socket (for example an existing beam
+## hides the post face needed to attach another beam).
+static func find_occluded_anchor_hits(catalog: ConstructionCatalog, state: ConstructionState,
+		profile_id: String, hit_point: Vector3, hit_normal: Vector3) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if catalog == null or state == null or not catalog.contains(profile_id):
+		return result
+	var profile := catalog.profile(profile_id)
+	var candidate_role := str(profile.get("role", ""))
+	for piece: Dictionary in state.pieces():
+		var uid := int(piece.get("uid", 0))
+		var target_profile := catalog.profile(str(piece.get("profile_id", "")))
+		var target_role := str(target_profile.get("role", ""))
+		if not _has_anchor_accepting(profile, target_role):
+			continue
+		var target_origin: Transform3D = piece["transform"]
+		for raw: Variant in target_profile.get("anchors", []):
+			var anchor: Dictionary = raw
+			if not _accepts(anchor, candidate_role):
+				continue
+			var world_pos: Vector3 = target_origin * _to_vector3(anchor.get("position", []))
+			var world_normal: Vector3 = (target_origin.basis
+				* _to_vector3(anchor.get("normal", [])).normalized()).normalized()
+			if world_normal.dot(hit_normal) < MIN_FACE_ALIGNMENT:
+				continue
+			var distance := hit_point.distance_to(world_pos)
+			if distance > catalog.max_snap_distance():
+				continue
+			result.append({
+				"target_uid": uid,
+				"anchor_id": str(anchor.get("id", "")),
+				"anchor_position": world_pos,
+				"anchor_normal": world_normal,
+				"distance": distance,
+				"index": result.size(),
+			})
+	result.sort_custom(_nearest_occluded_anchor)
+	return result
+
+
+static func _nearest_occluded_anchor(a: Dictionary, b: Dictionary) -> bool:
+	if not is_equal_approx(float(a["distance"]), float(b["distance"])):
+		return float(a["distance"]) < float(b["distance"])
+	return int(a["index"]) < int(b["index"])
+
+
+static func _nearest_slot(a: Dictionary, b: Dictionary) -> bool:
+	if not is_equal_approx(float(a["ray_distance"]), float(b["ray_distance"])):
+		return float(a["ray_distance"]) < float(b["ray_distance"])
+	return int(a["index"]) < int(b["index"])
 
 
 static func _nearest_anchor(a: Dictionary, b: Dictionary) -> bool:

@@ -1,6 +1,6 @@
 extends Node3D
 
-## Autonomous Construction Lab (P0.1.3).
+## Autonomous Construction Lab (P0.1.4).
 ##
 ## Not referenced by the main menu, First Playable or any shared scene. It
 ## evaluates the shared placement solver in three modes (smart anchor, magnetic
@@ -9,8 +9,10 @@ extends Node3D
 ## dismantling highlight and visual feedback before any shared integration.
 ## The existing FpsController scene can be toggled with V (player collisions on
 ## layers 8/16) while the fly camera remains the alternative build mode.
+## F3 enables the optional anchor/pivot/collision/refusal debug overlay.
 
 const PROFILES_PATH := "res://systems/construction/construction_profiles.json"
+const LAB_MAX_STEP_HEIGHT := 0.46
 const CONTROL_MODE_FREE := "FREE_CAMERA"
 const CONTROL_MODE_FPS := "FPS"
 const CONTROL_MODE_LABELS: Dictionary = {
@@ -50,6 +52,7 @@ const REASON_LABELS: Dictionary = {
 
 @export_group("Lab setup")
 @export var prebuilt_cabin := false
+@export var audit_scene := false
 @export var start_in_fps := false
 @export var player_spawn := Vector3(0.0, 0.0, 5.0)
 @export var player_spawn_yaw_degrees := 0.0
@@ -69,6 +72,8 @@ var _hud: RichTextLabel
 var _status: Label
 var _radial: ConstructionRadial
 var _reticle_bars: Array[ColorRect] = []
+var _debug_overlay: ConstructionDebugOverlay
+var _debug_enabled: bool = false
 var _preview: Node3D
 var _preview_profile_id: String = ""
 var _preview_valid: bool = false
@@ -116,8 +121,13 @@ func _ready() -> void:
 	_build_hud()
 	_select_profile(0)
 	_setup_player()
-	if prebuilt_cabin:
+	if audit_scene:
+		ConstructionRecipeP014.build(_world)
+	elif prebuilt_cabin:
 		ConstructionRecipe.build(_world)
+	_debug_overlay = ConstructionDebugOverlay.new()
+	_debug_overlay.name = "ConstructionDebugOverlay"
+	add_child(_debug_overlay)
 	_apply_control_mode(CONTROL_MODE_FPS if start_in_fps else CONTROL_MODE_FREE)
 
 
@@ -132,6 +142,10 @@ func _setup_player() -> void:
 		return
 	_player.collision_layer = ConstructionLayers.PLAYER
 	_player.collision_mask = ConstructionLayers.WORLD | ConstructionLayers.CONSTRUCTIONS
+	# Modular decks sit 0.44 m above terrain (foundation 0.30 + floor 0.14).
+	# Raising only this lab instance's step height keeps door thresholds natural
+	# without a cabin-specific porch hack or changing the shared FpsController.
+	_player.max_step_height = LAB_MAX_STEP_HEIGHT
 	_player.set_physics_process(false)
 	_disable_lab_weapon()
 	var spawn_basis := Basis(Vector3.UP, deg_to_rad(player_spawn_yaw_degrees))
@@ -244,6 +258,8 @@ func _process(delta: float) -> void:
 	_refresh_preview()
 	_update_grid_visual()
 	_update_hud()
+	if _debug_enabled and _debug_overlay != null:
+		_debug_overlay.rebuild(_catalog, _state, _current_profile_id(), _last_solution)
 
 
 func _move_camera(delta: float) -> void:
@@ -276,7 +292,18 @@ func _active_camera() -> Camera3D:
 	return _camera
 
 
+func _build_pointer_active() -> bool:
+	if _control_mode == CONTROL_MODE_FREE:
+		return _mouse_captured
+	return _local_input != null and _local_input.is_captured()
+
+
 func _update_hover() -> void:
+	if not _build_pointer_active():
+		_hovered_uid = 0
+		if _world != null:
+			_world.set_hovered_piece(0)
+		return
 	var hit := _world.raycast(_active_camera().global_position, _ray_direction(), MAX_RAY_DISTANCE)
 	var uid := 0
 	if bool(hit.get("valid", false)) and str(hit.get("surface", "")) == "piece":
@@ -383,10 +410,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_look()
 		return
 	if event is InputEventMouseButton and event.pressed:
+		var button := event as InputEventMouseButton
 		if _control_mode == CONTROL_MODE_FPS and not fps_captured:
+			if button.button_index == MOUSE_BUTTON_RIGHT:
+				_last_action = "Démontage indisponible : souris libérée (Échap)."
 			return
 		var build_captured := fps_captured if _control_mode == CONTROL_MODE_FPS else _mouse_captured
-		var button := event as InputEventMouseButton
 		match button.button_index:
 			MOUSE_BUTTON_LEFT:
 				if _control_mode == CONTROL_MODE_FREE and not _mouse_captured:
@@ -396,6 +425,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_RIGHT:
 				if build_captured:
 					_dismantle_aimed()
+				elif _control_mode == CONTROL_MODE_FREE:
+					_last_action = "Démontage indisponible : souris libérée (Échap)."
 			MOUSE_BUTTON_WHEEL_UP:
 				if build_captured:
 					_rotate(1)
@@ -411,6 +442,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_set_mouse_captured(not _mouse_captured)
 			KEY_V:
 				_toggle_control_mode()
+			KEY_T:
+				if _control_mode == CONTROL_MODE_FREE:
+					_teleport_player_to_camera()
+			KEY_F3:
+				_toggle_debug()
 			KEY_M:
 				_cycle_mode()
 			KEY_B:
@@ -464,6 +500,9 @@ func _toggle_radial() -> void:
 		_radial.cancel_menu()
 		return
 	_anchor_cycle = 0
+	_hovered_uid = 0
+	if _world != null:
+		_world.set_hovered_piece(0)
 	if _control_mode == CONTROL_MODE_FPS and _local_input != null:
 		_local_input.set_suspended(true)
 	_radial.open_menu(_current_profile_id())
@@ -473,6 +512,27 @@ func _toggle_radial() -> void:
 func _on_radial_closed() -> void:
 	if _control_mode == CONTROL_MODE_FPS and _local_input != null:
 		_local_input.set_suspended(false)
+
+
+func _teleport_player_to_camera() -> void:
+	if _control_mode != CONTROL_MODE_FREE or _player == null or _rig == null:
+		return
+	var target := Vector3(
+		clampf(_rig.global_position.x, -BOUNDS_XZ + 0.5, BOUNDS_XZ - 0.5),
+		0.1,
+		clampf(_rig.global_position.z, -BOUNDS_XZ + 0.5, BOUNDS_XZ - 0.5)
+	)
+	_player.set_spawn_transform(Transform3D(Basis(Vector3.UP, _yaw), target))
+	_apply_control_mode(CONTROL_MODE_FPS)
+
+
+func _toggle_debug() -> void:
+	_debug_enabled = not _debug_enabled
+	if _debug_overlay != null:
+		_debug_overlay.visible = _debug_enabled
+		if _debug_enabled:
+			_debug_overlay.rebuild(_catalog, _state, _current_profile_id(), _last_solution)
+	_last_action = "Debug %s (F3)." % ("activé" if _debug_enabled else "désactivé")
 
 
 func _on_radial_piece_selected(profile_id: String) -> void:
@@ -658,18 +718,42 @@ func _update_hud() -> void:
 		var hovered_piece_name := str(_catalog.profile(str(piece.get("profile_id", ""))).get("display_name", "pièce"))
 		dismantle_target = "[color=#ffd27f][b]uid %d — %s[/b][/color]" % [_hovered_uid, hovered_piece_name]
 	var piece_name := str(profile.get("display_name", selected))
-	_hud.text = "\n".join([
-		"[b]Ostravon — Construction Lab (P0.1.3)[/b]",
+	var lines: Array[String] = [
+		"[b]Ostravon — Construction Lab (P0.1.4)[/b]",
 		"Vue : [b]%s[/b] (V)  ·  Pièce : [b]%s[/b]  ·  Mode : [b]%s[/b] (M)  ·  Rotation : %d° (pas %d°, R)  ·  Posées : %d" % [
 			str(CONTROL_MODE_LABELS.get(_control_mode, _control_mode)), piece_name,
 			str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees, _state.piece_count()],
 		"Cible : %s  ·  Démontage visé : %s" % [target, dismantle_target],
 		"Dernière action : %s" % _last_action,
-		"[color=#9fb3c8]B radial · V vue · 1–9 pièces · Tab ancre · G poser · D démonter · ZQSD · Échap souris[/color]",
-	])
+		"[color=#9fb3c8]B radial · V vue · T joueur ici · F3 debug · 1–9 · Tab ancre · G poser · D démonter · Échap souris[/color]",
+	]
+	if _debug_enabled:
+		lines.append(_debug_hud_line())
+	_hud.text = "\n".join(lines)
 	_status.text = "PLACEMENT VALIDE" if valid else "PLACEMENT INVALIDE : %s" % reason
 	_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.5) if valid else Color(1.0, 0.4, 0.35))
 	_refresh_reticle_color(valid)
+
+
+func _debug_hud_line() -> String:
+	var raw_reason := str(_last_solution.get("reason", ""))
+	var target_uid := int(_last_solution.get("target_uid", 0))
+	var target_anchor := str(_last_solution.get("target_anchor", ""))
+	var piece_anchor := str(_last_solution.get("piece_anchor", ""))
+	var distance_value: Variant = _last_solution.get("snap_distance", null)
+	var distance_text := "n/a" if distance_value == null else "%.3f" % float(distance_value)
+	return "[color=#7fe3ff]DEBUG F3 : motif=%s (%s) · cible uid=%d %s → %s · candidats=%d/%d · ancre=%s · slot=%s · dist=%s[/color]" % [
+		raw_reason,
+		_reason_label(raw_reason),
+		target_uid,
+		target_anchor if not target_anchor.is_empty() else "-",
+		piece_anchor if not piece_anchor.is_empty() else "-",
+		int(_last_solution.get("candidate_index", 0)) + 1,
+		int(_last_solution.get("candidate_count", 0)),
+		int(_last_solution.get("candidate_anchor_count", 0)),
+		str(bool(_last_solution.get("slot_aim", false))),
+		distance_text,
+	]
 
 
 func _refresh_reticle_color(valid: bool) -> void:

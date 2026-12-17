@@ -143,9 +143,13 @@ func _check_collisions() -> void:
 	var against_piece := _world.try_place("workbench", Vector3(1.2, 5.0, 0.0), down, 0)
 	_expect(not bool(against_piece.get("ok", false)) and str(against_piece.get("reason", "")) == Placement.COLLISION,
 		"A workbench overlapping the placed foundation is refused for collision")
-	var occupied := _world.evaluate("foundation", Vector3(0.0, 5.0, 0.0), down, 0)
-	_expect(not bool(occupied.get("ok", false)) and str(occupied.get("reason", "")) == Placement.NO_COMPATIBLE_ANCHOR,
-		"Aiming a foundation at an existing foundation top is refused as NO_COMPATIBLE_ANCHOR")
+	var stacked := _world.evaluate("foundation", Vector3(0.0, 5.0, 0.0), down, 0)
+	_expect(bool(stacked.get("ok", false))
+		and str(stacked.get("target_anchor", "")) == "top_center"
+		and str(stacked.get("piece_anchor", "")) == "base"
+		and _near((stacked.get("transform", Transform3D.IDENTITY) as Transform3D).origin,
+			Vector3(0.0, 0.3, 0.0), 0.002),
+		"Aiming a foundation at an existing foundation top stacks it exactly at +0.30 m")
 
 
 func _check_snap_rotation_and_chain() -> void:

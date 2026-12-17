@@ -38,6 +38,13 @@ static func build_body(profile: Dictionary) -> StaticBody3D:
 	body.collision_mask = 0
 	body.set_meta("profile_id", str(profile.get("id", "")))
 	body.add_child(build_visual(profile))
+	if str(profile.get("role", "")) == "stair":
+		# Smooth hidden walk ramp under the visible steps: the FPS controller
+		# climbs a continuous 33.4 deg slope instead of snapping 0.22 m per stair.
+		var wedge := build_stair_walk_collider(profile)
+		if wedge != null:
+			body.add_child(wedge)
+		return body
 	var boxes := collision_boxes(profile)
 	for index in range(boxes.size()):
 		var box: Dictionary = boxes[index]
@@ -49,6 +56,33 @@ static func build_body(profile: Dictionary) -> StaticBody3D:
 		collider.position = box["center"]
 		body.add_child(collider)
 	return body
+
+
+static func build_stair_walk_collider(profile: Dictionary) -> CollisionShape3D:
+	var size := profile_size(profile)
+	var boxes := collision_boxes(profile)
+	var half_width := 0.0
+	for box: Dictionary in boxes:
+		var center: Vector3 = box["center"]
+		var box_size: Vector3 = box["size"]
+		half_width = maxf(half_width, absf(center.x) + box_size.x * 0.5)
+	if half_width <= 0.05:
+		half_width = size.x * 0.5
+	var half_run := size.z * 0.5
+	var top_height := size.y
+	var points := PackedVector3Array()
+	for side: float in [-half_width, half_width]:
+		# Solid triangular prism under the exact walking slope: same top ramp as
+		# the visible steps and solid body matching the placement step volume.
+		points.append(Vector3(side, 0.0, -half_run))
+		points.append(Vector3(side, 0.0, half_run))
+		points.append(Vector3(side, top_height, half_run))
+	var convex := ConvexPolygonShape3D.new()
+	convex.points = points
+	var collider := CollisionShape3D.new()
+	collider.name = "WalkRampCollider"
+	collider.shape = convex
+	return collider
 
 
 static func collision_boxes(profile: Dictionary) -> Array[Dictionary]:
@@ -68,7 +102,7 @@ static func collision_boxes(profile: Dictionary) -> Array[Dictionary]:
 	return result
 
 
-static func build_visual(profile: Dictionary) -> Node3D:
+static func build_visual(profile: Dictionary, options: Dictionary = {}) -> Node3D:
 	var model_path := str(profile.get("model", ""))
 	if not model_path.is_empty() and ResourceLoader.exists(model_path):
 		var packed := load(model_path) as PackedScene
@@ -79,24 +113,27 @@ static func build_visual(profile: Dictionary) -> Node3D:
 				return instance as Node3D
 			if instance != null:
 				instance.free()
-	return _build_wood_kit(profile)
+	return _build_wood_kit(profile, options)
 
 
-static func _build_wood_kit(profile: Dictionary) -> Node3D:
+static func _build_wood_kit(profile: Dictionary, options: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Visual"
 	var role := str(profile.get("role", ""))
 	var size := profile_size(profile)
 	var material := _wood_material()
+	var wall_like := ["wall", "half_wall", "door_frame", "window_wall"]
+	var trim_minus := float(options.get("trim_minus", 0.0)) if wall_like.has(role) else 0.0
+	var trim_plus := float(options.get("trim_plus", 0.0)) if wall_like.has(role) else 0.0
 	match role:
 		"foundation":
 			_build_foundation_kit(root, size, material)
 		"floor", "small_floor":
 			_build_floor_kit(root, size, material)
 		"wall", "half_wall":
-			_build_plank_wall_kit(root, size, material)
+			_build_plank_wall_kit(root, size, material, trim_minus, trim_plus)
 		"door_frame", "window_wall", "floor_opening":
-			_build_opening_kit(root, profile, size, material)
+			_build_opening_kit(root, profile, size, material, trim_minus, trim_plus)
 		"post":
 			_build_post_kit(root, size, material)
 		"beam":
@@ -117,12 +154,29 @@ static func _build_foundation_kit(root: Node3D, size: Vector3, material: Standar
 
 static func _build_floor_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
 	var deck_bottom := maxf(0.02, size.y - WOOD_PLANK_THICKNESS)
+	var rim_width := minf(JOIST_WIDTH, minf(size.x, size.z) * 0.16)
+	var interior_depth := maxf(0.05, size.z - rim_width * 2.0)
+	# Perimeter rim closes the deck edge down to its underside; without it the
+	# recessed joists left a visible 9.6 cm slit under walls and supports.
+	_add_wood_box(root, Vector3(size.x, deck_bottom, rim_width),
+		Vector3(0.0, deck_bottom * 0.5, -size.z * 0.5 + rim_width * 0.5), material,
+		"floor_rim")
+	_add_wood_box(root, Vector3(size.x, deck_bottom, rim_width),
+		Vector3(0.0, deck_bottom * 0.5, size.z * 0.5 - rim_width * 0.5), material,
+		"floor_rim")
+	_add_wood_box(root, Vector3(rim_width, deck_bottom, interior_depth),
+		Vector3(-size.x * 0.5 + rim_width * 0.5, deck_bottom * 0.5, 0.0), material,
+		"floor_rim")
+	_add_wood_box(root, Vector3(rim_width, deck_bottom, interior_depth),
+		Vector3(size.x * 0.5 - rim_width * 0.5, deck_bottom * 0.5, 0.0), material,
+		"floor_rim")
+	var interior_half_width := maxf(0.05, size.x * 0.5 - rim_width)
 	var joist_count := 3 if size.x > 1.2 else 2
 	for index in range(joist_count):
 		var ratio := 0.0 if joist_count == 1 else float(index) / float(joist_count - 1)
-		var x := lerpf(-size.x * 0.36, size.x * 0.36, ratio)
-		_add_wood_box(root, Vector3(JOIST_WIDTH, deck_bottom, size.z * 0.96),
-			Vector3(x, deck_bottom * 0.5, 0.0), material)
+		var x := lerpf(-interior_half_width * 0.68, interior_half_width * 0.68, ratio)
+		_add_wood_box(root, Vector3(JOIST_WIDTH, deck_bottom, interior_depth),
+			Vector3(x, deck_bottom * 0.5, 0.0), material, "floor_joist")
 	_add_plank_deck(root, size.x, size.z, size.y, material)
 
 
@@ -139,25 +193,45 @@ static func _add_plank_deck(root: Node3D, width: float, depth: float, top_y: flo
 			Transform3D.IDENTITY)
 
 
-static func _build_plank_wall_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
+static func _build_plank_wall_kit(root: Node3D, size: Vector3, material: StandardMaterial3D,
+		trim_minus: float = 0.0, trim_plus: float = 0.0) -> void:
+	var trim_minus_clamped := clampf(trim_minus, 0.0, size.x * 0.4)
+	var trim_plus_clamped := clampf(trim_plus, 0.0, size.x * 0.4)
+	var visual_width := maxf(0.08, size.x - trim_minus_clamped - trim_plus_clamped)
+	var center_x := (trim_minus_clamped - trim_plus_clamped) * 0.5
 	var rows := maxi(1, int(round(size.y / WOOD_PLANK_WIDTH)))
 	var board_height := size.y / float(rows)
 	var core_thickness := maxf(0.02, size.z - WOOD_PLANK_THICKNESS * 2.0 - 0.01)
-	_add_wood_box(root, Vector3(maxf(0.05, size.x - 0.06), maxf(0.05, size.y - 0.06),
-		core_thickness), Vector3(0.0, size.y * 0.5, 0.0), material)
+	_add_wood_box(root, Vector3(maxf(0.05, visual_width - 0.06), maxf(0.05, size.y - 0.06),
+		core_thickness), Vector3(center_x, size.y * 0.5, 0.0), material)
 	var face_offset := size.z * 0.5 - WOOD_PLANK_THICKNESS * 0.5
 	for layer in [-1.0, 1.0]:
 		for row in range(rows):
 			var y := (float(row) + 0.5) * board_height
-			_add_plank(root, Vector3(0.0, y, layer * face_offset),
-				Vector3(size.x / WOOD_PLANK_LENGTH, 1.0, board_height / WOOD_PLANK_WIDTH),
+			_add_plank(root, Vector3(center_x, y, layer * face_offset),
+				Vector3(visual_width / WOOD_PLANK_LENGTH, 1.0, board_height / WOOD_PLANK_WIDTH),
 				material, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 
 
-static func _build_opening_kit(root: Node3D, profile: Dictionary, _size: Vector3,
-		material: StandardMaterial3D) -> void:
+static func _build_opening_kit(root: Node3D, profile: Dictionary, size: Vector3,
+		material: StandardMaterial3D, trim_minus: float = 0.0, trim_plus: float = 0.0) -> void:
+	var half_width := size.x * 0.5
+	var trim_minus_clamped := clampf(trim_minus, 0.0, size.x * 0.4)
+	var trim_plus_clamped := clampf(trim_plus, 0.0, size.x * 0.4)
 	for box: Dictionary in collision_boxes(profile):
-		_add_wood_box(root, box["size"], box["center"], material)
+		var center: Vector3 = box["center"]
+		var box_size: Vector3 = box["size"]
+		var min_x := center.x - box_size.x * 0.5
+		var max_x := center.x + box_size.x * 0.5
+		if trim_minus_clamped > 0.0 and min_x <= -half_width + 0.0001:
+			min_x += trim_minus_clamped
+		if trim_plus_clamped > 0.0 and max_x >= half_width - 0.0001:
+			max_x -= trim_plus_clamped
+		if max_x - min_x < 0.005:
+			continue
+		var adjusted_center := Vector3((min_x + max_x) * 0.5, center.y, center.z)
+		var adjusted_size := Vector3(max_x - min_x, box_size.y, box_size.z)
+		_add_wood_box(root, adjusted_size, adjusted_center, material)
 
 
 static func _build_post_kit(root: Node3D, size: Vector3, material: StandardMaterial3D) -> void:
@@ -184,7 +258,7 @@ static func _build_stair_kit(root: Node3D, profile: Dictionary, _size: Vector3,
 
 
 static func _add_wood_box(root: Node3D, size: Vector3, center: Vector3,
-		material: StandardMaterial3D) -> MeshInstance3D:
+		material: StandardMaterial3D, part_tag: String = "") -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = "ProvisionalMesh"
 	var box := BoxMesh.new()
@@ -192,6 +266,8 @@ static func _add_wood_box(root: Node3D, size: Vector3, center: Vector3,
 	mesh_instance.mesh = box
 	mesh_instance.position = center
 	mesh_instance.material_override = material
+	if not part_tag.is_empty():
+		mesh_instance.set_meta("kit_part", part_tag)
 	root.add_child(mesh_instance)
 	return mesh_instance
 

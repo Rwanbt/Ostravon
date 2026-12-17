@@ -378,8 +378,9 @@ func _check_openings_and_stair() -> void:
 	if bool(stair.get("ok", false)):
 		var stair_body := world.piece_node(int(stair["uid"]))
 		_expect(stair_body != null and stair_body.collision_layer == Layers.CONSTRUCTIONS
-			and _collision_shape_count(stair_body) == 12,
-			"Placed stair uses layer 16 with twelve step colliders")
+			and _collision_shape_count(stair_body) == 1
+			and _stair_has_walk_ramp(stair_body),
+			"Placed stair uses layer 16 with the P0.1.4 smooth walk-ramp collider")
 		var landing := (stair["transform"] as Transform3D) * Vector3(0.0, 2.64, 2.0)
 		_expect(_near(landing, Vector3(0, 3.08, -1), 0.002),
 			"Stair top landing reaches 3.08 m exactly at the top edge z = -1")
@@ -513,10 +514,10 @@ func _check_radial_and_lab() -> void:
 	await _frames(3)
 	var labels := scene.find_children("*", "RichTextLabel", true, false)
 	var hud_text := "" if labels.is_empty() else (labels[0] as RichTextLabel).text
-	_expect(hud_text.contains("P0.1.3") and hud_text.contains("Accrochage intelligent")
+	_expect(hud_text.contains("P0.1.4") and hud_text.contains("Accrochage intelligent")
 		and hud_text.contains("Rotation") and hud_text.contains("Démontage visé")
 		and hud_text.contains("B radial") and not hud_text.contains("Ressources disponibles"),
-		"Compact P0.1.3 HUD keeps mode, rotation, dismantle target and radial shortcut without resource UI")
+		"Compact P0.1.4 HUD keeps mode, rotation, dismantle target and radial shortcut without resource UI")
 	_expect(hud_text.length() < 700 and not hud_text.contains("Choix :"),
 		"HUD drops the long piece list in favour of the radial menu")
 	var lab_radial: ConstructionRadial = scene.get("_radial") as ConstructionRadial
@@ -626,6 +627,16 @@ func _kit_asset_count(node: Node, asset_tag: String) -> int:
 	for child: Node in node.get_children():
 		count += _kit_asset_count(child, asset_tag)
 	return count
+
+
+func _stair_has_walk_ramp(body: Node) -> bool:
+	for child: Node in body.get_children():
+		if child is CollisionShape3D:
+			var shape := (child as CollisionShape3D).shape
+			if shape is ConvexPolygonShape3D \
+					and (shape as ConvexPolygonShape3D).points.size() == 6:
+				return true
+	return false
 
 
 func _collision_shape_count(node: Node) -> int:

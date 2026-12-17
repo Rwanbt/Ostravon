@@ -15,8 +15,6 @@ const EAST_X := 2.93
 const NORTH_Z := -0.93
 const SOUTH_Z := 6.93
 const DOOR_X := 2.0
-const PORCH_STEP_CENTER := Vector3(2.0, 0.11, -1.45)
-const PORCH_STEP_SIZE := Vector3(1.6, 0.22, 0.9)
 const EAST_WEST_WALL_BASIS := Basis(Vector3.UP, -PI * 0.5)
 
 
@@ -27,8 +25,6 @@ static func build(world: ConstructionWorld) -> Dictionary:
 	_place(world, "stair", Vector3(0.0, FLOOR_TOP_Y, 3.0), Basis.IDENTITY, counts)
 	_build_upper_floor(world, counts)
 	_build_upper_walls(world, counts)
-	if world != null:
-		world.add_recipe_step(PORCH_STEP_CENTER, PORCH_STEP_SIZE)
 	return counts
 
 

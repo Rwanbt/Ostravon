@@ -426,7 +426,7 @@ func _check_lab_scene() -> void:
 	_expect(hud_text.contains("Accrochage intelligent") and hud_text.contains("Rotation")
 		and hud_text.contains("Démontage visé"),
 		"HUD exposes mode, rotation and dismantle target without resource costs")
-	_expect(hud_text.contains("P0.1.3") and not hud_text.contains("Ressources disponibles"),
+	_expect(hud_text.contains("P0.1.4") and not hud_text.contains("Ressources disponibles"),
 		"Construction HUD stays focused on assembly and contains no P0.2-A1 resource display")
 	var rects := scene.find_children("*", "ColorRect", true, false)
 	_expect(rects.size() >= 2, "Central reticle bars exist in the Construction Lab HUD")
