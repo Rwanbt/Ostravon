@@ -45,6 +45,16 @@ static func build_body(profile: Dictionary) -> StaticBody3D:
 		if wedge != null:
 			body.add_child(wedge)
 		return body
+	var convex_sets := convex_colliders(profile)
+	if not convex_sets.is_empty():
+		for index in range(convex_sets.size()):
+			var collider := CollisionShape3D.new()
+			collider.name = "Collider" if index == 0 else "Collider_%d" % (index + 1)
+			var convex := ConvexPolygonShape3D.new()
+			convex.points = convex_sets[index]
+			collider.shape = convex
+			body.add_child(collider)
+		return body
 	var boxes := collision_boxes(profile)
 	for index in range(boxes.size()):
 		var box: Dictionary = boxes[index]
@@ -56,6 +66,28 @@ static func build_body(profile: Dictionary) -> StaticBody3D:
 		collider.position = box["center"]
 		body.add_child(collider)
 	return body
+
+
+static func convex_colliders(profile: Dictionary) -> Array[PackedVector3Array]:
+	var result: Array[PackedVector3Array] = []
+	var raw: Variant = profile.get("convex_colliders", [])
+	if not raw is Array:
+		return result
+	for raw_points: Variant in raw:
+		if not raw_points is Array:
+			push_error("Invalid convex collider for profile %s" % str(profile.get("id", "")))
+			continue
+		var points := PackedVector3Array()
+		for raw_point: Variant in raw_points:
+			if not raw_point is Array or (raw_point as Array).size() != 3:
+				push_error("Invalid convex collider point for profile %s" % str(profile.get("id", "")))
+				points.clear()
+				break
+			var values: Array = raw_point
+			points.append(Vector3(float(values[0]), float(values[1]), float(values[2])))
+		if points.size() >= 4:
+			result.append(points)
+	return result
 
 
 static func build_stair_walk_collider(profile: Dictionary) -> CollisionShape3D:
@@ -141,9 +173,112 @@ static func _build_wood_kit(profile: Dictionary, options: Dictionary = {}) -> No
 			_build_beam_kit(root, size, material)
 		"stair":
 			_build_stair_kit(root, profile, size, material)
+		"roof_slope", "roof_overhang", "roof_ridge", "roof_gable", "roof_rafter":
+			if not _build_roof_kit(root, profile, material):
+				_add_wood_box(root, size, Vector3(0.0, size.y * 0.5, 0.0), material)
+		"roof_ridge_beam":
+			_build_beam_kit(root, size, material)
 		_:
 			_add_wood_box(root, size, Vector3(0.0, size.y * 0.5, 0.0), material)
 	return root
+
+
+static func _build_roof_kit(root: Node3D, profile: Dictionary, material: StandardMaterial3D) -> bool:
+	var meta: Variant = profile.get("roof", null)
+	if not meta is Dictionary:
+		return false
+	var kind := str((meta as Dictionary).get("kind", ""))
+	match kind:
+		"slope", "overhang", "rafter":
+			_add_roof_slab(root, meta, material, "roof_%s_slab" % kind)
+			return true
+		"ridge_cap":
+			_add_ridge_cap_kit(root, meta, material)
+			return true
+		"gable":
+			_add_gable_mesh(root, meta, material)
+			return true
+		"ridge_beam":
+			return false
+	return false
+
+
+static func _add_roof_slab(root: Node3D, meta: Dictionary, material: StandardMaterial3D,
+		part_tag: String) -> void:
+	var pitch := deg_to_rad(float(meta.get("pitch_degrees", 26.0)))
+	var width := float(meta.get("width_m", 2.0))
+	var thickness := float(meta.get("thickness_m", WOOD_PLANK_THICKNESS))
+	var top_eave_y := float(meta.get("top_eave_y", 0.0))
+	var top_ridge_y := float(meta.get("top_ridge_y", 0.0))
+	var rise := top_ridge_y - top_eave_y
+	var run := float(meta.get("run_m", 2.0))
+	var slope_length := sqrt(run * run + rise * rise)
+	var normal := Vector3(0.0, cos(pitch), -sin(pitch))
+	var top_center := Vector3(0.0, (top_eave_y + top_ridge_y) * 0.5, 0.0)
+	var center := top_center - normal * (thickness * 0.5)
+	var mesh_instance := _add_wood_box(root, Vector3(width, thickness, slope_length),
+		center, material, part_tag)
+	mesh_instance.basis = Basis(Vector3.RIGHT, -pitch)
+
+
+static func _add_ridge_cap_kit(root: Node3D, meta: Dictionary, material: StandardMaterial3D) -> void:
+	var pitch := deg_to_rad(float(meta.get("pitch_degrees", 26.0)))
+	var width := float(meta.get("width_m", 2.0))
+	var arm_run := float(meta.get("arm_run_m", 0.34))
+	var thickness := float(meta.get("thickness_m", 0.10))
+	var apex_y := float(meta.get("apex_y", 0.3))
+	var slope_length := arm_run / cos(pitch)
+	var top_mid := Vector3(0.0, apex_y - arm_run * tan(pitch) * 0.5, 0.0)
+	for raw_side: float in [1.0, -1.0]:
+		var arm_pitch := pitch * raw_side
+		var arm_normal := Vector3(0.0, cos(arm_pitch), sin(arm_pitch))
+		var top_center := top_mid + Vector3(0.0, 0.0, raw_side * arm_run * 0.5)
+		var center := top_center - arm_normal * (thickness * 0.5)
+		var mesh_instance := _add_wood_box(root, Vector3(width, thickness, slope_length),
+			center, material, "roof_ridge_arm")
+		mesh_instance.basis = Basis(Vector3.RIGHT, arm_pitch)
+
+
+static func _add_gable_mesh(root: Node3D, meta: Dictionary, material: StandardMaterial3D) -> void:
+	var width := float(meta.get("width_m", 4.0))
+	var rise := float(meta.get("rise_m", 1.0))
+	var thickness := float(meta.get("thickness_m", 0.14))
+	var half_w := width * 0.5
+	var half_t := thickness * 0.5
+	var front := [Vector3(-half_w, 0.0, half_t), Vector3(half_w, 0.0, half_t),
+		Vector3(0.0, rise, half_t)]
+	var back := [Vector3(-half_w, 0.0, -half_t), Vector3(half_w, 0.0, -half_t),
+		Vector3(0.0, rise, -half_t)]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var triangles := [
+		[front[0], front[1], front[2]],
+		[back[1], back[0], back[2]],
+		[front[1], back[2], front[2]],
+		[front[1], back[1], back[2]],
+		[back[0], front[0], front[2]],
+		[back[0], front[2], back[2]],
+		[front[0], back[1], front[1]],
+		[front[0], back[0], back[1]],
+	]
+	for triangle: Array in triangles:
+		var first := triangle[0] as Vector3
+		var second := triangle[1] as Vector3
+		var third := triangle[2] as Vector3
+		var face_normal := (second - first).cross(third - first).normalized()
+		for vertex: Vector3 in [first, second, third]:
+			tool.set_normal(face_normal)
+			tool.add_vertex(vertex)
+	var gable_material := material.duplicate() as StandardMaterial3D
+	gable_material.albedo_texture = null
+	gable_material.albedo_color = Color(0.78, 0.63, 0.46)
+	gable_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "ProvisionalMesh"
+	mesh_instance.mesh = tool.commit()
+	mesh_instance.material_override = gable_material
+	mesh_instance.set_meta("kit_part", "roof_gable_prism")
+	root.add_child(mesh_instance)
 
 
 static func _build_foundation_kit(root: Node3D, size: Vector3, material: StandardMaterial3D,

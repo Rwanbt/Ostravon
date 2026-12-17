@@ -1,8 +1,9 @@
 class_name ConstructionRadial
 extends Control
 
-## Construction variant of the existing inventory radial: seven category
-## wedges, same palette, centre deadzone, angular hysteresis and ring drawing.
+## Construction variant of the existing inventory radial: one wedge per
+## non-empty catalog category (seven for P0.1.4/P0.1.5, eight with roofs),
+## same palette, centre deadzone, angular hysteresis and ring drawing.
 ## Each wedge shows a code-drawn preview of its currently previewed piece;
 ## mouse wheel cycles pieces inside the aimed category before confirming.
 
@@ -24,6 +25,7 @@ const CATEGORY_LABELS: Dictionary = {
 	"floors": "Planchers",
 	"access": "Accès",
 	"furniture": "Mobilier",
+	"roofs": "Toits",
 }
 
 var _catalog: ConstructionCatalog
@@ -52,8 +54,10 @@ func configure(catalog: ConstructionCatalog) -> Error:
 	_catalog = catalog
 	_categories.clear()
 	_preview.clear()
-	for category_id: String in ConstructionCatalog.CATEGORIES:
+	for category_id: String in ConstructionCatalog.ALL_CATEGORIES:
 		var entries := catalog.profiles_in_category(category_id)
+		if entries.is_empty():
+			continue
 		_categories.append({
 			"id": category_id,
 			"label": str(CATEGORY_LABELS.get(category_id, category_id.capitalize())),
@@ -531,6 +535,50 @@ func _draw_piece_glyph(center: Vector2, radius: float, profile: Dictionary, colo
 				center + Vector2(radius * 0.58, radius * 0.7), line_color, 2.0)
 			draw_line(center + Vector2(-radius * 0.58, radius * 0.38),
 				center + Vector2(radius * 0.58, radius * 0.38), line_color, 1.5)
+		"roof_slope", "roof_overhang":
+			var run_scale := 0.95 if role == "roof_slope" else 0.55
+			var slope_points := PackedVector2Array([
+				center + Vector2(-radius * 0.95, radius * 0.18),
+				center + Vector2(radius * run_scale, -radius * 0.58),
+				center + Vector2(radius * run_scale, -radius * 0.26),
+				center + Vector2(-radius * 0.95, radius * 0.5),
+			])
+			draw_colored_polygon(slope_points, fill_color)
+			draw_polyline(PackedVector2Array([slope_points[0], slope_points[1],
+				slope_points[2], slope_points[3], slope_points[0]]), line_color, 2.0)
+		"roof_ridge":
+			var ridge_points := PackedVector2Array([
+				center + Vector2(-radius * 0.95, radius * 0.28),
+				center + Vector2(0.0, -radius * 0.42),
+				center + Vector2(radius * 0.95, radius * 0.28),
+				center + Vector2(radius * 0.95, radius * 0.58),
+				center + Vector2(0.0, -radius * 0.12),
+				center + Vector2(-radius * 0.95, radius * 0.58),
+			])
+			draw_colored_polygon(ridge_points, fill_color)
+			draw_polyline(PackedVector2Array([ridge_points[0], ridge_points[1],
+				ridge_points[2], ridge_points[3], ridge_points[4], ridge_points[5],
+				ridge_points[0]]), line_color, 2.0)
+		"roof_gable":
+			var gable_points := PackedVector2Array([
+				center + Vector2(-radius * 0.9, radius * 0.62),
+				center + Vector2(radius * 0.9, radius * 0.62),
+				center + Vector2(0.0, -radius * 0.68),
+			])
+			draw_colored_polygon(gable_points, fill_color)
+			draw_polyline(PackedVector2Array([gable_points[0], gable_points[1],
+				gable_points[2], gable_points[0]]), line_color, 2.0)
+		"roof_rafter":
+			var rafter_a := center + Vector2(-radius * 0.9, radius * 0.45)
+			var rafter_b := center + Vector2(radius * 0.9, -radius * 0.5)
+			draw_line(rafter_a, rafter_b, line_color, 5.0)
+			draw_line(rafter_a + Vector2(0.0, radius * 0.16), rafter_b + Vector2(0.0, radius * 0.16),
+				Color(line_color.r, line_color.g, line_color.b, 0.55), 2.0)
+		"roof_ridge_beam":
+			var ridge_beam := Rect2(center - Vector2(radius * 0.95, radius * 0.22),
+				Vector2(radius * 1.9, radius * 0.44))
+			draw_rect(ridge_beam, fill_color, true)
+			draw_rect(ridge_beam, line_color, false, 2.0)
 		_:
 			draw_rect(Rect2(center - Vector2(radius * 0.6, radius * 0.6),
 				Vector2(radius * 1.2, radius * 1.2)), line_color, false, 2.0)

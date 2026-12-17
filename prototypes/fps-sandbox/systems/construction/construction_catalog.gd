@@ -11,9 +11,15 @@ extends RefCounted
 const SCHEMA_VERSION: int = 1
 const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "small_floor",
 	"floor_opening", "wall", "half_wall", "workbench", "door_frame", "window_wall",
-	"stair"]
+	"stair", "roof_slope", "roof_overhang", "roof_ridge", "roof_gable",
+	"roof_rafter", "roof_ridge_beam"]
+## Legacy seven categories stay untouched for P0.1.4/P0.1.5 contracts and
+## radial assertions. The experimental roof addendum declares the optional
+## eighth category through ALL_CATEGORIES; the radial skips empty categories.
 const CATEGORIES: Array[String] = ["foundations", "structure", "walls", "openings",
 	"floors", "access", "furniture"]
+const ALL_CATEGORIES: Array[String] = ["foundations", "structure", "walls", "openings",
+	"floors", "access", "furniture", "roofs"]
 const PRIMITIVES: Array[String] = ["box", "cylinder"]
 const ORIGINS: Array[String] = ["bottom_center"]
 const ID_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
@@ -171,7 +177,7 @@ func _validate_profile(entry: Dictionary) -> String:
 		return "%s: missing display_name" % label
 	if not entry.get("role") is String or not ROLES.has(entry["role"]):
 		return "%s: unknown role" % label
-	if not entry.get("category") is String or not CATEGORIES.has(entry["category"]):
+	if not entry.get("category") is String or not ALL_CATEGORIES.has(entry["category"]):
 		return "%s: unknown category" % label
 	if not _is_vector3(entry.get("base_size")) or _vector3(entry["base_size"]).x <= 0.0 \
 			or _vector3(entry["base_size"]).y <= 0.0 or _vector3(entry["base_size"]).z <= 0.0:

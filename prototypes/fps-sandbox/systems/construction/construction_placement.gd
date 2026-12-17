@@ -292,7 +292,7 @@ static func _resolve_anchor(
 	var chosen := in_range[selected]
 	var target_anchor: Dictionary = chosen["anchor"]
 	var candidate_options := _candidate_anchor_options(profile, target_role,
-		chosen["normal"])
+		chosen["normal"], str(target_anchor.get("socket", "")))
 	if candidate_options.is_empty():
 		failure["reason"] = NO_COMPATIBLE_ANCHOR
 		return failure
@@ -416,12 +416,18 @@ static func grid_frame_for(catalog: ConstructionCatalog, state: ConstructionStat
 
 
 static func _candidate_anchor_options(profile: Dictionary, target_role: String,
-		target_normal: Vector3) -> Array[Dictionary]:
+		target_normal: Vector3, target_socket: String = "") -> Array[Dictionary]:
 	var opposing := -target_normal.normalized()
 	var best_score := -INF
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
 		if not _accepts(anchor, target_role) or not bool(anchor.get("candidate_allowed", true)):
+			continue
+		# Optional socket pair (roof profiles only): same-profile ridge/side
+		# sockets can be perpendicular to the mating normal, so normal scoring
+		# alone would pick the wrong family. Older profiles have no socket and
+		# keep the original normal-only selection.
+		if not target_socket.is_empty() and str(anchor.get("socket", "")) != target_socket:
 			continue
 		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
 		if score > best_score:
@@ -430,6 +436,8 @@ static func _candidate_anchor_options(profile: Dictionary, target_role: String,
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
 		if not _accepts(anchor, target_role) or not bool(anchor.get("candidate_allowed", true)):
+			continue
+		if not target_socket.is_empty() and str(anchor.get("socket", "")) != target_socket:
 			continue
 		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
 		if score >= best_score - 0.001:
