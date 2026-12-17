@@ -5,8 +5,12 @@ recette humaine partielle le 17 décembre 2026** (voir § « Recette humaine
 P0.1.4 — résultats enregistrés ») : les corrections d'entrée, d'escalier, de
 fondations, de planchers, de poutres/poteaux, de remplissages, de porte, de mur
 derrière l'escalier et de démontage sont confirmées OK ; deux défauts restent
-(artefacts aux angles, poteaux dépassant des plateformes) et motivent
+(artefacts aux angles, poteaux dépassant des plateformes) et ont motivé
 l'expérimentation **P0.1.5** décrite dans [`README_P015.md`](README_P015.md).
+**P0.1.5 a été validée par Scott (16 OK, 0 AM, 0 KO, 0 NT) sur `cef369c`** :
+option B retenue, contrat V2 `2.0.0-review` prêt pour validation commune avec
+Erwan. Le **kit pilote B.2** expérimental est intégré dans une scène isolée
+décrite dans [`README_B2.md`](README_B2.md), en attente de recette humaine.
 P0.1.4 n'est donc **pas entièrement validée** : les critères non explicitement
 évalués restent non validés. Aucun changement n'est apporté à First Playable,
 au menu principal, à `dev`, au serveur DEV, à #91 ou à l'Asset Factory B.1. Le

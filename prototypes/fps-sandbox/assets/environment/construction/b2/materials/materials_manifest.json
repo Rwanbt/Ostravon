@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "phase": "B.2 pilot kit experimental",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "map_format": "JPEG (baseColor/normal/roughness/ao), derived from B.1 prepared 1K maps",
+  "materials": {
+    "b2_pine_smoked": {
+      "description": "Pin fumé sombre — ossature, poteaux, poutres, linteaux",
+      "source_folder_phase_b1": "phase-b1/materials/prepared/smoked_pine",
+      "source_license": "rough_wood",
+      "tile_m": 0.5,
+      "size": [
+        512,
+        512
+      ],
+      "basecolor_rgb_multiplier": [
+        0.94,
+        0.89,
+        0.84
+      ],
+      "maps": {
+        "baseColor": {
+          "file": "materials/prepared/b2_pine_smoked/baseColor.jpg",
+          "bytes": 62534,
+          "sha256": "fd6c8f77bdf3dac264dfba41db54b41852e5220674257a0b6f2d04dca699f649",
+          "source_file": "phase-b1/materials/prepared/smoked_pine/baseColor.jpg",
+          "source_sha256": "eea1d90f11dce93cb74f59fee8cfeee00fea241a303df6db1784811da04ced3b"
+        },
+        "normal": {
+          "file": "materials/prepared/b2_pine_smoked/normal.jpg",
+          "bytes": 105016,
+          "sha256": "648e354bd501423b284d83e76134213ba23bcab9c0a09a0e84494e609168c5e1",
+          "source_file": "phase-b1/materials/prepared/smoked_pine/normal.jpg",
+          "source_sha256": "f1e0f9e3d653ef72af5a0617b8236ed220ea6fa00e4e610c27364990ee9bab78"
+        },
+        "roughness": {
+          "file": "materials/prepared/b2_pine_smoked/roughness.jpg",
+          "bytes": 27450,
+          "sha256": "fc9afffa061567e59c74553500856cf3eee4de112aee4aa62ef4bbaea2e60cfc",
+          "source_file": "phase-b1/materials/prepared/smoked_pine/roughness.jpg",
+          "source_sha256": "876bc56f8df9b302c8849ba7116b5bc8fc1d09dba3402c68d7fc27667baab1ee"
+        },
+        "ao": {
+          "file": "materials/prepared/b2_pine_smoked/ao.jpg",
+          "bytes": 63789,
+          "sha256": "04cec239972ae636e283d6a14aa6e3f023518a306f01c0b7f76aae4ede9e0cab",
+          "source_file": "phase-b1/materials/prepared/smoked_pine/ao.jpg",
+          "source_sha256": "a24af3915a41c6dd23cee8c0f4fa8da3e1826ee39ce342308e98c4861ce70307"
+        }
+      }
+    },
+    "b2_pine_worn": {
+      "description": "Pin fumé usé — planches et parements",
+      "source_folder_phase_b1": "phase-b1/materials/prepared/smoked_pine_worn",
+      "source_license": "rough_wood",
+      "tile_m": 0.5,
+      "size": [
+        512,
+        512
+      ],
+      "basecolor_rgb_multiplier": [
+        1.08,
+        1.02,
+        0.95
+      ],
+      "maps": {
+        "baseColor": {
+          "file": "materials/prepared/b2_pine_worn/baseColor.jpg",
+          "bytes": 77212,
+          "sha256": "4921def7ec3049775322a6831dfb97a1d5f157f4471b374360bf8d12bede6365",
+          "source_file": "phase-b1/materials/prepared/smoked_pine_worn/baseColor.jpg",
+          "source_sha256": "7516f1c5d821f724b1fc225ed4d306d5e672bc0b03a5b6dd10ba38c342dcdc21"
+        },
+        "normal": {
+          "file": "materials/prepared/b2_pine_worn/normal.jpg",
+          "bytes": 105016,
+          "sha256": "648e354bd501423b284d83e76134213ba23bcab9c0a09a0e84494e609168c5e1",
+          "source_file": "phase-b1/materials/prepared/smoked_pine_worn/normal.jpg",
+          "source_sha256": "f1e0f9e3d653ef72af5a0617b8236ed220ea6fa00e4e610c27364990ee9bab78"
+        },
+        "roughness": {
+          "file": "materials/prepared/b2_pine_worn/roughness.jpg",
+          "bytes": 27213,
+          "sha256": "a5b7972238814b3db37cd5f5cf239763e8ce4fd6a7311f5bf26da583b03fa264",
+          "source_file": "phase-b1/materials/prepared/smoked_pine_worn/roughness.jpg",
+          "source_sha256": "c06662e42e277788adf313bfafb6c1367d6ff4f8d9a5d385b1c4ba23977a1751"
+        },
+        "ao": {
+          "file": "materials/prepared/b2_pine_worn/ao.jpg",
+          "bytes": 63789,
+          "sha256": "04cec239972ae636e283d6a14aa6e3f023518a306f01c0b7f76aae4ede9e0cab",
+          "source_file": "phase-b1/materials/prepared/smoked_pine_worn/ao.jpg",
+          "source_sha256": "a24af3915a41c6dd23cee8c0f4fa8da3e1826ee39ce342308e98c4861ce70307"
+        }
+      }
+    },
+    "b2_end_grain": {
+      "description": "Bois de bout — cernes, quartiers, fissures",
+      "source_folder_phase_b1": "phase-b1/materials/prepared/end_grain",
+      "source_license": "original procedural numpy recipe",
+      "tile_m": 0.24,
+      "size": [
+        512,
+        512
+      ],
+      "basecolor_rgb_multiplier": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "baseColor": {
+          "file": "materials/prepared/b2_end_grain/baseColor.jpg",
+          "bytes": 55805,
+          "sha256": "7b2d5974dacb3709fe1075fd3928882f050b5458f58f76cf90529d0d475e34c5",
+          "source_file": "phase-b1/materials/prepared/end_grain/baseColor.png",
+          "source_sha256": "63b8e4e1ba8d1ec7ae7f30fb405a68ae12ad7c41360408f07140bff41169672e"
+        },
+        "normal": {
+          "file": "materials/prepared/b2_end_grain/normal.jpg",
+          "bytes": 82134,
+          "sha256": "2ede2d32ebfb3cf1464d368d979b251e9c296cc5e11b01b2440806372288e1c3",
+          "source_file": "phase-b1/materials/prepared/end_grain/normal.png",
+          "source_sha256": "21f3ea49443b4a99d4cb1229da1e0bca1fe638c0a7cbccbacb9a7eebbf8764fb"
+        },
+        "roughness": {
+          "file": "materials/prepared/b2_end_grain/roughness.jpg",
+          "bytes": 44379,
+          "sha256": "e50a0f6cec2150c4381b9fdbbe4b10d1484fee1a2c6e478c2f29fe2487640218",
+          "source_file": "phase-b1/materials/prepared/end_grain/roughness.png",
+          "source_sha256": "694b3f9ebea572f71985ad6bf6f8becf5d76069812ab090bd4fe0e4349ba54b8"
+        },
+        "ao": {
+          "file": "materials/prepared/b2_end_grain/ao.jpg",
+          "bytes": 45282,
+          "sha256": "77da4bc137a68eac81a5b6bd4efba372f0c65b9f201082e6fc13886d4994cb0f",
+          "source_file": "phase-b1/materials/prepared/end_grain/ao.png",
+          "source_sha256": "257cafec5fbccd8ba56bbb09a1d68dad2220e0d08b3340b8aa3edf748b989aba"
+        }
+      }
+    },
+    "b2_bark": {
+      "description": "Écorce de pin résiduelle — poteaux et lisières",
+      "source_folder_phase_b1": "phase-b1/materials/prepared/pine_bark",
+      "source_license": "pine_bark",
+      "tile_m": 1.0,
+      "size": [
+        512,
+        512
+      ],
+      "basecolor_rgb_multiplier": [
+        0.94,
+        0.92,
+        0.9
+      ],
+      "maps": {
+        "baseColor": {
+          "file": "materials/prepared/b2_bark/baseColor.jpg",
+          "bytes": 68061,
+          "sha256": "5ff1dcab0f588ada6ace2e47fcd50e30aa86a5e1f261af952ecf7516b764990a",
+          "source_file": "phase-b1/materials/prepared/pine_bark/baseColor.jpg",
+          "source_sha256": "d4c3f0dea294594151476970c5d0a330dd47c34f8f74d48513bc61f600e3101f"
+        },
+        "normal": {
+          "file": "materials/prepared/b2_bark/normal.jpg",
+          "bytes": 189059,
+          "sha256": "1c24ad78debda291f9f2561bea59ab6bd0a430c5d654523f53e228d0e3f654c9",
+          "source_file": "phase-b1/materials/prepared/pine_bark/normal.jpg",
+          "source_sha256": "3d7d1bb01b57ce570171b900456025c10e5a7624198bded80f5c7b153d508986"
+        },
+        "roughness": {
+          "file": "materials/prepared/b2_bark/roughness.jpg",
+          "bytes": 34971,
+          "sha256": "659e4c4056c441bdf4095a694475aca0310b4206896203fc8efac842c5e5d5ec",
+          "source_file": "phase-b1/materials/prepared/pine_bark/roughness.jpg",
+          "source_sha256": "7655186b7ae4d8c3888b3bf9a06eb93d05ed941e90944f82d4d10bc7fb0a6c85"
+        },
+        "ao": {
+          "file": "materials/prepared/b2_bark/ao.jpg",
+          "bytes": 88970,
+          "sha256": "1f2b5c613fc8fdcdbea369c709ae2173bf454a2c9fc500cddab134a46112bac5",
+          "source_file": "phase-b1/materials/prepared/pine_bark/ao.jpg",
+          "source_sha256": "618a569c91e45b1cdf514967189437a5439780532ce3beada64faf70fce71c4c"
+        }
+      }
+    },
+    "b2_hemp_rope": {
+      "description": "Chanvre torsadé — cordages d'assemblage",
+      "source_folder_phase_b1": "phase-b1/materials/prepared/hemp_fiber",
+      "source_license": "hessian_230",
+      "tile_m": 0.27,
+      "size": [
+        512,
+        512
+      ],
+      "basecolor_rgb_multiplier": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "baseColor": {
+          "file": "materials/prepared/b2_hemp_rope/baseColor.jpg",
+          "bytes": 113180,
+          "sha256": "4b47afb9239e981567b575ce2ab07b87485819da4ab48bdeaa88385e915afdd3",
+          "source_file": "phase-b1/materials/prepared/hemp_fiber/baseColor.jpg",
+          "source_sha256": "ac39842fe97a204f8012d3c434298519e1beffbb1c50ffcc198bfee8a09ed5ef"
+        },
+        "normal": {
+          "file": "materials/prepared/b2_hemp_rope/normal.jpg",
+          "bytes": 169008,
+          "sha256": "9da2e751c4edb95fdb589b2623b4520430ed0f1750e917450e7d0f62d45204d5",
+          "source_file": "phase-b1/materials/prepared/hemp_fiber/normal.jpg",
+          "source_sha256": "939c8ccaf5ddd4a5139c82826ccc1fd29ea6a4b6be8c62873088cb57ff02b3f8"
+        },
+        "roughness": {
+          "file": "materials/prepared/b2_hemp_rope/roughness.jpg",
+          "bytes": 85707,
+          "sha256": "7909a15c4dcfd00dc6255c6d1798fc05b7fa3db113fc460703970853b8cb79ea",
+          "source_file": "phase-b1/materials/prepared/hemp_fiber/roughness.jpg",
+          "source_sha256": "54a2c9948ca338a3c1658e52f50279d96bfbee84f5d05287b83d2192edcc8053"
+        },
+        "ao": {
+          "file": "materials/prepared/b2_hemp_rope/ao.jpg",
+          "bytes": 65739,
+          "sha256": "5b762595abf512768d9f03928113df673adde826e50f1ee91e12aacab1067578",
+          "source_file": "phase-b1/materials/prepared/hemp_fiber/ao.jpg",
+          "source_sha256": "db9d982d3b7854c1257b260e2313e238b98665a681a37dab63f5c5b63ab46fc2"
+        }
+      }
+    }
+  },
+  "licenses": {
+    "rough_wood": "CC0-1.0, Poly Haven",
+    "pine_bark": "CC0-1.0, Poly Haven",
+    "hessian_230": "CC0-1.0, Poly Haven",
+    "rope001": "CC0-1.0, ambientCG",
+    "end_grain": "original Ostravon recipe (numpy, seed 71023)"
+  },
+  "sources": "phase-b1/materials/prepared (read-only); original 2K CC0 archives remain in phase-b1/materials/source",
+  "total_texture_bytes": 1574314
+}

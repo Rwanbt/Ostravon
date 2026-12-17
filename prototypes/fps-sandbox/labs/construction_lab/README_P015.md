@@ -1,17 +1,21 @@
-# Construction Lab — expérimentation P0.1.5 (trame axiale 2,00 m)
+# Construction Lab — P0.1.5 (trame axiale 2,00 m, option B retenue)
 
-> **Statut : expérimental, aucun contrat adopté.** P0.1.4 a été partiellement
-> évaluée par Scott le 17 décembre 2026 : entrée, escaliers, superposition des
-> fondations, planchers (corrigés), connexions poutres/poteaux, murs et portes
-> entre poteaux, mur derrière l'escalier et démontage sont **OK**. Deux défauts
-> restent : **artefacts aux angles** et **poteaux dépassant des plateformes**.
-> Les autres critères non explicitement évalués restent **non validés**.
+> **Statut : recette humaine P0.1.5 validée par Scott (16 OK, 0 AM, 0 KO,
+> 0 NT) sur le commit `cef369c` ; option B retenue par Scott ; contrat V2
+> `2.0.0-review` prêt pour validation commune avec Erwan, aucune adoption
+> définitive avant ce retour.** P0.1.4 avait été partiellement évaluée par
+> Scott le 17 décembre 2026 : entrée, escaliers, superposition des fondations,
+> planchers (corrigés), connexions poutres/poteaux, murs et portes entre
+> poteaux, mur derrière l'escalier et démontage **OK** ; défauts restants
+> **artefacts aux angles** et **poteaux dépassant des plateformes**, traités
+> par l'option B.
 >
-> P0.1.5 étudie l'option B (axes de poteaux espacés de 2,00 m) dans des fichiers
+> P0.1.5 porte l'option B (axes de poteaux espacés de 2,00 m) dans des fichiers
 > isolés. Le commit P0.1.4 `7f4997b`, les profils de production
 > `construction_profiles.json`, `dev`, First Playable, le serveur DEV, #91,
 > l'Asset Factory B.1 et le stash P0.2 restent intacts. Aucun push ni merge du
-> code, aucun lancement B.2, aucune toiture, aucun P0.2.
+> code, aucune toiture, aucun P0.2. Le **kit pilote B.2** expérimental et sa
+> scène sont décrits dans [`README_B2.md`](README_B2.md).
 
 ## 1. Lancement
 
@@ -104,17 +108,22 @@ hauteur de marche FPS locale au lab 0,46 m.
 
 ## 4. Contrat dimensionnel versionné et matrice de compatibilité
 
-Le contrat proposé est versionné dans
+Le contrat V2 est versionné dans
 `systems/construction/construction_profiles_axis_v1.json` : bloc `contract`
-`id: ostravon-construction-axis-2m`, `version: 2.0.0-proposal`,
-`status: proposed_experimental`, schéma profils 1, 13 profils. Il contient les
-dimensions nominales, axes structurels, dimensions utiles, enveloppes
-visuelles, volumes de collision, pivots (`bottom_center`, escalier +Z), ancre
-par famille, orientations (90° modulaire / 22,5° libre), zones de raccord,
-tolérances, compatibilités et bloc `asset_factory` (direction C, pipeline A+C
-ciblé, séparation future des cordages, préfixes `anchor_`/`lashing_`,
-`mid_pz`/`mid_nz`). Il n'est **pas** le contrat adopté : les profils de
-production `construction_profiles.json` restent ceux de P0.1.4 (`7f4997b`).
+`id: ostravon-construction-axis-2m`, `version: 2.0.0-review`,
+`status: reviewing`, `selected_by` Scott (recette P0.1.5 16/16),
+`pending` validation commune avec Erwan, schéma profils 1, 13 profils. Il
+contient les dimensions nominales, axes structurels, dimensions utiles,
+enveloppes visuelles, volumes de collision, pivots (`bottom_center`, escalier
++Z), ancres par famille, orientations (90° modulaire / 22,5° libre), zones de
+raccord, tolérances, compatibilités et bloc `asset_factory` (direction C,
+pipeline A+C ciblé, séparation future des cordages, préfixes
+`anchor_`/`lashing_`, `mid_pz`/`mid_nz`). **Prêt pour validation commune,
+aucune adoption définitive** : les profils de production
+`construction_profiles.json` restent ceux de P0.1.4 (`7f4997b`). Le kit pilote
+B.2 utilise une copie d'intégration `construction_profiles_b2.json` (15
+profils : 13 V2 + 2 variantes visuelles de mur) documentée dans
+`README_B2.md`.
 
 Matrice de compatibilité des pièces (expérimentée dans
 `construction_p015_test.gd` et la scène de recette) :
@@ -242,6 +251,18 @@ Mesures comparatives avant/après (contrat A P0.1.4 → proposition B) :
   (9 captures PNG non vides + vérifications de fichiers).
 - `construction_p015_test.gd` est ajouté à `tests/scenarios.txt`.
 
+## 7 bis. Validation humaine P0.1.5 (17 décembre 2026)
+
+Scott a validé les **16 critères** de la recette humaine P0.1.5 sur le commit
+`cef369c` : **16 OK, 0 AM, 0 KO, 0 NT**. L'**option B est retenue par Scott**
+(trame axiale 2,00 m, poteau 0,22, mur nominal 2,00 / 1,78 m utile, rive
+visuelle exposée +0,11 m). Le contrat V2 passe en `2.0.0-review` / `reviewing`,
+**sous réserve de validation commune avec Erwan avant adoption définitive**.
+Cette validation porte sur les critères de recette P0.1.5 ; elle ne valide pas
+les limites connues (rive non collisionnante, rotation libre 22,5° en angle,
+1,78 m non définitif, absence de toiture/intégrité/P0.2) ni le kit B.2, dont la
+recette humaine reste à faire.
+
 ## 8. Recette humaine courte P0.1.5 (centrée sur les changements)
 
 1. **Comparaison A/B** : ouvrir `construction_compare_p015.tscn` ; comparer les
@@ -282,19 +303,22 @@ Mesures comparatives avant/après (contrat A P0.1.4 → proposition B) :
 
 ## 9. Limites et retour arrière
 
-- **Aucune validation humaine P0.1.5** : la scène et les tests automatisés ne
-  remplacent pas le jugement humain ; le contrat reste `proposed_experimental`.
-- **1,78 m n'est pas définitivement validé** : c'est la largeur utile proposée
-  entre poteaux 0,22 sur trame 2,00 ; toute autre valeur (ex. 2,00 nominal avec
-  recouvrement) reste ouverte à la décision humaine.
+- **Recette humaine P0.1.5 validée (16 OK, 0 AM, 0 KO, 0 NT)** par Scott sur
+  `cef369c` ; **option B retenue**, contrat V2 `2.0.0-review` en attente de
+  **validation commune avec Erwan** avant adoption définitive. Les critères non
+  testés et les limites ci-dessous restent non validés.
+- **1,78 m reste une largeur utile proposée** entre poteaux 0,22 sur trame
+  2,00 : retenue avec l'option B par Scott, elle n'est définitivement adoptée
+  qu'avec la validation commune Erwan ; toute autre valeur reste ouverte.
 - La rive exposée de 0,11 m est **visuelle et non collisionnante** ; le volume
   logique des panneaux reste 2,00 m. Un joueur en bord de plateforme peut donc
   voir 0,11 m de rive au-delà de la collision.
 - Les règles de trim de coins sans poteau sont prévues pour les murs modulaires
   à 90° ; la rotation libre 22,5° n'est pas couverte par ce trim et devra être
   traitée avant tout usage libre en angle.
-- Aucun changement d'Asset Factory B.1, aucune génération B.2, aucune toiture,
-  aucun P0.2, aucune ressource/inventaire/transaction/réseau/persistance.
+- Aucune modification d'Asset Factory B.1 ; le **kit pilote B.2** est
+  expérimental et isolé (`README_B2.md`), sans toiture, sans P0.2, sans
+  ressource/inventaire/transaction/réseau/persistance.
 - **Isolation / retour arrière** : l'expérimentation est portée par des fichiers
   séparés (`construction_profiles_axis_v1.json`, `construction_world_p015.gd`,
   `construction_lab_p015.gd`, `construction_recipe_p015.gd`,

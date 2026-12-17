@@ -2,8 +2,8 @@
   "schema_version": 1,
   "contract": {
     "id": "ostravon-construction-axis-2m",
-    "version": "2.0.0-proposal",
-    "status": "proposed_experimental",
+    "version": "2.0.0-review",
+    "status": "reviewing",
     "supersedes_candidate": "P0.1.4 option A (not adopted)",
     "units": "meter",
     "up_axis": "+Y",
@@ -217,7 +217,9 @@
           "mid_nz"
         ]
       }
-    }
+    },
+    "selected_by": "Scott - recette humaine P0.1.5 du 17 decembre 2026 : 16 OK, 0 AM, 0 KO, 0 NT",
+    "pending": "validation commune avec Erwan avant adoption definitive"
   },
   "settings": {
     "max_snap_distance_m": 1.6,

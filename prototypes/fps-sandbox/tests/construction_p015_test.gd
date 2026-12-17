@@ -63,9 +63,9 @@ func _check_contract_and_profiles() -> void:
 	_expect(catalog.size() == 13, "Experimental contract keeps the 13 functional profiles")
 	var raw := _read_json(AXIS_PROFILES)
 	var contract: Dictionary = raw.get("contract", {})
-	_expect(str(contract.get("version", "")) == "2.0.0-proposal"
-		and str(contract.get("status", "")) == "proposed_experimental",
-		"Versioned dimensional contract is present and marked proposed/experimental")
+	_expect(str(contract.get("version", "")) == "2.0.0-review"
+		and str(contract.get("status", "")) == "reviewing",
+		"Versioned dimensional contract is ready for joint review (Scott selected, Erwan pending)")
 	var grid: Dictionary = contract.get("structural_grid", {})
 	_expect(absf(float(grid.get("axis_spacing_m", 0.0)) - 2.0) <= 0.0001
 		and absf(float(grid.get("post_section_m", 0.0)) - 0.22) <= 0.0001

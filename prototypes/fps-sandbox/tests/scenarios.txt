@@ -345,3 +345,4 @@ network|projectiles-degraded|--projectiles --rtt 100 --jitter 8 --loss 5
 network|pvp-sprint|--pvp-sprint
 suite|construction_p014_test|150
 suite|construction_p015_test|180
+suite|construction_b2_test|180
