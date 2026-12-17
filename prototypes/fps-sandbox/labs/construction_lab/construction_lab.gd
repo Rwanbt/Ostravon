@@ -51,6 +51,8 @@ const REASON_LABELS: Dictionary = {
 }
 
 @export_group("Lab setup")
+@export var profiles_path := PROFILES_PATH
+@export var lab_title := "P0.1.4"
 @export var prebuilt_cabin := false
 @export var audit_scene := false
 @export var start_in_fps := false
@@ -98,7 +100,7 @@ var _last_action: String = "Prêt."
 
 func _ready() -> void:
 	_catalog = ConstructionCatalog.new()
-	if _catalog.load_file(PROFILES_PATH) != OK:
+	if _catalog.load_file(profiles_path) != OK:
 		push_error(_catalog.last_error)
 		_build_hud()
 		_update_hud_error(_catalog.last_error)
@@ -121,14 +123,18 @@ func _ready() -> void:
 	_build_hud()
 	_select_profile(0)
 	_setup_player()
-	if audit_scene:
-		ConstructionRecipeP014.build(_world)
-	elif prebuilt_cabin:
-		ConstructionRecipe.build(_world)
+	_populate_recipe()
 	_debug_overlay = ConstructionDebugOverlay.new()
 	_debug_overlay.name = "ConstructionDebugOverlay"
 	add_child(_debug_overlay)
 	_apply_control_mode(CONTROL_MODE_FPS if start_in_fps else CONTROL_MODE_FREE)
+
+
+func _populate_recipe() -> void:
+	if audit_scene:
+		ConstructionRecipeP014.build(_world)
+	elif prebuilt_cabin:
+		ConstructionRecipe.build(_world)
 
 
 func _setup_player() -> void:
@@ -719,7 +725,7 @@ func _update_hud() -> void:
 		dismantle_target = "[color=#ffd27f][b]uid %d — %s[/b][/color]" % [_hovered_uid, hovered_piece_name]
 	var piece_name := str(profile.get("display_name", selected))
 	var lines: Array[String] = [
-		"[b]Ostravon — Construction Lab (P0.1.4)[/b]",
+		"[b]Ostravon — Construction Lab (%s)[/b]" % lab_title,
 		"Vue : [b]%s[/b] (V)  ·  Pièce : [b]%s[/b]  ·  Mode : [b]%s[/b] (M)  ·  Rotation : %d° (pas %d°, R)  ·  Posées : %d" % [
 			str(CONTROL_MODE_LABELS.get(_control_mode, _control_mode)), piece_name,
 			str(MODE_LABELS.get(_mode, _mode)), yaw_degrees, step_degrees, _state.piece_count()],

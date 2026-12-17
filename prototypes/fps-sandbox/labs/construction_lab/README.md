@@ -1,12 +1,18 @@
 # Construction Lab — P0.1.4
 
-Laboratoire autonome de Construction Factory. **P0.1.4 n'est pas validée
-humainement** : ce lot corrige les causes racines reproduites après la recette
-P0.1.3 et prépare une nouvelle scène de recette. Aucun changement n'est apporté
-à First Playable, au menu principal, à `dev`, au serveur DEV, à #91 ou à
-l'Asset Factory B.1. Le travail P0.2-A1 reste suspendu dans `stash@{0}` :
-aucune ressource consommée, aucun inventaire, aucune transaction, aucun réseau,
-aucune persistance, aucun asset définitif.
+Laboratoire autonome de Construction Factory. **P0.1.4 a fait l'objet d'une
+recette humaine partielle le 17 décembre 2026** (voir § « Recette humaine
+P0.1.4 — résultats enregistrés ») : les corrections d'entrée, d'escalier, de
+fondations, de planchers, de poutres/poteaux, de remplissages, de porte, de mur
+derrière l'escalier et de démontage sont confirmées OK ; deux défauts restent
+(artefacts aux angles, poteaux dépassant des plateformes) et motivent
+l'expérimentation **P0.1.5** décrite dans [`README_P015.md`](README_P015.md).
+P0.1.4 n'est donc **pas entièrement validée** : les critères non explicitement
+évalués restent non validés. Aucun changement n'est apporté à First Playable,
+au menu principal, à `dev`, au serveur DEV, à #91 ou à l'Asset Factory B.1. Le
+travail P0.2-A1 reste suspendu dans `stash@{0}` : aucune ressource consommée,
+aucun inventaire, aucune transaction, aucun réseau, aucune persistance, aucun
+asset définitif.
 
 ## Lancement
 
@@ -178,7 +184,32 @@ empiéter sur les stations. `T` en caméra libre place le joueur sous la caméra
 pour tester une station en FPS, `V` revient à la caméra libre, `F3` affiche les
 diagnostics.
 
-## Grille de recette humaine P0.1.4 (à remplir par Scott)
+## Recette humaine P0.1.4 — résultats enregistrés (17 décembre 2026)
+
+Recette de Scott sur le commit `7f4997b` (retour humain consigné sans être
+remplacé par les tests automatisés) :
+
+| Point évalué | Résultat humain |
+| --- | --- |
+| Entrée dans la cabane | **OK** |
+| Escaliers | **OK** |
+| Superposition des fondations | **OK** |
+| Planchers en lévitation | **Corrigé** |
+| Connexions poutres/poteaux | **OK** |
+| Murs entre poteaux | **OK** |
+| Portes entre poteaux | **OK** |
+| Mur derrière l'escalier | **OK** |
+| Démontage | **OK** |
+| Artefacts aux angles | **Défaut restant** |
+| Poteaux dépassant des plateformes | **Défaut restant** |
+
+Les autres critères de la grille ci-dessous (dégagement de tête, radial/modes,
+F3, construction libre multi-niveaux, etc.) **n'ont pas été explicitement
+évalués** et restent donc **non validés**. Les deux défauts restants sont
+traités par l'expérimentation isolée P0.1.5 (`README_P015.md`) sans adoption
+définitive du nouveau contrat dimensionnel.
+
+## Grille de recette P0.1.4 (questions posées)
 
 1. **Entrée cabane** : depuis le spawn, avancer jusqu'à la porte sans sauter ;
    noter OK/AM/KO (avant : saut quasi obligatoire).
@@ -250,9 +281,12 @@ Vérification en **rendu réel** (sans `--headless`, 4 captures PNG non vides) :
 
 ## Limites P0.1.4
 
-- **Validation humaine P0.1.4 non faite** : les mesures automatiques ne
-  remplacent pas le plaisir, la fluidité ressentie, l'ergonomie et la liberté
-  créative. La grille de recette ci-dessus reste à remplir.
+- **Validation humaine P0.1.4 partielle** : la recette humaine du 17 décembre
+  2026 confirme les points listés ci-dessus, mais les autres critères non
+  évalués restent non validés ; les mesures automatiques ne remplacent pas le
+  plaisir, la fluidité ressentie, l'ergonomie et la liberté créative. Les deux
+  défauts restants (artefacts aux angles, poteaux dépassant des plateformes)
+  restent ouverts sur le contrat P0.1.4 et sont étudiés en P0.1.5.
 - **Contrat dimensionnel suspendu** : débord des poteaux aux coins (0,11 m) et
   décalage d'axe mur/poteau (0,07 m) non modifiés ; options A/B/C à valider.
   T en milieu de poutre sans poteau non supporté.

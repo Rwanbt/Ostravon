@@ -244,12 +244,19 @@ static func _resolve_anchor(
 		var candidate_distance := hit_point.distance_to(world_pos)
 		if anchor.has("span"):
 			candidate_distance = minf(candidate_distance, span_distance)
+		var sort_distance := candidate_distance
+		# Aiming the top face near a wall end must extend the run sideways
+		# instead of stacking vertically on the top_center span; the raw
+		# distance stays reported for hysteresis and diagnostics.
+		if anchor.has("span") and direct_hit and absf(world_normal.y) < 0.5:
+			sort_distance -= SPAN_HIT_RADIUS
 		compatible.append({
 			"id": str(anchor["id"]),
 			"anchor": anchor,
 			"position": world_pos,
 			"normal": world_normal,
 			"distance": candidate_distance,
+			"sort_distance": sort_distance,
 			"index": compatible.size(),
 		})
 	var fallback_used := false
@@ -414,7 +421,7 @@ static func _candidate_anchor_options(profile: Dictionary, target_role: String,
 	var best_score := -INF
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
-		if not _accepts(anchor, target_role):
+		if not _accepts(anchor, target_role) or not bool(anchor.get("candidate_allowed", true)):
 			continue
 		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
 		if score > best_score:
@@ -422,7 +429,7 @@ static func _candidate_anchor_options(profile: Dictionary, target_role: String,
 	var result: Array[Dictionary] = []
 	for raw: Variant in profile.get("anchors", []):
 		var anchor: Dictionary = raw
-		if not _accepts(anchor, target_role):
+		if not _accepts(anchor, target_role) or not bool(anchor.get("candidate_allowed", true)):
 			continue
 		var score := _to_vector3(anchor.get("normal", [])).normalized().dot(opposing)
 		if score >= best_score - 0.001:
@@ -706,8 +713,10 @@ static func _nearest_slot(a: Dictionary, b: Dictionary) -> bool:
 
 
 static func _nearest_anchor(a: Dictionary, b: Dictionary) -> bool:
-	if not is_equal_approx(float(a["distance"]), float(b["distance"])):
-		return float(a["distance"]) < float(b["distance"])
+	var a_distance := float(a.get("sort_distance", a["distance"]))
+	var b_distance := float(b.get("sort_distance", b["distance"]))
+	if not is_equal_approx(a_distance, b_distance):
+		return a_distance < b_distance
 	return int(a["index"]) < int(b["index"])
 
 
