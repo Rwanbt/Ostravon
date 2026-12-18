@@ -4,10 +4,18 @@ extends Control
 ## Construction variant of the existing inventory radial: one wedge per
 ## non-empty catalog category (seven for P0.1.4/P0.1.5, eight with roofs),
 ## same palette, centre deadzone, angular hysteresis and ring drawing.
-## Each wedge shows a code-drawn preview of its currently previewed piece;
-## mouse wheel cycles pieces inside the aimed category before confirming.
+##
+## V2 adds real offscreen-rendered thumbnails of every piece visual, a slow
+## rotating 3D preview in the centre, subcategory grouping derived from the
+## profile registry, variant badges and a discreet resource-cost placeholder.
+## Each wedge still shows the currently previewed piece; mouse wheel cycles
+## pieces inside the aimed category before confirming.
 
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
+const Metadata = preload("res://ui/construction/construction_radial_metadata.gd")
+const Thumbnails = preload("res://ui/construction/construction_radial_thumbnails.gd")
+const Preview = preload("res://ui/construction/construction_radial_preview.gd")
+const Glyph = preload("res://ui/construction/construction_radial_glyph.gd")
 
 signal piece_selected(profile_id: String)
 signal menu_closed
@@ -27,10 +35,43 @@ const CATEGORY_LABELS: Dictionary = {
 	"furniture": "Mobilier",
 	"roofs": "Toits",
 }
+const OUTER_RADIUS_RATIO := 0.30
+const INNER_RADIUS_RATIO := 0.47
+const CENTER_DISC_RATIO := 0.84
+const PREVIEW_SIZE_RATIO := 1.68
+const PREVIEW_MIN_SIZE := 112.0
+const PREVIEW_MAX_SIZE := 176.0
+const MIN_OUTER_RADIUS := 120.0
+const THUMBNAIL_RADIUS_RATIO := 0.14
+const THUMBNAIL_MIN_RADIUS := 20.0
+const THUMBNAIL_MAX_RADIUS := 34.0
+const GLYPH_RADIUS_RATIO := 0.80
+const BADGE_FONT_SIZE := 9
+const BADGE_HEIGHT := 14.0
+const BADGE_PADDING := 5.0
+const FOOTER_SIDE_MARGIN := 70.0
+const FOOTER_PANEL_MAX_WIDTH := 600.0
+const FOOTER_PANEL_HEIGHT := 120.0
+const FOOTER_BOTTOM_MARGIN := 6.0
+const FOOTER_PANEL_BOTTOM_OFFSET := 8.0
+const SEGMENT_LABEL_OUTSET := 30.0
+const SEGMENT_LABEL_SAFE_MARGIN := 8.0
+const SEGMENT_LABEL_SIZE := Vector2(104.0, 16.0)
+const HINT_TEXT := "Souris : catégorie · Molette : pièce · Clic gauche : choisir · B / Échap : fermer"
 
 var _catalog: ConstructionCatalog
+var _thumbnails: Thumbnails
+var _preview: Preview
 var _categories: Array[Dictionary] = []
-var _preview: Array[int] = []
+var _preview_positions: Array[int] = []
+var _info_cache: Dictionary[String, Dictionary] = {}
+var _segment_textures: Array[Texture2D] = []
+var _segment_profiles: Array[Dictionary] = []
+var _segment_infos: Array[Dictionary] = []
+var _segment_profile_ids: Array[String] = []
+var _center_texture: Texture2D
+var _center_profile: Dictionary = {}
+var _center_info: Dictionary = {}
 var _open := false
 var _target := -1
 var _mouse_vector := Vector2.ZERO
@@ -38,22 +79,37 @@ var _center := Vector2.ZERO
 var _outer_radius := 170.0
 var _inner_radius := 78.0
 var _icon_radius := 124.0
-var _center_label: Label
+var _center_radius := 64.0
+var _footer_rect := Rect2()
 var _name_label: Label
 var _category_label: Label
+var _meta_label: Label
+var _variant_label: Label
+var _cost_label: Label
 var _previous_label: Label
 var _next_label: Label
 var _hint_label: Label
 var _footer: VBoxContainer
+var _footer_style: StyleBoxFlat
 var _segment_labels: Array[Label] = []
+var _thumbnails_enabled := true
+var _preview_enabled := true
+var _preview_rotation_enabled := true
+var _render_enabled := true
+var _prewarm_enabled := true
+var _updating_textures := false
 
 
-func configure(catalog: ConstructionCatalog) -> Error:
+func configure(catalog: ConstructionCatalog, options: Dictionary = {}) -> Error:
 	if catalog == null:
 		return ERR_INVALID_PARAMETER
 	_catalog = catalog
 	_categories.clear()
-	_preview.clear()
+	_preview_positions.clear()
+	_info_cache.clear()
+	_read_options(options)
+	_setup_thumbnails(options)
+	_segment_profile_ids.clear()
 	for category_id: String in ConstructionCatalog.ALL_CATEGORIES:
 		var entries := catalog.profiles_in_category(category_id)
 		if entries.is_empty():
@@ -62,71 +118,26 @@ func configure(catalog: ConstructionCatalog) -> Error:
 			"id": category_id,
 			"label": str(CATEGORY_LABELS.get(category_id, category_id.capitalize())),
 			"entries": entries,
+			"subcategories": _build_subcategories(entries),
 		})
-		_preview.append(0)
+		_preview_positions.append(0)
 	_build()
-	_refresh_segment_labels()
+	_sync_segment_labels()
+	_configure_preview()
 	visible = false
 	set_process(false)
-	resized.connect(_layout)
+	if not resized.is_connected(_layout):
+		resized.connect(_layout)
 	_layout.call_deferred()
+	_refresh()
 	return OK
 
 
-func _build() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_center_label = Label.new()
-	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_center_label.add_theme_color_override("font_color", Palette.TEXT)
-	_center_label.add_theme_font_size_override("font_size", 13)
-	_center_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_center_label)
-	_footer = VBoxContainer.new()
-	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_footer.add_theme_constant_override("separation", 2)
-	add_child(_footer)
-	_category_label = Label.new()
-	_category_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_category_label.add_theme_font_size_override("font_size", 11)
-	_category_label.add_theme_color_override("font_color", Palette.MUTED)
-	_footer.add_child(_category_label)
-	_name_label = Label.new()
-	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.add_theme_font_size_override("font_size", 18)
-	_name_label.add_theme_color_override("font_color", Palette.TEXT)
-	_footer.add_child(_name_label)
-	var neighbours := HBoxContainer.new()
-	neighbours.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_footer.add_child(neighbours)
-	_previous_label = Label.new()
-	_previous_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_previous_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_previous_label.add_theme_font_size_override("font_size", 10)
-	_previous_label.add_theme_color_override("font_color", Palette.MUTED)
-	neighbours.add_child(_previous_label)
-	_next_label = Label.new()
-	_next_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_next_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_next_label.add_theme_font_size_override("font_size", 10)
-	_next_label.add_theme_color_override("font_color", Palette.MUTED)
-	neighbours.add_child(_next_label)
-	_hint_label = Label.new()
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.add_theme_font_size_override("font_size", 10)
-	_hint_label.add_theme_color_override("font_color", Palette.MUTED)
-	_hint_label.text = "Souris : catégorie · Molette : pièce · Clic gauche : choisir · B / Échap : fermer"
-	_footer.add_child(_hint_label)
-	for index in range(_categories.size()):
-		var segment_label := Label.new()
-		segment_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		segment_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		segment_label.add_theme_font_size_override("font_size", 10)
-		segment_label.add_theme_color_override("font_color", Palette.MUTED)
-		segment_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(segment_label)
-		_segment_labels.append(segment_label)
+func subcategories_for_category(category_id: String) -> Array[Dictionary]:
+	for category: Dictionary in _categories:
+		if str(category["id"]) == category_id:
+			return (category["subcategories"] as Array).duplicate(true)
+	return []
 
 
 func open_menu(current_profile_id: String) -> void:
@@ -139,11 +150,19 @@ func open_menu(current_profile_id: String) -> void:
 		var entries: Array = _categories[index]["entries"]
 		var position := entries.find(current_profile_id)
 		if position >= 0:
-			_preview[index] = position
+			_preview_positions[index] = position
 			_target = index
 	_mouse_vector = _direction_for(_target) * 40.0 if _target >= 0 else Vector2.ZERO
+	if _preview != null and _preview_enabled:
+		_preview.setup(_render_enabled, _preview_rotation_enabled)
+		_preview.set_active(true)
+	elif _preview != null:
+		_preview.set_active(false)
+	set_process(true)
 	_layout()
 	_refresh()
+	if _prewarm_enabled and _thumbnails_enabled and _thumbnails != null:
+		_thumbnails.prewarm_later(_catalog.ids())
 
 
 func cancel_menu() -> void:
@@ -162,6 +181,59 @@ func confirm_current() -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+## Toggles the slow centre-preview rotation (option for tests and performance).
+func set_preview_rotation_enabled(enabled: bool) -> void:
+	_preview_rotation_enabled = enabled
+	if _preview != null:
+		_preview.set_rotation_enabled(enabled)
+
+
+func is_preview_rotation_enabled() -> bool:
+	return _preview_rotation_enabled
+
+
+func preview_rotation_degrees() -> float:
+	return _preview.rotation_angle_degrees() if _preview != null else 0.0
+
+
+func preview_is_rendering() -> bool:
+	return _preview != null and _preview.is_rendering()
+
+
+func thumbnail_counters() -> Dictionary:
+	if _thumbnails == null:
+		return {}
+	return _thumbnails.counters()
+
+
+func pending_thumbnails() -> int:
+	return _thumbnails.pending_count() if _thumbnails != null else 0
+
+
+func thumbnail_cache_key(profile_id: String) -> String:
+	if _catalog == null or _thumbnails == null or not _catalog.contains(profile_id):
+		return ""
+	return _thumbnails.cache_key(_catalog.profile(profile_id))
+
+
+func thumbnail_cache_path(profile_id: String) -> String:
+	if _catalog == null or _thumbnails == null or not _catalog.contains(profile_id):
+		return ""
+	return _thumbnails.cache_path(_catalog.profile(profile_id))
+
+
+## Metadata of the selected piece plus its thumbnail state, for HUD and tests.
+func selected_entry_info() -> Dictionary:
+	var profile_id := selected_profile_id()
+	if profile_id.is_empty() or _catalog == null:
+		return {}
+	var profile := _catalog.profile(profile_id)
+	var info: Dictionary = _info_for(profile_id, profile).duplicate(true)
+	info["thumbnail_state"] = _thumbnails.state(profile_id) if _thumbnails != null else Thumbnails.STATE_MISSING
+	info["has_thumbnail"] = _thumbnails != null and _thumbnails.cached_texture(profile_id) != null
+	return info
 
 
 func handle_input(event: InputEvent) -> bool:
@@ -203,7 +275,7 @@ func cycle_entry(delta: int) -> void:
 	var entries: Array = _categories[_target]["entries"]
 	if entries.is_empty():
 		return
-	_preview[_target] = posmod(_preview[_target] + delta, entries.size())
+	_preview_positions[_target] = posmod(_preview_positions[_target] + delta, entries.size())
 	_refresh()
 
 
@@ -229,7 +301,7 @@ func select_profile(profile_id: String) -> bool:
 		var position := entries.find(profile_id)
 		if position >= 0:
 			_target = category_index
-			_preview[category_index] = position
+			_preview_positions[category_index] = position
 			_refresh()
 			return true
 	return false
@@ -247,7 +319,7 @@ func selected_profile_id() -> String:
 	var entries: Array = _categories[_target]["entries"]
 	if entries.is_empty():
 		return ""
-	return str(entries[clampi(_preview[_target], 0, entries.size() - 1)])
+	return str(entries[clampi(_preview_positions[_target], 0, entries.size() - 1)])
 
 
 func snapshot() -> Array[Dictionary]:
@@ -260,19 +332,129 @@ func segment_labels() -> Array[Label]:
 	return _segment_labels.duplicate()
 
 
-func _collect_snapshot(result: Array[Dictionary]) -> void:
-	for category_index in range(_categories.size()):
-		var category: Dictionary = _categories[category_index]
-		var selected := ""
-		var entries: Array = category["entries"]
-		if not entries.is_empty():
-			selected = str(entries[clampi(_preview[category_index], 0, entries.size() - 1)])
-		result.append({
-			"id": str(category["id"]),
-			"label": str(category["label"]),
-			"entries": entries.duplicate(),
-			"selected_profile_id": selected,
-		})
+func _read_options(options: Dictionary) -> void:
+	_thumbnails_enabled = bool(options.get("thumbnails", true))
+	_preview_enabled = bool(options.get("preview_3d", true))
+	_preview_rotation_enabled = bool(options.get("preview_rotation", true))
+	_render_enabled = bool(options.get("render_enabled", true))
+	_prewarm_enabled = bool(options.get("prewarm", true))
+
+
+func _setup_thumbnails(options: Dictionary) -> void:
+	var cache_dir := str(options.get("cache_dir", Thumbnails.DEFAULT_CACHE_DIR))
+	if _thumbnails != null:
+		_thumbnails.thumbnail_ready.disconnect(_on_thumbnail_ready)
+	_thumbnails = Thumbnails.new(_catalog, cache_dir, _render_enabled)
+	_thumbnails.thumbnail_ready.connect(_on_thumbnail_ready)
+	_segment_textures.clear()
+	_center_texture = null
+
+
+func _configure_preview() -> void:
+	if _preview == null:
+		return
+	_preview.set_render_enabled(_render_enabled and _preview_enabled)
+	_preview.set_rotation_enabled(_preview_rotation_enabled)
+	if not _preview_enabled:
+		_preview.clear_preview()
+		_preview.set_active(false)
+
+
+func _build_subcategories(entries: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var indexes: Dictionary[String, int] = {}
+	for raw: Variant in entries:
+		var profile := _catalog.profile(str(raw))
+		var subcategory_id := Metadata.subcategory_id(profile)
+		if not indexes.has(subcategory_id):
+			indexes[subcategory_id] = result.size()
+			result.append({
+				"id": subcategory_id,
+				"label": Metadata.subcategory_label(profile),
+				"entries": [],
+			})
+		(result[indexes[subcategory_id]]["entries"] as Array).append(str(raw))
+	return result
+
+
+func _info_for(profile_id: String, profile: Dictionary = {}) -> Dictionary:
+	if _info_cache.has(profile_id):
+		return _info_cache[profile_id]
+	var source := profile if not profile.is_empty() else _catalog.profile(profile_id)
+	var info := Metadata.build_info(source)
+	_info_cache[profile_id] = info
+	return info
+
+
+func _build() -> void:
+	if _footer != null:
+		return
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_footer_style = Palette.surface(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.80),
+		Color(Palette.BORDER.r, Palette.BORDER.g, Palette.BORDER.b, 0.75), 6, 1)
+	_preview = Preview.new()
+	_preview.name = "CenterPreview"
+	add_child(_preview)
+	_footer = VBoxContainer.new()
+	_footer.name = "Footer"
+	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer.alignment = BoxContainer.ALIGNMENT_END
+	_footer.add_theme_constant_override("separation", 1)
+	add_child(_footer)
+	_category_label = _make_footer_label(11, Palette.MUTED)
+	_footer.add_child(_category_label)
+	_name_label = _make_footer_label(17, Palette.TEXT)
+	_footer.add_child(_name_label)
+	_meta_label = _make_footer_label(11, Palette.MUTED)
+	_footer.add_child(_meta_label)
+	_variant_label = _make_footer_label(10, Palette.ACCENT)
+	_footer.add_child(_variant_label)
+	_cost_label = _make_footer_label(10, Palette.MUTED)
+	_footer.add_child(_cost_label)
+	var neighbours := HBoxContainer.new()
+	neighbours.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer.add_child(neighbours)
+	_previous_label = Label.new()
+	_previous_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_previous_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_previous_label.add_theme_font_size_override("font_size", 10)
+	_previous_label.add_theme_color_override("font_color", Palette.MUTED)
+	neighbours.add_child(_previous_label)
+	_next_label = Label.new()
+	_next_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_next_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_next_label.add_theme_font_size_override("font_size", 10)
+	_next_label.add_theme_color_override("font_color", Palette.MUTED)
+	neighbours.add_child(_next_label)
+	_hint_label = _make_footer_label(10, Palette.MUTED)
+	_hint_label.text = HINT_TEXT
+	_footer.add_child(_hint_label)
+
+
+func _sync_segment_labels() -> void:
+	while _segment_labels.size() > _categories.size():
+		var extra: Label = _segment_labels.pop_back()
+		extra.queue_free()
+	while _segment_labels.size() < _categories.size():
+		var segment_label := Label.new()
+		segment_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		segment_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		segment_label.add_theme_font_size_override("font_size", 10)
+		segment_label.add_theme_color_override("font_color", Palette.MUTED)
+		segment_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(segment_label)
+		_segment_labels.append(segment_label)
+
+
+func _make_footer_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.clip_text = true
+	return label
 
 
 func _close() -> void:
@@ -280,8 +462,30 @@ func _close() -> void:
 	_open = false
 	visible = false
 	_mouse_vector = Vector2.ZERO
+	set_process(false)
+	if _preview != null:
+		_preview.set_active(false)
+		_preview.clear_preview()
 	if was_open:
 		menu_closed.emit()
+
+
+func _process(_delta: float) -> void:
+	if not _open or _thumbnails == null:
+		return
+	_thumbnails.pump(self)
+
+
+func _on_thumbnail_ready(profile_id: String) -> void:
+	if not _open or _updating_textures:
+		return
+	var texture := _thumbnails.cached_texture(profile_id)
+	for index in range(_segment_profile_ids.size()):
+		if _segment_profile_ids[index] == profile_id:
+			_segment_textures[index] = texture
+	if selected_profile_id() == profile_id:
+		_center_texture = texture
+	queue_redraw()
 
 
 func _update_target(vector: Vector2, stick: bool) -> bool:
@@ -315,33 +519,120 @@ func _direction_for(index: int) -> Vector2:
 
 func _refresh() -> void:
 	if _target < 0 or _target >= _categories.size():
-		_center_label.text = ""
-		_name_label.text = ""
-		_category_label.text = ""
-		_previous_label.text = ""
-		_next_label.text = ""
+		_clear_current_display()
+		if _open:
+			_refresh_segment_textures()
 		_refresh_segment_labels()
 		queue_redraw()
 		return
 	var category: Dictionary = _categories[_target]
 	var entries: Array = category["entries"]
 	var count := entries.size()
-	var position := 0 if count <= 0 else clampi(_preview[_target], 0, count - 1)
+	var category_label := str(category["label"])
 	if count <= 0:
-		_center_label.text = "%s\n—" % str(category["label"])
-		_category_label.text = ""
+		_category_label.text = category_label
 		_name_label.text = "Aucune pièce"
+		_meta_label.text = ""
+		_variant_label.text = ""
+		_variant_label.visible = false
+		_cost_label.text = ""
 		_previous_label.text = ""
 		_next_label.text = ""
+		_center_profile = {}
+		_center_info = {}
+		_center_texture = null
+		if _preview != null:
+			_preview.clear_preview()
+			_preview.visible = false
 	else:
-		_center_label.text = "%s\n%d/%d" % [str(category["label"]), position + 1, count]
-		_category_label.text = str(category["label"])
-		var profile := _catalog.profile(str(entries[position]))
-		_name_label.text = str(profile.get("display_name", entries[position]))
-		_previous_label.text = str(_catalog.profile(str(entries[posmod(position - 1, count)])).get("display_name", "")) if count > 1 else ""
-		_next_label.text = str(_catalog.profile(str(entries[posmod(position + 1, count)])).get("display_name", "")) if count > 1 else ""
+		var position := clampi(_preview_positions[_target], 0, count - 1)
+		var profile_id := str(entries[position])
+		var info := _info_for(profile_id)
+		_category_label.text = _category_caption(category_label, str(info["subcategory_label"]), position + 1, count)
+		_name_label.text = str(info["label"])
+		var pitch := str(info["pitch"])
+		_meta_label.text = str(info["dimensions"]) if pitch.is_empty() \
+			else "%s · %s" % [str(info["dimensions"]), pitch]
+		var badge := str(info["badge"])
+		_variant_label.text = badge
+		_variant_label.visible = not badge.is_empty()
+		_cost_label.text = str(info["costs_text"])
+		_previous_label.text = str(_info_for(str(entries[posmod(position - 1, count)]))["label"]) if count > 1 else ""
+		_next_label.text = str(_info_for(str(entries[posmod(position + 1, count)]))["label"]) if count > 1 else ""
+		_refresh_center(profile_id)
+	if _open:
+		_refresh_segment_textures()
 	_refresh_segment_labels()
 	queue_redraw()
+
+
+func _category_caption(category_label: String, subcategory_label: String, position: int, count: int) -> String:
+	var parts: Array[String] = [category_label]
+	if not subcategory_label.is_empty() and subcategory_label != category_label:
+		parts.append(subcategory_label)
+	parts.append("%d/%d" % [position, count])
+	return " · ".join(parts)
+
+
+func _refresh_center(profile_id: String) -> void:
+	_center_info = _info_for(profile_id)
+	if _preview == null or not _preview_enabled:
+		if _preview != null:
+			_preview.visible = false
+		return
+	if not _open or not _preview.is_rendering():
+		_preview.visible = false
+		return
+	_preview.show_profile(_catalog.profile(profile_id))
+	_preview.visible = _preview.is_rendering()
+
+
+func _clear_current_display() -> void:
+	_category_label.text = ""
+	_name_label.text = ""
+	_meta_label.text = ""
+	_variant_label.text = ""
+	_variant_label.visible = false
+	_cost_label.text = ""
+	_previous_label.text = ""
+	_next_label.text = ""
+	if _preview != null:
+		_preview.clear_preview()
+		_preview.visible = false
+
+
+func _refresh_segment_textures() -> void:
+	var count := _categories.size()
+	_segment_textures.resize(count)
+	_segment_profiles.resize(count)
+	_segment_infos.resize(count)
+	_segment_profile_ids.resize(count)
+	_updating_textures = true
+	for index in range(count):
+		var entries: Array = _categories[index]["entries"]
+		if entries.is_empty():
+			_segment_textures[index] = null
+			_segment_profiles[index] = {}
+			_segment_infos[index] = {}
+			_segment_profile_ids[index] = ""
+			continue
+		var profile_id := str(entries[clampi(_preview_positions[index], 0, entries.size() - 1)])
+		if _segment_profile_ids[index] == profile_id:
+			continue
+		var profile := _catalog.profile(profile_id)
+		_segment_profile_ids[index] = profile_id
+		_segment_profiles[index] = profile
+		_segment_infos[index] = _info_for(profile_id, profile)
+		_segment_textures[index] = _thumbnail_for(profile_id, profile)
+	_center_texture = _segment_textures[_target] if _target >= 0 and _target < count else null
+	_center_profile = _segment_profiles[_target] if _target >= 0 and _target < count else {}
+	_updating_textures = false
+
+
+func _thumbnail_for(profile_id: String, profile: Dictionary) -> Texture2D:
+	if not _thumbnails_enabled or _thumbnails == null:
+		return null
+	return _thumbnails.request(profile_id, profile)
 
 
 func _refresh_segment_labels() -> void:
@@ -359,26 +650,35 @@ func _layout() -> void:
 	var viewport_size := get_viewport_rect().size if is_inside_tree() else Vector2(1280.0, 720.0)
 	if size.x <= 0.0 or size.y <= 0.0:
 		size = viewport_size
-	_center = size * 0.5
+	var footer_total := FOOTER_PANEL_HEIGHT + FOOTER_BOTTOM_MARGIN + 2.0
+	_center = Vector2(size.x * 0.5, (size.y - footer_total) * 0.5)
 	var extent := minf(size.x, size.y)
-	_outer_radius = maxf(120.0, extent * 0.33)
-	_inner_radius = _outer_radius * 0.46
+	var available_radius := (size.y - footer_total) * 0.5 - SEGMENT_LABEL_OUTSET - SEGMENT_LABEL_SAFE_MARGIN
+	_outer_radius = minf(maxf(MIN_OUTER_RADIUS, extent * OUTER_RADIUS_RATIO),
+		maxf(MIN_OUTER_RADIUS, available_radius))
+	_inner_radius = _outer_radius * INNER_RADIUS_RATIO
 	_icon_radius = (_outer_radius + _inner_radius) * 0.5
+	_center_radius = _inner_radius * CENTER_DISC_RATIO
 	pivot_offset = _center
-	_center_label.size = Vector2(_inner_radius * 1.5, _inner_radius * 1.2)
-	_center_label.position = _center - _center_label.size * 0.5
-	_center_label.add_theme_font_size_override("font_size",
-		int(clampf(_inner_radius * 0.20, 11.0, 17.0)))
+	if _preview != null:
+		var preview_size := clampf(_center_radius * PREVIEW_SIZE_RATIO, PREVIEW_MIN_SIZE, PREVIEW_MAX_SIZE)
+		_preview.size = Vector2(preview_size, preview_size)
+		_preview.position = _center - _preview.size * 0.5 + Vector2(0.0, 2.0)
 	_footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_footer.offset_left = 70
-	_footer.offset_right = -70
-	_footer.offset_top = -116
-	_footer.offset_bottom = -18
+	_footer.offset_left = FOOTER_SIDE_MARGIN
+	_footer.offset_right = -FOOTER_SIDE_MARGIN
+	_footer.offset_top = -footer_total
+	_footer.offset_bottom = -FOOTER_PANEL_BOTTOM_OFFSET
+	_footer_rect = Rect2(
+		maxf(16.0, size.x * 0.5 - FOOTER_PANEL_MAX_WIDTH * 0.5),
+		size.y - FOOTER_PANEL_HEIGHT - FOOTER_PANEL_BOTTOM_OFFSET,
+		minf(FOOTER_PANEL_MAX_WIDTH, size.x - 32.0),
+		FOOTER_PANEL_HEIGHT)
 	for index in range(_segment_labels.size()):
 		var label := _segment_labels[index]
-		label.size = Vector2(104.0, 16.0)
+		label.size = SEGMENT_LABEL_SIZE
 		var direction := _direction_for(index)
-		label.position = _center + direction * (_outer_radius - 12.0) - label.size * 0.5
+		label.position = _center + direction * (_outer_radius + SEGMENT_LABEL_OUTSET) - label.size * 0.5
 	queue_redraw()
 
 
@@ -391,6 +691,8 @@ func _draw() -> void:
 	if not _open or _categories.is_empty():
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.016, 0.028, 0.034, 0.50))
+	if _target >= 0 and _footer_rect.size.x > 0.0:
+		draw_style_box(_footer_style, _footer_rect)
 	var count := _categories.size()
 	var segment_angle := TAU / float(count)
 	for index in range(count):
@@ -404,185 +706,81 @@ func _draw() -> void:
 		if index == _target:
 			draw_arc(_center, _outer_radius - 1.0, start, end, 18, Palette.ACCENT, 3.0)
 		_draw_segment_preview(index, count)
-	draw_circle(_center, _inner_radius * 0.82,
+	draw_circle(_center, _center_radius,
 		Color(Palette.SURFACE_ACTIVE.r, Palette.SURFACE_ACTIVE.g,
-			Palette.SURFACE_ACTIVE.b, 0.72))
-	draw_arc(_center, _inner_radius * 0.82, 0.0, TAU, 40, Palette.BORDER, 1.0)
+			Palette.SURFACE_ACTIVE.b, 0.86))
+	draw_arc(_center, _center_radius, 0.0, TAU, 48, Palette.BORDER, 1.0)
+	if _target >= 0 and not (_preview != null and _preview.is_rendering()):
+		_draw_center_fallback()
+
+
+func _draw_center_fallback() -> void:
+	if _center_texture != null:
+		var side := _center_radius * 1.52
+		draw_texture_rect(_center_texture,
+			Rect2(_center - Vector2(side, side) * 0.5, Vector2(side, side)), false)
+	elif not _center_profile.is_empty():
+		_draw_piece_glyph(_center, _center_radius * 0.55, _center_profile, Palette.TEXT)
 
 
 func _draw_segment_preview(index: int, count: int) -> void:
-	var entries: Array = _categories[index]["entries"]
-	if entries.is_empty():
+	if index >= _segment_infos.size() or (_segment_infos[index] as Dictionary).is_empty():
 		return
-	var position := clampi(_preview[index], 0, entries.size() - 1)
-	var profile := _catalog.profile(str(entries[position]))
+	var info: Dictionary = _segment_infos[index]
 	var angle := -PI * 0.5 + float(index) * (TAU / float(count))
 	var icon_center := _center + Vector2(cos(angle), sin(angle)) * _icon_radius
-	var color := Palette.ACCENT if index == _target else Palette.TEXT
-	var radius := clampf(_outer_radius * 0.17, 20.0, 34.0)
-	_draw_piece_glyph(icon_center, radius, profile, color)
+	var selected := index == _target
+	var color := Palette.ACCENT if selected else Palette.TEXT
+	var radius := clampf(_outer_radius * THUMBNAIL_RADIUS_RATIO, THUMBNAIL_MIN_RADIUS, THUMBNAIL_MAX_RADIUS)
+	draw_circle(icon_center, radius + 4.0, Color(0.024, 0.043, 0.051, 0.58))
+	if selected:
+		draw_arc(icon_center, radius + 4.0, 0.0, TAU, 32,
+			Color(Palette.ACCENT.r, Palette.ACCENT.g, Palette.ACCENT.b, 0.85), 1.6)
+	var texture: Texture2D = _segment_textures[index] if index < _segment_textures.size() else null
+	if texture != null:
+		draw_texture_rect(texture,
+			Rect2(icon_center - Vector2(radius, radius), Vector2(radius * 2.0, radius * 2.0)),
+			false, Color(1.0, 1.0, 1.0, 1.0 if selected else 0.92))
+	else:
+		var profile: Dictionary = _segment_profiles[index] if index < _segment_profiles.size() else {}
+		_draw_piece_glyph(icon_center, radius * GLYPH_RADIUS_RATIO, profile, color)
+	_draw_variant_badge(icon_center + Vector2(0.0, radius + 2.0), str(info.get("badge", "")), selected)
+
+
+func _draw_variant_badge(center: Vector2, text: String, selected: bool) -> void:
+	if text.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	if font == null:
+		return
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE)
+	var pill := Rect2(center - Vector2(text_size.x * 0.5 + BADGE_PADDING, BADGE_HEIGHT * 0.5),
+		Vector2(text_size.x + BADGE_PADDING * 2.0, BADGE_HEIGHT))
+	draw_rect(pill, Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.92), true)
+	draw_rect(pill, Palette.ACCENT if selected else Palette.BORDER, false, 1.0)
+	var baseline := center.y + (font.get_ascent(BADGE_FONT_SIZE) - font.get_descent(BADGE_FONT_SIZE)) * 0.5
+	draw_string(font, Vector2(pill.position.x + BADGE_PADDING, baseline), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE, Palette.ACCENT if selected else Palette.TEXT)
+
+
+func _collect_snapshot(result: Array[Dictionary]) -> void:
+	for category_index in range(_categories.size()):
+		var category: Dictionary = _categories[category_index]
+		var selected := ""
+		var entries: Array = category["entries"]
+		if not entries.is_empty():
+			selected = str(entries[clampi(_preview_positions[category_index], 0, entries.size() - 1)])
+		result.append({
+			"id": str(category["id"]),
+			"label": str(category["label"]),
+			"entries": entries.duplicate(),
+			"selected_profile_id": selected,
+			"subcategories": (category["subcategories"] as Array).duplicate(true),
+		})
 
 
 func _draw_piece_glyph(center: Vector2, radius: float, profile: Dictionary, color: Color) -> void:
-	var role := str(profile.get("role", ""))
-	var size := ConstructionPieceFactory.profile_size(profile)
-	var line_color := Color(color.r, color.g, color.b, 0.92)
-	var fill_color := Color(color.r, color.g, color.b, 0.24)
-	match role:
-		"foundation":
-			var slab := Rect2(center - Vector2(radius * 0.9, radius * 0.18),
-				Vector2(radius * 1.8, radius * 0.36))
-			draw_rect(slab, fill_color, true)
-			draw_rect(slab, line_color, false, 2.0)
-			draw_line(center + Vector2(-radius * 0.55, radius * 0.3),
-				center + Vector2(-radius * 0.55, radius * 0.72), line_color, 2.0)
-			draw_line(center + Vector2(radius * 0.55, radius * 0.3),
-				center + Vector2(radius * 0.55, radius * 0.72), line_color, 2.0)
-		"floor", "small_floor":
-			var width_scale := 0.62 if role == "small_floor" else 0.95
-			var points := PackedVector2Array([
-				center + Vector2(-radius * width_scale, -radius * 0.12),
-				center + Vector2(radius * width_scale, -radius * 0.34),
-				center + Vector2(radius * width_scale, radius * 0.22),
-				center + Vector2(-radius * width_scale, radius * 0.44),
-			])
-			draw_colored_polygon(points, fill_color)
-			draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]),
-				line_color, 2.0)
-			for plank in range(1, 4):
-				var t := float(plank) / 4.0
-				draw_line(points[0].lerp(points[3], t), points[1].lerp(points[2], t),
-					Color(line_color.r, line_color.g, line_color.b, 0.55), 1.0)
-		"wall", "half_wall":
-			var width_scale := 0.55 if role == "half_wall" else 0.85
-			var panel := Rect2(center - Vector2(radius * width_scale, radius * 0.62),
-				Vector2(radius * width_scale * 2.0, radius * 1.24))
-			draw_rect(panel, fill_color, true)
-			draw_rect(panel, line_color, false, 2.0)
-			for row in range(1, 4):
-				var y := panel.position.y + panel.size.y * float(row) / 4.0
-				draw_line(Vector2(panel.position.x + 2.0, y),
-					Vector2(panel.end.x - 2.0, y),
-					Color(line_color.r, line_color.g, line_color.b, 0.55), 1.0)
-		"door_frame":
-			var half := radius * 0.72
-			var side := radius * 0.30
-			var top := radius * 0.30
-			var left := Rect2(center + Vector2(-half, -radius * 0.7), Vector2(side, radius * 1.4))
-			var right := Rect2(center + Vector2(half - side, -radius * 0.7), Vector2(side, radius * 1.4))
-			var lintel := Rect2(center + Vector2(-half, -radius * 0.7), Vector2(half * 2.0, top))
-			for piece: Rect2 in [left, right, lintel]:
-				draw_rect(piece, fill_color, true)
-				draw_rect(piece, line_color, false, 2.0)
-		"window_wall":
-			var half := radius * 0.78
-			var full := Rect2(center + Vector2(-half, -radius * 0.72), Vector2(half * 2.0, radius * 1.44))
-			var clear := Rect2(center + Vector2(-radius * 0.36, -radius * 0.26),
-				Vector2(radius * 0.72, radius * 0.58))
-			draw_rect(Rect2(full.position, Vector2(full.size.x, clear.position.y - full.position.y)),
-				fill_color, true)
-			draw_rect(Rect2(Vector2(full.position.x, clear.end.y),
-				Vector2(full.size.x, full.end.y - clear.end.y)), fill_color, true)
-			draw_rect(Rect2(full.position, Vector2(clear.position.x - full.position.x, full.size.y)),
-				fill_color, true)
-			draw_rect(Rect2(Vector2(clear.end.x, full.position.y),
-				Vector2(full.end.x - clear.end.x, full.size.y)), fill_color, true)
-			draw_rect(full, line_color, false, 2.0)
-			draw_rect(clear, Palette.WARN, false, 2.0)
-		"post":
-			var post_rect := Rect2(center - Vector2(radius * 0.24, radius * 0.72),
-				Vector2(radius * 0.48, radius * 1.44))
-			draw_rect(post_rect, fill_color, true)
-			draw_rect(post_rect, line_color, false, 2.0)
-			draw_line(center + Vector2(0.0, -radius * 0.55),
-				center + Vector2(0.0, radius * 0.55),
-				Color(line_color.r, line_color.g, line_color.b, 0.5), 1.0)
-		"beam":
-			var length_scale := clampf(size.x / 2.0, 0.55, 1.0)
-			var beam_rect := Rect2(center - Vector2(radius * 0.9 * length_scale, radius * 0.22),
-				Vector2(radius * 1.8 * length_scale, radius * 0.44))
-			draw_rect(beam_rect, fill_color, true)
-			draw_rect(beam_rect, line_color, false, 2.0)
-			draw_line(center + Vector2(-radius * 0.55 * length_scale, 0.0),
-				center + Vector2(radius * 0.55 * length_scale, 0.0),
-				Color(line_color.r, line_color.g, line_color.b, 0.5), 1.0)
-		"stair":
-			var points := PackedVector2Array()
-			var steps := 4
-			var run := radius * 1.7 / float(steps)
-			var rise := radius * 1.25 / float(steps)
-			var origin := center + Vector2(-radius * 0.85, radius * 0.62)
-			points.append(origin)
-			for step in range(steps):
-				var x := origin.x + float(step + 1) * run
-				var y_before := origin.y - float(step) * rise
-				var y_after := origin.y - float(step + 1) * rise
-				points.append(Vector2(x, y_before))
-				points.append(Vector2(x, y_after))
-			points.append(Vector2(origin.x + radius * 1.7, origin.y))
-			points.append(origin)
-			draw_polyline(points, line_color, 2.0)
-			var fill_points := PackedVector2Array(points)
-			draw_colored_polygon(fill_points, fill_color)
-		"workbench":
-			var table := Rect2(center - Vector2(radius * 0.82, radius * 0.28),
-				Vector2(radius * 1.64, radius * 0.28))
-			draw_rect(table, fill_color, true)
-			draw_rect(table, line_color, false, 2.0)
-			draw_line(center + Vector2(-radius * 0.58, 0.0),
-				center + Vector2(-radius * 0.58, radius * 0.7), line_color, 2.0)
-			draw_line(center + Vector2(radius * 0.58, 0.0),
-				center + Vector2(radius * 0.58, radius * 0.7), line_color, 2.0)
-			draw_line(center + Vector2(-radius * 0.58, radius * 0.38),
-				center + Vector2(radius * 0.58, radius * 0.38), line_color, 1.5)
-		"roof_slope", "roof_overhang":
-			var run_scale := 0.95 if role == "roof_slope" else 0.55
-			var slope_points := PackedVector2Array([
-				center + Vector2(-radius * 0.95, radius * 0.18),
-				center + Vector2(radius * run_scale, -radius * 0.58),
-				center + Vector2(radius * run_scale, -radius * 0.26),
-				center + Vector2(-radius * 0.95, radius * 0.5),
-			])
-			draw_colored_polygon(slope_points, fill_color)
-			draw_polyline(PackedVector2Array([slope_points[0], slope_points[1],
-				slope_points[2], slope_points[3], slope_points[0]]), line_color, 2.0)
-		"roof_ridge":
-			var ridge_points := PackedVector2Array([
-				center + Vector2(-radius * 0.95, radius * 0.28),
-				center + Vector2(0.0, -radius * 0.42),
-				center + Vector2(radius * 0.95, radius * 0.28),
-				center + Vector2(radius * 0.95, radius * 0.58),
-				center + Vector2(0.0, -radius * 0.12),
-				center + Vector2(-radius * 0.95, radius * 0.58),
-			])
-			draw_colored_polygon(ridge_points, fill_color)
-			draw_polyline(PackedVector2Array([ridge_points[0], ridge_points[1],
-				ridge_points[2], ridge_points[3], ridge_points[4], ridge_points[5],
-				ridge_points[0]]), line_color, 2.0)
-		"roof_gable":
-			var gable_points := PackedVector2Array([
-				center + Vector2(-radius * 0.9, radius * 0.62),
-				center + Vector2(radius * 0.9, radius * 0.62),
-				center + Vector2(0.0, -radius * 0.68),
-			])
-			draw_colored_polygon(gable_points, fill_color)
-			draw_polyline(PackedVector2Array([gable_points[0], gable_points[1],
-				gable_points[2], gable_points[0]]), line_color, 2.0)
-		"roof_rafter":
-			var rafter_a := center + Vector2(-radius * 0.9, radius * 0.45)
-			var rafter_b := center + Vector2(radius * 0.9, -radius * 0.5)
-			draw_line(rafter_a, rafter_b, line_color, 5.0)
-			draw_line(rafter_a + Vector2(0.0, radius * 0.16), rafter_b + Vector2(0.0, radius * 0.16),
-				Color(line_color.r, line_color.g, line_color.b, 0.55), 2.0)
-		"roof_ridge_beam":
-			var ridge_beam := Rect2(center - Vector2(radius * 0.95, radius * 0.22),
-				Vector2(radius * 1.9, radius * 0.44))
-			draw_rect(ridge_beam, fill_color, true)
-			draw_rect(ridge_beam, line_color, false, 2.0)
-		_:
-			draw_rect(Rect2(center - Vector2(radius * 0.6, radius * 0.6),
-				Vector2(radius * 1.2, radius * 1.2)), line_color, false, 2.0)
-
+	Glyph.draw_piece_glyph(self, center, radius, profile, color)
 
 func _draw_wedge(start: float, end: float, color: Color) -> void:
 	var points := PackedVector2Array()

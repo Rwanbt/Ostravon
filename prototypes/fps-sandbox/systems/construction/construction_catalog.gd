@@ -12,7 +12,9 @@ const SCHEMA_VERSION: int = 1
 const ROLES: Array[String] = ["foundation", "post", "beam", "floor", "small_floor",
 	"floor_opening", "wall", "half_wall", "workbench", "door_frame", "window_wall",
 	"stair", "roof_slope", "roof_overhang", "roof_ridge", "roof_gable",
-	"roof_rafter", "roof_ridge_beam"]
+	"roof_rafter", "roof_ridge_beam", "roof_valley", "roof_hip", "roof_hip_ridge",
+	"roof_mono_gable", "roof_gable_half", "roof_riser", "roof_ridge_tee", "roof_ridge_corner",
+	"roof_ridge_end", "roof_edge"]
 ## Legacy seven categories stay untouched for P0.1.4/P0.1.5 contracts and
 ## radial assertions. The experimental roof addendum declares the optional
 ## eighth category through ALL_CATEGORIES; the radial skips empty categories.

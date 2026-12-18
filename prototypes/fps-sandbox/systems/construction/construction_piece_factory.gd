@@ -173,7 +173,10 @@ static func _build_wood_kit(profile: Dictionary, options: Dictionary = {}) -> No
 			_build_beam_kit(root, size, material)
 		"stair":
 			_build_stair_kit(root, profile, size, material)
-		"roof_slope", "roof_overhang", "roof_ridge", "roof_gable", "roof_rafter":
+		"roof_slope", "roof_overhang", "roof_ridge", "roof_gable", "roof_rafter", \
+				"roof_valley", "roof_hip", "roof_hip_ridge", "roof_mono_gable", \
+				"roof_gable_half", "roof_riser", "roof_ridge_tee", "roof_ridge_corner", \
+				"roof_ridge_end", "roof_edge":
 			if not _build_roof_kit(root, profile, material):
 				_add_wood_box(root, size, Vector3(0.0, size.y * 0.5, 0.0), material)
 		"roof_ridge_beam":
@@ -187,6 +190,8 @@ static func _build_roof_kit(root: Node3D, profile: Dictionary, material: Standar
 	var meta: Variant = profile.get("roof", null)
 	if not meta is Dictionary:
 		return false
+	if str((meta as Dictionary).get("geometry", "")) == "roof_v3":
+		return _build_roof_v3_kit(root, profile, meta as Dictionary, material)
 	var kind := str((meta as Dictionary).get("kind", ""))
 	match kind:
 		"slope", "overhang", "rafter":
@@ -201,6 +206,66 @@ static func _build_roof_kit(root: Node3D, profile: Dictionary, material: Standar
 		"ridge_beam":
 			return false
 	return false
+
+
+static func _build_roof_v3_kit(root: Node3D, profile: Dictionary, meta: Dictionary,
+		material: StandardMaterial3D) -> bool:
+	if str(meta.get("kind", "")) == "mono_riser":
+		_build_plank_wall_kit(root, profile_size(profile), material)
+		return true
+	var raw_parts: Variant = meta.get("mesh_parts", [])
+	if not raw_parts is Array or (raw_parts as Array).is_empty():
+		return false
+	for raw_part: Variant in raw_parts:
+		if not raw_part is Dictionary:
+			continue
+		_add_mesh_part(root, raw_part as Dictionary, material)
+	return true
+
+
+static func _add_mesh_part(root: Node3D, part_data: Dictionary, material: StandardMaterial3D) -> void:
+	var raw_vertices: Array = part_data.get("vertices", [])
+	var raw_triangles: Array = part_data.get("triangles", [])
+	if raw_vertices.is_empty() or raw_triangles.is_empty():
+		return
+	var vertices := PackedVector3Array()
+	for raw_vertex: Array in raw_vertices:
+		vertices.append(Vector3(float(raw_vertex[0]), float(raw_vertex[1]), float(raw_vertex[2])))
+	if vertices.is_empty():
+		return
+	var centroid := Vector3.ZERO
+	for vertex: Vector3 in vertices:
+		centroid += vertex
+	centroid /= float(vertices.size())
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for raw_triangle: Array in raw_triangles:
+		if raw_triangle.size() != 3:
+			continue
+		var a := vertices[int(raw_triangle[0])]
+		var b := vertices[int(raw_triangle[1])]
+		var c := vertices[int(raw_triangle[2])]
+		var normal := (b - a).cross(c - a).normalized()
+		if normal.dot((a + b + c) / 3.0 - centroid) < 0.0:
+			normal = -normal
+		for vertex: Vector3 in [a, b, c]:
+			tool.set_normal(normal)
+			tool.add_vertex(vertex)
+	var part_material := material.duplicate() as StandardMaterial3D
+	part_material.albedo_texture = null
+	var raw_tint: Variant = part_data.get("tint", null)
+	if raw_tint is Array and (raw_tint as Array).size() == 3:
+		part_material.albedo_color = Color(float((raw_tint as Array)[0]),
+			float((raw_tint as Array)[1]), float((raw_tint as Array)[2]))
+	else:
+		part_material.albedo_color = Color(0.54, 0.41, 0.29)
+	part_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "ProvisionalMesh"
+	mesh_instance.mesh = tool.commit()
+	mesh_instance.material_override = part_material
+	mesh_instance.set_meta("kit_part", str(part_data.get("tag", "roof_v3")))
+	root.add_child(mesh_instance)
 
 
 static func _add_roof_slab(root: Node3D, meta: Dictionary, material: StandardMaterial3D,

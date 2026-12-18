@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ostravon — Construction P0.1.6 → P0.1.6.1 — galerie avant/après</title>
+<style>
+  :root { color-scheme: dark; --bg:#0c1017; --panel:#141b26; --line:#26313f; --text:#e6edf5; --muted:#93a3b8; --accent:#7cc8ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 2rem 2rem 1.5rem; border-bottom: 1px solid var(--line); background: linear-gradient(180deg,#101a26,#0c1017); }
+  h1 { margin: 0 0 .4rem; font-size: 1.7rem; }
+  header p { margin: .25rem 0; color: var(--muted); max-width: 70rem; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem; padding: .9rem 2rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(12,16,23,.94); backdrop-filter: blur(6px); z-index: 5; }
+  nav a { color: var(--accent); text-decoration: none; font-size: .9rem; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 999px; }
+  nav a:hover { background: var(--panel); }
+  main { padding: 1.5rem 2rem 4rem; max-width: 1500px; margin: 0 auto; }
+  section { margin-bottom: 3rem; }
+  h2 { font-size: 1.35rem; margin: 0 0 .35rem; border-left: 4px solid var(--accent); padding-left: .6rem; }
+  .lead { color: var(--muted); margin: 0 0 1.1rem; max-width: 80rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  figure img { width: 100%; height: auto; display: block; aspect-ratio: 16/9; object-fit: cover; background: #05080d; }
+  figcaption { padding: .65rem .8rem .75rem; font-size: .88rem; }
+  figcaption strong { display: block; margin-bottom: .15rem; }
+  figcaption span { color: var(--muted); }
+  .tag { display: inline-block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: .05rem .5rem; margin-bottom: .35rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: .45rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .compare figure img { aspect-ratio: 16/9; }
+  .note { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; color: var(--muted); font-size: .9rem; }
+  code { color: #cfe6ff; }
+  @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } header, main, nav { padding-left: 1rem; padding-right: 1rem; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ostravon — Construction P0.1.6 → P0.1.6.1</h1>
+  <p>Galerie de synthèse : captures réelles avant correction (<code>docs/construction-p016-captures/</code>), après correction (<code>docs/construction-p0161-captures/</code>) et radial V2 (<code>docs/construction-radial-v2-captures/</code>). Godot 4.7.2 Forward+ D3D12, RTX 5070.</p>
+  <p>Statut : expérimental, non adopté, non commité (référence P0.1.6 : <code>8adfa29</code>). Vérifications locales du prototype, pas des observations de jeu ; validation visuelle humaine P0.1.6.1 en attente.</p>
+</header>
+<nav>
+  <a href="#avant-apres">Avant / après</a>
+  <a href="#batiments">9 bâtiments</a>
+  <a href="#raccords">Raccords</a>
+  <a href="#dessous-interieurs">Dessous &amp; intérieurs</a>
+  <a href="#fps">Première personne</a>
+  <a href="#radial">Radial V2</a>
+  <a href="#catalogue">Catalogue V3</a>
+</nav>
+<main>
+
+<section id="avant-apres">
+  <h2>Avant / après</h2>
+  <p class="lead">P0.1.6 avait : visuels décalés au-dessus de la collision (0,0257 m à 26°, 0,0849 m à 45°), aucun bandeau d'appui d'égout, faîtière en boîtes croisées, pas de noue/arêtier/hip/rive (maison en L = volumes croisés), pignon monopente absent. P0.1.6.1 : visuel et collision issus des mêmes prismes, bandeau d'appui 0,28 m + débord 0,14 m, faîtière V pliée, noue/angle/té/hip/arêtier/rive, 9 bâtiments, 212 pièces, 88 toitures, 0 refus.</p>
+  <div class="compare">
+    <figure>
+      <img src="../construction-p016-captures/p016_l_house.png" loading="lazy" alt="Maison en L P0.1.6">
+      <figcaption><span class="tag">Avant · P0.1.6</span><strong>Maison en L — volumes croisés</strong><span>Aucune pièce de noue ni de raccord d'angle ; faîtière en boîtes croisées.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p0161-captures/p0161_03_l_house.png" loading="lazy" alt="Maison en L P0.1.6.1">
+      <figcaption><span class="tag">Après · P0.1.6.1</span><strong>Maison en L — noue + angle de faîtage</strong><span>Ruban de noue fin sur le creux, raccord d'angle au faîtage, pignons fermés. Les volumes restent croisés (limite).</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p016-captures/p016_two_pane_26.png" loading="lazy" alt="Deux pans P0.1.6">
+      <figcaption><span class="tag">Avant · P0.1.6</span><strong>Deux pans 26° — écart au sommet des murs</strong><span>Visuel en boîte pivotée décalé de 0,0257 m au-dessus de la collision, rentré sous l'égout.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p0161-captures/p0161_02_two_pane.png" loading="lazy" alt="Deux pans P0.1.6.1">
+      <figcaption><span class="tag">Après · P0.1.6.1</span><strong>Deux pans 26° — prisme unifié + bandeau d'appui</strong><span>Débord 0,14 m, bandeau d'appui 0,28 m, faîtière V pliée, bout de faîtage.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p016-captures/p016_shelter_45.png" loading="lazy" alt="Abri 45 P0.1.6">
+      <figcaption><span class="tag">Avant · P0.1.6</span><strong>Abri 45° — raccord toiture/charpente imparfait</strong><span>Chevrons non alignés sous pente, écart visuel 0,0849 m, faîtière en croix.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p0161-captures/p0161_06_open_shelter.png" loading="lazy" alt="Abri 45 P0.1.6.1">
+      <figcaption><span class="tag">Après · P0.1.6.1</span><strong>Abri 45° — chevrons sur deck_mount</strong><span>Chevrons 45° alignés sous le dessous de pente, faîtière V pliée, débords 45°.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p016-captures/p016_monopitch_26.png" loading="lazy" alt="Monopente P0.1.6">
+      <figcaption><span class="tag">Avant · P0.1.6</span><strong>Monopente 26° — pignon monopente et rehausse absents</strong><span>Mur haut nu, pas de pièce de fermeture monopente.</span></figcaption>
+    </figure>
+    <figure>
+      <img src="../construction-p0161-captures/p0161_01_monopitch.png" loading="lazy" alt="Monopente P0.1.6.1">
+      <figcaption><span class="tag">Après · P0.1.6.1</span><strong>Monopente 26° — rehausse + pignon monopente + rive</strong><span>triangle fermé, rehausse murale 2 m, planche de rive latérale.</span></figcaption>
+    </figure>
+  </div>
+  <p class="note">Avant : 6 zones, 121 pièces, 37 toitures, 15 profils toiture. Après : 9 zones, 212 pièces, 88 toitures, 35 profils toiture V3 (48 profils au total avec les 13 de base).</p>
+</section>
+
+<section id="batiments">
+  <h2>Les 9 bâtiments de revue (P0.1.6.1)</h2>
+  <p class="lead">Tous assemblés par le builder à partir des pièces modulaires et des règles de placement joueur (solveur d'ancres + collisions), sans préfabriqué. Scène <code>res://labs/construction_lab/construction_recette_p0161.tscn</code>.</p>
+  <div class="grid">
+    <figure><img src="../construction-p0161-captures/p0161_aerial_overview.png" loading="lazy" alt="Vue aérienne"><figcaption><span class="tag">Vue d'ensemble</span><strong>Vue aérienne des 9 zones</strong><span>212 pièces, 9 labels.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_01_monopitch.png" loading="lazy" alt="1 monopente"><figcaption><span class="tag">1</span><strong>Cabane monopente 26°</strong><span>Rehausse, pignon monopente, débord, rive.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_02_two_pane.png" loading="lazy" alt="2 deux pans"><figcaption><span class="tag">2</span><strong>Maison deux pans 26°</strong><span>Faîtière V pliée, pignons 4 m, débords.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_03_l_house.png" loading="lazy" alt="3 L"><figcaption><span class="tag">3</span><strong>Maison en L</strong><span>Noue + raccord d'angle de faîtage ; volumes croisés.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_04_t_house.png" loading="lazy" alt="4 T"><figcaption><span class="tag">4</span><strong>Maison en T</strong><span>Té de faîtage, bouts, pignons.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_05_hip_house.png" loading="lazy" alt="5 quatre pans"><figcaption><span class="tag">5</span><strong>Maison à quatre pans</strong><span>4 coins hip, 4 arêtiers.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_06_open_shelter.png" loading="lazy" alt="6 abri 45"><figcaption><span class="tag">6</span><strong>Abri ouvert sur poteaux 45°</strong><span>Chevrons 45° alignés, sans mur ni ferme.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_07_multi_height.png" loading="lazy" alt="7 multi-hauteurs"><figcaption><span class="tag">7</span><strong>Bâtiment à plusieurs hauteurs</strong><span>Deux volumes contigus, pignons 2 m et 4 m.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_08_accessible_attic.png" loading="lazy" alt="8 combles"><figcaption><span class="tag">8</span><strong>Combles accessibles</strong><span>Toiture gable ouverte 26°, combles mono-niveau accessibles à pied.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_09_covered_terrace.png" loading="lazy" alt="9 terrasse"><figcaption><span class="tag">9</span><strong>Terrasse couverte 26°</strong><span>Auvent monopente sur poteaux.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="raccords">
+  <h2>Gros plans de raccords (éclairage contrasté)</h2>
+  <p class="lead">Cadrages rapprochés avec fond sombre, soleil renforcé et appoint intérieur pour rendre visibles les joints et les dessous.</p>
+  <div class="grid">
+    <figure><img src="../construction-p0161-captures/p0161_close_01_eave_wall_26_contrast.png" loading="lazy" alt="Egout mur 26"><figcaption><span class="tag">Raccord</span><strong>Égout 26° / sommet de mur</strong><span>Débord 0,14 m et bandeau d'appui 0,28 m referment le dessus du mur.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_02_wall_top_underside_contrast.png" loading="lazy" alt="Dessous mur"><figcaption><span class="tag">Raccord</span><strong>Dessous de pente au droit du mur</strong><span>Continuité visuelle/collision, plus d'écart de boîte pivotée.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_03_ridge_cap_gables.png" loading="lazy" alt="Faîtière pignons"><figcaption><span class="tag">Raccord</span><strong>Faîtière V pliée et pignons</strong><span>Prisme en V sur les plans de pente, pignon fermé.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_04_shelter_beam_rafter_45_contrast.png" loading="lazy" alt="Abri 45 contraste"><figcaption><span class="tag">Raccord</span><strong>Poutre / chevron 45°</strong><span>Chevrons sur deck_mount sous pente.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_05_l_valley_hub.png" loading="lazy" alt="Noue L"><figcaption><span class="tag">Raccord</span><strong>Noue et angle de faîtage (L)</strong><span>Ruban fin de noue dans le creux, angle au faîtage.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_06_hip_apex_ridges.png" loading="lazy" alt="Hip apex"><figcaption><span class="tag">Raccord</span><strong>Apex hip et arêtiers</strong><span>Coins hip et arêtiers diagonaux.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_07_monopitch_riser_gable.png" loading="lazy" alt="Monopente"><figcaption><span class="tag">Raccord</span><strong>Rehausse et pignon monopente</strong><span>Fermeture du triangle sous pente unique.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_08_rake_side.png" loading="lazy" alt="Rive"><figcaption><span class="tag">Finition</span><strong>Planche de rive latérale</strong><span>Rake hors-board conservant l'orientation de la pente.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_close_09_terrace_roof.png" loading="lazy" alt="Terrasse"><figcaption><span class="tag">Bâtiment</span><strong>Toiture de terrasse couverte</strong><span>Auvent monopente 26°.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="dessous-interieurs">
+  <h2>Dessous et intérieurs</h2>
+  <div class="grid">
+    <figure><img src="../construction-p0161-captures/p0161_underside_shelter.png" loading="lazy" alt="Dessous abri"><figcaption><strong>Dessous de l'abri 45°</strong><span>Chevrons exposés alignés sur le dessous de pente.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_underside_eave_26.png" loading="lazy" alt="Dessous égout 26"><figcaption><strong>Dessous d'égout 26°</strong><span>Bandeau d'appui et débord.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_interior_attic.png" loading="lazy" alt="Intérieur combles"><figcaption><strong>Intérieur des combles accessibles</strong><span>Volume sous pente sans plafond bloquant.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_interior_two_pane.png" loading="lazy" alt="Intérieur deux pans"><figcaption><strong>Volume intérieur sous deux pans</strong><span>Absence de dalle de plafond de toiture.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="fps">
+  <h2>Première personne</h2>
+  <div class="grid">
+    <figure><img src="../construction-p0161-captures/p0161_fps_attic.png" loading="lazy" alt="FPS combles"><figcaption><strong>FPS dans les combles accessibles</strong><span>Circulation debout sous toiture.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_fps_shelter.png" loading="lazy" alt="FPS abri"><figcaption><strong>FPS vers l'abri ouvert</strong><span>Approche de l'abri 45°.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_fps_roof.png" loading="lazy" alt="FPS toiture"><figcaption><strong>FPS sur la toiture 26°</strong><span>Marche sur pente testée (montée/descente).</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="radial">
+  <h2>Radial V2 — miniatures réelles, sous-catégories, aperçu 3D</h2>
+  <p class="lead">Radial V2 sur P0.1.6 (captures dédiées) et sur le catalogue V3 (capture P0.1.6.1). API et raccourcis V1 conservés ; aucun second catalogue.</p>
+  <div class="grid">
+    <figure><img src="../construction-radial-v2-captures/v2_radial_overview.png" loading="lazy" alt="Radial overview"><figcaption><span class="tag">Radial V2</span><strong>Vue d'ensemble</strong><span>Miniatures 3D réelles, catégorie Toits / Pentes.</span></figcaption></figure>
+    <figure><img src="../construction-radial-v2-captures/v2_radial_roof_subcategory.png" loading="lazy" alt="Sous-catégorie"><figcaption><span class="tag">Radial V2</span><strong>Sous-catégorie Débords</strong><span>Badge de variante 26° · débord.</span></figcaption></figure>
+    <figure><img src="../construction-radial-v2-captures/v2_radial_roof_variant.png" loading="lazy" alt="Variante"><figcaption><span class="tag">Radial V2</span><strong>Variante demi-largeur</strong><span>Dimensions discrètes, badge 26° · demi-largeur.</span></figcaption></figure>
+    <figure><img src="../construction-radial-v2-captures/v2_radial_glb_workbench.png" loading="lazy" alt="GLB workbench"><figcaption><span class="tag">Radial V2</span><strong>Pièce GLB réelle (workbench)</strong><span>Miniature et aperçu central 3D, coûts placeholder.</span></figcaption></figure>
+    <figure><img src="../construction-radial-v2-captures/v2_radial_fallback.png" loading="lazy" alt="Fallback"><figcaption><span class="tag">Radial V2</span><strong>Fallback glyphes</strong><span>État immédiat à l'ouverture avant miniatures.</span></figcaption></figure>
+    <figure><img src="../construction-p0161-captures/p0161_radial_v3_toits.png" loading="lazy" alt="Radial V3"><figcaption><span class="tag">Radial V2 + V3</span><strong>Radial sur catalogue V3</strong><span>35 pièces toiture, sous-catégories et variantes V3.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="catalogue">
+  <h2>Catalogue V3 — 35 pièces toiture (48 profils)</h2>
+  <p class="lead">Fichier <code>systems/construction/construction_profiles_axis_v3_roof.json</code>, version <code>2.1.0-roof-proposal</code>, statut <code>proposed_experimental_not_adopted</code>. v1 (13) et v2 (28) inchangés. Détail et matrice : <code>README_P0161.md</code>.</p>
+  <table>
+    <thead><tr><th>Sous-catégorie</th><th>Profils (26° / 45°)</th><th>Rôle</th><th>Usage</th></tr></thead>
+    <tbody>
+      <tr><td>Pentes</td><td><code>roof_slope_2m_26</code>, <code>roof_slope_2m_45</code></td><td><code>roof_slope</code></td><td>Pente pleine 2 m × portée 2 m, débord 0,14 m, bandeau 0,28 m</td></tr>
+      <tr><td>Demi-largeurs</td><td><code>roof_half_2m_26</code>, <code>roof_half_2m_45</code></td><td><code>roof_slope</code></td><td>Demi-largeur d'égout 1 m × portée 2 m</td></tr>
+      <tr><td>Demi-portées</td><td><code>roof_slope_1m_26</code>, <code>roof_slope_1m_45</code></td><td><code>roof_slope</code></td><td>Demi-portée 1 m × largeur 2 m</td></tr>
+      <tr><td>Débords</td><td><code>roof_overhang_2m_26</code>, <code>roof_overhang_2m_45</code></td><td><code>roof_overhang</code></td><td>Débord 2 m × portée 0,60 m</td></tr>
+      <tr><td>Faîtages</td><td><code>roof_ridge_2m_*</code>, <code>roof_ridge_tee_*</code>, <code>roof_ridge_corner_*</code>, <code>roof_ridge_end_*</code></td><td><code>roof_ridge</code>, <code>roof_ridge_tee</code>, <code>roof_ridge_corner</code>, <code>roof_ridge_end</code></td><td>Faîtière V pliée 2 m, té, angle, bout</td></tr>
+      <tr><td>Pignons</td><td><code>roof_gable_4m_*</code>, <code>roof_gable_2m_*</code>, <code>roof_gable_mono_2m_*</code></td><td><code>roof_gable</code>, <code>roof_gable_half</code>, <code>roof_mono_gable</code></td><td>Deux pans 4 m, demi-portée 2 m, monopente 2 m</td></tr>
+      <tr><td>Rehausses</td><td><code>roof_mono_riser_2m_26</code>, <code>roof_mono_riser_2m_45</code></td><td><code>roof_riser</code></td><td>Rehausse murale 2 m pour monopente (structurel)</td></tr>
+      <tr><td>Charpente</td><td><code>roof_rafter_2m_*</code>, <code>roof_ridge_beam_2m</code></td><td><code>roof_rafter</code>, <code>roof_ridge_beam</code></td><td>Chevron incliné 2 m (0,12 × 0,18 m), poutre faîtière 2 m</td></tr>
+      <tr><td>Toits à pans</td><td><code>roof_hip_2m_26</code>, <code>roof_hip_2m_45</code></td><td><code>roof_hip</code></td><td>Coin de toit à quatre pans + bandeau d'appui</td></tr>
+      <tr><td>Noues &amp; arêtiers</td><td><code>roof_valley_2m_*</code>, <code>roof_hip_ridge_2m_*</code></td><td><code>roof_valley</code>, <code>roof_hip_ridge</code></td><td>Ruban de noue 2 m (0,045 × 0,28 m), arêtier diagonal 2 m</td></tr>
+      <tr><td>Finitions</td><td><code>roof_rake_2m_26</code>, <code>roof_rake_2m_45</code></td><td><code>roof_edge</code></td><td>Planche de rive latérale hors-board 2 m</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Handoff B.3 (documenté, non exécuté) : un asset par profil toiture (35) + sockets <code>lashing_*</code> et cordages/chevilles séparés en option ; direction planches brutes superposées, pin fumé et cordages ; aucun asset produit, aucun fichier B.2 modifié.</p>
+</section>
+
+</main>
+</body>
+</html>
