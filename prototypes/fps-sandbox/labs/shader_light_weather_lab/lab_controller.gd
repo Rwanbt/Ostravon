@@ -14,6 +14,8 @@ const Vegetation=preload("res://systems/lighting/cinematic_vegetation.gd")
 var vegetation:=Vegetation.new()
 const VegetationLOD=preload("res://systems/lighting/cinematic_vegetation_lod.gd")
 var vegetation_lod:=VegetationLOD.new()
+const ShadowLOD=preload("res://systems/lighting/cinematic_vegetation_shadow_lod.gd")
+var vegetation_shadow_lod:=ShadowLOD.new()
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
 const Ripples=preload("res://systems/lighting/cinematic_ripples.gd")
 var ripples:=Ripples.new()
@@ -47,6 +49,7 @@ func start(scene:Node3D)->bool:
 	if not vegetation.attach(scene.details): return false
 	if RenderingServer.get_current_rendering_method()=="forward_plus":
 		climate.attach_rocks(scene.details)
+		vegetation_shadow_lod.attach(scene.details)
 		if vegetation_lod.attach(scene.details): vegetation_lod.update(scene.player.first_person_camera.global_position,10000)
 		var field:Image=scene.details.get_meta("litter_field",null)
 		if field!=null: _litter_texture=ImageTexture.create_from_image(field)
@@ -201,6 +204,7 @@ func tick(delta:float)->void:
 	climate.tick_runoff(delta)
 	vegetation.tick(delta)
 	vegetation_lod.tick(delta,_scene.player.first_person_camera.global_position)
+	vegetation_shadow_lod.tick(delta,_scene.player.first_person_camera.global_position,_scene.sun.global_basis.z)
 	if settings.cold_enabled and settings.cold_simulation:
 		_cold_elapsed+=delta
 		if _cold_elapsed>=0.1:
@@ -301,6 +305,7 @@ func restore()->void:
 	snow.stop()
 	splash.stop()
 	cold.restore()
+	vegetation_shadow_lod.restore()
 	vegetation_lod.restore()
 	vegetation.restore()
 	climate.restore()

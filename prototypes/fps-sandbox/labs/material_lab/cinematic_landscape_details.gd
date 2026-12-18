@@ -58,7 +58,7 @@ static func _tuft_mesh()->ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
-static func _instances(root:Node3D,label:String,mesh:Mesh,mat:Material,transforms:Array[Transform3D],colors:Array[Color],reduced:Mesh=null)->void:
+static func _instances(root:Node3D,label:String,mesh:Mesh,mat:Material,transforms:Array[Transform3D],colors:Array[Color],reduced:Mesh=null,grass_shadow_lod:bool=false)->void:
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.use_colors=true
@@ -71,15 +71,17 @@ static func _instances(root:Node3D,label:String,mesh:Mesh,mat:Material,transform
 	node.name=label
 	node.multimesh=mm
 	node.material_override=mat
-	if reduced!=null:
+	if reduced!=null or grass_shadow_lod:
 		# Precompute the conservative union from CPU source transforms, not
 		# GPU readback (dummy renderer cannot supply actual instance data).
-		var local_bounds:=mesh.get_aabb().merge(reduced.get_aabb())
+		var local_bounds:=mesh.get_aabb() if reduced==null else mesh.get_aabb().merge(reduced.get_aabb())
 		var bounds:=transforms[0]*local_bounds
 		for i in range(1,transforms.size()): bounds=bounds.merge(transforms[i]*local_bounds)
-		mm.custom_aabb=bounds
-		node.set_meta("lod_reduced",reduced)
-		node.set_meta("lod_bounds",bounds)
+		if reduced!=null:
+			mm.custom_aabb=bounds
+			node.set_meta("lod_reduced",reduced)
+			node.set_meta("lod_bounds",bounds)
+		if grass_shadow_lod: node.set_meta("grass_shadow_bounds",bounds)
 	root.add_child(node)
 
 static func build_legacy()->Node3D:
@@ -363,7 +365,7 @@ static func populate(root:Node3D,rock:ORMMaterial3D,inspect_batch:Callable=Calla
 				var label:="Grass_%d_%d_%d"%[cx,cz,species]
 				var colors:=main_colors if variant==0 else scrub_colors
 				if inspect_batch.is_valid(): inspect_batch.call(label,transforms,colors,mesh)
-				_instances(root,label,mesh,grass,transforms,colors,meshes[4+species] if near else null)
+				_instances(root,label,mesh,grass,transforms,colors,meshes[4+species] if near else null,species!=3)
 				litter.add_batch(transforms,1 if species==3 else 0)
 				counts[species]+=transforms.size()
 				grass_count+=transforms.size()

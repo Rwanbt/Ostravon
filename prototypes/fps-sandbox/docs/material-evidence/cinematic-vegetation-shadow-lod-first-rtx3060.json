@@ -1,0 +1,319 @@
+{
+	"checks": 54,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"rows": [
+		{
+			"bracket": {
+				"marginal_high_ms": 0.603000164031982,
+				"marginal_low_ms": 0.0800004005432129,
+				"marginal_ms": 0.341500282287598,
+				"reference_drift_ms": 0.52299976348877
+			},
+			"changed_fraction": 0.0,
+			"point": "(-20.0, 15.0)",
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"states": [
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.02400016784668,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.63899993896484,
+						"p95_ms": 7.80499982833862,
+						"p99_ms": 8.02400016784668,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 5911250.0,
+					"visible_primitives": 1675132.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.08699989318848,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.03599977493286,
+						"p95_ms": 7.81799983978271,
+						"p99_ms": 8.08699989318848,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": true,
+						"reduced_batches": 88
+					},
+					"shadow_primitives": 5484022.0,
+					"visible_primitives": 1675132.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.3149995803833,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.11600017547607,
+						"p95_ms": 7.78900003433228,
+						"p99_ms": 8.3149995803833,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 5911250.0,
+					"visible_primitives": 1675132.0
+				}
+			],
+			"weather": 0
+		},
+		{
+			"bracket": {
+				"marginal_high_ms": 0.0729999542236328,
+				"marginal_low_ms": -0.0910000801086426,
+				"marginal_ms": -0.00900006294250488,
+				"reference_drift_ms": 0.164000034332275
+			},
+			"changed_fraction": 0.0,
+			"point": "(-45.0, -42.0)",
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"states": [
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 6.83300018310547,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 6.08400011062622,
+						"p95_ms": 6.65500020980835,
+						"p99_ms": 6.83300018310547,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 4831166.0,
+					"visible_primitives": 1192088.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 6.73799991607666,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 6.17500019073486,
+						"p95_ms": 6.66499996185303,
+						"p99_ms": 6.73799991607666,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": true,
+						"reduced_batches": 88
+					},
+					"shadow_primitives": 4503322.0,
+					"visible_primitives": 1192088.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 7.18599987030029,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 6.2480001449585,
+						"p95_ms": 6.94399976730347,
+						"p99_ms": 7.18599987030029,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 4831166.0,
+					"visible_primitives": 1192088.0
+				}
+			],
+			"weather": 0
+		},
+		{
+			"bracket": {
+				"marginal_high_ms": 0.656999588012695,
+				"marginal_low_ms": 0.14900016784668,
+				"marginal_ms": 0.402999877929688,
+				"reference_drift_ms": 0.507999420166016
+			},
+			"changed_fraction": 0.0,
+			"point": "(-20.0, 15.0)",
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"states": [
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 9.61200046539307,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 8.37399959564209,
+						"p95_ms": 9.25,
+						"p99_ms": 9.61200046539307,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 5941354.0,
+					"visible_primitives": 1674240.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.58300018310547,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.71700000762939,
+						"p95_ms": 8.33300018310547,
+						"p99_ms": 8.58300018310547,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": true,
+						"reduced_batches": 88
+					},
+					"shadow_primitives": 5515398.0,
+					"visible_primitives": 1674240.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.47299957275391,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.86600017547607,
+						"p95_ms": 8.32299995422363,
+						"p99_ms": 8.47299957275391,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 5941354.0,
+					"visible_primitives": 1674240.0
+				}
+			],
+			"weather": 1
+		},
+		{
+			"bracket": {
+				"marginal_high_ms": 0.821000099182129,
+				"marginal_low_ms": 0.738000392913818,
+				"marginal_ms": 0.779500246047974,
+				"reference_drift_ms": 0.0829997062683105
+			},
+			"changed_fraction": 0.0,
+			"point": "(-45.0, -42.0)",
+			"resolution": "(1280, 720)",
+			"restored_fraction": 0.0,
+			"states": [
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.31799983978271,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.42500019073486,
+						"p95_ms": 8.23600006103516,
+						"p99_ms": 8.31799983978271,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 4914068.0,
+					"visible_primitives": 1192088.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 7.27400016784668,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 6.68699979782104,
+						"p95_ms": 7.14900016784668,
+						"p99_ms": 7.27400016784668,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": true,
+						"reduced_batches": 88
+					},
+					"shadow_primitives": 4576908.0,
+					"visible_primitives": 1192088.0
+				},
+				{
+					"focused_frames": 0,
+					"gpu": {
+						"max_ms": 8.34700012207031,
+						"missing": 0,
+						"over_16_67": 0,
+						"over_33_33": 0,
+						"over_50": 0,
+						"p50_ms": 7.50799989700317,
+						"p95_ms": 8.22799968719482,
+						"p99_ms": 8.34700012207031,
+						"samples": 60
+					},
+					"lod": {
+						"eligible_batches": 155,
+						"enabled": false,
+						"reduced_batches": 0
+					},
+					"shadow_primitives": 4914068.0,
+					"visible_primitives": 1192088.0
+				}
+			],
+			"weather": 1
+		}
+	]
+}
