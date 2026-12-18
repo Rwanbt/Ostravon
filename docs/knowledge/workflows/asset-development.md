@@ -1,0 +1,101 @@
+# Workflow — développement et intégration d'assets
+
+Pour toute mission asset : personnage, arbre, pièce de construction, matériau,
+environnement, outil, arme ou pipeline d'import. **La présente mission
+Knowledge Bridge ne modifie aucun asset** ; ce workflow encadre les missions
+futures.
+
+## 1. Cadrer le contrat et la provenance
+
+- Lire le workflow du domaine consommateur (`construction-development.md`,
+  `character-development.md`, `animation-development.md`,
+  `movement-development.md`) et la fiche domaine correspondante.
+- Identifier le contrat applicable (chemins relatifs à
+  `prototypes/fps-sandbox/` sauf mention contraire) :
+  `docs/TREE_CONTRACT.md` (arbre `tree-v1`),
+  `docs/PRIMITIVE_ASSET_CONTRACTS.md`, `docs/MINING_DEPOSIT_ASSET_CONTRACT.md`,
+  `docs/CHARACTER_ASSETS.md` et `assets/characters/human/README.md`,
+  `assets/**/CREDITS.md`, contrats Asset Factory/Construction Asset Factory
+  disponibles dans le dépôt/privé.
+- Principe : **le manifeste d'asset porte la géométrie, les matières, les
+  pivots, sockets et topologie ; le gameplay reste dans les catalogues de jeu**.
+  Un champ de gameplay dans un manifeste crée une seconde source de vérité.
+- Localiser les productions existantes (ex. dossier local Asset Factory hors
+  dépôt, projets B.1/B.2) sans les modifier. Vérifier licence et provenance avant tout
+  ajout (`research/license-registry` pour REA ; crédits locaux pour Ostravon) :
+  CC0/CC-BY/propriétaire, notices, poids de modèles, outils GPL en processus
+  séparé. Aucun asset/code propriétaire de jeu étudié.
+
+## 2. Vérifier les sources de connaissance
+
+- Consulter `REA-Game:games/road-to-vostok/analysis/03-assets-terrain-rendering.md`
+  et `05-performance-and-authoring.md` (inventaire, budgets triangles, arbres
+  optimisés, pivots base, échelle m, conventions) ;
+  `games/sons-of-the-forest/analysis/12-tree-harvest-architecture.md` et
+  `16-reusable-mechanisms.md` (LOD/billboards/HLOD, surfaces de coupe) ;
+  `games/mirrors-edge/analysis/13`, `15`, `16` (clips, notifies, contacts) ;
+  `games/subnautica-2/README.md` (données par système) ; références
+  `gltf-transform` (graphe de dépendances, déduplication, validation export),
+  `meshoptimizer` (LOD/simplification), `OpenUSD`, `Terrain3D`,
+  `godot-voxel-tools`.
+- Ne reprendre que des **principes abstraits** (unités, pivots, contrats de
+  nommage, LOD, séparation des données), jamais des maillages, textures,
+  valeurs, noms d'assets ou chemins propriétaires. Distinguer `REA-CONFIRMED`,
+  `REA-VERIFIED_LOCAL`, `REA-DECLARED`, `REA-PUBLIC`, `REA-UNKNOWN`.
+
+## 3. Définir le contrat avant de produire
+
+- **Arbre récoltable** : deux GLB (`intact`, `falling`) + manifeste `tree-v1` ;
+  pivot au sol, unités m, orientation Godot documentée, `standing_trunk`,
+  indices de surfaces, anneaux/secteurs, hauteur/rayon/zone de coupe, offset du
+  centre physique en chute ; pas de champ de gameplay ; aucune dépendance de
+  chemin d'asset dans `PhysicalTimber`/`TrunkDamageGrid`/`TimberSurface`
+  (`TREE_CONTRACT.md`).
+- **Pièce de construction** : profil JSON (rôle, catégorie, boîte/forme,
+  ancres/sockets, pivots, collision, dimensions), visuel/collider séparés des
+  données logiques ; si le contrat de toiture est retenu, respecter portée,
+  pente et sockets paramétrés ; pas de coordonnées de gameplay dans le GLB.
+- **Personnage** : squelette 53 os cible (proposition), 4 influences max,
+  poids normalisés, orientations/axes, morphs éventuels, sockets d'équipement
+  sans offsets de prise codés dans le mesh ; licence CC0 du GLB vérifiée.
+- **Environnement/matériau** : PBR (albédo/normale/rugosité/métal/AO), échelle
+  métrique, résolution justifiée, LOD/budget triangle, nommage, crédits ;
+  éviter les textures propriétaires ou non créditées.
+- **Animation** : clip source conservé séparé, noms de pistes documentés,
+  métadonnées de provenance (capture, outil, licence), événements/notifies
+  si contrat.
+
+## 4. Produire et intégrer dans un worktree isolé
+
+- Créer un worktree/branche isolés ; ne jamais écraser un asset source ou une
+  production existante (B.1/B.2). Les dérivés portent un nom/version explicites.
+- Outils autorisés/licences : consigner versions, commandes, paramètres,
+  empreintes SHA-256 des entrées/sorties. Ne pas utiliser d'outil payant ou non
+  licencié sans décision.
+- Vérifier l'import Godot (scène/GLB, matériaux, collisions, LOD, sockets),
+  l'absence de chemins absolus, les métadonnées `.uid`/`.import` suivies et
+  `.godot/` ignoré.
+- Mettre à jour les crédits/licenses et le manifeste/contrat ; supprimer les
+  fichiers temporaires non suivis (pas de cache, pas d'archive téléchargée).
+
+## 5. Valider et mesurer
+
+- Tests de contrat existants (`tree_contract_test.gd`,
+  `primitive_asset_integration_test.gd`, tests de rendu/lab concernés, suites
+  construction/character) ; tests headless avec `--fixed-fps 60`.
+- Mesures : nombre de triangles, taille fichiers, draw calls, mémoire textures,
+  temps d'import, coût scène (voir `tools/measure_primitive_assets.gd` et
+  `docs/material-evidence/*.json` comme exemples de format) ; comparer aux
+  assets existants sans inventer de budget.
+- Captures visuelles + recette humaine (OK/À améliorer/KO/Non testé) ; les
+  tests automatiques ne valident pas l'aspect ni le ressenti.
+- Vérifier l'absence de régression des suites transverses et la propreté du
+  diff (`git status`).
+
+## 6. Documenter et clôturer
+
+- Documenter provenance, licences, commandes de régénération, limites,
+  métriques et décisions ; mettre à jour la fiche domaine si un fait validé
+  nouveau est établi (ex. contrainte de topologie, budget mesuré).
+- Ne pas copier le contenu privé du Vault dans le dépôt public. Présenter à
+  Scott avant commit/push/merge ; aucune publication sans autorisation.
