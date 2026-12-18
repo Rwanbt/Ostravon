@@ -5,6 +5,32 @@
 <!-- Canonical source — reference this file (@AGENTS.md), do not copy it. Updates flow via `git pull` + /stack-upgrade. See UPDATING.md. -->
 <!-- Source: https://github.com/Rwanbt/ai-native-dev-stack -->
 
+## Ostravon — Knowledge Bridge (chargement contextuel à la demande)
+
+Avant toute intervention sur un système d'Ostravon (construction, rigging,
+animation, locomotion, caméra, gunplay, récolte, environnement, performance,
+inventaire, réseau) :
+
+1. Identifier le domaine de la mission.
+2. Consulter `docs/knowledge/INDEX.md` (table de routage).
+3. Charger uniquement les fiches `docs/knowledge/domains/…` et le workflow
+   pertinents (la skill `ostravon-knowledge` et la commande `/knowledge`
+   automatisent ce routage). Ne pas charger tout `REA-Game` par défaut.
+4. Vérifier les sources originales citées (`REA-Game:…`) lorsque la décision en
+   dépend.
+5. Examiner l'implémentation actuelle (code, contrats, tests, branche/worktree).
+6. Identifier les contraintes et décisions existantes sans les réécrire.
+7. Proposer ou réaliser l'intervention demandée, sans élargir le périmètre.
+8. Tester les résultats avec les suites/recettes existantes.
+9. Documenter les nouvelles connaissances validées dans la fiche concernée.
+
+REA-Game reste la source de vérité des recherches ; le Knowledge Bridge n'en
+est que l'indexation, la synthèse opérationnelle et l'application à Ostravon.
+Une REA ne constitue jamais à elle seule une autorisation de modifier
+l'architecture. Ne jamais présenter une hypothèse comme un fait. Ne jamais
+copier directement du code ou des assets propriétaires issus des jeux étudiés.
+Le contenu du coffre privé n'est jamais recopié dans le dépôt public.
+
 ## Primary bias to correct
 
 Working code is not clean code. Small pieces are not simple. Familiar patterns are not correct patterns.

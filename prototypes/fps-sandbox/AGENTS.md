@@ -19,6 +19,26 @@ Si le coffre est accessible, lire dans cet ordre son `AGENTS.md`, `_system/contr
 
 Consulter le coffre sur place. Garder les chemins personnels, les secrets et le contenu du coffre hors du dépôt public. Se référer au contrat du coffre pour les conventions de contribution et la validation humaine des décisions. Vérifier l’état Git, la branche, le commit courant et les conflits avant toute écriture.
 
+## Knowledge Bridge (lecture à la demande)
+
+Avant d'intervenir sur un système (construction, rigging, animation, locomotion,
+caméra, gunplay, récolte, environnement, performance, inventaire, réseau), suivre
+le processus léger de `docs/knowledge/INDEX.md` (racine du dépôt) :
+
+1. identifier le domaine de la mission ;
+2. lire l'index et charger uniquement les fiches domaine/workflow pertinentes
+   (skill `ostravon-knowledge` ou commande `/knowledge`) ;
+3. vérifier les sources originales citées (`REA-Game:…`) lorsque la décision en
+   dépend, puis examiner le code, les contrats et les tests actuels ;
+4. proposer ou réaliser l'intervention minimale, tester, documenter.
+
+REA-Game reste la source de vérité des recherches ; le Knowledge Bridge n'est
+qu'indexation, synthèse et application à Ostravon. Ne pas charger tout
+`REA-Game` par défaut. Une REA n'autorise jamais à elle seule une modification
+d'architecture, et une hypothèse ne se présente jamais comme un fait. Ne pas
+copier de code ou d'assets propriétaires issus des jeux étudiés. Ne pas recopier
+le contenu du coffre privé dans le dépôt public.
+
 ## Développement du prototype
 
 - Utiliser GDScript typé. Préserver la configuration du projet et les scènes éditables dans Godot.

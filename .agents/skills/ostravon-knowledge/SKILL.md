@@ -1,0 +1,43 @@
+---
+name: Ostravon Knowledge Bridge
+description: Sélectionne et charge uniquement les connaissances Ostravon et REA-Game pertinentes pour une mission (construction, rigging, animation, locomotion, caméra, gunplay, récolte, environnement, performance, inventaire, réseau), avant toute intervention sur un système d'Ostravon.
+---
+
+# Ostravon Knowledge Bridge
+
+Objectif : retrouver rapidement les recherches pertinentes, les architectures
+observées, les techniques réutilisables, les erreurs à éviter, les limites des
+connaissances, les systèmes Ostravon concernés et les expérimentations
+envisageables — **sans charger tout le corpus REA-Game**.
+
+Base du dépôt : les chemins ci-dessous sont relatifs à la racine du dépôt
+Ostravon. `REA-Game:<chemin>` désigne la racine du dépôt REA-Game (source de
+vérité technique).
+
+## Procédure
+
+1. Lire `docs/knowledge/INDEX.md` (table de routage, conventions de preuve).
+2. Identifier le ou les domaines de la mission, puis charger **uniquement** les
+   fiches du domaine et le workflow indiqués par le routage. Ne charger
+   `CAPABILITY_MATRIX.md`, `APPLICATION_MAP.md`, `BACKLOG.md` ou `GAPS.md` que
+   si la mission le nécessite.
+3. Pour toute décision qui dépend d'un fait précis, ouvrir la source originale
+   citée (`REA-Game:…`, code/contrat/test Ostravon). Si une source est
+   inaccessible, le dire et ne rien inventer.
+4. Examiner l'implémentation Ostravon actuelle et la branche/worktree concernés
+   (`git worktree list`, README de lab, tests). Signaler les travaux locaux non
+   suivis ou non fusionnés.
+5. Distinguer les étiquettes `REA-CONFIRMED`, `REA-DECLARED`,
+   `REA-VERIFIED_LOCAL`, `REA-INFERRED`, `REA-PUBLIC`, `REA-UNKNOWN`,
+   `OST-DOC`, `OST-CODE`, `BRIDGE-PROPOSAL`. Aucune REA n'est une observation
+   runtime de gameplay ; ne pas confondre fonctionnalité publique et
+   architecture analysée.
+6. Répondre avec : domaine(s), documents chargés, systèmes/fichiers actuels
+   concernés, sources REA et niveau de preuve, limites/incertitudes,
+   intervention minimale ou expérience recommandée, protocole de validation.
+7. Ne jamais copier du code, des assets ou des valeurs de jeu ; ne jamais
+   présenter une hypothèse comme un fait ; une REA n'autorise pas à modifier
+   l'architecture d'Ostravon. Ne pas modifier le gameplay, les assets ou les
+   animations en dehors du périmètre explicitement demandé.
+8. Après une connaissance validée, mettre à jour la fiche domaine concernée si
+   un fait Ostravon change (sans recopier de contenu privé du Vault).
