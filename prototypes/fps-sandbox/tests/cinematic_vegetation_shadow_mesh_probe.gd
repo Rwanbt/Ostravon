@@ -10,10 +10,12 @@ func signature(proxy:RefCounted)->String:
 
 func intact(proxy:RefCounted)->bool:
 	for e in proxy.entries:
-		if e.node.multimesh.buffer!=e.proxy.multimesh.buffer or e.node.material_override!=e.proxy.material_override: return false
-		# An inactive proxy can be stale until update() synchronizes the next
-		# visible tier. Only active proxies must match the current geometry.
-		if e.low and (e.node.multimesh.visible_instance_count!=e.proxy.multimesh.visible_instance_count or e.node.multimesh.mesh!=e.mesh or proxy.cache.get(e.mesh)!=e.proxy.multimesh.mesh): return false
+		if e.node.multimesh.buffer!=e.proxy.multimesh.buffer: return false
+		# An inactive proxy can be stale until update() synchronizes it (tier,
+		# material, count). Only active proxies must match; others never cast.
+		for p in e.proxies.values():
+			if p!=e.proxy and p.visible: return false
+		if e.low and (e.node.material_override!=e.proxy.material_override or e.node.multimesh.visible_instance_count!=e.proxy.multimesh.visible_instance_count or e.node.multimesh.mesh!=e.mesh or proxy.cache.get(e.mesh)!=e.proxy.multimesh.mesh): return false
 		if e.proxy.visible!=e.low or e.node.cast_shadow!=(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if e.low else e.original): return false
 	return true
 

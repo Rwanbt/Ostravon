@@ -553,3 +553,20 @@ Banc `cinematic_sky_cost_probe.gd` dans le vrai paysage FPS, RTX3060, Forward+, 
 Gain reproductible d'environ 1,0–1,3 ms en mode ATMOSPHÉRIQUE (dérives 0,002–0,132 ms), mais les écarts visuels se concentrent sur les petits nuages lointains près de l'horizon et les franges fines (adoucissement du détail) : le critère « 0 % au seuil » n'est pas satisfait, donc **pas d'activation par défaut**. Variante disponible en option : `CinematicCloudLayer.set_quarter_resolution()`, Alt+F11 dans le paysage ; la variante est dérivée à l'exécution du shader de production (remplacement de la seule sélection de passe), pour qu'aucune copie ne diverge. Restauration exacte vérifiée (0 %) dans toutes les séries.
 
 Tests CPU : `cinematic_cloud_layer_test` 65/65 (variante sélectionnable, paramètres conservés, retour au shader de production), `cinematic_lighting_test` 37/37, `shader_light_weather_profile_test` 37/37. Rapports `cinematic-sky-cost-{first,repeat,quarter-first,quarter}-rtx3060.json` (la série rejetée n'est pas versionnée). Non qualifié : qualité perçue en mouvement et à soleil bas, scintillement temporel du quart de résolution, autres GPU et résolutions natives supérieures. Suite : décider artistiquement du quart de résolution pour un profil Économique ou Équilibré (C7.1), puis LOD de la végétation, deuxième poste de coût identifié en C8.5c.
+
+## C8.8 — Requalification des maillages d'ombre simplifiés (C8.5f)
+
+Le coût CPU de synchronisation mesuré en C8.5f (p95 6,861 ms, max 9,690 ms) venait surtout de l'affectation de `MultiMesh.mesh` lorsque le LOD visible change de niveau : 1 à 5 ms par réaffectation sur RTX3060/Linux (instrumentation de `update()`), puis des recherches de dictionnaire sur 155 lots toutes les 0,2 s. Le prototype (toujours sous `tests/fixtures/`, jamais en production) construit désormais **un proxy d'ombre par niveau visible** dès l'attachement et ne change que leur visibilité ; entrées typées, bornes monde mises en cache (transformations immuables), synchronisation du niveau, du matériau et du nombre visible uniquement pour les proxies actifs, avec un audit d'un quart des proxies actifs par mise à jour (changement de matériau détecté en 0,8 s au plus) et `resync()` immédiat pour l'appelant. Les proxies inactifs ne projettent jamais d'ombre ; le banc vérifie qu'un seul proxy par lot est visible. Coût : la charge d'instances est dupliquée pour les deux niveaux.
+
+RTX3060 Forward+ Wayland 1280×720, deux séries 47/47, codes Godot 0, 60/60 images focalisées par état, mêmes trois cas que C8.5f :
+
+| | Clair 37° | Clair 12° | Couvert 37° |
+|---|---|---|---|
+| Primitives d'ombre | −19,25 % | −12,10 % | −18,48 % |
+| Pixels >2,1/255 | 0,024 % | 0 % | 0 % |
+| Économie p50 encadrée, série 1 (bornes) | +0,113 (−0,063 ; +0,290) | +0,189 (−0,056 ; +0,433) | +0,495 (+0,366 ; +0,624) |
+| Économie p50 encadrée, série 2 (bornes) | +0,214 (−0,019 ; +0,448) | +0,662 (+0,623 ; +0,702) | +0,154 (−0,095 ; +0,404) |
+
+Mouvement 240 images, 24 bascules, 3 au plus par mise à jour : CPU de `tick` p95/p99/max 0,553/0,689/0,764 ms puis 0,446/0,786/0,812 ms (contre 6,861/—/9,690 ms en C8.5f). Mémoire moteur : +4 770 468 octets de buffers (deux niveaux), intégralement restitués ; 235 nœuds ajoutés puis libérés, aucun orphelin.
+
+Décision : le coût CPU est désormais acceptable et les médianes sont favorables dans les six cas, mais quatre bornes basses restent négatives pour des dérives de référence jusqu'à 0,5 ms, et le cas clair 37° change 0,024 % des pixels : **pas d'activation**, ni par défaut ni dans le laboratoire. Le candidat reste un banc. Tests CPU : maillages 19/19, LOD d'ombre 13/13. Rapports `cinematic-vegetation-shadow-mesh-{c88-first,c88}-rtx3060.json`. Suite possible : répétitions plus longues et vues en mouvement appariées pour trancher sur les gains de 0,1 à 0,7 ms, avant toute intégration au contrôleur de végétation.
