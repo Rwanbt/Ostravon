@@ -495,3 +495,26 @@ Trois séries A/B/A, trois météos dont soleil à 12°, deux phases de vent dis
 Le compact est focalisé sur 609/1080 images, la haute précision 0/1080 et l'hybride 1080/1080. Les économies haute précision sont indicatives, pas une qualification FPS réelle. L'erreur ponctuelle maximale de transmission HDR reste 0,903/0,852/0,347 pour les trois variantes, malgré les écarts SDR plus petits ; ne pas conclure à une parité radiométrique. Cuisson p50 mesurée sur le SubViewport (quatre échantillons par météo, pas un coût complet de mise à jour en jeu) : 0,413–0,733 ms compact, 1,691–3,560 ms haute précision, 0,389–0,670 ms hybride. Données lues RGBH : 7 987 680 et 57 066 336 octets ; allocation GPU réelle non mesurée, estimations RGBA16F 10,65/76,09 Mo par atlas, hors éventuels doubles buffers. Aucun cache de production ni mécanisme de publication/invalidation n'est implémenté.
 
 Rapports `cinematic-cloud-solar-atlas-{first,high,hybrid}-rtx3060.json`. Le cache précalculé est la première piste avec une économie de plusieurs ms, mais l'approximation et la mémoire empêchent sa promotion immédiate. L'hybride restaure la qualité SDR au prix de lectures supplémentaires et de ralentissements sur trois vues. Suite prioritaire : précalculer aussi la confiance locale (dans un canal de l'atlas), mesurer la qualité et réduire les lectures de voisinage à l'exécution ; qualifier ensuite publication/invalidation, coût de cuisson en transition, mémoire et mouvement dans le paysage. Import Godot et sept suites CPU ciblées : 145/145, source runtime préservée.
+
+## C8.5j — Confiance locale préintégrée dans l'atlas solaire
+
+Suite directe de C8.5i. Une seconde passe de cuisson (`RANGE_CODE`) relit l'atlas de profondeur et écrit, dans le même format RGBH, R = profondeur, G = minimum et B = maximum sur le texel et ses quatre voisins périodiques ; les bordures reprennent leur jumeau intérieur, comme la cuisson de profondeur. Le mode `confidence` du banc lit deux texels (tranches basse et haute) au lieu des dix lectures de l'hybride, puis applique la même étendue empirique `exp(-0,45·min) − exp(-0,45·max)` et la même transition `smoothstep(0,015 ; 0,060)` vers l'intégration exacte. Le filtrage bilinéaire de min/max reste une estimation, pas une borne. Aucune mémoire supplémentaire : les canaux G/B de l'atlas RGBH étaient inutilisés. Shader de production, cache d'ombre au sol et profils inchangés.
+
+RTX3060, Forward+, X11, sortie 720p, interne 1080p, même session que l'hybride de référence relancé. Hybride 213/213, confiance 216/216 puis 216/216 (trois contrôles de plus : min ≤ profondeur ≤ max sur l'atlas échantillonné), tous codes Godot 0, 60/60 images focalisées par état. Images SDR identiques à la référence dans les six états de chaque série (fraction changée 0), restauration exacte, carte au sol conservée.
+
+| Erreur HDR max de transmission (phase 17 s / 900 s) | Clair 37° | Couvert 37° | Couvert 12° |
+|---|---|---|---|
+| Hybride (relancé) | 0,347 / 0,180 | 0,065 / 0,079 | 0,032 / 0,106 |
+| Confiance préintégrée | 0,347 / 0,120 | 0,064 / 0,035 | 0,020 / 0,031 |
+
+Les erreurs de la confiance sont identiques entre ses deux séries (calcul déterministe) et jamais supérieures à l'hybride ; l'erreur ponctuelle de 0,347 en ciel clair subsiste dans les deux variantes : ne pas conclure à une parité radiométrique.
+
+| Économie GPU p50 encadrée (ms, positive = gain) | Clair 37° | Couvert 37° | Couvert 12° |
+|---|---|---|---|
+| Hybride (relancé) | −0,181 / +0,009 | −0,424 / −0,050 | +0,295 / +0,355 |
+| Confiance, série 1 | +0,023 / −0,197 | −0,287 / −0,162 | +0,685 / +1,331 |
+| Confiance, série 2 | −0,128 / −0,238 | −0,194 / −0,009 | +0,808 / +0,336 |
+
+Seul le soleil bas donne un gain positif reproduit (+0,34 à +1,33 ms) ; sous soleil à 37° les écarts restent dans la dérive de référence (0,08–0,73 ms) : aucun gain causal général. Coût de cuisson : profondeur 0,41–0,73 ms p50 (inchangée), passe de confiance 0,096–0,100 ms p50 (série 2, mesurées séparément ; la série 1 mélangeait les deux passes dans une seule médiane et n'est pas retenue pour la cuisson). Échantillons de quatre images sur SubViewport, pas un coût complet de mise à jour en jeu.
+
+Rapports `cinematic-cloud-solar-atlas-{hybrid-repeat,confidence-first,confidence}-rtx3060.json`. La confiance préintégrée remplace l'hybride comme meilleure variante du banc (qualité égale ou meilleure, lectures réduites, +0,1 ms de cuisson). Toujours aucun cache de production. Suite : mécanisme de publication/invalidation (double tampon et signal `published` existants de C8.5d), coût de cuisson pendant les transitions de couverture et de soleil, mémoire réelle, puis mouvement dans le paysage avant toute activation.
