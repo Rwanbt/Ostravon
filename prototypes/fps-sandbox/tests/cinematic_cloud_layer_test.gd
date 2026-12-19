@@ -134,6 +134,10 @@ func _run()->void:
 		c.projection._finish_frame()
 	check(c.projection.texture()!=first_map and c.native_shadow._material.get_shader_parameter("cloud_projection")==c.projection.texture() and c.native_shadow._material.get_shader_parameter("cloud_projection_sun")==first_sun,"New map automatically replaces old map")
 	_check_solar_atlas(c)
+	var reference:Shader=c._material.shader
+	check(not c.quarter_resolution and c.set_quarter_resolution(true) and c._material.shader!=reference and c._material.shader.code.contains("use_quarter_res_pass") and not c._material.shader.code.contains("HALF_RES"),"Quarter-resolution sky variant selectable")
+	check(c._material.get_shader_parameter("cloud_field")!=null and c.state().quarter_resolution,"Quarter variant keeps material parameters")
+	check(c.set_quarter_resolution(false) and c._material.shader==reference,"Half-resolution production sky restored")
 	c.set_cached_projection(false)
 	check(not c.projection.active() and not c.native_shadow.state().cached_projection,"Disable releases projection and selects live fallback")
 	c.set_cached_projection(true)

@@ -534,3 +534,22 @@ Banc `cinematic_cloud_solar_atlas_playable_probe.gd` dans le vrai paysage FPS (b
 - **Mouvement** : trois trajets marchés A/B/A, p50 6,508/6,494/6,426 puis 6,509/6,729/6,523 ms ; ordre et préchauffage dominent les p95, aucune différence attribuable.
 
 Tests CPU : `cinematic_cloud_layer_test` 62/62 (12 nouveaux contrôles : désactivé par défaut, passe de profondeur seule jamais publiée, publication sans tick, invalidation sur couverture, atlas périmé jamais lu, file d'attente cohérente, sortie/retour du mode 4, restauration du chemin exact), 13 suites nuage/climat/labo ciblées vertes. Rapports `cinematic-cloud-solar-atlas-playable{-first,}-rtx3060.json` (la première série ne mesure pas encore la cuisson isolée). Le chemin reste optionnel : sa valeur se limite aux ciels figés à soleil bas (C8.5i/j) ; dans le paysage, la marche du ciel visible et la végétation dominent le coût (C8.5c). Non qualifié : autres GPU, Windows, mobile, cycle jour/nuit animé, scènes à soleil bas en jeu.
+
+## C8.7 — Décomposition du coût du ciel et demi/quart de résolution
+
+Banc `cinematic_sky_cost_probe.gd` dans le vrai paysage FPS, RTX3060, Forward+, X11, 1280×720, fenêtre focalisée, VSync et plafond d'images désactivés, 240 images chronométrées par état après 30 de préchauffage. Deux modes de nuages (RÉF 0 et ATMOSPHÉRIQUE 4), deux vues (horizon, ciel à 20°). Quatre séries, codes Godot 0 ; une première série a été rejetée car la phase du vent avançait entre les captures (restauration non nulle), corrigée en figeant l'heure avant chaque capture.
+
+**Décomposition** (p50 viewport racine, séries 2–4) : ciel physique sans nuages 5,02–5,76 ms ; nuages RÉF +0,32 à +0,55 ms ; nuages ATMOSPHÉRIQUES +1,63 à +2,15 ms. La recuisson de la radiance provoquée par l'animation (uniforme de phase à 4 Hz) ne coûte que −0,02 à +0,21 ms (animé contre figé) : **le coût du ciel est dominé par la marche visible en demi-résolution, pas par la radiance.**
+
+**Variantes de radiance** (A/B/A, gain p50 encadré, positif = économie) : taille 64 ou 32 au lieu de 128 : 0 % de pixels changés au seuil 2/255 dans ces vues, gains −0,073 à +0,113 ms pour des dérives jusqu'à 0,126 ms, aucun gain reproductible ; **rejetées**. Mode REALTIME : 9,0–14,2 % de pixels changés, gains non reproductibles ; **rejeté**.
+
+**Quart de résolution des nuages visibles** (même shader, seule la passe change) : deux séries.
+
+| Gain p50 encadré (ms) / pixels >2/255 | RÉF horizon | RÉF ciel | ATMOSPHÉRIQUE horizon | ATMOSPHÉRIQUE ciel |
+|---|---|---|---|---|
+| Série 1 | +0,178 / 1,70 % | +0,139 / 1,58 % | +0,980 / 0,53 % | +1,140 / 0,70 % |
+| Série 2 | +0,184 / 1,70 % | +0,138 / 1,58 % | +1,094 / 0,53 % | +1,301 / 0,70 % |
+
+Gain reproductible d'environ 1,0–1,3 ms en mode ATMOSPHÉRIQUE (dérives 0,002–0,132 ms), mais les écarts visuels se concentrent sur les petits nuages lointains près de l'horizon et les franges fines (adoucissement du détail) : le critère « 0 % au seuil » n'est pas satisfait, donc **pas d'activation par défaut**. Variante disponible en option : `CinematicCloudLayer.set_quarter_resolution()`, Alt+F11 dans le paysage ; la variante est dérivée à l'exécution du shader de production (remplacement de la seule sélection de passe), pour qu'aucune copie ne diverge. Restauration exacte vérifiée (0 %) dans toutes les séries.
+
+Tests CPU : `cinematic_cloud_layer_test` 65/65 (variante sélectionnable, paramètres conservés, retour au shader de production), `cinematic_lighting_test` 37/37, `shader_light_weather_profile_test` 37/37. Rapports `cinematic-sky-cost-{first,repeat,quarter-first,quarter}-rtx3060.json` (la série rejetée n'est pas versionnée). Non qualifié : qualité perçue en mouvement et à soleil bas, scintillement temporel du quart de résolution, autres GPU et résolutions natives supérieures. Suite : décider artistiquement du quart de résolution pour un profil Économique ou Équilibré (C7.1), puis LOD de la végétation, deuxième poste de coût identifié en C8.5c.

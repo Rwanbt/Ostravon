@@ -34,6 +34,9 @@ var soft_projection:=false
 ## Opt-in solar transmission cache for the atmospheric sculpted mode (4).
 var solar_atlas:=SolarAtlas.new()
 var solar_atlas_enabled:=false
+## Opt-in quarter-resolution visible cloud march (C8.7); same shader otherwise.
+var quarter_resolution:=false
+var _quarter_shader:Shader
 var cinematic_scatter:=false
 var _physical:Sky
 var _sky:Sky
@@ -89,7 +92,7 @@ func start(parent:Node3D,env:Environment,sun:DirectionalLight3D,desktop:bool)->b
 	_sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
 	_sky.radiance_size=Sky.RADIANCE_SIZE_128 if desktop else Sky.RADIANCE_SIZE_64
 	_material=ShaderMaterial.new()
-	_material.shader=SkyShader if desktop else MobileSky
+	_material.shader=(_quarter_sky() if quarter_resolution else SkyShader) if desktop else MobileSky
 	_apply_sky_geometry()
 	if desktop:
 		_material.set_shader_parameter("cloud_steps",render_steps)
@@ -280,6 +283,20 @@ func _publish_projection()->void:
 			if _terrain_material.get_shader_parameter(pair[0])!=pair[1]:
 				_terrain_material.set_shader_parameter(pair[0],pair[1])
 
+func set_quarter_resolution(enabled:bool)->bool:
+	if enabled and active and not _desktop: return false
+	quarter_resolution=enabled
+	if active and _desktop: _material.shader=_quarter_sky() if enabled else SkyShader
+	return true
+
+# Derived from the production sky so both variants can never diverge; only the
+# render pass selection changes. See CINEMATIC_LIGHTING_ROADMAP.md C8.7.
+func _quarter_sky()->Shader:
+	if _quarter_shader==null:
+		_quarter_shader=Shader.new()
+		_quarter_shader.code=SkyShader.code.replace("use_half_res_pass","use_quarter_res_pass").replace("AT_HALF_RES_PASS","AT_QUARTER_RES_PASS").replace("HALF_RES_COLOR","QUARTER_RES_COLOR")
+	return _quarter_shader
+
 func set_solar_atlas(enabled:bool)->bool:
 	if enabled and not _desktop: return false
 	solar_atlas_enabled=enabled
@@ -361,7 +378,7 @@ func state()->Dictionary:
 		"refined_shape":refined_shape,
 		"shape_mode":shape_mode,
 		"projection":projection.state(),
-		"solar_atlas_enabled":solar_atlas_enabled,"solar_atlas":solar_atlas.state(),
+		"solar_atlas_enabled":solar_atlas_enabled,"quarter_resolution":quarter_resolution,"solar_atlas":solar_atlas.state(),
 		"time":_time,"phase":_phase,"coverage":_coverage,"altitude":altitude_m(),"period":period_m(),"base":base_m(),"thickness":thickness_m(),
 		"field_sha256":_active_hash(),"native":native_shadow.state()}
 
