@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: The real menu exposes First Playable
+PASS: First Playable opens from the menu
+PASS: Vs01Forest stays unmounted in preserved openings
+PASS: Vs01GroundCover stays unmounted in preserved openings
+PASS: Vs01Rocks stays unmounted in preserved openings
+PASS: Vs01Deadwood stays unmounted in preserved openings
+PASS: Vs01Industrial stays unmounted in preserved openings
+PASS: Vs01Colliders stays unmounted in preserved openings
+PASS: Preserved openings keep their original procedural sky
+VS01 environment: 9 passed, 0 failed.

@@ -22,7 +22,7 @@ func harvest(bag: Bag, equipment: Equipment, deposit: Deposit, distance: float,
 	var context := _check_context(bag, deposit, distance, visible)
 	if context != Result.ACCEPTED:
 		return context
-	if not equipment.matches_tool(deposit.required_tool_id()):
+	if not _has_required_tool(equipment, deposit):
 		return Result.WRONG_TOOL
 	return _grant(bag, deposit, new_instance_id)
 
@@ -47,11 +47,18 @@ func extract(equipment: Equipment, deposit: Deposit, distance: float, visible: b
 	var reach := _check_reach(distance, visible)
 	if reach != Result.ACCEPTED:
 		return reach
-	if not equipment.matches_tool(deposit.required_tool_id()):
+	if not _has_required_tool(equipment, deposit):
 		return Result.WRONG_TOOL
 	if deposit.is_depleted() or not deposit.consume(1):
 		return Result.DEPLETED
 	return Result.ACCEPTED
+
+
+func _has_required_tool(equipment: Equipment, deposit: Deposit) -> bool:
+	if equipment.matches_tool(deposit.required_tool_id()):
+		return true
+	var alternate := deposit.alternate_tool_id()
+	return not alternate.is_empty() and equipment.matches_tool(alternate)
 
 
 func _check_context(bag: Bag, deposit: Deposit, distance: float, visible: bool) -> Result:

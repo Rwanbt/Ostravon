@@ -7,6 +7,8 @@ const MOVEMENT_LAB := "res://labs/movement_lab/movement_lab.tscn"
 const ARENA_LAB := "res://labs/arena_lab/arena_training_lab.tscn"
 const HARVEST_LAB := "res://labs/harvesting_lab/mining_lab.tscn"
 const FIRST_PLAYABLE := "res://labs/world_lab_v02/world_lab_v02_first_playable.tscn"
+const VALLEY_FIRST_PLAYABLE := "res://world/valley/valley_expedition.tscn"
+const VALLEY_SUITE_PREFIX := "expedition_"
 const MULTIPLAYER_LAB := "res://network/multiplayer_lab.tscn"
 const MATERIAL_LAB := "res://labs/material_lab/material_lab.tscn"
 const SHADER_WEATHER_LAB := "res://labs/shader_light_weather_lab/shader_light_weather_lab.tscn"
@@ -90,7 +92,7 @@ func _ready() -> void:
 	_button("Movement Lab et Gunplay Lab", func(): _open(MOVEMENT_LAB))
 	_button("Arena Lab (solo)", func(): _open(ARENA_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(FIRST_PLAYABLE):
-		_button("First Playable (survie primitive)", func(): _open(FIRST_PLAYABLE))
+		_button("First Playable (survie primitive)", func(): _open(first_playable_scene(OS.get_cmdline_user_args())))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(HARVEST_LAB):
 		_button("Harvest Lab (minage)", func(): _open(HARVEST_LAB))
 	if not OS.has_feature("dedicated_server") and ResourceLoader.exists(CHARACTER_WORKSHOP):
@@ -148,6 +150,36 @@ func _update_title_size() -> void:
 		_buttons.add_theme_constant_override("separation", 2 if compact else 8)
 		for button: Button in _buttons.get_children():
 			button.custom_minimum_size.y = 38 if compact else 44
+
+
+## Jalon A routing: the real First Playable button opens the valley expedition
+## by default in this copy. `--vs01-map`, the historical opening modes and every
+## pre-valley test suite keep the reference VS01 scene; `--valley-map` forces
+## the valley for tools. Sandbox and multiplayer are untouched.
+static func first_playable_scene(arguments: PackedStringArray) -> String:
+	if not ResourceLoader.exists(VALLEY_FIRST_PLAYABLE):
+		return FIRST_PLAYABLE
+	if arguments.has("--vs01-map") or arguments.has("--v05-opening") \
+			or arguments.has("--legacy-opening"):
+		return FIRST_PLAYABLE
+	if arguments.has("--valley-map"):
+		return VALLEY_FIRST_PLAYABLE
+	var script_path := _running_script_path(OS.get_cmdline_args())
+	if not script_path.is_empty():
+		var suite_name := script_path.get_file().get_basename()
+		if not suite_name.begins_with(VALLEY_SUITE_PREFIX):
+			return FIRST_PLAYABLE
+	return VALLEY_FIRST_PLAYABLE
+
+
+static func _running_script_path(arguments: PackedStringArray) -> String:
+	for index in range(arguments.size()):
+		var argument := arguments[index]
+		if argument == "--script" and index + 1 < arguments.size():
+			return arguments[index + 1]
+		if argument.begins_with("--script="):
+			return argument.trim_prefix("--script=")
+	return ""
 
 
 static func _wants_multiplayer(arguments: PackedStringArray) -> bool:

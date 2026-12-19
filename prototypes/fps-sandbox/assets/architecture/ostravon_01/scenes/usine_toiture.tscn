@@ -1,0 +1,16 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="../models/usine_toiture.glb" id="1"]
+[sub_resource type="BoxShape3D" id="B0"]
+size=Vector3(2.46, 0.13, 4)
+[sub_resource type="BoxShape3D" id="B1"]
+size=Vector3(2.46, 0.13, 4)
+[node name="usine_toiture" type="StaticBody3D"]
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Hit0" type="CollisionShape3D" parent="."]
+position=Vector3(-1.1, 0.52, 0)
+shape=SubResource("B0")
+rotation=Vector3(0,0,0.463648)
+[node name="Hit1" type="CollisionShape3D" parent="."]
+position=Vector3(1.1, 0.52, 0)
+shape=SubResource("B1")
+rotation=Vector3(0,0,-0.463648)

@@ -1,0 +1,27 @@
+{
+  "backup": "C:\\Users\\scott\\Documents\\Projet par défaut\\Sauvegardes-Ostravon\\first-playable-v051-pre-vslice01-20261219",
+  "dev": "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\_worktrees\\ostravon-vs01-env",
+  "source_files": 5754,
+  "dev_files": 5754,
+  "missing": [],
+  "extra": [],
+  "hash_mismatches": [],
+  "backup_verify": {
+    "source": "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\Ostravon-first-playable-v04",
+    "backup": "C:\\Users\\scott\\Documents\\Projet par défaut\\Sauvegardes-Ostravon\\first-playable-v051-pre-vslice01-20261219",
+    "head": [
+      "a8121a8c1d0a4717929ffcb6bcb98b61b2a8e121",
+      "integration/first-playable-v0.4"
+    ],
+    "source_files": 5754,
+    "backup_files": 5754,
+    "source_bytes": 1239621206,
+    "hash_mismatches": 0,
+    "tracked_dirty": 19,
+    "untracked_status_entries": 300,
+    "untracked_zip_files": 300,
+    "zip_crc_ok": true,
+    "reverse_patch_check_exit": 0,
+    "verified": true
+  }
+}

@@ -53,7 +53,7 @@ Défini dans `systems/primitive/first_playable.json` :
 | Réglage | Valeur | Clé JSON |
 |---|---|---|
 | Inventaire de départ | vide | `items` |
-| Capacité de transport | 12 000 g | `inventory.max_weight_grams` |
+| Capacité de transport | 20 000 g (provisoire, recette V0.4.1) | `inventory.max_weight_grams` |
 | Crédits | 0 | `credits` |
 | Branches mortes au sol | 4 objets physiques | `loose_branches` |
 | Buissons ligneux | 5 | `woody_bushes` |
@@ -67,9 +67,10 @@ Toutes ces quantités sont **configurables sans code** en éditant ce fichier ;
 `systems/primitive/survival_profile.gd` valide chaque clé et refuse un profil
 invalide sans exposer d'état partiel.
 
-La capacité de 12 000 g est choisie pour que le lot complet de l'établi
-(6 bois + 4 pierres + 2 cordes = 7 300 g) tienne dans le sac même avec la hache
-et la pioche portées (2 400 g), sans jamais bloquer la fabrication.
+La capacité est temporairement portée à 20 000 g pour la recette First Playable
+V0.4.1 : le lot complet de l'établi (6 bois + 4 pierres + 2 cordes = 7 300 g)
+et les outils portés (hache, pioche, marteau) laissent ainsi de la marge pour
+les ressources ramassées en plus, sans modifier les autres profils.
 
 ## Boucle et commandes
 
@@ -270,7 +271,7 @@ les identifiants d'objets existants.
 
 ## Limites connues
 
-- L'établi se fabrique mais ne se place pas encore (C.2/C.3).
+- L'établi se fabrique, se place et ouvre ses recettes par E ; la boucle complète reste à valider en recette humaine.
 - L'arc, la flèche et la pile de flèches sont importés avec leurs icônes et leurs
   formes de tension `Tension`, mais aucun tir n'est implémenté (lot D).
 - Les modèles de bras première personne restent ceux du prototype.

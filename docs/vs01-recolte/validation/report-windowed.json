@@ -1,0 +1,12 @@
+[
+  {
+    "name": "windowed-vs01_ground_interaction_test",
+    "windowed": true,
+    "exit": 0,
+    "seconds": 18.2,
+    "script_errors": 0,
+    "error_lines": [],
+    "summary": "8 passed, 0 failed",
+    "ok": true
+  }
+]

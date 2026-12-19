@@ -1,0 +1,2816 @@
+{
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "root": "Assets-Ostravon/VS01",
+  "assets": [
+    {
+      "id": "barrel_03",
+      "kind": "model",
+      "name": "Barrel 03",
+      "url": "https://polyhaven.com/a/barrel_03",
+      "api": "https://api.polyhaven.com/files/barrel_03",
+      "authors": {
+        "Serhii Khromov": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "industrial",
+        "containers"
+      ],
+      "tags": [
+        "industrial",
+        "barrel",
+        "oil",
+        "fuel",
+        "truck",
+        "painted",
+        "blue"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/barrel_03/barrel_03.bin",
+          "bytes": 44872,
+          "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427"
+        },
+        {
+          "path": "models/barrel_03/barrel_03_2k.gltf",
+          "bytes": 2638,
+          "sha256": "1e6540464ff0180bcefcac5b1e3df5a7e3e742f8b1ce0ce3662a3d670dba1e40"
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_arm_2k.jpg",
+          "bytes": 955198,
+          "sha256": "15faef31ea4afdf74864848244a9f48da0cc0843c7b42d4ee3d1bfb1f6c39d6c"
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_diff_2k.jpg",
+          "bytes": 581642,
+          "sha256": "7fdd72264cfbf3e21d8caa0aca4ae4942c2004192cea89b84e88dfd49567f6c5"
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_nor_gl_2k.jpg",
+          "bytes": 496907,
+          "sha256": "6d639b6203b68a123d0dddd136fdbb6dc06fbc6c36898bd4f35c15a742a78ecc"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "barrel_03_2k.gltf",
+      "bytes": 2081257,
+      "required": true
+    },
+    {
+      "id": "boulder_01",
+      "kind": "model",
+      "name": "Boulder 01",
+      "url": "https://polyhaven.com/a/boulder_01",
+      "api": "https://api.polyhaven.com/files/boulder_01",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "rocks",
+        "boulder",
+        "lichen",
+        "landscape",
+        "rock",
+        "geology",
+        "formation",
+        "weathered",
+        "rock face",
+        "cliff"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/boulder_01/boulder_01.bin",
+          "bytes": 2938808,
+          "sha256": "7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7"
+        },
+        {
+          "path": "models/boulder_01/boulder_01_2k.gltf",
+          "bytes": 2773,
+          "sha256": "52d118b56748a18509e4ec0075d07b254d72a0401793f22363c0bb3a682e7361"
+        },
+        {
+          "path": "models/boulder_01/textures/boulder_01_arm_2k.jpg",
+          "bytes": 2273068,
+          "sha256": "ab52859dde519b4822111aa60916b6d21f8a6966c67b6cec44d1cd0775b8a86a"
+        },
+        {
+          "path": "models/boulder_01/textures/boulder_01_diff_2k.jpg",
+          "bytes": 3672483,
+          "sha256": "90bbaa17c1fe0254d2b0b6e5148264fa834953a72724d566f14af029eebe3ca3"
+        },
+        {
+          "path": "models/boulder_01/textures/boulder_01_nor_gl_2k.jpg",
+          "bytes": 4649207,
+          "sha256": "5174b318712ac7725cbcb55d422607f9c66d7f8d035c5412ab897b5939e2db6b"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "boulder_01_2k.gltf",
+      "bytes": 13536339,
+      "required": false
+    },
+    {
+      "id": "brown_mud_leaves_01",
+      "kind": "texture",
+      "name": "Brown Mud Leaves 01",
+      "url": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "api": "https://api.polyhaven.com/files/brown_mud_leaves_01",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "terrain",
+        "natural",
+        "outdoor"
+      ],
+      "tags": [
+        "grass",
+        "mud",
+        "moss",
+        "stones",
+        "orange",
+        "forest"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/brown_mud_leaves_01/brown_mud_leaves_01_arm_2k.jpg",
+          "bytes": 3697743,
+          "sha256": "a80135a30b7ea0f29f093269acae10f83d327dcc0a20bc10083da59843988c15"
+        },
+        {
+          "path": "textures/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.jpg",
+          "bytes": 4539452,
+          "sha256": "29c997d77f56e4ea16d3e998a306be0c17fddb28ab4822657c7cd8249040ffda"
+        },
+        {
+          "path": "textures/brown_mud_leaves_01/brown_mud_leaves_01_disp_2k.jpg",
+          "bytes": 1788400,
+          "sha256": "3688c1acc705f604ffdaf956064c898658bcd2d8b0258e437e671390c896abb8"
+        },
+        {
+          "path": "textures/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.jpg",
+          "bytes": 5688696,
+          "sha256": "b6ec386e00d9d2a1c3a1da6a98a67066b0dfaa88ddb779341df29700cf081bdf"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "brown_mud_leaves_01_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_arm_2k.jpg",
+          "bytes": 3697743,
+          "md5": "62ef9ac8da61a02f78e05d35ad05438d"
+        },
+        "diffuse": {
+          "file": "brown_mud_leaves_01_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.jpg",
+          "bytes": 4539452,
+          "md5": "e8b45aee8e00a253eb3a2b08cea89776"
+        },
+        "normal_gl": {
+          "file": "brown_mud_leaves_01_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.jpg",
+          "bytes": 5688696,
+          "md5": "eb2c704d2889e1e5a53148dc6a2ebdf4"
+        },
+        "displacement": {
+          "file": "brown_mud_leaves_01_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_disp_2k.jpg",
+          "bytes": 1788400,
+          "md5": "cbf64ab799b5d9fa5ef27da55692e563"
+        }
+      },
+      "bytes": 15714291,
+      "required": false
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "kind": "texture",
+      "name": "Concrete Floor Worn 001",
+      "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "api": "https://api.polyhaven.com/files/concrete_floor_worn_001",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "floor",
+        "man made",
+        "indoor",
+        "dirty",
+        "concrete",
+        "plaster-concrete"
+      ],
+      "tags": [
+        "worn",
+        "old",
+        "plain",
+        "grey",
+        "weathered",
+        "bare",
+        "discolored"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg",
+          "bytes": 649883,
+          "sha256": "f239a75b8b816ceb85058933b6115e0fcd92e4709e9210e2b4f834f47d9fa7c6"
+        },
+        {
+          "path": "textures/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+          "bytes": 482906,
+          "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4"
+        },
+        {
+          "path": "textures/concrete_floor_worn_001/concrete_floor_worn_001_disp_2k.jpg",
+          "bytes": 666150,
+          "sha256": "793a833047c28b17344ca7543c32de39fb5d86d17e33ab380cf8639040d3a637"
+        },
+        {
+          "path": "textures/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+          "bytes": 870609,
+          "sha256": "3b782137e34d63fd59b2e92b4e27b2ee4d082caf9dd23f00dc7ab4da5513daef"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "concrete_floor_worn_001_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg",
+          "bytes": 649883,
+          "md5": "ed519bf68bcf8581447a9d3fbc1e8c45"
+        },
+        "diffuse": {
+          "file": "concrete_floor_worn_001_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+          "bytes": 482906,
+          "md5": "6a3645f19f2ac4b7f60f43419c5d09ec"
+        },
+        "normal_gl": {
+          "file": "concrete_floor_worn_001_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+          "bytes": 870609,
+          "md5": "210fbc9fe40492177e79fdb4afda268e"
+        },
+        "displacement": {
+          "file": "concrete_floor_worn_001_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_disp_2k.jpg",
+          "bytes": 666150,
+          "md5": "6e46161e741bf9a18e8f96d1def46f03"
+        }
+      },
+      "bytes": 2669548,
+      "required": false
+    },
+    {
+      "id": "corrugated_iron",
+      "kind": "texture",
+      "name": "Corrugated Iron",
+      "url": "https://polyhaven.com/a/corrugated_iron",
+      "api": "https://api.polyhaven.com/files/corrugated_iron",
+      "authors": {
+        "Jenelle van Heerden": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "man made",
+        "roofing",
+        "wall",
+        "metal"
+      ],
+      "tags": [
+        "metal",
+        "corrugated",
+        "roof",
+        "roofing",
+        "steel",
+        "metallic",
+        "sheet",
+        "metal sheet",
+        "weathered",
+        "rusty",
+        "iron",
+        "galvanized",
+        "corrugation",
+        "steel sheeting",
+        "rust",
+        "corrugated iron"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/corrugated_iron/corrugated_iron_arm_2k.jpg",
+          "bytes": 1862024,
+          "sha256": "d4b47e0b74a05ad82cfd939f0a7e660aab2a7f736f25eb8af48000d57a89ec9f"
+        },
+        {
+          "path": "textures/corrugated_iron/corrugated_iron_diff_2k.jpg",
+          "bytes": 2605861,
+          "sha256": "d904c2f294c0c8f0f198e115517fcdd6fc3a314d28c10e69881eac2890f028df"
+        },
+        {
+          "path": "textures/corrugated_iron/corrugated_iron_disp_2k.jpg",
+          "bytes": 781870,
+          "sha256": "de66994f5c93e4c58f6904b318157a58edfc15488b5903d41dfc8aad853cfaca"
+        },
+        {
+          "path": "textures/corrugated_iron/corrugated_iron_nor_gl_2k.jpg",
+          "bytes": 3453777,
+          "sha256": "86a2c9e5111ef0354961c355f863868e9705f4ff2f5e3e46220ac1e1425fd892"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "corrugated_iron_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_arm_2k.jpg",
+          "bytes": 1862024,
+          "md5": "7349638f91a593c358b158e8bd713c31"
+        },
+        "diffuse": {
+          "file": "corrugated_iron_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_diff_2k.jpg",
+          "bytes": 2605861,
+          "md5": "fb7cfe9f978589b8e3d1155a859fed46"
+        },
+        "normal_gl": {
+          "file": "corrugated_iron_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_nor_gl_2k.jpg",
+          "bytes": 3453777,
+          "md5": "ba7b8088897242f5df20ab6fb1fe4124"
+        },
+        "displacement": {
+          "file": "corrugated_iron_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_disp_2k.jpg",
+          "bytes": 781870,
+          "md5": "6e7383c2a3512cc12fce8e98cfc197d4"
+        }
+      },
+      "bytes": 8703532,
+      "required": false
+    },
+    {
+      "id": "dead_tree_trunk",
+      "kind": "model",
+      "name": "Dead Tree Trunk",
+      "url": "https://polyhaven.com/a/dead_tree_trunk",
+      "api": "https://api.polyhaven.com/files/dead_tree_trunk",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "ground cover",
+        "collection: pine_forest",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "log",
+        "dead tree",
+        "tree",
+        "trunk",
+        "bark",
+        "natural",
+        "foliage",
+        "nature",
+        "forest",
+        "plant",
+        "dead",
+        "dry",
+        "woodland",
+        "decayed",
+        "rough texture",
+        "forest floor"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/dead_tree_trunk/dead_tree_trunk.bin",
+          "bytes": 2293788,
+          "sha256": "c1ac6b3195246e8647a28eee2fbfdd4712a045c7cf2dcb4f5abcc2d40a446ca6"
+        },
+        {
+          "path": "models/dead_tree_trunk/dead_tree_trunk_2k.gltf",
+          "bytes": 2812,
+          "sha256": "63133e2cd4c8c9d08114ef158284403ba4fad802b7f1162f73a8323b509a1b53"
+        },
+        {
+          "path": "models/dead_tree_trunk/textures/dead_tree_trunk_arm_2k.jpg",
+          "bytes": 2608763,
+          "sha256": "f244cfbfab760d877980065593710f74947bb70eac9d47d9a189537d23ba1f6b"
+        },
+        {
+          "path": "models/dead_tree_trunk/textures/dead_tree_trunk_diff_2k.jpg",
+          "bytes": 2580084,
+          "sha256": "57b3f04a2b9b1017abfefbbca1b5d4f5421960fefd964a0b9dd4036be4d58d0c"
+        },
+        {
+          "path": "models/dead_tree_trunk/textures/dead_tree_trunk_nor_gl_2k.jpg",
+          "bytes": 3804907,
+          "sha256": "9447959386aa3ee0e3552bd095c3dbbcb13c58cc6a87cb4b51cc4517b695040c"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "dead_tree_trunk_2k.gltf",
+      "bytes": 11290354,
+      "required": false
+    },
+    {
+      "id": "dead_tree_trunk_02",
+      "kind": "model",
+      "name": "Dead Tree Trunk 02",
+      "url": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "api": "https://api.polyhaven.com/files/dead_tree_trunk_02",
+      "authors": {
+        "Jenelle van Heerden": "Photography",
+        "Rico Cilliers": "processing"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "trunk",
+        "log",
+        "tree trunk",
+        "dead",
+        "decayed",
+        "dry",
+        "rough texture",
+        "forest floor",
+        "stump",
+        "bark",
+        "woodland",
+        "debris",
+        "environment",
+        "ground cover"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/dead_tree_trunk_02/dead_tree_trunk_02.bin",
+          "bytes": 1974352,
+          "sha256": "2b1b7ca07d98396ddc1987e367dcff9734df16b62e997c14837512d134687ded"
+        },
+        {
+          "path": "models/dead_tree_trunk_02/dead_tree_trunk_02_2k.gltf",
+          "bytes": 2849,
+          "sha256": "47699d11f00d22d5f87f8776f94c9f2516f839a0de9c5da80126b355200edd42"
+        },
+        {
+          "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_arm_2k.jpg",
+          "bytes": 2968937,
+          "sha256": "0be2e1a7c945090c385c7ae2636e6e6c341d4da14d741164b5cfe3080655331d"
+        },
+        {
+          "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_diff_2k.jpg",
+          "bytes": 3484654,
+          "sha256": "d5b928c12885249e5a5fbe13619ac9693a67f6196137cc9eadedd5a6b90a87de"
+        },
+        {
+          "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_nor_gl_2k.jpg",
+          "bytes": 4920531,
+          "sha256": "c01134451c6610e3c9225f16d8da2080b0eaba4df137e2bf1a7980d7ce417f35"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "dead_tree_trunk_02_2k.gltf",
+      "bytes": 13351323,
+      "required": false
+    },
+    {
+      "id": "dry_branches_medium_01",
+      "kind": "model",
+      "name": "Dry Branches Medium 01",
+      "url": "https://polyhaven.com/a/dry_branches_medium_01",
+      "api": "https://api.polyhaven.com/files/dry_branches_medium_01",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "props",
+        "nature",
+        "plants",
+        "ground cover",
+        "collection: pine_forest",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "branches",
+        "dead",
+        "dry",
+        "plants",
+        "nature",
+        "natural",
+        "plant",
+        "outdoor",
+        "foliage",
+        "forest",
+        "jungle",
+        "shrub",
+        "medium",
+        "stick",
+        "twig",
+        "botany",
+        "wood"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/dry_branches_medium_01/dry_branches_medium_01.bin",
+          "bytes": 465172,
+          "sha256": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca"
+        },
+        {
+          "path": "models/dry_branches_medium_01/dry_branches_medium_01_2k.gltf",
+          "bytes": 5844,
+          "sha256": "95d29c7dc5cf55b6b06ac0999ffc6773d4929ac3a77d0e9c8e2e2dcfa68894df"
+        },
+        {
+          "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_arm_2k.jpg",
+          "bytes": 2959483,
+          "sha256": "53cf4afec248f49ccea0a49975ec9ba0a91bae2124adc802fd80568e17019751"
+        },
+        {
+          "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_diff_2k.jpg",
+          "bytes": 2815859,
+          "sha256": "dcabdd1c0c4d801f5c0ce6376f42daba2a632a5433ea679d38bf4e44e5b4ead2"
+        },
+        {
+          "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_nor_gl_2k.jpg",
+          "bytes": 4559165,
+          "sha256": "62c2352a8b194889cb6a9430e74fff044a6fa0b34c579d8d5be1b3fd539b7f14"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "dry_branches_medium_01_2k.gltf",
+      "bytes": 10805523,
+      "required": false
+    },
+    {
+      "id": "fern_02",
+      "kind": "model",
+      "name": "Fern 02",
+      "url": "https://polyhaven.com/a/fern_02",
+      "api": "https://api.polyhaven.com/files/fern_02",
+      "authors": {
+        "Rob Tuytel": "scanning",
+        "Rico Cilliers": "modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "plants",
+        "nature",
+        "collection: smugglers_cove",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "plant",
+        "fern",
+        "foliage",
+        "jungle",
+        "shrub",
+        "bush",
+        "leaf",
+        "leaves",
+        "green",
+        "nature",
+        "forest",
+        "outdoor"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/fern_02/fern_02.bin",
+          "bytes": 176176,
+          "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c"
+        },
+        {
+          "path": "models/fern_02/fern_02_2k.gltf",
+          "bytes": 6899,
+          "sha256": "50540d37531f93fd693d5340d5b3095c9d6d2834fa05c74bea797d54f290cb6a"
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_arm_2k.jpg",
+          "bytes": 850856,
+          "sha256": "1eaf9bd29e2d83a77ca5d89bdddebcd9216b8b4ba244644580fe5b89bbe713f1"
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_diff_2k.jpg",
+          "bytes": 993703,
+          "sha256": "9ee18172170728050871772e2cd6d8d37b52f9138e61b49b04486623f9caf84b"
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_nor_gl_2k.jpg",
+          "bytes": 1365615,
+          "sha256": "dfe1ac4a428d21f7c134411500177d66b8dd800c8fec6f0040c50f44414a777b"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "fern_02_2k.gltf",
+      "bytes": 3393249,
+      "required": true
+    },
+    {
+      "id": "fir_sapling_medium",
+      "kind": "model",
+      "name": "Fir Sapling Medium",
+      "url": "https://polyhaven.com/a/fir_sapling_medium",
+      "api": "https://api.polyhaven.com/files/fir_sapling_medium",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "plants",
+        "nature",
+        "trees",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "fir",
+        "sapling",
+        "medium",
+        "needles",
+        "woodland",
+        "branches",
+        "environment",
+        "coniferous",
+        "tree",
+        "plants",
+        "foliage",
+        "geometry nodes"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/fir_sapling_medium/fir_sapling_medium.bin",
+          "bytes": 74159400,
+          "sha256": "e3f3fabcaa1bacfc8b1feca5e6500b13c63a0e45cd812e663d01d31b042d73b1"
+        },
+        {
+          "path": "models/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+          "bytes": 17059,
+          "sha256": "479fa6c4cdeebb9dac3a7119fafa2d882e71820332f825522e3539f91f89589a"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_2k.jpg",
+          "bytes": 2783615,
+          "sha256": "774c585e2f92082de4bf2955ade4f405dc73bf62899a71b1876788ce21d54784"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_2k.jpg",
+          "bytes": 2839282,
+          "sha256": "c3dbce0207d9b0e6d1ef3d2e3c3ba394722464c898e6d4eb6b76439ada76e0b3"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_2k.jpg",
+          "bytes": 3920997,
+          "sha256": "fc12db22e058f81340a4d4d08c0f2a50bb0a8960c9fc23a760e625bf2d9d1970"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_twigs_arm_2k.jpg",
+          "bytes": 1271524,
+          "sha256": "16f785953e0c72931c478801064b8e552675e76c62a2880bedc7e8e90593ca14"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_twigs_diff_2k.jpg",
+          "bytes": 908300,
+          "sha256": "6b2abdb5d0bf01d44aea517a1010a41cc63b891ffc7daba3972180e57a8d0b7f"
+        },
+        {
+          "path": "models/fir_sapling_medium/textures/fir_sapling_medium_twigs_nor_gl_2k.jpg",
+          "bytes": 1611490,
+          "sha256": "874596561e6fa69ae6fc381e77180298441bd469b3918bb493436ea829ccd815"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "fir_sapling_medium_2k.gltf",
+      "bytes": 87511667,
+      "required": false
+    },
+    {
+      "id": "fir_tree_01",
+      "kind": "model",
+      "name": "Fir Tree 01",
+      "url": "https://polyhaven.com/a/fir_tree_01",
+      "api": "https://api.polyhaven.com/files/fir_tree_01",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "fir",
+        "tree",
+        "geometry nodes",
+        "woodland",
+        "needles",
+        "branches",
+        "environment",
+        "coniferous",
+        "plants",
+        "forest",
+        "tall",
+        "trunk",
+        "bark",
+        "foliage",
+        "twig"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/fir_tree_01/fir_tree_01.bin",
+          "bytes": 478462204,
+          "sha256": "ba2ef15a1061a84c73b0a74643e88c118f801ce1664ca7a25a6a79bcc2c63790"
+        },
+        {
+          "path": "models/fir_tree_01/fir_tree_01_2k.gltf",
+          "bytes": 30279,
+          "sha256": "f9a463483151e7e699a7ff0f8e59dbba4a1a26965c5318e5d4c14fc87b82bf6f"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_bark_arm_2k.jpg",
+          "bytes": 2783615,
+          "sha256": "774c585e2f92082de4bf2955ade4f405dc73bf62899a71b1876788ce21d54784"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_bark_diff_2k.jpg",
+          "bytes": 2839282,
+          "sha256": "c3dbce0207d9b0e6d1ef3d2e3c3ba394722464c898e6d4eb6b76439ada76e0b3"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_bark_nor_gl_2k.jpg",
+          "bytes": 3920997,
+          "sha256": "fc12db22e058f81340a4d4d08c0f2a50bb0a8960c9fc23a760e625bf2d9d1970"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_a_arm_2k.jpg",
+          "bytes": 2974686,
+          "sha256": "16af3415ff42805b26443da5063d0dae3ea37475a1b65eced181c50ff785cb43"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_a_diff_2k.jpg",
+          "bytes": 3028704,
+          "sha256": "34dc75688c783a9ecbbd79f072449f270baededb5787f556846c03759fa2f818"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_a_nor_gl_2k.jpg",
+          "bytes": 3642074,
+          "sha256": "783e714a9916f411ed6686e2558f469e4b3e0de407c9e2ed797f97020b7bf6e9"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_b_arm_2k.jpg",
+          "bytes": 2718246,
+          "sha256": "d865a74f5fcd3871e99898612fa93ce7bd9ab396cd9208794ca349d30aef8c8e"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_b_diff_2k.jpg",
+          "bytes": 2548347,
+          "sha256": "ce30477f492b6aeee5c467350024fa375eb5f95e19f4ab60a2dc778c1559b696"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_trunk_b_nor_gl_2k.jpg",
+          "bytes": 3269280,
+          "sha256": "e8c30af34534ae51f24f445b4a77f650f52f3e0771ef92ce834bbc148b2ad979"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_twig_arm_2k.jpg",
+          "bytes": 1271524,
+          "sha256": "16f785953e0c72931c478801064b8e552675e76c62a2880bedc7e8e90593ca14"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_twig_diff_2k.jpg",
+          "bytes": 1141996,
+          "sha256": "5504646d484a08649a9cd14402860063e69fd10072238f5afe72214e6bf478be"
+        },
+        {
+          "path": "models/fir_tree_01/textures/fir_tree_01_twig_nor_gl_2k.jpg",
+          "bytes": 1611490,
+          "sha256": "874596561e6fa69ae6fc381e77180298441bd469b3918bb493436ea829ccd815"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "fir_tree_01_2k.gltf",
+      "bytes": 510242724,
+      "required": false
+    },
+    {
+      "id": "forest_floor",
+      "kind": "texture",
+      "name": "Forest Floor",
+      "url": "https://polyhaven.com/a/forest_floor",
+      "api": "https://api.polyhaven.com/files/forest_floor",
+      "authors": {
+        "eye-candy.xyz": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "natural",
+        "terrain"
+      ],
+      "tags": [
+        "sand",
+        "leaves",
+        "autumn",
+        "forest",
+        "dirt",
+        "nature",
+        "dry",
+        "mud",
+        "debris",
+        "pathway",
+        "twigs",
+        "yellow",
+        "ground"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/forest_floor/forest_floor_arm_2k.jpg",
+          "bytes": 3926636,
+          "sha256": "c5d7ae6d2f6a5b801235b0592e62e67c05f25d41d3f5abd8a68565fdec52fbe9"
+        },
+        {
+          "path": "textures/forest_floor/forest_floor_diff_2k.jpg",
+          "bytes": 5452936,
+          "sha256": "308bc5f916dcc113bf276cbfdc411bed48b6a9ce5e3bc0c228faa3d54acf125d"
+        },
+        {
+          "path": "textures/forest_floor/forest_floor_disp_2k.jpg",
+          "bytes": 1935809,
+          "sha256": "8f28f7e6ca4f409429c2d6d079543471a48f0d5c9504ef9d0ffa69df0c788e7e"
+        },
+        {
+          "path": "textures/forest_floor/forest_floor_nor_gl_2k.jpg",
+          "bytes": 5367757,
+          "sha256": "27ea9cf7778fd3f5eacc24159d2cfc040878125c2289c3bccc49be5806e87bd1"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "forest_floor_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_arm_2k.jpg",
+          "bytes": 3926636,
+          "md5": "00a1d0081bfa9a574d5973106c94c01e"
+        },
+        "diffuse": {
+          "file": "forest_floor_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_diff_2k.jpg",
+          "bytes": 5452936,
+          "md5": "a93f845fca105e6cabc82853161ff7b6"
+        },
+        "normal_gl": {
+          "file": "forest_floor_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_nor_gl_2k.jpg",
+          "bytes": 5367757,
+          "md5": "41e49ec58f74a749e325f59290266e9d"
+        },
+        "displacement": {
+          "file": "forest_floor_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_disp_2k.jpg",
+          "bytes": 1935809,
+          "md5": "2882f21e8b3f3aad8b89a1ec26014e25"
+        }
+      },
+      "bytes": 16683138,
+      "required": true
+    },
+    {
+      "id": "forest_ground_05",
+      "kind": "texture",
+      "name": "Forest Ground 05",
+      "url": "https://polyhaven.com/a/forest_ground_05",
+      "api": "https://api.polyhaven.com/files/forest_ground_05",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "terrain",
+        "natural",
+        "sand"
+      ],
+      "tags": [
+        "rough",
+        "uneven",
+        "dirt",
+        "soil",
+        "compact soil",
+        "scattered rocks",
+        "scattered leaves",
+        "forest debris",
+        "organic matter",
+        "leaf litter",
+        "forest floor",
+        "earthy",
+        "dry soil",
+        "natural path",
+        "hikers trail"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/forest_ground_05/forest_ground_05_arm_2k.jpg",
+          "bytes": 3119333,
+          "sha256": "698bab58ef770fa57fb96ea7256c878973532bb099492ddec5b8bbdeebe4ec1a"
+        },
+        {
+          "path": "textures/forest_ground_05/forest_ground_05_diff_2k.jpg",
+          "bytes": 2760081,
+          "sha256": "5a626d6512200a868a0c03bad046076ff07c60ab8ead6f4af9d5fa82c1bc09c6"
+        },
+        {
+          "path": "textures/forest_ground_05/forest_ground_05_disp_2k.jpg",
+          "bytes": 1296721,
+          "sha256": "6dae63182d5b11799990aba1f2a4949e3fc1113e5b6120c71b58dc6f20f9cef7"
+        },
+        {
+          "path": "textures/forest_ground_05/forest_ground_05_nor_gl_2k.jpg",
+          "bytes": 4830561,
+          "sha256": "55f8c6675c20c69da33c6daa2052580746996441feae3de53c9b720b3b4fcc49"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "forest_ground_05_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_arm_2k.jpg",
+          "bytes": 3119333,
+          "md5": "e73bbfd7b4f8a157625c8bfdc88dcc75"
+        },
+        "diffuse": {
+          "file": "forest_ground_05_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_diff_2k.jpg",
+          "bytes": 2760081,
+          "md5": "ecdf24a0fae46cf53010fdde41086a98"
+        },
+        "normal_gl": {
+          "file": "forest_ground_05_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_nor_gl_2k.jpg",
+          "bytes": 4830561,
+          "md5": "2785228c8cc88a8ea518506db16a0ac0"
+        },
+        "displacement": {
+          "file": "forest_ground_05_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_disp_2k.jpg",
+          "bytes": 1296721,
+          "md5": "c31f972d9cdc702a72ab40156599bf5b"
+        }
+      },
+      "bytes": 12006696,
+      "required": false
+    },
+    {
+      "id": "forest_leaves_02",
+      "kind": "texture",
+      "name": "Forest Leaves 02",
+      "url": "https://polyhaven.com/a/forest_leaves_02",
+      "api": "https://api.polyhaven.com/files/forest_leaves_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "terrain",
+        "natural"
+      ],
+      "tags": [
+        "moss",
+        "sticks",
+        "leaves",
+        "twigs",
+        "autumn",
+        "mossy",
+        "mosscovered",
+        "mossy patches",
+        "forest floor",
+        "fallen leaves",
+        "leaf litter",
+        "organic",
+        "plant debris"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/forest_leaves_02/forest_leaves_02_arm_2k.jpg",
+          "bytes": 1066850,
+          "sha256": "d8423b522d86285e26036d27fc51f4db7b8c6716b1558deb4575b288e14c28b7"
+        },
+        {
+          "path": "textures/forest_leaves_02/forest_leaves_02_diffuse_2k.jpg",
+          "bytes": 1668009,
+          "sha256": "9c38b2b151a0415457a6914966422cfca5a546c94674442e5395e0b1e908a196"
+        },
+        {
+          "path": "textures/forest_leaves_02/forest_leaves_02_disp_2k.jpg",
+          "bytes": 332158,
+          "sha256": "0e3e244b3e3cfd4910762515e7d723b50abe1c7b72b456b3e39e9029eeb5defe"
+        },
+        {
+          "path": "textures/forest_leaves_02/forest_leaves_02_nor_gl_2k.jpg",
+          "bytes": 2323898,
+          "sha256": "af0346114834c347a8d6a138f6ea16a97b0bec8d6e4db32c24f1c7e482163235"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "forest_leaves_02_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_arm_2k.jpg",
+          "bytes": 1066850,
+          "md5": "4b476f0e4b633b2aef621afda5209baf"
+        },
+        "diffuse": {
+          "file": "forest_leaves_02_diffuse_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_diffuse_2k.jpg",
+          "bytes": 1668009,
+          "md5": "b7837ba1c51fb0e11af36d6b4e225c20"
+        },
+        "normal_gl": {
+          "file": "forest_leaves_02_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_nor_gl_2k.jpg",
+          "bytes": 2323898,
+          "md5": "f974000a2ddc7dcd22bc84c37aa5d7ce"
+        },
+        "displacement": {
+          "file": "forest_leaves_02_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_disp_2k.jpg",
+          "bytes": 332158,
+          "md5": "13830bbe7693f4cf7f0e3c0958d3f211"
+        }
+      },
+      "bytes": 5390915,
+      "required": true
+    },
+    {
+      "id": "forest_leaves_04",
+      "kind": "texture",
+      "name": "Forest Leaves 04",
+      "url": "https://polyhaven.com/a/forest_leaves_04",
+      "api": "https://api.polyhaven.com/files/forest_leaves_04",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "terrain",
+        "natural",
+        "collection: pine_forest",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "leaves",
+        "nature",
+        "ground",
+        "dirt",
+        "debris",
+        "dry",
+        "autumn",
+        "sticks",
+        "twigs",
+        "brown"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/forest_leaves_04/forest_leaves_04_arm_2k.jpg",
+          "bytes": 1292204,
+          "sha256": "f8880113d1d3ae2dbb984813bb0559bf8aba0490e68d6bcb85e412965ef056b9"
+        },
+        {
+          "path": "textures/forest_leaves_04/forest_leaves_04_diff_2k.jpg",
+          "bytes": 1539210,
+          "sha256": "a4f964eb32909ef9b41dbf4000bde142995711b7b755850f6523eb4d99c4a5d4"
+        },
+        {
+          "path": "textures/forest_leaves_04/forest_leaves_04_disp_2k.jpg",
+          "bytes": 416672,
+          "sha256": "cfca13ba1645f66ef675592bfad553330845d96d0ebbf634b689459f111b8216"
+        },
+        {
+          "path": "textures/forest_leaves_04/forest_leaves_04_nor_gl_2k.jpg",
+          "bytes": 2187173,
+          "sha256": "4870de640c043377b2f992337477cab9ff26f915b6cd5302cf2cb41d94b0c339"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "forest_leaves_04_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_arm_2k.jpg",
+          "bytes": 1292204,
+          "md5": "5557c84b6b0ed29b934ddaf154bc8438"
+        },
+        "diffuse": {
+          "file": "forest_leaves_04_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_diff_2k.jpg",
+          "bytes": 1539210,
+          "md5": "a6cfde9e6846f5aa27bcbe0a58fe9907"
+        },
+        "normal_gl": {
+          "file": "forest_leaves_04_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_nor_gl_2k.jpg",
+          "bytes": 2187173,
+          "md5": "556be132fa21f23036afc33cd12cd4d8"
+        },
+        "displacement": {
+          "file": "forest_leaves_04_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_disp_2k.jpg",
+          "bytes": 416672,
+          "md5": "1777c60f9d0aa03c92929280b1bbee17"
+        }
+      },
+      "bytes": 5435259,
+      "required": true
+    },
+    {
+      "id": "grass_medium_01",
+      "kind": "model",
+      "name": "Grass Medium 01",
+      "url": "https://polyhaven.com/a/grass_medium_01",
+      "api": "https://api.polyhaven.com/files/grass_medium_01",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "grass",
+        "nature",
+        "ground cover",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "plant",
+        "grass",
+        "nature",
+        "green",
+        "shrub",
+        "outdoor",
+        "field",
+        "meadow",
+        "natural",
+        "foliage",
+        "small",
+        "botany"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/grass_medium_01/grass_medium_01.bin",
+          "bytes": 1006632,
+          "sha256": "f4587cabdb96a2e96d8be644923dc954a248edfaaa717a0ff224cacb898bee1f"
+        },
+        {
+          "path": "models/grass_medium_01/grass_medium_01_2k.gltf",
+          "bytes": 27110,
+          "sha256": "aed63929a83fb694e6884e3a5c0fdb962ab8cf9153830247c8201a482ff02664"
+        },
+        {
+          "path": "models/grass_medium_01/textures/grass_medium_01_arm_2k.jpg",
+          "bytes": 2256355,
+          "sha256": "7b593b1c470c1817b937bb3ca00da7e4b27ca00120e98b06b43bb3a7d5810aa1"
+        },
+        {
+          "path": "models/grass_medium_01/textures/grass_medium_01_diff_2k.jpg",
+          "bytes": 1166527,
+          "sha256": "f768aa68daf14f37a92dd96621628a5252b169f4d94b4d1cc830d62cd3ac9e68"
+        },
+        {
+          "path": "models/grass_medium_01/textures/grass_medium_01_nor_gl_2k.jpg",
+          "bytes": 3530394,
+          "sha256": "245349ce6d1910b3b7474da6013452a5be993f9058be78e17171a0866a6889e9"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "grass_medium_01_2k.gltf",
+      "bytes": 7987018,
+      "required": false
+    },
+    {
+      "id": "gravel_floor",
+      "kind": "texture",
+      "name": "Gravel Floor",
+      "url": "https://polyhaven.com/a/gravel_floor",
+      "api": "https://api.polyhaven.com/files/gravel_floor",
+      "authors": {
+        "Jenelle van Heerden": "Processing",
+        "Matterfield": "Photography"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "gravel"
+      ],
+      "tags": [
+        "rough",
+        "uneven",
+        "stones",
+        "gravel",
+        "pathway",
+        "driveway stones",
+        "path",
+        "pebbles",
+        "outdoor flooring",
+        "gravelly ground",
+        "driveway gravel",
+        "coarse",
+        "gravelly texture",
+        "walkway",
+        "gravelly",
+        "pebbly",
+        "driveway",
+        "stony"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/gravel_floor/gravel_floor_arm_2k.jpg",
+          "bytes": 4154631,
+          "sha256": "317660ec744ea2598fba1522771659b1fb3592d1b740be05de09a4bfa7b82a98"
+        },
+        {
+          "path": "textures/gravel_floor/gravel_floor_diff_2k.jpg",
+          "bytes": 4986779,
+          "sha256": "98d19a873c896682fa1c2d5257262fde7630c8e0b5079485c7ca0a4e8738c42b"
+        },
+        {
+          "path": "textures/gravel_floor/gravel_floor_disp_2k.jpg",
+          "bytes": 2180600,
+          "sha256": "af75ee9703cbd4b384b9240037781d62e261338843ab5e27ec2f8c790515deb9"
+        },
+        {
+          "path": "textures/gravel_floor/gravel_floor_nor_gl_2k.jpg",
+          "bytes": 6139007,
+          "sha256": "a0de44a5600edf5ede9efdef18c996a1c4c4a2326842ef9cd6a3e19356fa6af7"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "gravel_floor_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor/gravel_floor_arm_2k.jpg",
+          "bytes": 4154631,
+          "md5": "93ec76b3a2ce1866320ebcc562d62e26"
+        },
+        "diffuse": {
+          "file": "gravel_floor_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor/gravel_floor_diff_2k.jpg",
+          "bytes": 4986779,
+          "md5": "80dd759151f0c8943dce710fc6b638a9"
+        },
+        "normal_gl": {
+          "file": "gravel_floor_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor/gravel_floor_nor_gl_2k.jpg",
+          "bytes": 6139007,
+          "md5": "b3c53fc89f677a590ca2c01043e3a451"
+        },
+        "displacement": {
+          "file": "gravel_floor_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor/gravel_floor_disp_2k.jpg",
+          "bytes": 2180600,
+          "md5": "92991f2a1961dfffea7e040f8c2682d5"
+        }
+      },
+      "bytes": 17461017,
+      "required": false
+    },
+    {
+      "id": "metal_plate",
+      "kind": "texture",
+      "name": "Metal Plate",
+      "url": "https://polyhaven.com/a/metal_plate",
+      "api": "https://api.polyhaven.com/files/metal_plate",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "metal",
+        "floor",
+        "man made",
+        "indoor",
+        "outdoor",
+        "dirty"
+      ],
+      "tags": [
+        "bare",
+        "painted",
+        "rusty",
+        "pattern",
+        "iron",
+        "factory",
+        "industrial",
+        "steel"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/metal_plate/metal_plate_arm_2k.jpg",
+          "bytes": 3926194,
+          "sha256": "3b944444e12815f96c6850b385ba0e8f2f805338d8ad9e750907474b494f1ebe"
+        },
+        {
+          "path": "textures/metal_plate/metal_plate_diff_2k.jpg",
+          "bytes": 2670774,
+          "sha256": "864c9a653acd1f5034c9bbe7f955b18cc9687a81bbdfa805e7a2319939676910"
+        },
+        {
+          "path": "textures/metal_plate/metal_plate_disp_2k.jpg",
+          "bytes": 1067841,
+          "sha256": "c4ba1bc602d25bdd4725d856bbe5713373fa08456543d4d0168d9ff4e37c5f52"
+        },
+        {
+          "path": "textures/metal_plate/metal_plate_nor_gl_2k.jpg",
+          "bytes": 2516654,
+          "sha256": "146f8c00874a584bcc4a184643e72f160da2a7568d469198e02b26c9ff93cf43"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "metal_plate_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_arm_2k.jpg",
+          "bytes": 3926194,
+          "md5": "4f7da15e97f3e8306743dff5084c8a46"
+        },
+        "diffuse": {
+          "file": "metal_plate_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_diff_2k.jpg",
+          "bytes": 2670774,
+          "md5": "91b841e7e619e55588f0183a703fb644"
+        },
+        "normal_gl": {
+          "file": "metal_plate_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_nor_gl_2k.jpg",
+          "bytes": 2516654,
+          "md5": "797c3f3de91da0c03f44f493576e158e"
+        },
+        "displacement": {
+          "file": "metal_plate_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_disp_2k.jpg",
+          "bytes": 1067841,
+          "md5": "272c182e76937fa352c55f92e7e565b0"
+        }
+      },
+      "bytes": 10181463,
+      "required": false
+    },
+    {
+      "id": "metal_plate_02",
+      "kind": "texture",
+      "name": "Metal Plate 02",
+      "url": "https://polyhaven.com/a/metal_plate_02",
+      "api": "https://api.polyhaven.com/files/metal_plate_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "man made",
+        "metal"
+      ],
+      "tags": [
+        "worn",
+        "metal sheet",
+        "corroded metal sheet",
+        "metal sheet ",
+        "steel sheeting",
+        "rusted",
+        "rusty",
+        "iron",
+        "industrial",
+        "grunge",
+        "oxidized metal",
+        "steel",
+        "rust",
+        "metallic",
+        "sheet",
+        "metal",
+        "corroded"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/metal_plate_02/metal_plate_02_arm_2k.jpg",
+          "bytes": 4445975,
+          "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55"
+        },
+        {
+          "path": "textures/metal_plate_02/metal_plate_02_diff_2k.jpg",
+          "bytes": 2604239,
+          "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581"
+        },
+        {
+          "path": "textures/metal_plate_02/metal_plate_02_disp_2k.jpg",
+          "bytes": 690194,
+          "sha256": "c821cbddb7c8d030f34a25202610b860cce00fae40ab96e4d56c7b27da52f160"
+        },
+        {
+          "path": "textures/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+          "bytes": 565185,
+          "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "metal_plate_02_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg",
+          "bytes": 4445975,
+          "md5": "4034385b453f33877eb7619bb834a8ea"
+        },
+        "diffuse": {
+          "file": "metal_plate_02_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+          "bytes": 2604239,
+          "md5": "519b43cf88b4b6ea74bd259e976f2170"
+        },
+        "normal_gl": {
+          "file": "metal_plate_02_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+          "bytes": 565185,
+          "md5": "59a2c571e7dd601276f0efbd9c75bb3a"
+        },
+        "displacement": {
+          "file": "metal_plate_02_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_disp_2k.jpg",
+          "bytes": 690194,
+          "md5": "65132e995d42d7019c634a40afa18805"
+        }
+      },
+      "bytes": 8305593,
+      "required": true
+    },
+    {
+      "id": "misty_pines",
+      "kind": "hdri",
+      "name": "Misty Pines",
+      "url": "https://polyhaven.com/a/misty_pines",
+      "api": "https://api.polyhaven.com/files/misty_pines",
+      "authors": {
+        "Greg Zaal": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "nature",
+        "overcast",
+        "morning-afternoon",
+        "low contrast",
+        "natural light"
+      ],
+      "tags": [
+        "tree",
+        "forest",
+        "bush",
+        "pine",
+        "mist"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "hdris/misty_pines/misty_pines_2k.hdr",
+          "bytes": 7050893,
+          "sha256": "3fcc1574bd6b07bddc2c946a7025d47d48aa4ec84e8454b1ffb22c0c996ec5b3"
+        }
+      ],
+      "resolution": "2k",
+      "entry_file": "misty_pines_2k.hdr",
+      "bytes": 7050893,
+      "required": false
+    },
+    {
+      "id": "modular_industrial_pipes_01",
+      "kind": "model",
+      "name": "Modular Industrial Pipes 01",
+      "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+      "api": "https://api.polyhaven.com/files/modular_industrial_pipes_01",
+      "authors": {
+        "Jorge Camacho": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "industrial",
+        "structures"
+      ],
+      "tags": [
+        "pipes",
+        "factory",
+        "steam",
+        "modular",
+        "industrial",
+        "utility",
+        "infrastructure"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/modular_industrial_pipes_01/modular_industrial_pipes_01.bin",
+          "bytes": 515160,
+          "sha256": "2e11e1a7dabd56b1e158364f48b0b388bf316fcab61a01274740db75dbafa448"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/modular_industrial_pipes_01_2k.gltf",
+          "bytes": 15014,
+          "sha256": "cfa5b78079a89be885bfffadd9e3d82980c455c1a41a72aea6a01f9b3ace75b1"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_arm_2k.jpg",
+          "bytes": 3197008,
+          "sha256": "13474d35bd64ccbffaee7cf15b6c889294a45c924a8da37b24dbb13924b5f9ee"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_diff_2k.jpg",
+          "bytes": 1934173,
+          "sha256": "310a12247dfbbcaacafa1106e6b7cfc4b68c4d2674b6464b2e8199a21c3f5ed7"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_nor_gl_2k.jpg",
+          "bytes": 2788490,
+          "sha256": "6ef90f868c2224d9f7de8d9639601c4dd915dc8c51144db0526e9ab940f2b9c4"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_arm_2k.jpg",
+          "bytes": 3302784,
+          "sha256": "b114cf8d9ef958cbabd9f1cf5f4a0b33b8301d2aa7b4600a4e3f346c5d7b5be3"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_diff_2k.jpg",
+          "bytes": 2024502,
+          "sha256": "89c4de4912204e62bb238cb626a3ddad3ba128799ecb834edf1086d7afc62966"
+        },
+        {
+          "path": "models/modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_nor_gl_2k.jpg",
+          "bytes": 2840017,
+          "sha256": "c9ec4ba0df837c7684f2c42adb9722c4ecb9284db7a5dd3190af90da3d89c5e0"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "modular_industrial_pipes_01_2k.gltf",
+      "bytes": 16617148,
+      "required": false
+    },
+    {
+      "id": "moss_01",
+      "kind": "model",
+      "name": "Moss 01",
+      "url": "https://polyhaven.com/a/moss_01",
+      "api": "https://api.polyhaven.com/files/moss_01",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "ground cover",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "moss",
+        "ground cover",
+        "forest",
+        "woodland",
+        "foliage",
+        "nature",
+        "plant",
+        "natural",
+        "botany",
+        "small",
+        "geometry nodes",
+        "outdoor",
+        "undergrowth",
+        "vegetation",
+        "shrubs"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/moss_01/moss_01.bin",
+          "bytes": 7260,
+          "sha256": "440e3cadbd93ad383cdbb9b4c17c3236774924c33ff62ac409ab00b8ed622861"
+        },
+        {
+          "path": "models/moss_01/moss_01_2k.gltf",
+          "bytes": 18481,
+          "sha256": "16c490f2d8c932d85455a6943b0a45283fb867669d6139054b2b7951d66fe13a"
+        },
+        {
+          "path": "models/moss_01/textures/moss_01_arm_2k.jpg",
+          "bytes": 1095803,
+          "sha256": "91d01f1f37d3bc1ce9b699878dc42bd5ca7cf5508b8513607f900e643237b561"
+        },
+        {
+          "path": "models/moss_01/textures/moss_01_diff_2k.jpg",
+          "bytes": 511727,
+          "sha256": "75acf965b37418e1f35401a307d759bb2f7171f231e88e0c327f94d142d2499a"
+        },
+        {
+          "path": "models/moss_01/textures/moss_01_nor_gl_2k.jpg",
+          "bytes": 1632699,
+          "sha256": "1d8489019937af3dd4c72b6a187c84baa166d18b6712fcbb037034e04c6182e7"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "moss_01_2k.gltf",
+      "bytes": 3265970,
+      "required": false
+    },
+    {
+      "id": "mossy_forest",
+      "kind": "hdri",
+      "name": "Mossy Forest",
+      "url": "https://polyhaven.com/a/mossy_forest",
+      "api": "https://api.polyhaven.com/files/mossy_forest",
+      "authors": {
+        "Greg Zaal": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "nature",
+        "morning-afternoon",
+        "low contrast",
+        "natural light"
+      ],
+      "tags": [
+        "path",
+        "rock",
+        "river",
+        "forest",
+        "tree",
+        "moss"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "hdris/mossy_forest/mossy_forest_2k.hdr",
+          "bytes": 7599867,
+          "sha256": "eac287225a8d012f9dabf706aa4dd411340f681122c66ae88cf3484fbc716080"
+        }
+      ],
+      "resolution": "2k",
+      "entry_file": "mossy_forest_2k.hdr",
+      "bytes": 7599867,
+      "required": false
+    },
+    {
+      "id": "mossy_rock",
+      "kind": "texture",
+      "name": "Mossy Rock",
+      "url": "https://polyhaven.com/a/mossy_rock",
+      "api": "https://api.polyhaven.com/files/mossy_rock",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "rock",
+        "natural",
+        "outdoor",
+        "terrain"
+      ],
+      "tags": [
+        "rough",
+        "moss",
+        "rock face",
+        "cracked",
+        "lichen",
+        "striations",
+        "striated",
+        "mosscovered",
+        "mossy",
+        "uneven",
+        "rock"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/mossy_rock/mossy_rock_arm_2k.jpg",
+          "bytes": 3799947,
+          "sha256": "fa508677559b4848a514a91428917a1545ef16d303fba2931e0c0abbbb32309d"
+        },
+        {
+          "path": "textures/mossy_rock/mossy_rock_diff_2k.jpg",
+          "bytes": 4535360,
+          "sha256": "98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499"
+        },
+        {
+          "path": "textures/mossy_rock/mossy_rock_disp_2k.jpg",
+          "bytes": 644550,
+          "sha256": "cc9a0ef96a0912c93fc8447f9a702a00fe3c442c36ed5999dbac5f7013ac5dde"
+        },
+        {
+          "path": "textures/mossy_rock/mossy_rock_nor_gl_2k.jpg",
+          "bytes": 4033031,
+          "sha256": "78c05b52eb78617fcce4fde7a9ac4872a9725fb2d13aff33248cbdb9c6330563"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "mossy_rock_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_arm_2k.jpg",
+          "bytes": 3799947,
+          "md5": "7aa8634ba2202439a413113c9e617b83"
+        },
+        "diffuse": {
+          "file": "mossy_rock_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_diff_2k.jpg",
+          "bytes": 4535360,
+          "md5": "8e55bbeeef1db0d2d0cae85515812c46"
+        },
+        "normal_gl": {
+          "file": "mossy_rock_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_nor_gl_2k.jpg",
+          "bytes": 4033031,
+          "md5": "e6b611c8a6f8e3276e7f5491c8e66a0f"
+        },
+        "displacement": {
+          "file": "mossy_rock_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_disp_2k.jpg",
+          "bytes": 644550,
+          "md5": "d22857010ae3d07e42c5548126cf386c"
+        }
+      },
+      "bytes": 13012888,
+      "required": false
+    },
+    {
+      "id": "mud_forest",
+      "kind": "texture",
+      "name": "Mud Forest",
+      "url": "https://polyhaven.com/a/mud_forest",
+      "api": "https://api.polyhaven.com/files/mud_forest",
+      "authors": {
+        "eye-candy.xyz": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "floor",
+        "natural",
+        "dirty"
+      ],
+      "tags": [
+        "brown",
+        "ground",
+        "dirty",
+        "leaves",
+        "mud",
+        "forest",
+        "sticks"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/mud_forest/mud_forest_arm_2k.jpg",
+          "bytes": 3326167,
+          "sha256": "909f709f75601721689f019afe2e1127d7a2fadb90711bba70fd365037003f94"
+        },
+        {
+          "path": "textures/mud_forest/mud_forest_diff_2k.jpg",
+          "bytes": 3683329,
+          "sha256": "6726cf9ad9b1be9bf284c629dd95d732527b18fc92be06ae9093a96a68f77628"
+        },
+        {
+          "path": "textures/mud_forest/mud_forest_disp_2k.jpg",
+          "bytes": 1623075,
+          "sha256": "8f53b64ec43678c7a281529c24c91b53547d9a954c5a2d23919bc10a1da418fe"
+        },
+        {
+          "path": "textures/mud_forest/mud_forest_nor_gl_2k.jpg",
+          "bytes": 5909919,
+          "sha256": "8d0ad08c4d0df9aabd2fc42ef34e0d34010d9a63eb472eed214be6fad5bc2d4e"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "mud_forest_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_arm_2k.jpg",
+          "bytes": 3326167,
+          "md5": "5e46adb654cda4ca023f1e983a363a71"
+        },
+        "diffuse": {
+          "file": "mud_forest_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_diff_2k.jpg",
+          "bytes": 3683329,
+          "md5": "e78c6eae192daae3d00a677a588d1739"
+        },
+        "normal_gl": {
+          "file": "mud_forest_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_nor_gl_2k.jpg",
+          "bytes": 5909919,
+          "md5": "17635ab324ff50542465d7a4284502e3"
+        },
+        "displacement": {
+          "file": "mud_forest_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_disp_2k.jpg",
+          "bytes": 1623075,
+          "md5": "b90acf7295a2de413339fff7e34cbaf9"
+        }
+      },
+      "bytes": 14542490,
+      "required": false
+    },
+    {
+      "id": "nettle_plant",
+      "kind": "model",
+      "name": "Nettle Plant",
+      "url": "https://polyhaven.com/a/nettle_plant",
+      "api": "https://api.polyhaven.com/files/nettle_plant",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "ground cover",
+        "collection: the_shed"
+      ],
+      "tags": [
+        "nettle",
+        "plant",
+        "green",
+        "nature",
+        "shrub",
+        "outdoor",
+        "leaf",
+        "bush",
+        "botany",
+        "leaves",
+        "forest",
+        "jungle",
+        "foliage",
+        "field",
+        "meadow",
+        "natural",
+        "floral"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/nettle_plant/nettle_plant.bin",
+          "bytes": 956560,
+          "sha256": "24810f9d80b5fafdd71e1599b0cc81afa3eb9b744cfa8bf388c5e9f30271ba46"
+        },
+        {
+          "path": "models/nettle_plant/nettle_plant_2k.gltf",
+          "bytes": 10450,
+          "sha256": "75e1debf2fce510fb119847ec4a427d6dea4de33a1aac3e6484d880845e4047b"
+        },
+        {
+          "path": "models/nettle_plant/textures/nettle_plant_arm_2k.jpg",
+          "bytes": 1566589,
+          "sha256": "94a5bcfdb6c00f3f44105e06eef9cc759e6826bf30bd3ef56c4991b18691d230"
+        },
+        {
+          "path": "models/nettle_plant/textures/nettle_plant_diff_2k.jpg",
+          "bytes": 1197929,
+          "sha256": "7baf0c5bf0695ddbba590baba686e284803244703959092526eb2bc226724351"
+        },
+        {
+          "path": "models/nettle_plant/textures/nettle_plant_nor_gl_2k.jpg",
+          "bytes": 2356297,
+          "sha256": "90d75c7ac70df26d6abb938e14676b0ecc08e35a596034a47f54865a5ab283a2"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "nettle_plant_2k.gltf",
+      "bytes": 6087825,
+      "required": false
+    },
+    {
+      "id": "pine_sapling_small",
+      "kind": "model",
+      "name": "Pine Sapling Small",
+      "url": "https://polyhaven.com/a/pine_sapling_small",
+      "api": "https://api.polyhaven.com/files/pine_sapling_small",
+      "authors": {
+        "Rob Tuytel": "photography",
+        "Rico Cilliers": "modeling"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "needles",
+        "tree",
+        "pine",
+        "woodland",
+        "branches",
+        "environment",
+        "coniferous",
+        "plants",
+        "sapling",
+        "trunk",
+        "bark",
+        "foliage",
+        "natural",
+        "forest",
+        "vegetation",
+        "evergreen",
+        "forest floor"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/pine_sapling_small/pine_sapling_small.bin",
+          "bytes": 17771796,
+          "sha256": "b4d2fc73d53f1d8717eb5ef9a2c66957d2a53152787e543aace88fcd6fca94ef"
+        },
+        {
+          "path": "models/pine_sapling_small/pine_sapling_small_2k.gltf",
+          "bytes": 11442,
+          "sha256": "1869e078ec82aaa9cad002ad5be76538dac77bf5efd9ad98b2a0e6c11cca7c18"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_bark_arm_2k.jpg",
+          "bytes": 2941366,
+          "sha256": "7afccadf4d239dfbcb99338067bf1b4d0c3316b42021ac2d7cdf17f8dddb7346"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_bark_diff_2k.jpg",
+          "bytes": 2700448,
+          "sha256": "359bb1be7aab30f5b79d391af9ef088503d6d135d529c9fc06bce60adf28ef60"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_bark_nor_gl_2k.jpg",
+          "bytes": 3373886,
+          "sha256": "5b0cc5c45f8f42c2bb7f20518f6a06485d4eaa5444380907916e278517cc5b1e"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_twig_arm_2k.jpg",
+          "bytes": 1251644,
+          "sha256": "f7907164f65ac089d997a6759db63c3504d25a97ad6c26c9ef5a7f58b985d11d"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_twig_diff_2k.jpg",
+          "bytes": 1542464,
+          "sha256": "216afcc5da6dca9e6286c516520e221cd1babf8a9cddf141cd4b98c2b10f4df0"
+        },
+        {
+          "path": "models/pine_sapling_small/textures/pine_sapling_small_twig_nor_gl_2k.jpg",
+          "bytes": 2557993,
+          "sha256": "b28ea2a70a480b1931f328315fbe65a57e3db723c506839f670ced2626482a26"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "pine_sapling_small_2k.gltf",
+      "bytes": 32151039,
+      "required": false
+    },
+    {
+      "id": "rock_07",
+      "kind": "model",
+      "name": "Rock 07",
+      "url": "https://polyhaven.com/a/rock_07",
+      "api": "https://api.polyhaven.com/files/rock_07",
+      "authors": {
+        "Jenelle van Heerden": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "rock",
+        "stones",
+        "landscape",
+        "geology",
+        "formation",
+        "weathered",
+        "boulder"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/rock_07/rock_07.bin",
+          "bytes": 468936,
+          "sha256": "e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e"
+        },
+        {
+          "path": "models/rock_07/rock_07_2k.gltf",
+          "bytes": 2979,
+          "sha256": "b0ff2386f1225784707df0a07b8bfb0e35e220a42b89a2be5e9e6ac035aa2a85"
+        },
+        {
+          "path": "models/rock_07/textures/rock_07_arm_2k.jpg",
+          "bytes": 829879,
+          "sha256": "d083f995ad460c53f436b335493e66d08d911df67a3106293a62521f49131fa6"
+        },
+        {
+          "path": "models/rock_07/textures/rock_07_diff_2k.jpg",
+          "bytes": 2227207,
+          "sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72"
+        },
+        {
+          "path": "models/rock_07/textures/rock_07_nor_gl_2k.jpg",
+          "bytes": 2781907,
+          "sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "rock_07_2k.gltf",
+      "bytes": 6310908,
+      "required": false
+    },
+    {
+      "id": "rock_09",
+      "kind": "model",
+      "name": "Rock 09",
+      "url": "https://polyhaven.com/a/rock_09",
+      "api": "https://api.polyhaven.com/files/rock_09",
+      "authors": {
+        "Jenelle van Heerden": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "rocks",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "rock",
+        "landscape",
+        "geology",
+        "formation",
+        "weathered",
+        "stone",
+        "dirt",
+        "boulder",
+        "terrain"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/rock_09/rock_09.bin",
+          "bytes": 286592,
+          "sha256": "780c37d6fc11ca3a01c3763535ef883908b6007271a46bd446d2289ded820751"
+        },
+        {
+          "path": "models/rock_09/rock_09_2k.gltf",
+          "bytes": 2745,
+          "sha256": "f5f430215ad93e3d95755aa78c1c84a619497dfdc1ee297f8ac35df607ee03a3"
+        },
+        {
+          "path": "models/rock_09/textures/rock_09_arm_2k.jpg",
+          "bytes": 863180,
+          "sha256": "eaedeb8428079a27bc5e290a61375454035b5fcfb1e9c7d16ce4bc85313789da"
+        },
+        {
+          "path": "models/rock_09/textures/rock_09_diff_2k.jpg",
+          "bytes": 2102702,
+          "sha256": "657406a77530db692061b475681f98cbf1c67be81a5c422830dbe6eb36df813a"
+        },
+        {
+          "path": "models/rock_09/textures/rock_09_nor_gl_2k.jpg",
+          "bytes": 2565303,
+          "sha256": "944b7763b6431671e07b4e7ebe082cf747e791513e27c830a3bb2dbee0246614"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "rock_09_2k.gltf",
+      "bytes": 5820522,
+      "required": false
+    },
+    {
+      "id": "rock_face_02",
+      "kind": "model",
+      "name": "Rock Face 02",
+      "url": "https://polyhaven.com/a/rock_face_02",
+      "api": "https://api.polyhaven.com/files/rock_face_02",
+      "authors": {
+        "Dario Barresi": "All",
+        "Rico Cilliers": "processing"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "cliff",
+        "landscape",
+        "rock face",
+        "rock",
+        "formation",
+        "geology",
+        "rocks",
+        "weathered",
+        "lichen",
+        "rugged",
+        "outdoors",
+        "natural",
+        "environment",
+        "rocky surface"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/rock_face_02/rock_face_02.bin",
+          "bytes": 702068,
+          "sha256": "cfa3dea8f0f91525b5dfe93d889acacf961d20f7174aae100eae2c6e101edf31"
+        },
+        {
+          "path": "models/rock_face_02/rock_face_02_2k.gltf",
+          "bytes": 2794,
+          "sha256": "532c5662536c59dde08e1ab3e0985addcf555d7c6bd9c4ee6957c6e5a7c200c6"
+        },
+        {
+          "path": "models/rock_face_02/textures/rock_face_02_arm_2k.jpg",
+          "bytes": 2973304,
+          "sha256": "06e106bf0d1c885cb245b5a85fb283d00e5871116c5bc8cc39bea150799dd4b8"
+        },
+        {
+          "path": "models/rock_face_02/textures/rock_face_02_diff_2k.jpg",
+          "bytes": 3399918,
+          "sha256": "928fe2b96672ed5104abbeb5eaa7611ac65218d6b4e392f523549426284e2379"
+        },
+        {
+          "path": "models/rock_face_02/textures/rock_face_02_nor_gl_2k.jpg",
+          "bytes": 4023813,
+          "sha256": "bb1a4cd13b02346f90efc95e71f9e019a7bc4169bd5f5d2b38825694b3c81253"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "rock_face_02_2k.gltf",
+      "bytes": 11101897,
+      "required": true
+    },
+    {
+      "id": "rock_moss_set_01",
+      "kind": "model",
+      "name": "Rock Moss Set 01",
+      "url": "https://polyhaven.com/a/rock_moss_set_01",
+      "api": "https://api.polyhaven.com/files/rock_moss_set_01",
+      "authors": {
+        "Kless Gyzen": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "rocks",
+        "nature",
+        "collection: pine_forest"
+      ],
+      "tags": [
+        "rocks",
+        "outdoor",
+        "stones",
+        "pebbles",
+        "rock",
+        "dirt"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/rock_moss_set_01/rock_moss_set_01.bin",
+          "bytes": 1466380,
+          "sha256": "de8360e6175879aaf02c171911069cf5f1852547f9ca7f10e440085dbcc3315e"
+        },
+        {
+          "path": "models/rock_moss_set_01/rock_moss_set_01_2k.gltf",
+          "bytes": 9987,
+          "sha256": "794beaf2f4dc0ab155114f286049dc912a8f3287520965ca8bf6bb0d821ae3e2"
+        },
+        {
+          "path": "models/rock_moss_set_01/textures/rock_moss_set_01_diff_2k.jpg",
+          "bytes": 649415,
+          "sha256": "bdee6da8baba67bd7e85e414e669cd46aab9afaf755114fb5163f0e68775c3d6"
+        },
+        {
+          "path": "models/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_2k.jpg",
+          "bytes": 840957,
+          "sha256": "f11c238a203eebd5e82da3a50468040a78d25fd2e46783c4ad79b1022b144c0d"
+        },
+        {
+          "path": "models/rock_moss_set_01/textures/rock_moss_set_01_rough_2k.jpg",
+          "bytes": 293827,
+          "sha256": "a05a8bd9f2563cf55b738484b894671df7b2391aa02d66451366c5ad38077cd2"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "rock_moss_set_01_2k.gltf",
+      "bytes": 3260566,
+      "required": true
+    },
+    {
+      "id": "rocky_trail_02",
+      "kind": "texture",
+      "name": "Rocky Trail 02",
+      "url": "https://polyhaven.com/a/rocky_trail_02",
+      "api": "https://api.polyhaven.com/files/rocky_trail_02",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "natural",
+        "dirty",
+        "sand",
+        "floor"
+      ],
+      "tags": [
+        "stones",
+        "earthy",
+        "rugged",
+        "rough",
+        "terrain",
+        "gravelly",
+        "pathway",
+        "gritty",
+        "dusty",
+        "rocky",
+        "outdoors",
+        "dirt",
+        "rocks",
+        "ground",
+        "sand",
+        "gravel",
+        "footprints",
+        "dusty",
+        "dry",
+        "stony",
+        "rocky"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/rocky_trail_02/rocky_trail_02_arm_2k.jpg",
+          "bytes": 3878149,
+          "sha256": "2f8d71fb073c893e6a8330268d59eb85b4e3f46bbf41fa0b9bb7b230d1a0542f"
+        },
+        {
+          "path": "textures/rocky_trail_02/rocky_trail_02_diff_2k.jpg",
+          "bytes": 3513677,
+          "sha256": "d755ac6c70729afce6bb78b9a265d16bdf599ece64f4f079d681433e77bb24a9"
+        },
+        {
+          "path": "textures/rocky_trail_02/rocky_trail_02_disp_2k.jpg",
+          "bytes": 1748845,
+          "sha256": "9c97808021d2a764c417d4a08f1bd2e8599dd4b560df9e1217eacca5148ccd7a"
+        },
+        {
+          "path": "textures/rocky_trail_02/rocky_trail_02_nor_gl_2k.jpg",
+          "bytes": 5696654,
+          "sha256": "d85fc706716b921e1511b5dc0730ed820c904fe68603605a161095501622c0dd"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "rocky_trail_02_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail_02/rocky_trail_02_arm_2k.jpg",
+          "bytes": 3878149,
+          "md5": "51bd0005caf3781b998aa32760d13e98"
+        },
+        "diffuse": {
+          "file": "rocky_trail_02_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail_02/rocky_trail_02_diff_2k.jpg",
+          "bytes": 3513677,
+          "md5": "0abbf536f374cf50a65c45d5fedee241"
+        },
+        "normal_gl": {
+          "file": "rocky_trail_02_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail_02/rocky_trail_02_nor_gl_2k.jpg",
+          "bytes": 5696654,
+          "md5": "40b6f64eb0475b2fc9449c86f775c684"
+        },
+        "displacement": {
+          "file": "rocky_trail_02_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail_02/rocky_trail_02_disp_2k.jpg",
+          "bytes": 1748845,
+          "md5": "ff69286c8184185db80145380d328ac0"
+        }
+      },
+      "bytes": 14837325,
+      "required": false
+    },
+    {
+      "id": "roots",
+      "kind": "texture",
+      "name": "Roots",
+      "url": "https://polyhaven.com/a/roots",
+      "api": "https://api.polyhaven.com/files/roots",
+      "authors": {
+        "Dario Barresi": "Processing ",
+        "Dimitrios Savva": "Photography"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "outdoor",
+        "natural",
+        "floor"
+      ],
+      "tags": [
+        "uneven",
+        "old",
+        "weathered",
+        "brown",
+        "dirty",
+        "ground",
+        "dry",
+        "nature",
+        "dirt",
+        "tree",
+        "forest"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/roots/roots_arm_2k.jpg",
+          "bytes": 3458178,
+          "sha256": "ec8a1e4862c640164bfdf7da01dbab657750449164486cba402f2591d37f906e"
+        },
+        {
+          "path": "textures/roots/roots_diff_2k.jpg",
+          "bytes": 3817494,
+          "sha256": "45f2bce14592e5c1794b128a3992f18ab63a37e4b81fcb823f18094d8537d784"
+        },
+        {
+          "path": "textures/roots/roots_disp_2k.jpg",
+          "bytes": 1089314,
+          "sha256": "5e9b7a672908cee528746b6bcb5bdb4371ded9080076c0734b5cf0d678b1ee13"
+        },
+        {
+          "path": "textures/roots/roots_nor_gl_2k.jpg",
+          "bytes": 5661872,
+          "sha256": "801f39e0b21e87369424c5b498648b9a79617cd5ab20d8518949a3e38348f3cb"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "roots_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roots/roots_arm_2k.jpg",
+          "bytes": 3458178,
+          "md5": "948118c40cc07b3efde3070d50b2cc3e"
+        },
+        "diffuse": {
+          "file": "roots_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roots/roots_diff_2k.jpg",
+          "bytes": 3817494,
+          "md5": "a52f05696f34e732789226166d589d8b"
+        },
+        "normal_gl": {
+          "file": "roots_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roots/roots_nor_gl_2k.jpg",
+          "bytes": 5661872,
+          "md5": "fcb0d8fe109a776fa15fa3709ee7dbde"
+        },
+        "displacement": {
+          "file": "roots_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roots/roots_disp_2k.jpg",
+          "bytes": 1089314,
+          "md5": "c9b2ed472e2a87d6c4e18a44fb996467"
+        }
+      },
+      "bytes": 14026858,
+      "required": true
+    },
+    {
+      "id": "rusty_metal_03",
+      "kind": "texture",
+      "name": "Rusty Metal 03",
+      "url": "https://polyhaven.com/a/rusty_metal_03",
+      "api": "https://api.polyhaven.com/files/rusty_metal_03",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "man made",
+        "metal"
+      ],
+      "tags": [
+        "rough",
+        "weathered",
+        "worn",
+        "old",
+        "metal",
+        "rusted",
+        "rusty",
+        "rust",
+        "metal sheet",
+        "corroded",
+        "corroded metal sheet",
+        "oxidized",
+        "corroded surface",
+        "oxidized metal"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+          "bytes": 2197256,
+          "sha256": "56de7c23d6a02bab548a70784ad1542680f978c294904350994f43c626a59a01"
+        },
+        {
+          "path": "textures/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+          "bytes": 2860689,
+          "sha256": "7bd898b6218ab9fb9ddbe07fa7706efb761552252f3e0dc78798b03fef2b2fa2"
+        },
+        {
+          "path": "textures/rusty_metal_03/rusty_metal_03_disp_2k.jpg",
+          "bytes": 1063764,
+          "sha256": "fe7fa3ccf910d5a6482168998369dd9085a5fff7e83c71d343e35468e9fa3dbd"
+        },
+        {
+          "path": "textures/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+          "bytes": 2697389,
+          "sha256": "3b4074ac7b6d9c489abcafd2dababfeedd9dc4b8d2d1156d48de4aee3f186543"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "rusty_metal_03_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+          "bytes": 2197256,
+          "md5": "7de5edac036faf884ab6ccf6be440c51"
+        },
+        "diffuse": {
+          "file": "rusty_metal_03_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+          "bytes": 2860689,
+          "md5": "e5ec75885884f9440a14eae579035c9f"
+        },
+        "normal_gl": {
+          "file": "rusty_metal_03_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+          "bytes": 2697389,
+          "md5": "666ddf31a9f71b9491f57742e2e2320b"
+        },
+        "displacement": {
+          "file": "rusty_metal_03_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_disp_2k.jpg",
+          "bytes": 1063764,
+          "md5": "c0db093c8895b004ebfb762e627647f5"
+        }
+      },
+      "bytes": 8819098,
+      "required": true
+    },
+    {
+      "id": "rusty_painted_metal",
+      "kind": "texture",
+      "name": "Rusty Painted Metal",
+      "url": "https://polyhaven.com/a/rusty_painted_metal",
+      "api": "https://api.polyhaven.com/files/rusty_painted_metal",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "man made",
+        "metal"
+      ],
+      "tags": [
+        "weathered",
+        "worn",
+        "discolored",
+        "rough",
+        "metal sheet",
+        "rusty",
+        "rust",
+        "rusted",
+        "steel sheeting",
+        "painted",
+        "corrosion",
+        "industrial",
+        "metal",
+        "corroded metal sheet",
+        "iron",
+        "cracking paint",
+        "corrugated iron"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "textures/rusty_painted_metal/rusty_painted_metal_arm_2k.jpg",
+          "bytes": 1552679,
+          "sha256": "56f5428c8417f75cd0826fb8aa555d3f2e9cae872640912f32376b6357fac8d7"
+        },
+        {
+          "path": "textures/rusty_painted_metal/rusty_painted_metal_diff_2k.jpg",
+          "bytes": 1930544,
+          "sha256": "883118fafabb56304f9e33ea2da3c183379b1c1b1c5a4702fdc335b0cf84614f"
+        },
+        {
+          "path": "textures/rusty_painted_metal/rusty_painted_metal_disp_2k.jpg",
+          "bytes": 649694,
+          "sha256": "350df3c04eeb9a8eee0c4164d5887c79b4d17a21006b8ee77dec928b15fadd66"
+        },
+        {
+          "path": "textures/rusty_painted_metal/rusty_painted_metal_nor_gl_2k.jpg",
+          "bytes": 2293576,
+          "sha256": "2289c10422d5082aea3cf37661008b281c4aec20f6d0b574df6d7887573eb70c"
+        }
+      ],
+      "resolution": "2k",
+      "maps": {
+        "arm": {
+          "file": "rusty_painted_metal_arm_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_arm_2k.jpg",
+          "bytes": 1552679,
+          "md5": "1ae307c9293e24227313d18f857c226b"
+        },
+        "diffuse": {
+          "file": "rusty_painted_metal_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_diff_2k.jpg",
+          "bytes": 1930544,
+          "md5": "dd4f975d539100c4d31fa91d41e1ea71"
+        },
+        "normal_gl": {
+          "file": "rusty_painted_metal_nor_gl_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_nor_gl_2k.jpg",
+          "bytes": 2293576,
+          "md5": "f9fe4bf3312f06b0eacd7c57470d6285"
+        },
+        "displacement": {
+          "file": "rusty_painted_metal_disp_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_disp_2k.jpg",
+          "bytes": 649694,
+          "md5": "eb027ebd9d64e76d885ffe0fb0a4bcf7"
+        }
+      },
+      "bytes": 6426493,
+      "required": true
+    },
+    {
+      "id": "shrub_01",
+      "kind": "model",
+      "name": "Shrub 01",
+      "url": "https://polyhaven.com/a/shrub_01",
+      "api": "https://api.polyhaven.com/files/shrub_01",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "ground cover",
+        "flowers",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "plant",
+        "foliage",
+        "nature",
+        "forest",
+        "leaf",
+        "botany",
+        "green",
+        "leaves",
+        "bush",
+        "shrub",
+        "small",
+        "meadow",
+        "flower",
+        "floral",
+        "ground cover",
+        "garden",
+        "environment",
+        "ageratina adenophora"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/shrub_01/shrub_01.bin",
+          "bytes": 5239664,
+          "sha256": "a8646f51386c84b12a6be8324dd0c2357c393c9108aac911847a203cf490b426"
+        },
+        {
+          "path": "models/shrub_01/shrub_01_2k.gltf",
+          "bytes": 2895,
+          "sha256": "21f6db42b2e8948b44f635cfc26bdd8c00b91f11c6a3bd46c7c27d789168009b"
+        },
+        {
+          "path": "models/shrub_01/textures/shrub_01_arm_2k.jpg",
+          "bytes": 1232008,
+          "sha256": "0c984bae6f587aba20eadc44e5a4de8c950c8246d1c0da234a4d6043d5a688e4"
+        },
+        {
+          "path": "models/shrub_01/textures/shrub_01_diff_2k.jpg",
+          "bytes": 1651989,
+          "sha256": "d464a823982b28832a92d3edacc62461adfb3f99117829127e79eb253051e940"
+        },
+        {
+          "path": "models/shrub_01/textures/shrub_01_nor_gl_2k.jpg",
+          "bytes": 2628947,
+          "sha256": "1b2f8631a66ef35c876238d6269f2cd2d1603102b7422f2cc57e3ec9ab209b62"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "shrub_01_2k.gltf",
+      "bytes": 10755503,
+      "required": false
+    },
+    {
+      "id": "tree_small_02",
+      "kind": "model",
+      "name": "Tree Small 02",
+      "url": "https://polyhaven.com/a/tree_small_02",
+      "api": "https://api.polyhaven.com/files/tree_small_02",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "license_url": "https://polyhaven.com/license",
+      "categories": [
+        "nature",
+        "plants",
+        "trees",
+        "collection: verdant_trail"
+      ],
+      "tags": [
+        "tree",
+        "natural",
+        "nature",
+        "plant",
+        "outdoor",
+        "green",
+        "botany",
+        "leaf",
+        "leaves",
+        "forest",
+        "jungle",
+        "foliage",
+        "geometry nodes",
+        "trunk",
+        "bark",
+        "medium",
+        "garden",
+        "branches",
+        "burkea africana",
+        "wild syringa",
+        "small"
+      ],
+      "downloaded_at": "2026-12-19",
+      "files": [
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_arm_2k.jpg",
+          "bytes": 2586815,
+          "sha256": "e96b4e84e9786b982d01562e0d249f6e58db1b656dd511db7c034d6ed60b1c92"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_branch_arm_2k.jpg",
+          "bytes": 1147503,
+          "sha256": "82da928cc4e8a45c559f6abe8053227c7ae6cc14eb8d026a30c203aedd087042"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_branch_diff_2k.jpg",
+          "bytes": 1425692,
+          "sha256": "9032de9e063ee7e3763a6b10d19d89302f5776e85a966b6dd1c3a5634b2a80e1"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_branch_nor_gl_2k.jpg",
+          "bytes": 1781975,
+          "sha256": "368505992d867bb50eccc00d77940a7a3eaf32f42de9f536d105407b0d6df3fd"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_diff_2k.jpg",
+          "bytes": 3170612,
+          "sha256": "4ab3210b6ec6bb1181145500bca71d1c1f81ead6baaa8600f5979c2cec50c6a4"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_leaves_arm_2k.jpg",
+          "bytes": 2191542,
+          "sha256": "a126c0d92b60c44c0664e4d3651831970e259b0d5a1fb39ebb67081cbecaca96"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_leaves_diff_2k.jpg",
+          "bytes": 961870,
+          "sha256": "6c984a46861562f2a20381c54106aa5e07ce0d3fce785907f8d263157e7561af"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_leaves_nor_gl_2k.jpg",
+          "bytes": 2395771,
+          "sha256": "40c956e345430562cdb4d0470c7d499aa160f1fa3dd7555d88be2dedf0d7ff2e"
+        },
+        {
+          "path": "models/tree_small_02/textures/tree_small_02_nor_gl_2k.jpg",
+          "bytes": 4555311,
+          "sha256": "cb7897fc0aea602964836116ecf631614ece2970f579647fe1070bccb428fe89"
+        },
+        {
+          "path": "models/tree_small_02/tree_small_02.bin",
+          "bytes": 95102324,
+          "sha256": "8da6c3c389ad8748286d1b7488cd827f75ebdad9d8f59ef7dfb0916df5edc634"
+        },
+        {
+          "path": "models/tree_small_02/tree_small_02_2k.gltf",
+          "bytes": 9075,
+          "sha256": "a1a7c8a145c811392457c111bff8192146f655a75b5de163ec659cd32af17726"
+        }
+      ],
+      "resolution": "2k",
+      "format": "gltf",
+      "entry_file": "tree_small_02_2k.gltf",
+      "bytes": 115328490,
+      "required": false
+    }
+  ],
+  "total_bytes": 1059766686
+}

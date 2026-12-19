@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "first_playable",
-  "inventory": {"max_weight_grams": 12000},
+  "inventory": {"max_weight_grams": 20000},
   "credits": 0,
   "items": [],
   "loose_branches": 4,

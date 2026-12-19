@@ -35,6 +35,7 @@ var _recipes: Recipes
 var _bag: InventoryContainer
 var _craft_handler := Callable()
 var _can_handler := Callable()
+var _station_handler := Callable()
 var _icons := Icons.new()
 
 var _root: Control
@@ -64,7 +65,8 @@ var _made := 0
 
 func configure(controls: LocalFpsInput, pause: PauseMenu, world: Node3D,
 		catalog: ItemCatalog, recipes: Recipes, bag: InventoryContainer,
-		craft_handler: Callable, can_handler: Callable) -> Error:
+		craft_handler: Callable, can_handler: Callable,
+		station_handler: Callable = Callable()) -> Error:
 	if controls == null or catalog == null or recipes == null or bag == null \
 			or not craft_handler.is_valid() or not can_handler.is_valid():
 		return ERR_INVALID_PARAMETER
@@ -76,6 +78,7 @@ func configure(controls: LocalFpsInput, pause: PauseMenu, world: Node3D,
 	_bag = bag
 	_craft_handler = craft_handler
 	_can_handler = can_handler
+	_station_handler = station_handler
 	layer = 16
 	_ensure_action()
 	_build()
@@ -256,9 +259,10 @@ func _refresh_cards() -> void:
 		var status := _state_text(entry)
 		card.text = "%s\n%s" % [str(entry["display_name"]).to_upper(), status]
 		card.icon = _icons.texture(str(entry["result"]["item_id"]))
-		var available := bool(_can_handler.call(id))
+		var station_open := _station_open(str(entry["station"]))
+		var available := station_open and bool(_can_handler.call(id))
 		var color := Palette.TEXT if available else (
-			Palette.WARN if str(entry["station"]) == Recipes.STATION_HANDS else Palette.MUTED)
+			Palette.WARN if station_open else Palette.MUTED)
 		card.add_theme_color_override("font_color", color)
 		card.tooltip_text = _ingredients_summary(entry)
 		card.button_pressed = id == _selected
@@ -294,7 +298,7 @@ func _refresh_details() -> void:
 		_ingredients.add_child(_ingredient_row(item_id, owned, required, enough))
 	_quantity.editable = _pending.is_empty()
 	_craft.disabled = not _pending.is_empty() or missing \
-		or str(entry["station"]) != Recipes.STATION_HANDS \
+		or not _station_open(str(entry["station"])) \
 		or not bool(_can_handler.call(_selected))
 	if _pending.is_empty() and _status_hold <= 0.0:
 		_status.text = "Ingrédients manquants." if missing else "Prêt à fabriquer."
@@ -336,8 +340,14 @@ func _icon_frame(texture: Texture2D, size: Vector2) -> PanelContainer:
 	return frame
 
 
+func _station_open(station: String) -> bool:
+	if station == Recipes.STATION_HANDS:
+		return true
+	return _station_handler.is_valid() and bool(_station_handler.call(station))
+
+
 func _state_text(entry: Dictionary) -> String:
-	if str(entry["station"]) != Recipes.STATION_HANDS:
+	if not _station_open(str(entry["station"])):
 		return "Établi requis"
 	if not bool(_can_handler.call(str(entry["id"]))):
 		return "Ingrédients manquants"
@@ -359,7 +369,9 @@ func _ingredients_summary(entry: Dictionary) -> String:
 
 func _station_text(station: String) -> String:
 	if station == Recipes.STATION_BENCH:
-		return "Poste requis : établi rudimentaire (lot C)"
+		if _station_open(station):
+			return "Poste requis : établi rudimentaire — à proximité"
+		return "Poste requis : établi rudimentaire — à poser près de vous"
 	return "Poste requis : mains nues"
 
 

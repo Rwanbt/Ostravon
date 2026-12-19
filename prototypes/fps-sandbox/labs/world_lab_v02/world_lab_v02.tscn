@@ -7,12 +7,12 @@
 [ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="5_5tioo"]
 [ext_resource type="Script" path="res://player/fps_controller.gd" id="6_aisju"]
 [ext_resource type="Script" path="res://player/local_fps_input.gd" id="7_3ed4d"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/grass_albedo.jpg" id="8_kr246"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/grass_normal.jpg" id="9_0ivxx"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/dirt_albedo.jpg" id="10_3cy4w"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/dirt_normal.jpg" id="11_t7o8a"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/rock_albedo.jpg" id="12_ftsif"]
-[ext_resource type="Texture2D" path="res://assets/environment/terrain/rock_normal.jpg" id="13_2bbx5"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/forest_floor_albedo.jpg" id="8_kr246"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/forest_floor_normal.jpg" id="9_0ivxx"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/wet_earth_albedo.jpg" id="10_3cy4w"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/wet_earth_normal.jpg" id="11_t7o8a"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/rock_albedo.jpg" id="12_ftsif"]
+[ext_resource type="Texture2D" path="res://assets/environment/vs01/terrain/rock_normal.jpg" id="13_2bbx5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_avty7"]
 sky_top_color = Color(0.1, 0.24, 0.52, 1)

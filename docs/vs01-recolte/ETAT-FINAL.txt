@@ -1,0 +1,41 @@
+ETAT FINAL — partie laissée ouverte au départ
+==============================================
+
+Heure de lancement : 19/12/2026 18:11:58 (heure locale)
+Processus          : Godot_v4.7.2-stable_win64.exe, PID 17824
+Fenêtre            : handle 10165652, titre « Ostravon FPS Sandbox (DEBUG) »
+Rect fenêtre       : (152, 35) - (1768, 974), 1616x939 (zone cliente 1600x900)
+État               : Responding = True ; scène WorldLabV02FirstPlayable ouverte
+
+Lancement
+---------
+Exécutable Godot 4.7.2 (interface), préférences utilisateur réelles (aucune
+isolation), projet prototypes/fps-sandbox du worktree ostravon-vs01-env :
+
+  Godot_v4.7.2-stable_win64.exe --path <ostravon-vs01-env>\prototypes\fps-sandbox ^
+      --script <temp>\ostravon-vs01-recolte\leave_open.gd
+
+Le script de lancement (dans le dossier temporaire, hors dépôt) charge le menu
+principal réel res://ui/menus/main_menu.tscn, attend 20 images, retrouve le
+bouton « First Playable (survie primitive) » et émet son signal `pressed`, puis
+laisse la SceneTree tourner sans jamais appeler quit(). Sortie du processus :
+
+  OPEN_FIRST_PLAYABLE scene=WorldLabV02FirstPlayable
+
+Aucune touche, aucun clic et aucune écriture d'état n'ont été envoyés au jeu
+après l'ouverture de la scène. Les bindings sont ceux du projet (interaction E,
+aucun remappage F persisté : les remappages de la prise et des tests étaient en
+mémoire dans des instances à préférences isolées, avec restore_defaults()).
+
+Contrôle visuel
+---------------
+Capture de la fenêtre par PrintWindow (PW_RENDERFULLCONTENT) enregistrée dans
+apercus/13-etat-final.png : vue première personne au point de départ sur le
+sentier, réticule centré, barre rapide vide, aucun prompt, aucun texte de
+statut, aucune ressource en main. La fenêtre a été remise au premier plan au
+moment de la remise (sans voler le focus durablement).
+
+Remarque : une première instance normale (PID 37192, ouverte par un clic souris
+réel) est restée sur le menu car le poste était utilisé simultanément dans le
+navigateur ; elle a été arrêtée pour laisser place à cette instance ouverte
+unique, vérifiée sur la scène First Playable.

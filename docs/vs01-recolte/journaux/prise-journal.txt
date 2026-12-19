@@ -1,0 +1,72 @@
+  0.60s frame=00036 PASS the real main menu exposes the First Playable button
+  0.70s frame=00042 PASS a real mouse click on First Playable opens the game scene
+  1.43s frame=00086 PASS start: empty hands, empty bag, no injected stock
+  1.43s frame=00086 PASS start: interact remapped from E to F through InputBindings
+  1.43s frame=00086 DROP_SNAPSHOT initial=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  4.03s frame=00242 WALK approach bush reached=true pos=(4.163303, 13.67312) target=(3.905766, 13.61618)
+  4.03s frame=00242 PASS real-key walk reaches approach bush without teleport
+  4.35s frame=00261 PASS bush prompt before punch: 'Buisson ligneux — Clic gauche (2 coup(s)) pour les branches'
+  6.82s frame=00409 PASS punching the historical bush releases at least one physical branch drop
+  7.48s frame=00449 BRANCH_TRY bush branch 1 id=19 pos=(5.702725, 1.061418, 14.55295) from=(4.206752, 13.7014)
+  7.85s frame=00471 PASS bush branch 1 shows the classic branch prompt with F: 'F  Branche'
+  8.45s frame=00507 PASS bush branch 1 picked up with one F press
+  8.65s frame=00519 PASS one branch released by the historical bush is picked up with F
+  8.65s frame=00519 CLASSIC_TRY id=1 pos=(4.326553, -98.99615, 15.79129) ground=0.19 remaining=[1, 2, 3, 4, 20]
+  8.65s frame=00519 CLASSIC_SKIP id=1 fell below the terrain
+  8.65s frame=00519 CLASSIC_TRY id=2 pos=(4.800566, 0.3988, 18.68214) ground=0.31 remaining=[1, 2, 3, 4, 20]
+  8.65s frame=00519 BRANCH_TRY classic branch id=2 pos=(4.800566, 0.3988, 18.68214) from=(4.206752, 13.7014)
+  9.93s frame=00596 WALK approach classic branch reached=true pos=(4.689787, 17.67554) target=(4.640748, 17.34163)
+  9.93s frame=00596 PASS real-key walk reaches approach classic branch without teleport
+ 10.35s frame=00621 PASS classic branch shows the classic branch prompt with F: 'F  Branche'
+ 10.95s frame=00657 PASS classic branch picked up with one F press
+ 11.15s frame=00669 PASS two real branches are held for the existing axe recipe (count=2)
+ 11.15s frame=00669 PASS target field exists: Nettles_nettle_tall_a
+ 11.15s frame=00669 PASS target instance is intact: Nettles_nettle_tall_a[50]
+ 14.12s frame=00847 WALK approach FPS ortie reached=true pos=(1.001266, 7.813828) target=(1.092875, 8.072425)
+ 14.12s frame=00847 PASS real-key walk reaches approach FPS ortie without teleport
+ 14.55s frame=00873 PASS FPS ortie: the aimed instance shows the remapped prompt: 'Ortie — F cueillir'
+ 14.98s frame=00899 PASS FPS ortie: the harvest target is the aimed instance
+ 15.22s frame=00913 PASS FPS ortie: one F press adds one unit and hides only the aimed instance (primitive_fiber 0 to 1)
+ 15.62s frame=00937 PASS target field exists: Pebbles_rock_09
+ 15.62s frame=00937 PASS target instance is intact: Pebbles_rock_09[21]
+ 18.60s frame=01116 WALK approach FPS galet reached=true pos=(-1.677087, 18.11785) target=(-1.601776, 17.80896)
+ 18.60s frame=01116 PASS real-key walk reaches approach FPS galet without teleport
+ 19.03s frame=01142 PASS FPS galet: the aimed instance shows the remapped prompt: 'Galet — F ramasser'
+ 19.47s frame=01168 PASS FPS galet: the harvest target is the aimed instance
+ 19.70s frame=01182 PASS FPS galet: one F press adds one unit and hides only the aimed instance (lab_stone 0 to 1)
+ 20.10s frame=01206 PASS FPS: one fiber and one stone collected from aimed VS01 ground instances
+ 20.53s frame=01232 PASS F2 switches to the third-person presentation
+ 20.53s frame=01232 PASS target field exists: Nettles_nettle_tall_a
+ 20.53s frame=01232 PASS target instance is intact: Nettles_nettle_tall_a[19]
+ 21.85s frame=01311 WALK approach TPS ortie reached=true pos=(-5.442334, 18.97698) target=(-5.190064, 18.97695)
+ 21.85s frame=01311 PASS real-key walk reaches approach TPS ortie without teleport
+ 22.73s frame=01364 PASS TPS ortie: the aimed instance shows the remapped prompt: 'Ortie — F cueillir'
+ 23.17s frame=01390 PASS TPS ortie: the harvest target is the aimed instance
+ 23.40s frame=01404 PASS TPS ortie: one F press adds one unit and hides only the aimed instance (primitive_fiber 1 to 2)
+ 25.08s frame=01505 WALK detour north of the pine reached=true pos=(-6.034615, 22.96613) target=(-5.9, 22.8)
+ 25.08s frame=01505 PASS real-key walk reaches detour north of the pine without teleport
+ 25.08s frame=01505 PASS target field exists: Pebbles_rock_07
+ 25.08s frame=01505 PASS target instance is intact: Pebbles_rock_07[8]
+ 26.32s frame=01579 WALK approach TPS galet reached=true pos=(-2.87606, 23.32385) target=(-3.138744, 23.20301)
+ 26.32s frame=01579 PASS real-key walk reaches approach TPS galet without teleport
+ 27.20s frame=01632 PASS TPS galet: the aimed instance shows the remapped prompt: 'Galet — F ramasser'
+ 27.63s frame=01658 PASS TPS galet: the harvest target is the aimed instance
+ 27.87s frame=01672 PASS TPS galet: one F press adds one unit and hides only the aimed instance (lab_stone 1 to 2)
+ 28.27s frame=01696 PASS target field exists: Nettles_nettle_medium_a
+ 28.27s frame=01696 PASS target instance is intact: Nettles_nettle_medium_a[23]
+ 29.37s frame=01762 WALK approach TPS ortie 2 reached=true pos=(-4.756237, 24.38689) target=(-4.486042, 24.16596)
+ 29.37s frame=01762 PASS real-key walk reaches approach TPS ortie 2 without teleport
+ 30.18s frame=01811 PASS TPS ortie 2: the aimed instance shows the remapped prompt: 'Ortie — F cueillir'
+ 30.62s frame=01837 PASS TPS ortie 2: the harvest target is the aimed instance
+ 30.85s frame=01851 PASS TPS ortie 2: one F press adds one unit and hides only the aimed instance (primitive_fiber 2 to 3)
+ 31.25s frame=01875 PASS TPS: each F press adds exactly one unit and removes only its aimed instance
+ 32.25s frame=01935 PASS K opens the existing crafting panel
+ 32.75s frame=01965 PASS crafting card is visible: primitive_rope
+ 32.98s frame=01979 PASS real mouse click selects the primitive_rope card (selected=primitive_rope)
+ 32.98s frame=01979 PASS craft button is enabled for primitive_rope
+ 34.05s frame=02043 PASS real craft click completes primitive_rope via the existing panel
+ 34.05s frame=02043 PASS crafting card is visible: primitive_axe
+ 34.28s frame=02057 PASS real mouse click selects the primitive_axe card (selected=primitive_axe)
+ 34.28s frame=02057 PASS craft button is enabled for primitive_axe
+ 36.37s frame=02182 PASS real craft click completes primitive_axe via the existing panel
+ 36.37s frame=02182 PASS existing recipes consumed three ground fibers, one ground stone and two branches into an axe

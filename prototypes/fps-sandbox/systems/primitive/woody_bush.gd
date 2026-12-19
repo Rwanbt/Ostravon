@@ -93,7 +93,7 @@ func respawn_left() -> float:
 func prompt_text() -> String:
 	if _state == State.EXHAUSTED:
 		return "Buisson ligneux — épuisé"
-	return "Buisson ligneux — %d coup(s) avant les branches" % _hits_left
+	return "Buisson ligneux — Clic gauche (%d coup(s)) pour les branches" % _hits_left
 
 
 func state_model() -> Node3D:

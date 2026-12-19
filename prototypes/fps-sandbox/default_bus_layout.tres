@@ -1,40 +1,28 @@
-[gd_resource type="AudioBusLayout" load_steps=10 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://bwovfdlqlfrhh"]
 
 [sub_resource type="AudioEffectHardLimiter" id="Limiter_effects"]
 ceiling_db = -1.0
-release = 0.1
 
 [sub_resource type="AudioEffectLowPassFilter" id="LP_1200"]
 cutoff_hz = 1200.0
-resonance = 0.5
-db = 0
 
 [sub_resource type="AudioEffectLowPassFilter" id="LP_2200"]
 cutoff_hz = 2200.0
-resonance = 0.5
-db = 0
 
 [sub_resource type="AudioEffectLowPassFilter" id="LP_3500"]
 cutoff_hz = 3500.0
-resonance = 0.5
-db = 0
 
 [sub_resource type="AudioEffectLowPassFilter" id="LP_6000"]
 cutoff_hz = 6000.0
-resonance = 0.5
-db = 0
 
 [sub_resource type="AudioEffectLowPassFilter" id="LP_10000"]
 cutoff_hz = 10000.0
-resonance = 0.5
-db = 0
 
 [sub_resource type="AudioEffectReverb" id="Late_short"]
 predelay_msec = 0.0
 predelay_feedback = 0.0
 room_size = 0.2
 damping = 0.85
-spread = 1.0
 dry = 0.0
 wet = 1.0
 
@@ -43,16 +31,13 @@ predelay_msec = 0.0
 predelay_feedback = 0.0
 room_size = 0.5
 damping = 0.65
-spread = 1.0
 dry = 0.0
 wet = 1.0
 
 [sub_resource type="AudioEffectReverb" id="Late_long"]
 predelay_msec = 0.0
 predelay_feedback = 0.0
-room_size = 0.8
 damping = 0.35
-spread = 1.0
 dry = 0.0
 wet = 1.0
 
@@ -77,63 +62,54 @@ bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = 0.0
 bus/3/send = &"Master"
-
 bus/4/name = &"Footsteps"
 bus/4/solo = false
 bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = -4.0
 bus/4/send = &"Effects"
-
 bus/5/name = &"Gunshots"
 bus/5/solo = false
 bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 6.0
 bus/5/send = &"Effects"
-
 bus/6/name = &"BodyHits"
 bus/6/solo = false
 bus/6/mute = false
 bus/6/bypass_fx = false
 bus/6/volume_db = 0.0
 bus/6/send = &"Effects"
-
 bus/7/name = &"TargetHits"
 bus/7/solo = false
 bus/7/mute = false
 bus/7/bypass_fx = false
 bus/7/volume_db = 0.0
 bus/7/send = &"Effects"
-
 bus/8/name = &"WorldImpacts"
 bus/8/solo = false
 bus/8/mute = false
 bus/8/bypass_fx = false
 bus/8/volume_db = 0.0
 bus/8/send = &"Effects"
-
 bus/9/name = &"Reloads"
 bus/9/solo = false
 bus/9/mute = false
 bus/9/bypass_fx = false
 bus/9/volume_db = 0.0
 bus/9/send = &"Effects"
-
 bus/10/name = &"Handling"
 bus/10/solo = false
 bus/10/mute = false
 bus/10/bypass_fx = false
 bus/10/volume_db = 0.0
 bus/10/send = &"Effects"
-
 bus/11/name = &"Melee"
 bus/11/solo = false
 bus/11/mute = false
 bus/11/bypass_fx = false
 bus/11/volume_db = 0.0
 bus/11/send = &"Effects"
-
 bus/12/name = &"AcousticLP1200"
 bus/12/solo = false
 bus/12/mute = false
@@ -142,7 +118,6 @@ bus/12/volume_db = 0.0
 bus/12/send = &"Gunshots"
 bus/12/effect/0/effect = SubResource("LP_1200")
 bus/12/effect/0/enabled = true
-
 bus/13/name = &"AcousticLP2200"
 bus/13/solo = false
 bus/13/mute = false
@@ -151,7 +126,6 @@ bus/13/volume_db = 0.0
 bus/13/send = &"Gunshots"
 bus/13/effect/0/effect = SubResource("LP_2200")
 bus/13/effect/0/enabled = true
-
 bus/14/name = &"AcousticLP3500"
 bus/14/solo = false
 bus/14/mute = false
@@ -160,7 +134,6 @@ bus/14/volume_db = 0.0
 bus/14/send = &"Gunshots"
 bus/14/effect/0/effect = SubResource("LP_3500")
 bus/14/effect/0/enabled = true
-
 bus/15/name = &"AcousticLP6000"
 bus/15/solo = false
 bus/15/mute = false
@@ -169,7 +142,6 @@ bus/15/volume_db = 0.0
 bus/15/send = &"Gunshots"
 bus/15/effect/0/effect = SubResource("LP_6000")
 bus/15/effect/0/enabled = true
-
 bus/16/name = &"AcousticLP10000"
 bus/16/solo = false
 bus/16/mute = false
@@ -178,7 +150,6 @@ bus/16/volume_db = 0.0
 bus/16/send = &"Gunshots"
 bus/16/effect/0/effect = SubResource("LP_10000")
 bus/16/effect/0/enabled = true
-
 bus/17/name = &"AcousticLateShort"
 bus/17/solo = false
 bus/17/mute = false
@@ -187,7 +158,6 @@ bus/17/volume_db = 0.0
 bus/17/send = &"Gunshots"
 bus/17/effect/0/effect = SubResource("Late_short")
 bus/17/effect/0/enabled = true
-
 bus/18/name = &"AcousticLateMedium"
 bus/18/solo = false
 bus/18/mute = false
@@ -196,7 +166,6 @@ bus/18/volume_db = 0.0
 bus/18/send = &"Gunshots"
 bus/18/effect/0/effect = SubResource("Late_medium")
 bus/18/effect/0/enabled = true
-
 bus/19/name = &"AcousticLateLong"
 bus/19/solo = false
 bus/19/mute = false

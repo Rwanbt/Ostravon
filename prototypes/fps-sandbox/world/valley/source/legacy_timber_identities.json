@@ -1,0 +1,410 @@
+[
+ {
+  "id": "timber_001",
+  "order": 0,
+  "stock_instance_id": 3101,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "timber_002",
+  "order": 1,
+  "stock_instance_id": 3102,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "timber_003",
+  "order": 2,
+  "stock_instance_id": 3103,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "timber_004",
+  "order": 3,
+  "stock_instance_id": 3104,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "timber_005",
+  "order": 4,
+  "stock_instance_id": 3105,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "timber_006",
+  "order": 5,
+  "stock_instance_id": 3106,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_011",
+  "order": 6,
+  "stock_instance_id": 3107,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_020",
+  "order": 7,
+  "stock_instance_id": 3108,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_033",
+  "order": 8,
+  "stock_instance_id": 3109,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_034",
+  "order": 9,
+  "stock_instance_id": 3110,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_057",
+  "order": 10,
+  "stock_instance_id": 3111,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_086",
+  "order": 11,
+  "stock_instance_id": 3112,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_090",
+  "order": 12,
+  "stock_instance_id": 3113,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_103",
+  "order": 13,
+  "stock_instance_id": 3114,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_104",
+  "order": 14,
+  "stock_instance_id": 3115,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_105",
+  "order": 15,
+  "stock_instance_id": 3116,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_109",
+  "order": 16,
+  "stock_instance_id": 3117,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_125",
+  "order": 17,
+  "stock_instance_id": 3118,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_135",
+  "order": 18,
+  "stock_instance_id": 3119,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_143",
+  "order": 19,
+  "stock_instance_id": 3120,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_167",
+  "order": 20,
+  "stock_instance_id": 3121,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_178",
+  "order": 21,
+  "stock_instance_id": 3122,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_182",
+  "order": 22,
+  "stock_instance_id": 3123,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_196",
+  "order": 23,
+  "stock_instance_id": 3124,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_197",
+  "order": 24,
+  "stock_instance_id": 3125,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_199",
+  "order": 25,
+  "stock_instance_id": 3126,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_203",
+  "order": 26,
+  "stock_instance_id": 3127,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_208",
+  "order": 27,
+  "stock_instance_id": 3128,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_219",
+  "order": 28,
+  "stock_instance_id": 3129,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_222",
+  "order": 29,
+  "stock_instance_id": 3130,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_230",
+  "order": 30,
+  "stock_instance_id": 3131,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_253",
+  "order": 31,
+  "stock_instance_id": 3132,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_267",
+  "order": 32,
+  "stock_instance_id": 3133,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_278",
+  "order": 33,
+  "stock_instance_id": 3134,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_285",
+  "order": 34,
+  "stock_instance_id": 3135,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_286",
+  "order": 35,
+  "stock_instance_id": 3136,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_292",
+  "order": 36,
+  "stock_instance_id": 3137,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_307",
+  "order": 37,
+  "stock_instance_id": 3138,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_316",
+  "order": 38,
+  "stock_instance_id": 3139,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_323",
+  "order": 39,
+  "stock_instance_id": 3140,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_330",
+  "order": 40,
+  "stock_instance_id": 3141,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_331",
+  "order": 41,
+  "stock_instance_id": 3142,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "pine_332",
+  "order": 42,
+  "stock_instance_id": 3143,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_348",
+  "order": 43,
+  "stock_instance_id": 3144,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_350",
+  "order": 44,
+  "stock_instance_id": 3145,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_351",
+  "order": 45,
+  "stock_instance_id": 3146,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "pine_368",
+  "order": 46,
+  "stock_instance_id": 3147,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "pine_374",
+  "order": 47,
+  "stock_instance_id": 3148,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_00",
+  "order": 48,
+  "stock_instance_id": 3149,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_01",
+  "order": 49,
+  "stock_instance_id": 3150,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "edge_pine_02",
+  "order": 50,
+  "stock_instance_id": 3151,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_03",
+  "order": 51,
+  "stock_instance_id": 3152,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_04",
+  "order": 52,
+  "stock_instance_id": 3153,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_05",
+  "order": 53,
+  "stock_instance_id": 3154,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "edge_pine_06",
+  "order": 54,
+  "stock_instance_id": 3155,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_07",
+  "order": 55,
+  "stock_instance_id": 3156,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_08",
+  "order": 56,
+  "stock_instance_id": 3157,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "edge_pine_09",
+  "order": 57,
+  "stock_instance_id": 3158,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_10",
+  "order": 58,
+  "stock_instance_id": 3159,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_11",
+  "order": 59,
+  "stock_instance_id": 3160,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_12",
+  "order": 60,
+  "stock_instance_id": 3161,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "edge_pine_13",
+  "order": 61,
+  "stock_instance_id": 3162,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_14",
+  "order": 62,
+  "stock_instance_id": 3163,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_15",
+  "order": 63,
+  "stock_instance_id": 3164,
+  "tree_contract": "ostravon-pine"
+ },
+ {
+  "id": "edge_pine_16",
+  "order": 64,
+  "stock_instance_id": 3165,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_17",
+  "order": 65,
+  "stock_instance_id": 3166,
+  "tree_contract": "ostravon-pin-eleve"
+ },
+ {
+  "id": "edge_pine_18",
+  "order": 66,
+  "stock_instance_id": 3167,
+  "tree_contract": "ostravon-pin-trapu"
+ },
+ {
+  "id": "edge_pine_19",
+  "order": 67,
+  "stock_instance_id": 3168,
+  "tree_contract": "ostravon-pine"
+ }
+]

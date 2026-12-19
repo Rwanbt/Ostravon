@@ -58,8 +58,10 @@ var _showing_depleted: bool = false
 
 
 func configure(catalog: Catalog, resource_id: String, tool_id: String, capacity: int,
-		regeneration_seconds: float = 0.0, asset_id: String = "") -> Error:
-	var result := deposit.configure(catalog, resource_id, tool_id, capacity, regeneration_seconds)
+		regeneration_seconds: float = 0.0, asset_id: String = "",
+		alternate_tool_id: String = "") -> Error:
+	var result := deposit.configure(catalog, resource_id, tool_id, capacity,
+		regeneration_seconds, alternate_tool_id)
 	if result != OK:
 		return result
 	collision_mask = 0

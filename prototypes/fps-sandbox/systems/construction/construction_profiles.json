@@ -1,0 +1,4732 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "max_snap_distance_m": 1.6,
+    "rotation_step_degrees": 90,
+    "free_rotation_step_degrees": 22.5,
+    "grid_step_m": 1.0,
+    "module_m": 2.0,
+    "max_reach_m": 7.0
+  },
+  "profiles": [
+    {
+      "id": "foundation",
+      "display_name": "Fondation",
+      "role": "foundation",
+      "base_size": [
+        2.0,
+        0.3,
+        2.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": true,
+      "primitive": "box",
+      "color": "#8d877c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 4
+        }
+      ],
+      "build_seconds": 1.0,
+      "health_max": 150,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "anchors": [
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "floor",
+            "workbench",
+            "stair",
+            "foundation"
+          ]
+        },
+        {
+          "id": "sub_nw",
+          "position": [
+            -0.5,
+            0.3,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_sw",
+          "position": [
+            -0.5,
+            0.3,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_ne",
+          "position": [
+            0.5,
+            0.3,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_se",
+          "position": [
+            0.5,
+            0.3,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "wall_n",
+          "position": [
+            0.0,
+            0.3,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -0.93
+            ],
+            [
+              1.0,
+              0.3,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s",
+          "position": [
+            0.0,
+            0.3,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              0.93
+            ],
+            [
+              1.0,
+              0.3,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_e",
+          "position": [
+            0.93,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              0.93,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w",
+          "position": [
+            -0.93,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_n_a",
+          "position": [
+            -0.5,
+            0.3,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -0.93
+            ],
+            [
+              0.0,
+              0.3,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s_a",
+          "position": [
+            -0.5,
+            0.3,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              0.93
+            ],
+            [
+              0.0,
+              0.3,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_n_b",
+          "position": [
+            0.5,
+            0.3,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.3,
+              -0.93
+            ],
+            [
+              1.0,
+              0.3,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s_b",
+          "position": [
+            0.5,
+            0.3,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.3,
+              0.93
+            ],
+            [
+              1.0,
+              0.3,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_a",
+          "position": [
+            0.93,
+            0.3,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              0.93,
+              0.3,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_a",
+          "position": [
+            -0.93,
+            0.3,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.3,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_b",
+          "position": [
+            0.93,
+            0.3,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.3,
+              0.0
+            ],
+            [
+              0.93,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_b",
+          "position": [
+            -0.93,
+            0.3,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.3,
+              0.0
+            ],
+            [
+              -0.93,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "post_nw",
+          "position": [
+            -1.0,
+            0.3,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_n",
+          "position": [
+            0.0,
+            0.3,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_ne",
+          "position": [
+            1.0,
+            0.3,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_w",
+          "position": [
+            -1.0,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_c",
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_e",
+          "position": [
+            1.0,
+            0.3,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_sw",
+          "position": [
+            -1.0,
+            0.3,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_s",
+          "position": [
+            0.0,
+            0.3,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_se",
+          "position": [
+            1.0,
+            0.3,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            0.15,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "foundation"
+          ],
+          "span": [
+            [
+              1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              1.0,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            0.15,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              -1.0,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_pz",
+          "position": [
+            0.0,
+            0.15,
+            1.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              1.0
+            ],
+            [
+              1.0,
+              0.3,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nz",
+          "position": [
+            0.0,
+            0.15,
+            -1.0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "foundation"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.3,
+              -1.0
+            ],
+            [
+              1.0,
+              0.3,
+              -1.0
+            ]
+          ]
+        },
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation"
+          ]
+        }
+      ],
+      "category": "foundations"
+    },
+    {
+      "id": "floor",
+      "display_name": "Plancher",
+      "role": "floor",
+      "base_size": [
+        2.0,
+        0.14,
+        2.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#b58a5d",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 3
+        }
+      ],
+      "build_seconds": 0.75,
+      "health_max": 90,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "workbench",
+            "stair"
+          ]
+        },
+        {
+          "id": "sub_nw",
+          "position": [
+            -0.5,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_sw",
+          "position": [
+            -0.5,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_ne",
+          "position": [
+            0.5,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "sub_se",
+          "position": [
+            0.5,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "small_floor"
+          ]
+        },
+        {
+          "id": "wall_n",
+          "position": [
+            0.0,
+            0.14,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -0.93
+            ],
+            [
+              1.0,
+              0.14,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s",
+          "position": [
+            0.0,
+            0.14,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              0.93
+            ],
+            [
+              1.0,
+              0.14,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_e",
+          "position": [
+            0.93,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              0.93,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w",
+          "position": [
+            -0.93,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_n_a",
+          "position": [
+            -0.5,
+            0.14,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -0.93
+            ],
+            [
+              0.0,
+              0.14,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s_a",
+          "position": [
+            -0.5,
+            0.14,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              0.93
+            ],
+            [
+              0.0,
+              0.14,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_n_b",
+          "position": [
+            0.5,
+            0.14,
+            -0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.14,
+              -0.93
+            ],
+            [
+              1.0,
+              0.14,
+              -0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_s_b",
+          "position": [
+            0.5,
+            0.14,
+            0.93
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.0,
+              0.14,
+              0.93
+            ],
+            [
+              1.0,
+              0.14,
+              0.93
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_a",
+          "position": [
+            0.93,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_a",
+          "position": [
+            -0.93,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -1.0
+            ],
+            [
+              -0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_b",
+          "position": [
+            0.93,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              0.0
+            ],
+            [
+              0.93,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_b",
+          "position": [
+            -0.93,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              0.0
+            ],
+            [
+              -0.93,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "post_nw",
+          "position": [
+            -1.0,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_n",
+          "position": [
+            0.0,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_ne",
+          "position": [
+            1.0,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_w",
+          "position": [
+            -1.0,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_c",
+          "position": [
+            0.0,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_e",
+          "position": [
+            1.0,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_sw",
+          "position": [
+            -1.0,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_s",
+          "position": [
+            0.0,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_se",
+          "position": [
+            1.0,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            0.07,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor",
+            "floor_opening"
+          ],
+          "span": [
+            [
+              1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              1.0,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            0.07,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor",
+            "floor_opening"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              -1.0,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_pz",
+          "position": [
+            0.0,
+            0.07,
+            1.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor",
+            "floor_opening"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              1.0
+            ],
+            [
+              1.0,
+              0.14,
+              1.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nz",
+          "position": [
+            0.0,
+            0.07,
+            -1.0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor",
+            "floor_opening"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.14,
+              -1.0
+            ],
+            [
+              1.0,
+              0.14,
+              -1.0
+            ]
+          ]
+        },
+        {
+          "id": "support_n",
+          "position": [
+            0.0,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_s",
+          "position": [
+            0.0,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_e",
+          "position": [
+            0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_w",
+          "position": [
+            -0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_beam_n",
+          "position": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_s",
+          "position": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_e",
+          "position": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_w",
+          "position": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_nw",
+          "position": [
+            -1.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_ne",
+          "position": [
+            1.0,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_sw",
+          "position": [
+            -1.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_se",
+          "position": [
+            1.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_half_n_w",
+          "position": [
+            -0.5,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_n_e",
+          "position": [
+            0.5,
+            0.0,
+            -0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_s_w",
+          "position": [
+            -0.5,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_s_e",
+          "position": [
+            0.5,
+            0.0,
+            0.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_e_n",
+          "position": [
+            0.93,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_e_s",
+          "position": [
+            0.93,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_w_n",
+          "position": [
+            -0.93,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_half_w_s",
+          "position": [
+            -0.93,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "support_beam_half_n_w",
+          "position": [
+            -0.5,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_n_e",
+          "position": [
+            0.5,
+            0.0,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_s_w",
+          "position": [
+            -0.5,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_s_e",
+          "position": [
+            0.5,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_e_n",
+          "position": [
+            1.0,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_e_s",
+          "position": [
+            1.0,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_w_n",
+          "position": [
+            -1.0,
+            0.0,
+            -0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_half_w_s",
+          "position": [
+            -1.0,
+            0.0,
+            0.5
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_center",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        }
+      ],
+      "category": "floors"
+    },
+    {
+      "id": "small_floor",
+      "display_name": "Petit plancher",
+      "role": "small_floor",
+      "base_size": [
+        1.0,
+        0.14,
+        1.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#c49a6c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 1
+        }
+      ],
+      "build_seconds": 0.5,
+      "health_max": 60,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post",
+            "workbench"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            0.5,
+            0.07,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "small_floor",
+            "floor"
+          ],
+          "span": [
+            [
+              0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              0.5,
+              0.14,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -0.5,
+            0.07,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "small_floor",
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              -0.5,
+              0.14,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "side_pz",
+          "position": [
+            0.0,
+            0.07,
+            0.5
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "small_floor",
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              0.5
+            ],
+            [
+              0.5,
+              0.14,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "side_nz",
+          "position": [
+            0.0,
+            0.07,
+            -0.5
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "small_floor",
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.14,
+              -0.5
+            ],
+            [
+              0.5,
+              0.14,
+              -0.5
+            ]
+          ]
+        },
+        {
+          "id": "wall_n",
+          "position": [
+            0.0,
+            0.14,
+            -0.43
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "wall_s",
+          "position": [
+            0.0,
+            0.14,
+            0.43
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "wall_e",
+          "position": [
+            0.43,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "wall_w",
+          "position": [
+            -0.43,
+            0.14,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            0,
+            0,
+            1
+          ],
+          "accepts": [
+            "half_wall"
+          ]
+        },
+        {
+          "id": "post_nw",
+          "position": [
+            -0.5,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_ne",
+          "position": [
+            0.5,
+            0.14,
+            -0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_sw",
+          "position": [
+            -0.5,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "post_se",
+          "position": [
+            0.5,
+            0.14,
+            0.5
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post"
+          ]
+        }
+      ],
+      "category": "floors"
+    },
+    {
+      "id": "wall",
+      "display_name": "Mur",
+      "role": "wall",
+      "base_size": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#c49a6c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.75,
+      "health_max": 100,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "floor_opening",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "category": "walls"
+    },
+    {
+      "id": "half_wall",
+      "display_name": "Demi-mur",
+      "role": "half_wall",
+      "base_size": [
+        1.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#c49a6c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.75,
+      "health_max": 100,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "small_floor",
+            "floor_opening",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            0.5,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.5,
+              0.0,
+              0.0
+            ],
+            [
+              0.5,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -0.5,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.0,
+              0.0
+            ],
+            [
+              -0.5,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.5,
+              2.5,
+              0.0
+            ],
+            [
+              0.5,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "category": "walls"
+    },
+    {
+      "id": "post",
+      "display_name": "Poteau",
+      "role": "post",
+      "base_size": [
+        0.22,
+        2.5,
+        0.22
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": true,
+      "primitive": "cylinder",
+      "color": "#9b6b43",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.5,
+      "health_max": 100,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "small_floor",
+            "post"
+          ]
+        },
+        {
+          "id": "top",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "post",
+            "floor"
+          ]
+        },
+        {
+          "id": "beam_px",
+          "position": [
+            0.0,
+            2.39,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "beam_nx",
+          "position": [
+            0.0,
+            2.39,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "beam_pz",
+          "position": [
+            0.0,
+            2.39,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "beam_nz",
+          "position": [
+            0.0,
+            2.39,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        }
+      ],
+      "category": "structure"
+    },
+    {
+      "id": "beam_1m",
+      "display_name": "Poutre 1 m",
+      "role": "beam",
+      "base_size": [
+        1.0,
+        0.22,
+        0.22
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#a97b4f",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.5,
+      "health_max": 80,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "end_a",
+          "position": [
+            -0.5,
+            0.11,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "post",
+            "beam"
+          ]
+        },
+        {
+          "id": "end_b",
+          "position": [
+            0.5,
+            0.11,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "post",
+            "beam"
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.22,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -0.5,
+              0.22,
+              0.0
+            ],
+            [
+              0.5,
+              0.22,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "category": "structure"
+    },
+    {
+      "id": "beam_2m",
+      "display_name": "Poutre 2 m",
+      "role": "beam",
+      "base_size": [
+        2.0,
+        0.22,
+        0.22
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#a97b4f",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.5,
+      "health_max": 80,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "end_a",
+          "position": [
+            -1.0,
+            0.11,
+            0.0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "post",
+            "beam"
+          ]
+        },
+        {
+          "id": "end_b",
+          "position": [
+            1.0,
+            0.11,
+            0.0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tangent": [
+            0,
+            1,
+            0
+          ],
+          "accepts": [
+            "post",
+            "beam"
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            0.22,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.22,
+              0.0
+            ],
+            [
+              1.0,
+              0.22,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "category": "structure"
+    },
+    {
+      "id": "workbench",
+      "display_name": "Établi rudimentaire",
+      "role": "workbench",
+      "base_size": [
+        1.4,
+        0.85,
+        0.7
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": true,
+      "primitive": "box",
+      "model": "res://assets/objects/ostravon-workbench-primitive-v01.glb",
+      "color": "#8b623f",
+      "requirements": [
+        {
+          "item_id": "primitive_bench",
+          "quantity": 1
+        }
+      ],
+      "build_seconds": 4.0,
+      "health_max": 120,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 1.0,
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tangent": [
+            1,
+            0,
+            0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "small_floor"
+          ]
+        }
+      ],
+      "category": "furniture"
+    },
+    {
+      "id": "door_frame",
+      "display_name": "Encadrement de porte",
+      "role": "door_frame",
+      "category": "openings",
+      "base_size": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#b08a60",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 3
+        }
+      ],
+      "build_seconds": 0.9,
+      "health_max": 90,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "opening": {
+        "width": 0.9,
+        "height": 2.1,
+        "sill": 0.0
+      },
+      "collision_boxes": [
+        {
+          "center": [
+            -0.725,
+            1.25,
+            0.0
+          ],
+          "size": [
+            0.55,
+            2.5,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.725,
+            1.25,
+            0.0
+          ],
+          "size": [
+            0.55,
+            2.5,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            2.3,
+            0.0
+          ],
+          "size": [
+            0.9,
+            0.4,
+            0.14
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "floor_opening",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window_wall",
+      "display_name": "Mur fenêtre",
+      "role": "window_wall",
+      "category": "openings",
+      "base_size": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#b59065",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 3
+        }
+      ],
+      "build_seconds": 0.9,
+      "health_max": 100,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "opening": {
+        "width": 1.0,
+        "height": 1.0,
+        "sill": 0.9
+      },
+      "collision_boxes": [
+        {
+          "center": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "size": [
+            2.0,
+            0.9,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            2.2,
+            0.0
+          ],
+          "size": [
+            2.0,
+            0.6,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            -0.75,
+            1.4,
+            0.0
+          ],
+          "size": [
+            0.5,
+            1.0,
+            0.14
+          ]
+        },
+        {
+          "center": [
+            0.75,
+            1.4,
+            0.0
+          ],
+          "size": [
+            0.5,
+            1.0,
+            0.14
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor",
+            "floor_opening",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "side_px",
+          "position": [
+            1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "side_nx",
+          "position": [
+            -1.0,
+            1.25,
+            0.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "top_center",
+          "position": [
+            0.0,
+            2.5,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -1.0,
+              2.5,
+              0.0
+            ],
+            [
+              1.0,
+              2.5,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "display_name": "Escalier provisoire",
+      "role": "stair",
+      "category": "access",
+      "base_size": [
+        2.0,
+        2.64,
+        4.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#987657",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 4
+        }
+      ],
+      "build_seconds": 1.0,
+      "health_max": 90,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "collision_boxes": [
+        {
+          "center": [
+            0.0,
+            0.11,
+            -1.8333333333333333
+          ],
+          "size": [
+            1.6,
+            0.22,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.22,
+            -1.5
+          ],
+          "size": [
+            1.6,
+            0.44,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.33,
+            -1.1666666666666667
+          ],
+          "size": [
+            1.6,
+            0.66,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.44,
+            -0.8333333333333335
+          ],
+          "size": [
+            1.6,
+            0.88,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.55,
+            -0.5
+          ],
+          "size": [
+            1.6,
+            1.1,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.66,
+            -0.16666666666666674
+          ],
+          "size": [
+            1.6,
+            1.32,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.77,
+            0.16666666666666652
+          ],
+          "size": [
+            1.6,
+            1.54,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.88,
+            0.5
+          ],
+          "size": [
+            1.6,
+            1.76,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.99,
+            0.833333333333333
+          ],
+          "size": [
+            1.6,
+            1.98,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.1,
+            1.1666666666666665
+          ],
+          "size": [
+            1.6,
+            2.2,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.21,
+            1.5
+          ],
+          "size": [
+            1.6,
+            2.42,
+            0.3333333333333333
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            1.32,
+            1.833333333333333
+          ],
+          "size": [
+            1.6,
+            2.64,
+            0.3333333333333333
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "foundation",
+            "floor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "floor_opening",
+      "display_name": "Ouverture de plancher",
+      "role": "floor_opening",
+      "category": "floors",
+      "base_size": [
+        2.0,
+        0.14,
+        4.0
+      ],
+      "origin": "bottom_center",
+      "ground_allowed": false,
+      "primitive": "box",
+      "color": "#a9825c",
+      "requirements": [
+        {
+          "item_id": "lab_wood",
+          "quantity": 2
+        }
+      ],
+      "build_seconds": 0.6,
+      "health_max": 70,
+      "rotation_step_degrees": 90,
+      "grid_step_m": 2.0,
+      "collision_boxes": [
+        {
+          "center": [
+            -0.975,
+            0.07,
+            0.0
+          ],
+          "size": [
+            0.05,
+            0.14,
+            4.0
+          ]
+        },
+        {
+          "center": [
+            0.975,
+            0.07,
+            0.0
+          ],
+          "size": [
+            0.05,
+            0.14,
+            4.0
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "base",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "floor"
+          ]
+        },
+        {
+          "id": "support_n",
+          "position": [
+            0.0,
+            0.0,
+            -1.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_s",
+          "position": [
+            0.0,
+            0.0,
+            1.93
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_e",
+          "position": [
+            0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_w",
+          "position": [
+            -0.93,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ]
+        },
+        {
+          "id": "support_beam_n",
+          "position": [
+            0.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_s",
+          "position": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_e",
+          "position": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_beam_w",
+          "position": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "beam"
+          ]
+        },
+        {
+          "id": "support_post_nw",
+          "position": [
+            -1.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_ne",
+          "position": [
+            1.0,
+            0.0,
+            -2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_sw",
+          "position": [
+            -1.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_se",
+          "position": [
+            1.0,
+            0.0,
+            2.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "support_post_center",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "accepts": [
+            "post"
+          ]
+        },
+        {
+          "id": "side_px_n",
+          "position": [
+            1.0,
+            0.07,
+            -1.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_px_s",
+          "position": [
+            1.0,
+            0.07,
+            1.0
+          ],
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_nx_n",
+          "position": [
+            -1.0,
+            0.07,
+            -1.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "side_nx_s",
+          "position": [
+            -1.0,
+            0.07,
+            1.0
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "accepts": [
+            "floor",
+            "small_floor"
+          ]
+        },
+        {
+          "id": "wall_w_n",
+          "position": [
+            -0.93,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              -2.0
+            ],
+            [
+              -0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_w_s",
+          "position": [
+            -0.93,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              -0.93,
+              0.14,
+              0.0
+            ],
+            [
+              -0.93,
+              0.14,
+              2.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_n",
+          "position": [
+            0.93,
+            0.14,
+            -1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              -2.0
+            ],
+            [
+              0.93,
+              0.14,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "wall_e_s",
+          "position": [
+            0.93,
+            0.14,
+            1.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "accepts": [
+            "wall",
+            "half_wall",
+            "door_frame",
+            "window_wall"
+          ],
+          "span": [
+            [
+              0.93,
+              0.14,
+              0.0
+            ],
+            [
+              0.93,
+              0.14,
+              2.0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

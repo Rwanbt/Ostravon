@@ -1,0 +1,121 @@
+{
+  "sources_root": "@library/sources/polyhaven",
+  "runtime_root": "@library/runtime",
+  "packs": [
+    {
+      "name": "ferns",
+      "category": "foliage",
+      "sources": ["fern_02"],
+      "outputs": [
+        {"mesh": "fern_a", "source_object": "fern_02_a", "max_tris": 700, "lod": 0, "ground_pivot": true},
+        {"mesh": "fern_b", "source_object": "fern_02_b", "max_tris": 1500, "lod": 0, "ground_pivot": true},
+        {"mesh": "fern_c", "source_object": "fern_02_c", "max_tris": 1400, "lod": 0, "ground_pivot": true},
+        {"mesh": "fern_d", "source_object": "fern_02_d", "max_tris": 720, "lod": 0, "ground_pivot": true}
+      ]
+    },
+    {
+      "name": "undergrowth",
+      "category": "foliage",
+      "sources": ["grass_medium_01", "shrub_01", "nettle_plant", "moss_01"],
+      "outputs": [
+        {"source": "grass_medium_01", "mesh": "grass_large_a", "source_object": "grass_medium_01_large_a_LOD0", "max_tris": 1400, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_large_b", "source_object": "grass_medium_01_large_b_LOD0", "max_tris": 1300, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_mid_a", "source_object": "grass_medium_01_mid_a_LOD0", "max_tris": 900, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_mid_b", "source_object": "grass_medium_01_mid_b_LOD0", "max_tris": 700, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_tall_a", "source_object": "grass_medium_01_tall_a_LOD0", "max_tris": 400, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_tall_b", "source_object": "grass_medium_01_tall_b_LOD0", "max_tris": 400, "lod": 0, "ground_pivot": true},
+        {"source": "grass_medium_01", "mesh": "grass_tall_c", "source_object": "grass_medium_01_tall_c_LOD0", "max_tris": 400, "lod": 0, "ground_pivot": true},
+        {"source": "nettle_plant", "mesh": "nettle_tall_a", "source_object": "nettle_plant_tall_a_LOD0", "max_tris": 1300, "lod": 0, "ground_pivot": true},
+        {"source": "nettle_plant", "mesh": "nettle_medium_a", "source_object": "nettle_plant_medium_a_LOD0", "max_tris": 1100, "lod": 0, "ground_pivot": true},
+        {"source": "moss_01", "mesh": "moss_tall_a", "source_object": "moss_01_tall_a_LOD0", "max_tris": 24, "lod": 0, "ground_pivot": true},
+        {"source": "moss_01", "mesh": "moss_b", "source_object": "moss_01_b_LOD0", "max_tris": 16, "lod": 0, "ground_pivot": true}
+      ]
+    },
+    {
+      "name": "rocks",
+      "category": "rocks",
+      "sources": ["rock_moss_set_01", "rock_face_02", "boulder_01", "rock_07", "rock_09"],
+      "outputs": [
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_01", "source_object": "rock_moss_set_01_rock01", "max_tris": 3200, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_02", "source_object": "rock_moss_set_01_rock02", "max_tris": 3200, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_03", "source_object": "rock_moss_set_01_rock03", "max_tris": 2000, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_04", "source_object": "rock_moss_set_01_rock04", "max_tris": 2600, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_05", "source_object": "rock_moss_set_01_rock05", "max_tris": 3400, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_moss_set_01", "mesh": "rock_moss_06", "source_object": "rock_moss_set_01_rock06", "max_tris": 2400, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_face_02", "mesh": "rock_face_02", "source_object": "rock_face_02", "max_tris": 4500, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "boulder_01", "mesh": "boulder_01", "source_object": "boulder_01", "max_tris": 3800, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "rock_07", "mesh": "rock_07", "source_object": "rock_07", "max_tris": 1600, "lod": 0, "ground_pivot": true},
+        {"source": "rock_09", "mesh": "rock_09", "source_object": "rock_09_LOD0", "max_tris": 1200, "lod": 0, "ground_pivot": true}
+      ]
+    },
+    {
+      "name": "deadwood",
+      "category": "deadwood",
+      "sources": ["dead_tree_trunk", "dead_tree_trunk_02", "dry_branches_medium_01"],
+      "outputs": [
+        {"source": "dead_tree_trunk", "mesh": "dead_trunk_thin", "source_object": "dead_tree_trunk", "max_tris": 3200, "lod": 0, "ground_pivot": false, "auto_collision_box": true},
+        {"source": "dead_tree_trunk_02", "mesh": "dead_trunk_thick", "source_object": "dead_tree_trunk_02", "max_tris": 4200, "lod": 0, "ground_pivot": true, "auto_collision_box": true},
+        {"source": "dry_branches_medium_01", "mesh": "dead_branch_a", "source_object": "dry_branches_medium_01_a", "max_tris": 1400, "lod": 0, "ground_pivot": true},
+        {"source": "dry_branches_medium_01", "mesh": "dead_branch_b", "source_object": "dry_branches_medium_01_b", "max_tris": 1200, "lod": 0, "ground_pivot": true},
+        {"source": "dry_branches_medium_01", "mesh": "dead_branch_c", "source_object": "dry_branches_medium_01_c", "max_tris": 1200, "lod": 0, "ground_pivot": true}
+      ]
+    },
+    {
+      "name": "barrel",
+      "category": "props",
+      "sources": ["barrel_03"],
+      "outputs": [
+        {"mesh": "barrel_03", "source_object": "barrel_03", "max_tris": 1500, "lod": 0, "ground_pivot": true, "auto_collision_box": true}
+      ]
+    },
+    {
+      "name": "pipes",
+      "category": "props",
+      "sources": ["modular_industrial_pipes_01"],
+      "outputs": [
+        {"mesh": "ref_pipe_straight", "source_object": "modular_industrial_pipes_01_pipe02", "max_tris": 700, "lod": 0, "ground_pivot": false},
+        {"mesh": "ref_pipe_elbow", "source_object": "modular_industrial_pipes_01_pipe03", "max_tris": 1000, "lod": 0, "ground_pivot": false},
+        {"mesh": "ref_pipe_bend", "source_object": "modular_industrial_pipes_01_pipe04", "max_tris": 900, "lod": 0, "ground_pivot": false},
+        {"mesh": "ref_pipe_branch", "source_object": "modular_industrial_pipes_01_pipe05", "max_tris": 1000, "lod": 0, "ground_pivot": false},
+        {"mesh": "ref_pipe_valve", "source_object": "modular_industrial_pipes_01_pipe08", "max_tris": 1600, "lod": 0, "ground_pivot": false}
+      ]
+    },
+    {
+      "name": "young_trees",
+      "category": "trees",
+      "sources": ["fir_sapling_medium", "tree_small_02"],
+      "outputs": [
+        {"source": "fir_sapling_medium", "mesh": "fir_young_a_lod0", "source_object": "fir_sapling_medium_a_LOD0", "max_tris": 9000, "lod": 0, "ground_pivot": true, "collision_box": [0.26, 0.26, 2.2], "collision_center": [0, 0, 1.1]},
+        {"source": "fir_sapling_medium", "mesh": "fir_young_a_lod1", "source_object": "fir_sapling_medium_a_LOD0", "max_tris": 2200, "lod": 1, "ground_pivot": true, "collision_box": [0.26, 0.26, 2.2], "collision_center": [0, 0, 1.1]},
+        {"source": "fir_sapling_medium", "mesh": "fir_young_b_lod0", "source_object": "fir_sapling_medium_b_LOD0", "max_tris": 7500, "lod": 0, "ground_pivot": true, "collision_box": [0.24, 0.24, 2.0], "collision_center": [0, 0, 1.0]},
+        {"source": "fir_sapling_medium", "mesh": "fir_young_b_lod1", "source_object": "fir_sapling_medium_b_LOD0", "max_tris": 1900, "lod": 1, "ground_pivot": true, "collision_box": [0.24, 0.24, 2.0], "collision_center": [0, 0, 1.0]},
+        {"source": "fir_sapling_medium", "mesh": "fir_young_c_lod0", "source_object": "fir_sapling_medium_c_LOD0", "max_tris": 7500, "lod": 0, "ground_pivot": true, "collision_box": [0.22, 0.22, 1.8], "collision_center": [0, 0, 0.9]},
+        {"source": "fir_sapling_medium", "mesh": "fir_young_c_lod1", "source_object": "fir_sapling_medium_c_LOD0", "max_tris": 1800, "lod": 1, "ground_pivot": true, "collision_box": [0.22, 0.22, 1.8], "collision_center": [0, 0, 0.9]},
+        {"source": "tree_small_02", "mesh": "birch_young_lod0", "source_object": "tree_small_02_LOD0", "max_tris": 11000, "lod": 0, "ground_pivot": true, "collision_box": [0.2, 0.2, 1.8], "collision_center": [0, 0, 0.9]},
+        {"source": "tree_small_02", "mesh": "birch_young_lod1", "source_object": "tree_small_02_LOD0", "max_tris": 2600, "lod": 1, "ground_pivot": true, "collision_box": [0.2, 0.2, 1.8], "collision_center": [0, 0, 0.9]}
+      ]
+    },
+    {
+      "name": "birch_young",
+      "category": "trees",
+      "sources": ["tree_small_02"],
+      "outputs": [
+        {"mesh": "birch_young_lod0", "source_object": "tree_small_02_LOD0", "max_tris": 11000, "lod": 0, "ground_pivot": true, "collision_box": [0.2, 1.8, 0.2], "collision_center": [0, 0.9, 0]},
+        {"mesh": "birch_young_lod1", "source_object": "tree_small_02_LOD0", "max_tris": 2600, "lod": 1, "ground_pivot": true, "collision_box": [0.2, 1.8, 0.2], "collision_center": [0, 0.9, 0]}
+      ]
+    },
+    {
+      "name": "firs",
+      "category": "trees",
+      "sources": ["fir_tree_01"],
+      "outputs": [
+        {"mesh": "fir_a_lod0", "source_object": "fir_tree_01_a_LOD0", "max_tris": 14000, "lod": 0, "ground_pivot": true, "collision_box": [0.58, 0.58, 3.0], "collision_center": [0, 0, 1.5]},
+        {"mesh": "fir_a_lod1", "source_object": "fir_tree_01_a_LOD0", "max_tris": 3000, "lod": 1, "ground_pivot": true, "collision_box": [0.58, 0.58, 3.0], "collision_center": [0, 0, 1.5]},
+        {"mesh": "fir_b_lod0", "source_object": "fir_tree_01_b_LOD0", "max_tris": 12000, "lod": 0, "ground_pivot": true, "collision_box": [0.5, 0.5, 2.8], "collision_center": [0, 0, 1.4]},
+        {"mesh": "fir_b_lod1", "source_object": "fir_tree_01_b_LOD0", "max_tris": 2800, "lod": 1, "ground_pivot": true, "collision_box": [0.5, 0.5, 2.8], "collision_center": [0, 0, 1.4]},
+        {"mesh": "fir_c_lod0", "source_object": "fir_tree_01_c_LOD0", "max_tris": 14000, "lod": 0, "ground_pivot": true, "collision_box": [0.5, 0.5, 2.8], "collision_center": [0, 0, 1.4]},
+        {"mesh": "fir_c_lod1", "source_object": "fir_tree_01_c_LOD0", "max_tris": 3000, "lod": 1, "ground_pivot": true, "collision_box": [0.5, 0.5, 2.8], "collision_center": [0, 0, 1.4]}
+      ]
+    }
+  ]
+}

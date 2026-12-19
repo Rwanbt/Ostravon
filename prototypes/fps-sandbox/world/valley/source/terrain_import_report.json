@@ -1,0 +1,46 @@
+{
+  "expected_height_max": 381.585412375067,
+  "expected_height_min": 15.0453955901427,
+  "import_images": "<null>",
+  "max_error_non_barrage": 0.171,
+  "origin": [
+    -1024.0,
+    -1024.0
+  ],
+  "region_size": 512,
+  "reloaded_region_count": 16,
+  "save_directory": "<null>",
+  "sites": {
+    "Barrage": {
+      "actual": 82.057,
+      "error": 52.943,
+      "expected": 135.0
+    },
+    "Carriere": {
+      "actual": 68.171,
+      "error": 0.171,
+      "expected": 68.0
+    },
+    "Refuge": {
+      "actual": 68.0,
+      "error": 0.0,
+      "expected": 68.0
+    },
+    "Relais": {
+      "actual": 253.904,
+      "error": 0.096,
+      "expected": 254.0
+    },
+    "Scierie": {
+      "actual": 65.058,
+      "error": 0.058,
+      "expected": 65.0
+    },
+    "Vallon": {
+      "actual": 51.069,
+      "error": 0.069,
+      "expected": 51.0
+    }
+  },
+  "vertex_spacing": 1.0
+}

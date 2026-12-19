@@ -25,6 +25,7 @@ const HINGE_RELEASE_ANGLE := 0.32
 const HINGE_TIMEOUT := 1.15
 const STOCK_ID := "lab_wood"
 const REQUIRED_TOOL := "lab_axe"
+const SIGHT_MASK := ConstructionLayers.WORLD | ConstructionLayers.CONSTRUCTIONS
 # The primitive axe is a distinct catalogue item, but it drives the same felling
 # rules: one tool family, one timber contract.
 const PRIMITIVE_TOOL := "primitive_axe"
@@ -242,7 +243,7 @@ func _tolerant_impact() -> Dictionary:
 		return {}
 	var axis := Vector2(_standing.global_position.x, _standing.global_position.z)
 	var along := (axis - Vector2(origin.x, origin.z)).dot(flat) / flat.length_squared()
-	if along < 0.0 or along > Harvest.REACH_METERS:
+	if along < 0.0:
 		return {}
 	var closest := Vector2(origin.x, origin.z) + flat * along
 	var lateral := axis.distance_to(closest)
@@ -260,7 +261,7 @@ func _tolerant_impact() -> Dictionary:
 	var target := Vector3(axis.x, height, axis.y)
 	if not radial.is_zero_approx():
 		target += Vector3(radial.x, 0.0, radial.y) * (radius * 0.5)
-	var query := PhysicsRayQueryParameters3D.create(eye, target, 1, [_actor])
+	var query := PhysicsRayQueryParameters3D.create(eye, target, SIGHT_MASK, [_actor])
 	var block := get_world_3d().direct_space_state.intersect_ray(query)
 	if block.is_empty() or block.get("collider") != _standing:
 		return {}

@@ -8,11 +8,16 @@ extends "res://labs/harvesting_lab/mining_lab.gd"
 # that the parent builds in _ready(); the placements themselves stay in the
 # versioned manifest, like the deposits.
 
+const ForestEdge = preload("res://labs/world_lab_v02/forest_edge.gd")
+const Vs01Environment = preload("res://labs/world_lab_v02/vs01_environment.gd")
+const OpeningRegion = preload("res://labs/world_lab_v02/first_playable_region.gd")
 const PvpBlockout = preload("res://labs/world_lab_v02/pvp_blockout.gd")
 const Timber = preload("res://systems/harvesting/physical_timber.gd")
 const Vegetation = preload("res://labs/world_lab_v02/vegetation_builder.gd")
 const MerchantShop = preload("res://systems/merchant/merchant_shop.gd")
 const MerchantBook = preload("res://systems/merchant/merchant_catalog.gd")
+const FirstPlayableConstructionScript = preload("res://systems/construction/first_playable_construction.gd")
+const Forage = preload("res://systems/primitive/forage_node.gd")
 
 const AXE_ID := "lab_axe"
 const PRIMITIVE_AXE_ID := "primitive_axe"
@@ -31,8 +36,17 @@ const MERCHANT_REFUGE_YAW := -PI / 2.0
 # Mining deposits and timber logs must never share an instance id: the bag
 # refuses duplicates. Trees start at 3101, away from the mining demo ids.
 const FIRST_STOCK_INSTANCE_ID := 3101
+# Ground pieces hide the procedural cover under their footprint, including a
+# small margin so no frond clips through a wall base.
+const COVER_ROLES: Array[String] = ["foundation", "floor", "small_floor", "wall",
+	"half_wall", "window_wall", "door_frame", "post", "stair", "workbench",
+	"floor_opening"]
+const COVER_MARGIN := 0.22
 
 var _metrics: Label
+var _floor_cover: Node3D
+var _vs01_cover: Node3D
+var _cover_revision := -1
 var _metrics_elapsed := 0.0
 var _metrics_frames := 0
 var _harvestable_total := 0
@@ -51,9 +65,11 @@ var network_ready := false
 
 var _profile: SurvivalProfile
 var _recipes: RecipeCatalog
+var _opening_hint_pending := false
 var _primitive: PrimitiveSurvival
 var _crafting: CraftingPanel
 var _merchant: MerchantShop
+var _construction: FirstPlayableConstructionScript
 
 
 @onready var _world_metrics: Label = $Hud/Metrics
@@ -78,7 +94,7 @@ func _ready() -> void:
 	if not _ready_for_input:
 		return
 	var inventory := $MiningInventory as InventoryOverlay
-	inventory.delegate_tool_strike(_strike_tool_id())
+	inventory.delegate_tool_strike(_strike_tool_id(), _alternate_pickaxe_id())
 	inventory.delegate_forestry_pickup(_pickup_timber)
 	_wood_diagnostic = "--diagnose-wood" in OS.get_cmdline_user_args()
 	_bind_terrain()
@@ -86,14 +102,41 @@ func _ready() -> void:
 		_status.text = "Initialisation des arbres impossible."
 		return
 	_build_vegetation()
-	_build_pvp_blockout()
+	if _profile == null or not OpeningRegion.enabled():
+		_build_pvp_blockout()
 	_metrics = _world_metrics
 	var merchant_ready := _setup_merchant(inventory)
 	var primitive_ready := _setup_primitive()
+	var construction_ready := _setup_first_playable_construction()
 	inventory.delegate_context_interaction(_context_interact)
-	_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables%s%s." \
-		% [_harvestable_total, _tree_total, ", comptoir prêt" if merchant_ready else "",
-			", départ primitif" if primitive_ready else ""]
+	if _profile != null:
+		_status.text = "Récoltez, fabriquez et construisez votre premier abri."
+	else:
+		_status.text = "World Lab V0.2 — Terrain3D — %d gisements, %d arbres récoltables%s%s." \
+			% [_harvestable_total, _tree_total, ", comptoir prêt" if merchant_ready else "",
+				", départ primitif" if primitive_ready else ""]
+	if construction_ready:
+		_wood_trace("First Playable construction ready")
+	if primitive_ready and construction_ready and merchant_ready and OpeningRegion.enabled():
+		if ForestEdge.enabled():
+			ForestEdge.lighting($WorldEnvironment, $Sun, $Fill)
+			var floor_cover := Node3D.new()
+			floor_cover.name = "ForestFloor"
+			add_child(floor_cover)
+			ForestEdge.grow(floor_cover, $Spawn.global_position,
+				Callable($Terrain3D.get("data"), "get_height"), _forest_placements())
+			_floor_cover = floor_cover
+		OpeningRegion.dress($Refuge, $Resources, _primitive)
+		OpeningRegion.verge(self, $Spawn.global_position, Callable($Terrain3D.get("data"), "get_height"))
+		if ForestEdge.enabled():
+			_vs01_cover = Vs01Environment.new().apply(self)
+			for layer: Node in [_vs01_cover, $Vs01Rocks]:
+				for field: Node in layer.get_children():
+					if field is MultiMeshInstance3D and field.has_meta("ground_item"):
+						_primitive.register_ground_field(field)
+		_instructions.hide()
+		_status.text = ""
+		_opening_hint_pending = true
 
 
 # The profile must be known before the inventory overlay seeds its bag, so this
@@ -142,6 +185,10 @@ func _strike_tool_id() -> String:
 	return PRIMITIVE_AXE_ID if _profile != null else AXE_ID
 
 
+func _alternate_pickaxe_id() -> String:
+	return PRIMITIVE_PICKAXE_ID if _profile != null else ""
+
+
 func _has_axe() -> bool:
 	if _equipment == null:
 		return false
@@ -161,28 +208,72 @@ func _setup_primitive() -> bool:
 		push_error("Primitive survival initialization failed")
 		survival.queue_free()
 		return false
+	if OpeningRegion.enabled():
+		survival.opening_points = OpeningRegion.POINTS
 	survival.populate($Spawn.global_transform)
 	var panel := CraftingPanel.new()
 	panel.name = "CraftingPanel"
 	add_child(panel)
 	var pause := get_node_or_null("PauseMenu") as PauseMenu
 	if panel.configure(_local_input, pause, _world, _catalog, _recipes, _bag,
-			survival.craft, survival.can_craft) != OK:
+			survival.craft, survival.can_craft, _crafting_station_available) != OK:
 		push_error("Crafting panel initialization failed")
 		panel.queue_free()
 		survival.queue_free()
 		return false
 	_primitive = survival
 	_crafting = panel
-	_instructions.text = "Mains nues : clic gauche pour cueillir un buisson, E pour les plantes à fibres et les branches au sol, K pour fabriquer."
+	_instructions.text = "Tab sac · 1–9 équiper · Clic gauche frapper · E interagir · K fabriquer · B construire · F2 vue · 0 ranger · Échap pause"
 	return true
 
 
-# One context handler for E: the primitive patch first, then the merchant.
+func _setup_first_playable_construction() -> bool:
+	if _profile == null:
+		return false
+	var construction := FirstPlayableConstructionScript.new()
+	construction.name = "FirstPlayableConstruction"
+	add_child(construction)
+	if construction.configure(_player, _local_input, _bag, _catalog, _equipment,
+			_status, $Hud) != OK:
+		push_error("First Playable construction initialization failed")
+		construction.queue_free()
+		return false
+	_construction = construction
+	if _primitive != null:
+		_primitive.configure_station_handler(_bench_station_available)
+	# Keep every existing mask bit and let placed pieces collide with the player.
+	_player.collision_mask |= ConstructionLayers.CONSTRUCTIONS
+	_metrics = null
+	_world_metrics.hide()
+	var sign := get_node_or_null("WorldLabSign") as Node3D
+	if sign != null:
+		sign.hide()
+	return true
+
+
+func _bench_station_available() -> bool:
+	return _construction != null and _construction.has_nearby_workbench()
+
+
+func _crafting_station_available(station: String) -> bool:
+	if station == RecipeCatalog.STATION_BENCH:
+		return _bench_station_available()
+	return station == RecipeCatalog.STATION_HANDS
+
+
+# One context handler for E: primitive forage, placed workbench, then merchant.
 func _context_interact() -> bool:
 	if _primitive != null and _primitive.context_interact():
 		return true
-	return _merchant != null and _merchant.try_interact()
+	if _construction != null and _construction.is_workbench_aimed():
+		if _crafting == null:
+			return false
+		if not _crafting.is_open():
+			_crafting.open()
+		return _crafting.is_open()
+	if _merchant != null and _merchant.try_interact():
+		return true
+	return _vs01_cover != null and _primitive.collect_ground()
 
 
 func _ready_network_map() -> void:
@@ -265,7 +356,8 @@ func _build_vegetation() -> void:
 	var vegetation := Node3D.new()
 	vegetation.name = "Vegetation"
 	add_child(vegetation)
-	Vegetation.new().populate(vegetation, _manifest_placements())
+	var tiled := not _network_mode and _profile != null and ForestEdge.enabled()
+	Vegetation.new().populate(vegetation, _manifest_placements(), tiled)
 
 
 # Terrain3D only builds its clipmap LODs and its full-game collision around a
@@ -292,7 +384,7 @@ func _spawn_deposits() -> bool:
 		var node := ResourceNode.new()
 		node.name = str(placement["id"])
 		if node.configure(_catalog, str(placement["resource"]), PICKAXE_ID,
-				int(placement["capacity"]), 0.0, str(placement["asset"])) != OK:
+				int(placement["capacity"]), 0.0, str(placement["asset"]), _alternate_pickaxe_id()) != OK:
 			node.free()
 			return false
 		$Resources.add_child(node)
@@ -306,8 +398,16 @@ func _spawn_deposits() -> bool:
 
 # PhysicalTimber owns its own geometry, damage grid, falling body and log
 # recovery; the manifest only gives it a place and an identity.
+func _forest_placements() -> Array:
+	var rows := _manifest_placements()
+	if not rows.is_empty() and not _network_mode and _profile != null and ForestEdge.enabled():
+		if not ForestEdge.add_trees(rows, $Spawn.position, Callable($Terrain3D.get("data"), "get_height")):
+			return []
+	return rows
+
+
 func _spawn_timber() -> bool:
-	var placements: Array = _manifest_placements()
+	var placements: Array = _forest_placements()
 	if placements.is_empty():
 		return false
 	var index := 0
@@ -321,6 +421,12 @@ func _spawn_timber() -> bool:
 			tree.free()
 			return false
 		tree.stock_instance_id = FIRST_STOCK_INSTANCE_ID + index
+		# A converted decorative pine must not keep its old static trunk collider.
+		var stale_collision := get_node_or_null(
+			"TreeCollisions/%sShape" % str(placement["id"]))
+		if stale_collision != null:
+			stale_collision.get_parent().remove_child(stale_collision)
+			stale_collision.queue_free()
 		$Resources.add_child(tree)
 		tree.position = _vector(placement["position"])
 		tree.rotation_degrees.y = float(placement["rotation_y_deg"])
@@ -335,12 +441,23 @@ func _spawn_timber() -> bool:
 
 
 func _prompt_text() -> String:
+	if _construction != null and _construction.is_active():
+		return _construction.prompt_text()
+	if _construction != null and _construction.is_workbench_aimed():
+		return "Établi rudimentaire — E pour fabriquer"
 	var hit := _world.tool_hit(REACH_METERS)
+	var patch := _forage_for_hit(hit)
+	if patch != null:
+		return patch.prompt_text()
 	var bush := _bush_for_hit(hit)
 	if bush != null:
 		return bush.prompt_text()
 	var tree := _tree_for_hit(hit)
 	if tree == null:
+		if _vs01_cover != null:
+			var prompt := _primitive.ground_prompt()
+			if not prompt.is_empty():
+				return InputBindings.format_prompt(prompt)
 		return super._prompt_text()
 	if tree.is_log_hit(hit):
 		return "%s — E pour récupérer la grume" % tree.display_name
@@ -391,6 +508,15 @@ func _bush_for_hit(hit: Dictionary) -> WoodyBush:
 	return null
 
 
+func _forage_for_hit(hit: Dictionary) -> Forage:
+	var node := hit.get("collider") as Node
+	while node != null:
+		if node is Forage:
+			return node as Forage
+		node = node.get_parent()
+	return null
+
+
 func _manifest_placements() -> Array:
 	var text := FileAccess.get_file_as_string(MANIFEST_PATH)
 	if text.is_empty():
@@ -399,7 +525,11 @@ func _manifest_placements() -> Array:
 	if not parsed is Dictionary:
 		return []
 	var placements: Variant = (parsed as Dictionary).get("placements", [])
-	return placements if placements is Array else []
+	if not placements is Array:
+		return []
+	if _profile != null and not _network_mode:
+		return preload("res://labs/world_lab_v02/first_playable_timber.gd").prepare(placements)
+	return placements
 
 
 func _vector(value: Variant) -> Vector3:
@@ -524,7 +654,46 @@ func _wood_trace(message: String) -> void:
 		print("[World Lab wood] ", message)
 
 
+func _sync_floor_cover() -> void:
+	if _floor_cover == null or _construction == null:
+		return
+	var revision := _construction.state().revision
+	if revision == _cover_revision:
+		return
+	_cover_revision = revision
+	var footprints := _cover_footprints()
+	ForestEdge.reconcile_cover(_floor_cover, footprints)
+	if _vs01_cover != null:
+		ForestEdge.reconcile_cover(_vs01_cover, footprints)
+		ForestEdge.reconcile_cover($Vs01Rocks, footprints)
+
+
+func _cover_footprints() -> Array:
+	var footprints: Array = []
+	for piece: Dictionary in _construction.state().pieces():
+		var profile := _construction.catalog().profile(str(piece.get("profile_id", "")))
+		if not str(profile.get("role", "")) in COVER_ROLES:
+			continue
+		var size := ConstructionPieceFactory.profile_size(profile)
+		var pose: Transform3D = piece["transform"]
+		var axis_x := Vector3(pose.basis.x.x, 0.0, pose.basis.x.z).normalized()
+		var axis_z := Vector3(pose.basis.z.x, 0.0, pose.basis.z.z).normalized()
+		footprints.append({
+			"center": Vector2(pose.origin.x, pose.origin.z),
+			"axis_x": Vector2(axis_x.x, axis_x.z),
+			"axis_z": Vector2(axis_z.x, axis_z.z),
+			"half": Vector2(size.x * 0.5 + COVER_MARGIN, size.z * 0.5 + COVER_MARGIN)})
+	return footprints
+
+
 func _process(delta: float) -> void:
+	_sync_floor_cover()
+	if _opening_hint_pending and _bag.weight_grams() > 0:
+		_opening_hint_pending = false
+		_instructions.text = InputBindings.format_prompt(
+			"{toggle_inventory} · Sac      {toggle_crafting} · Fabriquer")
+		_instructions.show()
+		get_tree().create_timer(4.0).timeout.connect(_instructions.hide)
 	if _metrics == null:
 		return
 	_metrics_elapsed += delta

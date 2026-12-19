@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="../models/usine_porte.glb" id="1"]
+[sub_resource type="BoxShape3D" id="B0"]
+size=Vector3(1.18, 2.23, 0.1)
+[node name="usine_porte" type="AnimatableBody3D"]
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Hit0" type="CollisionShape3D" parent="."]
+position=Vector3(0.59, 1.115, 0)
+shape=SubResource("B0")

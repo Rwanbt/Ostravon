@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://labs/construction_lab/construction_lab_p015.gd" id="1"]
+[ext_resource type="Script" path="res://labs/construction_lab/construction_world_p015.gd" id="2"]
+[ext_resource type="PackedScene" path="res://player/fps_player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://player/local_fps_input.gd" id="4_input"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.55, 0.68, 0.8, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.6
+
+[node name="ConstructionLab" type="Node3D"]
+script = ExtResource("1")
+profiles_path = "res://systems/construction/construction_profiles_axis_v1.json"
+lab_title = "P0.1.5 EXPÉRIMENTAL — trame axiale 2,00 m (non adopté)"
+start_in_fps = true
+player_spawn = Vector3(2, 0, -4.4)
+player_spawn_yaw_degrees = 180.0
+free_camera_start = Vector3(0, 13, -11)
+free_camera_yaw_degrees = 180.0
+free_camera_pitch_degrees = -38.0
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+shadow_enabled = true
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -11)
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 70.0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, -4.4)
+
+[node name="LocalInput" type="Node" parent="Player"]
+process_physics_priority = -10
+script = ExtResource("4_input")

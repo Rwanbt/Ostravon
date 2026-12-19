@@ -1,0 +1,125 @@
+{
+  "generator": "tools/environment/vs01/build_card_conifers.py",
+  "blender": "5.3.0",
+  "glb": "Assets-Ostravon/VS01\\runtime\\trees\\conifers\\conifers.glb",
+  "glb_bytes": 3418436,
+  "glb_sha256": "a92037c02d1c16bf73b066911e31b9e6b215fb791cd55a2e3740bccf73092ae0",
+  "card_atlas": "Assets-Ostravon/VS01\\runtime\\materials\\fir_cards\\fir_cards_rgba.png",
+  "card_atlas_sha256": "378524644ccb197869ca0a6a811bcb0842dddee2dabbbd402c7ae5ade62dda00",
+  "preview": "Assets-Ostravon/VS01\\runtime\\trees\\conifers\\preview.png",
+  "meshes": [
+    {
+      "mesh": "fircard_a_lod0",
+      "variant": "fircard_a",
+      "lod": 0,
+      "triangles": 1344,
+      "height_m": 15.5,
+      "trunk_radius_m": 0.36,
+      "whorls": 28,
+      "cards_per_whorl": 7,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    },
+    {
+      "mesh": "fircard_a_lod1",
+      "variant": "fircard_a",
+      "lod": 1,
+      "triangles": 332,
+      "height_m": 15.5,
+      "trunk_radius_m": 0.36,
+      "whorls": 15,
+      "cards_per_whorl": 4,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    },
+    {
+      "mesh": "fircard_b_lod0",
+      "variant": "fircard_b",
+      "lod": 0,
+      "triangles": 1218,
+      "height_m": 12.2,
+      "trunk_radius_m": 0.31,
+      "whorls": 25,
+      "cards_per_whorl": 7,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    },
+    {
+      "mesh": "fircard_b_lod1",
+      "variant": "fircard_b",
+      "lod": 1,
+      "triangles": 300,
+      "height_m": 12.2,
+      "trunk_radius_m": 0.31,
+      "whorls": 13,
+      "cards_per_whorl": 4,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    },
+    {
+      "mesh": "fircard_c_lod0",
+      "variant": "fircard_c",
+      "lod": 0,
+      "triangles": 1608,
+      "height_m": 17.8,
+      "trunk_radius_m": 0.4,
+      "whorls": 30,
+      "cards_per_whorl": 8,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    },
+    {
+      "mesh": "fircard_c_lod1",
+      "variant": "fircard_c",
+      "lod": 1,
+      "triangles": 348,
+      "height_m": 17.8,
+      "trunk_radius_m": 0.4,
+      "whorls": 16,
+      "cards_per_whorl": 4,
+      "materials": [
+        "M_VS01_FirBark",
+        "M_VS01_FirNeedles"
+      ],
+      "source": "Poly Haven fir_tree_01 (CC0) twig atlas matted into alpha cards; original trunk/card mesh",
+      "origin": "ground_pivot_center_xz"
+    }
+  ],
+  "collision_box_by_letter": {
+    "a": [
+      0.6,
+      3.0,
+      0.6
+    ],
+    "b": [
+      0.52,
+      2.6,
+      0.52
+    ],
+    "c": [
+      0.66,
+      3.0,
+      0.66
+    ]
+  }
+}

@@ -398,6 +398,26 @@ func apply_look(yaw_delta: float, pitch_delta: float) -> void:
 		deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
+## Camera that draws the local reticle: first person or the displaced shoulder
+## camera, never an external lab overview. Gameplay rays leave its origin.
+func active_aim_camera() -> Camera3D:
+	if not is_inside_tree():
+		return first_person_camera
+	var active := get_viewport().get_camera_3d()
+	if active != null and (active == first_person_camera or _owns_camera(active)):
+		return active
+	return first_person_camera
+
+
+func _owns_camera(camera: Node) -> bool:
+	var node: Node = camera
+	while node != null:
+		if node == self:
+			return true
+		node = node.get_parent()
+	return false
+
+
 func get_movement_state() -> State:
 	match _posture:
 		Posture.SLIDING: return State.SLIDING

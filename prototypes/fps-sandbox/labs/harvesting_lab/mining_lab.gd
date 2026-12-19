@@ -19,6 +19,8 @@ const Harvest = preload("res://systems/harvesting/harvest_transaction.gd")
 
 const REACH_METERS: float = Harvest.REACH_METERS
 const PICKAXE_ID := "lab_pickaxe"
+const PRIMITIVE_PICKAXE_ID := "primitive_pickaxe"
+const SIGHT_MASK := ConstructionLayers.WORLD | ConstructionLayers.CONSTRUCTIONS
 const FRAGMENT_DROP_HEIGHT := 0.16
 const DEBUG_KEY := KEY_F9
 const USE_TOOL: StringName = &"fire"
@@ -112,13 +114,17 @@ func _build_world_field() -> void:
 	add_child(_world)
 
 
+func _alternate_pickaxe_id() -> String:
+	return PRIMITIVE_PICKAXE_ID
+
+
 func _spawn_deposits() -> bool:
 	for layout: Dictionary in LAYOUTS:
 		for position: Vector3 in layout["positions"]:
 			var node := ResourceNode.new()
 			# No regeneration parameter: mining deposits are finite for the session.
 			if node.configure(_catalog, layout["resource"], PICKAXE_ID, layout["capacity"],
-					0.0, str(layout["asset"])) != OK:
+					0.0, str(layout["asset"]), _alternate_pickaxe_id()) != OK:
 				node.free()
 				return false
 			$Resources.add_child(node)
@@ -133,17 +139,24 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _ready_for_input and _local_input.is_captured() \
-			and _equipment.matches_tool(PICKAXE_ID) \
+			and _active_pickaxe_matches() \
 			and event.is_action_pressed(USE_TOOL, false, true):
 		_strike_requested = true
 		get_viewport().set_input_as_handled()
 
 
+func _active_pickaxe_matches() -> bool:
+	if _equipment == null:
+		return false
+	var item_id := str(_equipment.active_tool().get("item_id", ""))
+	return item_id == PICKAXE_ID or item_id == PRIMITIVE_PICKAXE_ID
+
+
 func _swing() -> void:
 	if _cooldown > 0.0 or not _local_input.is_captured():
 		return
-	if not _equipment.matches_tool(PICKAXE_ID):
-		_status.text = "Équipez la pioche (touche 6)."
+	if not _active_pickaxe_matches():
+		_status.text = "Équipez une pioche (touche 6 ou 1–9)."
 		return
 	if _view.swing():
 		_striking_instance = _equipment.active_tool()["instance_id"]
@@ -188,7 +201,8 @@ func _tolerant_hit(origin: Vector3, direction: Vector3, eye: Vector3) -> Diction
 		var node := child as ResourceNode
 		if node == null:
 			continue
-		var contact := node.aim_hit(origin, direction, REACH_METERS)
+		var contact := node.aim_hit(origin, direction,
+			origin.distance_to(eye) + REACH_METERS + 0.30)
 		if contact.is_empty():
 			continue
 		var distance: float = origin.distance_to(contact["position"])
@@ -202,7 +216,7 @@ func _tolerant_hit(origin: Vector3, direction: Vector3, eye: Vector3) -> Diction
 
 
 func _sight_clear(origin: Vector3, point: Vector3, node: ResourceNode) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(origin, point, 1,
+	var query := PhysicsRayQueryParameters3D.create(origin, point, SIGHT_MASK,
 		[_player.get_rid(), node.get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -398,7 +412,8 @@ func _prompt_text() -> String:
 		return ""
 	var deposit := node.deposit
 	var tool := _catalog.definition(deposit.required_tool_id())
-	var compatible := _equipment != null and _equipment.matches_tool(deposit.required_tool_id())
+	var active_item := str(_equipment.active_tool().get("item_id", "")) if _equipment != null else ""
+	var compatible := deposit.accepts_tool(active_item)
 	var state := node.cell_state(hit["position"], int(hit.get("shape", -1)))
 	var text := "%s | %d/%d cellules | Outil : %s — %s" % [
 		_catalog.definition(deposit.resource_id())["display_name"],

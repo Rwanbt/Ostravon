@@ -1,0 +1,26 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="scierie_mur.tscn" id="M0"]
+[ext_resource type="PackedScene" path="scierie_baie.tscn" id="M1"]
+[ext_resource type="PackedScene" path="scierie_fenetre_vitree.tscn" id="M2"]
+[ext_resource type="PackedScene" path="scierie_entree.tscn" id="M3"]
+[ext_resource type="PackedScene" path="scierie_porte.tscn" id="M4"]
+[ext_resource type="PackedScene" path="scierie_portail.tscn" id="M5"]
+[ext_resource type="PackedScene" path="scierie_battant.tscn" id="M6"]
+[ext_resource type="PackedScene" path="scierie_auvent.tscn" id="M7"]
+[node name="Facade" type="Node3D"]
+[node name="mur" parent="." instance=ExtResource("M0")]
+position=Vector3(-6,0,0)
+[node name="baie" parent="." instance=ExtResource("M1")]
+position=Vector3(-2,0,0)
+[node name="fenetre_vitree" parent="." instance=ExtResource("M2")]
+position=Vector3(-2,0.9,0)
+[node name="entree" parent="." instance=ExtResource("M3")]
+position=Vector3(2,0,0)
+[node name="porte" parent="." instance=ExtResource("M4")]
+position=Vector3(1.41,0.01,0)
+[node name="portail" parent="." instance=ExtResource("M5")]
+position=Vector3(6,0,0)
+[node name="battant" parent="." instance=ExtResource("M6")]
+position=Vector3(4.41,0.01,0)
+[node name="auvent" parent="." instance=ExtResource("M7")]
+position=Vector3(2,2.53,0)

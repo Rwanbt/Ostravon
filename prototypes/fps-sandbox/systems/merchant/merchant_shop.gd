@@ -16,6 +16,7 @@ const Palette = preload("res://ui/inventory/inventory_theme.gd")
 const MODEL_SCENE := preload("res://assets/characters/quaternius/mannequin-preview.glb")
 const IDLE_ANIMATION: StringName = &"Idle"
 const REACH_METERS: float = 2.6
+const MERCHANT_AIM_MARGIN: float = 0.30
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
 const LABEL_HEIGHT: float = 2.15
@@ -83,15 +84,26 @@ func can_interact() -> bool:
 		return false
 	if not _local_input.is_captured():
 		return false
-	var camera := _player.first_person_camera
-	if camera == null or not camera.current:
+	var camera := _player.active_aim_camera()
+	if camera == null:
 		return false
+	var eye := _player.first_person_camera.global_position
 	var origin := camera.global_position
-	var endpoint := origin - camera.global_basis.z * REACH_METERS
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 1,
-		[_player.get_rid()])
+	var forward := -camera.global_basis.z
+	var mask := ConstructionLayers.WORLD | ConstructionLayers.CONSTRUCTIONS
+	var max_distance := origin.distance_to(eye) + REACH_METERS + MERCHANT_AIM_MARGIN
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * max_distance,
+		mask, [_player.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return hit.get("collider") == self
+	if hit.get("collider") != self:
+		return false
+	var point: Vector3 = hit["position"]
+	if eye.distance_to(point) > REACH_METERS:
+		return false
+	var sight_direction := (point - eye).normalized()
+	var sight := PhysicsRayQueryParameters3D.create(eye, point + sight_direction * 0.05,
+		mask, [_player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(sight).get("collider") == self
 
 
 func open_shop() -> void:

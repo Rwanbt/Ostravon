@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: The real menu exposes First Playable
+PASS: First Playable opens from the menu
+PASS: VS01 mounts Vs01Forest in the default opening
+PASS: VS01 mounts Vs01GroundCover in the default opening
+PASS: VS01 mounts Vs01Rocks in the default opening
+PASS: VS01 mounts Vs01Deadwood in the default opening
+PASS: VS01 mounts Vs01Industrial in the default opening
+PASS: VS01 mounts Vs01Colliders in the default opening
+PASS: Vs01Forest declares the decorative visual role and owns no harvest contract
+PASS: VS01 plants 53 lush card firs (guide=53)
+PASS: VS01 plants 20 young trees (guide=20)
+PASS: Decorative tree records are unique and match the rendered guides
+PASS: Every decorative tree carries the visual role, empty harvest contract and convertible seam
+PASS: Decorative tree ids never collide with PhysicalTimber resources
+PASS: Decorative trees keep trail, resource, station, sight-wedge and clearing reservations
+PASS: Card fir needles render as double-sided alpha-scissor cutout
+PASS: Vs01GroundCover scatters 377 real Poly Haven ferns
+PASS: Vs01GroundCover layers 889 plants including 176 moss clumps
+PASS: Ground cover batches are shadowless, fade before 46 m and keep opening resources/station slab clear
+PASS: Vs01Rocks places 19 real mossy rocks/boulders and 72 pebbles
+PASS: Vs01Deadwood mounts dead trunks and branch debris
+PASS: Station 07 is mounted under Vs01Industrial
+PASS: Station 07 stands in the cleared opening west of the trail
+PASS: Station slab sits at the authored lift above Terrain3D
+PASS: No harvestable edge or manifest tree grows through the station footprint
+PASS: VS01 adds 108 simplified box colliders for visible trunks, rocks, logs and the station
+PASS: Station columns/colliders are physically represented
+PASS: The terrain keeps three compatible texture slots
+PASS: Terrain3D uses the VS01 mossy floor, wet earth and lichen rock palette
+PASS: The default opening uses the forest HDRI sky
+PASS: VS01 adds misty fog energy and subtle atmospheric glow while keeping the graded V0.5.1 values
+PASS: No VS01 box collider swallows an opening resource pickup
+PASS: VS01 real flora hides under a construction footprint
+PASS: VS01 real flora restores unchanged after footprint removal
+VS01 environment: 34 passed, 0 failed.

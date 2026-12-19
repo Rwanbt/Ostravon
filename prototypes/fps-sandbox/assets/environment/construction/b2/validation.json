@@ -1,0 +1,1642 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Phase B.2 pilot kit experimental — not final production assets",
+  "contract_snapshot": "contract/construction_profiles_axis_v1.json",
+  "contract_version": "2.0.0-review",
+  "godot": "C:\\Dev\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe",
+  "assets_checked": 12,
+  "failures": [],
+  "total_glb_bytes": 19850380,
+  "total_triangles": 27828,
+  "assets": {
+    "ostravon-b2-pine-foundation-a-v1": {
+      "asset_id": "ostravon-b2-pine-foundation-a-v1",
+      "kind": "foundation",
+      "profile": "foundation",
+      "glb": "kit/glb/ostravon-b2-pine-foundation-a-v1.glb",
+      "sha256": "1e5da15ccca86e1d71ab9e44aef483d01184725f5a84903593bdf7953982952b",
+      "bytes": 1757204,
+      "triangles": 2656,
+      "vertex_instances": 4843,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        0.3,
+        2.0
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -1.0
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        0.3,
+        1.0
+      ],
+      "anchors_expected": 26,
+      "anchors_verified": [
+        "base",
+        "post_ne",
+        "post_nw",
+        "post_se",
+        "post_sw",
+        "side_nx",
+        "side_nz",
+        "side_px",
+        "side_pz",
+        "sub_ne",
+        "sub_nw",
+        "sub_se",
+        "sub_sw",
+        "top_center",
+        "wall_e",
+        "wall_e_a",
+        "wall_e_b",
+        "wall_n",
+        "wall_n_a",
+        "wall_n_b",
+        "wall_s",
+        "wall_s_a",
+        "wall_s_b",
+        "wall_w",
+        "wall_w_a",
+        "wall_w_b"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.007,
+        "b2_pine_worn": 3.003,
+        "b2_end_grain": 17.776
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-floor-a-v1": {
+      "asset_id": "ostravon-b2-pine-floor-a-v1",
+      "kind": "floor",
+      "profile": "floor",
+      "glb": "kit/glb/ostravon-b2-pine-floor-a-v1.glb",
+      "sha256": "60de08df9d4acb598225e0756e34d8ba138b8fbbe3a90d788cbe94043a4602e4",
+      "bytes": 1751996,
+      "triangles": 2560,
+      "vertex_instances": 4699,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        0.14,
+        2.0
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -1.0
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        0.14,
+        1.0
+      ],
+      "anchors_expected": 55,
+      "anchors_verified": [
+        "base",
+        "post_ne",
+        "post_nw",
+        "post_se",
+        "post_sw",
+        "side_nx",
+        "side_nz",
+        "side_px",
+        "side_pz",
+        "sub_ne",
+        "sub_nw",
+        "sub_se",
+        "sub_sw",
+        "support_beam_e",
+        "support_beam_half_e_n",
+        "support_beam_half_e_s",
+        "support_beam_half_n_e",
+        "support_beam_half_n_w",
+        "support_beam_half_s_e",
+        "support_beam_half_s_w",
+        "support_beam_half_w_n",
+        "support_beam_half_w_s",
+        "support_beam_n",
+        "support_beam_s",
+        "support_beam_w",
+        "support_e",
+        "support_half_e_n",
+        "support_half_e_s",
+        "support_half_n_e",
+        "support_half_n_w",
+        "support_half_s_e",
+        "support_half_s_w",
+        "support_half_w_n",
+        "support_half_w_s",
+        "support_n",
+        "support_post_center",
+        "support_post_ne",
+        "support_post_nw",
+        "support_post_se",
+        "support_post_sw",
+        "support_s",
+        "support_w",
+        "top_center",
+        "wall_e",
+        "wall_e_a",
+        "wall_e_b",
+        "wall_n",
+        "wall_n_a",
+        "wall_n_b",
+        "wall_s",
+        "wall_s_a",
+        "wall_s_b",
+        "wall_w",
+        "wall_w_a",
+        "wall_w_b"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.0,
+        "b2_pine_worn": 3.0,
+        "b2_end_grain": 17.84
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-wall-planks-a-v1": {
+      "asset_id": "ostravon-b2-pine-wall-planks-a-v1",
+      "kind": "wall_planks",
+      "profile": "wall",
+      "glb": "kit/glb/ostravon-b2-pine-wall-planks-a-v1.glb",
+      "sha256": "57e326c649ad33c9d8d10078bfcac53efd8c864ce1a6b3ffbcb3388b0838671a",
+      "bytes": 1781676,
+      "triangles": 2832,
+      "vertex_instances": 5380,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -0.07
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        2.5,
+        0.07
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": [
+        "base",
+        "side_nx",
+        "side_px",
+        "top_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.871,
+        "b2_pine_worn": 2.872,
+        "b2_end_grain": 15.977
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-wall-vertical-b-v1": {
+      "asset_id": "ostravon-b2-pine-wall-vertical-b-v1",
+      "kind": "wall_vertical",
+      "profile": "wall_vertical",
+      "glb": "kit/glb/ostravon-b2-pine-wall-vertical-b-v1.glb",
+      "sha256": "3877c26d9ca1373fa5281f7aee4c3762fb1057eab61a777d28f5dd643802c8e9",
+      "bytes": 1795076,
+      "triangles": 3072,
+      "vertex_instances": 5628,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -0.07
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        2.5,
+        0.07
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": [
+        "base",
+        "side_nx",
+        "side_px",
+        "top_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.882,
+        "b2_pine_worn": 2.883,
+        "b2_end_grain": 16.694
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-wall-halflog-c-v1": {
+      "asset_id": "ostravon-b2-pine-wall-halflog-c-v1",
+      "kind": "wall_halflog",
+      "profile": "wall_halflog",
+      "glb": "kit/glb/ostravon-b2-pine-wall-halflog-c-v1.glb",
+      "sha256": "d32f5e5e73e551e28a27031f76aca89654b0e4307a210d5e4b699fdd7cdeefe5",
+      "bytes": 1697004,
+      "triangles": 2016,
+      "vertex_instances": 3718,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -0.07
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        2.5,
+        0.07
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": [
+        "base",
+        "side_nx",
+        "side_px",
+        "top_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.862,
+        "b2_pine_worn": 2.857,
+        "b2_end_grain": 16.638
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-post-a-v1": {
+      "asset_id": "ostravon-b2-pine-post-a-v1",
+      "kind": "post",
+      "profile": "post",
+      "glb": "kit/glb/ostravon-b2-pine-post-a-v1.glb",
+      "sha256": "dd2bd17a27c02d02f4bba8d6dbd0327ff2a1884b72c4bc33def19430c9ab0a94",
+      "bytes": 1832960,
+      "triangles": 864,
+      "vertex_instances": 1695,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        0.22,
+        2.5,
+        0.22
+      ],
+      "bounds_min_godot_m": [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      "bounds_max_godot_m": [
+        0.11,
+        2.5,
+        0.11
+      ],
+      "anchors_expected": 6,
+      "anchors_verified": [
+        "base",
+        "beam_nx",
+        "beam_nz",
+        "beam_px",
+        "beam_pz",
+        "top"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_bark": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 189059
+        },
+        {
+          "name": "ao.jpg.003-roughness.jpg.003",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 432541
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 68061
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.948,
+        "b2_end_grain": 17.349,
+        "b2_bark": 1.362
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-beam-1m-a-v1": {
+      "asset_id": "ostravon-b2-pine-beam-1m-a-v1",
+      "kind": "beam_1m",
+      "profile": "beam_1m",
+      "glb": "kit/glb/ostravon-b2-pine-beam-1m-a-v1.glb",
+      "sha256": "cc0c76d4500e3bf80a157e3375ae8fe7f12a030caa1e2d942ee6793d4259ccfe",
+      "bytes": 1943280,
+      "triangles": 4256,
+      "vertex_instances": 8564,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        1.0,
+        0.22,
+        0.22
+      ],
+      "bounds_min_godot_m": [
+        -0.5,
+        0.0,
+        -0.11
+      ],
+      "bounds_max_godot_m": [
+        0.5,
+        0.22,
+        0.11
+      ],
+      "anchors_expected": 5,
+      "anchors_verified": [
+        "end_a",
+        "end_b",
+        "mid_nz",
+        "mid_pz",
+        "top_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.058,
+        "b2_pine_worn": 3.495,
+        "b2_end_grain": 18.107
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-pine-beam-2m-a-v1": {
+      "asset_id": "ostravon-b2-pine-beam-2m-a-v1",
+      "kind": "beam_2m",
+      "profile": "beam_2m",
+      "glb": "kit/glb/ostravon-b2-pine-beam-2m-a-v1.glb",
+      "sha256": "9cba520a20394c5be3806779a87b29300b17a42dd8493adbee15f1d0fd09a1a2",
+      "bytes": 2103384,
+      "triangles": 5824,
+      "vertex_instances": 11703,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        2.0,
+        0.22,
+        0.22
+      ],
+      "bounds_min_godot_m": [
+        -1.0,
+        0.0,
+        -0.11
+      ],
+      "bounds_max_godot_m": [
+        1.0,
+        0.22,
+        0.11
+      ],
+      "anchors_expected": 5,
+      "anchors_verified": [
+        "end_a",
+        "end_b",
+        "mid_nz",
+        "mid_pz",
+        "top_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_pine_worn": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "ao.jpg.001-roughness.jpg.001",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372777
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 77212
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.093,
+        "b2_pine_worn": 3.497,
+        "b2_end_grain": 18.583
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-rope-lashing-v1": {
+      "asset_id": "ostravon-b2-rope-lashing-v1",
+      "kind": "rope",
+      "profile": "",
+      "glb": "kit/glb/ostravon-b2-rope-lashing-v1.glb",
+      "sha256": "a3d69cfb6f65ed99b98b192af5d870995cebc2804dc0435adae89974e5ebc51c",
+      "bytes": 1929724,
+      "triangles": 2788,
+      "vertex_instances": 1963,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        0.288064,
+        0.129577,
+        0.268489
+      ],
+      "bounds_min_godot_m": [
+        -0.133838,
+        0.0,
+        -0.135122
+      ],
+      "bounds_max_godot_m": [
+        0.154226,
+        0.129577,
+        0.133367
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": [
+        "mount_center"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_hemp_rope": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 169008
+        },
+        {
+          "name": "ao.jpg.004-roughness.jpg.004",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 480122
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 113180
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.956,
+        "b2_end_grain": 17.361,
+        "b2_hemp_rope": 15.359
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-corner-trim-a-v1": {
+      "asset_id": "ostravon-b2-corner-trim-a-v1",
+      "kind": "corner_trim",
+      "profile": "",
+      "glb": "kit/glb/ostravon-b2-corner-trim-a-v1.glb",
+      "sha256": "5db7fde2236eb67bf5c0c807bc370c65c47b74c1948ef16cc164228718667731",
+      "bytes": 1087124,
+      "triangles": 336,
+      "vertex_instances": 634,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        0.14,
+        2.5,
+        0.14
+      ],
+      "bounds_min_godot_m": [
+        -0.07,
+        0.0,
+        -0.07
+      ],
+      "bounds_max_godot_m": [
+        0.07,
+        2.5,
+        0.07
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": [
+        "base"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 2.937,
+        "b2_end_grain": 17.224
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-rim-floor-a-v1": {
+      "asset_id": "ostravon-b2-rim-floor-a-v1",
+      "kind": "rim_floor",
+      "profile": "",
+      "glb": "kit/glb/ostravon-b2-rim-floor-a-v1.glb",
+      "sha256": "529f168e1c0e0191442a9b5319cac5f8d080c0b22eadd3fe54001016f2af73fa",
+      "bytes": 1087992,
+      "triangles": 336,
+      "vertex_instances": 651,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        0.11,
+        0.14,
+        2.22
+      ],
+      "bounds_min_godot_m": [
+        -0.055,
+        0.0,
+        -1.11
+      ],
+      "bounds_max_godot_m": [
+        0.055,
+        0.14,
+        1.11
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": [
+        "base"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.051,
+        "b2_end_grain": 18.466
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    },
+    "ostravon-b2-rim-foundation-a-v1": {
+      "asset_id": "ostravon-b2-rim-foundation-a-v1",
+      "kind": "rim_foundation",
+      "profile": "",
+      "glb": "kit/glb/ostravon-b2-rim-foundation-a-v1.glb",
+      "sha256": "ff524166757139e8d0dccc2d09aa261b913c10098354e82af9e714f23c32b50c",
+      "bytes": 1082960,
+      "triangles": 288,
+      "vertex_instances": 552,
+      "degenerate_triangles": 0,
+      "dimensions_godot_m": [
+        0.11,
+        0.3,
+        2.22
+      ],
+      "bounds_min_godot_m": [
+        -0.055,
+        0.0,
+        -1.11
+      ],
+      "bounds_max_godot_m": [
+        0.055,
+        0.3,
+        1.11
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": [
+        "base"
+      ],
+      "materials": {
+        "b2_pine_smoked": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ],
+        "b2_end_grain": [
+          "baseColorTexture",
+          "metallicRoughnessTexture",
+          "normalTexture",
+          "occlusionTexture"
+        ]
+      },
+      "embedded_images": [
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 105016
+        },
+        {
+          "name": "ao-roughness",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 373389
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 62534
+        },
+        {
+          "name": "normal",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 82134
+        },
+        {
+          "name": "ao.jpg.002-roughness.jpg.002",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/png",
+          "bytes": 372068
+        },
+        {
+          "name": "baseColor",
+          "size": [
+            512,
+            512
+          ],
+          "mime": "image/jpeg",
+          "bytes": 55805
+        }
+      ],
+      "uv_density_uv_area_per_m2": {
+        "b2_pine_smoked": 3.03,
+        "b2_end_grain": 18.287
+      },
+      "godot_version": "4.7.2-stable (official)",
+      "checks_passed": true,
+      "errors": []
+    }
+  }
+}

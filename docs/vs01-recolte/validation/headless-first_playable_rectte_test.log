@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: The real main menu exposes the First Playable button
+PASS: The main menu opens the First Playable scene
+PASS: First Playable profile exposes the temporary 20 kg bag
+PASS: V0.5 starts without permanent instruction or status text
+PASS: The solo HUD keeps no technical debug text
+PASS: F2 switches the real presentation to third person
+PASS: The third-person camera is actually displaced behind the character
+PASS: Woody bushes are available in third person
+PASS: The bush prompt names the left-click punch in third person: Buisson ligneux — Clic gauche (2 coup(s)) pour les branches
+PASS: Two real left clicks punch the third-person bush
+PASS: The punched bush releases two physical branch drops
+PASS: Fiber patches are mounted in the solo world
+PASS: The fiber prompt names the E interaction
+PASS: A real E press gathers fibers in third person
+PASS: The world pickup prompt names the aimed item
+PASS: A branch is picked up with E at 0.6 m in third person
+PASS: A second branch is picked up in third person
+PASS: A stone is picked up with E at 0.6 m in third person
+PASS: A second stone is picked up in third person
+PASS: K opens the crafting panel and suspends world controls
+PASS: Crafting panel exposes primitive_rope
+PASS: Craft button is available for primitive_rope
+PASS: UI craft completes primitive_rope x2
+PASS: Crafting panel exposes primitive_axe
+PASS: Craft button is available for primitive_axe
+PASS: UI craft completes primitive_axe x1
+PASS: Crafting panel exposes primitive_pickaxe
+PASS: Craft button is available for primitive_pickaxe
+PASS: UI craft completes primitive_pickaxe x1
+PASS: K closes the crafting panel and restores controls
+PASS: Rope, axe and pickaxe are crafted from gathered stock
+PASS: Crafted axe is bound to shortcut 5
+PASS: Crafted pickaxe is bound to shortcut 6
+PASS: Real shortcut key equips the crafted axe
+PASS: Pressing the same shortcut again stows the tool
+PASS: Key 0 stows the carried tool
+PASS: Tab opens the live inventory
+PASS: Tab closes the inventory and resumes play
+PASS: The pickaxe equips through its real shortcut
+PASS: A stone deposit exists for third-person mining
+PASS: The third-person crosshair resolves a stone cell
+PASS: A real left click with the pickaxe mines a stone cell in third person
+PASS: The mined fragment settles as a physical world drop
+PASS: The fragment is a new drop object
+PASS: The third-person fragment is recovered with a real E press
+PASS: An equipped pickaxe left click never triggers the bare-hand punch
+PASS: The axe equips for third-person timber work
+PASS: Third-person axe clicks fell, cut and recover wood with E
+PASS: F2 returns to the first-person camera
+PASS: FPS still picks a stone with a real E press
+PASS: The FPS pickup credits the bag
+First Playable recipe: 51 passed, 0 failed.

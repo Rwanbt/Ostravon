@@ -22,7 +22,7 @@ func _check_first_playable() -> void:
 	_expect(profile.load_file(PATH) == OK, "First Playable profile loads")
 	_expect(profile.id() == "first_playable", "Profile id")
 	_expect(profile.starting_items().is_empty(), "Inventory starts empty")
-	_expect(profile.max_weight_grams() == 12000, "Transport capacity fits the bench batch")
+	_expect(profile.max_weight_grams() == 20000, "Temporary First Playable capacity is 20 kg")
 	_expect(profile.credits() == 0, "No starting credits")
 	_expect(profile.loose_branches() == 4, "Dead branches are placed on the ground")
 	_expect(profile.woody_bushes() == 5, "Woody bushes are the branch source")

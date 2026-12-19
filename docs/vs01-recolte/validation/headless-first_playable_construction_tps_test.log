@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: The main menu exposes the First Playable entry
+PASS: Construction is exercised through the displaced third-person camera
+PASS: Bench ingredients weigh 7.3 kg in the 20 kg bag
+PASS: K opens the crafting panel in third person
+PASS: The crafting panel exposes the bench card
+PASS: The bench craft button is enabled
+PASS: The bench item is crafted through the real panel
+PASS: K closes the crafting panel and restores controls
+PASS: The bench item unlocks construction
+PASS: A clear ground spot exists for the workbench
+PASS: B opens the construction radial with the bench selected
+PASS: Enter confirms the bench from the radial
+PASS: A real left click places the workbench in third person
+PASS: Bench placement debits the item once and exits build mode
+PASS: The placed workbench has a construction record
+PASS: The placed workbench has a world body
+PASS: The placed workbench prompts E in third person
+PASS: E on the placed workbench opens the crafting panel in third person
+PASS: K closes the bench panel and restores controls
+First Playable TPS construction: 19 passed, 0 failed.

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="../models/usine_auvent.glb" id="1"]
+[sub_resource type="BoxShape3D" id="B0"]
+size=Vector3(2.9, 0.09, 1.3)
+[node name="usine_auvent" type="StaticBody3D"]
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Hit0" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.31, 0.62)
+shape=SubResource("B0")
+rotation=Vector3(0.22,0,0)

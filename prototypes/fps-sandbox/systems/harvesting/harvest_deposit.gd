@@ -5,6 +5,7 @@ const Catalog = preload("res://systems/inventory/item_catalog.gd")
 
 var _resource_id: String = ""
 var _tool_id: String = ""
+var _alternate_tool_id: String = ""
 var _capacity: int = 0
 var _remaining: int = 0
 var _regeneration_seconds: float = 0.0
@@ -13,7 +14,7 @@ var _regeneration_left: float = 0.0
 
 # Configuration is immutable for the lifetime of a deposit.
 func configure(catalog: Catalog, resource_id: String, tool_id: String, capacity: int,
-		regeneration_seconds: float = 0.0) -> Error:
+		regeneration_seconds: float = 0.0, alternate_tool_id: String = "") -> Error:
 	if _capacity > 0:
 		return ERR_ALREADY_IN_USE
 	if catalog == null or capacity <= 0 or capacity > 1000000:
@@ -24,8 +25,12 @@ func configure(catalog: Catalog, resource_id: String, tool_id: String, capacity:
 		return ERR_INVALID_DATA
 	if catalog.definition(tool_id).get("category", "") != "tool":
 		return ERR_INVALID_DATA
+	if not alternate_tool_id.is_empty() \
+			and catalog.definition(alternate_tool_id).get("category", "") != "tool":
+		return ERR_INVALID_DATA
 	_resource_id = resource_id
 	_tool_id = tool_id
+	_alternate_tool_id = alternate_tool_id
 	_capacity = capacity
 	_remaining = capacity
 	_regeneration_seconds = regeneration_seconds
@@ -38,6 +43,10 @@ func resource_id() -> String:
 
 func required_tool_id() -> String:
 	return _tool_id
+
+
+func alternate_tool_id() -> String:
+	return _alternate_tool_id
 
 
 func capacity() -> int:
@@ -53,7 +62,10 @@ func is_depleted() -> bool:
 
 
 func accepts_tool(item_id: String) -> bool:
-	return _capacity > 0 and item_id == _tool_id
+	if _capacity <= 0:
+		return false
+	return item_id == _tool_id \
+		or (not _alternate_tool_id.is_empty() and item_id == _alternate_tool_id)
 
 
 # The harvest transaction must grant the resource before committing this

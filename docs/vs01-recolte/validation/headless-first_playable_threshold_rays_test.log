@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Player mask keeps world and adds the construction layer by OR
+PASS: Global controller step height is unchanged at 0.26 m
+PASS: The drop is visible before the wall is placed
+PASS: A real construction wall body is placed for the ray check
+PASS: The wall body collides on the construction layer
+PASS: The construction wall blocks the world pickup ray
+PASS: The construction wall blocks the shared tool hit ray
+PASS: The construction wall blocks the bare-hand harvest ray
+PASS: The construction adapter sees the wall as its first ray hit
+PASS: The test wall is removed
+PASS: Removing the wall restores the pickup line of sight
+PASS: The hammer test item enters the bag
+PASS: Test wood is available
+PASS: Test wood is available
+PASS: Test wood is available
+PASS: Test wood is available
+PASS: Test wood is available
+PASS: Test wood is available
+PASS: The hammer is bound to a shortcut
+PASS: The hammer is the active tool
+PASS: Build mode opens with the hammer
+PASS: A confirmed door_frame placement succeeds
+PASS: The placed door has its physics body
+PASS: The step is not attached before the next physics tick
+PASS: The solo adapter attaches the entrance step on the next physics tick
+PASS: Dismantling removes the door frame from the state
+PASS: The door can still be placed with the step zone partly blocked
+PASS: A phantom blocking the step zone prevents the entrance step
+PASS: The one-shot adapter call does not attach a duplicate step later
+First Playable threshold/rays: 29 passed, 0 failed.

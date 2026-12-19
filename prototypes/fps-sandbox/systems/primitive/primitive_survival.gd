@@ -36,6 +36,7 @@ const PHASE_FIBER := 0.55
 const PHASE_STONE := 1.0
 const PHASE_BUSH := 1.45
 
+var opening_points: Dictionary = {}
 var _profile: Profile
 var _catalog: ItemCatalog
 var _recipes_catalog: RecipeCatalog
@@ -55,7 +56,10 @@ var _cooldown := 0.0
 var _pending_strike: Dictionary = {}
 var _pending_age := 0.0
 var _next_instance_id := 5000
+var _ground := preload("res://systems/primitive/ground_harvest.gd").new()
+var _has_ground := false
 var _configured := false
+var _station_available := Callable()
 
 
 func configure(profile: Profile, catalog: ItemCatalog, recipes: RecipeCatalog, bag: Bag,
@@ -112,6 +116,18 @@ func bushes() -> Array[WoodyBush]:
 	return _bushes.duplicate()
 
 
+## Explicit world placement: the valley scene owns the coordinates of its
+## bushes and fiber patches instead of the legacy opening ring around Spawn.
+func register_bush(bush: WoodyBush) -> void:
+	if bush != null and not _bushes.has(bush):
+		_bushes.append(bush)
+
+
+func register_patch(patch: Forage) -> void:
+	if patch != null and not _patches.has(patch):
+		_patches.append(patch)
+
+
 func fiber_patch_count() -> int:
 	return _patches.size()
 
@@ -120,15 +136,32 @@ func loose_branch_count() -> int:
 	return _loose_branches
 
 
-# Opens the hand crafting station's recipes through the shared transaction.
+## Optional station gate supplied by the scene, for example a nearby workbench.
+## It is called on every query and every commit, never cached here.
+func configure_station_handler(handler: Callable) -> void:
+	_station_available = handler
+
+
+func _station_open(station: String) -> bool:
+	if station == RecipeCatalog.STATION_HANDS:
+		return true
+	if station == RecipeCatalog.STATION_BENCH:
+		return _station_available.is_valid() and bool(_station_available.call())
+	return false
+
+
+# Runs the recipe on its declared station through the shared transaction.
 func craft(recipe_id: String) -> int:
 	if not _configured:
 		return Craft.Result.INVALID_CONTEXT
 	var entry := _recipes_catalog.recipe(recipe_id)
 	if entry.is_empty():
 		return Craft.Result.INVALID_CONTEXT
+	var station := str(entry.get("station", ""))
+	if not _station_open(station):
+		return Craft.Result.WRONG_STATION
 	var transaction := Craft.new()
-	var outcome := transaction.craft(_bag, _catalog, entry, "hands", _next_instance_id)
+	var outcome := transaction.craft(_bag, _catalog, entry, station, _next_instance_id)
 	if outcome == Craft.Result.ACCEPTED:
 		_next_instance_id += 1
 		if _status != null:
@@ -142,7 +175,10 @@ func can_craft(recipe_id: String) -> bool:
 	var entry := _recipes_catalog.recipe(recipe_id)
 	if entry.is_empty():
 		return false
-	return Craft.new().can_craft(_bag, _catalog, entry, "hands") == Craft.Result.ACCEPTED
+	var station := str(entry.get("station", ""))
+	if not _station_open(station):
+		return false
+	return Craft.new().can_craft(_bag, _catalog, entry, station) == Craft.Result.ACCEPTED
 
 
 func _input(event: InputEvent) -> void:
@@ -170,7 +206,7 @@ func _physics_process(delta: float) -> void:
 	_advance_pending(delta)
 	if not requested or not _pending_strike.is_empty():
 		return
-	if _cooldown > 0.0 or not _controls.is_captured() or not _player.first_person_camera.current:
+	if _cooldown > 0.0 or not _controls.is_captured():
 		return
 	if not _equipment.active_tool().is_empty():
 		return
@@ -257,7 +293,7 @@ func _settle_branch(at: Vector3, body: RigidBody3D, carrier: Bag, instance_id: i
 
 
 func _spawn_loose_branch(spawn: Transform3D, index: int, count: int) -> bool:
-	var position := _ring_point(spawn, index, count, PHASE_BRANCH, BRANCH_RADIUS,
+	var position := _ring_point(spawn, index, count, "branch", PHASE_BRANCH, BRANCH_RADIUS,
 		GROUND_OFFSET)
 	var carrier := Bag.new()
 	if carrier.configure(_catalog, 1, Bag.MAX_WEIGHT_GRAMS) != OK:
@@ -272,7 +308,7 @@ func _spawn_loose_branch(spawn: Transform3D, index: int, count: int) -> bool:
 
 
 func _spawn_loose_stone(spawn: Transform3D, index: int, count: int) -> bool:
-	var position := _ring_point(spawn, index, count, PHASE_STONE, STONE_RADIUS,
+	var position := _ring_point(spawn, index, count, "stone", PHASE_STONE, STONE_RADIUS,
 		GROUND_OFFSET)
 	var carrier := Bag.new()
 	if carrier.configure(_catalog, 1, Bag.MAX_WEIGHT_GRAMS) != OK:
@@ -294,7 +330,7 @@ func _spawn_fiber_patch(spawn: Transform3D, index: int, count: int) -> bool:
 		patch.free()
 		return false
 	add_child(patch)
-	patch.position = _ring_point(spawn, index, count, PHASE_FIBER, FIBER_RADIUS, 0.0)
+	patch.position = _ring_point(spawn, index, count, "fiber", PHASE_FIBER, FIBER_RADIUS, 0.0)
 	_patches.append(patch)
 	return true
 
@@ -307,7 +343,7 @@ func _spawn_woody_bush(spawn: Transform3D, index: int, count: int) -> bool:
 		bush.free()
 		return false
 	add_child(bush)
-	bush.position = _ring_point(spawn, index, count, PHASE_BUSH, BUSH_RADIUS, 0.0)
+	bush.position = _ring_point(spawn, index, count, "bush", PHASE_BUSH, BUSH_RADIUS, 0.0)
 	bush.rotation.y = TAU * float(index) / maxf(1.0, float(count)) + 0.3
 	_bushes.append(bush)
 	return true
@@ -315,8 +351,12 @@ func _spawn_woody_bush(spawn: Transform3D, index: int, count: int) -> bool:
 
 # Deterministic ring around the spawn: no randomness, so a session is
 # reproducible and two spots never start on top of each other.
-func _ring_point(spawn: Transform3D, index: int, count: int, phase: float,
+func _ring_point(spawn: Transform3D, index: int, count: int, family: String, phase: float,
 		radius: float, height_offset: float) -> Vector3:
+	var offsets: Array = opening_points.get(family, [])
+	if index < offsets.size():
+		var offset: Vector2 = offsets[index]
+		return _ground_below(spawn.origin + Vector3(offset.x, 0, offset.y), height_offset)
 	var angle := TAU * (float(index) / maxf(1.0, float(count))) + phase
 	var flat := spawn.origin + Vector3(cos(angle), 0.0, sin(angle)) * radius
 	return _ground_below(flat, height_offset)
@@ -333,14 +373,9 @@ func _ground_below(point: Vector3, height_offset: float) -> Vector3:
 
 
 func _aim_hit() -> Dictionary:
-	var camera := _player.first_person_camera
-	var origin := camera.global_position
-	var endpoint := origin - camera.global_basis.z * REACH_METERS
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 1, [_player.get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	# The character capsule is excluded, and a strike through a wall is refused
-	# by construction: the ray stops on the first world collider.
-	return hit
+	# Shared with the world field so first and third person aim through the same
+	# active camera, measure reach from the character and exclude its capsule.
+	return _world.tool_hit(REACH_METERS)
 
 
 func _tree_for(collider: Variant) -> PhysicalTimber:
@@ -392,6 +427,40 @@ func context_interact() -> bool:
 		return true
 	_next_instance_id += granted
 	_report("+%d fibres végétales" % granted)
+	return true
+
+
+func register_ground_field(field: MultiMeshInstance3D) -> void:
+	_ground.register(field)
+	_has_ground = true
+
+
+func _ground_target() -> Dictionary:
+	if not _has_ground or _world.aimed_drop_id() > 0:
+		return {}
+	return _ground.aimed(_world.aim_sight(), REACH_METERS, _world.ground_point_visible)
+
+
+func ground_prompt() -> String:
+	var target := _ground_target()
+	if target.is_empty():
+		return ""
+	if target.item == FIBER_ID:
+		return "Ortie — {interact} cueillir"
+	return "Galet — {interact} ramasser"
+
+
+func collect_ground() -> bool:
+	if not _has_ground or not _controls.is_captured():
+		return false
+	var target := _ground_target()
+	if target.is_empty():
+		return false
+	if not _ground.collect(target, _bag, _next_instance_id):
+		_report("Ramassage impossible, vérifiez la place dans le sac.")
+		return true
+	_next_instance_id += 1
+	_report("+1 " + str(_catalog.definition(target.item)["display_name"]))
 	return true
 
 

@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "kit_id": "ostravon-primitive-wood-v1-phase-b2-pilot",
+  "status": "experimental pilot kit — not final production assets; human artistic and functional review required",
+  "contract": {
+    "snapshot": "contract/construction_profiles_axis_v1.json",
+    "version": "2.0.0-review",
+    "status": "reviewing"
+  },
+  "direction": "C - pin fume et cordages (smoked pine and hemp lashings)",
+  "pipeline": "Blender procedural improved + PBR 512 px derived from read-only B.1 CC0/original maps; no TRELLIS.2 / no AI geometry for structural pieces",
+  "assets": [
+    {
+      "asset_id": "ostravon-b2-pine-foundation-a-v1",
+      "kind": "foundation",
+      "profile_id": "foundation",
+      "anchor_profile": "foundation",
+      "glb": "kit/glb/ostravon-b2-pine-foundation-a-v1.glb",
+      "bytes": 1757204,
+      "sha256": "1e5da15ccca86e1d71ab9e44aef483d01184725f5a84903593bdf7953982952b",
+      "triangles": 2656,
+      "dimensions_godot_m": [
+        2.0,
+        0.3,
+        2.0
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 26,
+      "anchors_verified": 26,
+      "description": "Fondation en bois équarri fumé : cadre de solives et platelage, rive exposée gérée par le kit technique",
+      "parameters": {
+        "sleepers": 4,
+        "deck_planks": 10,
+        "deck_plank_width_m": 0.1944,
+        "clear_gap_m": 0.004
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-floor-a-v1",
+      "kind": "floor",
+      "profile_id": "floor",
+      "anchor_profile": "floor",
+      "glb": "kit/glb/ostravon-b2-pine-floor-a-v1.glb",
+      "bytes": 1751996,
+      "sha256": "60de08df9d4acb598225e0756e34d8ba138b8fbbe3a90d788cbe94043a4602e4",
+      "triangles": 2560,
+      "dimensions_godot_m": [
+        2.0,
+        0.14,
+        2.0
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 55,
+      "anchors_verified": 55,
+      "description": "Plancher en pin fumé : solives de rive et platelage à planches irrégulières",
+      "parameters": {
+        "rim_joists": 4,
+        "deck_planks": 10,
+        "rim_height_m": 0.096,
+        "deck_thickness_m": 0.044
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-wall-planks-a-v1",
+      "kind": "wall_planks",
+      "profile_id": "wall",
+      "anchor_profile": "wall",
+      "glb": "kit/glb/ostravon-b2-pine-wall-planks-a-v1.glb",
+      "bytes": 1781676,
+      "sha256": "57e326c649ad33c9d8d10078bfcac53efd8c864ce1a6b3ffbcb3388b0838671a",
+      "triangles": 2832,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": 4,
+      "description": "Mur A — planches horizontales irrégulières, sans cadre de porte de grange",
+      "parameters": {
+        "variant": "horizontal_planks",
+        "front_rows": 10,
+        "back_rows": 6,
+        "split_rows": [
+          2,
+          6
+        ],
+        "peg_count": 6
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-wall-vertical-b-v1",
+      "kind": "wall_vertical",
+      "profile_id": "wall_vertical",
+      "anchor_profile": "wall",
+      "glb": "kit/glb/ostravon-b2-pine-wall-vertical-b-v1.glb",
+      "bytes": 1795076,
+      "sha256": "3877c26d9ca1373fa5281f7aee4c3762fb1057eab61a777d28f5dd643802c8e9",
+      "triangles": 3072,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": 4,
+      "description": "Mur B — planches verticales à tasseaux, ossature et remplissage distincts",
+      "parameters": {
+        "variant": "vertical_board_and_batten",
+        "vertical_boards": 8,
+        "board_width_m": 0.2397,
+        "battens": 2,
+        "back_rows": 5,
+        "peg_count": 8
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-wall-halflog-c-v1",
+      "kind": "wall_halflog",
+      "profile_id": "wall_halflog",
+      "anchor_profile": "wall",
+      "glb": "kit/glb/ostravon-b2-pine-wall-halflog-c-v1.glb",
+      "bytes": 1697004,
+      "sha256": "d32f5e5e73e551e28a27031f76aca89654b0e4307a210d5e4b699fdd7cdeefe5",
+      "triangles": 2016,
+      "dimensions_godot_m": [
+        2.0,
+        2.5,
+        0.14
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 4,
+      "anchors_verified": 4,
+      "description": "Mur C — rondins refendus horizontaux fumés, variante rustique",
+      "parameters": {
+        "variant": "horizontal_half_log",
+        "logs": 8,
+        "log_row_height_m": 0.3023,
+        "back_rows": 5,
+        "peg_count": 4
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-post-a-v1",
+      "kind": "post",
+      "profile_id": "post",
+      "anchor_profile": "post",
+      "glb": "kit/glb/ostravon-b2-pine-post-a-v1.glb",
+      "bytes": 1832960,
+      "sha256": "dd2bd17a27c02d02f4bba8d6dbd0327ff2a1884b72c4bc33def19430c9ab0a94",
+      "triangles": 864,
+      "dimensions_godot_m": [
+        0.22,
+        2.5,
+        0.22
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain",
+        "b2_bark"
+      ],
+      "anchors_expected": 6,
+      "anchors_verified": 6,
+      "description": "Poteau équarri fumé 0,22 m avec écorce résiduelle",
+      "parameters": {
+        "shaft_sections": 10,
+        "bark_strip_z": [
+          0.58,
+          1.62
+        ]
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-beam-1m-a-v1",
+      "kind": "beam_1m",
+      "profile_id": "beam_1m",
+      "anchor_profile": "beam_1m",
+      "glb": "kit/glb/ostravon-b2-pine-beam-1m-a-v1.glb",
+      "bytes": 1943280,
+      "sha256": "cc0c76d4500e3bf80a157e3375ae8fe7f12a030caa1e2d942ee6793d4259ccfe",
+      "triangles": 4256,
+      "dimensions_godot_m": [
+        1.0,
+        0.22,
+        0.22
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 5,
+      "anchors_verified": 5,
+      "description": "Poutre équarrie 1 m avec encoches de ligature, sans cordage intégré",
+      "parameters": {
+        "length_m": 1.0,
+        "groove_centres_m": [
+          -0.34,
+          0.34
+        ],
+        "angular_points": 28,
+        "integrated_rope": false
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-pine-beam-2m-a-v1",
+      "kind": "beam_2m",
+      "profile_id": "beam_2m",
+      "anchor_profile": "beam_2m",
+      "glb": "kit/glb/ostravon-b2-pine-beam-2m-a-v1.glb",
+      "bytes": 2103384,
+      "sha256": "9cba520a20394c5be3806779a87b29300b17a42dd8493adbee15f1d0fd09a1a2",
+      "triangles": 5824,
+      "dimensions_godot_m": [
+        2.0,
+        0.22,
+        0.22
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 5,
+      "anchors_verified": 5,
+      "description": "Poutre équarrie 2 m avec encoches de ligature et ancres T milieu",
+      "parameters": {
+        "length_m": 2.0,
+        "groove_centres_m": [
+          -0.7,
+          0.7
+        ],
+        "angular_points": 28,
+        "integrated_rope": false
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-rope-lashing-v1",
+      "kind": "rope",
+      "profile_id": "",
+      "anchor_profile": "",
+      "glb": "kit/glb/ostravon-b2-rope-lashing-v1.glb",
+      "bytes": 1929724,
+      "sha256": "a3d69cfb6f65ed99b98b192af5d870995cebc2804dc0435adae89974e5ebc51c",
+      "triangles": 2788,
+      "dimensions_godot_m": [
+        0.288064,
+        0.129577,
+        0.268489
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain",
+        "b2_hemp_rope"
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": 1,
+      "description": "Cordage d'assemblage indépendant — 3 torons, 2 tours, queue et goupille, ~3 k triangles",
+      "parameters": {
+        "collar_center_godot_m": [
+          0.0,
+          0.094508,
+          0.0
+        ],
+        "rope_radius_m": 0.0125,
+        "wraps": 2,
+        "strands": 3,
+        "points_per_loop": 44,
+        "sides": 4,
+        "bounds_godot_m": [
+          [
+            -0.13384,
+            0.0,
+            -0.13512
+          ],
+          [
+            0.15423,
+            0.12958,
+            0.13337
+          ]
+        ],
+        "no_scaling": true
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-corner-trim-a-v1",
+      "kind": "corner_trim",
+      "profile_id": "",
+      "anchor_profile": "",
+      "glb": "kit/glb/ostravon-b2-corner-trim-a-v1.glb",
+      "bytes": 1087124,
+      "sha256": "5db7fde2236eb67bf5c0c807bc370c65c47b74c1948ef16cc164228718667731",
+      "triangles": 336,
+      "dimensions_godot_m": [
+        0.14,
+        2.5,
+        0.14
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": 1,
+      "description": "Élément technique de raccord d'angle sans poteau — 0,14 x 0,14 x 2,50 m",
+      "parameters": {
+        "role": "technical_corner_trim",
+        "without_post_only": true
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-rim-floor-a-v1",
+      "kind": "rim_floor",
+      "profile_id": "",
+      "anchor_profile": "",
+      "glb": "kit/glb/ostravon-b2-rim-floor-a-v1.glb",
+      "bytes": 1087992,
+      "sha256": "529f168e1c0e0191442a9b5319cac5f8d080c0b22eadd3fe54001016f2af73fa",
+      "triangles": 336,
+      "dimensions_godot_m": [
+        0.11,
+        0.14,
+        2.22
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": 1,
+      "description": "Élément technique de rive exposée pour plancher — largeur 0,11 m, longueur max 2,22 m",
+      "parameters": {
+        "role": "technical_exposed_rim",
+        "target_role": "floor",
+        "max_length_m": 2.22,
+        "width_m": 0.11,
+        "height_m": 0.14
+      }
+    },
+    {
+      "asset_id": "ostravon-b2-rim-foundation-a-v1",
+      "kind": "rim_foundation",
+      "profile_id": "",
+      "anchor_profile": "",
+      "glb": "kit/glb/ostravon-b2-rim-foundation-a-v1.glb",
+      "bytes": 1082960,
+      "sha256": "ff524166757139e8d0dccc2d09aa261b913c10098354e82af9e714f23c32b50c",
+      "triangles": 288,
+      "dimensions_godot_m": [
+        0.11,
+        0.3,
+        2.22
+      ],
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "anchors_expected": 1,
+      "anchors_verified": 1,
+      "description": "Élément technique de rive exposée pour fondation — largeur 0,11 m, longueur max 2,22 m",
+      "parameters": {
+        "role": "technical_exposed_rim",
+        "target_role": "foundation",
+        "max_length_m": 2.22,
+        "width_m": 0.11,
+        "height_m": 0.3
+      }
+    }
+  ],
+  "produced_profiles": [
+    "foundation",
+    "floor",
+    "wall",
+    "wall_vertical",
+    "wall_halflog",
+    "post",
+    "beam_1m",
+    "beam_2m"
+  ],
+  "provisional_profiles": [
+    "small_floor",
+    "half_wall",
+    "workbench",
+    "door_frame",
+    "window_wall",
+    "stair",
+    "floor_opening"
+  ],
+  "technical_elements": {
+    "corner_trim": "ostravon-b2-corner-trim-a-v1.glb",
+    "exposed_rim_floor": "ostravon-b2-rim-floor-a-v1.glb",
+    "exposed_rim_foundation": "ostravon-b2-rim-foundation-a-v1.glb",
+    "independent_rope_prototype": "ostravon-b2-rope-lashing-v1.glb",
+    "rope_mount_center_godot_m": [
+      0.0,
+      0.094508,
+      0.0
+    ],
+    "dynamic_rope_assembly": false
+  },
+  "materials": {
+    "manifest": "materials/materials_manifest.json",
+    "names": [
+      "b2_pine_smoked",
+      "b2_pine_worn",
+      "b2_end_grain",
+      "b2_bark",
+      "b2_hemp_rope"
+    ],
+    "resolution_px": 512,
+    "total_prepared_texture_bytes": 1574314,
+    "licenses": {
+      "rough_wood": "CC0-1.0, Poly Haven",
+      "pine_bark": "CC0-1.0, Poly Haven",
+      "hessian_230": "CC0-1.0, Poly Haven",
+      "rope001": "CC0-1.0, ambientCG",
+      "end_grain": "original Ostravon recipe (numpy, seed 71023)"
+    }
+  },
+  "totals": {
+    "glb_count": 12,
+    "glb_bytes": 19850380,
+    "triangles": 27828
+  },
+  "validation": "kit/validation.json",
+  "production_dir": "Asset-Factory/productions/ostravon-primitive-wood-v1/phase-b2"
+}

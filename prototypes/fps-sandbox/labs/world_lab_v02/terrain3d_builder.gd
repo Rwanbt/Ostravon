@@ -24,12 +24,20 @@ const DIRT_ID := 1
 const ROCK_ID := 2
 const COLLISION_FULL_GAME := 3
 
-const TEXTURE_DIR := "res://assets/environment/terrain/"
+# VS01 terrain palette: mossy leaf litter, dark wet earth, lichen-covered rock.
+# Ids stay 0/1/2 so V0.5, V0.4.1, sandbox and network scenes remain compatible.
+const TEXTURE_DIR := "res://assets/environment/vs01/terrain/"
 const TEXTURES: Array[Dictionary] = [
-	{"name": "grass", "file": "grass", "roughness": 0.94, "uv_scale": 0.18},
-	{"name": "dirt", "file": "dirt", "roughness": 0.97, "uv_scale": 0.22},
-	{"name": "rock", "file": "rock", "roughness": 0.86, "uv_scale": 0.26},
+	{"name": "forest_floor", "file": "forest_floor", "roughness": 0.92, "uv_scale": 0.24},
+	{"name": "wet_earth", "file": "wet_earth", "roughness": 0.88, "uv_scale": 0.30},
+	{"name": "rock", "file": "rock", "roughness": 0.82, "uv_scale": 0.22},
 ]
+# The hidden pumping station sits west of the trail in a muddy forest clearing
+# kept clear of every harvestable edge pine. World = spawn (0, 12) + rel (-12, 23.5).
+const INDUSTRIAL_CENTER := Vector2(-12.0, 35.5)
+const INDUSTRIAL_YARD_RADIUS := 9.0
+const APPROACH_POINTS: Array[Vector2] = [
+	Vector2(7.0, 19.0), Vector2(1.5, 24.5), Vector2(-4.0, 28.5), Vector2(-10.0, 31.3)]
 
 var _heightfield := V1Terrain.new()
 # Bound to the live Terrain3D data once the node is in the tree: placements are
@@ -117,16 +125,67 @@ func _maps() -> Array[Image]:
 	return [height]
 
 
-# Dirt follows the trails, rock takes over on slopes and in the rocky sector.
+# Wet earth follows the narrow meandering tread, the industrial approach and
+# irregular forest hollows. Rock takes over on slopes, outcrops and the rocky
+# sector. X = wet earth blend, Y = rock blend.
 func _weights_at(layout_x: float, layout_z: float) -> Vector2:
+	var point := Vector2(layout_x, layout_z)
 	var slope := _heightfield.slope_at(layout_x, layout_z)
 	var path_distance := float(_heightfield.nearest_path(layout_x, layout_z)["distance"])
-	var dirt := 1.0 - smoothstep(Layout.PATH_HALF_WIDTH * 0.75,
-		Layout.PATH_HALF_WIDTH * 3.2, path_distance)
-	var rock := smoothstep(0.26, 0.62, slope)
-	var rocky_distance := Vector2(layout_x, layout_z).distance_to(Layout.ROCKY)
+	var broad := _noise2(layout_x * 0.065, layout_z * 0.065, 17)
+	var fine := _noise2(layout_x * 0.23, layout_z * 0.23, 41)
+	var wet_noise := _noise2(layout_x * 0.095 + 3.1, layout_z * 0.095 - 1.7, 73)
+	var rock_noise := _noise2(layout_x * 0.055 - 7.3, layout_z * 0.055 + 2.2, 29)
+	# Narrow, slightly meandering tread: 1.0–1.55 m wide instead of the old 3.3 m core.
+	var half := 0.50 + 0.28 * broad
+	var dirt := 1.0 - smoothstep(half, half + 0.75 + 0.45 * fine, path_distance)
+	# Worn approach from the main trail to the hidden pumping station.
+	var approach_distance := INF
+	var previous: Vector2 = APPROACH_POINTS[0]
+	for index in range(1, APPROACH_POINTS.size()):
+		var current: Vector2 = APPROACH_POINTS[index]
+		approach_distance = minf(approach_distance,
+			point.distance_to(Geometry2D.get_closest_point_to_segment(point, previous, current)))
+		previous = current
+	dirt = maxf(dirt, 1.0 - smoothstep(0.30, 1.15 + 0.35 * fine, approach_distance))
+	# Muddy clearing around the industrial ruin, broken up by noise.
+	var yard_distance := point.distance_to(INDUSTRIAL_CENTER)
+	var yard := 1.0 - smoothstep(INDUSTRIAL_YARD_RADIUS - 2.5 + broad * 2.0,
+		INDUSTRIAL_YARD_RADIUS + 2.0 + broad * 2.0, yard_distance)
+	var yard_mud := yard * (0.62 + 0.30 * fine + 0.20 * wet_noise)
+	dirt = maxf(dirt, clampf(yard_mud, 0.0, 0.95))
+	# Wet hollows in flatter ground.
+	var wet_patch := smoothstep(0.62, 0.78, wet_noise) * smoothstep(0.32, 0.08, slope)
+	dirt = maxf(dirt, wet_patch * 0.72)
+	# Lichen rock on slopes, plus organic outcrops and the historic rocky sector.
+	var rock := smoothstep(0.25, 0.56, slope + (rock_noise - 0.5) * 0.12)
+	var outcrop := smoothstep(0.68, 0.82, rock_noise) * 0.70
+	rock = maxf(rock, outcrop)
+	var rocky_distance := point.distance_to(Layout.ROCKY)
 	rock = maxf(rock, clampf(1.0 - rocky_distance / 30.0, 0.0, 1.0) * 0.85)
-	return Vector2(dirt, rock)
+	rock *= smoothstep(0.0, 0.5, 1.0 - dirt) * (1.0 - yard)
+	return Vector2(clampf(dirt, 0.0, 1.0), clampf(rock, 0.0, 1.0))
+
+
+func _noise2(x: float, z: float, seed_value: int) -> float:
+	var x0 := floori(x)
+	var z0 := floori(z)
+	var fx := x - float(x0)
+	var fz := z - float(z0)
+	var u := fx * fx * (3.0 - 2.0 * fx)
+	var v := fz * fz * (3.0 - 2.0 * fz)
+	var a := _hash2(x0, z0, seed_value)
+	var b := _hash2(x0 + 1, z0, seed_value)
+	var c := _hash2(x0, z0 + 1, seed_value)
+	var d := _hash2(x0 + 1, z0 + 1, seed_value)
+	return lerpf(lerpf(a, b, u), lerpf(c, d, u), v)
+
+
+func _hash2(x: int, z: int, seed_value: int) -> float:
+	var value: int = x * 374761393 + z * 668265263 + seed_value * 1442695041
+	value = (value ^ (value >> 13)) * 1274126177
+	value = value ^ (value >> 16)
+	return float(value & 0xFFFF) / 65535.0
 
 
 func _assign_textures(node: Node3D) -> void:

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="../models/usine_pignon.glb" id="1"]
+[sub_resource type="BoxShape3D" id="B0"]
+size=Vector3(3.75, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B1"]
+size=Vector3(3.25, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B2"]
+size=Vector3(2.75, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B3"]
+size=Vector3(2.25, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B4"]
+size=Vector3(1.75, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B5"]
+size=Vector3(1.25, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B6"]
+size=Vector3(0.75, 0.125, 0.16)
+[sub_resource type="BoxShape3D" id="B7"]
+size=Vector3(0.25, 0.125, 0.16)
+[node name="usine_pignon" type="StaticBody3D"]
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Hit0" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.0625, 0)
+shape=SubResource("B0")
+[node name="Hit1" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.1875, 0)
+shape=SubResource("B1")
+[node name="Hit2" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.3125, 0)
+shape=SubResource("B2")
+[node name="Hit3" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.4375, 0)
+shape=SubResource("B3")
+[node name="Hit4" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.5625, 0)
+shape=SubResource("B4")
+[node name="Hit5" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.6875, 0)
+shape=SubResource("B5")
+[node name="Hit6" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.8125, 0)
+shape=SubResource("B6")
+[node name="Hit7" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.9375, 0)
+shape=SubResource("B7")

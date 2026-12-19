@@ -93,6 +93,7 @@ var _icons := Art.new()
 var _initialized := false
 var _starting_tool_id := ""
 var _delegated_tool_id := ""
+var _delegated_alternate_tool_id := ""
 var _forestry_pickup := Callable()
 var _context_interaction := Callable()
 var _profile_items: Array[Dictionary] = []
@@ -127,8 +128,9 @@ func configure_starting_load(items: Array[Dictionary], max_weight_grams: int) ->
 	_profile_configured = true
 
 
-func delegate_tool_strike(tool_id: String) -> void:
+func delegate_tool_strike(tool_id: String, alternate_tool_id: String = "") -> void:
 	_delegated_tool_id = tool_id
+	_delegated_alternate_tool_id = alternate_tool_id
 
 
 func delegate_forestry_pickup(handler: Callable) -> void:
@@ -536,10 +538,18 @@ func _release_grenade() -> void:
 # Provisional strike: a swing on the left button while a tool is carried. The
 # weapon is stowed at that moment, so the trigger is refused by the weapon
 # itself and no shot can leave the barrel.
+func _tool_strike_delegated() -> bool:
+	if _equipment == null:
+		return false
+	for tool_id: String in [_starting_tool_id, _delegated_tool_id,
+			_delegated_alternate_tool_id]:
+		if not tool_id.is_empty() and _equipment.matches_tool(tool_id):
+			return true
+	return false
+
+
 func _tool_strike(event: InputEvent) -> void:
-	if _equipment != null and (not _starting_tool_id.is_empty() \
-			and _equipment.matches_tool(_starting_tool_id) \
-			or not _delegated_tool_id.is_empty() and _equipment.matches_tool(_delegated_tool_id)):
+	if _tool_strike_delegated():
 		return
 	if not event.is_action_pressed(FIRE, false, true) or not _tool_equipped() or not _can_strike():
 		return

@@ -50,7 +50,7 @@ func _check_first_playable(lab: Node) -> void:
 	var bag = overlay.inventory_bag()
 	_expect(bag.capacity() == 20, "The player keeps the standard bag grid")
 	_expect(bag.weight_grams() == 0, "The player starts with an empty bag")
-	_expect(bag.max_weight_grams() == 12000, "Transport capacity allows the bench batch")
+	_expect(bag.max_weight_grams() == 20000, "Temporary First Playable capacity is 20 kg")
 	_expect(overlay.tool_equipment().active_tool().is_empty(), "No tool is equipped")
 	_check_unarmed(lab)
 	var survival = lab.get_node_or_null("PrimitiveSurvival")

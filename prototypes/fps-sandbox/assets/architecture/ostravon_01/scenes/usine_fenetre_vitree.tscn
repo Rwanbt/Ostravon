@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="../models/usine_fenetre_vitree.glb" id="1"]
+[sub_resource type="BoxShape3D" id="B0"]
+size=Vector3(2.4, 1.5, 0.1)
+[node name="usine_fenetre_vitree" type="StaticBody3D"]
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Hit0" type="CollisionShape3D" parent="."]
+position=Vector3(0, 0.75, 0)
+shape=SubResource("B0")

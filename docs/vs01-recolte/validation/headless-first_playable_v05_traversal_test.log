@@ -1,0 +1,69 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: The real main menu exposes First Playable
+PASS: First Playable opens from the main menu
+PASS: Fresh traversal starts captured, empty-handed and without injection
+PASS: A loose branch is reachable near the start
+PASS: The player walks to the first branch
+PASS: First branch is picked with E
+PASS: The player reached the first branch by real movement input
+PASS: A fiber patch grows near the start
+PASS: Three E picks gather twelve fibers
+PASS: A woody bush grows near the start
+PASS: Two real left clicks punch the bush
+PASS: The bush releases two real branch drops
+PASS: Gathered 3 x primitive_branch with real E presses
+PASS: Gathered 7 x lab_stone with real E presses
+PASS: K opens crafting on foot and suspends controls
+PASS: Crafting panel exposes primitive_rope
+PASS: Craft button is enabled for primitive_rope
+PASS: UI craft completes primitive_rope x4
+PASS: Crafting panel exposes primitive_axe
+PASS: Craft button is enabled for primitive_axe
+PASS: UI craft completes primitive_axe x1
+PASS: K closes crafting and restores controls
+PASS: Ropes and axe are crafted from gathered stock
+PASS: Crafted primitive_axe exists in the bag
+PASS: primitive_axe is bound to shortcut slot 5
+PASS: primitive_axe equips through its real shortcut key
+PASS: A first harvestable pine exists in the scene
+TRAVERSE first tree=timber_001 at (30.12095, -1.576144, 63.99696)
+PASS: The player reaches the first pine on foot without teleport
+PASS: The first pine is reached on foot and felled
+TRAVERSE wood=2 tree=timber_005
+TRAVERSE wood=3 tree=pine_203
+TRAVERSE wood=4 tree=pine_090
+TRAVERSE wood=5 tree=pine_178
+TRAVERSE wood=6 tree=pine_208
+TRAVERSE wood=7 tree=pine_135
+TRAVERSE wood=8 tree=pine_196
+TRAVERSE wood=9 tree=pine_105
+TRAVERSE wood=10 tree=pine_143
+PASS: Ten trees are felled, cut and recovered on foot
+PASS: K opens hand crafting for the bench
+PASS: Crafting panel exposes primitive_bench
+PASS: Craft button is enabled for primitive_bench
+PASS: UI craft completes primitive_bench x1
+PASS: The bench is crafted from real gathered stock
+PASS: B opens the construction radial for workbench
+PASS: Enter confirms the workbench selection
+PASS: The placed piece is workbench
+PASS: The bench is placed with real B, Enter and left click
+PASS: The placed bench exists in the world
+PASS: The placed bench prompts E on foot
+PASS: E opens the bench crafting panel
+PASS: Crafting panel exposes primitive_hammer
+PASS: Craft button is enabled for primitive_hammer
+PASS: UI craft completes primitive_hammer x1
+PASS: K closes the bench crafting panel
+PASS: The hammer is crafted at the bench
+PASS: Crafted primitive_hammer exists in the bag
+PASS: primitive_hammer is bound to shortcut slot 7
+PASS: primitive_hammer equips through its real shortcut key
+PASS: Four wood remain for the foundation
+PASS: B opens the construction radial for foundation
+PASS: Enter confirms the foundation selection
+PASS: The placed piece is foundation
+PASS: The foundation is placed with real inputs on foot
+PASS: Bench and foundation coexist after the traversal
+First Playable V0.5 traversal: 56 passed, 0 failed.
