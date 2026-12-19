@@ -8,6 +8,7 @@ const MobileSky=preload("res://systems/lighting/cinematic_cloud_sky_mobile.gdsha
 const SkyShader=preload("res://systems/lighting/cinematic_cloud_sky.gdshader")
 const NativeShadow=preload("res://systems/lighting/cinematic_cloud_native_shadow.gd")
 const TerrainCloud=preload("res://systems/lighting/cinematic_cloud_terrain.gd")
+const SolarAtlas=preload("res://systems/lighting/cinematic_cloud_solar_atlas.gd")
 const PERIOD:=1600.0
 const BASE:=160.0
 const THICKNESS:=100.0
@@ -30,6 +31,9 @@ var _volume_texture:ImageTexture3D
 var projection:=CloudProjection.new()
 var cached_projection:=true
 var soft_projection:=false
+## Opt-in solar transmission cache for the atmospheric sculpted mode (4).
+var solar_atlas:=SolarAtlas.new()
+var solar_atlas_enabled:=false
 var cinematic_scatter:=false
 var _physical:Sky
 var _sky:Sky
@@ -155,6 +159,8 @@ func tick(delta:float,camera_position:Vector3=Vector3.ZERO)->void:
 	if not active or not is_finite(delta) or delta<0.0 or not camera_position.is_finite(): return
 	if shape_mode>=2 and cached_projection:
 		_sync_projection()
+	if solar_atlas_enabled:
+		_sync_solar_atlas()
 	if animation_enabled: _time+=delta
 	_interval+=delta
 	# Bound radiance invalidation instead of coupling it to every camera frame.
@@ -229,6 +235,7 @@ func _sync_volume_shadow()->void:
 	if _native_enabled:
 		native_shadow.set_volume(_volume_texture if shape_mode>=2 else null,base_m(),thickness_m(),shape_mode>=3,shape_mode==4)
 	_sync_projection()
+	_sync_solar_atlas()
 
 func set_cached_projection(enabled:bool)->void:
 	cached_projection=enabled
@@ -273,6 +280,33 @@ func _publish_projection()->void:
 			if _terrain_material.get_shader_parameter(pair[0])!=pair[1]:
 				_terrain_material.set_shader_parameter(pair[0],pair[1])
 
+func set_solar_atlas(enabled:bool)->bool:
+	if enabled and not _desktop: return false
+	solar_atlas_enabled=enabled
+	_sync_solar_atlas()
+	return true
+
+func _sync_solar_atlas()->void:
+	if not active: return
+	if solar_atlas_enabled and _desktop and shape_mode==4 and _volume_texture!=null:
+		if not solar_atlas.active():
+			if not solar_atlas.published.is_connected(_publish_solar_atlas): solar_atlas.published.connect(_publish_solar_atlas)
+			solar_atlas.start(_parent,_active_texture(),_volume_texture,period_m(),base_m(),thickness_m())
+		solar_atlas.update(_sun.global_basis.z.normalized(),_coverage)
+	else:
+		solar_atlas.stop()
+	_publish_solar_atlas()
+
+## The sky samples the atlas only while it matches the current sun and
+## coverage; otherwise it keeps the exact integral (no stale lighting).
+func _publish_solar_atlas()->void:
+	if not active or not _desktop: return
+	var use:=solar_atlas.current()
+	var map:=solar_atlas.texture() if use else null
+	for pair in [["cloud_solar_atlas_enabled",use],["solar_atlas",map],["solar_atlas_size",Vector2(SolarAtlas.SIZE)],["solar_page_resolution",float(SolarAtlas.PAGE)],["solar_slices",float(SolarAtlas.SLICES)],["solar_columns",float(SolarAtlas.COLUMNS)]]:
+		if _material.get_shader_parameter(pair[0])!=pair[1]:
+			_material.set_shader_parameter(pair[0],pair[1])
+
 func attach_native(terrain_height:Callable,center:Vector2)->bool:
 	if not active: return false
 	if _native_enabled: return true
@@ -305,6 +339,7 @@ func _update_terrain()->void:
 	if _native_enabled and active:
 		native_shadow.update(_sun.global_basis.z.normalized(),_coverage,_phase,shadows_enabled)
 	_sync_projection()
+	_sync_solar_atlas()
 	if _terrain_material==null or not active: return
 	_terrain_material.set_shader_parameter("cloud_field",_active_texture())
 	_terrain_material.set_shader_parameter("cloud_period_m",period_m())
@@ -326,6 +361,7 @@ func state()->Dictionary:
 		"refined_shape":refined_shape,
 		"shape_mode":shape_mode,
 		"projection":projection.state(),
+		"solar_atlas_enabled":solar_atlas_enabled,"solar_atlas":solar_atlas.state(),
 		"time":_time,"phase":_phase,"coverage":_coverage,"altitude":altitude_m(),"period":period_m(),"base":base_m(),"thickness":thickness_m(),
 		"field_sha256":_active_hash(),"native":native_shadow.state()}
 
@@ -339,6 +375,8 @@ func stop()->void:
 	native_shadow.stop()
 	if projection.published.is_connected(_publish_projection): projection.published.disconnect(_publish_projection)
 	projection.stop()
+	if solar_atlas.published.is_connected(_publish_solar_atlas): solar_atlas.published.disconnect(_publish_solar_atlas)
+	solar_atlas.stop()
 	_native_enabled=false
 	_restore_terrain()
 	_material=null

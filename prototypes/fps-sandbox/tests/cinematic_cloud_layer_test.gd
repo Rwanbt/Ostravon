@@ -8,6 +8,41 @@ func check(ok:bool,label:String)->void:
 	if not ok:
 		failures+=1
 		push_error(label)
+func _finish_atlas(c)->void:
+	for i in 8:
+		if not c.solar_atlas.state().pending: break
+		c.solar_atlas._finish_frame()
+
+# C8.6: the headless backend cannot bake pixels; drive the two-pass completion
+# directly to check publication, staleness fallback and restoration.
+func _check_solar_atlas(c)->void:
+	var sky:ShaderMaterial=c._material
+	check(not c.solar_atlas_enabled and not c.solar_atlas.active() and sky.get_shader_parameter("cloud_solar_atlas_enabled")==false,"Solar atlas off by default")
+	check(c.set_solar_atlas(true) and c.solar_atlas.active() and c.solar_atlas.state().pending,"Solar atlas bake requested in atmospheric mode")
+	check(sky.get_shader_parameter("cloud_solar_atlas_enabled")==false,"Exact integral until the first bake completes")
+	c.solar_atlas._finish_frame()
+	check(c.solar_atlas.state().pending and c.solar_atlas.state().pass==1 and not c.solar_atlas.state().ready,"Depth pass alone never publishes")
+	c.solar_atlas._finish_frame()
+	check(c.solar_atlas.state().current and sky.get_shader_parameter("cloud_solar_atlas_enabled")==true and sky.get_shader_parameter("solar_atlas")==c.solar_atlas.texture(),"Completed atlas published without director tick")
+	var first:Texture2D=c.solar_atlas.texture()
+	check(c.set_coverage(0.61) and c.solar_atlas.state().pending and not c.solar_atlas.state().current,"Coverage change invalidates atlas")
+	check(sky.get_shader_parameter("cloud_solar_atlas_enabled")==false and sky.get_shader_parameter("solar_atlas")==null,"Stale atlas never sampled")
+	_finish_atlas(c)
+	check(c.solar_atlas.state().current and c.solar_atlas.texture()!=first and sky.get_shader_parameter("solar_atlas")==c.solar_atlas.texture(),"Fresh atlas replaces old buffer")
+	var completed:int=c.solar_atlas.state().completed
+	c.solar_atlas.update(Vector3(0.2,0.7,0.1),0.61)
+	c.solar_atlas._finish_frame()
+	c.solar_atlas.update(Vector3(0.3,0.6,0.1),0.61)
+	_finish_atlas(c)
+	check(not c.solar_atlas.state().pending and c.solar_atlas.state().completed==completed+2,"Latest queued request consumed after a coherent snapshot")
+	c.reapply({})
+	_finish_atlas(c)
+	check(c.solar_atlas.state().current,"Reapply with director sun republishes a current atlas")
+	check(c.set_shape_mode(3) and not c.solar_atlas.active() and sky.get_shader_parameter("cloud_solar_atlas_enabled")==false,"Leaving atmospheric mode releases atlas")
+	check(c.set_shape_mode(4) and c.solar_atlas.state().pending,"Returning re-requests a bake")
+	_finish_atlas(c)
+	check(c.set_solar_atlas(false) and not c.solar_atlas.active() and sky.get_shader_parameter("cloud_solar_atlas_enabled")==false and sky.get_shader_parameter("solar_atlas")==null,"Disable restores the exact path")
+
 func _initialize()->void:
 	_run.call_deferred()
 func _run()->void:
@@ -98,6 +133,7 @@ func _run()->void:
 		if not c.projection.state().pending: break
 		c.projection._finish_frame()
 	check(c.projection.texture()!=first_map and c.native_shadow._material.get_shader_parameter("cloud_projection")==c.projection.texture() and c.native_shadow._material.get_shader_parameter("cloud_projection_sun")==first_sun,"New map automatically replaces old map")
+	_check_solar_atlas(c)
 	c.set_cached_projection(false)
 	check(not c.projection.active() and not c.native_shadow.state().cached_projection,"Disable releases projection and selects live fallback")
 	c.set_cached_projection(true)

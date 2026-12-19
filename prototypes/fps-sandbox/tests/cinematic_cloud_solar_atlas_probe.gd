@@ -315,6 +315,11 @@ func _run()->void:
 		quit(1)
 		return
 	var reference:ShaderMaterial=clouds._material
+	# C8.6 moved the cache into the production sky; this C8.5i/j bench keeps
+	# injecting its variants into the pre-C8.6 sky, preserved as a fixture.
+	var legacy:=Shader.new()
+	legacy.code=FileAccess.get_file_as_string("res://tests/fixtures/cinematic_cloud_sky_c85j.gdshader")
+	reference.shader=legacy
 	var source:=cached_source(reference.shader)
 	var variant:=make_shader(source)
 	var bake:=bake_shader(reference.shader)
