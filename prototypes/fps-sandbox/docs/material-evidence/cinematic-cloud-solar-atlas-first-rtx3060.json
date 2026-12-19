@@ -1,0 +1,950 @@
+{
+  "atlas_size": [
+    1290,
+    1032
+  ],
+  "checks": 141,
+  "device": "NVIDIA GeForce RTX 3060",
+  "failures": 0,
+  "nominal_3d": [
+    1920,
+    1080
+  ],
+  "output": [
+    1280,
+    720
+  ],
+  "page_resolution": 256,
+  "rows": [
+    {
+      "bake": {
+        "format": 14,
+        "gpu": {
+          "max_ms": 0.41499999165535,
+          "missing": 0,
+          "over_16_67": 0,
+          "over_33_33": 0,
+          "over_50": 0,
+          "p50_ms": 0.412999987602234,
+          "p95_ms": 0.41499999165535,
+          "p99_ms": 0.41499999165535,
+          "samples": 4
+        },
+        "max_depth_sampled": 7.21484375,
+        "readback_bytes": 7987680
+      },
+      "fixture": {
+        "coverage": 0.43,
+        "elevation": 37.0
+      },
+      "phases": [
+        {
+          "bracket": {
+            "marginal_high_ms": 1.3730001449585,
+            "marginal_low_ms": 0.118000030517578,
+            "marginal_ms": 0.745500087738037,
+            "reference_drift_ms": 1.25500011444092
+          },
+          "changed_fraction": 0.0287847222222222,
+          "clock": 17.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.7650146484375,
+                  0.510498046875,
+                  0.541748046875
+                ],
+                "mean": [
+                  0.0348779197752945,
+                  0.0257422492260069,
+                  0.0270162154370406
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.0021514892578125,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.392578125,
+                  0.2197265625,
+                  0.23681640625
+                ],
+                "mean": [
+                  0.0182679319006252,
+                  0.0108960819995309,
+                  0.0117558456781342
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.099853515625,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.09130859375,
+                  0.0419921875,
+                  0.04638671875
+                ],
+                "mean": [
+                  0.00296471062607653,
+                  0.00139512790469673,
+                  0.00154227910079355
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.82568359375,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 6.13299989700317,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.75500011444092,
+                "p95_ms": 5.95499992370605,
+                "p99_ms": 6.13299989700317,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 5.00799989700317,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 4.38199996948242,
+                "p95_ms": 4.90500020980835,
+                "p99_ms": 5.00799989700317,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 5.03000020980835,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 4.5,
+                "p95_ms": 4.91300010681152,
+                "p99_ms": 5.03000020980835,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 246627,
+            "changed_pixels_over_2": 26602,
+            "fraction_over_2": 0.02886501736111111,
+            "max_channel_delta_255": 10,
+            "rgb_rmse_255": 0.7732661496499407
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        },
+        {
+          "bracket": {
+            "marginal_high_ms": 3.71200013160706,
+            "marginal_low_ms": 3.44799971580505,
+            "marginal_ms": 3.57999992370605,
+            "reference_drift_ms": 0.264000415802002
+          },
+          "changed_fraction": 0.0338194444444444,
+          "clock": 900.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.774169921875,
+                  0.4931640625,
+                  0.529296875
+                ],
+                "mean": [
+                  0.046151101119875,
+                  0.0337959124347356,
+                  0.0355057904100794
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.00224685668945312,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.399169921875,
+                  0.22705078125,
+                  0.24658203125
+                ],
+                "mean": [
+                  0.0226450341892993,
+                  0.0134997480497586,
+                  0.0145673676738589
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.1005859375,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.09130859375,
+                  0.04248046875,
+                  0.04736328125
+                ],
+                "mean": [
+                  0.0035227077213798,
+                  0.00165389654204601,
+                  0.00182901217242864
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.8271484375,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 6.36399984359741,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.93800020217896,
+                "p95_ms": 6.30100011825562,
+                "p99_ms": 6.36399984359741,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 2.64400005340576,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 2.2260000705719,
+                "p95_ms": 2.55399990081787,
+                "p99_ms": 2.64400005340576,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 6.37900018692017,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.67399978637695,
+                "p95_ms": 6.22599983215332,
+                "p99_ms": 6.37900018692017,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 277054,
+            "changed_pixels_over_2": 30283,
+            "fraction_over_2": 0.03285915798611111,
+            "max_channel_delta_255": 21,
+            "rgb_rmse_255": 0.8751837191386563
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "bake": {
+        "format": 14,
+        "gpu": {
+          "max_ms": 0.750999987125397,
+          "missing": 0,
+          "over_16_67": 0,
+          "over_33_33": 0,
+          "over_50": 0,
+          "p50_ms": 0.669000029563904,
+          "p95_ms": 0.750999987125397,
+          "p99_ms": 0.750999987125397,
+          "samples": 4
+        },
+        "max_depth_sampled": 7.59765625,
+        "readback_bytes": 7987680
+      },
+      "fixture": {
+        "coverage": 0.73,
+        "elevation": 37.0
+      },
+      "phases": [
+        {
+          "bracket": {
+            "marginal_high_ms": 3.09499979019165,
+            "marginal_low_ms": 2.47900009155273,
+            "marginal_ms": 2.78699994087219,
+            "reference_drift_ms": 0.615999698638916
+          },
+          "changed_fraction": 0.0484027777777778,
+          "clock": 17.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.71728515625,
+                  0.44580078125,
+                  0.48046875
+                ],
+                "mean": [
+                  0.0216429815517636,
+                  0.0227666577016275,
+                  0.0228689223762572
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.00198745727539062,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.4296875,
+                  0.2451171875,
+                  0.265625
+                ],
+                "mean": [
+                  0.0256260135981042,
+                  0.0173085130105807,
+                  0.0184465393306702
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.10357666015625,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.0966796875,
+                  0.044921875,
+                  0.05029296875
+                ],
+                "mean": [
+                  0.00922132477046936,
+                  0.00436494481845165,
+                  0.0048284755917046
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.830078125,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 5.51700019836426,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.25299978256226,
+                "p95_ms": 5.45900011062622,
+                "p99_ms": 5.51700019836426,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 2.5699999332428,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 2.15799999237061,
+                "p95_ms": 2.46399998664856,
+                "p99_ms": 2.5699999332428,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 5.19899988174438,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 4.63700008392334,
+                "p95_ms": 4.94299983978271,
+                "p99_ms": 5.19899988174438,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 306809,
+            "changed_pixels_over_2": 44549,
+            "fraction_over_2": 0.04833875868055556,
+            "max_channel_delta_255": 14,
+            "rgb_rmse_255": 1.015810168305283
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        },
+        {
+          "bracket": {
+            "marginal_high_ms": 3.37800002098083,
+            "marginal_low_ms": 2.53099989891052,
+            "marginal_ms": 2.95449995994568,
+            "reference_drift_ms": 0.847000122070312
+          },
+          "changed_fraction": 0.0328125,
+          "clock": 900.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.689453125,
+                  0.481689453125,
+                  0.503173828125
+                ],
+                "mean": [
+                  0.0278281452148918,
+                  0.0293128696952279,
+                  0.0294301096848616
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.00199699401855469,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.504150390625,
+                  0.28857421875,
+                  0.3134765625
+                ],
+                "mean": [
+                  0.0321586413646308,
+                  0.0216631701612097,
+                  0.0230961446686993
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.10455322265625,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.09521484375,
+                  0.04443359375,
+                  0.04931640625
+                ],
+                "mean": [
+                  0.010383846252922,
+                  0.00489686980960876,
+                  0.00541419682540293
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.830078125,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 60,
+              "gpu": {
+                "max_ms": 6.0479998588562,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.55800008773804,
+                "p95_ms": 5.86100006103516,
+                "p99_ms": 6.0479998588562,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 9,
+              "gpu": {
+                "max_ms": 4.67199993133545,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 2.1800000667572,
+                "p95_ms": 4.28800010681152,
+                "p99_ms": 4.67199993133545,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 5.29500007629395,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 4.71099996566772,
+                "p95_ms": 5.03399991989136,
+                "p99_ms": 5.29500007629395,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 278987,
+            "changed_pixels_over_2": 30197,
+            "fraction_over_2": 0.032765842013888886,
+            "max_channel_delta_255": 14,
+            "rgb_rmse_255": 0.8782845923910322
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "bake": {
+        "format": 14,
+        "gpu": {
+          "max_ms": 0.757000029087067,
+          "missing": 0,
+          "over_16_67": 0,
+          "over_33_33": 0,
+          "over_50": 0,
+          "p50_ms": 0.732999980449677,
+          "p95_ms": 0.757000029087067,
+          "p99_ms": 0.757000029087067,
+          "samples": 4
+        },
+        "max_depth_sampled": 18.40625,
+        "readback_bytes": 7987680
+      },
+      "fixture": {
+        "coverage": 0.73,
+        "elevation": 12.0
+      },
+      "phases": [
+        {
+          "bracket": {
+            "marginal_high_ms": 3.79699993133545,
+            "marginal_low_ms": 3.78200006484985,
+            "marginal_ms": 3.78949999809265,
+            "reference_drift_ms": 0.0149998664855957
+          },
+          "changed_fraction": 0.0281770833333333,
+          "clock": 17.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.7994384765625,
+                  0.569580078125,
+                  0.5877685546875
+                ],
+                "mean": [
+                  0.00401469666188157,
+                  0.00871800907014862,
+                  0.00777856665333425
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.0,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.693359375,
+                  0.41650390625,
+                  0.44970703125
+                ],
+                "mean": [
+                  0.030862038529764,
+                  0.0321624710803895,
+                  0.0324454495287317
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.00194358825683594,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.20703125,
+                  0.1044921875,
+                  0.11474609375
+                ],
+                "mean": [
+                  0.0225862217700388,
+                  0.0113828163447343,
+                  0.0125134986216628
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.603515625,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 6.61399984359741,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.90700006484985,
+                "p95_ms": 6.16300010681152,
+                "p99_ms": 6.61399984359741,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 5.33500003814697,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 2.125,
+                "p95_ms": 4.97800016403198,
+                "p99_ms": 5.33500003814697,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 6.2350001335144,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.92199993133545,
+                "p95_ms": 6.10799980163574,
+                "p99_ms": 6.2350001335144,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 216181,
+            "changed_pixels_over_2": 25880,
+            "fraction_over_2": 0.028081597222222223,
+            "max_channel_delta_255": 18,
+            "rgb_rmse_255": 0.9041212626208656
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        },
+        {
+          "bracket": {
+            "marginal_high_ms": 3.57999992370605,
+            "marginal_low_ms": 2.625,
+            "marginal_ms": 3.10249996185303,
+            "reference_drift_ms": 0.954999923706055
+          },
+          "changed_fraction": 0.0205034722222222,
+          "clock": 900.0,
+          "optical_errors": [
+            {
+              "errors": {
+                "max": [
+                  0.90289306640625,
+                  0.88018798828125,
+                  0.894012451171875
+                ],
+                "mean": [
+                  0.00531195937179205,
+                  0.0118940871531569,
+                  0.0105997492947916
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.0,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.25
+            },
+            {
+              "errors": {
+                "max": [
+                  0.70849609375,
+                  0.4306640625,
+                  0.462158203125
+                ],
+                "mean": [
+                  0.0331973090885192,
+                  0.0350586710952398,
+                  0.0353209840969777
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.00180816650390625,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.6
+            },
+            {
+              "errors": {
+                "max": [
+                  0.19970703125,
+                  0.09521484375,
+                  0.10546875
+                ],
+                "mean": [
+                  0.0232743991641548,
+                  0.0116676570862297,
+                  0.0128330020453986
+                ],
+                "nonfinite": 0,
+                "reference_range": [
+                  0.6044921875,
+                  1.0
+                ],
+                "samples": 16256
+              },
+              "height": 0.85
+            }
+          ],
+          "restored_fraction": 0.0,
+          "states": [
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 6.13600015640259,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 5.67999982833862,
+                "p95_ms": 5.88600015640259,
+                "p99_ms": 6.13600015640259,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 3.58800005912781,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 2.09999990463257,
+                "p95_ms": 3.15499997138977,
+                "p99_ms": 3.58800005912781,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            },
+            {
+              "focused_frames": 0,
+              "gpu": {
+                "max_ms": 4.90000009536743,
+                "missing": 0,
+                "over_16_67": 0,
+                "over_33_33": 0,
+                "over_50": 0,
+                "p50_ms": 4.72499990463257,
+                "p95_ms": 4.87200021743774,
+                "p99_ms": 4.90000009536743,
+                "samples": 60
+              },
+              "shadow_primitives": 0.0,
+              "visible_primitives": 0.0
+            }
+          ],
+          "full_image_comparison": {
+            "pixels": 921600,
+            "changed_pixels": 180143,
+            "changed_pixels_over_2": 18889,
+            "fraction_over_2": 0.020495876736111113,
+            "max_channel_delta_255": 22,
+            "rgb_rmse_255": 0.7414993764201568
+          },
+          "full_image_restoration": {
+            "pixels": 921600,
+            "changed_pixels": 0,
+            "changed_pixels_over_2": 0,
+            "fraction_over_2": 0.0,
+            "max_channel_delta_255": 0,
+            "rgb_rmse_255": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "slices": 17,
+  "godot_exit_code": 0,
+  "display_driver": "x11",
+  "variant": "first",
+  "timed_frames": 1080,
+  "focused_frames": 609
+}
