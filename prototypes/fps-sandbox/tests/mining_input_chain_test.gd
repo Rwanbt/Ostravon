@@ -30,9 +30,9 @@ func _run() -> void:
 	var view := lab.get("_view") as Node3D
 	var weapon := player.get_node("GunplayWeapon") as GunplayWeapon
 	local.set_capture(true)
-	_key(KEY_4)
+	_key(KEY_1)
 	await _frames(2)
-	_check(weapon.equipped, "4 equips the test firearm")
+	_check(weapon.equipped, "1 equips the test firearm")
 	_key(KEY_6)
 	await _frames(2)
 	_check(inventory.tool_equipment().matches_tool("lab_pickaxe") and not weapon.equipped
@@ -60,7 +60,7 @@ func _run() -> void:
 	if not player.first_person_camera.current:
 		_view_key()
 		await _frames(18)
-	await _wait_for_item(world, "lab_stone", 1)
+	await _wait_for_item(world, "lab_stone", 2)
 	var stone_pickup := await _pickup_fragment(world, bag, player, "lab_stone", 1000)
 	await _roundtrip(world, bag, "lab_stone", stone_pickup)
 	# Iron, first person then third person: three clicks on the same cell.
@@ -73,7 +73,7 @@ func _run() -> void:
 	if not player.first_person_camera.current:
 		_view_key()
 		await _frames(18)
-	await _wait_for_item(world, "lab_iron_ore", 1)
+	await _wait_for_item(world, "lab_iron_ore", 2)
 	var first_iron := await _pickup_fragment(world, bag, player, "lab_iron_ore", 750)
 	await _wait_for_item(world, "lab_iron_ore", 1)
 	var second_iron := await _pickup_fragment(world, bag, player, "lab_iron_ore", 750)
@@ -277,20 +277,30 @@ func _aim_point(world: WorldItemField, player: FpsController, point: Vector3,
 # collision, and a second E cannot credit it again.
 func _pickup_fragment(world: WorldItemField, bag: Bag, player: FpsController,
 		item_id: String, grams: int) -> Dictionary:
-	var drop_id := _find_drop(world, item_id)
-	_check(drop_id != 0, "A %s fragment waits on the ground" % item_id)
-	if drop_id == 0:
+	var target_id := _find_drop(world, item_id)
+	_check(target_id != 0, "A %s fragment waits on the ground" % item_id)
+	if target_id == 0:
 		return {}
-	var position: Vector3 = world.drop_snapshot(drop_id)["position"]
-	var extracted := world.get("_bodies")[drop_id] as PhysicalResource
-	var dimensions := extracted.bounds
-	var collision := _collision(extracted)
+	var position: Vector3 = world.drop_snapshot(target_id)["position"]
 	player.global_position = position + Vector3(0, 0.04, 1.15)
 	player.rotation.y = 0.0
 	await _frames(5)
 	var eye := player.first_person_camera.global_position
 	player.get_node("ViewPivot").rotation.x = atan2(position.y - eye.y, 1.15)
 	await _frames(4)
+	# A second fragment can occlude the target. Track the actual hit before E,
+	# so the stale-ID probe can never collect the other fragment itself.
+	var drop_id := world.aimed_drop_id()
+	var snapshot := world.drop_snapshot(drop_id)
+	var stack_at_hit: Dictionary = snapshot.get("stack", {})
+	var correct_item: bool = stack_at_hit.get("item_id", "") == item_id
+	_check(correct_item, "The pickup sight targets %s" % item_id)
+	if not correct_item:
+		return {}
+	position = snapshot["position"]
+	var extracted := world.get("_bodies")[drop_id] as PhysicalResource
+	var dimensions := extracted.bounds
+	var collision := _collision(extracted)
 	var before := bag.weight_grams()
 	_key(KEY_E)
 	await _frames(4)
@@ -346,6 +356,8 @@ func _roundtrip(world: WorldItemField, bag: Bag, item_id: String,
 		await _frames(2)
 
 
+# Both camera passes launch a fragment. A late landing would change the drop IDs
+# during the empty-sight retry even when the inventory stayed unchanged.
 func _wait_for_item(world: WorldItemField, item_id: String, count: int) -> void:
 	for frame in range(900):
 		var found := 0
@@ -356,6 +368,7 @@ func _wait_for_item(world: WorldItemField, item_id: String, count: int) -> void:
 		if found >= count:
 			return
 		await physics_frame
+	_check(false, "Timed out waiting for %d settled %s drops" % [count, item_id])
 
 
 func _find_drop(world: WorldItemField, item_id: String) -> int:
@@ -430,11 +443,11 @@ func _key(code: Key) -> void:
 	press.physical_keycode = code
 	press.keycode = code
 	press.pressed = true
-	Input.parse_input_event(press)
+	get_root().push_input(press)
 	var release := InputEventKey.new()
 	release.physical_keycode = code
 	release.keycode = code
-	Input.parse_input_event(release)
+	get_root().push_input(release)
 
 
 func _frames(count: int) -> void:

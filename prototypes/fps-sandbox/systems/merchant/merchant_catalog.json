@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "currency": "crédits",
+  "player_credits": 250,
+  "merchant_credits": 5000,
+  "stock_slots": 24,
+  "stock_weight_grams": 120000,
+  "items": [
+    {"item_id": "lab_wood", "buy": 8, "sell": 4, "stock": 20, "max_quantity": 10},
+    {"item_id": "lab_stone", "buy": 6, "sell": 3, "stock": 20, "max_quantity": 10},
+    {"item_id": "lab_iron_ore", "buy": 20, "sell": 12, "stock": 12, "max_quantity": 5},
+    {"item_id": "lab_axe", "buy": 100, "sell": 50, "stock": 1, "max_quantity": 1},
+    {"item_id": "lab_pickaxe", "buy": 100, "sell": 50, "stock": 1, "max_quantity": 1},
+    {"item_id": "lab_bandage", "buy": 25, "sell": 12, "stock": 8, "max_quantity": 5},
+    {"item_id": "lab_pistol", "buy": 200, "sell": 100, "stock": 1, "max_quantity": 1},
+    {"item_id": "lab_ammo", "buy": 2, "sell": 1, "stock": 60, "max_quantity": 20}
+  ]
+}

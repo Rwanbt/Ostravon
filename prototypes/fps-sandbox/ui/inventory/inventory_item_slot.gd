@@ -10,17 +10,22 @@ var _index: int
 var _payload: Callable
 var _accept: Callable
 var _drop: Callable
+var _clear: Callable
 var _icon: TextureRect
 var _amount: Label
 var _caption: Label
+var _count: Label
+var _position: Label
 
 
-func configure(quick: bool, index: int, minimum: Vector2, payload: Callable, accept: Callable, drop: Callable) -> void:
+func configure(quick: bool, index: int, minimum: Vector2, payload: Callable, accept: Callable, drop: Callable,
+		clear: Callable = Callable()) -> void:
 	_quick = quick
 	_index = index
 	_payload = payload
 	_accept = accept
 	_drop = drop
+	_clear = clear
 	custom_minimum_size = minimum
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -43,19 +48,43 @@ func configure(quick: bool, index: int, minimum: Vector2, payload: Callable, acc
 	_amount.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_amount.offset_right = -6
 	_amount.offset_bottom = -3
+	_count = _label(9, Palette.ACCENT)
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_count.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_count.offset_right = -5
+	_count.offset_top = 3
+	_position = _label(8, Palette.MUTED)
+	_position.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_position.offset_left = 5
+	_position.offset_bottom = -3
 	add_theme_stylebox_override("hover", Palette.surface(Palette.SURFACE_ACTIVE, Palette.BORDER))
 	add_theme_stylebox_override("pressed", Palette.surface(Palette.SURFACE_ACTIVE, Palette.ACCENT))
 	add_theme_stylebox_override("focus", Palette.surface(Color.TRANSPARENT, Palette.ACCENT))
 
 
-func present(texture: Texture2D, title: String, amount: String, caption: String, selected: bool) -> void:
+func _gui_input(event: InputEvent) -> void:
+	if not _quick or not _clear.is_valid():
+		return
+	if event is InputEventMouseButton and event.pressed \
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		_clear.call(_index, Input.is_key_pressed(KEY_SHIFT))
+		accept_event()
+
+
+func present(texture: Texture2D, title: String, amount: String, caption: String, selected: bool,
+		count: int = 0, position: int = 0, details: String = "") -> void:
 	_icon.texture = texture
 	_amount.text = amount
 	_caption.text = caption
+	_count.text = str(count) if count > 1 else ""
+	_position.text = "%d/%d" % [position, count] if count > 1 and position > 0 else ""
 	var outline := Palette.ACCENT if selected else Palette.BORDER
 	var fill := Palette.SURFACE_ACTIVE if selected else Palette.SURFACE if texture != null else Palette.SURFACE_EMPTY
 	add_theme_stylebox_override("normal", Palette.surface(fill, outline, Palette.RADIUS, 2 if selected else 1))
-	tooltip_text = "" if title.is_empty() else (title + "  " + amount).strip_edges()
+	var tooltip := "" if title.is_empty() else (title + "  " + amount).strip_edges()
+	if not details.is_empty():
+		tooltip = (tooltip + "  ·  " + details).strip_edges()
+	tooltip_text = tooltip
 
 
 func _get_drag_data(_position: Vector2) -> Variant:

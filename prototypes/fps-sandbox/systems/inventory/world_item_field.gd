@@ -527,6 +527,8 @@ func _seed_demo_items() -> void:
 
 func _spawn_body(drop_id: int, center: Vector3) -> void:
 	var item_id := _item_id_of(drop_id)
+	var snapshot := _drops.snapshot(drop_id)
+	var quantity := int((snapshot.get("stack", {}) as Dictionary).get("quantity", 1))
 	if PhysicalResource.supports(item_id):
 		var resource := PhysicalResource.new()
 		resource.configure(item_id)
@@ -546,7 +548,7 @@ func _spawn_body(drop_id: int, center: Vector3) -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)
-	var visual := _build_visual(item_id)
+	var visual := _build_visual(item_id, quantity)
 	visual.name = "Visual"
 	body.add_child(visual)
 	add_child(body)
@@ -565,8 +567,8 @@ func _item_id_of(drop_id: int) -> String:
 
 
 # Original model when the catalogue item has one, provisional box otherwise.
-func _build_visual(item_id: String) -> Node3D:
-	var scene := _model_scene(item_id)
+func _build_visual(item_id: String, quantity: int) -> Node3D:
+	var scene := ItemModels.stack_scene_for(item_id, quantity)
 	if scene == null:
 		return _box_visual()
 	var model := scene.instantiate() as Node3D
@@ -653,10 +655,6 @@ func _global_bounds(node: Node3D) -> AABB:
 		for child in current.get_children():
 			stack.append(child)
 	return box
-
-
-func _model_scene(item_id: String) -> PackedScene:
-	return ItemModels.scene_for(item_id)
 
 
 func _despawn(drop_id: int, animate: bool = false) -> void:

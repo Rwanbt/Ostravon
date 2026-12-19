@@ -24,6 +24,8 @@ const STRIKE_KEYS: Array[Vector4] = [
 	Vector4(-0.55, -0.75, -1.0, 0.32),
 ]
 const STRIKE_BEATS: Array[float] = [0.0, 0.23, 0.39, 0.47, 0.72, 1.0]
+## The fist is at the target between these beats; gameplay harvests there.
+const STRIKE_CONTACT_BEAT: float = 0.39
 
 var observer := false
 
@@ -56,6 +58,8 @@ var _sway := Vector2.ZERO
 var _previous_view_axis := Vector3.ZERO
 var _fire_time: float = 0.0
 var _melee_time: float = 0.0
+## Set once per strike so the contact beat is emitted exactly once.
+var _melee_contact_sent := true
 var _world_punch: GunplaySupportHandPose
 const StrikeBodyPose := preload("res://systems/gunplay/strike_body_pose.gd")
 var _strike_body: StrikeBodyPose
@@ -290,6 +294,9 @@ func _process(delta: float) -> void:
 	_third_aim_weight = lerpf(_third_aim_weight, float(holding), 1.0 - exp(-12.0 * delta))
 	_fire_time = maxf(0.0, _fire_time - delta)
 	_melee_time = maxf(0.0, _melee_time - delta)
+	if not _melee_contact_sent and _melee_time <= MELEE_POSE_TIME * (1.0 - STRIKE_CONTACT_BEAT):
+		_melee_contact_sent = true
+		_weapon.strike_contact.emit()
 	_update_recoil(delta, cfg)
 	_update_reload()
 	_presentation.set_armed_body(_weapon.equipped)
@@ -534,6 +541,10 @@ func _setup_first_person_arms() -> void:
 
 
 func _update_first_person_arms(clip: StringName, rate: float, time: float, delta: float) -> void:
+	# A bare-hand strike has no firearm clip; the support-hand IK owns the whole
+	# punch, so the authored arms clip is left alone.
+	if clip.is_empty():
+		return
 	if _arms_clip != clip:
 		_arms_animation.play(clip, 0.09)
 		_arms_clip = clip
@@ -616,6 +627,7 @@ func _on_fire(result: Dictionary) -> void:
 	# A strike is not a shot: no ammunition pose, no recoil, no gunshot cue.
 	if bool(result.get("melee", false)):
 		_melee_time = MELEE_POSE_TIME
+		_melee_contact_sent = false
 		_feedback.melee(bool(result.has("damage")), _weapon.config.sound_intensity)
 		return
 	var cfg := _weapon.config
@@ -682,6 +694,7 @@ func _reset_feedback() -> void:
 	_prone_view = 0.0
 	_fire_time = 0.0
 	_melee_time = 0.0
+	_melee_contact_sent = true
 	_reload_phase = 0.0
 	_feedback.reset()
 	for animation in _clips:

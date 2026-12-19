@@ -6,7 +6,7 @@ extends CanvasLayer
 # mutates them.
 
 const Palette = preload("res://ui/inventory/inventory_theme.gd")
-const QUICK_COUNT := 6
+const QUICK_COUNT := 9
 # The Obsidian Meridian ENDURANCE panel owns the bottom-centre band (24 px
 # margin, ~18 px once scaled). Both are bottom anchored with fixed pixel
 # heights, so this lift clears the panel at every window size while keeping
