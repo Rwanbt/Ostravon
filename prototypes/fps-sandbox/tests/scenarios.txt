@@ -280,6 +280,7 @@ suite|cinematic_vegetation_test|60
 suite|cinematic_landscape_dressing_test|60
 suite|cinematic_vegetation_lod_test|60
 suite|cinematic_vegetation_shadow_lod_test|60
+suite|cinematic_vegetation_shadow_mesh_test|60
 suite|cinematic_cold_test|60
 suite|cinematic_snow_test|60
 suite|cinematic_melt_test|60
