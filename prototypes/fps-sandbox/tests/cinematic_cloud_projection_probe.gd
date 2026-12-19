@@ -18,7 +18,19 @@ func _run()->void:
 		mat.set_shader_parameter(pair[0],pair[1])
 	caster.material_override=mat
 	var cases:Array[Dictionary]=[]
-	for name in ["low","high"]:
+	for fixture in [{"name":"low","sculpted":false,"atmospheric":false},{"name":"high","sculpted":false,"atmospheric":false},{"name":"low","sculpted":true,"atmospheric":false},{"name":"high","sculpted":true,"atmospheric":false},{"name":"low","sculpted":true,"atmospheric":true},{"name":"high","sculpted":true,"atmospheric":true}]:
+		var name:String=fixture.name
+		var sculpted:bool=fixture.sculpted
+		var atmospheric:bool=fixture.atmospheric
+		var period:=9600.0 if atmospheric else 1600.0
+		var base:=720.0 if atmospheric else 36.0
+		var thickness:=360.0 if atmospheric else 100.0
+		mat.set_shader_parameter("cloud_period_m",period)
+		mat.set_shader_parameter("cloud_base_m",base)
+		mat.set_shader_parameter("cloud_thickness_m",thickness)
+		mat.set_shader_parameter("cloud_altitude_m",base+thickness*0.5)
+		mat.set_shader_parameter("cloud_atmospheric_volume",atmospheric)
+		mat.set_shader_parameter("cloud_sculpted_volume",sculpted)
 		var slice:=Image.create(2,2,false,Image.FORMAT_R8)
 		slice.fill(Color.WHITE if name=="high" else Color.BLACK)
 		var volume:=ImageTexture3D.new()
@@ -27,7 +39,7 @@ func _run()->void:
 			return
 		mat.set_shader_parameter("cloud_volume",volume)
 		var projection:=CloudProjection.new()
-		if not projection.start(root,field_texture,volume,1600.0,36.0,100.0) or not projection.update(SUN_VECTOR,0.48):
+		if not projection.start(root,field_texture,volume,period,base,thickness,sculpted,atmospheric) or not projection.update(SUN_VECTOR,0.48):
 			_fail("Projection init failed")
 			return
 		for i in 12: await RenderingServer.frame_post_draw
@@ -50,7 +62,7 @@ func _run()->void:
 			for x in SIZE.x:
 				changed+=int(absf(_luma(direct.get_pixel(x,y))-_luma(cached.get_pixel(x,y)))>0.02)
 		var fraction:=float(changed)/(SIZE.x*SIZE.y)
-		var passed:bool=fraction<0.01 and (opacity>0.5 if name=="high" else opacity<0.5) and projection.state().updates==1
+		var passed:bool=fraction<0.01 and (opacity>0.5 if name=="high" else opacity<0.5) and projection.state().updates==1 and projection.state().sculpted==sculpted and projection.state().atmospheric==atmospheric
 		var previous_sun:=projection.published_sun()
 		var new_sun:=Vector3(0.3,1.0,0.2).normalized()
 		projection.update(new_sun,0.52)
@@ -58,9 +70,9 @@ func _run()->void:
 		for i in 12: await RenderingServer.frame_post_draw
 		var swapped:bool=projection.texture()!=map and projection.state().ready and not projection.state().pending and projection.published_sun().is_equal_approx(new_sun)
 		passed=passed and preserved and swapped
-		cases.append({"case":name,"opacity":opacity,"changed_fraction":fraction,"updates":projection.state().updates,"preserved":preserved,"swapped":swapped,"pass":passed})
-		direct.save_png(output.path_join(name+"_direct.png"))
-		cached.save_png(output.path_join(name+"_cached.png"))
+		cases.append({"case":name,"sculpted":sculpted,"atmospheric":atmospheric,"opacity":opacity,"changed_fraction":fraction,"updates":projection.state().updates,"preserved":preserved,"swapped":swapped,"pass":passed})
+		direct.save_png(output.path_join(("atmospheric_" if atmospheric else ("sculpted_" if sculpted else ""))+name+"_direct.png"))
+		cached.save_png(output.path_join(("atmospheric_" if atmospheric else ("sculpted_" if sculpted else ""))+name+"_cached.png"))
 		mat.set_shader_parameter("cloud_cached_projection",false)
 		mat.set_shader_parameter("cloud_projection",null)
 		projection.stop()

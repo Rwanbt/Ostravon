@@ -1,0 +1,12 @@
+{
+	"changed_fraction": 0.350451388888889,
+	"checks": 27,
+	"default_retention_fraction": 0.102534722222222,
+	"device": "NVIDIA GeForce RTX 3060",
+	"dry_fraction": 0.0,
+	"failures": 0,
+	"restored_fraction": 0.0,
+	"size": "(1280, 720)",
+	"ssr_difference_fraction": 0.240659722222222,
+	"zero_retention_fraction": 0.0
+}

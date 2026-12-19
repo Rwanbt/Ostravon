@@ -11,7 +11,7 @@ func check(ok:bool,label:String)->void:
 		push_error(label)
 func _run()->void:
 	var p:=Profile.defaults()
-	p.cloud_shape=2
+	p.cloud_shape=4
 	p.receiver=2
 	p.indirect=7
 	p.depth=true

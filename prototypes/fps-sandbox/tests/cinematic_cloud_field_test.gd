@@ -31,6 +31,17 @@ func _run() -> void:
 	_test_distribution(bytes)
 	_test_sampler()
 	_test_projection(image)
+	var weather:=FIELD.atmospheric_field(image)
+	_expect(weather!=null and weather.get_size()==image.get_size() and weather.get_format()==Image.FORMAT_R8,"Atmospheric tile bounded to one R8 texture")
+	_expect(weather.get_data()!=bytes and weather.get_data()==FIELD.atmospheric_field(image).get_data(),"Distinct deterministic weather tile")
+	var seam:=0.0
+	var quarter_repeat:=0.0
+	for y in range(0,512,8):
+		var uv:=Vector2(0.13,float(y)/512.0)
+		seam=maxf(seam,absf(FIELD.sample_uv(weather,uv)-FIELD.sample_uv(weather,uv+Vector2.ONE)))
+		quarter_repeat+=absf(FIELD.sample_uv(weather,uv)-FIELD.sample_uv(weather,uv+Vector2(1.0/6.0,0.0)))
+	_expect(seam<0.00001 and quarter_repeat/64.0>0.04,"Periodic seam and no repeat at the old 1600m scale")
+	_expect(FIELD.atmospheric_field(null)==null,"Invalid atmospheric input rejected")
 	print("Cinematic cloud field: %d passed, %d failed." % [checks - failed, failed])
 	quit(0 if failed == 0 else 1)
 

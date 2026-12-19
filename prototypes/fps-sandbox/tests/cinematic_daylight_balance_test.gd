@@ -27,7 +27,7 @@ func _run()->void:
 	p.cloud_coverage=0.0
 	check(Daylight.evaluate(p).sun_energy==3.0,"Bounded direct energy")
 	var old:=Profile.defaults()
-	for key in Profile.DAYLIGHT_FIELDS: old.erase(key)
+	for key in Profile.DAYLIGHT_FIELDS+Profile.SENESCENCE_FIELDS: old.erase(key)
 	check(not Profile.migrate_v12(old).is_empty() and not Profile.migrate_v12(old).daylight_balance,"v12 migrates without changing look")
 	var w:=WorldEnvironment.new()
 	var original:=Environment.new()

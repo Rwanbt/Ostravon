@@ -39,10 +39,28 @@ func _run()->void:
 	data.sun_energy=1.42
 	data.cloud_shape=2
 	data.cloud_time=123.0
+	data.vegetation_senescence=0.72
+	var v13:=data.duplicate(true)
+	v13.erase("vegetation_senescence")
+	check(Profile.migrate_v13(v13).vegetation_senescence==0.0,"V13 migration preserves green appearance")
+	var age_invalid:=data.duplicate(true)
+	age_invalid.vegetation_senescence=1.1
+	check(Profile.normalized(age_invalid).is_empty(),"Reject age outside range")
+	var sculpted:=data.duplicate(true)
+	sculpted.cloud_shape=3
+	check(Profile.normalized(sculpted).cloud_shape==3,"Sculpted mode accepted")
+	sculpted.cloud_shape=4
+	check(Profile.normalized(sculpted).cloud_shape==4,"Atmospheric mode accepted")
+	sculpted.cloud_shape=5
+	check(Profile.normalized(sculpted).is_empty(),"Unknown density rejected")
 	check(store.save("Test A",data),"Save new profile")
+	var prior:=FileAccess.open(path.path_join("Previous.json"),FileAccess.WRITE)
+	prior.store_string(JSON.stringify({"version":13,"settings":v13}))
+	prior.close()
+	check(store.load_profile("Previous").vegetation_senescence==0.0 and store.remove("Previous"),"Load v13 file")
 	check(store.names()==["Test A"],"List profile")
 	var loaded:=store.load_profile("Test A")
-	check(not loaded.is_empty() and is_equal_approx(loaded.sun_energy,1.42) and loaded.cloud_shape==2 and loaded.cloud_time==123.0,"Read persisted profile")
+	check(not loaded.is_empty() and is_equal_approx(loaded.sun_energy,1.42) and loaded.cloud_shape==2 and loaded.cloud_time==123.0 and is_equal_approx(loaded.vegetation_senescence,0.72),"Read persisted profile")
 	data.sun_energy=2.2
 	check(not store.save("Test A",data),"No silent overwrite")
 	check(is_equal_approx(store.load_profile("Test A").sun_energy,1.42),"Previous data retained")

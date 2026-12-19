@@ -121,3 +121,63 @@ Dans Lumière, activer « Irradiance naturelle (exp.) » pour comparer un équil
 ### C8.1b — Lumière spatiale du sas
 
 Dans Lumière → Éclairage indirect, sélectionner « Lumière spatiale du sas ». Ce mode expérimental Forward+ combine les trois rebonds locaux avec estimation de visibilité statique du ciel et quatre downlights à ombres natives alignés sur les luminaires existants. Il ne modifie pas les réglages soleil/ciel/exposition et n'est pas une solution d'illumination globale. Les anciens modes restent disponibles ; les sources originales sont restaurées à la sortie du mode. Profils v13, 95 champs, nouvelle valeur indirect=8 (les anciens profils restent valides). Les moteurs réduits appliquent le repli indirect=0. Coût GPU supplémentaire non qualifié ; voir la roadmap et les comparatifs C8.1b.
+
+### C8.2a — Volume nuageux sculpté
+
+Dans Météo → Densité des nuages, choisir « Volume sculpté (exp.) » (Forward+ uniquement). Comparer au mode « Volume 3D » en figeant le vent et en conservant exactement l'ambiance et la phase. Les ombres natives et la cuisson optique utilisent le modèle sélectionné ; la carte est invalidée au changement de modèle. Pour les récepteurs PBR continus, conserver « Projection préintégrée » activée afin de bénéficier du volume réel après cuisson ; sans elle le repli macro historique reste actif. Dans Rendu, les pas volumétriques 8/12/16/24 influencent le coût du mode sculpté ; l'adaptation GPU continue de s'appliquer. Les budgets manuels prédéfinis ne sélectionnent pas encore le nouveau mode. Le réglage est sauvegardé dans les profils v13 sans champ supplémentaire (cloud_shape=3). En scène paysage, Maj+F12 cycle désormais quatre formes. Voir les rapports C8.2a et la roadmap pour la comparaison réelle et les limites : nouveau mode de revue, pas une qualité finale ni une qualification mobile.
+
+### C8.2b — Volume atmosphérique
+
+Dans Météo → Densité des nuages, choisir « Volume atmosphérique (exp.) » (Forward+). Ce mode 4 utilise une couche 720–1080 m et une carte météo périodique de 9,6 km ; le vent est exprimé en m/s et les ombres partagent la nouvelle géométrie. Figer le vent pour la comparaison A/B avec « Volume sculpté (exp.) ». La projection préintégrée est recommandée avec les récepteurs PBR continus. Les profils v13 enregistrent cloud_shape=4 sans nouveau champ ; les budgets prédéfinis ne sélectionnent pas ce mode. Maj+F12 dans le paysage historique cycle cinq modes. La nouvelle échelle n'est pas encore une atmosphère planétaire ou une météo régionale. Les captures et limites de qualification sont documentées dans C8.2b.
+
+### C8.3 — Relief du laboratoire
+
+Le paysage de revue utilise par défaut le maillage affiné de 172400 triangles (ancienne version conservée pour les bancs). La zone jouable et sa collision restent identiques. Le placement des détails suit désormais les triangles rendus. Aucun nouveau paramètre de profil ; C8.3 reste une amélioration locale du laboratoire, sans qualification mobile. Voir la roadmap pour les mesures et les limites visuelles.
+
+### C8.4a — Végétation et détails naturels
+
+Sur Forward+, le laboratoire utilise quatre morphologies végétales et une distribution spatiale plus dense (43431 éléments), avec 649 rochers. Mobile et Compatibility conservent le dressing léger. Les réglages Végétation réactive, vent, humidité, phase et récepteurs PBR restent les mêmes ; aucun champ de profil supplémentaire. La densité et les deux niveaux géométriques sont fixes dans le monde pour cette itération. Les anciennes instances restent disponibles pour le banc A/B/A. La qualification de coût sur appareils modestes et l'extension du couvert lointain restent ouvertes.
+
+### C8.4b — Couvert distant et matériau des feuilles
+
+Forward+ ajoute des arbustes distants jusqu'aux zones de ±512 m, avec un budget fixe. Dans Shader, activer « Végétation réactive » pour bénéficier des nervures et variations de rugosité des feuilles en plus du vent et de l'humidité. Les anciens matériaux sans UV dédiées et le repli Mobile/Compatibility sont préservés. Le couvert est actuellement statique en distance ; le prochain lot traite les LOD dynamiques et les coûts en déplacement.
+
+### C8.4c — Optique foliaire
+
+Le réglage existant « Végétation réactive » active la réponse optique des feuilles UV2 du dressing affiné : transmission en contre-jour, pigmentation, microrelief des nervures, rugosité sèche/humide. Les tiges et masses lointaines ne reçoivent pas cette transmission fine. La variante PBR continue tient compte des ombres nuageuses ; les ombres natives restent prises en charge. Aucun nouveau champ de profil. Le réglage désactivé restitue le matériau historique ; voir C8.4c pour les comparatifs GPU et les limites de l'approximation.
+
+### C8.4d — Sénescence des feuilles
+
+Dans Shader, activer « Végétation réactive », puis régler « Sénescence des feuilles » de 0 (vert de référence) à 1 (vieillissement marqué). La pluie modifie l'aspect humide sans annuler le vieillissement. Le réglage est sauvegardé dans les profils v14 et les profils v1–v13 sont migrés avec une valeur de 0. Le traitement ne change ni la géométrie ni les tiges et masses lointaines. Il s'agit d'une approximation artistique manuelle, pas d'un cycle de saisons.
+
+### C8.4e — Matériaux botaniques
+
+« Végétation réactive » active désormais l'atlas botanique partagé sur le dressing affiné Forward+ : nervures adaptées aux quatre morphologies, pigmentation, microrelief et réponse de la cuticule humide. Les reflets sont atténués en natif et en PBR continu. Aucun champ de profil supplémentaire ; les profils v14 avec végétation active utilisent le rendu amélioré. La désactivation conserve la référence inactive. Les tiges et masses lointaines ne reçoivent pas le traitement foliaire. Voir C8.4e pour la reproduction de l'atlas et les mesures.
+
+### C8.4f — Écorce et rameaux secs
+
+Sur le dressing Forward+, les arbustes disposent de branches effilées en volume. « Végétation réactive » active les fibres et fissures de l'écorce et du bois sec, la réponse humide et la compatibilité avec les ombres PBR continues. Les feuilles et les tiges non ligneuses conservent leurs matériaux ; le curseur de sénescence n'altère pas le bois. Aucun changement de format de profil. Voir C8.4f pour les budgets et limites de qualification.
+
+### C8.4g — Mousses et lichens
+
+Sur Forward+, « Végétation réactive » active la colonisation procédurale des rochers et du bois des arbustes. L'humidité influence la couleur et la rugosité, et le couvert froid reste applicable. La colonisation est statique, sans simulation de croissance ; aucune texture, géométrie ni entrée de profil supplémentaire. Les rochers utilisent une copie locale du shader de surface ORM partagé, avec une réponse climatique également en natif. Désactiver la végétation réactive retire le couvert biologique, sans retirer le shader de roche ni ses effets climatiques. Voir C8.4g pour les comparatifs et les limites.
+
+### C8.4h — Litière et humus
+
+Sur Forward+, le terrain de revue utilise une carte locale dérivée du dressing. « Végétation réactive » active les feuilles mortes, brindilles et humus ; « Sénescence des feuilles » influence la densité des débris. Les flaques et la neige restent composées avec le couvert. Aucun nouveau champ de profil, aucune géométrie ou collision supplémentaire. La décomposition est une apparence statique, pas une simulation biologique. Voir C8.4h pour la qualification et les limites.
+
+### C8.5a — LOD dynamique de la végétation
+
+En Forward+, les lots détaillés du paysage changent automatiquement de maillage en fonction de la distance à la caméra (32/44 m avec hystérésis). Les instances et matériaux sont conservés. Le diagnostic indique le nombre de lots réduits et le nombre de triangles végétaux actifs avant culling, rapporté à la géométrie de référence. Le réglage Végétation réactive continue à gérer les effets climatiques indépendamment du LOD ; aucun nouveau champ de profil. Les backends réduits gardent leur géométrie historique. Voir C8.5a pour les mesures et limites.
+
+### C8.5b — Candidats d'optimisation des matériaux
+
+Le laboratoire Forward+ dispose de deux contrôles internes de comparaison : `set_organic_detail_lod()` (fondu des microdétails à distance) et `set_terrain_sparse_layers()` (évite les lectures des couches de poids exactement nul). Les deux restent désactivés par défaut, car les gains GPU ne sont pas stables. Aucun nouveau champ de profil et aucune réduction automatique du détail. Le LOD géométrique de C8.5a reste actif. Voir les rapports C8.5b pour les mesures, le protocole et la limite VSync.
+
+### C8.5c — Diagnostic des coûts GPU
+
+Le banc de développement `tests/cinematic_render_cost_probe.gd` compare des ablations réversibles sur un profil météo figé à trois échelles internes 3D. Argument utilisateur supplémentaire `shadows` : banc ciblé sur les casters et distances d'ombre à 1080p nominal. Rapports JSON avec mesures brutes GPU, mémoire et dérive des références. Aucun changement de profil ou de réglage de rendu par défaut. Voir C8.5c pour les limites de mesure et les priorités d'optimisation.
+
+### C8.5d — Cache optique publié sans attendre la météo
+
+La fin de cuisson transmet immédiatement la texture de projection aux adaptateurs natif et terrain, même lorsque le directeur est figé. La référence du banc de coût vérifie le cache effectivement attaché avant chronométrage. L'argument `cache` compare le repli direct, le cache et le candidat UV au vertex (fixture de test, non actif dans le runtime). Aucun nouveau réglage utilisateur. Les mesures historiques C8.5c sont à distinguer du régime stabilisé C8.5d.

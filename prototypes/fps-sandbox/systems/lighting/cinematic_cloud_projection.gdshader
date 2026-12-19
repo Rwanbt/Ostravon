@@ -10,6 +10,7 @@ uniform vec3 cloud_sun_direction=vec3(0.0,1.0,0.0);
 uniform vec2 cloud_strip=vec2(0.0,1.0);
 // Wind is deliberately excluded from the bake; receivers translate UVs.
 const vec2 cloud_phase=vec2(0.0);
+uniform bool cloud_sculpted_volume = false;
 #include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
 void fragment() {
 	vec3 sun=cloud_sun_direction;

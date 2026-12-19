@@ -12,6 +12,8 @@ var _runoff_enabled:=false
 var _runoff_strength:=0.65
 var _runoff_speed:=0.25
 var _runoff_animated:=true
+var _rock_materials:Dictionary={}
+var _rock_nodes:Dictionary={}
 
 static func integrate(value:float,target:float,seconds:float,delta:float)->float:
 	return clampf(lerpf(value,target,1.0-exp(-maxf(delta,0.0)/maxf(seconds,0.001))),0.0,1.0)
@@ -37,6 +39,30 @@ func attach(stage:Node3D)->bool:
 		node.material_override=local
 	return not _nodes.is_empty()
 
+## Only laboratory rock batches, never production resource mutation.
+func attach_rocks(details:Node3D)->bool:
+	if not is_instance_valid(details) or not _rock_nodes.is_empty(): return false
+	var validator:=Receivers.new()
+	for node in details.find_children("RockCluster*","MultiMeshInstance3D",true,false):
+		var base:Material=node.material_override
+		if not base is ORMMaterial3D or base.resource_name!="rock_natural" or not validator._supported_orm(base): continue
+		if not _rock_materials.has(base):
+			var local:=ShaderMaterial.new()
+			local.shader=Receivers.ROCK_SHADER
+			Receivers.copy_orm(base,local)
+			_rock_materials[base]=local
+		_rock_nodes[node]=[base,_rock_materials[base]]
+		node.material_override=_rock_materials[base]
+	return not _rock_nodes.is_empty()
+
+func publish_rocks(receivers:RefCounted,enabled:bool)->void:
+	var value:=1.0 if enabled else 0.0
+	for material in _rock_materials.values():
+		if material.get_shader_parameter("bio_colonization")!=value: material.set_shader_parameter("bio_colonization",value)
+		if receivers!=null and receivers._variants.has(material):
+			var variant:ShaderMaterial=receivers._variants[material]
+			if variant.get_shader_parameter("bio_colonization")!=value: variant.set_shader_parameter("bio_colonization",value)
+
 func configure_runoff(enabled:bool,animated:bool,strength:float,speed:float,phase:float,restore_phase:bool)->void:
 	_runoff_enabled=enabled
 	_runoff_animated=animated
@@ -56,11 +82,12 @@ func tick_runoff(delta:float)->bool:
 func publish(receivers:RefCounted,shelter:bool)->void:
 	var current:Dictionary={}
 	for material in _materials.values(): current[material]=true
+	for material in _rock_materials.values(): current[material]=true
 	# The continuous receiver copies source uniforms. Publish only supported
 	# architecture/ORM variants, not grass, simple solids or excluded materials.
 	if receivers!=null:
 		for base in receivers._variants:
-			if base is ORMMaterial3D or (base is ShaderMaterial and base.shader!=null and base.shader.resource_path in Receivers.SUPPORTED):
+			if base is ORMMaterial3D or (base is ShaderMaterial and base.shader!=null and (base.shader.resource_path in Receivers.SUPPORTED or base.shader==Receivers.ROCK_SHADER)):
 				current[receivers._variants[base]]=true
 	var value:=[surfaces,shelter,_runoff_enabled,_runoff_strength,runoff_phase]
 	for material in current:
@@ -76,9 +103,13 @@ func publish(receivers:RefCounted,shelter:bool)->void:
 		if not current.has(material): _published.erase(material)
 
 func state()->Dictionary:
-	return {"soil":soil,"surfaces":surfaces,"architecture_nodes":_nodes.size(),"architecture_materials":_materials.size()}
+	return {"soil":soil,"surfaces":surfaces,"architecture_nodes":_nodes.size(),"architecture_materials":_materials.size(),"rock_nodes":_rock_nodes.size()}
 
 func restore()->void:
+	for node in _rock_nodes:
+		if is_instance_valid(node) and node.material_override==_rock_nodes[node][1]: node.material_override=_rock_nodes[node][0]
+	_rock_nodes.clear()
+	_rock_materials.clear()
 	for node in _nodes:
 		if is_instance_valid(node) and node.material_override==_nodes[node][1]: node.material_override=_nodes[node][0]
 	_nodes.clear()

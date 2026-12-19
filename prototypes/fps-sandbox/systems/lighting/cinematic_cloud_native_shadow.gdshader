@@ -15,6 +15,7 @@ uniform bool cloud_cached_projection=false;
 uniform sampler2D cloud_projection : repeat_enable, filter_linear;
 uniform vec3 cloud_projection_sun=vec3(0.0);
 uniform bool cloud_soft_projection=false;
+uniform bool cloud_sculpted_volume = false;
 #include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
 varying vec3 world_position;
 
@@ -23,13 +24,6 @@ void vertex() {
 }
 
 void fragment() {
-	// Intersect the actual cloud plane from this proxy, preserving the sun ray.
-	vec2 projected = world_position.xz + cloud_sun_direction.xz *
-		(cloud_altitude_m - world_position.y) / max(cloud_sun_direction.y, 0.05);
-	float density = textureLod(cloud_field, projected / cloud_period_m + cloud_phase, 0.0).r;
-	float threshold = 1.0 - cloud_coverage + 0.06;
-	ALPHA = cloud_sun_direction.y > 0.05 && world_position.y < cloud_altitude_m &&
-		density >= threshold ? 1.0 : 0.0;
 	if (cloud_volume_shape) {
 		// tau=ln(2) corresponds to 50% transmission. A shadow-map silhouette
 		// is still binary; this is not fractional volumetric transmittance.
@@ -49,6 +43,14 @@ void fragment() {
 		} else {
 			ALPHA = cloud_solar_optical_depth(world_position,cloud_sun_direction,0.69314718) >= 0.69314718 ? 1.0 : 0.0;
 		}
+	} else {
+		// Intersect the actual cloud plane from this proxy, preserving the sun ray.
+		vec2 projected = world_position.xz + cloud_sun_direction.xz *
+			(cloud_altitude_m - world_position.y) / max(cloud_sun_direction.y, 0.05);
+		float density = textureLod(cloud_field, projected / cloud_period_m + cloud_phase, 0.0).r;
+		float threshold = 1.0 - cloud_coverage + 0.06;
+		ALPHA = cloud_sun_direction.y > 0.05 && world_position.y < cloud_altitude_m &&
+			density >= threshold ? 1.0 : 0.0;
 	}
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ALBEDO = vec3(1.0);

@@ -18,3 +18,11 @@ static func summarize(values:Array[float],expected:int)->Dictionary:
 
 static func order(round_index:int)->Array[int]:
 	return [round_index%3,(round_index+1)%3,(round_index+2)%3]
+
+## Bracket an ablation by its neighbouring references. The interval reflects
+## observed reference drift, not a statistical confidence interval.
+static func bracket(before:float,ablation:float,after:float)->Dictionary:
+	if not is_finite(before) or not is_finite(ablation) or not is_finite(after) or minf(before,minf(ablation,after))<=0.0: return {}
+	var lo:=minf(before,after)
+	var hi:=maxf(before,after)
+	return {"marginal_ms":(lo+hi)*0.5-ablation,"reference_drift_ms":hi-lo,"marginal_low_ms":lo-ablation,"marginal_high_ms":hi-ablation}

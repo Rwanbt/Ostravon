@@ -49,7 +49,23 @@ func _run()->void:
 	check(c.set_shape_mode(2) and c.state().shape_mode==2,"Volume mode available")
 	var volume:ImageTexture3D=c._volume_texture
 	check(volume!=null and c._material.get_shader_parameter("cloud_volume")==volume,"Volume bound to sky")
-	check(not c.set_shape_mode(3) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	check(not c.set_shape_mode(5) and c.state().shape_mode==2,"Invalid mode rejected atomically")
+	# The headless backend cannot bake pixels. Drive the same completion
+	# callback directly to check resource publication and lifecycle only.
+	check(c.projection.state().pending and c.projection.published.is_connected(c._publish_projection),"Projection completion listener registered")
+	c.projection._finish_frame()
+	check(c.projection.state().ready and variant.get_shader_parameter("cloud_cached_projection")==true and variant.get_shader_parameter("cloud_projection")==c.projection.texture(),"Terrain adapter receives completed bake without director tick")
+	check(c.set_shape_mode(3) and c.state().shape_mode==3 and c._material.get_shader_parameter("cloud_sculpted_volume"),"Sculpted mode available")
+	check(c._volume_texture==volume and c.state().field_sha256==footprint and c.projection.state().sculpted,"Sculpted projection shares original resources")
+	check(c.set_time(40.0),"Fix wind time before atmospheric switch")
+	var old_phase:Vector2=c.state().phase
+	check(c.set_shape_mode(4) and c.state().base==c.ATM_BASE and c.state().period==c.ATM_PERIOD,"Atmospheric geometry selected")
+	check(c.state().phase.is_equal_approx(Layer.Field.wind_phase(c.wind,40.0,c.ATM_PERIOD)),"Wind remains measured in metres per second")
+	check(c.projection.state().atmospheric and c.projection.state().period==c.ATM_PERIOD and c.projection.state().base==c.ATM_BASE,"Matching atmospheric bake")
+	check(c._material.get_shader_parameter("cloud_field")==variant.get_shader_parameter("cloud_field") and variant.get_shader_parameter("cloud_period_m")==c.ATM_PERIOD,"Terrain and sky share atmospheric tile")
+	check(c.state().field_sha256!=footprint and c._volume_texture==volume,"New weather tile reuses volume")
+	check(c.set_shape_mode(3) and c.state().phase==old_phase and c.state().field_sha256==footprint and not c.projection.state().atmospheric,"Sculpted geometry and phase restored")
+	check(c.set_shape_mode(2) and not c._material.get_shader_parameter("cloud_sculpted_volume") and not c.projection.state().sculpted,"Legacy density and projection restored")
 	check(c.set_shape_mode(0) and c.set_shape_mode(2) and c._volume_texture==volume,"Volume reused")
 	check(c.set_shape_mode(0) and c.state().field_sha256==footprint,"Volume reference restored")
 	check(c.set_time(0.0) and c.state().phase==Vector2.ZERO,"Origin phase")
@@ -70,8 +86,28 @@ func _run()->void:
 	check(d.select(1,2.0) and d.tick(1.0,Vector3.ZERO),"Preset transition")
 	check(world.environment.sky==sky and is_equal_approx(c.state().coverage,0.58),"Sky reused, coverage interpolated")
 	check(d.tick(1.0,Vector3.ZERO) and is_equal_approx(c.state().coverage,0.73),"Coverage target")
+	check(c.set_shape_mode(4) and c.attach_native(Callable(),Vector2.ZERO),"Native adapter selected")
+	for i in 8:
+		if not c.projection.state().pending: break
+		c.projection._finish_frame()
+	check(c.projection.state().ready and c.native_shadow.state().cached_projection and c.native_shadow._material.get_shader_parameter("cloud_projection")==c.projection.texture(),"Native receives completed bake without director tick")
+	var first_map:Texture2D=c.projection.texture()
+	var first_sun:Vector3=c.projection.published_sun()
+	check(c.set_coverage(0.52) and c.projection.state().pending and c.native_shadow._material.get_shader_parameter("cloud_projection")==first_map,"Pending bake retains coherent previous map")
+	for i in 8:
+		if not c.projection.state().pending: break
+		c.projection._finish_frame()
+	check(c.projection.texture()!=first_map and c.native_shadow._material.get_shader_parameter("cloud_projection")==c.projection.texture() and c.native_shadow._material.get_shader_parameter("cloud_projection_sun")==first_sun,"New map automatically replaces old map")
+	c.set_cached_projection(false)
+	check(not c.projection.active() and not c.native_shadow.state().cached_projection,"Disable releases projection and selects live fallback")
+	c.set_cached_projection(true)
+	check(c.projection.state().pending and not c.native_shadow.state().cached_projection,"Restart retains fallback until completed")
+	for i in 8:
+		if not c.projection.state().pending: break
+		c.projection._finish_frame()
+	check(c.native_shadow.state().cached_projection,"Restart automatically publishes cache")
 	check(d.set_clouds(parent,false) and world.environment.sky==physical,"Physical sky restored")
-	check(mesh.material_override==base,"Native terrain restored")
+	check(mesh.material_override==base and not c.projection.published.is_connected(c._publish_projection),"Native terrain restored, completion listener disconnected")
 	check(d.set_clouds(parent,true) and c.state().field_sha256.length()==64,"Field retained")
 	d.stop()
 	check(world.environment==env and env.sky==original and mesh.material_override==base,"Full restoration")

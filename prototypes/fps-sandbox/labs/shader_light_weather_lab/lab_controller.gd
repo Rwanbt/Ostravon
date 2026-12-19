@@ -12,6 +12,10 @@ var melt:=Melt.new()
 var _cold_elapsed:=0.0
 const Vegetation=preload("res://systems/lighting/cinematic_vegetation.gd")
 var vegetation:=Vegetation.new()
+const VegetationLOD=preload("res://systems/lighting/cinematic_vegetation_lod.gd")
+var vegetation_lod:=VegetationLOD.new()
+const ShadowLOD=preload("res://systems/lighting/cinematic_vegetation_shadow_lod.gd")
+var vegetation_shadow_lod:=ShadowLOD.new()
 const Climate=preload("res://systems/lighting/cinematic_climate.gd")
 const Ripples=preload("res://systems/lighting/cinematic_ripples.gd")
 var ripples:=Ripples.new()
@@ -29,6 +33,9 @@ var _scene:Node3D
 var _terrain:MeshInstance3D
 var _base_material:ShaderMaterial
 var _base_uniforms:Dictionary={}
+var _litter_texture:Texture2D
+var _organic_detail_lod:=false
+var _terrain_sparse_layers:=false
 
 func start(scene:Node3D)->bool:
 	if not is_instance_valid(scene) or not scene.landscape_ready: return false
@@ -40,6 +47,12 @@ func start(scene:Node3D)->bool:
 		_base_uniforms[key]=_base_material.get_shader_parameter(key)
 	if not climate.attach(scene.stage): return false
 	if not vegetation.attach(scene.details): return false
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		climate.attach_rocks(scene.details)
+		vegetation_shadow_lod.attach(scene.details)
+		if vegetation_lod.attach(scene.details): vegetation_lod.update(scene.player.first_person_camera.global_position,10000)
+		var field:Image=scene.details.get_meta("litter_field",null)
+		if field!=null: _litter_texture=ImageTexture.create_from_image(field)
 	if not rain.start(scene) or not snow.start(scene) or not splash.start(scene): return false
 	return apply(Profile.defaults())
 
@@ -63,7 +76,7 @@ func apply(data:Dictionary,restore_phase:bool=false)->bool:
 	elif checked.wetness!=previous.wetness or checked.surface_wetness!=previous.surface_wetness:
 		climate.seed(checked.wetness if checked.wetness!=previous.wetness else climate.soil,checked.surface_wetness if checked.surface_wetness!=previous.surface_wetness else climate.surfaces)
 	climate.configure_runoff(checked.runoff,checked.runoff_animation,checked.runoff_strength,checked.runoff_speed,checked.runoff_phase,restore_phase or previous.is_empty() or checked.runoff_phase!=previous.runoff_phase)
-	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase)
+	vegetation.configure(checked.vegetation,checked.vegetation_animation,checked.vegetation_wet_response,Vector2(checked.wind_x,checked.wind_z),checked.vegetation_wind_response,checked.vegetation_phase,restore_phase or previous.is_empty() or checked.vegetation_phase!=previous.vegetation_phase,checked.vegetation_senescence)
 	if restore_phase or previous.is_empty() or not checked.cold_simulation or previous.cold_simulation!=checked.cold_simulation:
 		cold.seed(Vector3(checked.snow_cover,checked.frost_cover,checked.condensation))
 	elif checked.snow_cover!=previous.snow_cover or checked.frost_cover!=previous.frost_cover or checked.condensation!=previous.condensation:
@@ -91,6 +104,7 @@ func _apply(data:Dictionary,previous:Dictionary)->bool:
 	if not _apply_clouds(data,previous): return false
 	if not _apply_lighting(data): return false
 	_apply_terrain(data)
+	_publish_organic_detail_lod()
 	return true
 
 func _apply_clouds(data:Dictionary,previous:Dictionary)->bool:
@@ -133,6 +147,33 @@ func _apply_terrain(data:Dictionary)->void:
 		"normal_strengths":_base_uniforms.normal_strengths*data.normal_scale,"roughness_factors":_base_uniforms.roughness_factors*data.roughness_scale,"tile_scales":_base_uniforms.tile_scales*data.tile_scale}
 	for material in materials:
 		for key in values: material.set_shader_parameter(key,values[key])
+		material.set_shader_parameter("organic_detail_lod",_organic_detail_lod and _litter_texture!=null)
+		material.set_shader_parameter("terrain_sparse_layers",_terrain_sparse_layers)
+		material.set_shader_parameter("litter_enabled",data.vegetation and _litter_texture!=null)
+		material.set_shader_parameter("litter_senescence",data.vegetation_senescence)
+		if _litter_texture!=null: material.set_shader_parameter("litter_field",_litter_texture)
+
+## Internal A/B switch; not a new saved-profile field. Keep native and
+## continuous receiver copies synchronized, including after a mode change.
+func set_organic_detail_lod(enabled:bool)->void:
+	_organic_detail_lod=enabled and RenderingServer.get_current_rendering_method()=="forward_plus" and _litter_texture!=null
+	_publish_organic_detail_lod()
+
+func _publish_organic_detail_lod()->void:
+	if not is_instance_valid(_scene) or not is_instance_valid(_terrain): return
+	var materials:Array[ShaderMaterial]=[_base_material]
+	if _terrain.material_override!=_base_material: materials.append(_terrain.material_override as ShaderMaterial)
+	for mat in vegetation._materials.values()+climate._rock_materials.values():
+		materials.append(mat)
+		if _scene.cloud_receivers._variants.has(mat): materials.append(_scene.cloud_receivers._variants[mat])
+	for mat in materials:
+		if mat.get_shader_parameter("organic_detail_lod")!=_organic_detail_lod: mat.set_shader_parameter("organic_detail_lod",_organic_detail_lod)
+
+func set_terrain_sparse_layers(enabled:bool)->void:
+	_terrain_sparse_layers=enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+	if not is_instance_valid(_terrain): return
+	for mat in [_base_material,_terrain.material_override]:
+		if mat is ShaderMaterial: mat.set_shader_parameter("terrain_sparse_layers",_terrain_sparse_layers)
 
 func _manual_soil(data:Dictionary)->float:
 	return float(_scene.cinematic.state().profile.wetness) if data.weather_wetness else float(data.wetness)
@@ -146,6 +187,7 @@ func _publish_climate()->void:
 		if material is ShaderMaterial and material.get_shader_parameter("wetness")!=soil:
 			material.set_shader_parameter("wetness",soil)
 	climate.publish(_scene.cloud_receivers,settings.rain_shelter)
+	climate.publish_rocks(_scene.cloud_receivers,settings.vegetation)
 	vegetation.publish(_scene.cloud_receivers,climate.surfaces)
 	_publish_cold()
 
@@ -161,6 +203,8 @@ func tick(delta:float)->void:
 	if ripples.tick(delta): _publish_ripples()
 	climate.tick_runoff(delta)
 	vegetation.tick(delta)
+	vegetation_lod.tick(delta,_scene.player.first_person_camera.global_position)
+	vegetation_shadow_lod.tick(delta,_scene.player.first_person_camera.global_position,_scene.sun.global_basis.z)
 	if settings.cold_enabled and settings.cold_simulation:
 		_cold_elapsed+=delta
 		if _cold_elapsed>=0.1:
@@ -253,12 +297,16 @@ func _publish_ripples()->void:
 		material.set_shader_parameter("puddle_ripple_rate",ripples.rate)
 
 func restore()->void:
+	set_organic_detail_lod(false)
+	set_terrain_sparse_layers(false)
 	adaptive.stop()
 	adaptive_values.clear()
 	rain.stop()
 	snow.stop()
 	splash.stop()
 	cold.restore()
+	vegetation_shadow_lod.restore()
+	vegetation_lod.restore()
 	vegetation.restore()
 	climate.restore()
 

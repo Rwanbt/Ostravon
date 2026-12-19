@@ -2,6 +2,7 @@ extends RefCounted
 ## Opt-in adapters for the laboratory's known opaque PBR shaders and simple solids.
 ## The original resources and mesh shadow settings are never modified.
 const INCLUDE="res://systems/lighting/cinematic_cloud_direct.gdshaderinc"
+const ROCK_SHADER=preload("res://systems/lighting/cinematic_rock_native.gdshader")
 const ORM_SHADER=preload("res://systems/lighting/cinematic_cloud_orm.gdshader")
 const CLOUD_KEYS=["cloud_field","cloud_period_m","cloud_phase","cloud_altitude_m","cloud_sun_direction","cloud_coverage","cloud_shadow_strength","cloud_cached_projection","cloud_projection","cloud_projection_sun","cloud_base_m"]
 const SUPPORTED=["res://systems/materials/architecture/realism_surface.gdshader","res://systems/materials/architecture/painted_metal_wear.gdshader","res://systems/materials/architecture/architectural_trim.gdshader"]
@@ -28,6 +29,10 @@ func _plain_standard(base:StandardMaterial3D,grass:bool)->bool:
 	if base.albedo_texture!=null or base.metallic_texture!=null or base.roughness_texture!=null: return false
 	return (base.vertex_color_use_as_albedo and base.cull_mode==BaseMaterial3D.CULL_DISABLED) if grass else (not base.vertex_color_use_as_albedo and base.cull_mode==BaseMaterial3D.CULL_BACK)
 
+static func copy_orm(base:ORMMaterial3D,result:ShaderMaterial)->void:
+	for pair in [["orm_albedo",base.albedo_texture],["orm_normal",base.normal_texture],["orm_packed",base.orm_texture],["orm_flow",base.anisotropy_flowmap],["orm_tint",base.albedo_color],["orm_scale",base.uv1_scale],["orm_offset",base.uv1_offset],["orm_triplanar",base.uv1_triplanar],["orm_sharpness",base.uv1_triplanar_sharpness],["orm_vertex_color",base.vertex_color_use_as_albedo],["orm_normal_strength",base.normal_scale],["orm_ao",base.ao_enabled],["orm_ao_light",base.ao_light_affect],["orm_specular",base.metallic_specular],["orm_anisotropy",base.anisotropy if base.anisotropy_enabled else 0.0]]:
+		result.set_shader_parameter(pair[0],pair[1])
+
 func _variant(base:Material,grass:bool)->ShaderMaterial:
 	if _variants.has(base): return _variants[base]
 	var result:=ShaderMaterial.new()
@@ -35,7 +40,7 @@ func _variant(base:Material,grass:bool)->ShaderMaterial:
 		var source:Shader=base.shader
 		if not _shaders.has(source):
 			var shader:=Shader.new()
-			shader.code=source.code+"\n#include \""+INCLUDE+"\"\n"
+			shader.code=source.code+"\n#define CLOUD_LEAF_BRDF\n#include \""+INCLUDE+"\"\n"
 			_shaders[source]=shader
 		result.shader=_shaders[source]
 		for uniform in source.get_shader_uniform_list():
@@ -56,10 +61,13 @@ func _variant(base:Material,grass:bool)->ShaderMaterial:
 		for uniform in source.get_shader_uniform_list():
 			var key:String=uniform.name
 			result.set_shader_parameter(key,base.get_shader_parameter(key))
+	elif base is ShaderMaterial and base.shader==ROCK_SHADER:
+		result.shader=ORM_SHADER
+		for uniform in base.shader.get_shader_uniform_list():
+			result.set_shader_parameter(uniform.name,base.get_shader_parameter(uniform.name))
 	elif base is ORMMaterial3D and _supported_orm(base):
 		result.shader=ORM_SHADER
-		for pair in [["orm_albedo",base.albedo_texture],["orm_normal",base.normal_texture],["orm_packed",base.orm_texture],["orm_flow",base.anisotropy_flowmap],["orm_tint",base.albedo_color],["orm_scale",base.uv1_scale],["orm_offset",base.uv1_offset],["orm_triplanar",base.uv1_triplanar],["orm_sharpness",base.uv1_triplanar_sharpness],["orm_vertex_color",base.vertex_color_use_as_albedo],["orm_normal_strength",base.normal_scale],["orm_ao",base.ao_enabled],["orm_ao_light",base.ao_light_affect],["orm_specular",base.metallic_specular],["orm_anisotropy",base.anisotropy if base.anisotropy_enabled else 0.0]]:
-			result.set_shader_parameter(pair[0],pair[1])
+		copy_orm(base,result)
 	elif base is StandardMaterial3D and _plain_standard(base,grass):
 		var kind:="grass" if grass else "solid"
 		if not _shaders.has(kind):
@@ -89,6 +97,9 @@ func attach(stage:Node3D,details:Node3D)->bool:
 			_nodes[node]=[base,variant]
 			node.material_override=variant
 			if grass: _grass+=1
+			elif base is ShaderMaterial and base.shader==ROCK_SHADER:
+				if base.get_shader_parameter("orm_triplanar"): _orm_tri+=1
+				else: _orm_uv+=1
 			elif base is ORMMaterial3D:
 				if base.uv1_triplanar: _orm_tri+=1
 				else: _orm_uv+=1

@@ -132,7 +132,8 @@ func _test_breakup() -> void:
 	_expect(not Terrain.set_breakup(Terrain.create_material(), 0.8), "Procedural terrain unaffected")
 	# Check the actual shader source contract, not just the CPU equation.
 	var shader_code := Terrain.TEXTURED_SHADER.code
-	_expect(shader_code.count("textureGrad(") == 12, "Unchanged twelve textureGrad fetches")
+	_expect(shader_code.count("textureGrad(") == 12, "Unchanged maximum twelve textureGrad fetches")
+	_expect(shader_code.contains("uniform bool terrain_sparse_layers=false;") and shader_code.count("if (!terrain_sparse_layers || weights.")==4,"Exact-zero sampling is opt-in and guards all four layers")
 	_expect(shader_code.contains("color *= breakup_gain(p, footprint);") and shader_code.contains("if (breakup_strength > 0.0)"), "Optional gain applied only to blended albedo")
 
 

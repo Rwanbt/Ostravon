@@ -33,6 +33,9 @@ func _run()->void:
 			return
 		base=base.duplicate(false) as ORMMaterial3D
 		if kind=="rock_natural": base.uv1_scale=Vector3.ONE
+		var local:=ShaderMaterial.new()
+		local.shader=Receivers.ROCK_SHADER
+		Receivers.copy_orm(base,local)
 		var variant:=adapter._variant(base,false)
 		if variant==null or variant.get_shader_parameter("orm_albedo")!=base.albedo_texture or variant.get_shader_parameter("orm_normal")!=base.normal_texture or variant.get_shader_parameter("orm_packed")!=base.orm_texture:
 			_fail("Original PBR map identity not preserved")
@@ -47,6 +50,8 @@ func _run()->void:
 			variant.set_shader_parameter("cloud_projection_sun",solar)
 			mesh.material_override=base
 			var native:=await _capture()
+			mesh.material_override=local
+			var shared_native:=await _capture()
 			mesh.material_override=variant
 			variant.set_shader_parameter("cloud_shadow_strength",0.0)
 			var adapted:=await _capture()
@@ -56,6 +61,7 @@ func _run()->void:
 				_fail("Close-up capture failed")
 				return
 			var absolute_error:=0.0
+			var shared_error:=0.0
 			var drop:=0.0
 			var n:=0
 			for y in range(136,376):
@@ -63,15 +69,16 @@ func _run()->void:
 					var a:=_luma(native.get_pixel(x,y))
 					var b:=_luma(adapted.get_pixel(x,y))
 					absolute_error+=absf(a-b)
+					shared_error+=absf(a-_luma(shared_native.get_pixel(x,y)))
 					drop+=b-_luma(cloudy.get_pixel(x,y))
 					n+=1
 			var mean_error:=absolute_error/n
 			var mean_drop:=drop/n
-			for pair in [["native",native],["adapted",adapted],["cloudy",cloudy]]:
+			for pair in [["native",native],["shared_native",shared_native],["adapted",adapted],["cloudy",cloudy]]:
 				if pair[1].save_png(output.path_join("%s_%d_%s.png"%[kind,angle,pair[0]]))!=OK:
 					_fail("Capture write failed")
 					return
-			results.append({"material":kind,"angle":angle,"mean_abs_luma_error":mean_error,"mean_cloud_drop":mean_drop,"pass":mean_error<0.08 and mean_drop>0.015})
+			results.append({"material":kind,"angle":angle,"mean_abs_luma_error":mean_error,"mean_shared_native_error":shared_error/n,"mean_cloud_drop":mean_drop,"pass":mean_error<0.08 and shared_error/n<0.08 and mean_drop>0.015})
 			print(results[-1])
 	var report:=FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	if report==null:

@@ -1,0 +1,98 @@
+{
+  "complete": false,
+  "exit_code": 124,
+  "reason": "Timeout after one completed view; subsequent consistency assertion compared an inactive proxy with a changed visible mesh. Optimized CPU path not qualified.",
+  "rows": [
+    {
+      "weather": 0,
+      "elevation": 37.0,
+      "point": "(-20.0, 15.0)",
+      "resolution": "(1280, 720)",
+      "changed_fraction": 0.00024305555556,
+      "restored_fraction": 0.0,
+      "states": [
+        {
+          "gpu": {
+            "samples": 60,
+            "missing": 0,
+            "p50_ms": 7.65899991989136,
+            "p95_ms": 8.41899967193604,
+            "p99_ms": 8.76900005340576,
+            "max_ms": 8.76900005340576,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0
+          },
+          "shadow_primitives": 5911250.0,
+          "visible_primitives": 1675132.0,
+          "focused_frames": 0,
+          "lod": {
+            "eligible_batches": 155,
+            "reduced_batches": 0,
+            "reference_triangles": 2227536,
+            "active_triangles": 2227536,
+            "instance_buffer_bytes": 2685312,
+            "mesh_variants": 6
+          }
+        },
+        {
+          "gpu": {
+            "samples": 60,
+            "missing": 0,
+            "p50_ms": 6.89499998092651,
+            "p95_ms": 7.55200004577637,
+            "p99_ms": 7.74200010299683,
+            "max_ms": 7.74200010299683,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0
+          },
+          "shadow_primitives": 4773199.0,
+          "visible_primitives": 1675132.0,
+          "focused_frames": 0,
+          "lod": {
+            "eligible_batches": 155,
+            "reduced_batches": 140,
+            "reference_triangles": 2227536,
+            "active_triangles": 1419821,
+            "instance_buffer_bytes": 2685312,
+            "mesh_variants": 6
+          }
+        },
+        {
+          "gpu": {
+            "samples": 60,
+            "missing": 0,
+            "p50_ms": 7.23199987411499,
+            "p95_ms": 8.14799976348877,
+            "p99_ms": 8.39900016784668,
+            "max_ms": 8.39900016784668,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0
+          },
+          "shadow_primitives": 5911250.0,
+          "visible_primitives": 1675132.0,
+          "focused_frames": 0,
+          "lod": {
+            "eligible_batches": 155,
+            "reduced_batches": 0,
+            "reference_triangles": 2227536,
+            "active_triangles": 2227536,
+            "instance_buffer_bytes": 2685312,
+            "mesh_variants": 6
+          }
+        }
+      ],
+      "bracket": {
+        "marginal_ms": 0.55049991607666,
+        "reference_drift_ms": 0.42700004577637,
+        "marginal_low_ms": 0.33699989318848,
+        "marginal_high_ms": 0.76399993896484
+      }
+    }
+  ],
+  "diagnostics": [
+    "ERROR: Caster and instance consistency"
+  ]
+}

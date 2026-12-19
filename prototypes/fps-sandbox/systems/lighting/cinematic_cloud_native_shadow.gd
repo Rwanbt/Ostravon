@@ -23,8 +23,11 @@ var _sun_direction := Vector3.UP
 var _coverage := 0.0
 var _phase := Vector2.ZERO
 var _volume_enabled := false
+var _sculpted := false
+var _atmospheric := false
 var _cached := false
 var _projection_texture:Texture2D
+var _projection_sun:=Vector3.ZERO
 var _soft_projection:=false
 
 func set_soft_projection(enabled:bool)->void:
@@ -33,7 +36,9 @@ func set_soft_projection(enabled:bool)->void:
 
 func set_projection(texture:Texture2D, baked_sun:Vector3=Vector3.ZERO)->bool:
 	if not is_instance_valid(_group): return false
-	_material.set_shader_parameter("cloud_projection_sun",baked_sun)
+	if _projection_sun!=baked_sun:
+		_projection_sun=baked_sun
+		_material.set_shader_parameter("cloud_projection_sun",baked_sun)
 	if texture==_projection_texture: return true
 	_projection_texture=texture
 	_cached=texture!=null
@@ -41,15 +46,33 @@ func set_projection(texture:Texture2D, baked_sun:Vector3=Vector3.ZERO)->bool:
 	_material.set_shader_parameter("cloud_projection",texture)
 	return true
 
-func set_volume(texture: Texture3D, base: float = 160.0, thickness: float = 100.0) -> bool:
+func set_volume(texture: Texture3D, base: float = 160.0, thickness: float = 100.0, sculpted: bool = false, atmospheric: bool = false) -> bool:
 	if not is_instance_valid(_group): return false
 	if texture != null and (not is_finite(base) or not is_finite(thickness) or thickness <= 0.0): return false
 	_volume_enabled = texture != null
+	_sculpted = sculpted and _volume_enabled
+	_atmospheric = atmospheric and _sculpted
+	_material.set_shader_parameter("cloud_atmospheric_volume", _atmospheric)
+	_material.set_shader_parameter("cloud_sculpted_volume", _sculpted)
 	_material.set_shader_parameter("cloud_volume_shape", _volume_enabled)
 	if _volume_enabled:
 		_material.set_shader_parameter("cloud_volume", texture)
 		_material.set_shader_parameter("cloud_base_m", base)
 		_material.set_shader_parameter("cloud_thickness_m", thickness)
+	return true
+
+
+## Change the reference plane without reallocating local shadow casters.
+## Reject a plane below any existing proxy before changing the uniforms.
+func set_geometry(texture:Texture2D,period:float,altitude:float)->bool:
+	if not is_instance_valid(_group) or texture==null or not is_finite(period) or period<1.0 or not is_finite(altitude): return false
+	for child:MeshInstance3D in _group.get_children():
+		if child.position.y>=altitude: return false
+	_material.set_shader_parameter("cloud_field",texture)
+	_material.set_shader_parameter("cloud_period_m",period)
+	_material.set_shader_parameter("cloud_altitude_m",altitude)
+	_period=period
+	_altitude=altitude
 	return true
 
 
@@ -147,6 +170,8 @@ func state() -> Dictionary:
 	return {
 		"active": is_instance_valid(_group),
 		"volume_enabled": _volume_enabled,
+		"sculpted": _sculpted,
+		"atmospheric": _atmospheric,
 		"cached_projection": _cached,
 		"soft_projection": _soft_projection,
 		"visible": is_instance_valid(_group) and _group.visible,
@@ -172,8 +197,11 @@ func stop() -> void:
 	_height_at = Callable()
 	_enabled = false
 	_volume_enabled = false
+	_sculpted = false
+	_atmospheric = false
 	_cached = false
 	_projection_texture = null
+	_projection_sun = Vector3.ZERO
 	_coverage = 0.0
 	_phase = Vector2.ZERO
 	_sun_direction = Vector3.UP

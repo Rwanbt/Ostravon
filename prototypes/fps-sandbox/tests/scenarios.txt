@@ -289,6 +289,10 @@ suite|cinematic_atmosphere_test|60
 suite|cinematic_bounce_balance_test|60
 suite|cinematic_climate_test|60
 suite|cinematic_vegetation_test|60
+suite|cinematic_landscape_dressing_test|60
+suite|cinematic_vegetation_lod_test|60
+suite|cinematic_vegetation_shadow_lod_test|60
+suite|cinematic_vegetation_shadow_mesh_test|60
 suite|cinematic_cold_test|60
 suite|cinematic_snow_test|60
 suite|cinematic_melt_test|60
@@ -303,6 +307,7 @@ suite|cinematic_passage_fixtures_test|60
 suite|cinematic_cloud_field_test|60
 suite|cinematic_cloud_layer_test|60
 suite|cinematic_cloud_native_shadow_test|60
+suite|cinematic_cloud_shadow_overlap_test|60
 suite|cinematic_cloud_receiver_sync_test|60
 suite|cinematic_cloud_volume_test|60
 suite|cinematic_exposure_test|60

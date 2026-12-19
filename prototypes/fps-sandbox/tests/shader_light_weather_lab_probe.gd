@@ -55,6 +55,9 @@ func _run()->void:
 	await frames(12)
 	check(scene.editing and not scene.controls.is_captured(),"Editing releases FPS input")
 	check(panel._widgets.size()==Profile.defaults().size(),"Every profile field has a control")
+	panel._process(0.5)
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		check(panel._metrics.text.contains("LOD végétal") and controller.vegetation_lod.state().eligible_batches>0,"Live vegetation LOD diagnostics")
 	await capture("light")
 	for tier in [0,2,1]:
 		var button:Button
@@ -68,17 +71,19 @@ func _run()->void:
 	await frames(10)
 	panel._remember_reference()
 	panel._widgets.sun_energy.value=1.3
-	_select(panel._widgets.cloud_shape,2)
+	_select(panel._widgets.cloud_shape,4)
 	panel._widgets.cloud_animation.button_pressed=false
 	panel._widgets.cloud_time.value=930.0
 	_select(panel._widgets.receiver,2)
 	panel._widgets.wetness.value=0.55
+	panel._widgets.vegetation.button_pressed=true
+	panel._widgets.vegetation_senescence.value=0.72
 	_select(panel._widgets.indirect,6)
 	panel._flush()
 	await frames(20)
 	check(is_equal_approx(scene.sun.light_energy,1.3),"Manual light")
-	check(scene.cinematic.clouds.shape_mode==2 and scene.extended_cloud_receivers,"Volume and PBR")
-	check(scene.cinematic.clouds.projection.state().ready,"Projection ready")
+	check(scene.cinematic.clouds.shape_mode==4 and scene.extended_cloud_receivers,"Volume and PBR")
+	check(scene.cinematic.clouds.projection.state().ready and scene.cinematic.clouds.projection.state().atmospheric,"Matching atmospheric projection ready")
 	check(scene.local_bounce.active(),"Local bounce")
 	_select(panel._widgets.indirect,8)
 	panel._flush()
@@ -86,7 +91,7 @@ func _run()->void:
 	check(scene.indirect_mode==8 and scene.passage_fixtures.active(),"Spatial lighting through UI")
 	var terrain:ShaderMaterial=scene.terrain.get_node("Landscape").material_override
 	check(is_equal_approx(float(terrain.get_shader_parameter("wetness")),0.55),"Wetness")
-	check(panel._widgets.cloud_shape.get_selected_id()==2 and panel._widgets.receiver.get_selected_id()==2 and not panel._widgets.cloud_animation.button_pressed,"Visible widgets agree with applied profile")
+	check(panel._widgets.cloud_shape.get_selected_id()==4 and panel._widgets.receiver.get_selected_id()==2 and not panel._widgets.cloud_animation.button_pressed,"Visible widgets agree with applied profile")
 	panel._tabs.current_tab=1
 	await capture("weather")
 	panel._tabs.current_tab=2
@@ -109,6 +114,8 @@ func _run()->void:
 	await frames(12)
 	check(is_equal_approx(scene.sun.light_energy,1.3) and scene.extended_cloud_receivers and scene.passage_fixtures.active(),"Load through UI")
 	check(is_equal_approx(scene.cinematic.clouds.state().time,930.0),"Saved phase")
+	check(scene.cinematic.clouds.shape_mode==4 and panel._widgets.cloud_shape.get_selected_id()==4,"Saved atmospheric mode")
+	check(is_equal_approx(controller.settings.vegetation_senescence,0.72) and is_equal_approx(panel._widgets.vegetation_senescence.value,0.72),"Saved leaf senescence")
 	await capture("profiles")
 	await panel._capture()
 	var dir:=DirAccess.open(panel._store.directory.path_join("captures"))

@@ -1,0 +1,113 @@
+{
+	"checks": 45,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"instances": 48746,
+	"rows": [
+		{
+			"changed_fraction": 0.1021875,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"colonization": false,
+					"p50_ms": 3.55800008773804,
+					"p95_ms": 3.57800006866455,
+					"samples": 45
+				},
+				{
+					"colonization": true,
+					"p50_ms": 6.01800012588501,
+					"p95_ms": 6.05800008773804,
+					"samples": 45
+				},
+				{
+					"colonization": false,
+					"p50_ms": 5.7810001373291,
+					"p95_ms": 12.4160003662109,
+					"samples": 45
+				}
+			],
+			"view": "rock"
+		},
+		{
+			"changed_fraction": 0.0140451388888889,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"colonization": false,
+					"p50_ms": 6.33199977874756,
+					"p95_ms": 6.40999984741211,
+					"samples": 45
+				},
+				{
+					"colonization": true,
+					"p50_ms": 6.20599985122681,
+					"p95_ms": 7.5310001373291,
+					"samples": 45
+				},
+				{
+					"colonization": false,
+					"p50_ms": 6.05100011825562,
+					"p95_ms": 6.35500001907349,
+					"samples": 45
+				}
+			],
+			"view": "shrub"
+		},
+		{
+			"changed_fraction": 0.103993055555556,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"colonization": false,
+					"p50_ms": 3.80699992179871,
+					"p95_ms": 3.81200003623962,
+					"samples": 45
+				},
+				{
+					"colonization": true,
+					"p50_ms": 6.29899978637695,
+					"p95_ms": 6.34200000762939,
+					"samples": 45
+				},
+				{
+					"colonization": false,
+					"p50_ms": 6.28900003433228,
+					"p95_ms": 7.03800010681152,
+					"samples": 45
+				}
+			],
+			"view": "rock"
+		},
+		{
+			"changed_fraction": 0.0139930555555556,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"colonization": false,
+					"p50_ms": 6.4520001411438,
+					"p95_ms": 6.69399976730347,
+					"samples": 45
+				},
+				{
+					"colonization": true,
+					"p50_ms": 7.14400005340576,
+					"p95_ms": 7.43300008773804,
+					"samples": 45
+				},
+				{
+					"colonization": false,
+					"p50_ms": 6.31599998474121,
+					"p95_ms": 6.58699989318848,
+					"samples": 45
+				}
+			],
+			"view": "shrub"
+		}
+	],
+	"triangles": 4936928
+}

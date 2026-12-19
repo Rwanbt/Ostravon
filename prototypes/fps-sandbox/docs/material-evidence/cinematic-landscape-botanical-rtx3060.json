@@ -1,0 +1,59 @@
+{
+	"checks": 25,
+	"device": "NVIDIA GeForce RTX 3060",
+	"failures": 0,
+	"instances": 48746,
+	"rows": [
+		{
+			"changed_fraction": 0.0974479166666667,
+			"receiver": 0,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"botanical": false,
+					"p50_ms": 4.68100023269653,
+					"p95_ms": 5.56799983978271,
+					"samples": 45
+				},
+				{
+					"botanical": true,
+					"p50_ms": 6.28700017929077,
+					"p95_ms": 6.84899997711182,
+					"samples": 45
+				},
+				{
+					"botanical": false,
+					"p50_ms": 6.27099990844727,
+					"p95_ms": 6.33599996566772,
+					"samples": 45
+				}
+			]
+		},
+		{
+			"changed_fraction": 0.0974479166666667,
+			"receiver": 2,
+			"restored_fraction": 0.0,
+			"timings": [
+				{
+					"botanical": false,
+					"p50_ms": 6.20800018310547,
+					"p95_ms": 6.26800012588501,
+					"samples": 45
+				},
+				{
+					"botanical": true,
+					"p50_ms": 6.35599994659424,
+					"p95_ms": 7.55200004577637,
+					"samples": 45
+				},
+				{
+					"botanical": false,
+					"p50_ms": 6.25500011444092,
+					"p95_ms": 6.30600023269653,
+					"samples": 45
+				}
+			]
+		}
+	],
+	"triangles": 4734548
+}

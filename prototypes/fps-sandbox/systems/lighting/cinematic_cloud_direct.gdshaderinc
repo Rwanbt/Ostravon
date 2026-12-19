@@ -45,12 +45,22 @@ void light() {
 		// Rough diffuse response and standard GGX microfacet reflection.
 		float fd90 = 0.5 + 2.0 * r * lh * lh;
 		float fd = (1.0 + (fd90-1.0)*pow(1.0-nl,5.0)) * (1.0 + (fd90-1.0)*pow(1.0-nv,5.0));
-		DIFFUSE_LIGHT += radiance * (nl * fd * (1.0-METALLIC) / PI);
+		float diffuse_weight = nl * fd * (1.0-METALLIC);
+		#ifdef CLOUD_LEAF_BRDF
+		// Blend reflected and transmitted diffuse response; both obey the
+		// same native light attenuation and cloud optical shadow.
+		DIFFUSE_LIGHT += radiance * mix(vec3(diffuse_weight),vec3(1.0-METALLIC),BACKLIGHT) / PI;
+		#else
+		DIFFUSE_LIGHT += radiance * (diffuse_weight / PI);
+		#endif
 		float a2 = r*r*r*r;
 		float denom = nh*nh*(a2-1.0)+1.0;
 		float distribution = a2 / max(PI*denom*denom,0.00001);
 		float visibility = 0.5 / max(nl*sqrt(nv*nv*(1.0-a2)+a2)+nv*sqrt(nl*nl*(1.0-a2)+a2),0.001);
 		vec3 f0 = mix(vec3(0.04),ALBEDO,METALLIC);
+		#ifdef CLOUD_LEAF_BRDF
+		f0=mix(vec3(botanical_f0),ALBEDO,METALLIC);
+		#endif
 		#ifdef CLOUD_ORM_BRDF
 		f0=mix(vec3(0.16*orm_specular*orm_specular),ALBEDO,METALLIC);
 		if (orm_aniso_amount>0.001) {
@@ -73,4 +83,10 @@ void light() {
 		vec3 fresnel = f0 + (vec3(1.0)-f0)*pow(1.0-lh,5.0);
 		SPECULAR_LIGHT += radiance * (nl*distribution*visibility) * fresnel * SPECULAR_AMOUNT;
 	}
+	#ifdef CLOUD_LEAF_BRDF
+	else if (dot(BACKLIGHT,BACKLIGHT)>0.0) {
+		float direct=LIGHT_IS_DIRECTIONAL ? cloud_direct_transmission(terrain_world_position) : 1.0;
+		DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * direct * BACKLIGHT * (1.0-METALLIC) / PI;
+	}
+	#endif
 }

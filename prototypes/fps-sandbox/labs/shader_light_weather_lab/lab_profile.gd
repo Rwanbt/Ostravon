@@ -1,7 +1,8 @@
 extends RefCounted
 ## Serializable, strictly bounded local review settings. No player preferences.
 const Presets=preload("res://systems/lighting/cinematic_presets.gd")
-const VERSION:=13
+const VERSION:=14
+const SENESCENCE_FIELDS=["vegetation_senescence"]
 const DAYLIGHT_FIELDS=["daylight_balance"]
 const SPLASH_FIELDS=["splash_visible","splash_quality","splash_strength","splash_animation","splash_phase"]
 const MELT_FIELDS=["melt_enabled","melt_retention","melt_drain_time","melt_water"]
@@ -16,7 +17,7 @@ const RAIN_FIELDS=["rain_visible","rain_quality","rain_speed","rain_opacity"]
 const CLIMATE_FIELDS=["surface_wetness","rain_simulation","rain_rate","wet_time","dry_time","rain_shelter"]
 const OPTIONS={
 	"preset":["Ambiance de départ",Presets.NAMES,[0,1,2],0],
-	"cloud_shape":["Densité des nuages",["Référence","Détail","Volume 3D"],[0,1,2],0],
+	"cloud_shape":["Densité des nuages",["Référence","Détail","Volume 3D","Volume sculpté (exp.)","Volume atmosphérique (exp.)"],[0,1,2,3,4],0],
 	"receiver":["Projection sur les matériaux",["Native","Terrain continu","PBR continu"],[0,1,2],0],
 	"indirect":["Éclairage indirect",["Désactivé","SSR","SDFGI","SDFGI + SSR","SSIL","SSIL + SSR","Rebonds locaux","Rebonds + SSIL","Lumière spatiale du sas"],[0,1,2,3,4,5,6,7,8],0],
 	"exposure_mode":["Exposition caméra",["Fixe / zone","Auto douce","Auto large"],[0,1,2],0],
@@ -45,6 +46,7 @@ const NUMBERS={
 	"melt_retention":["Fraction de fonte retenue",0.0,1.0,0.01,0.85],"melt_drain_time":["Drainage fonte (s)",15.0,600.0,5.0,180.0],"melt_water":["Réserve eau de fonte",0.0,1.0,0.01,0.0],
 	"snow_relief_depth":["Épaisseur maximale neige (m)",0.0,0.12,0.005,0.08],
 	"snow_cover":["Couverture neige",0.0,1.0,0.01,0.0],"frost_cover":["Couverture givre",0.0,1.0,0.01,0.0],"condensation":["Condensation",0.0,1.0,0.01,0.0],
+	"vegetation_senescence":["Sénescence des feuilles",0.0,1.0,0.01,0.0],
 	"vegetation_wet_response":["Réaction des feuilles à l’humidité",0.0,1.0,0.01,0.8],"vegetation_wind_response":["Flexion au vent",0.0,1.0,0.01,0.65],"vegetation_phase":["Phase de végétation (rad)",0.0,TAU,0.01,0.0],
 	"runoff_strength":["Intensité du ruissellement",0.0,1.0,0.01,0.65],"runoff_speed":["Vitesse du ruissellement (m/s)",0.05,0.8,0.05,0.25],"runoff_phase":["Phase du ruissellement (m)",0.0,8.0,0.01,0.0],
 	"ripple_phase":["Phase des ondulations (s)",0.0,64.0,0.01,0.0],"ripple_strength":["Amplitude des ondulations",0.0,1.0,0.01,0.65],
@@ -62,7 +64,7 @@ const COLORS={"sun_color":"Teinte solaire","ambient_color":"Teinte ambiante","fo
 const SECTIONS={
 	"Lumière":["preset","sun_elevation","sun_azimuth","sun_energy","sun_size","sun_color","ambient_energy","ambient_color","key_fill","daylight_balance","indirect","exposure","exposure_mode","grade"],
 	"Météo":["clouds","cloud_shape","cloud_coverage","cloud_shadows","cloud_animation","cloud_time","wind_x","wind_z","rain_visible","rain_rate","rain_speed","rain_opacity","splash_visible","splash_animation","splash_strength","splash_phase","snow_visible","snowfall","snow_speed","snow_opacity","local_fog","fog_density","fog_height_density","fog_color","volumetric_density","volumetric_anisotropy","depth"],
-	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","ripples","ripple_animation","ripple_phase","ripple_strength","runoff","runoff_animation","runoff_strength","runoff_speed","runoff_phase","vegetation","vegetation_animation","vegetation_wet_response","vegetation_wind_response","vegetation_phase","cold_enabled","cold_simulation","air_temperature","surface_temperature","relative_humidity","snow_cover","snow_relief","snow_relief_depth","melt_enabled","melt_retention","melt_drain_time","melt_water","frost_cover","condensation","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
+	"Shader":["receiver","soft_shadows","weather_wetness","wetness","surface_wetness","rain_shelter","rain_simulation","wet_time","dry_time","puddles","puddle_retention","puddle_roughness","ripples","ripple_animation","ripple_phase","ripple_strength","runoff","runoff_animation","runoff_strength","runoff_speed","runoff_phase","vegetation","vegetation_animation","vegetation_senescence","vegetation_wet_response","vegetation_wind_response","vegetation_phase","cold_enabled","cold_simulation","air_temperature","surface_temperature","relative_humidity","snow_cover","snow_relief","snow_relief_depth","melt_enabled","melt_retention","melt_drain_time","melt_water","frost_cover","condensation","macro","patch","breakup","breakup_scale","normal_scale","roughness_scale","tile_scale"],
 	"Rendu":["rain_quality","splash_quality","snow_quality","cloud_steps","cached","projection_strips","hdr"],
 }
 
@@ -125,37 +127,40 @@ static func _migrate(data:Variant,added:Array)->Dictionary:
 	return normalized(result)
 
 static func migrate_v1(data:Variant)->Dictionary:
-	return _migrate(data,CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,CLIMATE_FIELDS+RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v2(data:Variant)->Dictionary:
-	return _migrate(data,RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,RAIN_FIELDS+PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v3(data:Variant)->Dictionary:
-	return _migrate(data,PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,PUDDLE_FIELDS+RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v4(data:Variant)->Dictionary:
-	return _migrate(data,RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,RIPPLE_FIELDS+RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v5(data:Variant)->Dictionary:
-	return _migrate(data,RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,RUNOFF_FIELDS+VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v6(data:Variant)->Dictionary:
-	return _migrate(data,VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,VEGETATION_FIELDS+COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v7(data:Variant)->Dictionary:
-	return _migrate(data,COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,COLD_FIELDS+SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v8(data:Variant)->Dictionary:
-	return _migrate(data,SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,SNOW_FIELDS+RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v9(data:Variant)->Dictionary:
-	return _migrate(data,RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,RELIEF_FIELDS+MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v10(data:Variant)->Dictionary:
-	return _migrate(data,MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,MELT_FIELDS+SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v11(data:Variant)->Dictionary:
-	return _migrate(data,SPLASH_FIELDS+DAYLIGHT_FIELDS)
+	return _migrate(data,SPLASH_FIELDS+DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
 
 static func migrate_v12(data:Variant)->Dictionary:
-	return _migrate(data,DAYLIGHT_FIELDS)
+	return _migrate(data,DAYLIGHT_FIELDS+SENESCENCE_FIELDS)
+
+static func migrate_v13(data:Variant)->Dictionary:
+	return _migrate(data,SENESCENCE_FIELDS)
