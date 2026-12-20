@@ -1,0 +1,328 @@
+{
+  "checks": 47,
+  "device": "NVIDIA GeForce RTX 3060",
+  "failures": 0,
+  "instance_sha256": "cfddc728021e90c44e5bf4d4ce9c3c027785ee12744ed85bb31f3bb6aaaa311d",
+  "memory": {
+    "attached": {
+      "buffer_bytes": 33547990,
+      "nodes": 1877,
+      "orphans": 0,
+      "resources": 691,
+      "static_bytes": 228554870,
+      "static_peak_bytes": 231717198,
+      "texture_bytes": 260183040,
+      "video_bytes": 338892800
+    },
+    "before": {
+      "buffer_bytes": 28777522,
+      "nodes": 1642,
+      "orphans": 0,
+      "resources": 691,
+      "static_bytes": 221767878,
+      "static_peak_bytes": 231717198,
+      "texture_bytes": 260183040,
+      "video_bytes": 334122288
+    },
+    "released": {
+      "buffer_bytes": 28777522,
+      "nodes": 1642,
+      "orphans": 0,
+      "resources": 691,
+      "static_bytes": 222233298,
+      "static_peak_bytes": 240597114,
+      "texture_bytes": 260183552,
+      "video_bytes": 334122800
+    }
+  },
+  "movement": {
+    "cpu": {
+      "max_ms": 0.764,
+      "missing": 0,
+      "over_16_67": 0,
+      "over_33_33": 0,
+      "over_50": 0,
+      "p50_ms": 0.004,
+      "p95_ms": 0.553,
+      "p99_ms": 0.689,
+      "samples": 240
+    },
+    "final_state": {
+      "active_triangles": 1331266,
+      "eligible_batches": 155,
+      "instance_buffer_bytes": 4761408,
+      "mesh_variants": 6,
+      "reduced_batches": 142,
+      "reference_triangles": 1834672
+    },
+    "frames": 240,
+    "max_switches": 3,
+    "switches": 24
+  },
+  "rows": [
+    {
+      "bracket": {
+        "marginal_high_ms": 0.289999961853027,
+        "marginal_low_ms": -0.0630002021789551,
+        "marginal_ms": 0.113499879837036,
+        "reference_drift_ms": 0.353000164031982
+      },
+      "changed_fraction": 0.000243055555555556,
+      "elevation": 37.0,
+      "point": "(-20.0, 15.0)",
+      "resolution": "(1280, 720)",
+      "restored_fraction": 0.0,
+      "states": [
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 8.05200004577637,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.37599992752075,
+            "p95_ms": 7.78800010681152,
+            "p99_ms": 8.05200004577637,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 2227536,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 2227536
+          },
+          "shadow_primitives": 5911250.0,
+          "visible_primitives": 1675132.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 7.71199989318848,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.08599996566772,
+            "p95_ms": 7.6269998550415,
+            "p99_ms": 7.71199989318848,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 1419821,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 140,
+            "reference_triangles": 2227536
+          },
+          "shadow_primitives": 4773199.0,
+          "visible_primitives": 1675132.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 7.79099988937378,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.02299976348877,
+            "p95_ms": 7.67999982833862,
+            "p99_ms": 7.79099988937378,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 2227536,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 2227536
+          },
+          "shadow_primitives": 5911250.0,
+          "visible_primitives": 1675132.0
+        }
+      ],
+      "weather": 0
+    },
+    {
+      "bracket": {
+        "marginal_high_ms": 0.433000087738037,
+        "marginal_low_ms": -0.055999755859375,
+        "marginal_ms": 0.188500165939331,
+        "reference_drift_ms": 0.488999843597412
+      },
+      "changed_fraction": 0.0,
+      "elevation": 12.0,
+      "point": "(-45.0, -42.0)",
+      "resolution": "(1280, 720)",
+      "restored_fraction": 0.0,
+      "states": [
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 6.82800006866455,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.73600006103516,
+            "p95_ms": 6.81400012969971,
+            "p99_ms": 6.82800006866455,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 1834672,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 1834672
+          },
+          "shadow_primitives": 6635116.0,
+          "visible_primitives": 1192088.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 6.65299987792969,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.30299997329712,
+            "p95_ms": 6.59800004959106,
+            "p99_ms": 6.65299987792969,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 1406650,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 140,
+            "reference_triangles": 1834672
+          },
+          "shadow_primitives": 5832274.0,
+          "visible_primitives": 1192088.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 7.02400016784668,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 6.24700021743774,
+            "p95_ms": 6.32200002670288,
+            "p99_ms": 7.02400016784668,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 1834672,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 1834672
+          },
+          "shadow_primitives": 6635116.0,
+          "visible_primitives": 1192088.0
+        }
+      ],
+      "weather": 0
+    },
+    {
+      "bracket": {
+        "marginal_high_ms": 0.624000072479248,
+        "marginal_low_ms": 0.366000175476074,
+        "marginal_ms": 0.495000123977661,
+        "reference_drift_ms": 0.257999897003174
+      },
+      "changed_fraction": 0.0,
+      "elevation": 37.0,
+      "point": "(-20.0, 15.0)",
+      "resolution": "(1280, 720)",
+      "restored_fraction": 0.0,
+      "states": [
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 8.61999988555908,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.82200002670288,
+            "p95_ms": 8.54599952697754,
+            "p99_ms": 8.61999988555908,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 2010756,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 2010756
+          },
+          "shadow_primitives": 5941354.0,
+          "visible_primitives": 1674240.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 8.4040002822876,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 7.45599985122681,
+            "p95_ms": 8.1540002822876,
+            "p99_ms": 8.4040002822876,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 1386479,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 140,
+            "reference_triangles": 2010756
+          },
+          "shadow_primitives": 4843342.0,
+          "visible_primitives": 1674240.0
+        },
+        {
+          "focused_frames": 60,
+          "gpu": {
+            "max_ms": 8.8769998550415,
+            "missing": 0,
+            "over_16_67": 0,
+            "over_33_33": 0,
+            "over_50": 0,
+            "p50_ms": 8.07999992370605,
+            "p95_ms": 8.72500038146973,
+            "p99_ms": 8.8769998550415,
+            "samples": 60
+          },
+          "lod": {
+            "active_triangles": 2010756,
+            "eligible_batches": 155,
+            "instance_buffer_bytes": 4761408,
+            "mesh_variants": 6,
+            "reduced_batches": 0,
+            "reference_triangles": 2010756
+          },
+          "shadow_primitives": 5941354.0,
+          "visible_primitives": 1674240.0
+        }
+      ],
+      "weather": 1
+    }
+  ]
+}
