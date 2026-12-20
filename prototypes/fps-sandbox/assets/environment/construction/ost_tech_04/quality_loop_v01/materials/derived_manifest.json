@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "generator": "tools/blender_qualification/ost_tech_04/make_derived_textures.py",
+  "sources": {
+    "b2/materials/b2_pine_worn/baseColor.jpg": {
+      "bytes": 77212,
+      "sha256": "4921def7ec3049775322a6831dfb97a1d5f157f4471b374360bf8d12bede6365"
+    },
+    "b2/materials/b2_pine_worn/roughness.jpg": {
+      "bytes": 27213,
+      "sha256": "a5b7972238814b3db37cd5f5cf239763e8ce4fd6a7311f5bf26da583b03fa264"
+    },
+    "b2/materials/b2_pine_smoked/baseColor.jpg": {
+      "bytes": 62534,
+      "sha256": "fd6c8f77bdf3dac264dfba41db54b41852e5220674257a0b6f2d04dca699f649"
+    },
+    "b2/materials/b2_pine_smoked/roughness.jpg": {
+      "bytes": 27450,
+      "sha256": "fc9afffa061567e59c74553500856cf3eee4de112aee4aa62ef4bbaea2e60cfc"
+    },
+    "b2/materials/b2_end_grain/baseColor.jpg": {
+      "bytes": 55805,
+      "sha256": "7b2d5974dacb3709fe1075fd3928882f050b5458f58f76cf90529d0d475e34c5"
+    },
+    "ost_tech_02/materials/iron_forged/baseColor.jpg": {
+      "bytes": 9130,
+      "sha256": "51e715c72d5873af79341adefa471c6e35e6ba0838bd7de2666f8528e49d41ee"
+    },
+    "ost_tech_02/materials/iron_forged/roughness.jpg": {
+      "bytes": 7793,
+      "sha256": "14e1181dc95da751df90f5fbe0139bb16554a0f293aee33e3a8634b1a7bac480"
+    }
+  },
+  "outputs": {
+    "b2_end_grain_dark/baseColor.jpg": {
+      "bytes": 63982,
+      "sha256": "59678f1b6f3f82178b04e8e6e4dfb4ccc0c7c03e963389f7eba85acc9db31867"
+    },
+    "b2_pine_damp/baseColor.jpg": {
+      "bytes": 71609,
+      "sha256": "0a857390eff360a7167932d0d75e74a521f24965eaa24ee3fce68033a7d7f160"
+    },
+    "b2_pine_damp/roughness.jpg": {
+      "bytes": 41778,
+      "sha256": "ea339c78601657db675aff1177127529b8a0f1678eb837a1059968671c751a21"
+    },
+    "b2_pine_silver/baseColor.jpg": {
+      "bytes": 110719,
+      "sha256": "fe63dc8d90e3465cf1d415ad8920d0dbd894fed5228dab66800c1c69cb3fee2b"
+    },
+    "b2_pine_silver/roughness.jpg": {
+      "bytes": 41672,
+      "sha256": "1392408c8029b13a4788331dbb5e00d709bed00c44226141b8c06db63d696c6c"
+    },
+    "iron_forged_v2/baseColor.jpg": {
+      "bytes": 15190,
+      "sha256": "8f0f63e8880b306bdf0b4115fa8717fde8330ffaedc01706e69928561998907b"
+    },
+    "iron_forged_v2/roughness.jpg": {
+      "bytes": 12761,
+      "sha256": "765a1cab52c41e0666c1871a47e869c02789c67f3b45353d4a8d5c8988236475"
+    },
+    "iron_forged_v3/ao.jpg": {
+      "bytes": 22268,
+      "sha256": "b724614db06bfe2950c61770589e6688b9fd37e4bbdcf215e13efed8ad079cb4"
+    },
+    "iron_forged_v3/baseColor.jpg": {
+      "bytes": 21198,
+      "sha256": "d73c7fc5c0fe45dd9b12c19224b0157a04017fa108619cd970e715b22f377780"
+    },
+    "iron_forged_v3/normal.jpg": {
+      "bytes": 11817,
+      "sha256": "5552646fc71b7422e2da84032149198614ef83d628bfb63ebe64ff712afc8045"
+    },
+    "iron_forged_v3/roughness.jpg": {
+      "bytes": 23377,
+      "sha256": "9d113f59cdb172986c89098063366b7619a2929131ee628a21a0b669b7769edb"
+    }
+  }
+}

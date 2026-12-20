@@ -1,0 +1,50 @@
+{
+  "cycle": 2,
+  "total_seconds": 0.7661,
+  "steps": [
+    {
+      "step": "prepare_asset",
+      "seconds": 0.0101
+    },
+    {
+      "step": "build_posts",
+      "seconds": 0.0066
+    },
+    {
+      "step": "build_beams",
+      "seconds": 0.0051
+    },
+    {
+      "step": "build_planks",
+      "seconds": 0.01
+    },
+    {
+      "step": "build_rails",
+      "seconds": 0.0054
+    },
+    {
+      "step": "build_braces",
+      "seconds": 0.006
+    },
+    {
+      "step": "build_knee_braces",
+      "seconds": 0.0025
+    },
+    {
+      "step": "build_ironwork",
+      "seconds": 0.0335
+    },
+    {
+      "step": "build_anchors",
+      "seconds": 0.0002
+    },
+    {
+      "step": "create_presentation",
+      "seconds": 0.0008
+    },
+    {
+      "step": "export_delivery",
+      "seconds": 0.6858
+    }
+  ]
+}

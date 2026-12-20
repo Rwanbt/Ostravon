@@ -1,0 +1,615 @@
+{
+  "asset_id": "ostravon-ostech04-bridge-bay-ql-v01-c1",
+  "root": "BridgeBay",
+  "triangle_count": 5088,
+  "vertex_count": 2732,
+  "loop_count": 11616,
+  "material_count": 7,
+  "materials_used": [
+    "b2_bark",
+    "b2_end_grain_dark",
+    "b2_pine_damp",
+    "b2_pine_silver",
+    "b2_pine_smoked",
+    "b2_pine_worn",
+    "iron_forged_v2"
+  ],
+  "mesh_objects": [
+    {
+      "name": "Beams",
+      "triangles": 448,
+      "vertices": 232,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_silver",
+        "b2_pine_worn",
+        "b2_end_grain_dark"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "CrossBraces",
+      "triangles": 512,
+      "vertices": 272,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain_dark"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "DeckPlanks",
+      "triangles": 960,
+      "vertices": 504,
+      "materials": [
+        "b2_pine_worn",
+        "b2_pine_smoked",
+        "b2_end_grain_dark",
+        "b2_pine_silver"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Guardrails",
+      "triangles": 608,
+      "vertices": 316,
+      "materials": [
+        "b2_pine_silver",
+        "b2_pine_worn",
+        "b2_end_grain_dark",
+        "b2_pine_smoked"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Ironwork",
+      "triangles": 1664,
+      "vertices": 944,
+      "materials": [
+        "iron_forged_v2"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "KneeBraces",
+      "triangles": 192,
+      "vertices": 104,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain_dark"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Posts",
+      "triangles": 704,
+      "vertices": 360,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_bark",
+        "b2_pine_damp",
+        "b2_end_grain_dark"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    }
+  ],
+  "bbox_blender_min": [
+    -1.0,
+    -1.0,
+    0.0
+  ],
+  "bbox_blender_max": [
+    1.0,
+    1.0,
+    2.5
+  ],
+  "bbox_godot_min": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "bbox_godot_max": [
+    1.0,
+    2.5,
+    -1.0
+  ],
+  "bbox_size_godot": [
+    2.0,
+    2.5,
+    2.0
+  ],
+  "images": [
+    {
+      "material": "b2_bark",
+      "name": "baseColor.jpg.003",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_bark\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "normal.jpg.003",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_bark\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "roughness.jpg.003",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_bark\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "ao.jpg.003",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_bark\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain_dark",
+      "name": "baseColor.jpg.007",
+      "path": "//..\\..\\materials\\b2_end_grain_dark\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain_dark",
+      "name": "normal.jpg.002",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_end_grain\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain_dark",
+      "name": "roughness.jpg.002",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_end_grain\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain_dark",
+      "name": "ao.jpg.002",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_end_grain\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_damp",
+      "name": "baseColor.jpg.006",
+      "path": "//..\\..\\materials\\b2_pine_damp\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_damp",
+      "name": "normal.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_damp",
+      "name": "roughness.jpg.006",
+      "path": "//..\\..\\materials\\b2_pine_damp\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_damp",
+      "name": "ao.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_silver",
+      "name": "baseColor.jpg.005",
+      "path": "//..\\..\\materials\\b2_pine_silver\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_silver",
+      "name": "normal.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_silver",
+      "name": "roughness.jpg.005",
+      "path": "//..\\..\\materials\\b2_pine_silver\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_silver",
+      "name": "ao.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "baseColor.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "normal.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "roughness.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "ao.jpg",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_smoked\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "baseColor.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "normal.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "roughness.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "ao.jpg.001",
+      "path": "//..\\..\\..\\..\\b2\\materials\\b2_pine_worn\\ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "iron_forged_v2",
+      "name": "baseColor.jpg.008",
+      "path": "//..\\..\\materials\\iron_forged_v2\\baseColor.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged_v2",
+      "name": "normal.jpg.004",
+      "path": "//..\\..\\..\\..\\ost_tech_02\\materials\\iron_forged\\normal.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged_v2",
+      "name": "roughness.jpg.007",
+      "path": "//..\\..\\materials\\iron_forged_v2\\roughness.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged_v2",
+      "name": "ao.jpg.004",
+      "path": "//..\\..\\..\\..\\ost_tech_02\\materials\\iron_forged\\ao.jpg",
+      "size": [
+        256,
+        256
+      ]
+    }
+  ],
+  "image_count": 24,
+  "anchors": {
+    "base": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foot_px_pz": [
+      0.89,
+      0.0,
+      0.89
+    ],
+    "foot_nx_pz": [
+      -0.89,
+      0.0,
+      0.89
+    ],
+    "foot_px_nz": [
+      0.89,
+      0.0,
+      -0.89
+    ],
+    "foot_nx_nz": [
+      -0.89,
+      0.0,
+      -0.89
+    ],
+    "deck_top_center": [
+      0.0,
+      1.4,
+      0.0
+    ],
+    "side_px": [
+      1.0,
+      1.4,
+      0.0
+    ],
+    "side_nx": [
+      -1.0,
+      1.4,
+      0.0
+    ],
+    "side_pz": [
+      0.0,
+      1.4,
+      1.0
+    ],
+    "side_nz": [
+      0.0,
+      1.4,
+      -1.0
+    ],
+    "post_top_px_pz": [
+      0.89,
+      2.5,
+      0.89
+    ],
+    "post_top_nx_pz": [
+      -0.89,
+      2.5,
+      0.89
+    ],
+    "post_top_px_nz": [
+      0.89,
+      2.5,
+      -0.89
+    ],
+    "post_top_nx_nz": [
+      -0.89,
+      2.5,
+      -0.89
+    ]
+  },
+  "plank_layout": [
+    {
+      "index": 0,
+      "x": -0.9104632041859311,
+      "width": 0.15907359162813778,
+      "top_z": 1.3999224164309374,
+      "role": "b2_pine_worn",
+      "uv_scale": 1.0714
+    },
+    {
+      "index": 1,
+      "x": -0.7468840440077251,
+      "width": 0.14608472872827438,
+      "top_z": 1.399809432188018,
+      "role": "b2_pine_smoked",
+      "uv_scale": 0.8785
+    },
+    {
+      "index": 2,
+      "x": -0.5886594164723167,
+      "width": 0.14836452634254244,
+      "top_z": 1.400330755984427,
+      "role": "b2_pine_worn",
+      "uv_scale": 0.9872
+    },
+    {
+      "index": 3,
+      "x": -0.4318936579714223,
+      "width": 0.14316699065924615,
+      "top_z": 1.3983811492571312,
+      "role": "b2_pine_silver",
+      "uv_scale": 0.9613
+    },
+    {
+      "index": 4,
+      "x": -0.27438658502820806,
+      "width": 0.14984715522718225,
+      "top_z": 1.3994113871873182,
+      "role": "b2_pine_silver",
+      "uv_scale": 0.9517
+    },
+    {
+      "index": 5,
+      "x": -0.10684018439624583,
+      "width": 0.16324564603674221,
+      "top_z": 1.3996160890685727,
+      "role": "b2_pine_silver",
+      "uv_scale": 1.0543
+    },
+    {
+      "index": 6,
+      "x": 0.07105698631388832,
+      "width": 0.17054869538352607,
+      "top_z": 1.3990264277564846,
+      "role": "b2_pine_silver",
+      "uv_scale": 0.8955
+    },
+    {
+      "index": 7,
+      "x": 0.24555842841861453,
+      "width": 0.1564541888259263,
+      "top_z": 1.3999322638994438,
+      "role": "b2_pine_silver",
+      "uv_scale": 1.0052
+    },
+    {
+      "index": 8,
+      "x": 0.41469560385038967,
+      "width": 0.15982016203762392,
+      "top_z": 1.40141625945605,
+      "role": "b2_pine_worn",
+      "uv_scale": 1.0059
+    },
+    {
+      "index": 9,
+      "x": 0.5882331409314007,
+      "width": 0.165254912124398,
+      "top_z": 1.3995756376054325,
+      "role": "b2_pine_smoked",
+      "uv_scale": 1.0542
+    },
+    {
+      "index": 10,
+      "x": 0.7590635543049286,
+      "width": 0.15440591462265774,
+      "top_z": 1.4003399431528876,
+      "role": "b2_pine_worn",
+      "uv_scale": 1.1471
+    },
+    {
+      "index": 11,
+      "x": 0.9186332558081287,
+      "width": 0.14273348838374267,
+      "top_z": 1.398644017765745,
+      "role": "b2_pine_silver",
+      "uv_scale": 0.9308
+    }
+  ],
+  "method": "quality_loop_v01",
+  "cycle": 1,
+  "export": {
+    "export_result": "{'FINISHED'}",
+    "selected_objects": 22,
+    "glb_path": "Jeux vid\u00e9o/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_04/quality_loop_v01/cycle1/glb/ostravon-ostech04-bridge-bay-ql-c1.glb",
+    "blend_path": "Jeux vid\u00e9o/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_04/quality_loop_v01/cycle1/source/ostravon-ostech04-bridge-bay-ql-c1.blend"
+  },
+  "timings": [
+    {
+      "step": "prepare_asset",
+      "seconds": 0.0098
+    },
+    {
+      "step": "build_posts",
+      "seconds": 0.0068
+    },
+    {
+      "step": "build_beams",
+      "seconds": 0.0044
+    },
+    {
+      "step": "build_planks",
+      "seconds": 0.0087
+    },
+    {
+      "step": "build_rails",
+      "seconds": 0.0054
+    },
+    {
+      "step": "build_braces",
+      "seconds": 0.0051
+    },
+    {
+      "step": "build_knee_braces",
+      "seconds": 0.0024
+    },
+    {
+      "step": "build_ironwork",
+      "seconds": 0.0162
+    },
+    {
+      "step": "build_anchors",
+      "seconds": 0.0002
+    },
+    {
+      "step": "create_presentation",
+      "seconds": 0.0008
+    },
+    {
+      "step": "export_delivery",
+      "seconds": 1.8523
+    }
+  ],
+  "total_seconds": 1.9122
+}
