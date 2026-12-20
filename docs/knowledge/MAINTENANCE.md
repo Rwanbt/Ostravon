@@ -39,8 +39,13 @@ en entretien, sans dupliquer les trois sources de vérité.
      checkout REA-Game est disponible) ;
    - la cohérence du commit REA-Game enregistré dans `SOURCE_REGISTRY.md` avec
      `git -C <REA-Game> rev-parse HEAD` (avertissement si différent) ;
-   - la présence des fichiers requis (`docs/knowledge/`, skill et commande
-     OpenCode, sections `AGENTS.md`) ;
+   - la présence des fichiers requis (`docs/knowledge/`, V0.2 dont
+     `ROUTING_MATRIX.md`, `TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md`,
+     `PROVENANCE_REGISTRY.md`, `provenance-registry.json`,
+     `OPENCODE_SKILLS.md`, `VALIDATION_V02.md`, `REPORT_V02.md`, skill et
+     commande OpenCode, sections `AGENTS.md`) ;
+   - la validité de `provenance-registry.json` (JSON, champs obligatoires,
+     statuts autorisés, identifiants uniques) ;
    - l'absence de chemins absolus machine dans le bridge, la skill et la
      commande.
 
@@ -76,3 +81,4 @@ en entretien, sans dupliquer les trois sources de vérité.
 | Date | Périmètre | Contrôle | Commit de référence Ostravon / REA-Game | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | Création V0.1 + validation finale | `tools/check_knowledge_bridge.py --strict` (voir `OPERATIONAL_VALIDATION_V01.md`) | Ostravon `docs/knowledge-bridge-v01` / REA-Game `b6cf471` | Contrôles confidentialité, portabilité, découverte skill/commande et 3 scénarios opérationnels |
+| 2026-12-20 | Consolidation V0.2 : GRB-002, OST-TECH-01, registres et 5 exercices | `tools/check_knowledge_bridge.py --rea-root <REA-Game> --strict` (voir `VALIDATION_V02.md`) | Ostravon `docs/knowledge-bridge-v02` / REA-Game `4aa0f48` | 7 nouveaux documents, registre de provenance JSON, matrice de routage, mise à jour OpenCode v2.6.6 ; validation documentaire uniquement |

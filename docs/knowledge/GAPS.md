@@ -168,3 +168,30 @@ elle reste `REA-UNKNOWN` ou `OST-UNKNOWN` jusqu'à preuve.
 4. **Bancs isolés** (masque piochage, prise deux mains, réservoir d'arbres,
    composition caméra) : permettent de valider les principes importés des REA
    avant toute intégration.
+
+## 6. Mise à jour consolidation 2026-12-20 (Knowledge Bridge V0.2)
+
+- **Fiches factory dédiées absentes** : World Factory, Forestry Factory, Asset
+  Factory, Construction Factory, Animation Factory et Production industrielle ne
+  disposent pas encore de fiche autonome ; V0.2 les route via
+  `ROUTING_MATRIX.md` et les fiches domaine existantes, sans dupliquer le
+  corpus. Ne créer une fiche que si un besoin répété le justifie.
+- **Effets visuels** : aucune REA VFX dédiée ni comparaison mesurée
+  Effekseer/particules natives ; `domains/gunplay.md` et `domains/performance.md`
+  ne couvrent pas la production d'effets.
+- **Eau** : aucune mesure comparative eau native / Waterways sur Godot 4.7.2 ;
+  GodotOceanWaves non validé sur 4.7.2/4.8 ; hydrographie de la Petite Meurthe
+  non documentée dans le dépôt.
+- **Production industrielle** : pas de contrat machine/chaîne de production ni
+  de mesure Jolt/Satisfactory transposable ; les nombres Satisfactory sont des
+  données déclarées, pas des cibles.
+- **Navigation** : aucun `NavigationAgent3D` dans le code lu, aucune mesure de
+  rebake local ni de coût serveur ; pas de système d'IA dans le périmètre V0.2.
+- **Matériaux** : aucun pilote local Material Maker ni comparaison de matériau
+  forestier dans la scène réelle ; propriété des images externes à tracer.
+- **Licences** : conflit Pixal3D non tranché ; revue DINOv3 en attente ; statut
+  des sorties MoGe-2/RGB MoCap et redistribution des poids RGB MoCap à clarifier.
+- **Performances** : aucun budget FPS/VRAM validé pour la forêt, l'industrie, la
+  navigation ou les effets ; les mesures existantes sont ponctuelles.
+- **Validation runtime** : les cinq exercices V0.2 sont documentaires ; aucun
+  test Godot n'a été relancé pour cette consolidation.

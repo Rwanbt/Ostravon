@@ -1,19 +1,21 @@
 # Source registry — versions, branches et périmètre
 
-État de l'audit : **2026-12-18**. Les chemins `REA-Game:<chemin>` désignent la
-racine du dépôt REA-Game ; les chemins entre backticks sans préfixe désignent
-le dépôt Ostravon. Aucune source n'a été modifiée, aucune PR n'a été touchée.
+État de l'audit initial : **2026-12-18** ; mise à jour Knowledge Bridge V0.2 :
+**2026-12-20**. Les chemins `REA-Game:<chemin>` désignent la racine du dépôt
+REA-Game ; les chemins entre backticks sans préfixe désignent le dépôt
+Ostravon. Aucune source REA n'a été modifiée par le bridge.
 
 ## 1. REA-Game (source de vérité technique)
 
 | Élément | Valeur constatée |
 | --- | --- |
-| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `b6cf4718eb0170318ee77e983c2e22ae36befe9e` (2026-12-17) |
-| PR de migration #34 | Tête distante constatée `40d54cd` ; **fusionnée en squash** en `b6cf471` sur `main` (la PR n'a pas été réouverte ni modifiée). Aucun worktree local n'a été créé dans REA-Game. |
-| Volume audité | 1 386 fichiers suivis, dont **1 300 fichiers texte/données suivis** (Markdown/JSON/JSONL/TXT/YAML) = 31 868 227 octets, soit ~7,97 M de tokens estimés (÷4) ; les 22 dossiers binaires + 92 références totalisent ~31,03 Mo sur 1 188 fichiers. Le reste = scripts, tests, templates, bundles gzip. |
-| Dossiers binaires (`games/`) | **22** jeux : Albion Online, Apex Legends, ARC Raiders, Assetto Corsa Rally, Bodycam, Death Stranding 2, Delta Force, Delta Force Mobile, Farlight 84, GTA V Enhanced, inZOI, Mirror's Edge, MotoGP 25, Rainbow Six Siege, Road to Vostok Demo, ROB RUN, Rogue Company, Sons of the Forest, The Finals, Titanfall 2, Valheim. |
-| Références distantes (`research/reference-games/`) | **92** dossiers (source-first ou documentation publique), chacun avec `metadata.json`, `README.md`, `analysis/01-systems.md`, `analysis/02-coverage.md`. |
-| Synthèses transverses (`research/systems/`) | 16 familles : ai, audio, climate, content, economy, fps, gameplay, input, netcode, performance, rendering, runtime, session, vehicles, world-simulation (+ README). |
+| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `4aa0f48471a6d5106b43a27ca673f8aa5a2b0bc2` (2026-12-20) |
+| PR #36 (GRB-002) | Fusionnée le 2026-12-20 (`1c4bba3`) : dossiers Ghost Recon Breakpoint GRB-001/GRB-002, Wildlands et synthèse open-world ; 83 fichiers, 10 022 ajouts. |
+| PR #37 (OST-TECH-01) | **Fusionnée en squash** le 2026-12-20 (`4aa0f48`) : dossier `research/tooling/technology-ecosystem-2026/` (26 entrées, audit natif Godot 4.7.2/4.8, licences/sécurité, protocoles) et lien dans `research/README.md`. |
+| Volume audité | 1 505 fichiers suivis, dont **1 412 fichiers texte/données suivis** (Markdown/JSON/JSONL/TXT/YAML/CSV) = 33 884 005 octets, soit ~8,47 M de tokens estimés (÷4). Le reste = scripts, tests, templates, bundles gzip. |
+| Dossiers binaires (`games/`) | **23** jeux, dont Albion Online, Apex Legends, ARC Raiders, Assetto Corsa Rally, Bodycam, Death Stranding 2, Delta Force, Delta Force Mobile, Farlight 84, GTA V Enhanced, inZOI, Mirror's Edge, MotoGP 25, Rainbow Six Siege, Road to Vostok Demo, ROB RUN, Rogue Company, Satisfactory, Sons of the Forest, The Finals, Titanfall 2, Valheim. |
+| Références distantes (`research/reference-games/`) | **94** dossiers (source-first, documentation publique ou outillage), dont Ghost Recon Breakpoint, Ghost Recon Wildlands et `technology-ecosystem-2026`. |
+| Synthèses transverses (`research/systems/`) | 16 familles : ai, audio, climate, content, economy, fps, gameplay, input, netcode, performance, rendering, runtime, session, vehicles, world-simulation (+ README et synthèses associées). |
 | Méthode | `REA-Game:docs/evidence.md` (Observed/Derived/Inferred/Unknown) ; `REA-Game:skills/rea-game-research/SKILL.md` v1.1.0 (maturité M0-M6) ; `REA-Game:docs/coverage-matrix.md` (18 jeux × U01-U36, arrêté 2026-12-09) ; `REA-Game:research/domain-coverage-matrix.md` (snapshot 2026-12-04 de 88 références × 36 domaines ; 92 dossiers présents au 2026-12-18, la matrice n'a pas été régénérée). |
 | Limite structurante | **Aucune observation runtime** : aucun jeu n'a été lancé. U33 (performance/mémoire) = `U` pour les 18 jeux de la matrice ; aucune mesure de frame time, latence ou trafic. Les dossiers récents (Sons of the Forest, Valheim, Road to Vostok, Rogue Company) fournissent leur propre rapport de couverture et ne sont pas dans la matrice 18 colonnes. |
 | Règle de transfert | `REA-Game:docs/ostravon-transfer.md` et `REA-Game:docs/reuse-and-originality.md` : mécanisme abstrait uniquement, jamais de code/assets/valeurs copiés ; `REA-Game:research/license-registry.json` fait foi pour les licences. |
@@ -29,6 +31,14 @@ le dépôt Ostravon. Aucune source n'a été modifiée, aucune PR n'a été touc
 - Transverse : `REA-Game:research/systems/README.md`,
   `REA-Game:research/systems/ostravon-transfer-candidates.md`,
   `REA-Game:research/systems/fps/ostravon-reference-matrix.md`.
+- Outillage et environnements (V0.2) :
+  `REA-Game:research/tooling/technology-ecosystem-2026/README.md`,
+  `registry.json`, `analysis/05-native-godot-4-7-2-audit.md` et
+  `analysis/06-licenses-security-and-protocols.md`.
+- GRB-002 (V0.2) :
+  `REA-Game:research/reference-games/ghost-recon-breakpoint/analysis/grb-002/00-executive-summary.md`
+  et `07-production-methods-and-tools.md` (méthodes proposées, pas mesures de
+  performance).
 
 ## 2. Ostravon (code, contrats et expérimentations)
 

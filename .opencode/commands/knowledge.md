@@ -6,9 +6,12 @@ Mission : $ARGUMENTS
 
 Avant toute proposition ou modification :
 
-1. Lis `docs/knowledge/INDEX.md` et applique sa table de routage.
-2. Charge uniquement les fiches `docs/knowledge/domains/…` et le workflow
-   pertinent pour cette mission ; ne charge pas tout le corpus REA-Game.
+1. Lis `docs/knowledge/INDEX.md` et applique sa table de routage. Pour une
+   mission liée à une factory, un outil, un matériau, une licence ou une
+   animation, consulte la ligne utile de `docs/knowledge/ROUTING_MATRIX.md`.
+2. Charge uniquement les fiches `docs/knowledge/domains/…`, le workflow et les
+   registres ciblés (`TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md`,
+   `PROVENANCE_REGISTRY.md`) pertinents ; ne charge pas tout le corpus REA-Game.
 3. Examine l'implémentation Ostravon actuelle (branche/worktree, fichiers,
    contrats, tests) avant de conclure.
 4. Sépare les faits `REA-CONFIRMED`, `REA-DECLARED`, `REA-VERIFIED_LOCAL`,
