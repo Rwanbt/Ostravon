@@ -1,0 +1,407 @@
+{
+  "file": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\prototypes\\fps-sandbox\\assets\\environment\\construction\\ost_tech_02\\variant_b\\glb\\ostravon-ostech02-bridge-bay-b-v1.glb",
+  "bytes": 2626864,
+  "sha256": "de03465dd54df2c0fc491b5bfad96d25744b8828d9fd7425a8f361aea53aada8",
+  "generator": "Khronos glTF Blender I/O v5.3.43",
+  "gltf_version": "2.0",
+  "scene_roots": [
+    "BridgeBay"
+  ],
+  "mesh_count": 7,
+  "primitive_count": 17,
+  "triangles": 5088,
+  "material_count": 5,
+  "materials": [
+    {
+      "name": "b2_pine_smoked",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true,
+      "metallicFactor": 0,
+      "roughnessFactor": 0.9700000286102295,
+      "doubleSided": true
+    },
+    {
+      "name": "b2_pine_worn",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true,
+      "metallicFactor": 0,
+      "roughnessFactor": 0.949999988079071,
+      "doubleSided": true
+    },
+    {
+      "name": "b2_end_grain",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true,
+      "metallicFactor": 0,
+      "roughnessFactor": 0.9800000190734863,
+      "doubleSided": true
+    },
+    {
+      "name": "iron_forged",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true,
+      "metallicFactor": 0.7200000286102295,
+      "roughnessFactor": 0.9800000190734863,
+      "doubleSided": true
+    },
+    {
+      "name": "b2_bark",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true,
+      "metallicFactor": 0,
+      "roughnessFactor": 0.9800000190734863,
+      "doubleSided": true
+    }
+  ],
+  "image_count": 14,
+  "image_total_bytes": 2306103,
+  "images": [
+    {
+      "name": "ao-roughness",
+      "mimeType": "image/png",
+      "bytes": 373389
+    },
+    {
+      "name": "ao.jpg.001-roughness.jpg.001",
+      "mimeType": "image/png",
+      "bytes": 372777
+    },
+    {
+      "name": "ao.jpg.002-roughness.jpg.002",
+      "mimeType": "image/png",
+      "bytes": 372068
+    },
+    {
+      "name": "ao.jpg.003-roughness.jpg.003",
+      "mimeType": "image/png",
+      "bytes": 432541
+    },
+    {
+      "name": "ao.jpg.004-roughness.jpg.004",
+      "mimeType": "image/png",
+      "bytes": 69020
+    },
+    {
+      "name": "baseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 62534
+    },
+    {
+      "name": "baseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 77212
+    },
+    {
+      "name": "baseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 55805
+    },
+    {
+      "name": "baseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 9130
+    },
+    {
+      "name": "baseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 68061
+    },
+    {
+      "name": "normal",
+      "mimeType": "image/jpeg",
+      "bytes": 105016
+    },
+    {
+      "name": "normal",
+      "mimeType": "image/jpeg",
+      "bytes": 82134
+    },
+    {
+      "name": "normal",
+      "mimeType": "image/jpeg",
+      "bytes": 37357
+    },
+    {
+      "name": "normal",
+      "mimeType": "image/jpeg",
+      "bytes": 189059
+    }
+  ],
+  "texture_count": 15,
+  "node_count": 22,
+  "anchor_count": 14,
+  "anchors": {
+    "base": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "deck_top_center": [
+      0.0,
+      1.4,
+      0.0
+    ],
+    "foot_nx_nz": [
+      -0.89,
+      0.0,
+      -0.89
+    ],
+    "foot_nx_pz": [
+      -0.89,
+      0.0,
+      0.89
+    ],
+    "foot_px_nz": [
+      0.89,
+      0.0,
+      -0.89
+    ],
+    "foot_px_pz": [
+      0.89,
+      0.0,
+      0.89
+    ],
+    "post_top_nx_nz": [
+      -0.89,
+      2.5,
+      -0.89
+    ],
+    "post_top_nx_pz": [
+      -0.89,
+      2.5,
+      0.89
+    ],
+    "post_top_px_nz": [
+      0.89,
+      2.5,
+      -0.89
+    ],
+    "post_top_px_pz": [
+      0.89,
+      2.5,
+      0.89
+    ],
+    "side_nx": [
+      -1.0,
+      1.4,
+      0.0
+    ],
+    "side_nz": [
+      0.0,
+      1.4,
+      -1.0
+    ],
+    "side_px": [
+      1.0,
+      1.4,
+      0.0
+    ],
+    "side_pz": [
+      0.0,
+      1.4,
+      1.0
+    ]
+  },
+  "meshes": [
+    {
+      "name": "Beams_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 368,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_pine_worn",
+          "triangles": 16,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 64,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CrossBraces_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 384,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 128,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DeckPlanks_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_worn",
+          "triangles": 560,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 208,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 192,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guardrails_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_worn",
+          "triangles": 384,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 96,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 128,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ironwork_Mesh",
+      "primitives": [
+        {
+          "material": "iron_forged",
+          "triangles": 1664,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KneeBraces_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 128,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 64,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Posts_Mesh",
+      "primitives": [
+        {
+          "material": "b2_pine_smoked",
+          "triangles": 592,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_bark",
+          "triangles": 48,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        },
+        {
+          "material": "b2_end_grain",
+          "triangles": 64,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        }
+      ]
+    }
+  ],
+  "extensions_used": [],
+  "extensions_required": []
+}

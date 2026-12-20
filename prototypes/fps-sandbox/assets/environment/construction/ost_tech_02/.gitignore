@@ -1,0 +1,3 @@
+# Replay-only MCP server trace; the recorded JSONL transcript is the tracked evidence.
+variant_b/report/mcp_server_stderr.log
+*.blend1

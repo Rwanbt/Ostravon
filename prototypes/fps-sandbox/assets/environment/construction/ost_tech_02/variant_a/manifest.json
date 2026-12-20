@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "asset_family": "ostravon-ost-tech-02-bridge-bay",
+  "asset_id": "ostravon-ostech02-bridge-bay-a-v1",
+  "variant": "A",
+  "display_name": "Passerelle forestière modulaire — pilote OST-TECH-02 variante A",
+  "status": "qualification-pilot-not-adopted",
+  "created": "2026-12-20",
+  "method": "A - versioned Blender Python, headless",
+  "files": {
+    "glb": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/glb/ostravon-ostech02-bridge-bay-a-v1.glb",
+      "bytes": 2626824,
+      "sha256": "47f35b192ffa30d4edc14857ea2cc6e4d21f921aad8a56997e88a30333d2d4d2"
+    },
+    "blend": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/source/ostravon-ostech02-bridge-bay-a-v1.blend",
+      "bytes": 1234494,
+      "sha256": "d3c72fcbd9a66e7afee8e9406894b45af1911b818154d6b64b54e6020bbbbb79"
+    },
+    "stats": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/report/stats.json",
+      "bytes": 10508,
+      "sha256": "2b151d54e302dffdb1cdcb9b8cfd1df07534a24a31d2e5cfff64a085aaa66914"
+    },
+    "timing": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/report/timing.json",
+      "bytes": 867,
+      "sha256": "db7b0c7616c8cacab2545489b2bb7a4fe04fd44019efa2b2b1cc5a5574ef320c"
+    },
+    "glb_inspection": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/report/glb_inspection.json",
+      "bytes": 8650,
+      "sha256": "cf7a0ba268f28b1008700822c3d009740252e7348474c3d41d6f553708067b87"
+    },
+    "core_library": {
+      "path": "tools/blender_qualification/ost_tech_02/bridge_core.py",
+      "bytes": 34630,
+      "sha256": "a2c96a10043220ccaa56d926fc417e59aa97955996d7f45abf465951a7991a55"
+    },
+    "spec": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/bridge_bay_spec.json",
+      "bytes": 5220,
+      "sha256": "8fec7802f5379dc510dc3ddef0a6501f9de7f3594d1a792b512c717bc3e7c2e4"
+    },
+    "method_script": {
+      "path": "tools/blender_qualification/ost_tech_02/method_a/build_variant_a.py",
+      "bytes": 3569,
+      "sha256": "23fd5f38b8370ec220caef21efe3e63eec0670064aeb142631490663be105955"
+    }
+  },
+  "contract_reference": {
+    "id": "ostravon-construction-axis-2m",
+    "version": "2.0.0-review",
+    "status": "reviewing",
+    "usage": "read-only reference; this pilot does not modify V2 production profiles"
+  },
+  "dimensions": {
+    "nominal_footprint_m": [
+      2.0,
+      2.0
+    ],
+    "visual_bbox_target_m": [
+      2.0,
+      2.5,
+      2.0
+    ],
+    "bbox_tolerance_m": 0.012,
+    "bay_pitch_m": 2.0,
+    "post_section_m": 0.22,
+    "post_height_m": 2.5,
+    "post_center_inset_m": 0.11,
+    "post_axis_span_m": 1.78,
+    "beam_section_m": 0.22,
+    "beam_authored_width_m": 0.21,
+    "beam_nominal_length_m": 2.0,
+    "deck_logical_thickness_m": 0.14,
+    "deck_plank_thickness_m": 0.04,
+    "deck_top_y_m": 1.4,
+    "guardrail_height_m": 1.1,
+    "guardrail_visual_top_y_m": 2.495,
+    "clear_walk_width_m": 1.56,
+    "top_rail_section_m": [
+      0.1,
+      0.12
+    ],
+    "mid_rail_section_m": [
+      0.07,
+      0.1
+    ],
+    "toe_board_section_m": [
+      0.035,
+      0.15
+    ],
+    "brace_section_m": [
+      0.055,
+      0.1
+    ],
+    "brace_vertical_range_m": [
+      0.15,
+      1.11
+    ],
+    "plank_count": 12,
+    "tiling_rule": "Module centers every 2.00 m along X. Each self-contained bay keeps its four posts 0.11 m inside its outer faces; adjacent bays meet at the 2.00 m boundary with paired back-to-back posts and continuous deck planks."
+  },
+  "visual_bbox_godot_m": {
+    "min": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "max": [
+      1.0,
+      2.5,
+      -1.0
+    ],
+    "size": [
+      2.0,
+      2.5,
+      2.0
+    ]
+  },
+  "pivot": {
+    "origin": "bottom_center",
+    "godot_position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "up_axis": "+Y"
+  },
+  "anchors_godot": {
+    "base": {
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "foot_px_pz": {
+      "position": [
+        0.89,
+        0.0,
+        0.89
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "foot_nx_pz": {
+      "position": [
+        -0.89,
+        0.0,
+        0.89
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "foot_px_nz": {
+      "position": [
+        0.89,
+        0.0,
+        -0.89
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "foot_nx_nz": {
+      "position": [
+        -0.89,
+        0.0,
+        -0.89
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "deck_top_center": {
+      "position": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "side_px": {
+      "position": [
+        1.0,
+        1.4,
+        0.0
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "side_nx": {
+      "position": [
+        -1.0,
+        1.4,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "side_pz": {
+      "position": [
+        0.0,
+        1.4,
+        1.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "side_nz": {
+      "position": [
+        0.0,
+        1.4,
+        -1.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "post_top_px_pz": {
+      "position": [
+        0.89,
+        2.5,
+        0.89
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "post_top_nx_pz": {
+      "position": [
+        -0.89,
+        2.5,
+        0.89
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "post_top_px_nz": {
+      "position": [
+        0.89,
+        2.5,
+        -0.89
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "post_top_nx_nz": {
+      "position": [
+        -0.89,
+        2.5,
+        -0.89
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "collision_boxes_godot": [
+    {
+      "id": "deck",
+      "center": [
+        0.0,
+        1.33,
+        0.0
+      ],
+      "size": [
+        2.0,
+        0.14,
+        1.56
+      ]
+    },
+    {
+      "id": "rail_pz",
+      "center": [
+        0.0,
+        1.95,
+        0.89
+      ],
+      "size": [
+        2.0,
+        1.1,
+        0.18
+      ]
+    },
+    {
+      "id": "rail_nz",
+      "center": [
+        0.0,
+        1.95,
+        -0.89
+      ],
+      "size": [
+        2.0,
+        1.1,
+        0.18
+      ]
+    },
+    {
+      "id": "post_px_pz",
+      "center": [
+        0.89,
+        1.25,
+        0.89
+      ],
+      "size": [
+        0.22,
+        2.5,
+        0.22
+      ]
+    },
+    {
+      "id": "post_nx_pz",
+      "center": [
+        -0.89,
+        1.25,
+        0.89
+      ],
+      "size": [
+        0.22,
+        2.5,
+        0.22
+      ]
+    },
+    {
+      "id": "post_px_nz",
+      "center": [
+        0.89,
+        1.25,
+        -0.89
+      ],
+      "size": [
+        0.22,
+        2.5,
+        0.22
+      ]
+    },
+    {
+      "id": "post_nx_nz",
+      "center": [
+        -0.89,
+        1.25,
+        -0.89
+      ],
+      "size": [
+        0.22,
+        2.5,
+        0.22
+      ]
+    }
+  ],
+  "collision_owner": "runtime StaticBody3D ModuleCollision on layer 16; not embedded in GLB",
+  "geometry": {
+    "triangles": 5088,
+    "vertices": 2732,
+    "components": [
+      {
+        "name": "Beams",
+        "triangles": 448,
+        "vertices": 232,
+        "materials": [
+          "b2_pine_smoked",
+          "b2_pine_worn",
+          "b2_end_grain"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "CrossBraces",
+        "triangles": 512,
+        "vertices": 272,
+        "materials": [
+          "b2_pine_smoked",
+          "b2_end_grain"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "DeckPlanks",
+        "triangles": 960,
+        "vertices": 504,
+        "materials": [
+          "b2_pine_worn",
+          "b2_pine_smoked",
+          "b2_end_grain"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "Guardrails",
+        "triangles": 608,
+        "vertices": 316,
+        "materials": [
+          "b2_pine_worn",
+          "b2_end_grain",
+          "b2_pine_smoked"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "Ironwork",
+        "triangles": 1664,
+        "vertices": 944,
+        "materials": [
+          "iron_forged"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "KneeBraces",
+        "triangles": 192,
+        "vertices": 104,
+        "materials": [
+          "b2_pine_smoked",
+          "b2_end_grain"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      },
+      {
+        "name": "Posts",
+        "triangles": 704,
+        "vertices": 360,
+        "materials": [
+          "b2_pine_smoked",
+          "b2_bark",
+          "b2_end_grain"
+        ],
+        "uv_layers": [
+          "UVMap"
+        ]
+      }
+    ],
+    "mesh_objects": 7
+  },
+  "materials": {
+    "names": [
+      "b2_bark",
+      "b2_end_grain",
+      "b2_pine_smoked",
+      "b2_pine_worn",
+      "iron_forged"
+    ],
+    "material_count": 5,
+    "source_nodes": 20,
+    "glb_unique_images": 14,
+    "glb_texture_count": 15,
+    "glb_image_total_bytes": 2306103,
+    "wood_maps_px": [
+      512,
+      512
+    ],
+    "iron_maps_px": [
+      256,
+      256
+    ],
+    "material_manifest": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/materials/materials_manifest.json",
+      "bytes": 5203,
+      "sha256": "fbdb61609cc55bba9200a3bbef1b70f248fbbf6fde2f344b4588f37a91f50235"
+    }
+  },
+  "provenance": {
+    "authoring": "original procedural geometry for Ostravon OST-TECH-02, authored with Blender 5.3.0",
+    "reference_inputs_consulted": [
+      "Vault Ostravon construction contracts V2 2.0.0-review and B.2 pilot summaries",
+      "REA-Game GRB-002 executive summary (Erewhon canyon camp visual context)",
+      "Sons of the Forest and Valheim construction summaries (principles only, no assets copied)",
+      "OST-TECH-01 tooling ecosystem registry and Knowledge Bridge V0.2 routing (PR #106 open, read-only)"
+    ],
+    "ai_generation": "none: no TRELLIS.2, ComfyUI, Z-Image or other generative model used for this asset",
+    "third_party_assets_copied": "none; B.2 material maps reused read-only with their CC0/original provenance",
+    "blender_version": "5.3.0",
+    "license_note": "Original Ostravon qualification output; adoption, publication and merge require Scott validation."
+  },
+  "usage_limits": [
+    "Pilot only; not a final construction pack and not registered in production construction_profiles.json.",
+    "Deck logs use repeating metric tile UVs, not a unique-bake atlas; no UV1 lightmap channel.",
+    "Footings, abutments, landings, terrain and collision bodies are site/runtime elements outside the GLB.",
+    "Human artistic and functional review is pending."
+  ]
+}

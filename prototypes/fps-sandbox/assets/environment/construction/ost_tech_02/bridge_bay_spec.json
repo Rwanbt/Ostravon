@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "asset_family": "ostravon-ost-tech-02-bridge-bay",
+  "status": "qualification-pilot-not-adopted",
+  "units": "meter",
+  "coordinate_system": {
+    "godot": "+Y up, +X span, +Z width, right-handed",
+    "blender": "+Z up, +X span, +Y width",
+    "gltf_mapping": "Blender (x, y, z) -> glTF/Godot (x, z, -y)"
+  },
+  "contract_reference": {
+    "id": "ostravon-construction-axis-2m",
+    "version": "2.0.0-review",
+    "status": "reviewing",
+    "usage": "read-only reference; this pilot does not modify V2 production profiles"
+  },
+  "dimensions": {
+    "nominal_footprint_m": [2.0, 2.0],
+    "visual_bbox_target_m": [2.0, 2.5, 2.0],
+    "bbox_tolerance_m": 0.012,
+    "bay_pitch_m": 2.0,
+    "post_section_m": 0.22,
+    "post_height_m": 2.5,
+    "post_center_inset_m": 0.11,
+    "post_axis_span_m": 1.78,
+    "beam_section_m": 0.22,
+    "beam_authored_width_m": 0.21,
+    "beam_nominal_length_m": 2.0,
+    "deck_logical_thickness_m": 0.14,
+    "deck_plank_thickness_m": 0.04,
+    "deck_top_y_m": 1.4,
+    "guardrail_height_m": 1.1,
+    "guardrail_visual_top_y_m": 2.495,
+    "clear_walk_width_m": 1.56,
+    "top_rail_section_m": [0.1, 0.12],
+    "mid_rail_section_m": [0.07, 0.1],
+    "toe_board_section_m": [0.035, 0.15],
+    "brace_section_m": [0.055, 0.1],
+    "brace_vertical_range_m": [0.15, 1.11],
+    "plank_count": 12,
+    "tiling_rule": "Module centers every 2.00 m along X. Each self-contained bay keeps its four posts 0.11 m inside its outer faces; adjacent bays meet at the 2.00 m boundary with paired back-to-back posts and continuous deck planks."
+  },
+  "anchors_godot": {
+    "base": {"position": [0.0, 0.0, 0.0], "normal": [0.0, -1.0, 0.0]},
+    "foot_px_pz": {"position": [0.89, 0.0, 0.89], "normal": [0.0, -1.0, 0.0]},
+    "foot_nx_pz": {"position": [-0.89, 0.0, 0.89], "normal": [0.0, -1.0, 0.0]},
+    "foot_px_nz": {"position": [0.89, 0.0, -0.89], "normal": [0.0, -1.0, 0.0]},
+    "foot_nx_nz": {"position": [-0.89, 0.0, -0.89], "normal": [0.0, -1.0, 0.0]},
+    "deck_top_center": {"position": [0.0, 1.4, 0.0], "normal": [0.0, 1.0, 0.0]},
+    "side_px": {"position": [1.0, 1.4, 0.0], "normal": [1.0, 0.0, 0.0]},
+    "side_nx": {"position": [-1.0, 1.4, 0.0], "normal": [-1.0, 0.0, 0.0]},
+    "side_pz": {"position": [0.0, 1.4, 1.0], "normal": [0.0, 0.0, 1.0]},
+    "side_nz": {"position": [0.0, 1.4, -1.0], "normal": [0.0, 0.0, -1.0]},
+    "post_top_px_pz": {"position": [0.89, 2.5, 0.89], "normal": [0.0, 1.0, 0.0]},
+    "post_top_nx_pz": {"position": [-0.89, 2.5, 0.89], "normal": [0.0, 1.0, 0.0]},
+    "post_top_px_nz": {"position": [0.89, 2.5, -0.89], "normal": [0.0, 1.0, 0.0]},
+    "post_top_nx_nz": {"position": [-0.89, 2.5, -0.89], "normal": [0.0, 1.0, 0.0]}
+  },
+  "component_anchors_godot": {
+    "posts": ["foot_px_pz", "foot_nx_pz", "foot_px_nz", "foot_nx_nz", "post_top_px_pz", "post_top_nx_pz", "post_top_px_nz", "post_top_nx_nz"],
+    "deck": ["deck_top_center", "side_px", "side_nx", "side_pz", "side_nz"],
+    "guardrails": ["side_px", "side_nx"],
+    "ironwork": []
+  },
+  "collision_boxes_godot": [
+    {"id": "deck", "center": [0.0, 1.33, 0.0], "size": [2.0, 0.14, 1.56]},
+    {"id": "rail_pz", "center": [0.0, 1.95, 0.89], "size": [2.0, 1.1, 0.18]},
+    {"id": "rail_nz", "center": [0.0, 1.95, -0.89], "size": [2.0, 1.1, 0.18]},
+    {"id": "post_px_pz", "center": [0.89, 1.25, 0.89], "size": [0.22, 2.5, 0.22]},
+    {"id": "post_nx_pz", "center": [-0.89, 1.25, 0.89], "size": [0.22, 2.5, 0.22]},
+    {"id": "post_px_nz", "center": [0.89, 1.25, -0.89], "size": [0.22, 2.5, 0.22]},
+    {"id": "post_nx_nz", "center": [-0.89, 1.25, -0.89], "size": [0.22, 2.5, 0.22]}
+  ],
+  "materials": {
+    "b2_pine_smoked": {"role": "structure", "resolution_px": 512, "tile_m": 0.58, "source": "B.2 shared wood maps (CC0/original, see B.2 manifest)"},
+    "b2_pine_worn": {"role": "deck_and_rails", "resolution_px": 512, "tile_m": 0.58, "source": "B.2 shared wood maps (CC0/original, see B.2 manifest)"},
+    "b2_end_grain": {"role": "end_caps", "resolution_px": 512, "tile_m": 0.24, "source": "B.2 shared wood maps (original numpy recipe, seed 71023)"},
+    "b2_bark": {"role": "residual_bark", "resolution_px": 512, "tile_m": 0.85, "source": "B.2 shared wood maps (Poly Haven CC0-1.0)"},
+    "iron_forged": {"role": "collars_bolts_rosettes_screws", "resolution_px": 256, "tile_m": 0.35, "source": "original deterministic numpy recipe, seed 20261220, prepared by this mission"}
+  },
+  "triangle_budget": 12000,
+  "materials_budget": 5,
+  "notes": [
+    "The deck is raised 1.40 m above the base plane: 2.50 m post minus 1.10 m guardrail above deck.",
+    "Joinery allowances inside the 0.012 m visual tolerance: beams are authored 0.21 x 0.22 m and recessed 4 mm inside the post outer faces; the top rail finishes at y=2.495 m so it never shares a coplanar top face with the 2.50 m post tops; visual bounds remain 2.000 x 2.500 x 2.000 m.",
+    "The X span is a self-contained 2.00 m prefab bay: paired end posts meet at bay boundaries, so no shared post is duplicated inside another module.",
+    "Footings, abutments and landings are separate site elements; in the Godot validation they are composed around the module without changing its pivot or dimensions."
+  ]
+}

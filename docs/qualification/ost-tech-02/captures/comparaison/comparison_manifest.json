@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sheets": [
+    {
+      "output": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\comparaison\\blender_hero_a_vs_b.png",
+      "left": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\blender\\variant_a\\hero.png",
+      "right": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\blender\\variant_b\\hero.png",
+      "size": [
+        2048,
+        876
+      ],
+      "pixel_difference_bbox": null,
+      "pixel_difference_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "output": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\comparaison\\godot_detail_a_vs_b.png",
+      "left": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\godot\\02_detail_a.png",
+      "right": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\godot\\03_detail_b.png",
+      "size": [
+        2048,
+        684
+      ]
+    }
+  ]
+}

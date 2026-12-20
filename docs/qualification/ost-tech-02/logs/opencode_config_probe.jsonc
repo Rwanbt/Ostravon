@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "blender-qualification": {
+        "type": "local",
+        "command": [
+          "C:/Users/scott/AppData/Local/Temp/ost-tech-02/venv/Scripts/python.exe",
+          "-m",
+          "blender_mcp"
+        ],
+        "environment": {
+          "DISABLE_TELEMETRY": "true",
+          "BLENDER_MCP_DISABLE_TELEMETRY": "true",
+          "BLENDER_HOST": "localhost",
+          "BLENDER_PORT": "9876",
+          "BLENDER_MCP_SAFE_MODE": "1"
+        }
+      }
+    }
+  }
+}

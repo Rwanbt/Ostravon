@@ -1,0 +1,99 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Spec JSON loads
+PASS: Spec keeps the non-adopted qualification status
+PASS: Reference V2 contract remains 2.0.0-review/reviewing (read-only)
+PASS: Spec bay pitch is 2.00 m
+PASS: Spec post section 0.22 m and height 2.50 m
+PASS: Spec deck top +1.40 m and guardrail 1.10 m
+PASS: Spec beam section 0.22 m and clear walk width 1.56 m
+PASS: Spec declares 14 anchors
+PASS: Spec declares 7 collision boxes
+PASS: Spec budgets are 12,000 triangles and 5 materials
+PASS: Variant A GLB is imported as a PackedScene
+PASS: Variant A PackedScene loads
+PASS: Variant A instantiates as Node3D
+PASS: A root BridgeBay exists
+PASS: A pivot bottom_center is at the local/global origin
+PASS: A visual bounds are 2.00 x 2.50 x 2.00 m (measured 2.0000 x 2.5000 x 2.0000)
+PASS: A +Y up: posts start at y=0 and rise to y=2.50
+PASS: A exposes all 14 anchor_* nodes
+PASS: A anchors match the Godot spec positions within 2 mm
+PASS: A keeps 7 named mesh components
+PASS: A triangle count is 5088 (budget 12,000)
+PASS: A uses exactly the 5 expected materials
+PASS: A PBR materials have albedo/normal/roughness textures and valid metallic values
+PASS: A texture sizes: wood 512 px, iron 256 px
+PASS: Variant B GLB is imported as a PackedScene
+PASS: Variant B PackedScene loads
+PASS: Variant B instantiates as Node3D
+PASS: B root BridgeBay exists
+PASS: B pivot bottom_center is at the local/global origin
+PASS: B visual bounds are 2.00 x 2.50 x 2.00 m (measured 2.0000 x 2.5000 x 2.0000)
+PASS: B +Y up: posts start at y=0 and rise to y=2.50
+PASS: B exposes all 14 anchor_* nodes
+PASS: B anchors match the Godot spec positions within 2 mm
+PASS: B keeps 7 named mesh components
+PASS: B triangle count is 5088 (budget 12,000)
+PASS: B uses exactly the 5 expected materials
+PASS: B PBR materials have albedo/normal/roughness textures and valid metallic values
+PASS: B texture sizes: wood 512 px, iron 256 px
+PASS: A and B instantiate for the 2.00 m tiling test
+PASS: A side_px and B side_nx coincide at the 2.00 m boundary (deck anchors at +1.00/+3.00 m in world)
+PASS: Shared deck boundary sits at x=1.00 m, y=1.40 m
+PASS: A and B have identical visual bounds within 0.2 mm
+PASS: A and B bays touch at the 2.00 m boundary without interpenetration (A max x=1.00000, B min x=1.00000)
+PASS: A/B top rails align at the same height
+PASS: Comparison scene loads
+PASS: Comparison scene instantiates as Node3D
+PASS: Scene node ShowcaseA exists with its GLB and collision
+PASS: ShowcaseA collision body is a StaticBody3D on construction layer 16
+PASS: ShowcaseA exposes 7 collision boxes
+PASS: ShowcaseA collision box ids, centers and sizes match the spec
+PASS: Scene node ShowcaseB exists with its GLB and collision
+PASS: ShowcaseB collision body is a StaticBody3D on construction layer 16
+PASS: ShowcaseB exposes 7 collision boxes
+PASS: ShowcaseB collision box ids, centers and sizes match the spec
+PASS: Scene node SlopeBay0A exists with its GLB and collision
+PASS: SlopeBay0A collision body is a StaticBody3D on construction layer 16
+PASS: SlopeBay0A exposes 7 collision boxes
+PASS: SlopeBay0A collision box ids, centers and sizes match the spec
+PASS: Scene node SlopeBay1B exists with its GLB and collision
+PASS: SlopeBay1B collision body is a StaticBody3D on construction layer 16
+PASS: SlopeBay1B exposes 7 collision boxes
+PASS: SlopeBay1B collision box ids, centers and sizes match the spec
+PASS: Scene node SlopeBay2A exists with its GLB and collision
+PASS: SlopeBay2A collision body is a StaticBody3D on construction layer 16
+PASS: SlopeBay2A exposes 7 collision boxes
+PASS: SlopeBay2A collision box ids, centers and sizes match the spec
+PASS: SlopeBay0A is placed on the 2.00 m grid at (-2.0, 1.25, 0.0)
+PASS: SlopeBay0A stays level with its base at y=1.25 and top at y=3.75
+PASS: SlopeBay0A starts at or after the previous bay boundary (-3.0000 >= -inf)
+PASS: SlopeBay1B is placed on the 2.00 m grid at (+0.0, 1.25, 0.0)
+PASS: SlopeBay1B stays level with its base at y=1.25 and top at y=3.75
+PASS: SlopeBay1B starts at or after the previous bay boundary (-1.0000 >= -1.0000)
+PASS: SlopeBay2A is placed on the 2.00 m grid at (+2.0, 1.25, 0.0)
+PASS: SlopeBay2A stays level with its base at y=1.25 and top at y=3.75
+PASS: SlopeBay2A starts at or after the previous bay boundary (1.0000 >= 1.0000)
+PASS: Three -2/0/+2 bays end at x=+3.00 m (+0.0014 m tolerance)
+PASS: B.2 landing floor LandingB2Floor_W is instantiated
+PASS: LandingB2Floor_W top is flush with the bridge deck top (2.6500 vs 2.6500)
+PASS: LandingB2Floor_W is a 2.00 m B.2 floor centered at x=-4.0
+PASS: LandingB2Floor_W meets the bridge boundary at x=-3.0
+PASS: LandingB2Floor_W has a landing collision box
+PASS: B.2 landing floor LandingB2Floor_E is instantiated
+PASS: LandingB2Floor_E top is flush with the bridge deck top (2.6500 vs 2.6500)
+PASS: LandingB2Floor_E is a 2.00 m B.2 floor centered at x=+4.0
+PASS: LandingB2Floor_E meets the bridge boundary at x=+3.0
+PASS: LandingB2Floor_E has a landing collision box
+PASS: Slope composition creates 8 merged footing groups (3 bays, paired boundary posts)
+PASS: 4 footings are widened for paired posts at the two shared bay boundaries
+PASS: All footing tops sit exactly at the module base y=1.25
+PASS: Footing bottoms follow the terrain drop (range 0.87 m > 0.60 m)
+PASS: Paired boundary footing width is 0.77 m (two 0.22 m posts + 0.55 m footing)
+PASS: Terrain falls from x=-3 to x=+3 (0.433 m to -0.389 m, 7.8 degrees)
+PASS: Sloped terrain mesh and collider exist
+PASS: Flat showcase pad exists for the A/B comparison
+PASS: Scene exposes 6 review cameras
+PASS: HUD camera label exists
+OST-TECH-02 Godot validation: 96 passed, 0 failed.

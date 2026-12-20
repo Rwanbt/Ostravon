@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "asset_id": "ostravon-ostech02-bridge-bay-b-v1",
+  "status": "technically-validated-human-review-pending",
+  "checks": {
+    "glb_inspection": {
+      "passed": true,
+      "triangles": 5088,
+      "materials": 5,
+      "unique_images": 14,
+      "anchors": 14,
+      "sha256": "de03465dd54df2c0fc491b5bfad96d25744b8828d9fd7425a8f361aea53aada8"
+    },
+    "check_export_skill_tool": {
+      "passed": true,
+      "triangles": 5088,
+      "materials": 5,
+      "images": 14,
+      "dimensions_blender_xyz_m": [
+        2.0,
+        2.0,
+        2.5
+      ],
+      "missing_uv": [],
+      "missing_images": [],
+      "source": "tools/blender_qualification/ost_tech_02/skills_evidence/method_b_check_export.json"
+    },
+    "godot_validation": {
+      "passed": true,
+      "suite": "tools/blender_qualification/ost_tech_02/godot_validation/tests/construction_ost_tech_02_validation.gd",
+      "godot_version": "4.7.2-stable (ed1daf0bf)",
+      "checks_passed": 96,
+      "checks_failed": 0,
+      "covers": [
+        "scale",
+        "orientation",
+        "origin",
+        "anchors",
+        "materials",
+        "texture sizes",
+        "collision boxes",
+        "A/B tiling",
+        "landing flush",
+        "footings",
+        "terrain slope",
+        "6 cameras"
+      ]
+    }
+  },
+  "blender_skill_qa_check": {
+    "source": "tools/blender_qualification/ost_tech_02/skills_evidence/method_b_qa_check.json",
+    "passed": false,
+    "reason": "Triaged non-blocking: 1 hidden Beam/Beam coplanar overlap inside the four post volumes (bounded joint overlap) + 24 detached-island detections caused by scoped selection (12 planks and 12 screw heads touch Beams/DeckPlanks outside the selected object set). No visible z-fighting, inconsistent winding or non-manifold warning remains after joinery corrections."
+  },
+  "human_review": {
+    "status": "pending",
+    "owner": "Scott"
+  }
+}

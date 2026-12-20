@@ -1,0 +1,26 @@
+; Isolated Godot 4.7.2 Forward+ validation project for OST-TECH-02.
+; It reuses the worktree GLB pilots and the B.2 landing floor GLB, without
+; modifying the FPS Sandbox project or its active labs.
+
+config_version=5
+
+[application]
+
+config/name="Ostravon OST-TECH-02 - Godot Validation"
+config/description="Isolated comparison scene for the Blender MCP/Skills qualification pilots."
+run/main_scene="res://labs/construction_compare_ost_tech_02.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+run/flush_stdout_on_print=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096

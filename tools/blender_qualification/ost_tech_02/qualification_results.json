@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "mission": "OST-TECH-02",
+  "created": "2026-12-20",
+  "status": "qualification-complete-human-validation-pending",
+  "comparison": {
+    "A": {
+      "method": "Versioned Blender Python, headless",
+      "total_wall_seconds_final_run": 0.6715,
+      "steps": 11,
+      "human_interventions_during_run": 0,
+      "commands_to_reproduce": 1,
+      "tokens": "not exposed per method by the session harness",
+      "reproducibility": "deterministic: fixed seeds, script + core library hashed; re-run produces the same geometry/material inputs",
+      "ease_of_modification": "edit bridge_core.py or build_variant_a.py, rerun headless command; no live scene state"
+    },
+    "B": {
+      "method": "Live Blender via MCP for Blender 2.6.7 (safe mode, telemetry disabled) + 6 EL4CTEO skills installed locally for B only",
+      "total_wall_seconds_final_run": 4.7029,
+      "mcp_calls": 16,
+      "human_interventions_during_run": 0,
+      "commands_to_reproduce": 1,
+      "tokens": "not exposed per method by the session harness",
+      "mcp_payload_chars_code_plus_responses": 49727,
+      "reproducibility": "replayable MCP transcript (run_method_b.py + transcript.jsonl); depends on live Blender addon and local MCP server version",
+      "ease_of_modification": "interactive named steps and live look/get_scene_info feedback; durable changes still live in bridge_core.py, so MCP adds no independent source of truth"
+    },
+    "identical_geometry": {
+      "triangles": 5088,
+      "vertices": 2732,
+      "materials": 5,
+      "bbox_godot_m": [
+        2.0,
+        2.5,
+        2.0
+      ],
+      "glb_bytes": {
+        "A": 2626824,
+        "B": 2626864
+      },
+      "blender_hero_pixels": "identical (difference extrema all zero)"
+    }
+  },
+  "qualification": {
+    "godot_validation": {
+      "passed": 96,
+      "failed": 0
+    },
+    "qa_skill": {
+      "ok": true,
+      "pass": false,
+      "errors": 25,
+      "error_breakdown": {
+        "z_fighting": 1,
+        "floating_detached": 24,
+        "other": 0
+      },
+      "warnings": 15
+    },
+    "check_export_a": true,
+    "check_export_b": true,
+    "mesh_stats_b": {
+      "total_tris": 5088,
+      "total_verts": 2732,
+      "draw_calls_est": 17,
+      "unique_materials": 5,
+      "texture_vram_mb_uncompressed": 22.7
+    }
+  },
+  "manifests": {
+    "a": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_a/glb/ostravon-ostech02-bridge-bay-a-v1.glb",
+      "bytes": 2626824,
+      "sha256": "47f35b192ffa30d4edc14857ea2cc6e4d21f921aad8a56997e88a30333d2d4d2"
+    },
+    "b": {
+      "path": "prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/glb/ostravon-ostech02-bridge-bay-b-v1.glb",
+      "bytes": 2626864,
+      "sha256": "de03465dd54df2c0fc491b5bfad96d25744b8828d9fd7425a8f361aea53aada8"
+    }
+  },
+  "validations": {
+    "a": {
+      "glb_inspection": {
+        "passed": true,
+        "triangles": 5088,
+        "materials": 5,
+        "unique_images": 14,
+        "anchors": 14,
+        "sha256": "47f35b192ffa30d4edc14857ea2cc6e4d21f921aad8a56997e88a30333d2d4d2"
+      },
+      "check_export_skill_tool": {
+        "passed": true,
+        "triangles": 5088,
+        "materials": 5,
+        "images": 14,
+        "dimensions_blender_xyz_m": [
+          2.0,
+          2.0,
+          2.5
+        ],
+        "missing_uv": [],
+        "missing_images": [],
+        "source": "tools/blender_qualification/ost_tech_02/skills_evidence/method_a_check_export.json"
+      },
+      "godot_validation": {
+        "passed": true,
+        "suite": "tools/blender_qualification/ost_tech_02/godot_validation/tests/construction_ost_tech_02_validation.gd",
+        "godot_version": "4.7.2-stable (ed1daf0bf)",
+        "checks_passed": 96,
+        "checks_failed": 0,
+        "covers": [
+          "scale",
+          "orientation",
+          "origin",
+          "anchors",
+          "materials",
+          "texture sizes",
+          "collision boxes",
+          "A/B tiling",
+          "landing flush",
+          "footings",
+          "terrain slope",
+          "6 cameras"
+        ]
+      }
+    },
+    "b": {
+      "glb_inspection": {
+        "passed": true,
+        "triangles": 5088,
+        "materials": 5,
+        "unique_images": 14,
+        "anchors": 14,
+        "sha256": "de03465dd54df2c0fc491b5bfad96d25744b8828d9fd7425a8f361aea53aada8"
+      },
+      "check_export_skill_tool": {
+        "passed": true,
+        "triangles": 5088,
+        "materials": 5,
+        "images": 14,
+        "dimensions_blender_xyz_m": [
+          2.0,
+          2.0,
+          2.5
+        ],
+        "missing_uv": [],
+        "missing_images": [],
+        "source": "tools/blender_qualification/ost_tech_02/skills_evidence/method_b_check_export.json"
+      },
+      "godot_validation": {
+        "passed": true,
+        "suite": "tools/blender_qualification/ost_tech_02/godot_validation/tests/construction_ost_tech_02_validation.gd",
+        "godot_version": "4.7.2-stable (ed1daf0bf)",
+        "checks_passed": 96,
+        "checks_failed": 0,
+        "covers": [
+          "scale",
+          "orientation",
+          "origin",
+          "anchors",
+          "materials",
+          "texture sizes",
+          "collision boxes",
+          "A/B tiling",
+          "landing flush",
+          "footings",
+          "terrain slope",
+          "6 cameras"
+        ]
+      }
+    }
+  }
+}

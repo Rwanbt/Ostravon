@@ -1,0 +1,25 @@
+{
+  "seed": 20261220,
+  "resolution_px": [
+    256,
+    256
+  ],
+  "maps": {
+    "baseColor.jpg": {
+      "bytes": 9130,
+      "sha256": "51e715c72d5873af79341adefa471c6e35e6ba0838bd7de2666f8528e49d41ee"
+    },
+    "normal.jpg": {
+      "bytes": 37357,
+      "sha256": "967fa46018ce070773bb5bb87ac6c9680e3cc7b4b6f996c6bb6b57f6ba7d61fa"
+    },
+    "roughness.jpg": {
+      "bytes": 7793,
+      "sha256": "14e1181dc95da751df90f5fbe0139bb16554a0f293aee33e3a8634b1a7bac480"
+    },
+    "ao.jpg": {
+      "bytes": 8828,
+      "sha256": "f426882c5e2a7887257b680fcc5e624e3965e80d15e3a2bba7d4a22b1a15a1ba"
+    }
+  }
+}

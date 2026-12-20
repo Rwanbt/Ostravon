@@ -1,0 +1,7 @@
+.godot/
+*.log
+# Textures et métadonnées d'import générées automatiquement depuis les GLB
+# (régénérées par `godot --headless --path . --import`).
+assets/**/*.png
+assets/**/*.jpg
+assets/**/*.import

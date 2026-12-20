@@ -1,0 +1,11 @@
+Scene 'Scene' | 3 camera, 15 empty, 3 light, 8 mesh | active none | selected none | mode OBJECT
+
+Showing 8 of 8 (name | type | size | details | materials | topology):
+BridgeBay | empty
+PresentationGround | mesh | size 400.0x400.0x0.1 | 24 faces | mat PresentationGroundMat | 8 quads, 16 tris, 0 ngons; 0 non-manifold, 80 boundary edges, 0 loose verts, 0 poles
+CameraHero | camera
+CameraDetail | camera
+CameraFoot | camera
+LightKey | light | area 950.0W
+LightFill | light | area 420.0W
+LightRim | light | area 780.0W

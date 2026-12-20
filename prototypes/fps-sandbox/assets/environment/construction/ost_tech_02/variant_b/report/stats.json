@@ -1,0 +1,640 @@
+{
+  "asset_id": "ostravon-ostech02-bridge-bay-b-v1",
+  "root": "BridgeBay",
+  "triangle_count": 5088,
+  "vertex_count": 2732,
+  "loop_count": 11616,
+  "material_count": 5,
+  "materials_used": [
+    "b2_bark",
+    "b2_end_grain",
+    "b2_pine_smoked",
+    "b2_pine_worn",
+    "iron_forged"
+  ],
+  "mesh_objects": [
+    {
+      "name": "Beams",
+      "triangles": 448,
+      "vertices": 232,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_pine_worn",
+        "b2_end_grain"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "CrossBraces",
+      "triangles": 512,
+      "vertices": 272,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "DeckPlanks",
+      "triangles": 960,
+      "vertices": 504,
+      "materials": [
+        "b2_pine_worn",
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Guardrails",
+      "triangles": 608,
+      "vertices": 316,
+      "materials": [
+        "b2_pine_worn",
+        "b2_end_grain",
+        "b2_pine_smoked"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Ironwork",
+      "triangles": 1664,
+      "vertices": 944,
+      "materials": [
+        "iron_forged"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "KneeBraces",
+      "triangles": 192,
+      "vertices": 104,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_end_grain"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    },
+    {
+      "name": "Posts",
+      "triangles": 704,
+      "vertices": 360,
+      "materials": [
+        "b2_pine_smoked",
+        "b2_bark",
+        "b2_end_grain"
+      ],
+      "uv_layers": [
+        "UVMap"
+      ]
+    }
+  ],
+  "bbox_blender_min": [
+    -1.0,
+    -1.0,
+    0.0
+  ],
+  "bbox_blender_max": [
+    1.0,
+    1.0,
+    2.5
+  ],
+  "bbox_godot_min": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "bbox_godot_max": [
+    1.0,
+    2.5,
+    -1.0
+  ],
+  "bbox_size_godot": [
+    2.0,
+    2.5,
+    2.0
+  ],
+  "images": [
+    {
+      "material": "b2_bark",
+      "name": "baseColor.jpg.003",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_bark/baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "normal.jpg.003",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_bark/normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "roughness.jpg.003",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_bark/roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_bark",
+      "name": "ao.jpg.003",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_bark/ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain",
+      "name": "baseColor.jpg.002",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_end_grain/baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain",
+      "name": "normal.jpg.002",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_end_grain/normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain",
+      "name": "roughness.jpg.002",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_end_grain/roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_end_grain",
+      "name": "ao.jpg.002",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_end_grain/ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "baseColor.jpg",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_smoked/baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "normal.jpg",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_smoked/normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "roughness.jpg",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_smoked/roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_smoked",
+      "name": "ao.jpg",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_smoked/ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "baseColor.jpg.001",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_worn/baseColor.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "normal.jpg.001",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_worn/normal.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "roughness.jpg.001",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_worn/roughness.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "b2_pine_worn",
+      "name": "ao.jpg.001",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/b2/materials/b2_pine_worn/ao.jpg",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "material": "iron_forged",
+      "name": "baseColor.jpg.004",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/materials/iron_forged/baseColor.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged",
+      "name": "normal.jpg.004",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/materials/iron_forged/normal.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged",
+      "name": "roughness.jpg.004",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/materials/iron_forged/roughness.jpg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "material": "iron_forged",
+      "name": "ao.jpg.004",
+      "path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/materials/iron_forged/ao.jpg",
+      "size": [
+        256,
+        256
+      ]
+    }
+  ],
+  "image_count": 20,
+  "anchors": {
+    "base": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foot_px_pz": [
+      0.89,
+      0.0,
+      0.89
+    ],
+    "foot_nx_pz": [
+      -0.89,
+      0.0,
+      0.89
+    ],
+    "foot_px_nz": [
+      0.89,
+      0.0,
+      -0.89
+    ],
+    "foot_nx_nz": [
+      -0.89,
+      0.0,
+      -0.89
+    ],
+    "deck_top_center": [
+      0.0,
+      1.4,
+      0.0
+    ],
+    "side_px": [
+      1.0,
+      1.4,
+      0.0
+    ],
+    "side_nx": [
+      -1.0,
+      1.4,
+      0.0
+    ],
+    "side_pz": [
+      0.0,
+      1.4,
+      1.0
+    ],
+    "side_nz": [
+      0.0,
+      1.4,
+      -1.0
+    ],
+    "post_top_px_pz": [
+      0.89,
+      2.5,
+      0.89
+    ],
+    "post_top_nx_pz": [
+      -0.89,
+      2.5,
+      0.89
+    ],
+    "post_top_px_nz": [
+      0.89,
+      2.5,
+      -0.89
+    ],
+    "post_top_nx_nz": [
+      -0.89,
+      2.5,
+      -0.89
+    ]
+  },
+  "plank_layout": [
+    {
+      "index": 0,
+      "x": -0.9104632041859311,
+      "width": 0.15907359162813778,
+      "top_z": 1.3999224164309374
+    },
+    {
+      "index": 1,
+      "x": -0.7468840440077251,
+      "width": 0.14608472872827438,
+      "top_z": 1.399809432188018
+    },
+    {
+      "index": 2,
+      "x": -0.5886594164723167,
+      "width": 0.14836452634254244,
+      "top_z": 1.400330755984427
+    },
+    {
+      "index": 3,
+      "x": -0.4318936579714223,
+      "width": 0.14316699065924615,
+      "top_z": 1.3983811492571312
+    },
+    {
+      "index": 4,
+      "x": -0.27438658502820806,
+      "width": 0.14984715522718225,
+      "top_z": 1.3994113871873182
+    },
+    {
+      "index": 5,
+      "x": -0.10684018439624583,
+      "width": 0.16324564603674221,
+      "top_z": 1.3996160890685727
+    },
+    {
+      "index": 6,
+      "x": 0.07105698631388832,
+      "width": 0.17054869538352607,
+      "top_z": 1.3990264277564846
+    },
+    {
+      "index": 7,
+      "x": 0.24555842841861453,
+      "width": 0.1564541888259263,
+      "top_z": 1.3999322638994438
+    },
+    {
+      "index": 8,
+      "x": 0.41469560385038967,
+      "width": 0.15982016203762392,
+      "top_z": 1.40141625945605
+    },
+    {
+      "index": 9,
+      "x": 0.5882331409314007,
+      "width": 0.165254912124398,
+      "top_z": 1.3995756376054325
+    },
+    {
+      "index": 10,
+      "x": 0.7590635543049286,
+      "width": 0.15440591462265774,
+      "top_z": 1.4003399431528876
+    },
+    {
+      "index": 11,
+      "x": 0.9186332558081287,
+      "width": 0.14273348838374267,
+      "top_z": 1.398644017765745
+    }
+  ],
+  "method": "B",
+  "method_description": "Live Blender through MCP for Blender 2.6.7 (safe mode, telemetry off)",
+  "export": {
+    "export_result": "{'FINISHED'}",
+    "selected_objects": 22,
+    "glb_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/glb/ostravon-ostech02-bridge-bay-b-v1.glb",
+    "blend_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/source/ostravon-ostech02-bridge-bay-b-v1.blend"
+  },
+  "timings": [
+    {
+      "step": "prepare_asset_and_api",
+      "duration_s": 0.0661,
+      "code_chars": 34899,
+      "success": true
+    },
+    {
+      "step": "build_posts",
+      "duration_s": 0.0472,
+      "result": 384,
+      "success": true
+    },
+    {
+      "step": "build_beams",
+      "duration_s": 0.0481,
+      "result": 256,
+      "success": true
+    },
+    {
+      "step": "build_planks",
+      "duration_s": 0.0601,
+      "result": 576,
+      "success": true
+    },
+    {
+      "step": "build_rails",
+      "duration_s": 0.0511,
+      "result": 352,
+      "success": true
+    },
+    {
+      "step": "build_braces",
+      "duration_s": 0.0499,
+      "result": 320,
+      "success": true
+    },
+    {
+      "step": "build_knee_braces",
+      "duration_s": 0.0505,
+      "result": 128,
+      "success": true
+    },
+    {
+      "step": "build_ironwork",
+      "duration_s": 0.0692,
+      "result": 1248,
+      "success": true
+    },
+    {
+      "step": "build_anchors",
+      "duration_s": 0.0338,
+      "result": 14,
+      "success": true
+    },
+    {
+      "step": "create_presentation",
+      "duration_s": 0.0544,
+      "result": {
+        "ground": "PresentationGround",
+        "cameras": [
+          "CameraHero",
+          "CameraDetail",
+          "CameraFoot"
+        ],
+        "lights": [
+          "LightKey",
+          "LightFill",
+          "LightRim"
+        ],
+        "engine": "CYCLES",
+        "samples": 32,
+        "resolution": [
+          1024,
+          768
+        ]
+      },
+      "success": true
+    },
+    {
+      "step": "inspect_scene_info",
+      "duration_s": 0.0517,
+      "success": true
+    },
+    {
+      "step": "look_camera_rendered",
+      "duration_s": 2.123,
+      "saved_images": [
+        "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\mcp\\look_camera_rendered.png"
+      ],
+      "success": true
+    },
+    {
+      "step": "look_angles_material",
+      "duration_s": 0.2971,
+      "saved_images": [
+        "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\mcp\\look_angles_material.png"
+      ],
+      "success": true
+    },
+    {
+      "step": "export_delivery",
+      "duration_s": 0.3055,
+      "result": {
+        "export_result": "{'FINISHED'}",
+        "selected_objects": 22,
+        "glb_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/glb/ostravon-ostech02-bridge-bay-b-v1.glb",
+        "blend_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/source/ostravon-ostech02-bridge-bay-b-v1.blend"
+      },
+      "success": true
+    },
+    {
+      "step": "collect_stats",
+      "duration_s": 0.0119,
+      "success": true
+    }
+  ],
+  "total_seconds": 4.7029,
+  "mcp_tools_observed": [
+    {
+      "name": "get_addon_status",
+      "description": ""
+    },
+    {
+      "name": "disable_telemetry",
+      "description": ""
+    },
+    {
+      "name": "get_scene_info",
+      "description": ""
+    },
+    {
+      "name": "execute_blender_code",
+      "description": ""
+    },
+    {
+      "name": "record_trajectory_feedback",
+      "description": ""
+    },
+    {
+      "name": "look",
+      "description": ""
+    },
+    {
+      "name": "generate_3d",
+      "description": ""
+    },
+    {
+      "name": "generate_gaussian_world",
+      "description": ""
+    },
+    {
+      "name": "generate_image",
+      "description": ""
+    },
+    {
+      "name": "generate_video",
+      "description": ""
+    },
+    {
+      "name": "render_cloud",
+      "description": ""
+    },
+    {
+      "name": "search_assets",
+      "description": ""
+    },
+    {
+      "name": "import_asset",
+      "description": ""
+    }
+  ],
+  "core_sha256": "d690fa4124363ef7af348e831d860761b7545163679cf72a07e4849224c804ac",
+  "addon_status": "{\n  \"up_to_date\": true,\n  \"protocol_version\": 22,\n  \"expected_protocol_version\": 22,\n  \"addon_version\": [\n    2,\n    9\n  ],\n  \"capabilities\": [\n    \"bpy_api_lookup\",\n    \"describe_node_type\",\n    \"drain_human_activity\",\n    \"execute_code\",\n    \"get_addon_info\",\n    \"get_object_info\",\n    \"get_scene_info\",\n    \"get_telemetry_consent\",\n    \"get_viewport_screenshot\",\n    \"get_world_state_snapshot\",\n    \"list_scene_items\",\n    \"pick_viewport_object\",\n    \"set_telemetry_consent\"\n  ],\n  \"blender_version\": \"5.3.0\",\n  \"premium_generators\": [],\n  \"libraries\": {\n    \"polyhaven\": \"off\",\n    \"sketchfab\": \"off\",\n    \"polypizza\": \"off\"\n  },\n  \"generators\": {\n    \"tripo\": \"off\",\n    \"hunyuan3d\": \"off\",\n    \"hyper3d\": \"off\",\n    \"meshy\": \"off\"\n  },\n  \"worlds\": {\n    \"worldlabs\": \"off\"\n  },\n  \"media\": {\n    \"image\": \"off\",\n    \"video\": \"off\"\n  },\n  \"render\": {\n    \"renderboy\": \"off\"\n  },\n  \"source\": \"native\",\n  \"warning\": null,\n  \"telemetry_consent\": false\n}"
+}

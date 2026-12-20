@@ -1,0 +1,23 @@
+{
+  "source_blend": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\prototypes\\fps-sandbox\\assets\\environment\\construction\\ost_tech_02\\variant_b\\source\\ostravon-ostech02-bridge-bay-b-v1.blend",
+  "renders": [
+    {
+      "view": "hero",
+      "camera": "CameraHero",
+      "file": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\blender\\variant_b\\hero.png",
+      "seconds": 5.834
+    },
+    {
+      "view": "detail",
+      "camera": "CameraDetail",
+      "file": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\blender\\variant_b\\detail.png",
+      "seconds": 7.195
+    },
+    {
+      "view": "foot",
+      "camera": "CameraFoot",
+      "file": "C:\\Users\\scott\\Documents\\Projet par d\u00e9faut\\Jeux vid\u00e9o\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\blender\\variant_b\\foot.png",
+      "seconds": 5.556
+    }
+  ]
+}

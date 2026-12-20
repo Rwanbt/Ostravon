@@ -1,0 +1,121 @@
+{
+  "method": "B",
+  "total_seconds": 4.7029,
+  "steps": [
+    {
+      "step": "prepare_asset_and_api",
+      "duration_s": 0.0661,
+      "code_chars": 34899,
+      "success": true
+    },
+    {
+      "step": "build_posts",
+      "duration_s": 0.0472,
+      "result": 384,
+      "success": true
+    },
+    {
+      "step": "build_beams",
+      "duration_s": 0.0481,
+      "result": 256,
+      "success": true
+    },
+    {
+      "step": "build_planks",
+      "duration_s": 0.0601,
+      "result": 576,
+      "success": true
+    },
+    {
+      "step": "build_rails",
+      "duration_s": 0.0511,
+      "result": 352,
+      "success": true
+    },
+    {
+      "step": "build_braces",
+      "duration_s": 0.0499,
+      "result": 320,
+      "success": true
+    },
+    {
+      "step": "build_knee_braces",
+      "duration_s": 0.0505,
+      "result": 128,
+      "success": true
+    },
+    {
+      "step": "build_ironwork",
+      "duration_s": 0.0692,
+      "result": 1248,
+      "success": true
+    },
+    {
+      "step": "build_anchors",
+      "duration_s": 0.0338,
+      "result": 14,
+      "success": true
+    },
+    {
+      "step": "create_presentation",
+      "duration_s": 0.0544,
+      "result": {
+        "ground": "PresentationGround",
+        "cameras": [
+          "CameraHero",
+          "CameraDetail",
+          "CameraFoot"
+        ],
+        "lights": [
+          "LightKey",
+          "LightFill",
+          "LightRim"
+        ],
+        "engine": "CYCLES",
+        "samples": 32,
+        "resolution": [
+          1024,
+          768
+        ]
+      },
+      "success": true
+    },
+    {
+      "step": "inspect_scene_info",
+      "duration_s": 0.0517,
+      "success": true
+    },
+    {
+      "step": "look_camera_rendered",
+      "duration_s": 2.123,
+      "saved_images": [
+        "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\mcp\\look_camera_rendered.png"
+      ],
+      "success": true
+    },
+    {
+      "step": "look_angles_material",
+      "duration_s": 0.2971,
+      "saved_images": [
+        "C:\\Users\\scott\\Documents\\Projet par défaut\\Jeux vidéo\\_worktrees\\ost-tech-02\\docs\\qualification\\ost-tech-02\\captures\\mcp\\look_angles_material.png"
+      ],
+      "success": true
+    },
+    {
+      "step": "export_delivery",
+      "duration_s": 0.3055,
+      "result": {
+        "export_result": "{'FINISHED'}",
+        "selected_objects": 22,
+        "glb_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/glb/ostravon-ostech02-bridge-bay-b-v1.glb",
+        "blend_path": "C:/Users/scott/Documents/Projet par défaut/Jeux vidéo/_worktrees/ost-tech-02/prototypes/fps-sandbox/assets/environment/construction/ost_tech_02/variant_b/source/ostravon-ostech02-bridge-bay-b-v1.blend"
+      },
+      "success": true
+    },
+    {
+      "step": "collect_stats",
+      "duration_s": 0.0119,
+      "success": true
+    }
+  ]
+}
