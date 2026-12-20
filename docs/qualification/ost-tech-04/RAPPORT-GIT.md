@@ -15,7 +15,7 @@
 
 - Création de la branche expérimentale `exp/ost-tech-04-quality-loop` depuis `5866d17` **dans le worktree existant** ; `exp/ost-tech-02-blender-qualification` reste sur `5866d17`.
 - Aucun commit sur `dev` ou `main`, aucune fusion, aucun push, aucun rebase, aucun stash, aucun nouveau worktree, aucun reset.
-- Les livrables de la mission sont commités sur `exp/ost-tech-04-quality-loop` uniquement : commit `3ce231d` `feat(qualification): add OST-TECH-04 Quality Loop V0.1 bridge-bay experiment` (64 fichiers, 4 114 insertions), après contrôle du périmètre (`git status`, liste des fichiers). Aucun push effectué.
+- Les livrables de la mission sont commités sur `exp/ost-tech-04-quality-loop` uniquement : commit local `feat(qualification): add OST-TECH-04 Quality Loop V0.1 bridge-bay experiment` (64 fichiers, 4 114 insertions ; voir `git log -1` sur la branche pour l'empreinte), après contrôle du périmètre (`git status`, liste des fichiers). Aucun push effectué.
 - Le projet Godot de validation a été importé/modifié uniquement dans le worktree (`labs/quality_loop_compare_ost_tech_04.*`, `tests/quality_loop_ost_tech_04_validation.gd`, `assets/environment/construction/ost_tech_04/`). Le cache `.godot/` reste ignoré.
 - Aucune modification du serveur DEV, des branches d'Erwan ou des missions parallèles.
 
