@@ -21,7 +21,10 @@
    Ostravon, contrat ou ADR) puis examiner l'implémentation actuelle.
 
 Ne pas charger tout `docs/knowledge/`, encore moins tout `REA-Game` : le corpus
-technique dépasse 7,9 M de tokens estimés (~31,9 Mo de texte/données).
+technique dépasse 7,9 M de tokens estimés (~31,9 Mo de texte/données). Pour une
+mission relevant d'une factory, d'un outil ou d'une licence, ouvrir directement
+la ligne utile de [`ROUTING_MATRIX.md`](ROUTING_MATRIX.md) (Knowledge Bridge
+V0.2) avant de charger le reste.
 
 ## Routage par mission
 
@@ -40,11 +43,31 @@ technique dépasse 7,9 M de tokens estimés (~31,9 Mo de texte/données).
 | Asset, import, provenance, licences, pipeline | `workflows/asset-development.md` + domaine cible | `workflows/asset-development.md` | `assets/**/CREDITS.md`, contrats d'assets, `docs/PRIMITIVE_ASSET_CONTRACTS.md` |
 | Sujet non couvert ou doute | `GAPS.md` + `CAPABILITY_MATRIX.md` | — | Déclarer l'incertitude, ne pas inventer |
 
+### Routage étendu V0.2 (factories, outils, licences)
+
+| Mission | Point d'entrée V0.2 | Compléments ciblés |
+| --- | --- | --- |
+| World Factory, forêt crédible, arbre récoltable, sous-bois, continuité du paysage | `ROUTING_MATRIX.md` lignes World Factory / Forestry Factory | `domains/environment.md`, `domains/performance.md`, `domains/harvesting.md`, `TECHNOLOGY_REGISTRY.md` |
+| Asset Factory, objet, rocher, débris, équipement, icône | `ROUTING_MATRIX.md` ligne Asset Factory | `workflows/asset-development.md`, `TOOL_SELECTION.md`, `PROVENANCE_REGISTRY.md` |
+| Construction Factory, pièce modulaire, toiture, appuis | `ROUTING_MATRIX.md` ligne Construction Factory | `domains/construction.md`, `domains/inventory.md`, `workflows/construction-development.md` |
+| Animation Factory, Human Rig, Action Forge, correction de clip | `ROUTING_MATRIX.md` lignes Animation Factory / Human Rig / Action Forge | `domains/animation.md`, `domains/character-rigging.md`, `domains/locomotion.md`, `workflows/animation-development.md`, `OPENCODE_SKILLS.md` |
+| Matériaux, PBR, sol forestier, variantes procédurales | `ROUTING_MATRIX.md` ligne Matériaux | `workflows/asset-development.md`, `TOOL_SELECTION.md` §4.3, `PROVENANCE_REGISTRY.md` |
+| Eau, rivière, lac, zone humide, hydrographie | `ROUTING_MATRIX.md` ligne Eau | `domains/environment.md`, `TOOL_SELECTION.md` §4.5, `TECHNOLOGY_REGISTRY.md` |
+| Physique, navigation, effets visuels, optimisation | `ROUTING_MATRIX.md` lignes Physique / Navigation / Effets visuels / Optimisation | `domains/performance.md`, `domains/networking.md`, `TOOL_SELECTION.md` §4.5 |
+| Production industrielle, machine, chaîne de production | `ROUTING_MATRIX.md` ligne Production industrielle | `domains/construction.md`, `domains/inventory.md`, `workflows/construction-development.md` |
+
 ## Carte du dossier
 
 | Document | Usage |
 | --- | --- |
 | [`SOURCE_REGISTRY.md`](SOURCE_REGISTRY.md) | Versions, branches, commits et périmètre exact des sources auditées |
+| [`ROUTING_MATRIX.md`](ROUTING_MATRIX.md) | **V0.2** — matrice de routage par factory/domaine et missions d'exemple |
+| [`TECHNOLOGY_REGISTRY.md`](TECHNOLOGY_REGISTRY.md) | **V0.2** — registre des technologies, bibliothèques natives, outils et statuts |
+| [`TOOL_SELECTION.md`](TOOL_SELECTION.md) | **V0.2** — entonnoir de sélection, porte licence/sécurité, workflows et contrats de sortie |
+| [`PROVENANCE_REGISTRY.md`](PROVENANCE_REGISTRY.md) + [`provenance-registry.json`](provenance-registry.json) | **V0.2** — registre initial de provenance et licences (outils, poids, assets) |
+| [`OPENCODE_SKILLS.md`](OPENCODE_SKILLS.md) | **V0.2** — inventaire des compétences OpenCode et décisions de création |
+| [`VALIDATION_V02.md`](VALIDATION_V02.md) | **V0.2** — cinq exercices documentaires, documents retrouvés et volumes de contexte |
+| [`REPORT_V02.md`](REPORT_V02.md) | **V0.2** — rapport de modification, validation, limites et suite |
 | [`INVENTORY.md`](INVENTORY.md) | Inventaire des connaissances disponibles (dossiers binaires, références distantes, domaines) |
 | [`CAPABILITY_MATRIX.md`](CAPABILITY_MATRIX.md) | Matrice jeux × domaines × niveau de preuve, meilleures sources, résultats négatifs |
 | [`APPLICATION_MAP.md`](APPLICATION_MAP.md) | Confrontation avec Ostravon : déjà implémenté, applicable, expérimental, incompatible, long terme |
@@ -101,9 +124,10 @@ référence en valeur à copier.
 
 ## Procédure permanente pour agents
 
-1. Identifier le domaine de la mission.
-2. Consulter cet index.
-3. Charger uniquement les fiches pertinentes (tableau de routage).
+1. Identifier le domaine ou la factory de la mission.
+2. Consulter cet index, puis `ROUTING_MATRIX.md` si la mission touche une
+   factory, un outil, un matériau, une licence ou une animation.
+3. Charger uniquement les fiches, workflow et registres pertinents.
 4. Vérifier les sources originales lorsque la décision en dépend.
 5. Examiner l'implémentation actuelle d'Ostravon (code, contrats, tests).
 6. Identifier les contraintes et décisions existantes (ne pas les réécrire).

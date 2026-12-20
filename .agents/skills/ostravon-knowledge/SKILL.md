@@ -17,10 +17,13 @@ vérité technique).
 ## Procédure
 
 1. Lire `docs/knowledge/INDEX.md` (table de routage, conventions de preuve).
-2. Identifier le ou les domaines de la mission, puis charger **uniquement** les
-   fiches du domaine et le workflow indiqués par le routage. Ne charger
-   `CAPABILITY_MATRIX.md`, `APPLICATION_MAP.md`, `BACKLOG.md` ou `GAPS.md` que
-   si la mission le nécessite.
+2. Identifier le ou les domaines ou factories de la mission. Pour une mission
+   liée à une factory, un outil, un matériau, une licence ou une animation,
+   ouvrir la ligne utile de `docs/knowledge/ROUTING_MATRIX.md`, puis charger
+   **uniquement** les fiches, le workflow et les registres ciblés indiqués
+   (`TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md`, `PROVENANCE_REGISTRY.md`).
+   Ne charger `CAPABILITY_MATRIX.md`, `APPLICATION_MAP.md`, `BACKLOG.md` ou
+   `GAPS.md` que si la mission le nécessite.
 3. Pour toute décision qui dépend d'un fait précis, ouvrir la source originale
    citée (`REA-Game:…`, code/contrat/test Ostravon). Si une source est
    inaccessible, le dire et ne rien inventer.

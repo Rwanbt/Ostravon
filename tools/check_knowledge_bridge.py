@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -26,15 +27,50 @@ from pathlib import Path
 REQUIRED_DOCS = (
     "INDEX.md",
     "SOURCE_REGISTRY.md",
+    "ROUTING_MATRIX.md",
+    "TECHNOLOGY_REGISTRY.md",
+    "TOOL_SELECTION.md",
+    "PROVENANCE_REGISTRY.md",
+    "OPENCODE_SKILLS.md",
     "INVENTORY.md",
     "CAPABILITY_MATRIX.md",
     "APPLICATION_MAP.md",
     "BACKLOG.md",
     "OPENCODE_INTEGRATION.md",
     "VALIDATION.md",
+    "VALIDATION_V02.md",
     "GAPS.md",
     "REPORT.md",
+    "REPORT_V02.md",
     "MAINTENANCE.md",
+)
+
+PROVENANCE_REQUIRED_FIELDS = (
+    "id",
+    "nom",
+    "categorie",
+    "source",
+    "auteur",
+    "version",
+    "licence_code",
+    "licence_poids",
+    "licence_assets",
+    "conditions_redistribution",
+    "conditions_commerciales",
+    "restrictions_territoriales",
+    "dependances",
+    "assets_ostravon_concernes",
+    "niveau_preuve",
+    "statut",
+    "date_verification",
+)
+PROVENANCE_STATUSES = (
+    "Compatible selon les informations vérifiées",
+    "Attribution nécessaire",
+    "À vérifier",
+    "Usage expérimental uniquement",
+    "Incompatible avec l'usage envisagé",
+    "Informations insuffisantes",
 )
 
 REQUIRED_DOMAINS = (
@@ -175,17 +211,55 @@ def check_required_files(repo_root: Path, docs_root: Path, errors: list[str]) ->
         if not (docs_root / "workflows" / name).is_file():
             errors.append(f"missing workflow: docs/knowledge/workflows/{name}")
     for rel in (
+        "provenance-registry.json",
         ".agents/skills/ostravon-knowledge/SKILL.md",
         ".opencode/commands/knowledge.md",
     ):
-        if not (repo_root / rel).is_file():
-            errors.append(f"missing OpenCode integration file: {rel}")
+        target = (docs_root / rel) if rel == "provenance-registry.json" else (repo_root / rel)
+        if not target.is_file():
+            errors.append(f"missing required file: {rel}")
     for rel in ("AGENTS.md", "prototypes/fps-sandbox/AGENTS.md"):
         path = repo_root / rel
         if not path.is_file():
             errors.append(f"missing instruction file: {rel}")
         elif "Knowledge Bridge" not in read_text(path):
             errors.append(f"Knowledge Bridge section missing in {rel}")
+
+
+def check_provenance_registry(docs_root: Path, errors: list[str]) -> None:
+    path = docs_root / "provenance-registry.json"
+    if not path.is_file():
+        return
+    try:
+        data = json.loads(read_text(path))
+    except json.JSONDecodeError as exc:
+        errors.append(f"provenance-registry.json: invalid JSON: {exc}")
+        return
+    entries = data.get("entrees") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        errors.append("provenance-registry.json: 'entrees' must be a non-empty list")
+        return
+    seen_ids: set[str] = set()
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append(f"provenance-registry.json: entry {index} must be an object")
+            continue
+        for field in PROVENANCE_REQUIRED_FIELDS:
+            value = entry.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    f"provenance-registry.json: entry {index} missing/non-string field '{field}'"
+                )
+        entry_id = entry.get("id")
+        if isinstance(entry_id, str):
+            if entry_id in seen_ids:
+                errors.append(f"provenance-registry.json: duplicate id '{entry_id}'")
+            seen_ids.add(entry_id)
+        status = entry.get("statut")
+        if status not in PROVENANCE_STATUSES:
+            errors.append(
+                f"provenance-registry.json: entry {entry_id or index} has invalid status '{status}'"
+            )
 
 
 def check_portability(repo_root: Path, docs_root: Path, errors: list[str]) -> None:
@@ -225,6 +299,7 @@ def main() -> int:
     rea_paths = check_rea_paths(docs_root, rea_root, errors, warnings)
     check_reference_commit(docs_root, rea_root, warnings)
     check_required_files(repo_root, docs_root, errors)
+    check_provenance_registry(docs_root, errors)
     check_portability(repo_root, docs_root, errors)
 
     if not args.quiet:

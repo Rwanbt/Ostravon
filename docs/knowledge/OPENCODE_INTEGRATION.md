@@ -1,11 +1,10 @@
 # Intégration native OpenCode
 
-État : 2026-12-18. OpenCode installé : **v2.6.4** (`opencode-cli.exe --version`,
-serveur API `2.6.4`), après mise à jour automatique depuis v2.6.3 constatée
-pendant la validation finale.
-La configuration globale `~/.config/opencode/opencode.json` n'a pas été
-modifiée ; aucun serveur MCP, plugin, agent supplémentaire, ni dépendance
-payante ou base vectorielle n'a été ajouté.
+État : 2026-12-20 (Knowledge Bridge V0.2). OpenCode installé : **v2.6.6**
+(`opencode-cli.exe --version`, constaté le 20/12/2026). La configuration
+globale `~/.config/opencode/opencode.json` n'a pas été modifiée par le bridge ;
+aucun serveur MCP, plugin, agent supplémentaire, ni dépendance payante ou base
+vectorielle n'a été ajouté.
 
 ## 1. Mécanismes natifs retenus
 
@@ -16,7 +15,7 @@ locales, gratuites, versionnables dans le dépôt.
 | Mécanisme | Fichier(s) ajouté(s)/modifié(s) | Comportement |
 | --- | --- | --- |
 | Instructions projet (`AGENTS.md`) | `AGENTS.md` (section en tête), `prototypes/fps-sandbox/AGENTS.md` (section avant « Développement du prototype ») | OpenCode charge les `AGENTS.md` ambiants ; les fichiers imbriqués sont découverts quand l'agent explore un dossier. La section Knowledge Bridge impose le routage en 9 étapes et le chargement à la demande. |
-| Skill de routage | `.agents/skills/ostravon-knowledge/SKILL.md` | Découverte native (source projet `.agents/skills`, déjà utilisée par les skills existantes du dépôt). Seuls l'ID, le nom et la description sont annoncés au modèle ; le corps n'est chargé qu'à l'appel de l'outil `skill` (ou via `@ostravon-knowledge`). |
+| Skill de routage | `.agents/skills/ostravon-knowledge/SKILL.md` | Découverte native via la source de compatibilité `.agents/skills` (OpenCode V2 recherche aussi `.opencode/skills`, projet natif prioritaire). Seuls l'ID, le nom et la description sont annoncés au modèle ; le corps n'est chargé qu'à l'appel de l'outil `skill` (ou via `@ostravon-knowledge`). Voir `OPENCODE_SKILLS.md`. |
 | Commande personnalisée | `.opencode/commands/knowledge.md` | Commande projet `/knowledge <mission>` : son corps est soumis comme prompt, avec `$ARGUMENTS` remplacé par la mission. Aucun `agent`, `model`, `subagent` ou bloc shell `!` n'est fixé : elle respecte l'agent/modèle courant et n'exécute rien d'implicite. |
 | Références documentaires | non créées par défaut ; voir §4 | Les `references` natives permettent d'exposer un dossier externe nommé (ex. checkout REA-Game local) sans le copier dans le dépôt. Non versionnées ici car dépendantes de la machine et de la confidentialité du dépôt REA-Game. |
 
@@ -55,9 +54,15 @@ locales, gratuites, versionnables dans le dépôt.
   l'action) et le workflow associé.
 - Mission « ajouter un objet constructible » → `domains/construction.md` +
   `domains/inventory.md` + `workflows/construction-development.md`.
+- Mission V0.2 (forêt crédible, arbre récoltable, matériau forestier,
+  optimisation d'une parcelle, animation de minage, machine industrielle) →
+  `ROUTING_MATRIX.md` (ligne utile) + fiches domaine + workflow + registres
+  ciblés (`TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md`,
+  `PROVENANCE_REGISTRY.md`) ; ne charger les registres que par section utile.
 
 Le détail des documents sélectionnés et des volumes de contexte simulés est
-dans `VALIDATION.md`. OpenCode recharge automatiquement skills/commandes et
+dans `VALIDATION.md` (V0.1) et `VALIDATION_V02.md` (V0.2, cinq exercices).
+OpenCode recharge automatiquement skills/commandes et
 config en cas de changement (un `/reload` force un rechargement complet si
 nécessaire) ; aucun redémarrage n'est requis.
 
@@ -66,6 +71,12 @@ nécessaire) ; aucun redémarrage n'est requis.
 - Emplacement de la skill : `.agents/skills/ostravon-knowledge/SKILL.md` (ID
   dérivé du dossier : `ostravon-knowledge`, casse exacte). La description
   contient les déclencheurs de domaines pour que le modèle l'annonce.
+  OpenCode V2 recherche `.opencode/skills/`, `.claude/skills/` et
+  `.agents/skills/` (projet) ; `.opencode/skills/` étant prioritaire, un
+  déplacement futur de la skill vers `.opencode/skills/ostravon-knowledge/`
+  est possible sans changer son ID, mais n'est pas requis pour V0.2.
+- Inventaire et décisions de compétences : `OPENCODE_SKILLS.md` (aucune
+  nouvelle skill créée, aucune collection externe installée).
 - Emplacement de la commande : `.opencode/commands/knowledge.md` (nom `/knowledge`).
   Le corps ne contient ni `tool`/shell ni surcharge de modèle.
 - Les instructions sont aussi présentes dans `AGENTS.md` racine et
@@ -100,6 +111,16 @@ Les références ne donnent aucun droit d'écriture supplémentaire et ne sont p
 attachées automatiquement par le texte : l'agent doit lire le chemin demandé.
 Le Knowledge Bridge fonctionne sans cette configuration, en lisant les sources
 depuis le checkout ou la copie locale de REA-Game.
+
+### MCP — forme V2 attendue (aucun serveur ajouté)
+
+La configuration V2 attend `mcp.servers.<nom>` avec `type: "local"`, `command`
+et `disabled: true` pour garder une entrée inactive ; `enabled` n'est pas un
+champ V2. Certains README tiers (dont MCP for Blender) montrent encore
+l'ancienne forme `mcp.<nom>`. Aucun serveur MCP n'est nécessaire au Knowledge
+Bridge V0.2 : ne pas en ajouter sans besoin explicite, revue de sécurité et
+accord humain ; toute entrée éventuelle doit rester `disabled: true`, sur
+localhost, avec télémétrie coupée.
 
 ## 5. Confidentialité et maintenance
 
