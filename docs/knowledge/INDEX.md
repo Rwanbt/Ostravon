@@ -55,6 +55,8 @@ V0.2) avant de charger le reste.
 | Eau, rivière, lac, zone humide, hydrographie | `ROUTING_MATRIX.md` ligne Eau | `domains/environment.md`, `TOOL_SELECTION.md` §4.5, `TECHNOLOGY_REGISTRY.md` |
 | Physique, navigation, effets visuels, optimisation | `ROUTING_MATRIX.md` lignes Physique / Navigation / Effets visuels / Optimisation | `domains/performance.md`, `domains/networking.md`, `TOOL_SELECTION.md` §4.5 |
 | Production industrielle, machine, chaîne de production | `ROUTING_MATRIX.md` ligne Production industrielle | `domains/construction.md`, `domains/inventory.md`, `workflows/construction-development.md` |
+| Production audio, voix, TTS, pings, sound design | `ROUTING_MATRIX.md` lignes Production audio / Asset Factory | `domains/audio.md`, `TOOL_SELECTION.md` §4.6, `PROVENANCE_REGISTRY.md` |
+| Assurance qualité, boucle visuelle, préfiltre, provenance V3, porte de publication | `ROUTING_MATRIX.md` ligne Assurance qualité / boucle visuelle | `QUALIFICATION_2026-12-21.md`, `workflows/asset-development.md` §7, `tools/provenance/` |
 
 ## Carte du dossier
 

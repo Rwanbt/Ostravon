@@ -195,3 +195,12 @@ elle reste `REA-UNKNOWN` ou `OST-UNKNOWN` jusqu'à preuve.
   navigation ou les effets ; les mesures existantes sont ponctuelles.
 - **Validation runtime** : les cinq exercices V0.2 sont documentaires ; aucun
   test Godot n'a été relancé pour cette consolidation.
+
+## 4. Mise à jour qualification du 21/12/2026
+
+- **Production audio** : aucun diagnostic de l'absence de son au Jalon A ; aucune voix/TTS en jeu ; licences TTS par voix à revérifier sur les cartes officielles avant tout usage.
+- **Provenance V3** : 31 `provenance.json` existants (22 en v2, 9 en v1) ; origine, licence par asset, validations artistique/en jeu, autorisation de publication et maturité restent `unknown`/`unclassified` tant qu'aucune revue humaine ne les renseigne. Le schéma V3 et la porte sont des propositions non branchées en CI.
+- **godot-cli** : pilote sur un seul type de scène (`.tscn` autonome 179 lignes) et un seul projet Godot 4.7.2 ; `--no-prepare-save` requis pour éviter la normalisation `unique_id` ; Windows hors CI round-trip amont ; MCP non testé.
+- **Contrôles Blender** : `qa_check --profile game` ne signale pas les coques ouvertes comme erreur ; faux positifs sur maillages FPS superposés et UV multiples ; `check_export --frames` non exécuté (nécessite `--source-objects`) ; Blender Game Skills non testé.
+- **Critique visuelle** : un paquet borné de 3 images ne démontre pas un défaut de maillage caché ni la fluidité ; les captures fixes ne permettent pas de juger les transitions temporelles ; validation humaine et mesures structurelles restent nécessaires.
+- **Quality Loop** : V0.1 non adoptée ; préfiltre déterministe et règles d'arrêt testés seulement sur fixtures/captures OST-ENV-01 ; aucune intégration dans un labo actif.

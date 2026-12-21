@@ -1,0 +1,638 @@
+{
+  "all_fixtures_as_expected": true,
+  "failures": 0,
+  "fixtures": [
+    {
+      "fixture": "legacy_v2_axe",
+      "structural_errors": [
+        "legacy v2 (not migrated)"
+      ],
+      "profiles": {
+        "local_experiment": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [],
+          "warnings": [
+            "placeholder status unknown"
+          ]
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [],
+          "warnings": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared"
+          ]
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared",
+            "effective maturity unclassified < required L4 for fp_internal",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared",
+            "effective maturity unclassified < required L5 for external_publication",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "publication authorisation is unknown",
+            "publication authorisation lacks approver or date",
+            "origin unknown: cannot derive disclosure"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "migrated_v2_unknown",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [],
+          "warnings": [
+            "placeholder status unknown"
+          ]
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [],
+          "warnings": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared"
+          ]
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared",
+            "effective maturity unclassified < required L4 for fp_internal",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "unclassified",
+          "declared_maturity": "unclassified",
+          "blockers": [
+            "placeholder status unknown",
+            "licence status unknown is not cleared",
+            "effective maturity unclassified < required L5 for external_publication",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "publication authorisation is unknown",
+            "publication authorisation lacks approver or date",
+            "origin unknown: cannot derive disclosure"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "placeholder_authorized_dev",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [
+            "placeholder asset is not authorised for fp_internal",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [
+            "placeholder asset is not authorised for external_publication",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "publication authorisation is unknown",
+            "publication authorisation lacks approver or date",
+            "AI origin ai_generated without a disclosure bucket"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "placeholder_unauthorized",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": [
+            "placeholder not explicitly authorised_for dev_build"
+          ]
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [
+            "placeholder asset is not authorised for fp_internal",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [
+            "placeholder asset is not authorised for external_publication",
+            "validation technical is unknown",
+            "validation artistic is unknown",
+            "validation in_game is unknown",
+            "publication authorisation is unknown",
+            "publication authorisation lacks approver or date",
+            "AI origin ai_generated without a disclosure bucket"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "blocked_licence",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "licence status incompatible is blocking"
+          ],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "licence status incompatible is blocking",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "licence status incompatible is blocking",
+            "effective maturity L4 < required L5 for external_publication",
+            "publication authorisation is pending",
+            "publication authorisation lacks approver or date"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "unknown_licence",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": [
+            "licence status unknown is not cleared"
+          ]
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "licence status unknown is not cleared",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "licence status unknown is not cleared",
+            "effective maturity L4 < required L5 for external_publication",
+            "publication authorisation is pending",
+            "publication authorisation lacks approver or date"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "fp_internal_ready",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L4",
+          "declared_maturity": "L4",
+          "blockers": [
+            "effective maturity L4 < required L5 for external_publication",
+            "publication authorisation does not cover external_publication"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "overclaimed_maturity",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": [
+            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
+            "declared maturity L5 differs from supported L2"
+          ]
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": [
+            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
+            "declared maturity L5 differs from supported L2"
+          ]
+        },
+        "fp_internal": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L5",
+          "blockers": [
+            "effective maturity L2 < required L4 for fp_internal",
+            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
+            "validation artistic is pending",
+            "validation in_game is pending",
+            "no publication authorisation covering fp_internal"
+          ],
+          "warnings": [
+            "declared maturity L5 differs from supported L2"
+          ]
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L5",
+          "blockers": [
+            "effective maturity L2 < required L5 for external_publication",
+            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
+            "validation artistic is pending",
+            "validation in_game is pending",
+            "publication authorisation is pending",
+            "publication authorisation lacks approver or date"
+          ],
+          "warnings": [
+            "declared maturity L5 differs from supported L2"
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "external_ready",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "voice_missing_rights",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [
+            "voice asset without voice_rights"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "voice_cleared",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "ai_without_disclosure",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L5",
+          "declared_maturity": "L5",
+          "blockers": [
+            "AI origin ai_generated_human_edited without a disclosure bucket"
+          ],
+          "warnings": []
+        }
+      }
+    }
+  ]
+}
