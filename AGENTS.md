@@ -11,6 +11,7 @@ Avant toute intervention sur un système d'Ostravon (construction, rigging,
 animation, locomotion, caméra, gunplay, récolte, environnement, performance,
 inventaire, réseau) :
 
+0. Si la mission s'inscrit dans la production, lire `docs/knowledge/PRODUCTION_CONTEXT.md` et uniquement la fiche du chantier parent dans le registre privé (`OSTRAVON_VAULT_PATH`) : état, dépendances, travaux précédents, missions concurrentes, décisions, prochaine action. Ne jamais recopier de contenu privé dans ce dépôt.
 1. Identifier le domaine de la mission.
 2. Consulter `docs/knowledge/INDEX.md` (table de routage).
 3. Charger uniquement les fiches `docs/knowledge/domains/…` et le workflow

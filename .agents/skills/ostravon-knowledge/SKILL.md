@@ -16,6 +16,7 @@ vérité technique).
 
 ## Procédure
 
+0. Avant les fiches techniques, lire `docs/knowledge/PRODUCTION_CONTEXT.md` et ouvrir uniquement la fiche du chantier parent dans le registre privé (`OSTRAVON_VAULT_PATH`) : état actuel, dépendances, travaux précédents, missions concurrentes, décisions applicables, prochaine action. Vault inaccessible = état `NON VÉRIFIÉ`, ne rien inventer.
 1. Lire `docs/knowledge/INDEX.md` (table de routage, conventions de preuve).
 2. Identifier le ou les domaines ou factories de la mission. Pour une mission
    liée à une factory, un outil, un matériau, une licence ou une animation,

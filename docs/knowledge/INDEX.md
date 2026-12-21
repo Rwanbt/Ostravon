@@ -13,8 +13,9 @@
 >   l'architecture, le gameplay, les assets ou les animations. Une REA est une
 >   connaissance, pas un mandat.
 
-## Démarrage rapide (3 étapes)
+## Démarrage rapide (4 étapes)
 
+0. Ancrer la mission dans la production : lire [`PRODUCTION_CONTEXT.md`](PRODUCTION_CONTEXT.md) et ouvrir uniquement la fiche du **chantier parent** dans le registre privé (via `OSTRAVON_VAULT_PATH`) pour connaître l'état, les dépendances, les travaux précédents, les missions concurrentes, les décisions applicables et la prochaine action. Si le Vault est inaccessible, le signaler et marquer l'état `NON VÉRIFIÉ`.
 1. Identifier le **domaine** de la mission dans le tableau de routage ci-dessous.
 2. Lire **uniquement** la ou les fiches du domaine et le workflow associé.
 3. Si nécessaire, ouvrir les sources originales citées (`REA-Game:…`, code
@@ -60,6 +61,7 @@ V0.2) avant de charger le reste.
 
 | Document | Usage |
 | --- | --- |
+| [`PRODUCTION_CONTEXT.md`](PRODUCTION_CONTEXT.md) | Accès compact au contexte de production (chantier parent, état, dépendances, missions concurrentes, décisions, prochaine action) sans charger tout le registre privé |
 | [`SOURCE_REGISTRY.md`](SOURCE_REGISTRY.md) | Versions, branches, commits et périmètre exact des sources auditées |
 | [`ROUTING_MATRIX.md`](ROUTING_MATRIX.md) | **V0.2** — matrice de routage par factory/domaine et missions d'exemple |
 | [`TECHNOLOGY_REGISTRY.md`](TECHNOLOGY_REGISTRY.md) | **V0.2** — registre des technologies, bibliothèques natives, outils et statuts |
@@ -124,6 +126,7 @@ référence en valeur à copier.
 
 ## Procédure permanente pour agents
 
+0. Lire `PRODUCTION_CONTEXT.md` et, si le registre privé est accessible, la seule fiche du chantier parent (état, dépendances, travaux précédents, missions concurrentes, décisions, prochaine action).
 1. Identifier le domaine ou la factory de la mission.
 2. Consulter cet index, puis `ROUTING_MATRIX.md` si la mission touche une
    factory, un outil, un matériau, une licence ou une animation.

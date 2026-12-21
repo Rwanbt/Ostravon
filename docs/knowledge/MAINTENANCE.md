@@ -9,6 +9,7 @@ en entretien, sans dupliquer les trois sources de vérité.
 | --- | --- | --- |
 | **REA-Game** | Source de vérité des recherches externes (faits, preuves, limites) | Cite les chemins `REA-Game:…` et un commit de référence ; ne recopie pas les rapports |
 | **Vault Ostravon** (privé) | Source des décisions, de la vision et de l'architecture Ostravon | Ne recopie rien de privé ; une fiche ne mentionne que le statut public/non adopté et renvoie l'agent au Vault via `OSTRAVON_VAULT_PATH` |
+| **Registre de production** (Vault privé) | Suivi des jalons, chantiers et missions (état, dépendances, validations, décisions) | N'est jamais copié ; `PRODUCTION_CONTEXT.md` décrit comment lire une seule fiche chantier de façon compacte et sans inventer un état inaccessible |
 | **Dépôt Ostravon** | Source de vérité de l'implémentation technique | Référence les chemins, branches et tests ; décrit l'état constaté avec `OST-CODE`/`OST-DOC` |
 | **Knowledge Bridge** | Index, sélection, synthèse opérationnelle et liens | Contient `INDEX.md`, fiches, workflows, registre et procédures ; **jamais** une copie de ces trois espaces |
 
@@ -18,6 +19,7 @@ en entretien, sans dupliquer les trois sources de vérité.
 | --- | --- |
 | `REA-Game` `main` avance (nouveau commit, dossier ajouté, rapport déplacé) | Mettre à jour le commit et le volume dans `SOURCE_REGISTRY.md` ; vérifier les chemins avec le script ; ne mettre à jour que les fiches des domaines dont les rapports ont changé |
 | Une décision du Vault change (contrat adopté/refusé, expérimentation validée) | Mettre à jour le classement/statut public dans la fiche ou `APPLICATION_MAP.md` sans recopier le contenu privé ; si le détail reste privé, l'indiquer |
+| Une mission change d'état structurant (décision, intégration, abandon) | Mettre à jour la fiche chantier/mission dans le registre privé ; ne répercuter ici que le statut public nécessaire, sans recopier le détail privé |
 | Une branche/worktree Ostravon est fusionnée, renommée ou supprimée | Mettre à jour le tableau de `SOURCE_REGISTRY.md`, les chemins de code et les notes « worktree local non fusionné » ; relancer le script |
 | Une connaissance Ostravon est validée par une mesure/test | Mettre à jour la fiche domaine propriétaire et `GAPS.md` ; ajuster `BACKLOG.md`/`APPLICATION_MAP.md` si une proposition change de statut |
 | Un outil ou une expérimentation est évoqué (ex. Action Forge, Mesh to Motion) | Rester au statut **non validé** tant qu'il n'existe pas de cadrage, de mesures et de décision humaine ; documenter le contexte attendu sans supposer ses capacités |
