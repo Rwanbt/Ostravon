@@ -60,3 +60,10 @@ py -X utf8 tools\blender_qualification\ost_tech_04\make_sheets.py `
 ## 5. Blender MCP durable
 
 Voir `blender_mcp/README.md`.
+
+## Garde-fous déterministes Quality Loop 0.2 (21/12/2026)
+
+- `quality_loop_gate.py` : préfiltre local (`prefilter`), contrat de réussite (`check-contract`), préfiltre Godot `--check-only` avec preuve d'immutabilité des scripts (`godot-check`).
+- `quality_loop_contract.example.json` : modèle de contrat à remplir avant intervention.
+- `test_quality_loop_gate.py` : fixtures locales (6 cas de préfiltre + contrat + Godot check-only), 0 échec attendu.
+- Rappel : différence visuelle ≠ amélioration ; critique IA facultative et bornée ; validation humaine distincte.

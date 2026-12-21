@@ -84,3 +84,21 @@ Les notes et décisions de l'agent ne sont **pas** une validation. La mission se
 | Gameplay | Scénario scripté | Captures comparées + mesures | Lisibilité de l'état, feedback, régression |
 
 Chaque extension devra définir ses propres seuils de capture et ses mesures ; ne pas importer la grille sans l'adapter.
+
+---
+
+## 12. Évolution 0.2 — garde-fous déterministes (21/12/2026)
+
+Évolution de l'implémentation existante (pas de framework concurrent, pas de nouveau laboratoire, aucun Dream Loop/Aura/Godogen). Scripts : `tools/blender_qualification/ost_tech_04/quality_loop_gate.py` et `quality_loop_contract.example.json` ; test local `test_quality_loop_gate.py`.
+
+1. **Critères de réussite avant intervention** : remplir un contrat `quality_loop_contract` (objectif, critères visuels observables, invariants techniques de non-régression, règle d'acceptation, budget d'itérations, validateur humain nommé) AVANT le premier cycle ; `quality_loop_gate.py check-contract <fichier>` refuse un contrat incomplet.
+2. **Preuve initiale** : geler et hacher (SHA-256) la référence, la baseline et les captures/caméras avant toute modification ; conserver les hash dans le dossier de boucle.
+3. **Préfiltrage déterministe (zéro token)** : `quality_loop_gate.py prefilter <référence> <meilleur> <candidat>` → `STOP_NO_CHANGE` (candidat identique ou sans changement perceptible vs meilleur/référence), `STOP_BUDGET` (budget d'itérations atteint ou 2 échecs consécutifs), `REJECT_TECHNICAL` (image noire/surexposée/taille différente), sinon `ESCALATE_TO_CRITIC`.
+4. **Comparaison avant/après et non-régression** : conserver le même scénario, les mêmes caméras et les mêmes invariants techniques ; le test structurel et la sonde de performance restent obligatoires avant/après.
+5. **Détection des candidats identiques** : `STOP_NO_CHANGE` évite de payer un critique ou des captures pour un candidat identique.
+6. **Budget maximal d'itérations** : 3 cycles (défaut V0.1) ; plafond inscrit dans le contrat.
+7. **Arrêt ou changement de stratégie après deux échecs** : deux échecs consécutifs → `STOP_BUDGET` (`two_failures_stop_rule`) ; changer de classe de mécanisme une seule fois ou demander à Scott/Erwan.
+8. **Meilleur résultat démontré** : le pointeur `--best=` reste sur la dernière version acceptée par les contrôles et la revue ; un rejet restaure le meilleur démontré, pas le dernier essai.
+9. **Pour Godot** : préfiltre `quality_loop_gate.py godot-check <projet> <godot> <scripts...>` = `--headless --check-only --script` sur chaque script puis preuve que **aucun script n'a été modifié pendant la batterie de tests** (hash avant/après ; verdict `GODOT_SCRIPT_MODIFIED_DURING_TESTS` sinon). Une vérification réelle depuis le parcours utilisateur reste nécessaire quand le scénario touche l'interface ou l'état vivant.
+10. **Critique visuelle IA facultative et bornée** : jamais systématique ; au plus 2 rounds et 3 images par round, ordre aveugle, à contexte neuf ; un écart visuel n'est **pas** une amélioration ; la critique ne remplace ni les contrôles structurels ni la recette humaine.
+11. **Validation humaine distincte** : Scott ou Erwan valide l'aspect et le ressenti ; aucune note d'agent n'est une validation artistique. Le verdict humain est consigné séparément (OK / À améliorer / KO / Non testé).
