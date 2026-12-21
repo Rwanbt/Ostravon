@@ -100,27 +100,18 @@ futures.
 - Ne pas copier le contenu privé du Vault dans le dépôt public. Présenter à
   Scott avant commit/push/merge ; aucune publication sans autorisation.
 
-## 7. Provenance V3, maturité L0–L5 et porte de publication (proposition 21/12/2026)
+## 7. Provenance V3, maturité L0–L5 et porte de publication (adoption progressive, 21/12/2026)
 
-- **Registre unique** : conserver `provenance.json` par asset et l'étendre en `schema_version: 3` (bloc `provenance`) ; ne pas créer de registre concurrent. Les champs v1/v2 restent inchangés. Un asset non migré reste `origin: unknown`, `maturity: unclassified`, licence `unknown` — ne jamais déduire l'origine ou la maturité depuis `template` ou `sha256`.
+- **Registre unique** : conserver `provenance.json` par asset et l'étendre en `schema_version: 3` (bloc `provenance`) ; ne pas créer de registre concurrent. Les fichiers V1/V2 existants sont préservés ; la migration vers V3 se fait uniquement lors de la création ou modification d'un asset, jamais en masse. Ne jamais inventer une origine, une licence ou une validation : l'inconnu reste `unknown`.
 - **Origine normalisée** : `human_original`, `human_with_ai_assist`, `ai_generated_human_edited`, `ai_generated`, `licensed_third_party`, `mixed`, `unknown`.
-- **Niveaux de maturité** (par version d'asset ; l'origine IA est orthogonale) :
-
-| Niveau | Sens | Condition |
-| --- | --- | --- |
-| L0 | Placeholder | Déclaré `placeholder`, autorisé explicitement pour les profils ciblés (`authorized_for`), exclu des exports publics |
-| L1 | Prototype | Non validé techniquement ni artistiquement |
-| L2 | Conformité technique | Validation technique `pass` (contrôles outil + import Godot) |
-| L3 | Validation artistique | Validation artistique humaine nommée `approved` (en plus de L2) |
-| L4 | Validation en jeu | Validation en jeu `pass` dans une scène/build (en plus de L3) |
-| L5 | Autorisation de publication | Autorisation explicite `authorized` avec portée (`fp_internal`, `external_publication`, …), approbateur et date (en plus de L4) |
-
-- **Validations indépendantes et explicites** : `technical`, `artistic`, `in_game`, `publication` ; chaque statut porte auteur/date/référence ou reste `unknown`. Aucune validation n'est déduite d'une autre ; le niveau effectif est le plus bas soutenu par les validations (fail-closed).
-- **Disclosure** : `disclosure.bucket` (`none`, `pre_generated`, `live_generated`, `marketing`, `unknown`) ; origine IA ⇒ bucket requis avant publication externe ; `live_generated` exige une référence aux garde-fous. Les règles Steam actuelles sont dans `REA-Game:research/tooling/industry-ai-production/analysis/07-steam-disclosure-and-provenance.md`.
-- **Voix** : `voice_rights` obligatoire avant publication externe d'un asset vocal (source `actor_contract` ou `stock_licence`, référence de contrat, `tts_allowed`, portée).
-- **Profils de la porte de publication** (`tools/provenance/publication_gate.py`, prototype non branché en CI) :
-  - `local_experiment` : ne bloque jamais ;
-  - `dev_build` : bloque seulement les licences bloquantes ; placeholders autorisés pour `dev_build` admis ; inconnues = avertissements ;
-  - `fp_internal` : pas de placeholder, licence non inconnue, L4 soutenu (technique + artistique + en jeu), autorisation couvrant `fp_internal` ;
-  - `external_publication` : L5, validations complètes, authorisation `external_publication`, disclosure et droits voix.
-- **Règle** : aucune nouvelle règle bloquante en CI commune sans décision ; tester d'abord le schéma et la porte sur fixtures isolées (`tools/provenance/test_publication_gate.py`).
+- **Niveaux de maturité** (par version d'asset ; l'origine IA est orthogonale) : L0 placeholder · L1 prototype · L2 conformité technique · L3 validation artistique · L4 validation en jeu · L5 autorisation de publication.
+- **Validations indépendantes et explicites** : `technical`, `artistic`, `in_game`, `publication` (statut, auteur, date, référence) ; aucune n'est déduite d'une autre ; le niveau effectif est le plus bas soutenu par les validations (fail-closed).
+- **Disclosure** : `disclosure.bucket` (`none`, `pre_generated`, `live_generated`, `marketing`, `unknown`) ; origine IA ⇒ bucket requis avant publication externe ; `live_generated` exige une référence de garde-fous.
+- **Voix** : `voice_rights` obligatoire avant publication externe (source `actor_contract` ou `stock_licence`, référence de contrat, `tts_allowed`, portée).
+- **Profils de la porte** (`tools/provenance/publication_gate.py`, prototype non branché en CI, 56 assertions) :
+  - `local_experiment` : traçabilité minimale et signalement des problèmes connus ; aucune exigence de maturité, de validation ou de placeholder ;
+  - `dev_build` : compatibilité technique (échec technique bloquant, inconnu signalé), placeholders déclarés/autorisés admis, problèmes de licence signalés ;
+  - `fp_internal` : assets fonctionnels pour le périmètre testé ; placeholders identifiés et **explicitement autorisés pour `fp_internal`** ; **aucune obligation de maturité L4/L5 ni de validation artistique définitive** ;
+  - `external_publication` : licences compatibles, provenance complète, validations technique + artistique + en jeu requises, droits voix, disclosure IA applicable, autorisation explicite de publication.
+  - **Les licences juridiquement incompatibles ou insuffisantes bloquent à tous les profils** : un usage interne n'est pas une autorisation d'utilisation.
+- **Règle** : aucune nouvelle règle bloquante en CI commune sans revue spécifique ; tester sur fixtures isolées (`tools/provenance/test_publication_gate.py`). Aucun niveau n'est attribué automatiquement aux assets existants.

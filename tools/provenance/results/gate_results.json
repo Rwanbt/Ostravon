@@ -16,6 +16,7 @@
           "declared_maturity": "unclassified",
           "blockers": [],
           "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for local_experiment)",
             "placeholder status unknown"
           ]
         },
@@ -27,26 +28,24 @@
           "declared_maturity": "unclassified",
           "blockers": [],
           "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for dev_build)",
             "placeholder status unknown",
-            "licence status unknown is not cleared"
+            "technical validation is unknown",
+            "technical compatibility not formally recorded"
           ]
         },
         "fp_internal": {
-          "decision": "block",
-          "expected": "block",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "unclassified",
           "declared_maturity": "unclassified",
-          "blockers": [
+          "blockers": [],
+          "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for fp_internal)",
             "placeholder status unknown",
-            "licence status unknown is not cleared",
-            "effective maturity unclassified < required L4 for fp_internal",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
-            "no publication authorisation covering fp_internal"
-          ],
-          "warnings": []
+            "technical validation is unknown"
+          ]
         },
         "external_publication": {
           "decision": "block",
@@ -55,15 +54,17 @@
           "effective_maturity": "unclassified",
           "declared_maturity": "unclassified",
           "blockers": [
+            "external publication requires a cleared licence (status=unknown)",
             "placeholder status unknown",
-            "licence status unknown is not cleared",
-            "effective maturity unclassified < required L5 for external_publication",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
+            "technical validation is unknown (required for external publication)",
+            "effective maturity unclassified < required L5 for external publication",
+            "artistic validation is unknown (required approved for external publication)",
+            "in-game validation is unknown (required pass for external publication)",
             "publication authorisation is unknown",
             "publication authorisation lacks approver or date",
-            "origin unknown: cannot derive disclosure"
+            "origin unknown: provenance incomplete and disclosure cannot be derived",
+            "tool unknown: provenance incomplete",
+            "disclosure bucket unknown"
           ],
           "warnings": []
         }
@@ -81,6 +82,7 @@
           "declared_maturity": "unclassified",
           "blockers": [],
           "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for local_experiment)",
             "placeholder status unknown"
           ]
         },
@@ -92,26 +94,24 @@
           "declared_maturity": "unclassified",
           "blockers": [],
           "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for dev_build)",
             "placeholder status unknown",
-            "licence status unknown is not cleared"
+            "technical validation is unknown",
+            "technical compatibility not formally recorded"
           ]
         },
         "fp_internal": {
-          "decision": "block",
-          "expected": "block",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "unclassified",
           "declared_maturity": "unclassified",
-          "blockers": [
+          "blockers": [],
+          "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for fp_internal)",
             "placeholder status unknown",
-            "licence status unknown is not cleared",
-            "effective maturity unclassified < required L4 for fp_internal",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
-            "no publication authorisation covering fp_internal"
-          ],
-          "warnings": []
+            "technical validation is unknown"
+          ]
         },
         "external_publication": {
           "decision": "block",
@@ -120,15 +120,17 @@
           "effective_maturity": "unclassified",
           "declared_maturity": "unclassified",
           "blockers": [
+            "external publication requires a cleared licence (status=unknown)",
             "placeholder status unknown",
-            "licence status unknown is not cleared",
-            "effective maturity unclassified < required L5 for external_publication",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
+            "technical validation is unknown (required for external publication)",
+            "effective maturity unclassified < required L5 for external publication",
+            "artistic validation is unknown (required approved for external publication)",
+            "in-game validation is unknown (required pass for external publication)",
             "publication authorisation is unknown",
             "publication authorisation lacks approver or date",
-            "origin unknown: cannot derive disclosure"
+            "origin unknown: provenance incomplete and disclosure cannot be derived",
+            "tool unknown: provenance incomplete",
+            "disclosure bucket unknown"
           ],
           "warnings": []
         }
@@ -139,13 +141,15 @@
       "structural_errors": [],
       "profiles": {
         "local_experiment": {
-          "decision": "pass",
-          "expected": "pass",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [],
-          "warnings": []
+          "warnings": [
+            "placeholder asset (local experiment)"
+          ]
         },
         "dev_build": {
           "decision": "pass",
@@ -163,11 +167,7 @@
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [
-            "placeholder asset is not authorised for fp_internal",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
-            "no publication authorisation covering fp_internal"
+            "placeholder asset is not explicitly authorised for fp_internal"
           ],
           "warnings": []
         },
@@ -178,12 +178,14 @@
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [
-            "placeholder asset is not authorised for external_publication",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
+            "placeholder asset is never allowed for external_publication",
+            "technical validation is unknown (required for external publication)",
+            "effective maturity L0 < required L5 for external publication",
+            "artistic validation is unknown (required approved for external publication)",
+            "in-game validation is unknown (required pass for external publication)",
             "publication authorisation is unknown",
             "publication authorisation lacks approver or date",
+            "tool unknown: provenance incomplete",
             "AI origin ai_generated without a disclosure bucket"
           ],
           "warnings": []
@@ -195,13 +197,15 @@
       "structural_errors": [],
       "profiles": {
         "local_experiment": {
-          "decision": "pass",
-          "expected": "pass",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [],
-          "warnings": []
+          "warnings": [
+            "placeholder asset (local experiment)"
+          ]
         },
         "dev_build": {
           "decision": "warn",
@@ -221,11 +225,7 @@
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [
-            "placeholder asset is not authorised for fp_internal",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
-            "no publication authorisation covering fp_internal"
+            "placeholder asset is not explicitly authorised for fp_internal"
           ],
           "warnings": []
         },
@@ -236,12 +236,14 @@
           "effective_maturity": "L0",
           "declared_maturity": "L0",
           "blockers": [
-            "placeholder asset is not authorised for external_publication",
-            "validation technical is unknown",
-            "validation artistic is unknown",
-            "validation in_game is unknown",
+            "placeholder asset is never allowed for external_publication",
+            "technical validation is unknown (required for external publication)",
+            "effective maturity L0 < required L5 for external publication",
+            "artistic validation is unknown (required approved for external publication)",
+            "in-game validation is unknown (required pass for external publication)",
             "publication authorisation is unknown",
             "publication authorisation lacks approver or date",
+            "tool unknown: provenance incomplete",
             "AI origin ai_generated without a disclosure bucket"
           ],
           "warnings": []
@@ -253,12 +255,14 @@
       "structural_errors": [],
       "profiles": {
         "local_experiment": {
-          "decision": "pass",
-          "expected": "pass",
+          "decision": "block",
+          "expected": "block",
           "ok": true,
           "effective_maturity": "L4",
           "declared_maturity": "L4",
-          "blockers": [],
+          "blockers": [
+            "licence status incompatible is legally incompatible / insufficient (all profiles)"
+          ],
           "warnings": []
         },
         "dev_build": {
@@ -268,7 +272,7 @@
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [
-            "licence status incompatible is blocking"
+            "licence status incompatible is legally incompatible / insufficient (all profiles)"
           ],
           "warnings": []
         },
@@ -279,8 +283,7 @@
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [
-            "licence status incompatible is blocking",
-            "no publication authorisation covering fp_internal"
+            "licence status incompatible is legally incompatible / insufficient (all profiles)"
           ],
           "warnings": []
         },
@@ -291,8 +294,8 @@
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [
-            "licence status incompatible is blocking",
-            "effective maturity L4 < required L5 for external_publication",
+            "licence status incompatible is legally incompatible / insufficient (all profiles)",
+            "effective maturity L4 < required L5 for external publication",
             "publication authorisation is pending",
             "publication authorisation lacks approver or date"
           ],
@@ -305,13 +308,15 @@
       "structural_errors": [],
       "profiles": {
         "local_experiment": {
-          "decision": "pass",
-          "expected": "pass",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [],
-          "warnings": []
+          "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for local_experiment)"
+          ]
         },
         "dev_build": {
           "decision": "warn",
@@ -321,20 +326,19 @@
           "declared_maturity": "L4",
           "blockers": [],
           "warnings": [
-            "licence status unknown is not cleared"
+            "licence status unknown is not cleared (reported, not blocking for dev_build)"
           ]
         },
         "fp_internal": {
-          "decision": "block",
-          "expected": "block",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "L4",
           "declared_maturity": "L4",
-          "blockers": [
-            "licence status unknown is not cleared",
-            "no publication authorisation covering fp_internal"
-          ],
-          "warnings": []
+          "blockers": [],
+          "warnings": [
+            "licence status unknown is not cleared (reported, not blocking for fp_internal)"
+          ]
         },
         "external_publication": {
           "decision": "block",
@@ -343,8 +347,8 @@
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [
-            "licence status unknown is not cleared",
-            "effective maturity L4 < required L5 for external_publication",
+            "external publication requires a cleared licence (status=unknown)",
+            "effective maturity L4 < required L5 for external publication",
             "publication authorisation is pending",
             "publication authorisation lacks approver or date"
           ],
@@ -390,7 +394,7 @@
           "effective_maturity": "L4",
           "declared_maturity": "L4",
           "blockers": [
-            "effective maturity L4 < required L5 for external_publication",
+            "effective maturity L4 < required L5 for external publication",
             "publication authorisation does not cover external_publication"
           ],
           "warnings": []
@@ -409,7 +413,6 @@
           "declared_maturity": "L5",
           "blockers": [],
           "warnings": [
-            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
             "declared maturity L5 differs from supported L2"
           ]
         },
@@ -421,23 +424,16 @@
           "declared_maturity": "L5",
           "blockers": [],
           "warnings": [
-            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
             "declared maturity L5 differs from supported L2"
           ]
         },
         "fp_internal": {
-          "decision": "block",
-          "expected": "block",
+          "decision": "warn",
+          "expected": "warn",
           "ok": true,
           "effective_maturity": "L2",
           "declared_maturity": "L5",
-          "blockers": [
-            "effective maturity L2 < required L4 for fp_internal",
-            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
-            "validation artistic is pending",
-            "validation in_game is pending",
-            "no publication authorisation covering fp_internal"
-          ],
+          "blockers": [],
           "warnings": [
             "declared maturity L5 differs from supported L2"
           ]
@@ -449,16 +445,13 @@
           "effective_maturity": "L2",
           "declared_maturity": "L5",
           "blockers": [
-            "effective maturity L2 < required L5 for external_publication",
-            "declared maturity L5 exceeds supported level L2 (technical=pass artistic=pending in_game=pending publication=pending)",
-            "validation artistic is pending",
-            "validation in_game is pending",
+            "effective maturity L2 < required L5 for external publication",
+            "artistic validation is pending (required approved for external publication)",
+            "in-game validation is pending (required pass for external publication)",
             "publication authorisation is pending",
             "publication authorisation lacks approver or date"
           ],
-          "warnings": [
-            "declared maturity L5 differs from supported L2"
-          ]
+          "warnings": []
         }
       }
     },
@@ -629,6 +622,110 @@
           "declared_maturity": "L5",
           "blockers": [
             "AI origin ai_generated_human_edited without a disclosure bucket"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "placeholder_authorized_fp",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": [
+            "placeholder asset (local experiment)"
+          ]
+        },
+        "dev_build": {
+          "decision": "warn",
+          "expected": "warn",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": [
+            "placeholder not explicitly authorised_for dev_build"
+          ]
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L0",
+          "declared_maturity": "L0",
+          "blockers": [
+            "placeholder asset is never allowed for external_publication",
+            "technical validation is unknown (required for external publication)",
+            "effective maturity L0 < required L5 for external publication",
+            "artistic validation is unknown (required approved for external publication)",
+            "in-game validation is unknown (required pass for external publication)",
+            "publication authorisation is unknown",
+            "publication authorisation lacks approver or date",
+            "tool unknown: provenance incomplete",
+            "AI origin ai_generated without a disclosure bucket"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "fixture": "functional_no_artistic",
+      "structural_errors": [],
+      "profiles": {
+        "local_experiment": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L2",
+          "blockers": [],
+          "warnings": []
+        },
+        "dev_build": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L2",
+          "blockers": [],
+          "warnings": []
+        },
+        "fp_internal": {
+          "decision": "pass",
+          "expected": "pass",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L2",
+          "blockers": [],
+          "warnings": []
+        },
+        "external_publication": {
+          "decision": "block",
+          "expected": "block",
+          "ok": true,
+          "effective_maturity": "L2",
+          "declared_maturity": "L2",
+          "blockers": [
+            "effective maturity L2 < required L5 for external publication",
+            "artistic validation is pending (required approved for external publication)",
+            "in-game validation is pending (required pass for external publication)",
+            "publication authorisation is pending",
+            "publication authorisation lacks approver or date"
           ],
           "warnings": []
         }

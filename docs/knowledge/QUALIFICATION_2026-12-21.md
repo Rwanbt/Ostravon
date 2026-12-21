@@ -1,81 +1,70 @@
-# Qualification de la chaîne de production — 21/12/2026
+# Qualification de la chaîne de production — 21/12/2026 (finalisation)
 
 Note opérationnelle de rattachement des recherches et pilotes du 21/12/2026 au Knowledge Bridge.
-**Aucun outil n'est adopté en bloc, aucune règle bloquante n'est activée en CI, aucun labo actif ni la First Playable ne sont modifiés.**
+**Décisions Scott du 21/12/2026 enregistrées dans le Vault privé. Aucune règle bloquante n'est activée en CI, aucun labo actif ni la First Playable ne sont modifiés.**
 
-## 1. Sources REA-Game rattachées
+## 1. Sources REA-Game rattachées (fusionnées dans `main`)
 
-- `REA-Game:research/tooling/ai-production-tools-2026/` — qualification des outils IA, protocoles P1–P6 (branche `research/ai-production-tools-2026`, commit `a354e59`).
-- `REA-Game:research/tooling/industry-ai-production/` — pratiques industrielles, gouvernance des assets, règles Steam, provenance (branche `research/industry-ai-production-2026`, commit `4566440`).
-- `REA-Game:research/tooling/agent-quality-loops-2026/` — Quality Loop V0.2 (branche `research/agent-quality-loops-2026`, PR #38 ouverte, non fusionnée).
-- Tétralogie existante : `REA-Game:research/tooling/technology-ecosystem-2026/`.
+- `REA-Game:research/tooling/ai-production-tools-2026/` — qualification des outils IA, protocoles P1–P6 (PR #39, `3cc1d8d`).
+- `REA-Game:research/tooling/industry-ai-production/` — pratiques industrielles, gouvernance des assets, règles Steam, provenance (PR #40, `38db653`).
+- `REA-Game:research/tooling/agent-quality-loops-2026/` — Quality Loop V0.2 (PR #38, `46467bd`).
+- `REA-Game:research/tooling/world-production-pipeline/` — production du monde, géodonnées, identités (PR #41, `8445a57`).
+- `REA-Game:research/tooling/technology-ecosystem-2026/` — écosystème 2026 (déjà présent).
 
-## 2. godot-cli 0.32.0 — pilotes P1 et P2 (copies jetables, Godot 4.7.2)
+## 2. godot-cli 0.32.0 — adopté pour les vérifications ciblées
 
-Licence MIT, dépendances : binaire autonome (archive Windows x86_64 vérifiée SHA-256, installée uniquement dans un dossier temporaire isolé, sans MCP). Même modèle pour les deux bras, sessions neuves, 3 exécutions par bras. **Tokens = totaux de session OpenCode locaux (`tokens_input + tokens_output`), coût payant 0 $.**
+MIT ; archive Windows x86_64 vérifiée SHA-256 (`2fcb61f9…f58c7`), installée de façon isolée et réversible dans l'outillage local hors dépôt (`Outils-Ostravon/godot-cli/0.32.0/`). **CLI uniquement, aucun serveur MCP, non imposé à toutes les missions.**
 
-| Protocole | Bras A (méthode actuelle) | Bras B (godot-cli CLI) | Acceptation | Médiane tokens | Écart |
-| --- | --- | --- | ---: | ---: | ---: |
-| **P1** — changer `font_size` 64→56 sur `Walk/Sign` d'un `.tscn` de 179 lignes | lecture/édition texte + `check.gd` | `scene node get` + `set-property` (dry-run) + `scene validate` | A 3/3, B 3/3 | A 3 756 · B 19 751 | **B +426 %** |
-| **P2** — vérifier que la touche Droite change `Hud/CameraLabel` de `Caméra 1/6` à `Caméra 2/6` | test GDScript `SceneTree` temporaire | `project run --frames 25 --key right@10..12 --read/--expect` | A 3/3, B 3/3 | A 34 049 · B 22 503 | **B −34 %** |
+| Protocole (3 runs/bras, Godot 4.7.2, copies jetables) | Acceptation | Médiane tokens A | Médiane tokens B | Écart |
+| --- | --- | ---: | ---: | ---: |
+| **P1** édition ponctuelle (`font_size` 64→56 sur `.tscn` 179 lignes) | 3/3 vs 3/3 | 3 756 | 19 751 | B +426 % |
+| **P2** vérification d'exécution (touche Droite → `CameraLabel` `Caméra 2/6`) | 3/3 vs 3/3 | 34 049 | 22 503 | **B −34 %** |
 
-- P1, corrections : 0 pour les deux bras. Diff : A = 1 ligne ; B = 1 ligne avec `--no-prepare-save` (runs 2–3), mais **33 lignes modifiées** au premier run par défaut (ajout de `unique_id` sur tous les nœuds).
-- P2, corrections : A 0 échec d'assertion (ré-import Godot dans 2 runs) ; B 0, 0 puis 1 (faute de frappe dans une attente du bras B au run 3, corrigée). Aucun fichier temporaire laissé ; B n'écrit rien hors `.godot/`.
-- **Décision : GO sous conditions** — recommandé pour les **assertions d'exécution et lectures structurées** (gain mesuré −34 % de tokens, aucun fichier de test à maintenir) ; **pas de gain démontré pour l'édition ponctuelle** (préférer l'édition texte) ; toujours `--no-prepare-save` + relecture du diff ; CLI isolée uniquement, MCP non testé ; pas d'intégration CI sans décision.
+**Usages autorisés** : vérifications ciblées en jeu (`project run --frames --key --read/--expect`), assertions sur les interfaces, lecture structurée lorsque pertinente, tests de non-régression, `scene validate` / `project validate`. **Conserver l'édition textuelle pour les modifications simples** (pas de gain démontré en P1). Toujours utiliser `--no-prepare-save` (sinon `godot-cli` ajoute des `unique_id` sur tous les nœuds : 33 lignes modifiées au lieu d'une) et relire le diff. Limites : outil jeune, Windows hors matrice round-trip amont, MCP non testé, pas d'intégration CI sans revue spécifique.
 
-## 3. Contrôles Blender ciblés (Blender 5.3, copies uniquement, aucune réparation)
+## 3. Blender QA — contrôles ciblés intégrés à l'Asset Factory
 
-Outils : Blender Agent Skills 2.1.1 (MIT) — `qa_check --profile game` et `check_export`. Blender Game Skills (MIT) : veille, non exécuté.
+Sous-ensemble vendorisé de Blender Agent Skills 2.1.1 (MIT, pin `164b01d0`, licence et notice conservées) : `qa_check` et `check_export` uniquement, dans `Asset Factory/pipeline/vendor/blender_agent_skills/` ; adaptateur non bloquant `pipeline/blender_qa.py`, commande `factory.py qa <production> --output <json>` (lecture seule) et rapport automatique `qa/blender_qa.json` pour tout nouvel asset (`--no-qa` pour l'omettre). Aucun asset réparé ou modifié ; les 26 autres skills ne sont pas importés.
 
-| Échantillon | `qa_check` | Défauts détectés | Non détectés / faux positifs |
-| --- | --- | --- | --- |
-| Rochers OST-ENV-01 d'origine (`boulder_01`, `rock_face_02`) | `pass=false` | `boulder_01` : fragments détachés/flottants, z-fighting (24 paires coplanaires), 1 face UV d'aire nulle, 15 141 îlots, 23 324 sommets dupliqués | `rock_face_02` : coque ouverte **non signalée comme erreur** (1 615 arêtes de bord, 37 îlots) en profil `game` ; à lire dans les compteurs |
-| Rocher sain (contrôle, `ostravon-roc-anguleux-v01.blend`) | `pass=true` | aucun | avertissements UV superposées ~100 % et sommets dupliqués (acceptés/à interpréter) |
-| Hache industrielle (`ostravon-industrial-axe.blend`) | `pass=true` | aucun | point bas hors plan z=0 = attendu (pivot 18 % du contrat) ; 3 436 arêtes de bord non bloquantes |
-| Personnage (`quaternius_mining_v02.glb` importé) | `pass=false` | 26 634 triangles, 65 os, 32 animations ; z-fighting entre Mannequin/GunArms/LowerBody/FpsChest ; UV à aire nulle massives | **faux positifs probables** : couches FPS volontairement superposées + 2 UV ; `FpsChest` sans UV intentionnel |
+Résultats du pilote (copies, Blender 5.3.0) :
+- Rochers OST-ENV-01 : `qa_check` détecte fragments flottants/détachés, z-fighting (24 paires), face UV d'aire nulle ; **coque ouverte de `rock_face_02` non rejetée automatiquement** (1 615 arêtes de bord, 37 îlots) — lire les compteurs.
+- Rocher sain et hache industrielle : acceptés (avertissements UV/sommets dupliqués ; point bas hors sol attendu pour un pivot à 18 %).
+- Personnage : **faux positifs probables** sur maillages FPS/couches superposés, UV multiples, `FpsChest` sans UV. `check_export --frames` (animation) non qualifié.
+- Limites documentées : géométrie ouverte parfois intentionnelle, interprétation humaine requise, contrôle non bloquant et adapté à la catégorie d'asset.
 
-`check_export` : hache ré-importée conforme (1 maillage, 12 000 triangles, 3 images, 0 image manquante, dimensions source = importées) ; personnage : 4 maillages, 65 os, 32 animations, échec de l'exigence `uv` uniquement à cause de `FpsChest` (sans UV).
-**Décision : GO sous conditions** — extraire 2–3 contrôles (`qa_check`, `check_export`) comme garde-fous non bloquants sur copies ; lire les compteurs (coques ouvertes) ; ne pas traiter les maillages FPS/couches comme défauts ; aucun import global des skills, aucun asset réparé.
+## 4. Quality Loop — évolution de l'implémentation existante (0.2)
 
-## 4. Critique visuelle bornée (P4) et limites
+Ajouts sur la branche expérimentale existante `exp/ost-tech-04-quality-loop` (`6b33c99`) : `tools/blender_qualification/ost_tech_04/quality_loop_gate.py` (issu du prototype `prefilter_gate.py`), `quality_loop_contract.example.json`, `test_quality_loop_gate.py` (0 échec) ; procédure V0.1 complétée (§12). Aucun framework concurrent, aucun Dream Loop/Aura/Godogen.
+- Contrat de réussite avant intervention (`check-contract`) ; preuve initiale hachée ; préfiltre déterministe (`STOP_NO_CHANGE`, `STOP_BUDGET`, `REJECT_TECHNICAL`, `ESCALATE_TO_CRITIC`) ; comparaison avant/après ; non-régression ; détection de candidats identiques ; budget max 3 itérations ; arrêt/changement de stratégie après 2 échecs ; conservation du meilleur démontré ; **validation humaine distincte**.
+- Godot : préfiltre `--check-only` (`godot-check`) avec preuve d'immutabilité des scripts pendant la batterie de tests ; vérification réelle depuis le parcours utilisateur lorsque nécessaire.
+- Critique visuelle IA **facultative et bornée** (≤ 3 images/round, 2 rounds, ordre aveugle) ; **une différence visuelle n'est pas une amélioration**.
+- Quality Loop V0.1 reste à valider par les pilotes avant adoption ; l'évolution 0.2 est implémentée et testée sur fixtures/captures existantes, pas adoptée.
 
-- Deux comparaisons à l'aveugle, 3 images chacune (rochers C.1/C.1x pré-correction/C.1x post-correction ; sous-bois C.1/C.1x/pré/post), critiques à contexte neuf, même modèle, ~4 200 tokens par comparaison, aucune génération d'image payante.
-- Les critiques ont pu lire les images mais n'ont **pas identifié de différence fiable entre variantes** : rochers « possibles éclats creux » non confirmés, aucune bande de transition temporelle jugeable sur image fixe, A/B jugés quasi identiques.
-- **Conclusion** : P4 plafonne le coût mais **ne remplace ni les contrôles structurels (`qa_check`, compteurs de maillage), ni la vidéo de recette, ni la validation humaine**. La recette humaine négative OST-ENV-01 (2 OK, 6 KO, rochers déformés encore visibles, transitions de végétation insatisfaisantes, fluidité validée) reste l'autorité.
+## 5. Provenance V3 et porte de publication — adoption progressive
 
-## 5. Quality Loop — préfiltre déterministe et règles d'arrêt (proposition testée sur fixtures)
+- Schéma rétrocompatible (`tools/provenance/provenance-v3.schema.json`) et migration `provenance_v3.py` (v1/v2 → v3 sans rien inventer : `origin=unknown`, `maturity=unclassified`, validations `unknown`, `unknowns`). **Fichiers V1/V2 existants préservés** ; migration uniquement lors de la création ou modification d'un asset ; aucune migration massive ; ne jamais inventer origine, licence ou validation. Validations indépendantes : technique, artistique, en jeu, autorisation de publication.
+- **Porte corrigée** (`tools/provenance/publication_gate.py`, **14 fixtures × 4 profils = 56 assertions, 0 échec**) :
 
-Prototype `prefilter_gate.py` (Pillow/NumPy, zéro token) évalué sur captures OST-ENV-01 existantes :
-
-| Cas | Verdict |
+| Profil | Exigences |
 | --- | --- |
-| Candidat identique au meilleur précédent | `STOP_NO_CHANGE` |
-| Rocher post-correction vs pré-correction (8,6 % pixels changés) | `ESCALATE_TO_CRITIC` |
-| Sous-bois C.1x vs C.1 (44,3 % pixels changés) | `ESCALATE_TO_CRITIC` |
-| 3 itérations consommées / 2 échecs consécutifs | `STOP_BUDGET` |
-| Image noire / taille différente | `REJECT_TECHNICAL` |
+| `local_experiment` | Traçabilité minimale et signalement des problèmes connus ; aucune exigence de maturité/validation/placeholder. **Licence juridiquement incompatible ou insuffisante = blocage (tous profils).** |
+| `dev_build` | Compatibilité technique (échec technique bloquant, inconnu signalé), placeholders déclarés/autorisés admis, problèmes de licence signalés ; licences incompatibles/insuffisantes bloquantes. |
+| `fp_internal` | Assets fonctionnels pour le périmètre testé ; placeholders identifiés et **explicitement autorisés pour `fp_internal`** ; **aucune obligation de maturité L4/L5 ni de validation artistique définitive** ; licence incompatible/insuffisante bloquante, autres problèmes signalés. |
+| `external_publication` | Licences compatibles, provenance complète (origine, outil, disclosure), validations technique + artistique + en jeu requises, droits voix, disclosure IA applicable (garde-fous si live), autorisation explicite de publication. |
 
-Un changement perceptible n'est **pas** une preuve d'amélioration (le sous-bois C.1x passait le préfiltre alors que la recette humaine l'a jugé insatisfaisant) : le préfiltre sert uniquement à éviter les itérations sans changement et à plafonner le paquet de critique.
-Quality Loop V0.1 conserve déjà cible gelée, caméras fixes, grille, 3 cycles max, rollback par pointeur. Ajouts proposés (non intégrés, pilotes non validés) : contrat de réussite écrit avant tour, préfiltre, comparaison avant/après + non-régression, critique à contexte neuf, arrêt après 2 échecs, conservation du meilleur démontré, recette humaine distincte.
+- **Aucune règle bloquante activée dans la CI commune.** Aucun niveau attribué automatiquement aux 31 assets existants (22 v2, 9 v1).
 
-## 6. Provenance V3 et porte de publication (proposition testée)
+## 6. Gains mesurés vs potentiels
 
-- État constaté : 31 `provenance.json` d'assets (22 en schéma v2, 9 en v1) ; `validation.json` donne les contrôles techniques.
-- `tools/provenance/provenance_v3.py` migre v1/v2 → v3 sans rien inventer : `origin=unknown`, `licence.status=unknown`, `maturity=unclassified`, validations `unknown`, `unknowns` listés ; clés v2 conservées.
-- `tools/provenance/publication_gate.py` : 12 fixtures × 4 profils = **48 assertions, 0 échec** (`test_publication_gate.py`). Vérifie placeholders, licences bloquantes/inconnues, validations manquantes, autorisation de publication, disclosure IA, droits voix ; un niveau déclaré supérieur aux validations est ramené au niveau soutenu (fail-closed).
-- Profils : `local_experiment` (aucun blocage), `dev_build` (placeholders autorisés admis, seules les licences bloquantes bloquent), `fp_internal` (L4 + validations + licence + autorisation), `external_publication` (L5 + disclosure + droits voix). **Non branché en CI ; aucun niveau attribué aux assets existants.**
-
-## 7. Gains : mesurés vs potentiels
-
-| Poste | Mesuré le 21/12/2026 | Potentiel non mesuré |
+| Poste | Mesuré (21/12/2026) | Potentiel non mesuré |
 | --- | --- | --- |
-| godot-cli P2 (assertions d'exécution) | **−34 % tokens** (médiane), acceptation égale, 0 fichier de test | Économies sur des scènes/projets plus lourds ; non testé |
-| godot-cli P1 (édition ponctuelle) | **−426 %** (coût plus élevé), pas de gain | Gain seulement sur opérations multiples/déclaratives ou validation structurée |
-| Blender `qa_check` / `check_export` | Détection déterministe de défauts réels sur rochers ; temps local non budgété ; tokens non comparés | Réduction des cycles de capture/critique si intégré à une boucle |
-| Préfiltre Quality Loop | Verdicts déterministes sur 8 cas ; aucun appel modèle | Économies de tokens proportionnelles aux itérations sans changement évitées |
-| Critique bornée P4 | ~4 200 tokens par comparaison ; pouvoir de détection limité sur images fixes | Utile seulement avec métriques et images ciblées, jamais seule |
-| Provenance V3 / porte | 48 assertions, 0 échec | Coût de renseignement humaine ; aucune économie de tokens revendiquée |
+| godot-cli P2 (assertions d'exécution) | **−34 % tokens** (médiane), acceptation égale | Scènes/projets plus lourds non testés |
+| godot-cli P1 (édition ponctuelle) | Coût supérieur (+426 %) | Pas de gain ; conserver l'édition textuelle |
+| Blender `qa_check` / `check_export` | Défauts réels détectés sur rochers ; temps local ; pas de comparaison de tokens | Réduction des cycles capture/critique si utilisé dans une boucle |
+| Préfiltre Quality Loop | 6 cas fixtures + 4 cas captures OST-ENV-01 ; verdicts déterministes | Économies proportionnelles aux itérations sans changement évitées |
+| Critique visuelle bornée (P4) | ~4 200 tokens/comparaison ; aucune différence fiable A/B/C sur images fixes | Tri de coût uniquement, jamais preuve |
+| Provenance V3 / porte | 56 assertions, 0 échec | Coût de renseignement humaine ; aucune économie de tokens revendiquée |
 
-## 8. Limites et rollback
+## 7. Limites et rollback
 
-Tout le matériel de pilote est isolé dans un dossier local hors dépôt (rapports et scripts de qualification) et dans un dossier temporaire de session ; la suppression de ces dossiers constitue le rollback. Aucune modification de la First Playable, des labos OST-ENV-01, de la CI commune ou de la configuration OpenCode.
+Matériel de pilote isolé dans `Jeux vidéo/Ost-qualif-20261221/` (hors Git) + outillage local `Outils-Ostravon/godot-cli/0.32.0/` ; suppression de ces dossiers = rollback. Aucune modification de la First Playable, des labos OST-ENV-01, de la CI commune ou de la configuration OpenCode.

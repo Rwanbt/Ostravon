@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "loop_id": "example-bridge-bay-v02",
+  "reference": {
+    "id": "frozen-variant-a",
+    "commit": "5866d17",
+    "path": "assets/environment/construction/ost_tech_02/variant_a/glb/ostravon-ostech02-bridge-bay-a-v1.glb",
+    "sha256": null
+  },
+  "goal": "One sentence observable improvement target written before any intervention",
+  "visual_criteria": [
+    "Criterion 1 observable on fixed camera detail view",
+    "Criterion 2 observable on fixed camera hero view"
+  ],
+  "technical_invariants": [
+    "dimensions within contract tolerance",
+    "anchors and collision components unchanged",
+    "triangle budget respected",
+    "Godot import and structural test pass"
+  ],
+  "acceptance_rule": "Improvement visible on Blender AND Godot fixed captures, weighted grid progresses, all technical invariants pass, no new defect; human verdict separate",
+  "max_iterations": 3,
+  "attempt_strategy_change_after_failures": 2,
+  "budget": {"max_captures_kept": 12, "max_critic_images_per_round": 3, "max_critic_rounds": 2, "max_ai_critic_calls": 2},
+  "godot_prefilter": {
+    "command": "--headless --check-only --script",
+    "scripts_must_remain_unchanged_during_test_battery": true,
+    "real_user_path_check_when_needed": true
+  },
+  "human_validator": "Scott or Erwan (named); never filled automatically"
+}

@@ -100,23 +100,34 @@ def build_fixtures() -> dict:
     r = full(base_v3("no-disclosure", "L5"), level="L5")
     r["provenance"]["disclosure"] = {"bucket": "none", "note": None, "guardrails_ref": None}
     fx["ai_without_disclosure"] = r
+    # F12: placeholder explicitly authorised for fp_internal (no technical validation yet)
+    r = base_v3("placeholder-fp", "L0")
+    r["provenance"]["placeholder"] = {"is_placeholder": True, "authorized_for": ["fp_internal"]}
+    r["provenance"]["licence"] = {"status": "compatible", "refs": [], "notes": None}
+    r["provenance"]["origin"] = "ai_generated"
+    fx["placeholder_authorized_fp"] = r
+    # F13: functional asset, technical pass only, no artistic / in-game / publication authorisation
+    r = full(base_v3("functional-no-artistic", "L2"), level="L2")
+    fx["functional_no_artistic"] = r
     return fx
 
 
 EXPECTED = {
-    # asset: {profile: expected decision}
-    "legacy_v2_axe": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
-    "migrated_v2_unknown": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
-    "placeholder_authorized_dev": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "block", "external_publication": "block"},
-    "placeholder_unauthorized": {"local_experiment": "pass", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
-    "blocked_licence": {"local_experiment": "pass", "dev_build": "block", "fp_internal": "block", "external_publication": "block"},
-    "unknown_licence": {"local_experiment": "pass", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
+    # asset: {profile: expected decision} — corrected profiles (21/12/2026, Scott decisions)
+    "legacy_v2_axe": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "warn", "external_publication": "block"},
+    "migrated_v2_unknown": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "warn", "external_publication": "block"},
+    "placeholder_authorized_dev": {"local_experiment": "warn", "dev_build": "pass", "fp_internal": "block", "external_publication": "block"},
+    "placeholder_unauthorized": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
+    "blocked_licence": {"local_experiment": "block", "dev_build": "block", "fp_internal": "block", "external_publication": "block"},
+    "unknown_licence": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "warn", "external_publication": "block"},
     "fp_internal_ready": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "block"},
-    "overclaimed_maturity": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "block", "external_publication": "block"},
+    "overclaimed_maturity": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "warn", "external_publication": "block"},
     "external_ready": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "pass"},
     "voice_missing_rights": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "block"},
     "voice_cleared": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "pass"},
     "ai_without_disclosure": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "block"},
+    "placeholder_authorized_fp": {"local_experiment": "warn", "dev_build": "warn", "fp_internal": "pass", "external_publication": "block"},
+    "functional_no_artistic": {"local_experiment": "pass", "dev_build": "pass", "fp_internal": "pass", "external_publication": "block"},
 }
 
 
