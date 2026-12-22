@@ -102,3 +102,45 @@ Chaque extension devra définir ses propres seuils de capture et ses mesures ; n
 9. **Pour Godot** : préfiltre `quality_loop_gate.py godot-check <projet> <godot> <scripts...>` = `--headless --check-only --script` sur chaque script puis preuve que **aucun script n'a été modifié pendant la batterie de tests** (hash avant/après ; verdict `GODOT_SCRIPT_MODIFIED_DURING_TESTS` sinon). Une vérification réelle depuis le parcours utilisateur reste nécessaire quand le scénario touche l'interface ou l'état vivant.
 10. **Critique visuelle IA facultative et bornée** : jamais systématique ; au plus 2 rounds et 3 images par round, ordre aveugle, à contexte neuf ; un écart visuel n'est **pas** une amélioration ; la critique ne remplace ni les contrôles structurels ni la recette humaine.
 11. **Validation humaine distincte** : Scott ou Erwan valide l'aspect et le ressenti ; aucune note d'agent n'est une validation artistique. Le verdict humain est consigné séparément (OK / À améliorer / KO / Non testé).
+
+---
+
+## 13. Évolution 0.2 — compléments du 22/12/2026 (EXP-ASSET-01, arbitrages 4 et 5)
+
+Compléments **additifs** à l'implémentation existante (aucun framework concurrent, aucun nouveau laboratoire ; `quality_loop_gate.py` du 21/12 est inchangé). Scripts dans `tools/blender_qualification/ost_tech_04/` :
+
+### 13.1 Revue indépendante, A/B aveugle et registre — `quality_loop_review.py`
+
+- **Trois niveaux d'utilisation** (`level`) — ne pas imposer neuf juges à chaque asset :
+  - `deterministic` : contrôles déterministes seuls (tâches simples/non visuelles ; 0 juge) ;
+  - `targeted` (défaut) : 1 juge à contexte neuf, 1 ordre, ≤ 3 images (tâches visuelles courantes) ;
+  - `critical` : 2 ordres inversés + paire nulle = 3 juges frais au plus (productions importantes ou ambiguës).
+- **Paquet anonymisé** (`init` puis `packet`) : `judge/order1/` (A = parent, B = candidat), `judge/order2/` (A = candidat, B = parent), `judge/null/` (parent vs parent, fichiers identiques octet pour octet), `TARGET.png` et `INSTRUCTIONS.md` neutre (identité de méthode inconnue, le tie est valide, « ne pas récompenser la nouveauté par défaut »). La clé de correspondance reste dans `rounds/rN/key.json`, **hors** du dossier `judge/`.
+- **Adjudication** (`adjudicate`) : promotion **uniquement** si le candidat gagne au moins un ordre, ne perd dans aucun, la paire nulle est un `tie` (juge calibré) et le résultat n'est pas un biais de position (les deux ordres préfèrent la même lettre). Sinon : `REJECT_POSITION_BIAS`, `REJECT_JUDGE_UNRELIABLE`, `REJECT_NO_GAIN` (tie/tie), `REJECT_REGRESSION`, `REJECT_INCONSISTENT`. Un rejet ne change jamais `CURRENT` (meilleur candidat conservé).
+- **Registre** : `rounds.jsonl` append-only (une ligne par tour : classe de changement, issue par ordre, préférences, décision, raison, pointeur après) ; `CURRENT.json` explicite (`current`, `current_sha256`, `iterations_used`, `consecutive_non_gains`, `strategy_change_required`, `stopped`, `stop_reason`). **Deux non-gains consécutifs** ⇒ `strategy_change_required` + arrêt ; plafond d'itérations du contrat respecté. `packet` refuse après arrêt. `stop-check` combine ces règles avec le verdict du garde de consommation.
+- **Origine des mécanismes** : adaptés des idées du fork `kvnloo/dream-loop` (MIT, commit `fcce4865`, cf. OST-TECH-04.1 et étude REA-Game PR #42) — juge frais, A/B anonymisé, ordres inversés, paire nulle, préfiltre avant critique, rejet des non-améliorations, registre, arrêt après deux non-gains. Réimplémentation locale stdlib (aucun code, recette, dépendance POSIX ou Hermès du fork importé).
+
+### 13.2 Garde de consommation OpenCode — `consommation_garde.py`
+
+- Budget JSON par mission (`consommation_budget.example.json`) : `session_ids`, `token_budget` (jamais universel), seuils configurables `alert` / `prepare_stop` / `stop`, `next_step_reserve_tokens`, `estimated_tokens_per_step`, `fail_closed_on_unknown`, `include_subagents`.
+- **Mesure** : lecture seule du stockage local OpenCode (`session_v2` SQLite) — `tokens_input + tokens_output` de la session racine et de ses sous-agents descendants quand `include_subagents` ; `tokens_cache_read`, `tokens_cache_write`, coût financier rapporté et quota Go sont **distingués** et ne comptent pas dans le budget. Si la télémétrie est indisponible : `TELEMETRY_UNAVAILABLE` (refus par défaut) ou estimation explicite (`--steps`, marquée `estimated`). Jamais de zéro inventé.
+- **Porte** (`evaluate` / `gate`) : `OK`/`ALERT` autorisent le lancement si le restant couvre `next_step_reserve_tokens` ; `PREPARE_STOP` et `STOP` refusent tout nouveau lancement de critique ou d'itération (code de sortie 2). `stop-report` écrit un rapport d'arrêt exploitable : mesure, seuils, pointeur du meilleur candidat, preuves hachées (CURRENT, rounds, contrat, cible, meilleur candidat), actions suivantes.
+- **Interruption** : la porte garantit l'arrêt **entre les étapes** ; elle n'interrompt pas une génération en cours. `interrupt` tente une interruption seulement via un transport configuré (`--command`, modèle `{session_id}`) et refuse honnêtement sinon (`no_interrupt_transport_configured`, action manuelle : appeler `session.interrupt` via l'orchestration OpenCode).
+- **Portée** : outil d'orchestration/testé sur sessions courtes (Python 3.12, Windows) ; **non branché** dans OpenCode global ni en CI ; aucune règle bloquante activée.
+
+### 13.3 Tests locaux (22/12/2026)
+
+- `test_quality_loop_gate.py` : 0 échec (6 cas de préfiltre, contrat, Godot check-only).
+- `test_quality_loop_review.py` : 0 échec — clé hors paquet juge, anonymisation, paire nulle identique octet pour octet, acceptation (gain + tie, double gain), rejet tie/tie, biais de position A/A et B/B, paire nulle non tie, régression, deux non-gains ⇒ arrêt, plafond d'itérations, `CURRENT` conservé sur rejet, registre append-only, niveaux d'usage, codes de sortie CLI.
+- `test_consommation_garde.py` : 0 échec — télémétrie mesurée (racine + sous-agents imbriqués, exclusion des sessions étrangères, cache/coût non comptés), budget normal/alerte/arrêt imminent/dépassement, réserve insuffisante, seuils configurables, télémétrie indisponible (refus par défaut) + estimation explicite, transport d'interruption, rapport d'arrêt avec conservation et hachage du meilleur candidat.
+- Essais réels sur sessions OpenCode courtes et budgets artificiellement faibles : voir `Exp-Asset-01/lots-d/RESULTATS-TESTS-COUPE-CIRCUIT.md` (session normale 6 909 tokens ; session avec sous-agent 14 217 tokens dont 6 496 du sous-agent ; session interrompue par `session.interrupt` à 15 s sur 90 s demandées, 6 996 tokens enregistrés ; rapport d'arrêt `STOP` conservant le meilleur candidat).
+
+### 13.4 Statut (à distinguer)
+
+| Niveau | État au 22/12/2026 |
+| --- | --- |
+| Adopté par décision | Oui — arbitrages Scott du 22/12/2026 : (4) enrichir Quality Loop avec les mécanismes du fork, (5) ajouter un coupe-circuit de consommation |
+| Implémenté | Oui — `quality_loop_review.py`, `consommation_garde.py`, exemple de budget, tests |
+| Testé | Oui — tests locaux 0 échec + essais réels sessions courtes (Lot D) ; `quality_loop_gate.py` existant toujours 0 échec |
+| Effectivement intégré | Partiellement — commité sur la branche expérimentale `exp/ost-tech-04-quality-loop` (poussée) ; **non fusionné dans `dev`**, non branché dans OpenCode global ni en CI, non utilisé encore sur un cycle d'asset réel |
+| Reste à qualifier | Usage sur un prochain cycle réel, transport d'interruption automatique côté orchestration OpenCode, consolidation dans `dev` avec la PR #107 (revue Erwan), éventuel garde-fou CI (hors périmètre, aucune activation automatique) |

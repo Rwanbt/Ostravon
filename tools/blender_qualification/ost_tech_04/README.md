@@ -67,3 +67,10 @@ Voir `blender_mcp/README.md`.
 - `quality_loop_contract.example.json` : modèle de contrat à remplir avant intervention.
 - `test_quality_loop_gate.py` : fixtures locales (6 cas de préfiltre + contrat + Godot check-only), 0 échec attendu.
 - Rappel : différence visuelle ≠ amélioration ; critique IA facultative et bornée ; validation humaine distincte.
+
+## 6. Compléments Quality Loop 0.2 (22/12/2026 — EXP-ASSET-01, arbitrages 4 et 5)
+
+- `quality_loop_review.py` : `init` (contrat + hash cible + `CURRENT.json`), `packet` (paquet juge anonymisé : ordre 1, ordre 2 inversé, paire nulle parent-vs-parent ; clé hors du dossier `judge/`), `adjudicate` (promotion seulement si gain sans régression, paire nulle `tie`, pas de biais de position ; sinon `REJECT_*` et `CURRENT` conservé ; registre `rounds.jsonl` append-only ; arrêt après 2 non-gains ou plafond d'itérations), `level` (`deterministic` / `targeted` / `critical`), `stop-check` (combine arrêt Quality Loop et garde de consommation).
+- `consommation_garde.py` : `evaluate` / `gate` / `stop-report` / `interrupt`. Budget JSON par mission (`consommation_budget.example.json`) : alerte, préparation à l'arrêt, arrêt, réserve pour l'étape suivante. Lit en lecture seule `~/.local/share/opencode/opencode.db` (`session_v2`, session racine + sous-agents) ; `tokens_cache_read`, coût et quota Go sont rapportés à part ; télémétrie indisponible ⇒ refus par défaut ou estimation explicite. Interruption garantie **entre les étapes** seulement ; l'arrêt en cours de génération passe par `session.interrupt` côté orchestration.
+- Tests : `test_quality_loop_gate.py`, `test_quality_loop_review.py`, `test_consommation_garde.py` (0 échec chacun), plus essais réels sessions courtes documentés dans `Exp-Asset-01/lots-d/RESULTATS-TESTS-COUPE-CIRCUIT.md`.
+- Procédure : `docs/qualification/ost-tech-04/PROCEDURE-QUALITY-LOOP-V0.1.md` §13 (origine des mécanismes : fork `kvnloo/dream-loop`, MIT `fcce4865`, réimplémentation stdlib sans dépendance POSIX/Hermès ; statut adopté/implémenté/testé/intégré/à qualifier).

@@ -1,0 +1,12 @@
+{
+  "mission": "exemple-mission-quality-loop",
+  "session_ids": ["ses_remplacer_par_la_session_racine"],
+  "include_subagents": true,
+  "token_budget": 120000,
+  "thresholds": {"alert": 0.60, "prepare_stop": 0.85, "stop": 1.00},
+  "next_step_reserve_tokens": 12000,
+  "estimated_tokens_per_step": 6000,
+  "fail_closed_on_unknown": true,
+  "best_candidate": null,
+  "notes": "Budget par mission, jamais universel. tokens_input + tokens_output bruts (sessions racines + sous-agents). tokens_cache_read, coût financier et quota Go sont rapportés séparément et ne comptent pas dans le budget. L'interruption est garantie entre les étapes ; l'arrêt en cours de génération dépend de session.interrupt côté orchestration."
+}
