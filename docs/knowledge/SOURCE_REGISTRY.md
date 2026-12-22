@@ -1,7 +1,8 @@
 # Source registry — versions, branches et périmètre
 
 État de l'audit initial : **2026-12-18** ; mise à jour Knowledge Bridge V0.2 :
-**2026-12-20**. Les chemins `REA-Game:<chemin>` désignent la racine du dépôt
+**2026-12-20** ; consolidation opérationnelle et examen des commits REA #38–#42 :
+**2026-12-22**. Les chemins `REA-Game:<chemin>` désignent la racine du dépôt
 REA-Game ; les chemins entre backticks sans préfixe désignent le dépôt
 Ostravon. Aucune source REA n'a été modifiée par le bridge.
 
@@ -9,10 +10,11 @@ Ostravon. Aucune source REA n'a été modifiée par le bridge.
 
 | Élément | Valeur constatée |
 | --- | --- |
-| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `4aa0f48471a6d5106b43a27ca673f8aa5a2b0bc2` (2026-12-20) |
+| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `9eae60d9c281de48102be69c9db3dc8dc1b7d503` (2026-12-22, après examen des commits #38 à #42) |
+| Commits #38–#42 (revus le 2026-12-22) | Agent Quality Loops 2026 (`46467bd`), AI Production Tooling 2026 (`3cc1d8d`), Industry AI Production (`38db653`), World Production Pipeline (`8445a57`), expérience aveugle 3D (`9eae60d`) : qualification documentaire et probes bornés, sans décision d'adoption. |
 | PR #36 (GRB-002) | Fusionnée le 2026-12-20 (`1c4bba3`) : dossiers Ghost Recon Breakpoint GRB-001/GRB-002, Wildlands et synthèse open-world ; 83 fichiers, 10 022 ajouts. |
 | PR #37 (OST-TECH-01) | **Fusionnée en squash** le 2026-12-20 (`4aa0f48`) : dossier `research/tooling/technology-ecosystem-2026/` (26 entrées, audit natif Godot 4.7.2/4.8, licences/sécurité, protocoles) et lien dans `research/README.md`. |
-| Volume audité | 1 505 fichiers suivis, dont **1 412 fichiers texte/données suivis** (Markdown/JSON/JSONL/TXT/YAML/CSV) = 33 884 005 octets, soit ~8,47 M de tokens estimés (÷4). Le reste = scripts, tests, templates, bundles gzip. |
+| Volume audité (repère initial 2026-12-20) | 1 505 fichiers suivis, dont **1 412 fichiers texte/données suivis** (Markdown/JSON/JSONL/TXT/YAML/CSV) = 33 884 005 octets, soit ~8,47 M de tokens estimés (÷4). Le reste = scripts, tests, templates, bundles gzip. |
 | Dossiers binaires (`games/`) | **23** jeux, dont Albion Online, Apex Legends, ARC Raiders, Assetto Corsa Rally, Bodycam, Death Stranding 2, Delta Force, Delta Force Mobile, Farlight 84, GTA V Enhanced, inZOI, Mirror's Edge, MotoGP 25, Rainbow Six Siege, Road to Vostok Demo, ROB RUN, Rogue Company, Satisfactory, Sons of the Forest, The Finals, Titanfall 2, Valheim. |
 | Références distantes (`research/reference-games/`) | **94** dossiers (source-first, documentation publique ou outillage), dont Ghost Recon Breakpoint, Ghost Recon Wildlands et `technology-ecosystem-2026`. |
 | Synthèses transverses (`research/systems/`) | 16 familles : ai, audio, climate, content, economy, fps, gameplay, input, netcode, performance, rendering, runtime, session, vehicles, world-simulation (+ README et synthèses associées). |
@@ -39,6 +41,15 @@ Ostravon. Aucune source REA n'a été modifiée par le bridge.
   `REA-Game:research/reference-games/ghost-recon-breakpoint/analysis/grb-002/00-executive-summary.md`
   et `07-production-methods-and-tools.md` (méthodes proposées, pas mesures de
   performance).
+- Outillage complémentaire examiné le 22/12/2026 (commits #38–#42) :
+  `REA-Game:research/tooling/README.md`,
+  `REA-Game:research/tooling/world-production-pipeline/README.md` (géodonnées
+  IGN/LiDAR/BD TOPO, génération procédurale, intégration Godot/Terrain3D,
+  identité/migration ; sondes bornées, aucun benchmark de jeu),
+  `REA-Game:research/tooling/agent-quality-loops-2026/README.md`,
+  `REA-Game:research/tooling/ai-production-tools-2026/README.md` et
+  `REA-Game:research/tooling/industry-ai-production/README.md` (qualifications
+  source-first et gouvernance ; aucune adoption décidée).
 
 ## 2. Ostravon (code, contrats et expérimentations)
 
@@ -105,7 +116,7 @@ versionnés ; aucun chemin absolu ni nom de compte n'est stocké dans le bridge.
 
 | Élément | Constat |
 | --- | --- |
-| Version installée | `opencode v2.6.4` (CLI + serveur API, après mise à jour automatique depuis v2.6.3 pendant la validation finale), processus desktop ouvert ; découverte skill/commande vérifiée via API locale en lecture seule le 2026-12-18 |
+| Version installée | `opencode v2.6.6` (CLI + serveur API, constaté le 22/12/2026 ; qualification Qwen local réalisée sur cette version), processus desktop ouvert ; découverte skill/commande et routage vérifiés en session le 22/12/2026 |
 | Configuration globale | `~/.config/opencode/opencode.json` non modifiée (dernière écriture antérieure à la mission) ; MCP existants `obsidian-ostravon`, `obsidian-main`, `browse` non modifiés |
 | Instructions partagées | `ai-native-dev-stack/AGENTS.md` v2.5.0 lu, non modifié |
 | Intégration retenue | Native, locale, versionnée : `AGENTS.md`, `.agents/skills/ostravon-knowledge/SKILL.md`, `.opencode/commands/knowledge.md`, documentation `docs/knowledge/`. Aucun agent par domaine, aucun serveur MCP supplémentaire, aucune base vectorielle. |

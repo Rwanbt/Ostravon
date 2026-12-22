@@ -103,6 +103,15 @@ V0.2) avant de charger le reste.
 - [`workflows/movement-development.md`](workflows/movement-development.md)
 - [`workflows/asset-development.md`](workflows/asset-development.md)
 
+## Ressources de principes P0 (sélection Scott 2026-12-22)
+
+Onze ressources de principes/références sont routées dans `ROUTING_MATRIX.md` §5
+et rattachées aux domaines et workflows existants (environnement, assets,
+interface, navigation, réseau, maintenance). Ce ne sont pas des outils logiciels
+à ajouter aux registres ; Material Maker reste le seul logiciel de cette
+sélection déjà suivi en expérimentation ciblée. Voir aussi les acquis REA
+récents dans les fiches concernées et `GAPS.md` pour ce qui reste non résolu.
+
 ## Conventions de preuve utilisées dans les fiches
 
 | Étiquette | Signification |
@@ -135,6 +144,11 @@ référence en valeur à copier.
 8. Tester les résultats avec les suites/recettes existantes.
 9. Documenter les nouvelles connaissances validées et mettre à jour la fiche
    concernée si un fait établi change.
+10. Pour toute mission à forte composante visuelle (assets, animations,
+    environnements, interfaces, construction, véhicules), appliquer la règle
+    « référence cible → baseline → critères observables → preuves du résultat »
+    de `workflows/asset-development.md` §7, avec le contrat Quality Loop pour
+    les critères écrits avant intervention.
 
 Une REA ne constitue jamais à elle seule une autorisation de modifier
 l'architecture d'Ostravon. Ne jamais présenter une hypothèse comme un fait. Ne

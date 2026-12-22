@@ -46,7 +46,7 @@ document ou code Ostravon lu ; aucune ligne n'est un benchmark.
 
 | Technologie | Statut | Version / licence (REA) | Usage Ostravon | Source |
 | --- | --- | --- | --- | --- |
-| Material Maker | **EXPÉRIMENTATION CIBLÉE** | 1.8 (2026-10-25), MIT | Un matériau forestier pilote (humide/boue), `.ptex` conservé et export CLI/GUI comparé au pipeline actuel ; pas d'adoption générale | `REA-Game:research/tooling/technology-ecosystem-2026/analysis/02-materials-vfx-and-engines.md` |
+| Material Maker | **EXPÉRIMENTATION CIBLÉE** | 1.8 (2026-10-25), MIT ; site officiel et code GitHub vérifiés le 22/12/2026 | Graphes nodaux procéduraux (200+ nœuds), export PBR Godot/Unity/Unreal ; un matériau forestier pilote (humide/boue), `.ptex` conservé et export CLI/GUI comparé au pipeline actuel ; complément de Blender (géométrie/UV/export) et ComfyUI (concepts/génération), pas un remplacement ; pas d'installation ni d'adoption générale | `REA-Game:research/tooling/technology-ecosystem-2026/analysis/02-materials-vfx-and-engines.md` ; https://www.materialmaker.org/ |
 | Effekseer + EffekseerForGodot4 | **RÉFÉRENCE TECHNIQUE** | Effekseer 1.80.8 ; plugin Godot 1.80.5.1 ; MIT | GPUParticles3D/CPUParticles3D natifs d'abord ; plugin seulement si un manque VFX est mesuré | idem |
 | Wicked Engine | **RÉFÉRENCE TECHNIQUE** | v0.72.156, MIT | Référence de méthodes de rendu uniquement ; aucune migration ni reprise de code | idem |
 

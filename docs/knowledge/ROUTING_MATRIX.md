@@ -60,3 +60,36 @@ outils et licences, et REA-Game les sources originales.
   `PROVENANCE_REGISTRY.md`, à la source officielle et à une revue humaine.
 - Ce document est un plan de chargement documentaire : il n'autorise aucune
   installation, aucun téléchargement, aucune modification du runtime.
+
+## 5. Ressources de principes et références P0 (sélection Scott, 2026-12-22)
+
+Ces ressources sont des **principes ou références d'observation**, pas des
+outils logiciels : ne pas les inscrire dans `TECHNOLOGY_REGISTRY.md` ou
+`TOOL_SELECTION.md` comme outils. Material Maker reste le seul logiciel de cette
+sélection déjà suivi en expérimentation ciblée. Ne jamais recopier le contenu
+protégé ; conserver les liens et la provenance.
+
+| Ressource | Apport pour Ostravon | Rattachement | Limites / conditions |
+| --- | --- | --- | --- |
+| [The Level Design Book](https://book.leveldesignbook.com/) | Composition du monde, points d'intérêt, lisibilité spatiale, circulation, exploration, blockout, espaces de combat (`process/overview`, `studies/overview`) | `domains/environment.md` ; préparation des missions World Factory / level design | CC BY-NC-SA 4.0 pour le texte non attribué, attribution et lien requis ; livre en chantier ; aucune copie de texte |
+| [Noclip.website](https://noclip.website/) | Observation d'environnements, composition, proportions, placement, organisation visuelle des niveaux | `domains/environment.md` ; `workflows/asset-development.md` §7 | Musée numérique d'observation, pas une bibliothèque d'assets ; pas d'extraction/réutilisation ; vérifier les droits |
+| [Physically Based](https://physicallybased.info/) | Valeurs physiques de référence (réflectance, métaux/diélectriques, sources lumineuses, caméras) pour cohérence PBR dans Godot | `workflows/asset-development.md` §7 ; pipeline matériaux | Valeurs de départ/validation, pas une direction artistique ; vérifier provenance/licence avant reprise en masse |
+| [Material Maker](https://www.materialmaker.org/) | Création procédurale de matériaux PBR (nœuds, variations de surfaces, export Godot/Unity/Unreal ; bois, pierre, métal, béton, industriel) | `TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md` §4.3, `workflows/asset-development.md` §7, KB-16 | Expérimentation ciblée (1.8, MIT à vérifier avant usage) ; non installé/adopté ; complément de Blender (géométrie/UV/export) et ComfyUI (concepts/génération), sans remplacer le pipeline existant |
+| [Game UI Database](https://www.gameuidatabase.com/) | Principes de lisibilité, hiérarchie et ergonomie pour inventaire, HUD, interfaces de construction, menus radiaux | `domains/inventory.md` ; `workflows/construction-development.md` §7 | Consultation humaine uniquement ; le site interdit explicitement l'IA générative/ML/crypto ; ne pas reproduire les interfaces ni ingérer automatiquement les captures |
+| [Game Programming Patterns](https://gameprogrammingpatterns.com/contents.html) | Architecture logicielle/maintenabilité : état, composants, observer, command, type object, spatial partition, etc. | `GAPS.md` § Architecture Godot ; recommandations à rattacher à **OST-TECH-08** (backlog, non instruit ici) | Principes uniquement ; privilégier les mécanismes natifs Godot ; aucune refonte architecturale ni copie de code |
+| [Game AI Pro](https://www.gameaipro.com/) | Comportements PNJ/créatures, perception, navigation, décision, comportements de groupe | `domains/locomotion.md` ; ligne Navigation de cette matrice | Chapitres publics sous copyright (CRC Press/auteurs), liens et principes seulement ; aucun système IA à implémenter dans cette mission |
+| [Gaffer On Games](https://gafferongames.com/) | Architecture multijoueur : UDP/TCP, fiabilité/ordre, snapshots, interpolation, prédiction/réconciliation, déterminisme | `domains/networking.md` | Principes et questions de protocole ; respecter les décisions réseau existantes et les responsabilités d'Erwan ; aucun changement réseau |
+| [Red Blob Games](https://www.redblobgames.com/) | Génération procédurale, navigation, graphes, pathfinding, bruit, grilles, représentation spatiale, territoires | `domains/environment.md`, `domains/locomotion.md` | Explications pédagogiques ; exemples de code MIT/Apache ; aucune intégration Godot/performance validée ici |
+| [Diátaxis](https://diataxis.fr/) | Organisation documentaire : tutoriels, guides pratiques, références, explications ; réduction des répétitions | `MAINTENANCE.md` § Principes de documentation | Application progressive aux nouveaux ajouts ; aucune restructuration intégrale du Vault ni du bridge |
+| [The Art of Game Design](https://schellgames.com/art-of-game-design) | Boucles de gameplay, motivation, progression, choix significatifs, cohérence des mécaniques, expérience joueur (Jesse Schell, *A Book of Lenses*) | `domains/inventory.md` ; `workflows/construction-development.md` §7 | Utiliser uniquement des informations légalement accessibles ; ne pas reproduire le contenu protégé ; aucune nouvelle mission |
+
+**Acquis REA examinés le 22/12/2026** (commits #38–#42, `origin/main`
+`9eae60d`) : `REA-Game:research/tooling/world-production-pipeline/` (géodonnées
+IGN/LiDAR/BD TOPO, génération procédurale, intégration Godot/Terrain3D, identité
+et migration), `REA-Game:research/tooling/agent-quality-loops-2026/`,
+`REA-Game:research/tooling/ai-production-tools-2026/` et
+`REA-Game:research/tooling/industry-ai-production/` (qualification source,
+Quality Loops, architecture cible, gouvernance et provenance). Ces documents
+sont des qualifications ou des expériences bornées, pas des décisions
+d'adoption ; voir `SOURCE_REGISTRY.md`, `domains/environment.md`, `GAPS.md` et
+`workflows/asset-development.md`.

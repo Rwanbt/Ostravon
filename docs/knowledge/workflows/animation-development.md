@@ -30,6 +30,12 @@ Pour toute mission animation, piochage/hache, transition, masque, couche,
 - Docs locales : Human Rig Factory `README.md`, `04_experiences.md`,
   `05_architecture_et_contrat.md`, `06_procedure_mocap.md`,
   `07_validation_et_recette.md` ; `mining_motion_lab/README.md`.
+- Qualification d'outils 2026 :
+  `REA-Game:research/tooling/ai-production-tools-2026/analysis/03-animation-and-rigging.md`
+  (diagnostic par couches : clip source, retarget/bake, AnimationTree/masques,
+  attache gameplay ; Cascadeur/UniRig/anymove non adoptés) et
+  `REA-Game:research/tooling/agent-quality-loops-2026/` (boucles de qualité,
+  sans adoption). Aucun outil supplémentaire installé.
 - Rappel : aucune REA ne fournit de recette « outil + locomotion » ou de
   masques chiffrés ; les mesures locales sont des `OST-DOC`, pas des faits REA.
 

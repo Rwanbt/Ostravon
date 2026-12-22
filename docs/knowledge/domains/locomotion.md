@@ -179,3 +179,24 @@ d'analyse conceptuelle**, pas comme valeurs à porter.
   (saut, glissade, roulade, vault) la fenêtre de buffer/grâce existante et son
   comportement quand l'action est indisponible ; proposer un tableau de tests
   avant d'ajouter une fenêtre.
+
+## Ressources de principes pour navigation, PNJ et IA (sélection P0 2026-12-22)
+
+Aucun système d'IA ou de navigation complet n'est implémenté dans la V0.2 ; ces
+références servent aux futures expérimentations bornées, après cadrage et
+coordination :
+
+- **[Game AI Pro](https://www.gameaipro.com/)** — chapitres publics (volumes
+  1–3 et Online Edition 2021) : architectures de décision, behavior trees,
+  perception/awareness, sélection de position, pathfinding, mouvements de
+  groupe et coordination d'escouade. Les chapitres sont gratuits à lire mais
+  restent sous copyright (CRC Press/auteurs) : ne pas les redistribuer ni les
+  héberger ; citer les chapitres utiles et n'en retenir que des principes.
+- **[Red Blob Games](https://www.redblobgames.com/)** — A*, flow field,
+  représentation de grilles/graphes, heuristiques et génération de cartes :
+  supports pédagogiques pour comparer les approches avant toute implémentation
+  Godot (Recast/NavigationServer3D reste le socle natif à vérifier).
+- Contraintes : aucun `NavigationAgent3D` dans le code lu, aucune mesure de
+  rebake local ni de coût serveur, aucune adoption d'outil ; respecter les
+  arbitrages réseau et les travaux d'Erwan. Voir `ROUTING_MATRIX.md` ligne
+  Navigation et `GAPS.md`.

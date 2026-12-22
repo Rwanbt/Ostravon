@@ -1,7 +1,7 @@
 # Intégration native OpenCode
 
-État : 2026-12-20 (Knowledge Bridge V0.2). OpenCode installé : **v2.6.6**
-(`opencode-cli.exe --version`, constaté le 20/12/2026). La configuration
+État : 2026-12-22 (Knowledge Bridge V0.2 + exploitation Qwen local). OpenCode installé : **v2.6.6**
+(`opencode-cli.exe --version`, constaté le 20/12/2026, revérifié le 22/12/2026). La configuration
 globale `~/.config/opencode/opencode.json` n'a pas été modifiée par le bridge ;
 aucun serveur MCP, plugin, agent supplémentaire, ni dépendance payante ou base
 vectorielle n'a été ajouté.
@@ -65,6 +65,21 @@ dans `VALIDATION.md` (V0.1) et `VALIDATION_V02.md` (V0.2, cinq exercices).
 OpenCode recharge automatiquement skills/commandes et
 config en cas de changement (un `/reload` force un rechargement complet si
 nécessaire) ; aucun redémarrage n'est requis.
+
+### 2.1 Point d'entrée KB pour une mission code
+
+Le Knowledge Bridge V0.2 est porté par la branche d'intégration (`dev`) et peut
+être lu depuis un worktree KB V0.2 existant, sans changer la branche du
+worktree de développement ni recopier `docs/knowledge/` dans chaque worktree.
+
+1. Identifier la branche et le commit du worktree de développement courant.
+2. Lire `INDEX.md`, puis seulement la ligne utile de `ROUTING_MATRIX.md`, et les
+   fiches/workflows ciblés depuis le worktree KB V0.2 de référence.
+3. Vérifier les sources citées et l'implémentation réelle du worktree de
+   développement ; ne pas confondre l'état du KB avec celui de la branche en
+   cours.
+4. Ne pas créer de copie du KB par worktree ; ce point d'entrée est temporaire
+   et doit rester portable (aucun chemin machine absolu dans le bridge).
 
 ## 3. Vérification de la découverte native
 
@@ -138,3 +153,76 @@ localhost, avec télémétrie coupée.
   `--strict` en revue finale). Il vérifie liens internes, chemins REA-Game,
   commit de référence, fichiers d'intégration requis et absence de chemins
   machine dans le bridge.
+
+## 6. Qwen local à la demande (qualification 2026-12-22)
+
+**Arbitrages Scott du 22/12/2026 (non ratifiés par Erwan à cette date)** :
+OpenCode Go reste le modèle principal ; Qwen local est utilisé à la demande,
+sans démarrage automatique. L'agent natif `explore` est réutilisé ; aucun agent
+Knowledge n'est créé et la création d'un Reviewer dédié est reportée. La
+configuration globale OpenCode n'est pas modifiée ; aucune mesure comparative
+des économies réelles de tokens cloud n'a été établie.
+
+### 6.1 Démarrage et arrêt manuels
+
+Depuis le dossier d'installation locale de Qwen (non versionné, chemins non
+stockés dans le bridge), lancer le script existant sans modifier ses
+paramètres :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start-qwen.ps1
+```
+
+Vérifier ensuite `http://127.0.0.1:8082/v1/models` (modèle `qwen4-35b-a3b`,
+contexte configuré 131072) et sélectionner `local-qwen4/qwen4-35b-a3b`.
+
+Arrêt : `Ctrl+C` dans la fenêtre du script. Depuis une autre fenêtre, identifier
+le PID du processus `llama-server` lancé et arrêter uniquement celui-ci avec
+`Stop-Process -Id <PID>` ; ne pas utiliser `Stop-Process -Name llama-server`,
+qui arrêterait tous les serveurs `llama.cpp` de la machine.
+
+### 6.2 Usages qualifiés et limites
+
+| Usage | Statut | Recours |
+| --- | --- | --- |
+| Exploration du code en lecture seule | **Validé** | Qwen local pour une recherche ciblée et bornée |
+| Recherche documentaire Knowledge Bridge | **Validé** | Qwen local sur un périmètre de fiches/workflows borné |
+| Synthèse technique et brouillon documentaire | **Utilisable sous conditions** | Réponse courte, relecture humaine |
+| Revue de code | **Utilisable sous conditions** | Petit diff fourni, prompt strict, limite de temps, vérification humaine |
+| Modification ciblée sur fixture de test | **Validé** | Fichier isolé + test, diff vérifié ; aucune validation sur une fonctionnalité Godot complexe |
+| Développement complexe / architecture | **Non testé** | Réserver à OpenCode Go |
+
+- **Matériel** : le profil qualifié a consommé environ 7,7 à 8,6 Gio de VRAM en
+  plus de la base observée du bureau et des autres applications (~1,8 Gio),
+  soit une consommation GPU totale observée d'environ 9,5 à 10,4 Gio sur une
+  carte de 12 Gio ; mémoire hôte du serveur `llama-server` ~18 à 20 Gio. Ne pas
+  lancer Qwen en parallèle de ComfyUI ou d'un rendu Blender lourd ; un seul
+  moteur lourd à la fois.
+- **Contexte** : la fenêtre configurée est de 131 072 tokens et le serveur
+  démarre avec `-c 131072` (`n_ctx=131072`) ; la campagne du 22/12 n'a sollicité
+  que des contextes réels d'environ 9 000 à 20 000 tokens. L'usage effectif de
+  la fenêtre complète de 131k n'est pas requalifié par cette campagne ; les
+  mesures historiques du 06/12 restent la référence.
+- **Performance et dérive** : sur les contextes réels testés, le prefill observé
+  est d'environ 140 à 220 tok/s et la génération de 30 à 45 tok/s avec des
+  chutes ponctuelles ; un premier tour peut dépasser une minute. Un essai de
+  revue non borné a dépassé 540 s et a continué en arrière-plan après arrêt du
+  client : borner la mission, limiter les outils et la longueur de réponse,
+  surveiller et arrêter le serveur ou la session en cas de dérive.
+- **Repli** : si le serveur est arrêté, saturé ou hors périmètre, utiliser
+  OpenCode Go (ou le modèle parent) ; ne pas adresser une délégation à
+  `local-qwen4` lorsqu'il est indisponible.
+
+### 6.3 Délégation ponctuelle à `explore` avec Qwen local
+
+Depuis une session principale OpenCode Go, appeler l'outil natif `subagent`
+avec `agent = explore` et `model = local-qwen4/qwen4-35b-a3b`, pour une mission
+de lecture seule bornée. Aucune configuration supplémentaire n'est nécessaire
+pour cette délégation ponctuelle : le modèle effectivement utilisé est celui de
+la session enfant. Une affectation par défaut de l'agent `explore` à Qwen
+nécessiterait une modification de configuration d'agent, non appliquée.
+
+La session principale conserve son propre coût d'orchestration en tokens cloud
+lorsqu'elle délègue ; l'exécution du sous-agent local n'appelle pas de modèle
+cloud. Aucune économie chiffrée de quota ou de tokens ne doit être annoncée
+avant mesure dédiée.

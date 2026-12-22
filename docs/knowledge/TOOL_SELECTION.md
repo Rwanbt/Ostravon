@@ -109,6 +109,16 @@ Avant tout essai ou import, consulter `PROVENANCE_REGISTRY.md` et :
 
 ### 4.3 Matériau procédural (essai Material Maker, pipeline matériaux existant)
 
+Source officielle : https://www.materialmaker.org/ (consultée le 22/12/2026 :
+graphes nodaux, 200+ nœuds, export PBR Godot/Unity/Unreal, bibliothèque
+communautaire). Complémentarité : Material Maker produit des matériaux
+procéduraux ; Blender reste l'outil de géométrie/UV/export headless et ComfyUI
+la chaîne de concepts/génération d'images ou de 3D. Ne pas installer ni adopter
+généralement : statut **EXPÉRIMENTATION CIBLÉE** (KB-16), licence MIT 1.8 à
+vérifier avant usage. Pour des valeurs PBR de référence (réflectance,
+métaux/diélectriques), consulter https://physicallybased.info/ comme point de
+départ/validation, jamais comme direction artistique.
+
 1. Nommer le matériau manquant (ex. sol forestier humide/sec) et le comparer
    au matériau/aux cartes CC0 actuels et aux travaux matériaux existants.
 2. Créer un graphe `.ptex` paramétrable, l'exporter GUI **et** CLI

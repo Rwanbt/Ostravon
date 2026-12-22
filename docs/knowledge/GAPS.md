@@ -195,3 +195,27 @@ elle reste `REA-UNKNOWN` ou `OST-UNKNOWN` jusqu'à preuve.
   navigation ou les effets ; les mesures existantes sont ponctuelles.
 - **Validation runtime** : les cinq exercices V0.2 sont documentaires ; aucun
   test Godot n'a été relancé pour cette consolidation.
+
+## 7. Mise à jour consolidation opérationnelle 2026-12-22
+
+Cette section actualise les lacunes confirmées après examen des ressources P0
+et des commits REA #38–#42. Une ressource ou un lien ne résout pas une lacune
+par sa seule présence ; les statuts ci-dessous distinguent ce qui est
+partiellement outillé de ce qui reste non validé.
+
+| Lacune confirmée | État au 2026-12-22 | Ressource / preuve | Reste à faire |
+| --- | --- | --- | --- |
+| Anatomie et proportions des personnages | **Ouverte** | Aucune des 11 ressources P0 ne traite l'anatomie ; `domains/character-rigging.md` cite seulement `human_foundation.glb` (294 morphs/155 paramètres anatomiques) et des docs privés du Vault non recopiés | Définir un référentiel anatomique/proportions validé et des critères observables ; ne pas inventer de proportions |
+| Character model sheets | **Ouverte** | Aucune model sheet indexée dans REA-Game/KB ; Noclip sert l'observation d'environnements, pas de feuilles de personnage | Produire/valider des planches de référence originales ou légalement utilisables |
+| Qualification des outils d'animation | **Partiellement documentée** | `REA-Game:research/tooling/ai-production-tools-2026/analysis/03-animation-and-rigging.md` et `research/tooling/agent-quality-loops-2026/` existent (revue source, sans test runtime) ; Action Forge/Mesh2Motion restent non validés | Cadrage et tests bornés ; licences ; décision humaine |
+| Données altimétriques IGN | **Partiellement réduite** | `REA-Game:research/tooling/world-production-pipeline/analysis/03-geographic-data.md` documente IGN LiDAR HD MNT 50 cm, RGE ALTI 1 m, BD TOPO/ORTHO/Forêt, OCS GE, OSM, Copernicus GLO-30, licences/attribution et flux relief→Godot ; documenté dans `domains/environment.md` | Acquérir un jeu de données réel pour le territoire du jeu, vérifier attribution et licence, mesurer le pipeline ; aucune validation projet |
+| Level design | **Partiellement réduite** | The Level Design Book (process/blockout/studies ; CC BY-NC-SA 4.0) et Noclip fournissent des principes/références ; aucun level design Ostravon validé | Définir une zone jouable et un protocole de blockout/recette humaine |
+| Composition du monde | **Partiellement réduite** | The Level Design Book, Noclip, Red Blob Games et `REA-Game:research/tooling/world-production-pipeline/` (génération procédurale, intégration Godot, limites sans benchmark) | Formaliser une composition de monde testable ; mesurer densité/streaming/perf |
+| Architecture Godot | **Ouverte** | Game Programming Patterns fournit des principes généraux ; recommandations à rattacher à **OST-TECH-08** (backlog Ostravon, non instruit ici) ; aucun état d'architecture central dans le KB | Décision humaine et cadrage OST-TECH-08 ; aucune refonte dans cette mission |
+| Quality Loops | **Partiellement réduite** | `REA-Game:research/tooling/agent-quality-loops-2026/` (dont expérience aveugle), `ai-production-tools-2026/analysis/01-quality-loops-and-testing.md`, `10-target-architecture.md`, `12-backlog.md`, `industry-ai-production/` ; travail local `_worktrees/ost-qualif-kb` non fusionné | Choisir un mécanisme minimal, le tester sur une tâche réelle et une recette humaine ; aucune adoption automatique |
+| Dette technique | **Ouverte** | Aucun registre de dette ni référence REA/KB dédiée ; principes Game Programming Patterns seulement | Définir un inventaire/mesure et un arbitrage ; hors périmètre de cette campagne |
+| Organisation des agents | **Partiellement réduite** | `OPENCODE_INTEGRATION.md` documente Qwen local/explore/absence de nouvel agent ; `OPENCODE_SKILLS.md` et `MAINTENANCE.md` encadrent skills/outillage ; REA quality loops qualifie des boucles d'agents sans adoption | Rôles/relecture/autonomie à valider avec Scott/Erwan ; aucun nouvel agent créé |
+
+**Principe** : les nouvelles ressources et références ci-dessus ne créent pas
+de mission automatique. Les décisions d'adoption, licences et intégrations
+restent humaines (Scott/Erwan selon leurs responsabilités).

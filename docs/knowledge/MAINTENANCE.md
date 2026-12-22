@@ -76,9 +76,21 @@ en entretien, sans dupliquer les trois sources de vérité.
   pas de serveur, pas de base vectorielle, pas de dépendance payante. Le
   contrôle est déclenché à la demande ou avant une revue/commit.
 
+## 4 bis. Principes de documentation (Diátaxis)
+
+Diátaxis (https://diataxis.fr/, consulté le 22/12/2026) distingue tutoriels
+(apprentissage), guides pratiques (objectif), références (information) et
+explications (compréhension). Appliquer ces principes progressivement aux
+nouveaux ajouts du Knowledge Bridge et aux procédures existantes, sans
+restructurer le Vault ni le bridge. Une fiche domaine reste une synthèse
+opérationnelle ; un workflow est un guide pratique ; un registre est une
+référence. Éviter de dupliquer une même instruction entre plusieurs fiches et
+renvoyer vers la source propriétaire. Ne recopier aucun texte protégé.
+
 ## 5. Journal de maintenance
 
 | Date | Périmètre | Contrôle | Commit de référence Ostravon / REA-Game | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | Création V0.1 + validation finale | `tools/check_knowledge_bridge.py --strict` (voir `OPERATIONAL_VALIDATION_V01.md`) | Ostravon `docs/knowledge-bridge-v01` / REA-Game `b6cf471` | Contrôles confidentialité, portabilité, découverte skill/commande et 3 scénarios opérationnels |
 | 2026-12-20 | Consolidation V0.2 : GRB-002, OST-TECH-01, registres et 5 exercices | `tools/check_knowledge_bridge.py --rea-root <REA-Game> --strict` (voir `VALIDATION_V02.md`) | Ostravon `docs/knowledge-bridge-v02` / REA-Game `4aa0f48` | 7 nouveaux documents, registre de provenance JSON, matrice de routage, mise à jour OpenCode v2.6.6 ; validation documentaire uniquement |
+| 2026-12-22 | Consolidation opérationnelle V0.2 : documentation Qwen, workflow asset/baseline, 11 ressources P0, examen REA #38–#42, GAPS | `python tools/check_knowledge_bridge.py --rea-root <REA-Game>` et `--strict` : OK (0 erreur, 0 avertissement) | Ostravon `origin/dev` `1cf2050` (KB V0.2, arbre `971ebf0`) / REA-Game `9eae60d` | Sources P0 vérifiées le 22/12 ; FP-02.2 laissé hors V0.2 en attente de recette humaine ; validation documentaire uniquement |
