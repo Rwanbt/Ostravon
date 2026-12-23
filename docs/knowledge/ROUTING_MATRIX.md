@@ -61,27 +61,32 @@ outils et licences, et REA-Game les sources originales.
 - Ce document est un plan de chargement documentaire : il n'autorise aucune
   installation, aucun téléchargement, aucune modification du runtime.
 
-## 5. Ressources de principes et références P0 (sélection Scott, 2026-12-22)
+## 5. Routage des ressources de principes P0
 
-Ces ressources sont des **principes ou références d'observation**, pas des
-outils logiciels : ne pas les inscrire dans `TECHNOLOGY_REGISTRY.md` ou
-`TOOL_SELECTION.md` comme outils. Material Maker reste le seul logiciel de cette
-sélection déjà suivi en expérimentation ciblée. Ne jamais recopier le contenu
-protégé ; conserver les liens et la provenance.
+Le catalogue des onze références techniques est centralisé dans REA-Game
+(`REA-Game:research/README.md`, section « General development references »).
+La [proposition de catalogue au commit c70e162](https://github.com/Rwanbt/REA-Game/blob/c70e1626ca353bfd4048016d31f49b62cf0e3053/research/README.md#general-development-references)
+est soumise à revue dans [REA-Game PR #43](https://github.com/Rwanbt/REA-Game/pull/43).
+La référence `origin/main` du registre reste celle effectivement auditée tant
+que cette PR n'est pas fusionnée ; après fusion, actualiser la référence et
+rejouer le contrôle strict avant intégration du bridge.
 
-| Ressource | Apport pour Ostravon | Rattachement | Limites / conditions |
-| --- | --- | --- | --- |
-| [The Level Design Book](https://book.leveldesignbook.com/) | Composition du monde, points d'intérêt, lisibilité spatiale, circulation, exploration, blockout, espaces de combat (`process/overview`, `studies/overview`) | `domains/environment.md` ; préparation des missions World Factory / level design | CC BY-NC-SA 4.0 pour le texte non attribué, attribution et lien requis ; livre en chantier ; aucune copie de texte |
-| [Noclip.website](https://noclip.website/) | Observation d'environnements, composition, proportions, placement, organisation visuelle des niveaux | `domains/environment.md` ; `workflows/asset-development.md` §7 | Musée numérique d'observation, pas une bibliothèque d'assets ; pas d'extraction/réutilisation ; vérifier les droits |
-| [Physically Based](https://physicallybased.info/) | Valeurs physiques de référence (réflectance, métaux/diélectriques, sources lumineuses, caméras) pour cohérence PBR dans Godot | `workflows/asset-development.md` §7 ; pipeline matériaux | Valeurs de départ/validation, pas une direction artistique ; vérifier provenance/licence avant reprise en masse |
-| [Material Maker](https://www.materialmaker.org/) | Création procédurale de matériaux PBR (nœuds, variations de surfaces, export Godot/Unity/Unreal ; bois, pierre, métal, béton, industriel) | `TECHNOLOGY_REGISTRY.md`, `TOOL_SELECTION.md` §4.3, `workflows/asset-development.md` §7, KB-16 | Expérimentation ciblée (1.8, MIT à vérifier avant usage) ; non installé/adopté ; complément de Blender (géométrie/UV/export) et ComfyUI (concepts/génération), sans remplacer le pipeline existant |
-| [Game UI Database](https://www.gameuidatabase.com/) | Principes de lisibilité, hiérarchie et ergonomie pour inventaire, HUD, interfaces de construction, menus radiaux | `domains/inventory.md` ; `workflows/construction-development.md` §7 | Consultation humaine uniquement ; le site interdit explicitement l'IA générative/ML/crypto ; ne pas reproduire les interfaces ni ingérer automatiquement les captures |
-| [Game Programming Patterns](https://gameprogrammingpatterns.com/contents.html) | Architecture logicielle/maintenabilité : état, composants, observer, command, type object, spatial partition, etc. | `GAPS.md` § Architecture Godot ; recommandations à rattacher à **OST-TECH-08** (backlog, non instruit ici) | Principes uniquement ; privilégier les mécanismes natifs Godot ; aucune refonte architecturale ni copie de code |
-| [Game AI Pro](https://www.gameaipro.com/) | Comportements PNJ/créatures, perception, navigation, décision, comportements de groupe | `domains/locomotion.md` ; ligne Navigation de cette matrice | Chapitres publics sous copyright (CRC Press/auteurs), liens et principes seulement ; aucun système IA à implémenter dans cette mission |
-| [Gaffer On Games](https://gafferongames.com/) | Architecture multijoueur : UDP/TCP, fiabilité/ordre, snapshots, interpolation, prédiction/réconciliation, déterminisme | `domains/networking.md` | Principes et questions de protocole ; respecter les décisions réseau existantes et les responsabilités d'Erwan ; aucun changement réseau |
-| [Red Blob Games](https://www.redblobgames.com/) | Génération procédurale, navigation, graphes, pathfinding, bruit, grilles, représentation spatiale, territoires | `domains/environment.md`, `domains/locomotion.md` | Explications pédagogiques ; exemples de code MIT/Apache ; aucune intégration Godot/performance validée ici |
-| [Diátaxis](https://diataxis.fr/) | Organisation documentaire : tutoriels, guides pratiques, références, explications ; réduction des répétitions | `MAINTENANCE.md` § Principes de documentation | Application progressive aux nouveaux ajouts ; aucune restructuration intégrale du Vault ni du bridge |
-| [The Art of Game Design](https://schellgames.com/art-of-game-design) | Boucles de gameplay, motivation, progression, choix significatifs, cohérence des mécaniques, expérience joueur (Jesse Schell, *A Book of Lenses*) | `domains/inventory.md` ; `workflows/construction-development.md` §7 | Utiliser uniquement des informations légalement accessibles ; ne pas reproduire le contenu protégé ; aucune nouvelle mission |
+| Besoin dans Ostravon | Références à sélectionner dans REA | Destination opérationnelle |
+| --- | --- | --- |
+| Composition du monde, circulation et exploration | The Level Design Book, Noclip.website, Red Blob Games | `domains/environment.md` ; World Factory |
+| Matériaux et cohérence visuelle | Physically Based, Material Maker (qualification existante) | `workflows/asset-development.md` §7 ; `TECHNOLOGY_REGISTRY.md` / `TOOL_SELECTION.md` §4.3 pour Material Maker uniquement |
+| Inventaire, HUD, construction et boucle de jeu | Game UI Database, The Art of Game Design | `domains/inventory.md` ; `workflows/construction-development.md` §7 |
+| Architecture et maintenabilité | Game Programming Patterns | `GAPS.md` ; candidat OST-TECH-08, sans mission ni refonte autorisée |
+| Navigation et PNJ | Game AI Pro, Red Blob Games | `domains/locomotion.md` ; ligne Navigation |
+| Réseau | Gaffer On Games | `domains/networking.md` ; respecter les responsabilités et contrats existants |
+| Maintenance documentaire | Diátaxis | `MAINTENANCE.md` |
+
+Ne pas dupliquer le catalogue dans le bridge ni enregistrer les sites
+documentaires comme logiciels. Les contraintes de provenance restent
+applicables : aucune extraction d'assets depuis Noclip, consultation humaine
+uniquement de Game UI Database (pas d'ingestion automatique ni d'usage IA/ML),
+aucune copie de contenu protégé ou adoption implicite d'outil. Les autres
+conditions d'utilisation sont à vérifier auprès des sources avant réemploi.
 
 **Acquis REA examinés le 22/12/2026** (commits #38–#42, `origin/main`
 `9eae60d`) : `REA-Game:research/tooling/world-production-pipeline/` (géodonnées
