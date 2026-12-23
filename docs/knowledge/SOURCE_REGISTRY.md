@@ -9,9 +9,13 @@ Ostravon. Aucune source REA n'a été modifiée par le bridge.
 
 | Élément | Valeur constatée |
 | --- | --- |
-| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `4aa0f48471a6d5106b43a27ca673f8aa5a2b0bc2` (2026-12-20) |
+| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `8445a57211808614afaa0e4d26de5b4d719df249` (2026-12-21) |
 | PR #36 (GRB-002) | Fusionnée le 2026-12-20 (`1c4bba3`) : dossiers Ghost Recon Breakpoint GRB-001/GRB-002, Wildlands et synthèse open-world ; 83 fichiers, 10 022 ajouts. |
 | PR #37 (OST-TECH-01) | **Fusionnée en squash** le 2026-12-20 (`4aa0f48`) : dossier `research/tooling/technology-ecosystem-2026/` (26 entrées, audit natif Godot 4.7.2/4.8, licences/sécurité, protocoles) et lien dans `research/README.md`. |
+| PR #38 (Quality Loop) | **Fusionnée en squash** le 2026-12-21 (`46467bd`) : `research/tooling/agent-quality-loops-2026/` (Dream Loop amont et fork `kvnloo`, Godot Agent Kit, GodotMaker ; ponts d'observation, critère/arrêt, gates, limites, licences). |
+| PR #39 (outils IA) | **Fusionnée en squash** le 2026-12-21 (`3cc1d8d`) : `research/tooling/ai-production-tools-2026/` (21 outils/candidats, licences, coûts, architecture cible, protocoles P1-P6). |
+| PR #40 (IA industrielle) | **Fusionnée en squash** le 2026-12-21 (`38db653`) : `research/tooling/industry-ai-production/` (inZOI/KRAFTON, Mockingbird, gouvernance des assets, Embark audio, PUBG Ally/NVIDIA ACE, dialogues dynamiques, règles Steam, provenance). |
+| PR #41 (production du monde) | **Fusionnée en squash** le 2026-12-21 (`8445a57`) : `research/tooling/world-production-pipeline/` (outils, géodonnées, licences, Terrain3D, workflows A/B/C, sondes exécutées, identités). |
 | Volume audité | 1 505 fichiers suivis, dont **1 412 fichiers texte/données suivis** (Markdown/JSON/JSONL/TXT/YAML/CSV) = 33 884 005 octets, soit ~8,47 M de tokens estimés (÷4). Le reste = scripts, tests, templates, bundles gzip. |
 | Dossiers binaires (`games/`) | **23** jeux, dont Albion Online, Apex Legends, ARC Raiders, Assetto Corsa Rally, Bodycam, Death Stranding 2, Delta Force, Delta Force Mobile, Farlight 84, GTA V Enhanced, inZOI, Mirror's Edge, MotoGP 25, Rainbow Six Siege, Road to Vostok Demo, ROB RUN, Rogue Company, Satisfactory, Sons of the Forest, The Finals, Titanfall 2, Valheim. |
 | Références distantes (`research/reference-games/`) | **94** dossiers (source-first, documentation publique ou outillage), dont Ghost Recon Breakpoint, Ghost Recon Wildlands et `technology-ecosystem-2026`. |

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ostravon.local/schemas/provenance-v3.schema.json",
+  "title": "Asset provenance manifest v3 (backward-compatible extension of Asset Factory provenance.json v1/v2)",
+  "type": "object",
+  "required": ["schema_version", "asset_id"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 3},
+    "asset_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "default": "unknown"},
+    "category": {"enum": ["mesh", "texture", "material", "animation", "rig", "audio_voice", "audio_sfx", "music", "text", "localization", "store_art", "video", "other", "unknown"]},
+    "template": {"type": "string"},
+    "installation": {"type": "object"},
+    "duration_seconds": {"type": "object"},
+    "sha256": {"type": "object"},
+    "provenance": {
+      "type": "object",
+      "required": ["origin", "tool", "models", "licence", "maturity", "validations", "disclosure", "placeholder", "history", "unknowns"],
+      "properties": {
+        "origin": {"enum": ["human_original", "human_with_ai_assist", "ai_generated_human_edited", "ai_generated", "licensed_third_party", "mixed", "unknown"]},
+        "tool": {
+          "type": "object",
+          "required": ["id", "version", "workflow_ref", "workflow_sha256"],
+          "properties": {
+            "id": {"type": "string"},
+            "version": {"type": ["string", "null"]},
+            "workflow_ref": {"type": ["string", "null"]},
+            "workflow_sha256": {"type": ["string", "null"]}
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "version", "role", "licence_ref"],
+            "properties": {
+              "id": {"type": "string"},
+              "version": {"type": ["string", "null"]},
+              "role": {"type": ["string", "null"]},
+              "licence_ref": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "licence": {
+          "type": "object",
+          "required": ["status", "refs", "notes"],
+          "properties": {
+            "status": {"enum": ["compatible", "attribution_required", "to_verify", "experimental_only", "incompatible", "insufficient", "unknown"]},
+            "refs": {"type": "array", "items": {"type": "string"}},
+            "notes": {"type": ["string", "null"]}
+          }
+        },
+        "inputs": {"type": "array", "items": {"type": "object", "required": ["kind", "ref", "sha256"], "properties": {"kind": {"type": "string"}, "ref": {"type": ["string", "null"]}, "sha256": {"type": ["string", "null"]}}}},
+        "human_modifications": {"type": "array", "items": {"type": "object", "required": ["actor", "date", "description"], "properties": {"actor": {"type": "string"}, "date": {"type": "string"}, "description": {"type": "string"}, "before_sha256": {"type": ["string", "null"]}, "after_sha256": {"type": ["string", "null"]}}}},
+        "maturity": {"enum": ["unclassified", "L0", "L1", "L2", "L3", "L4", "L5"]},
+        "validations": {
+          "type": "object",
+          "required": ["technical", "artistic", "in_game", "publication"],
+          "properties": {
+            "technical": {"$ref": "#/$defs/validation"},
+            "artistic": {"$ref": "#/$defs/validation"},
+            "in_game": {"$ref": "#/$defs/validation"},
+            "publication": {
+              "type": "object",
+              "required": ["status", "scope", "by", "date", "conditions"],
+              "properties": {
+                "status": {"enum": ["unknown", "pending", "none", "authorized", "refused", "pass", "fail", "approved", "rejected"]},
+                "scope": {"type": "array", "items": {"enum": ["local_experiment", "dev_build", "fp_internal", "external_publication", "store", "marketing"]}},
+                "by": {"type": ["string", "null"]},
+                "date": {"type": ["string", "null"]},
+                "conditions": {"type": ["string", "null"]}
+              }
+            }
+          }
+        },
+        "disclosure": {
+          "type": "object",
+          "required": ["bucket", "note", "guardrails_ref"],
+          "properties": {
+            "bucket": {"enum": ["unknown", "none", "pre_generated", "live_generated", "marketing"]},
+            "note": {"type": ["string", "null"]},
+            "guardrails_ref": {"type": ["string", "null"]}
+          }
+        },
+        "placeholder": {
+          "type": "object",
+          "required": ["is_placeholder", "authorized_for"],
+          "properties": {
+            "is_placeholder": {"type": ["boolean", "null"]},
+            "authorized_for": {"type": "array", "items": {"enum": ["local_experiment", "dev_build", "fp_internal", "external_publication"]}}
+          }
+        },
+        "voice_rights": {
+          "type": ["object", "null"],
+          "properties": {
+            "voice_id": {"type": ["string", "null"]},
+            "source": {"enum": ["actor_contract", "stock_licence", "unknown", null]},
+            "contract_ref": {"type": ["string", "null"]},
+            "tts_allowed": {"type": ["boolean", "null"]},
+            "scope": {"type": ["string", "null"]},
+            "expiry": {"type": ["string", "null"]},
+            "consent_status": {"type": ["string", "null"]}
+          }
+        },
+        "history": {"type": "array", "items": {"type": "object", "required": ["date", "actor", "event"], "properties": {"date": {"type": "string"}, "actor": {"type": "string"}, "event": {"type": "string"}, "from": {"type": ["string", "integer", "null"]}, "to": {"type": ["string", "integer", "null"]}, "note": {"type": ["string", "null"]}}}},
+        "unknowns": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "validation": {
+      "type": "object",
+      "required": ["status", "by", "date", "ref", "notes"],
+      "properties": {
+        "status": {"enum": ["unknown", "pending", "pass", "fail", "approved", "rejected"]},
+        "by": {"type": ["string", "null"]},
+        "date": {"type": ["string", "null"]},
+        "ref": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"schema_version": {"const": 2}}}, "then": {"required": ["asset_id", "sha256"]}},
+    {"if": {"properties": {"schema_version": {"const": 1}}}, "then": {"required": ["asset_id"]}}
+  ]
+}

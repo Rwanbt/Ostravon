@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "asset_id": "sample-industrial-axe",
+  "template": "TRELLIS.2 Preview 512 with Z-Image-Turbo and BiRefNet",
+  "installation": {
+    "note": "local paths omitted in fixture"
+  },
+  "duration_seconds": {
+    "image": 24.68,
+    "trellis": 33.09
+  },
+  "sha256": {
+    "model.glb": "0000000000000000000000000000000000000000000000000000000000000000",
+    "validation.json": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "version": "unknown",
+  "provenance": {
+    "origin": "unknown",
+    "tool": {
+      "id": "unknown",
+      "version": null,
+      "workflow_ref": null,
+      "workflow_sha256": null
+    },
+    "models": [],
+    "licence": {
+      "status": "unknown",
+      "refs": [],
+      "notes": null
+    },
+    "inputs": [],
+    "human_modifications": [],
+    "maturity": "unclassified",
+    "validations": {
+      "technical": {
+        "status": "unknown",
+        "by": null,
+        "date": null,
+        "ref": null,
+        "notes": null
+      },
+      "artistic": {
+        "status": "unknown",
+        "by": null,
+        "date": null,
+        "ref": null,
+        "notes": null
+      },
+      "in_game": {
+        "status": "unknown",
+        "by": null,
+        "date": null,
+        "ref": null,
+        "notes": null
+      },
+      "publication": {
+        "status": "unknown",
+        "scope": [],
+        "by": null,
+        "date": null,
+        "conditions": null
+      }
+    },
+    "disclosure": {
+      "bucket": "unknown",
+      "note": null,
+      "guardrails_ref": null
+    },
+    "placeholder": {
+      "is_placeholder": null,
+      "authorized_for": []
+    },
+    "voice_rights": null,
+    "history": [
+      {
+        "date": "2026-12-21",
+        "actor": "migration-tool",
+        "event": "migrated_v2_to_v3",
+        "from": "schema_version=2",
+        "to": "schema_version=3",
+        "note": "top-level v2 fields preserved; unknown provenance fields left unknown"
+      }
+    ],
+    "unknowns": [
+      "origin",
+      "tool.id",
+      "tool.version",
+      "models",
+      "licence.status",
+      "human_modifications",
+      "maturity",
+      "validations.technical",
+      "validations.artistic",
+      "validations.in_game",
+      "validations.publication",
+      "disclosure.bucket",
+      "placeholder.is_placeholder"
+    ]
+  }
+}
