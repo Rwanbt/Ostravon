@@ -90,3 +90,16 @@ Statuts autorisés :
   source officielle plutôt qu'un résumé secondaire.
 - Ne jamais conclure « interdit » ou « libre » sans source explicite et ne jamais
   supprimer un asset existant sur une simple inférence.
+
+## 6. Ajouts du 21/12/2026 (qualification)
+
+| Composant | Statut | Point clé |
+| --- | --- | --- |
+| godot-cli 0.32.0 | Compatible selon les informations vérifiées | MIT ; CLI isolée, pilote P1/P2, `--no-prepare-save`, pas de MCP |
+| Blender Agent Skills 2.1.1 | Compatible selon les informations vérifiées | MIT ; `qa_check` / `check_export` ciblés sur copies, pas d'import global |
+| Blender Game Skills | Compatible selon les informations vérifiées | MIT ; veille, non testé dans le pilote |
+| NVIDIA Audio2Face-3D | À vérifier | SDK MIT, poids NVIDIA Open Model, Audio2Emotion lié à Audio2Face, pas de plugin Godot |
+| NVIDIA Parakeet v2/v3 | Attribution nécessaire | Poids CC-BY-4.0 ; variantes récentes NVIDIA Open Model License |
+| NobodyWho | À vérifier | EUPL-1.2, Godot 4.6+, modèle GGUF hors `.pck`, non installé |
+
+Détail des essais : [`QUALIFICATION_2026-12-21.md`](QUALIFICATION_2026-12-21.md).

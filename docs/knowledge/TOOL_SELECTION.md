@@ -159,6 +159,17 @@ départ/validation, jamais comme direction artistique.
 - **Voxel** : backlog long terme ; aucun build Godot custom ni GDExtension voxel
   sans besoin confirmé.
 
+### 4.6 Outils et contrôles qualifiés (adoptés le 21/12/2026)
+
+- **godot-cli 0.32.0 (MIT, pin `dd800c6e`)** — **adopté pour les vérifications ciblées** (CLI uniquement, aucun MCP, installation isolée réversible dans l'outillage local hors dépôt, non imposé à toutes les missions).
+  - Autorisé : `project run --frames --key --read/--expect` (vérifications ciblées en jeu, assertions d'interfaces, non-régression : médiane −34 % de tokens vs test GDScript temporaire), `scene validate` / `project validate`, lecture structurée lorsque pertinente.
+  - Édition ponctuelle : **conserver l'édition textuelle** (godot-cli plus coûteux en tokens, aucun gain démontré). Toujours `--no-prepare-save` et relecture du diff (sinon ajout de `unique_id` sur tous les nœuds : 33 lignes modifiées au lieu d'une).
+  - Limites : outil jeune, Windows hors matrice round-trip amont, MCP non testé, pas d'intégration CI sans revue spécifique.
+- **Blender QA — Blender Agent Skills 2.1.1 (MIT, pin `164b01d0`)** — **adopté** comme contrôles ciblés non bloquants intégrés à l'Asset Factory : `qa_check` + `check_export` vendorisés (`pipeline/vendor/blender_agent_skills/`, licence et notice conservées), adaptateur `pipeline/blender_qa.py`, commande `factory.py qa <production> --output <json>` (lecture seule), rapport `qa/blender_qa.json` pour tout nouvel asset (`--no-qa` pour l'omettre). Aucun asset réparé ou modifié ; les 26 autres skills ne sont pas importés.
+  - Limites observées : coques ouvertes non rejetées automatiquement (lire `boundary_edges`/`islands`), faux positifs sur maillages FPS/couches superposés, UV multiples et pièces sans UV, contrôles d'animation par frames non qualifiés, géométrie ouverte parfois intentionnelle.
+- **Quality Loop 0.2** — garde-fous déterministes ajoutés à l'implémentation existante (`tools/blender_qualification/ost_tech_04/quality_loop_gate.py` + contrat) : critères avant intervention, preuve initiale, préfiltre zéro token, avant/après, non-régression, candidats identiques, budget, arrêt après 2 échecs, Godot `--check-only` sans modification de script pendant les tests, critique IA facultative et bornée, validation humaine distincte. Différence visuelle ≠ amélioration.
+- **Veille (aucune installation, aucune nouvelle expérimentation)** : NVIDIA Audio2Face-3D, Parakeet, NobodyWho, Audio Studio MCP, Blender Game Skills, Aura Autopilot, Godogen, Dream Loop, HumainRig. Voir `REA-Game:research/tooling/industry-ai-production/` et `REA-Game:research/tooling/ai-production-tools-2026/`.
+
 ## 5. Contrats de sortie et critères de qualité
 
 Tout livrable d'essai doit fournir :
