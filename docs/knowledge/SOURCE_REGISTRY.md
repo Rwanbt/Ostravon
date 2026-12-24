@@ -1,15 +1,17 @@
 # Source registry — versions, branches et périmètre
 
 État de l'audit initial : **2026-12-18** ; mise à jour Knowledge Bridge V0.2 :
-**2026-12-20**. Les chemins `REA-Game:<chemin>` désignent la racine du dépôt
-REA-Game ; les chemins entre backticks sans préfixe désignent le dépôt
-Ostravon. Aucune source REA n'a été modifiée par le bridge.
+**2026-12-20** ; ajout TreeGen Studio : **2026-12-24**. Les chemins
+`REA-Game:<chemin>` désignent la racine du dépôt REA-Game ; les chemins entre
+backticks sans préfixe désignent le dépôt Ostravon. Aucune source REA n'a été
+modifiée par le bridge.
 
 ## 1. REA-Game (source de vérité technique)
 
 | Élément | Valeur constatée |
 | --- | --- |
-| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `8445a57211808614afaa0e4d26de5b4d719df249` (2026-12-21) |
+| Dépôt | `Rwanbt/REA-Game`, branche `main` locale et `origin/main` = `9eae60d9c281de48102be69c9db3dc8dc1b7d503` (2026-12-24) |
+| TreeGen Studio (outillage, 2026-12-24) | Branche `research/treegen-studio-2026` (`2c74480`, poussée, **pas encore fusionnée dans `main`**) : `research/tooling/treegen-studio-2026/` (`README.md`, `sources.md`, `registry.json`, `state.md`, `analysis/01-source-and-licence.md`, `analysis/02-automation-and-engines.md`, fiche agent `tools/treegen-studio.md`), entrée `proc-three-tree` dans `research/license-registry.json` et lien dans `research/tooling/README.md`. Source étudiée : `v2.24.0`, commit `ffd1b960b3c9f81afe7bac006042e3b5f5ddf658`, lue sans clone ni exécution. |
 | PR #36 (GRB-002) | Fusionnée le 2026-12-20 (`1c4bba3`) : dossiers Ghost Recon Breakpoint GRB-001/GRB-002, Wildlands et synthèse open-world ; 83 fichiers, 10 022 ajouts. |
 | PR #37 (OST-TECH-01) | **Fusionnée en squash** le 2026-12-20 (`4aa0f48`) : dossier `research/tooling/technology-ecosystem-2026/` (26 entrées, audit natif Godot 4.7.2/4.8, licences/sécurité, protocoles) et lien dans `research/README.md`. |
 | PR #38 (Quality Loop) | **Fusionnée en squash** le 2026-12-21 (`46467bd`) : `research/tooling/agent-quality-loops-2026/` (Dream Loop amont et fork `kvnloo`, Godot Agent Kit, GodotMaker ; ponts d'observation, critère/arrêt, gates, limites, licences). |

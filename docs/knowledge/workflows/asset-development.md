@@ -72,6 +72,17 @@ futures.
 - Outils autorisés/licences : consigner versions, commandes, paramètres,
   empreintes SHA-256 des entrées/sorties. Ne pas utiliser d'outil payant ou non
   licencié sans décision.
+- **Génération végétale TreeGen Studio (qualification 2026-12-24, non
+  exécutée)** : outil décoratif en GO conditionnel, intégration Ostravon et
+  arbres exploitables en HOLD ; aucun laboratoire créé. Pour un test, partir
+  de `REA-Game:research/tooling/treegen-studio-2026/README.md` et de la fiche
+  agent `REA-Game:research/tooling/treegen-studio-2026/tools/treegen-studio.md`
+  (pont loopback, requêtes vérifiées dans le code source). Un export
+  `.treegen` fournit `bark`/`leaf`/`cut` et des capsules, jamais le contrat
+  `tree-v1` (deux GLB `intact`/`falling`, anneaux/secteurs) : la conversion
+  `tree-v1` est un sujet distinct et son échec ne rejette pas la végétation
+  décorative. Revue visuelle humaine obligatoire ; vérifier Godot 4.7.2 et
+  Blender 5.3 (testés en amont sur 4.8 et 5.2.1 seulement).
 - Vérifier l'import Godot (scène/GLB, matériaux, collisions, LOD, sockets),
   l'absence de chemins absolus, les métadonnées `.uid`/`.import` suivies et
   `.godot/` ignoré.

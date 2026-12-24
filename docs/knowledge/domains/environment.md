@@ -43,6 +43,28 @@
   (placement écologique et croissance différée), `remote-streaming-and-ecology.md`,
   `simulation-resolution-and-residency.md`. Aucun de ces dossiers ne mesure un
   scénario Godot complet.
+- **TreeGen Studio (ProcThreeTree v2.24.0, commit `ffd1b96`, 2026-12-24) —
+  qualification outillage, non exécuté.** Générateur procédural navigateur
+  (Three.js/WebGL2) : 2 137 modèles dont 958 arbres, collections Bohême/Tchéquie
+  (309 espèces) et UK (199 presets), recettes + seeds, LOD 1–6 + imposteurs,
+  vent, capsules de collision, `Root site` (pente ≤ 60°, rochers/props), export
+  `.treegen`/GLB/glTF/OBJ/FBX, add-ons Godot et Blender. Licence MIT
+  (plantes/textures/presets embarqués) avec exceptions CC BY 4.0 (données de
+  référence) et Apache-2.0 (modèle de prompt), hors exports. Automatisation
+  textuelle réelle par pont loopback `127.0.0.1:47831` (`POST /<engine>/call`,
+  `treegen_pack` renvoie le binaire `TGE1`) ; WebMCP est une API navigateur,
+  **pas** un serveur MCP. `treegen_export` n'écrit rien sans clic humain. Testé
+  en amont sur Godot 4.8 Forward+ et Blender 5.2.1 ; Godot 4.7.2, Blender 5.3,
+  forêt dense et déterminisme ne sont pas vérifiés. **Arbitrages 2026-12-24 :
+  GO conditionnel pour la végétation décorative et le sous-bois (revue visuelle
+  humaine obligatoire) ; GO automatisation textuelle ; HOLD intégration
+  Ostravon et arbres exploitables (`tree-v1`, qualification séparée) ; aucun
+  laboratoire créé.** Protocole préparé non exécuté : 4 assets (chêne européen,
+  pin sylvestre, fougère européenne, herbe de sous-bois), déterminisme sur un
+  seul asset. Les exportations `.treegen` ne contiennent que `bark`/`leaf`/`cut`
+  et des capsules : ni anneaux, ni secteurs, ni chute, ni grille d'entaille.
+  Source : `REA-Game:research/tooling/treegen-studio-2026/README.md` et fiche
+  agent `REA-Game:research/tooling/treegen-studio-2026/tools/treegen-studio.md`.
 - **Ce que les REA ne disent pas** : aucune densité forestière optimale, aucun
   budget CPU/GPU, aucune efficacité comparée MultiMesh vs individuel dans
   Godot 4.7, aucune validation d'occlusion ou de streaming pour Ostravon.
@@ -65,6 +87,11 @@
 - `REA-Game:research/systems/world-simulation/ecological-placement-and-delayed-growth.md`,
   `remote-streaming-and-ecology.md`, `simulation-resolution-and-residency.md`,
   `terrain-and-systemic-state.md` ; `research/reference-games/eco/`.
+- Outillage végétal : `REA-Game:research/tooling/treegen-studio-2026/README.md`,
+  `sources.md`, `registry.json` et fiche agent
+  `REA-Game:research/tooling/treegen-studio-2026/tools/treegen-studio.md`
+  (TreeGen Studio `v2.24.0`, commit `ffd1b96`, observé le 2026-12-24 ; lecture
+  seule, aucun test exécuté).
 
 ## Limites
 
