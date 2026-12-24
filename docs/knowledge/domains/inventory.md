@@ -152,3 +152,20 @@
 - **EXP-INV-03** — Persistance locale du couple inventaire/crédits + une
   récolte ; tester un redémarrage propre et un fichier corrompu (refus sans
   écrasement). Ne pas brancher le réseau dans ce lot.
+
+## Ressources de principes UI et de conception (sélection P0 2026-12-22)
+
+- **[Game UI Database](https://www.gameuidatabase.com/)** — base d'observation
+  d'interfaces (inventaires, HUD, menus radiaux, construction, menus) :
+  analyser les principes de lisibilité, hiérarchie et ergonomie sans reproduire
+  les interfaces des jeux. **Conditions du site** : consultation humaine
+  uniquement ; le contenu est explicitement interdit pour l'IA générative,
+  l'apprentissage automatique et les initiatives crypto ; ne pas importer
+  d'images ni automatiser l'ingestion.
+- **[The Art of Game Design](https://schellgames.com/art-of-game-design)** —
+  Jesse Schell, *A Book of Lenses* : cadres de questionnement sur les boucles,
+  la motivation, la progression, les choix significatifs et l'expérience
+  joueur. Utiliser uniquement des informations légalement accessibles ; ne pas
+  reproduire le contenu protégé. À consulter pour la conception de la boucle
+  inventaire/craft/économie et l'évaluation du ressenti, sans nouvelle mission
+  ni refonte.

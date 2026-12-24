@@ -42,6 +42,16 @@ futures.
   nommage, LOD, séparation des données), jamais des maillages, textures,
   valeurs, noms d'assets ou chemins propriétaires. Distinguer `REA-CONFIRMED`,
   `REA-VERIFIED_LOCAL`, `REA-DECLARED`, `REA-PUBLIC`, `REA-UNKNOWN`.
+- Pour les boucles de qualité, la gouvernance et les gates de sortie :
+  `REA-Game:research/tooling/agent-quality-loops-2026/README.md` et
+  `analysis/04-capability-comparison-and-reuse.md` (cible figée, critique en
+  contexte séparé, gates déterministes, budgets/arrêt, humain) ;
+  `REA-Game:research/tooling/ai-production-tools-2026/analysis/01-quality-loops-and-testing.md`,
+  `10-target-architecture.md`, `12-backlog.md` ;
+  `REA-Game:research/tooling/industry-ai-production/analysis/08-transfer-and-prioritisation.md`
+  (allow-list d'export, gates de release, provenance). Ces surveys sont des
+  références/qualifications, pas des outils adoptés ; ne pas créer de nouveau
+  framework.
 
 ## 3. Définir le contrat avant de produire
 
@@ -100,7 +110,70 @@ futures.
 - Ne pas copier le contenu privé du Vault dans le dépôt public. Présenter à
   Scott avant commit/push/merge ; aucune publication sans autorisation.
 
-## 7. Provenance V3, maturité L0–L5 et porte de publication (adoption progressive, 21/12/2026)
+## 7. Références visuelles, baseline et validation proportionnée
+
+Pour toute mission à forte composante visuelle (personnage, animation, arbre,
+pièce de construction, matériau, environnement, interface, véhicule), appliquer
+cette séquence sans créer de nouveau framework :
+
+1. **Usage réel** : nommer le système et l'usage en jeu (qui le voit, à quelle
+   distance, dans quel état, quelles interactions) avant de produire.
+2. **Recherches et références existantes** : réutiliser les références, captures
+   et travaux déjà présents (REA-Game, Vault via `OSTRAVON_VAULT_PATH`, labos et
+   `docs/knowledge/`), sans repartir de zéro ni dupliquer les médias.
+3. **Référence visuelle cible** : 1 à 3 références par critère observable
+   (source ou jeu, version si connue, URL/chemin, date, observation factuelle,
+   interprétation séparée, limites). Utiliser Noclip et The Level Design Book
+   comme sources d'observation/pratiques, pas comme bibliothèques d'assets ;
+   ne pas extraire de modèles, textures ou animations de jeux commerciaux.
+4. **Baseline existante** : figer avant intervention au moins une capture
+   comparable par angle/critère (résolution, caméra, distance, éclairage, pose)
+   et un manifeste SHA-256 ; ne jamais modifier les fichiers de baseline.
+5. **Critères de réussite observables** : écrire avant l'intervention les
+   critères visuels et fonctionnels, les invariants techniques, la règle
+   d'acceptation, le budget d'itérations et le validateur humain nommé
+   (contrat Quality Loop existant si l'outil est disponible, sans nouveau
+   framework).
+6. **Outils adaptés** : sélectionner les outils après le besoin (Blender
+   headless, ComfyUI, Material Maker en expérimentation ciblée, etc.) ; pour les
+   valeurs PBR, Physically Based fournit des ordres de grandeur physiques de
+   départ, jamais une direction artistique ni une obligation de copie.
+7. **Production ou amélioration** : travailler dans un worktree/labo isolé,
+   préserver les assets existants, conserver source, paramètres, empreintes et
+   provenance.
+8. **Comparaison référence/baseline** : reprendre les mêmes angles et conditions,
+   comparer chiffres et captures avant/après ; une différence visuelle n'est
+   pas automatiquement une amélioration.
+9. **Validation technique** : import Godot, dimensions, pivots, collisions,
+   LOD, sockets, matériaux, tests headless, absence de chemins absolus et
+   d'artefacts non suivis.
+10. **Validation artistique et fonctionnelle dans Godot** : recette visuelle et
+    de ressenti par un humain nommé (OK/à améliorer/KO/Non testé) ; les tests
+    automatiques ne valident ni l'aspect ni le plaisir d'usage.
+11. **Preuves et décision humaine** : conserver captures/vidéo courte, mesures,
+    manifestes, limites et décision humaine ; ne pas déclarer un asset réussi
+    parce qu'il est seulement exportable, animé ou techniquement fonctionnel.
+
+**Profondeur proportionnée** : pour un petit objet ou une variante mineure,
+limiter le dispositif à une référence cible, une capture baseline légère, des
+critères observables simples et une validation humaine rapide ; pour un asset
+héros, une pièce structurelle ou un nouvel usage en jeu, appliquer la séquence
+complète avec baseline et critique séparée. Ne pas transformer ce contrôle en
+procédure disproportionnée.
+
+**Rôles** : REA-Game reçoit des observations neutres sur les jeux étudiés ; le
+Vault porte les intentions et décisions ; le dossier de mission porte les
+preuves avant/après ; le Knowledge Bridge route les principes et sources sans
+recopier le contenu privé.
+
+**Références Quality Loop** : `REA-Game:research/tooling/agent-quality-loops-2026/README.md`
+(cible figée, critique en contexte séparé, gates déterministes, budgets/arrêt,
+humain) ; `REA-Game:research/tooling/ai-production-tools-2026/analysis/01-quality-loops-and-testing.md`,
+`10-target-architecture.md`, `12-backlog.md` ; `docs/knowledge/QUALIFICATION_2026-12-21.md`
+et `tools/quality_loop/` (garde-fous déterministes 0.2 testés hors CI, non
+adoptés comme gate bloquant).
+
+## 8. Provenance V3, maturité L0–L5 et porte de publication (adoption progressive, 21/12/2026)
 
 - **Registre unique** : conserver `provenance.json` par asset et l'étendre en `schema_version: 3` (bloc `provenance`) ; ne pas créer de registre concurrent. Les fichiers V1/V2 existants sont préservés ; la migration vers V3 se fait uniquement lors de la création ou modification d'un asset, jamais en masse. Ne jamais inventer une origine, une licence ou une validation : l'inconnu reste `unknown`.
 - **Origine normalisée** : `human_original`, `human_with_ai_assist`, `ai_generated_human_edited`, `ai_generated`, `licensed_third_party`, `mixed`, `unknown`.

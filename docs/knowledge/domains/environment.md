@@ -168,3 +168,40 @@ contexte, `OST-CODE`/`OST-DOC`) :
 - **EXP-ENV-05** — Documenter les réglages Terrain3D utilisés (LOD, collisions,
   régions) et vérifier un parcours à pied + chute d'arbre sur pente ; consigner
   les limites observées.
+
+## Ressources de principes P0 et acquis REA récents (mise à jour 2026-12-22)
+
+Sélection validée par Scott le 22/12/2026 (principes et liens uniquement ;
+aucune adoption d'outil, aucune copie de contenu) :
+
+- **[The Level Design Book](https://book.leveldesignbook.com/)** — pré-production,
+  layout, blockout, éclairage/lisibilité et études de niveaux (`process/overview`,
+  `studies/overview`). Licence CC BY-NC-SA 4.0 pour le texte non attribué,
+  attribution et lien requis ; livre explicitement en chantier. À consulter
+  pour la composition du monde, les points d'intérêt, la circulation,
+  l'exploration et les espaces de combat ; ne pas recopier le texte.
+- **[Noclip.website](https://noclip.website/)** — « digital museum of video game
+  levels » : observation d'environnements, composition, proportions, placement
+  et organisation visuelle. Outil d'observation/recherche uniquement, pas une
+  bibliothèque d'assets ; ne rien extraire ni réutiliser ; vérifier les droits
+  et ne pas automatiser l'ingestion.
+- **[Red Blob Games](https://www.redblobgames.com/)** — explications
+  interactives : A*, flow fields, cartes polygonales/Voronoi, bruit, grilles,
+  visibilité, interpolation. Utile pour la génération procédurale, la
+  navigation, les graphes et l'organisation des territoires ; les exemples de
+  code sont MIT/Apache mais aucune intégration Godot n'est validée ici.
+- **Acquis REA récents à vérifier** :
+  `REA-Game:research/tooling/world-production-pipeline/README.md` et
+  `analysis/03-geographic-data.md` (IGN LiDAR HD MNT 50 cm, RGE ALTI 1 m, BD
+  TOPO/ORTHO/Forêt, OCS GE, OpenStreetMap, Copernicus GLO-30 ; licences,
+  attribution, flux relief → masks → Godot et limites),
+  `analysis/04-procedural-generation.md`, `analysis/05-godot-integration.md`,
+  `analysis/07-recommendations-and-limits.md` (conserver Terrain3D 1.1.0 comme
+  runtime ; sondes exécutées mais aucun benchmark de jeu) et
+  `analysis/08-identity-versioning-and-migration.md` (identité permanente,
+  version de recette et migration distinctes). Ces documents sont des
+  qualifications source-first/probes, pas des décisions d'adoption.
+
+**Limites** : aucune mesure FPS/budget validée pour une forêt Ostravon ; les
+données IGN ne sont pas encore acquises ni validées sur le terrain du jeu ; une
+ressource de principes ne comble pas à elle seule une lacune projet.

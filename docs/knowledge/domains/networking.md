@@ -168,3 +168,15 @@
 - **EXP-NET-04** — Sauvegarde versionnée : prototyper un document de sauvegarde
   par sous-système avec version + fonction de migration, tester un aller-retour
   et un refus de version inconnue.
+
+## Ressources de principes réseau (sélection P0 2026-12-22)
+
+- **[Gaffer On Games](https://gafferongames.com/)** — articles de référence sur
+  le netcode : UDP/TCP, fiabilité/ordre, sérialisation, compression de
+  snapshots, interpolation, prédiction/réconciliation, physique réseau,
+  déterminisme flottant et timestep fixe. À consulter pour formuler des
+  questions et protocoles de test ; aucun code ni valeur n'est intégré.
+- Contraintes : respecter les décisions réseau existantes, la frontière
+  d'autorité serveur et les responsabilités d'Erwan ; aucune modification du
+  transport, du protocole #91 ni des prédictions actuelles sans mandat et sans
+  mesures reproductibles.

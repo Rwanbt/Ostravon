@@ -62,3 +62,41 @@ outils et licences, et REA-Game les sources originales.
   `PROVENANCE_REGISTRY.md`, à la source officielle et à une revue humaine.
 - Ce document est un plan de chargement documentaire : il n'autorise aucune
   installation, aucun téléchargement, aucune modification du runtime.
+
+## 5. Routage des ressources de principes P0
+
+Le catalogue des onze références techniques est centralisé dans REA-Game
+(`REA-Game:research/README.md`, section « General development references »).
+La [proposition de catalogue au commit c70e162](https://github.com/Rwanbt/REA-Game/blob/c70e1626ca353bfd4048016d31f49b62cf0e3053/research/README.md#general-development-references)
+est soumise à revue dans [REA-Game PR #43](https://github.com/Rwanbt/REA-Game/pull/43).
+La référence `origin/main` du registre reste celle effectivement auditée tant
+que cette PR n'est pas fusionnée ; après fusion, actualiser la référence et
+rejouer le contrôle strict avant intégration du bridge.
+
+| Besoin dans Ostravon | Références à sélectionner dans REA | Destination opérationnelle |
+| --- | --- | --- |
+| Composition du monde, circulation et exploration | The Level Design Book, Noclip.website, Red Blob Games | `domains/environment.md` ; World Factory |
+| Matériaux et cohérence visuelle | Physically Based, Material Maker (qualification existante) | `workflows/asset-development.md` §7 ; `TECHNOLOGY_REGISTRY.md` / `TOOL_SELECTION.md` §4.3 pour Material Maker uniquement |
+| Inventaire, HUD, construction et boucle de jeu | Game UI Database, The Art of Game Design | `domains/inventory.md` ; `workflows/construction-development.md` §7 |
+| Architecture et maintenabilité | Game Programming Patterns | `GAPS.md` ; candidat OST-TECH-08, sans mission ni refonte autorisée |
+| Navigation et PNJ | Game AI Pro, Red Blob Games | `domains/locomotion.md` ; ligne Navigation |
+| Réseau | Gaffer On Games | `domains/networking.md` ; respecter les responsabilités et contrats existants |
+| Maintenance documentaire | Diátaxis | `MAINTENANCE.md` |
+
+Ne pas dupliquer le catalogue dans le bridge ni enregistrer les sites
+documentaires comme logiciels. Les contraintes de provenance restent
+applicables : aucune extraction d'assets depuis Noclip, consultation humaine
+uniquement de Game UI Database (pas d'ingestion automatique ni d'usage IA/ML),
+aucune copie de contenu protégé ou adoption implicite d'outil. Les autres
+conditions d'utilisation sont à vérifier auprès des sources avant réemploi.
+
+**Acquis REA examinés le 22/12/2026** (commits #38–#42, `origin/main`
+`9eae60d`) : `REA-Game:research/tooling/world-production-pipeline/` (géodonnées
+IGN/LiDAR/BD TOPO, génération procédurale, intégration Godot/Terrain3D, identité
+et migration), `REA-Game:research/tooling/agent-quality-loops-2026/`,
+`REA-Game:research/tooling/ai-production-tools-2026/` et
+`REA-Game:research/tooling/industry-ai-production/` (qualification source,
+Quality Loops, architecture cible, gouvernance et provenance). Ces documents
+sont des qualifications ou des expériences bornées, pas des décisions
+d'adoption ; voir `SOURCE_REGISTRY.md`, `domains/environment.md`, `GAPS.md` et
+`workflows/asset-development.md`.

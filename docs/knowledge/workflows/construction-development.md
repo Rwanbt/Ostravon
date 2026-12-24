@@ -104,3 +104,17 @@ un résultat valide.
 - Ne pas copier de contenu privé du Vault dans le dépôt public.
 - Laisser les autres worktrees/PR intacts. Présenter le diff et les résultats à
   Scott ; ne pousser, fusionner ou publier qu'avec autorisation explicite.
+
+## 7. Interfaces, lisibilité et principes de conception (sélection P0 2026-12-22)
+
+- Pour les interfaces de construction, menus radiaux, inventaire associé et
+  HUD, consulter **[Game UI Database](https://www.gameuidatabase.com/)** comme
+  référence d'observation humaine des principes (hiérarchie, lisibilité,
+  prompts, transitions) ; ne pas reproduire les interfaces des jeux et
+  respecter les conditions du site (pas d'IA générative/ML, pas d'ingestion
+  automatique).
+- Pour la boucle de jeu, la motivation et les choix significatifs, consulter
+  **[The Art of Game Design](https://schellgames.com/art-of-game-design)** de
+  Jesse Schell via des informations légalement accessibles ; ne pas reproduire
+  le contenu protégé. Ces principes éclairent la recette humaine, sans créer
+  de nouvelle mission ni modifier le gameplay.
