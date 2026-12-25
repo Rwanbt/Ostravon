@@ -495,3 +495,61 @@ Trois séries A/B/A, trois météos dont soleil à 12°, deux phases de vent dis
 Le compact est focalisé sur 609/1080 images, la haute précision 0/1080 et l'hybride 1080/1080. Les économies haute précision sont indicatives, pas une qualification FPS réelle. L'erreur ponctuelle maximale de transmission HDR reste 0,903/0,852/0,347 pour les trois variantes, malgré les écarts SDR plus petits ; ne pas conclure à une parité radiométrique. Cuisson p50 mesurée sur le SubViewport (quatre échantillons par météo, pas un coût complet de mise à jour en jeu) : 0,413–0,733 ms compact, 1,691–3,560 ms haute précision, 0,389–0,670 ms hybride. Données lues RGBH : 7 987 680 et 57 066 336 octets ; allocation GPU réelle non mesurée, estimations RGBA16F 10,65/76,09 Mo par atlas, hors éventuels doubles buffers. Aucun cache de production ni mécanisme de publication/invalidation n'est implémenté.
 
 Rapports `cinematic-cloud-solar-atlas-{first,high,hybrid}-rtx3060.json`. Le cache précalculé est la première piste avec une économie de plusieurs ms, mais l'approximation et la mémoire empêchent sa promotion immédiate. L'hybride restaure la qualité SDR au prix de lectures supplémentaires et de ralentissements sur trois vues. Suite prioritaire : précalculer aussi la confiance locale (dans un canal de l'atlas), mesurer la qualité et réduire les lectures de voisinage à l'exécution ; qualifier ensuite publication/invalidation, coût de cuisson en transition, mémoire et mouvement dans le paysage. Import Godot et sept suites CPU ciblées : 145/145, source runtime préservée.
+
+## C8.5j — Confiance locale préintégrée dans l'atlas solaire
+
+Suite directe de C8.5i. Une seconde passe de cuisson (`RANGE_CODE`) relit l'atlas de profondeur et écrit, dans le même format RGBH, R = profondeur, G = minimum et B = maximum sur le texel et ses quatre voisins périodiques ; les bordures reprennent leur jumeau intérieur, comme la cuisson de profondeur. Le mode `confidence` du banc lit deux texels (tranches basse et haute) au lieu des dix lectures de l'hybride, puis applique la même étendue empirique `exp(-0,45·min) − exp(-0,45·max)` et la même transition `smoothstep(0,015 ; 0,060)` vers l'intégration exacte. Le filtrage bilinéaire de min/max reste une estimation, pas une borne. Aucune mémoire supplémentaire : les canaux G/B de l'atlas RGBH étaient inutilisés. Shader de production, cache d'ombre au sol et profils inchangés.
+
+RTX3060, Forward+, X11, sortie 720p, interne 1080p, même session que l'hybride de référence relancé. Hybride 213/213, confiance 216/216 puis 216/216 (trois contrôles de plus : min ≤ profondeur ≤ max sur l'atlas échantillonné), tous codes Godot 0, 60/60 images focalisées par état. Images SDR identiques à la référence dans les six états de chaque série (fraction changée 0), restauration exacte, carte au sol conservée.
+
+| Erreur HDR max de transmission (phase 17 s / 900 s) | Clair 37° | Couvert 37° | Couvert 12° |
+|---|---|---|---|
+| Hybride (relancé) | 0,347 / 0,180 | 0,065 / 0,079 | 0,032 / 0,106 |
+| Confiance préintégrée | 0,347 / 0,120 | 0,064 / 0,035 | 0,020 / 0,031 |
+
+Les erreurs de la confiance sont identiques entre ses deux séries (calcul déterministe) et jamais supérieures à l'hybride ; l'erreur ponctuelle de 0,347 en ciel clair subsiste dans les deux variantes : ne pas conclure à une parité radiométrique.
+
+| Économie GPU p50 encadrée (ms, positive = gain) | Clair 37° | Couvert 37° | Couvert 12° |
+|---|---|---|---|
+| Hybride (relancé) | −0,181 / +0,009 | −0,424 / −0,050 | +0,295 / +0,355 |
+| Confiance, série 1 | +0,023 / −0,197 | −0,287 / −0,162 | +0,685 / +1,331 |
+| Confiance, série 2 | −0,128 / −0,238 | −0,194 / −0,009 | +0,808 / +0,336 |
+
+Seul le soleil bas donne un gain positif reproduit (+0,34 à +1,33 ms) ; sous soleil à 37° les écarts restent dans la dérive de référence (0,08–0,73 ms) : aucun gain causal général. Coût de cuisson : profondeur 0,41–0,73 ms p50 (inchangée), passe de confiance 0,096–0,100 ms p50 (série 2, mesurées séparément ; la série 1 mélangeait les deux passes dans une seule médiane et n'est pas retenue pour la cuisson). Échantillons de quatre images sur SubViewport, pas un coût complet de mise à jour en jeu.
+
+Rapports `cinematic-cloud-solar-atlas-{hybrid-repeat,confidence-first,confidence}-rtx3060.json`. La confiance préintégrée remplace l'hybride comme meilleure variante du banc (qualité égale ou meilleure, lectures réduites, +0,1 ms de cuisson). Toujours aucun cache de production. Suite : mécanisme de publication/invalidation (double tampon et signal `published` existants de C8.5d), coût de cuisson pendant les transitions de couverture et de soleil, mémoire réelle, puis mouvement dans le paysage avant toute activation.
+
+## C8.6 — Atlas solaire dans le rendu de production (optionnel)
+
+Le cache C8.5j quitte le banc : `cinematic_cloud_solar_atlas.gd` cuit l'atlas en deux passes (`cinematic_cloud_solar_atlas_bake.gdshader` puis `cinematic_cloud_solar_atlas_range.gdshader`, 256² × 17 tranches, RGBH) dans un double tampon de passes de portée, sur le modèle de la projection C8.5d : la passe de portée s'exécute à l'image suivante sur une profondeur complète, puis l'atlas devient le tampon avant et le signal `published` est émis ; une demande arrivée pendant la cuisson est consommée ensuite. Le ciel de production lit l'atlas uniquement en mode ATMOSPHÉRIQUE (4) et **seulement si l'atlas publié correspond exactement au soleil et à la couverture demandés** ; sinon `cloud_solar_atlas_enabled` reste faux et le ciel conserve l'intégrale exacte. Aucun éclairage périmé n'est donc échantillonné, au prix de l'absence de gain pendant une évolution continue du soleil. Désactivé par défaut ; Alt+F12 dans le paysage, `CinematicCloudLayer.set_solar_atlas()` ailleurs ; aucun champ de profil ni changement de preset.
+
+Pour garantir que la cuisson reproduit le modèle du ciel, l'intégration solaire sculptée est déplacée dans `cinematic_cloud_density.gdshaderinc` (`cloud_sculpted_sun_transmission`), partagée par le ciel et la cuisson. L'ancien ciel est conservé dans `tests/fixtures/cinematic_cloud_sky_c85j.gdshader` ; le banc C8.5i/j y injecte désormais ses variantes (contrôle : mode confiance 216/216, code 0).
+
+Banc `cinematic_cloud_solar_atlas_playable_probe.gd` dans le vrai paysage FPS (bibliothèque locale de matériaux épinglée, non versionnée), RTX3060, Forward+, X11, 1280×720, fenêtre focalisée, deux séries, codes Godot 0, 15 captures chacune :
+
+- **Parité** : ciel atlas désactivé contre ciel antérieur à C8.6, 0 % de pixels échantillonnés au-dessus de 2/255 dans les deux séries ; images non identiques octet pour octet (réorganisation des calculs flottants), donc parité visuelle au seuil, pas binaire.
+- **Statique A/B/A** sur les trois ambiances : 0 % de pixels changés au seuil avec l'atlas, restauration exacte. Économies p50 encadrées +0,196/+0,441/−0,072 ms puis +0,160/−0,345/+0,163 ms pour des dérives de référence de 0,07 à 0,70 ms : aucun gain reproductible dans cette vue.
+- **Mémoire** : compteur moteur de mémoire texture +35 832 832 octets à l'activation, intégralement restitués à la désactivation (estimation théorique 31 950 720 octets pour trois cibles RGBA16F).
+- **Transition météo** (clair → couvert en 3 s, 240 images, ABAB) : l'atlas est utilisé sur 214/240 images, 26 cuissons ; aucune image n'a échantillonné un atlas non courant. Cuisson isolée p50 : profondeur 0,370 ms, portée 0,097 ms (24 images chacune, passes rendues en continu ; le temps des SubViewports n'est pas inclus dans le viewport racine). Viewport racine p50/p95 sans/avec : 7,904/8,512 → 7,607/8,292 et 8,125/8,653 → 7,523/7,877 ms (série 1) ; 7,715/8,427 → 7,605/8,088 et 7,664/8,434 → 7,650/8,264 ms (série 2). Coût de cuisson amorti estimé 26 × 0,467 / 240 ≈ 0,05 ms par image, pics de 0,47 ms les images de cuisson. Gain net non démontré de façon stable.
+- **Mouvement** : trois trajets marchés A/B/A, p50 6,508/6,494/6,426 puis 6,509/6,729/6,523 ms ; ordre et préchauffage dominent les p95, aucune différence attribuable.
+
+Tests CPU : `cinematic_cloud_layer_test` 62/62 (12 nouveaux contrôles : désactivé par défaut, passe de profondeur seule jamais publiée, publication sans tick, invalidation sur couverture, atlas périmé jamais lu, file d'attente cohérente, sortie/retour du mode 4, restauration du chemin exact), 13 suites nuage/climat/labo ciblées vertes. Rapports `cinematic-cloud-solar-atlas-playable{-first,}-rtx3060.json` (la première série ne mesure pas encore la cuisson isolée). Le chemin reste optionnel : sa valeur se limite aux ciels figés à soleil bas (C8.5i/j) ; dans le paysage, la marche du ciel visible et la végétation dominent le coût (C8.5c). Non qualifié : autres GPU, Windows, mobile, cycle jour/nuit animé, scènes à soleil bas en jeu.
+
+## C8.7 — Décomposition du coût du ciel et demi/quart de résolution
+
+Banc `cinematic_sky_cost_probe.gd` dans le vrai paysage FPS, RTX3060, Forward+, X11, 1280×720, fenêtre focalisée, VSync et plafond d'images désactivés, 240 images chronométrées par état après 30 de préchauffage. Deux modes de nuages (RÉF 0 et ATMOSPHÉRIQUE 4), deux vues (horizon, ciel à 20°). Quatre séries, codes Godot 0 ; une première série a été rejetée car la phase du vent avançait entre les captures (restauration non nulle), corrigée en figeant l'heure avant chaque capture.
+
+**Décomposition** (p50 viewport racine, séries 2–4) : ciel physique sans nuages 5,02–5,76 ms ; nuages RÉF +0,32 à +0,55 ms ; nuages ATMOSPHÉRIQUES +1,63 à +2,15 ms. La recuisson de la radiance provoquée par l'animation (uniforme de phase à 4 Hz) ne coûte que −0,02 à +0,21 ms (animé contre figé) : **le coût du ciel est dominé par la marche visible en demi-résolution, pas par la radiance.**
+
+**Variantes de radiance** (A/B/A, gain p50 encadré, positif = économie) : taille 64 ou 32 au lieu de 128 : 0 % de pixels changés au seuil 2/255 dans ces vues, gains −0,073 à +0,113 ms pour des dérives jusqu'à 0,126 ms, aucun gain reproductible ; **rejetées**. Mode REALTIME : 9,0–14,2 % de pixels changés, gains non reproductibles ; **rejeté**.
+
+**Quart de résolution des nuages visibles** (même shader, seule la passe change) : deux séries.
+
+| Gain p50 encadré (ms) / pixels >2/255 | RÉF horizon | RÉF ciel | ATMOSPHÉRIQUE horizon | ATMOSPHÉRIQUE ciel |
+|---|---|---|---|---|
+| Série 1 | +0,178 / 1,70 % | +0,139 / 1,58 % | +0,980 / 0,53 % | +1,140 / 0,70 % |
+| Série 2 | +0,184 / 1,70 % | +0,138 / 1,58 % | +1,094 / 0,53 % | +1,301 / 0,70 % |
+
+Gain reproductible d'environ 1,0–1,3 ms en mode ATMOSPHÉRIQUE (dérives 0,002–0,132 ms), mais les écarts visuels se concentrent sur les petits nuages lointains près de l'horizon et les franges fines (adoucissement du détail) : le critère « 0 % au seuil » n'est pas satisfait, donc **pas d'activation par défaut**. Variante disponible en option : `CinematicCloudLayer.set_quarter_resolution()`, Alt+F11 dans le paysage ; la variante est dérivée à l'exécution du shader de production (remplacement de la seule sélection de passe), pour qu'aucune copie ne diverge. Restauration exacte vérifiée (0 %) dans toutes les séries.
+
+Tests CPU : `cinematic_cloud_layer_test` 65/65 (variante sélectionnable, paramètres conservés, retour au shader de production), `cinematic_lighting_test` 37/37, `shader_light_weather_profile_test` 37/37. Rapports `cinematic-sky-cost-{first,repeat,quarter-first,quarter}-rtx3060.json` (la série rejetée n'est pas versionnée). Non qualifié : qualité perçue en mouvement et à soleil bas, scintillement temporel du quart de résolution, autres GPU et résolutions natives supérieures. Suite : décider artistiquement du quart de résolution pour un profil Économique ou Équilibré (C7.1), puis LOD de la végétation, deuxième poste de coût identifié en C8.5c.
