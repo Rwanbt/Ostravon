@@ -10,7 +10,22 @@ func expect(ok: bool, label: String) -> void:
 	if not ok:
 		failures += 1
 		printerr("FAIL: ",label)
+func _test_pigment() -> void:
+	var tint := preload("res://systems/character/groom/rendering/studio_ribbon_tint.gd").new()
+	var ids: Array[int] = [17]
+	# Float32 outputs from Humanoit b802c2a, curves.js:accentMask.
+	var expected := PackedFloat32Array([0.1,0.82,0.41,0.528,0.9528,0.38112,0.566784,1.0])
+	for i in expected.size():
+		tint.paint(ids,Color.WHITE,((i*7)%10+1)/10.0,i%3==2)
+		expect(tint._colors[17].a==expected[i],"Tint/Untint matches original mask at step %d"%i)
+	tint.paint([19],Color.RED,1.0,false)
+	tint.paint(ids,Color.TRANSPARENT,1.0,true)
+	expect(not tint._colors.has(17) and tint._colors[19]==Color.RED,"Erase only selected guides")
+	tint.clear()
+	expect(tint._colors.is_empty(),"Clear transient pigment on document change")
+
 func _run() -> void:
+	_test_pigment()
 	var a := PackedVector3Array([Vector3(0,1.6,0),Vector3(0.01,1.6,0),Vector3(0,1.6,0)])
 	var b := PackedVector3Array([Vector3(0,1.6,0.02),Vector3(0.01,1.61,0.02),Vector3(0.013,1.63,0.02),Vector3(0.023,1.64,0.02)])
 	var curves: Dictionary = {91:b,7:a}
@@ -48,6 +63,14 @@ func _run() -> void:
 			var count: int = child.material_override.get_shader_parameter("knot_count")
 			expect(child.multimesh.mesh.surface_get_array_len(0)==count*2 and child.multimesh.mesh.surface_get_array_index_len(0)==(count-1)*6,"Shared indexed strip topology")
 			expect(child.material_override.get_shader_parameter("curve_data").get_size()==Vector2(packed.size),"Float texture dimensions")
+		var backend := preload("res://systems/character/groom/rendering/guide_preview_backend.gd").new()
+		backend._ribbon_materials.assign(built.materials)
+		var texture: Texture2D = built.materials[0].get_shader_parameter("curve_data")
+		for enabled in [true,false]:
+			backend.set_portrait(enabled)
+			for material: ShaderMaterial in built.materials:
+				expect(material.shader.resource_path.ends_with("hair_portrait.gdshader" if enabled else "hair_gpu_ribbon.gdshader"),"Switch all knot groups")
+				expect(material.get_shader_parameter("curve_data")==texture,"Preserve packed geometry across portrait toggles")
 		built.node.free()
 	expect(Ribbon.pack(curves,widths,0.00004,1.0,0.0,{7:[0.5]}).is_empty(),"Reject unsupported pins atomically")
 	expect(Ribbon.pack({7:PackedVector3Array([Vector3.ZERO,Vector3.ZERO])},{},0.00004).is_empty(),"Reject degenerate edge")

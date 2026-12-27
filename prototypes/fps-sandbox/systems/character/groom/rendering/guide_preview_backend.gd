@@ -74,6 +74,7 @@ var _selection: Array[int] = []
 var _group_preview: bool = false
 var _material: StandardMaterial3D
 var fiber_node: MeshInstance3D
+var _studio_tint := preload("res://systems/character/groom/rendering/studio_ribbon_tint.gd").new()
 var _ribbon_node: Node3D
 var _ribbon_materials: Array[ShaderMaterial] = []
 var _ribbon_source_token: int = 0
@@ -558,10 +559,34 @@ func prewarm_ribbon_lods() -> Dictionary:
 	fiber_stats.ribbon_cached_levels = built.cached_levels
 	return {"cache_bytes":built.cache_bytes,"cached_levels":built.cached_levels,"prewarm_ms":built.get("prewarm_ms",0.0)}
 
+func preview_guide_tint(ids: Array[int], pigment: Color, strength: float, erase: bool) -> int:
+	if not is_instance_valid(_ribbon_node) or ids.is_empty():
+		return 0
+	_studio_tint.paint(ids,pigment,strength,erase)
+	return _bind_studio_tint()
+
+func clear_guide_tints() -> void:
+	_studio_tint.clear()
+	_bind_studio_tint()
+
+func _bind_studio_tint() -> int:
+	return _studio_tint.bind(_ribbon_materials,_scalp_preview.source_data(_ribbon_source_token),_expansion)
+
+var portrait_enabled := false
+
+func set_portrait(enabled: bool) -> void:
+	portrait_enabled = enabled
+	var shader := preload("res://systems/character/groom/rendering/hair_portrait.gdshader") if enabled else preload("res://systems/character/groom/rendering/hair_gpu_ribbon.gdshader")
+	for material in _ribbon_materials:
+		if material.shader != shader:
+			material.shader = shader
+
 func _publish_ribbon(built: Dictionary, token: int) -> void:
 	_ribbon_node = built.node
 	_ribbon_materials.assign(built.materials)
+	set_portrait(portrait_enabled)
 	_ribbon_source_token = token
+	_bind_studio_tint()
 	_ribbon_metrics = built.duplicate()
 	_ribbon_metrics.erase("node")
 	_ribbon_metrics.erase("materials")
@@ -949,6 +974,8 @@ func _update_fiber_mesh() -> void:
 			for key: String in ["effective_samples_min","effective_samples_max","effective_fibers_per_root","sample_cap","requested_samples_max","resampled_roots","frame_recovered_roots","max_offset_m","max_pin_offset_m","max_pin_radius_m","max_vertices","pin_samples","surface_samples","surface_density_bias","surface_regional_taper","surface_anterior_samples","surface_omitted","surface_attached","surface_pin_error_m","surface_build_ms","surface_cache_hit","surface_sample_cache_hit","surface_flow_cache_hit","surface_evaluate_cache_hit","surface_expand_cache_hit","surface_clump_cache_hit","surface_key_ms","surface_sample_ms","surface_evaluate_ms","surface_expand_ms","surface_mesh_ms","surface_spacing_m","surface_hairline_shortened","surface_omitted_reasons","flow_blended","flow_rejected","flow_skipped_pins","flow_reasons","flow_weights_ms","flow_ms","flow_strength"]:
 				if result.has(key):
 					fiber_stats[key] = result[key]
+			if result.has("undercoat_count"):
+				fiber_stats.undercoat_count = result.undercoat_count
 			if result.has("surface_drape_transport"):
 				fiber_stats.surface_drape_transport = result.surface_drape_transport
 			if result.has("surface_lock_transport"):

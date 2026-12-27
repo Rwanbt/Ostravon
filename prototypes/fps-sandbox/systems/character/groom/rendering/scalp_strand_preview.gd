@@ -305,6 +305,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 		strands = IndependentCoils.apply(strands,coil_parents,compact_coils)
 		if strands.is_empty() or strands.coil_accepted==0:
 			return {}
+	if source_only and volume_options.get("studio_undercoat",false) and strands.pin_fractions.is_empty():
+		strands = preload("res://systems/character/groom/rendering/humanoit_undercoat.gd").apply(strands,head)
 	if dense_contact:
 		strands = _rest_contact_review(body,head,strands,offline_contact,key)
 		if strands.is_empty():
@@ -316,6 +318,8 @@ func build(body: MeshInstance3D, neutral: Dictionary, fitted: Dictionary, head: 
 			return {}
 		result = {"mesh":null,"fibers":strands.curves.size(),"source_fibers":strands.curves.size(),
 			"vertices":0,"triangles":0,"skipped_roots":0,"surface_source_only":true}
+		if strands.has("undercoat_count"):
+			result.undercoat_count = strands.undercoat_count
 		if lod_level!=FiberLod.REFERENCE:
 			result.lod_level = lod_level
 	else:

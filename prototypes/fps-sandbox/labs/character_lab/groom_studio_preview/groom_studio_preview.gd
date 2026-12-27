@@ -10,6 +10,7 @@ const ScalpLimits = preload("res://systems/character/groom/data/scalp_preview_li
 const Edit = preload("res://systems/character/groom/editing/guide_edit_session.gd")
 const NaturalTexture = preload("res://systems/character/groom/curves/natural_texture.gd")
 const GuideDistribution = preload("res://systems/character/groom/anatomy/scalp_guide_distribution.gd")
+const ShortCuts = preload("res://systems/character/groom/curves/humanoit_short_cuts.gd")
 const AnatomicalGroom = preload("res://systems/character/groom/curves/anatomical_groom.gd")
 const AnatomicalClearance = preload("res://systems/character/groom/curves/anatomical_groom_clearance.gd")
 const Guide = preload("res://systems/character/groom/curves/guide_curve.gd")
@@ -71,6 +72,7 @@ var micro_radius: SpinBox
 var micro_flyaway: SpinBox
 var dense_toggle: CheckButton
 var blend_toggle: CheckButton
+var undercoat := CheckBox.new()
 var fiber_toggle: CheckButton
 var fiber_count_menu: OptionButton
 var fiber_lod_menu: OptionButton
@@ -151,6 +153,7 @@ var surface_step_button: Button
 var status: Label
 var metrics_label: Label
 var _physical_sliders: Dictionary[String,HSlider] = {}
+var quick_styles := preload("res://labs/character_lab/groom_studio_preview/studio_quick_styles.gd").new()
 var brush: StudioBrush = StudioBrush.new()
 var _head_bone: int = -1
 var _head_rest_rotation: Quaternion = Quaternion.IDENTITY
@@ -194,6 +197,8 @@ func _ready() -> void:
 	_build_start_page()
 	_build_render_page()
 	_build_sculpt_page()
+	workspace_panel.brush_controls.add_child(quick_styles)
+	quick_styles.build(self)
 	_build_groups_page()
 	_build_physics_page()
 	_build_body_page()
@@ -284,6 +289,9 @@ func apply_profile_anatomy(source: RefCounted) -> bool:
 	return false
 
 func _sync_loaded_groom_controls() -> void:
+	if profile_menu.disabled:
+		groom_start_menu.select(1)
+		groom_start_menu.item_selected.emit(1)
 	var parameters: Dictionary = identity.groom.curves.parameters()
 	profile_menu.select(parameters.profile)
 	for key: String in _physical_sliders:
@@ -352,6 +360,8 @@ func _build_start_page() -> void:
 	groom_start_menu.add_item("Référence · Retombée libre",0)
 	groom_start_menu.add_item("Anatomique · Coiffé naturel",1)
 	groom_start_menu.tooltip_text = "Génération anatomique expérimentale, sans changer les coiffures enregistrées."
+	for i in ShortCuts.NAMES.size():
+		groom_start_menu.add_item("Humanoit · "+ShortCuts.NAMES[i],ShortCuts.FIRST_ID+i)
 	controls.add_child(groom_start_menu)
 	groom_density_row = HBoxContainer.new()
 	controls.add_child(groom_density_row)
@@ -382,7 +392,11 @@ func _build_start_page() -> void:
 	_sync_part_controls(profile_menu.selected)
 	groom_style_controls.hide()
 	groom_start_menu.item_selected.connect(func(index: int) -> void:
-		groom_density_row.visible = index==1
+		groom_density_row.visible = index!=0
+		profile_menu.disabled = index>=ShortCuts.FIRST_ID
+		if profile_menu.disabled:
+			profile_menu.select(0)
+			length_slider.value = ShortCuts.LENGTHS[index-ShortCuts.FIRST_ID]
 		groom_style_controls.visible = index==1
 	)
 	_button(controls,"Nouvelle coiffure",_confirm_new_groom)
@@ -659,10 +673,10 @@ func generate_groom() -> bool:
 	_stop_physics()
 	var candidate := Set.new()
 	var parameters: Dictionary = identity.groom.curves.parameters()
-	parameters.profile = profile_menu.selected
+	parameters.profile = 0 if groom_start_menu.get_selected_id()>=ShortCuts.FIRST_ID else profile_menu.selected
 	if not candidate.set_parameters(parameters):
 		return false
-	var anatomical: bool = groom_start_menu.get_selected_id()==1
+	var anatomical: bool = groom_start_menu.get_selected_id()!=0
 	var stride: int = groom_guide_density.get_selected_id() if anatomical else SAMPLE_STRIDE
 	var ids: Array[int] = []
 	if anatomical:
@@ -676,15 +690,19 @@ func generate_groom() -> bool:
 	var generated: Dictionary = {}
 	var corrected_count: int = 0
 	if anatomical:
-		generated = AnatomicalGroom.generate(backend.fitted,ids,length_slider.value,profile_menu.selected,{
-			"front_lift_m":groom_front_lift.value*0.001,
-			"sweep":groom_sweep.value*0.01,
-			"crown_swirl":groom_crown_swirl.value*0.01,
-			"hairline_flow":groom_hairline_flow.value*0.01,
-			"part_position":groom_part_position.value*0.01,
-			"part_strength":groom_part_strength.value*0.01 if profile_menu.selected<=4 else 0.0,
-			"part_crown_preserve":groom_part_crown_preserve.value*0.01
-		})
+		var cut := groom_start_menu.get_selected_id()-ShortCuts.FIRST_ID
+		if cut>=0:
+			generated = ShortCuts.generate(backend.fitted,ids,cut,length_slider.value)
+		else:
+			generated = AnatomicalGroom.generate(backend.fitted,ids,length_slider.value,profile_menu.selected,{
+				"front_lift_m":groom_front_lift.value*0.001,
+				"sweep":groom_sweep.value*0.01,
+				"crown_swirl":groom_crown_swirl.value*0.01,
+				"hairline_flow":groom_hairline_flow.value*0.01,
+				"part_position":groom_part_position.value*0.01,
+				"part_strength":groom_part_strength.value*0.01 if profile_menu.selected<=4 else 0.0,
+				"part_crown_preserve":groom_part_crown_preserve.value*0.01
+			})
 		if generated.size()!=ids.size():
 			_set_status("Génération anatomique refusée : longueur, texture ou anatomie incompatible.")
 			return false
@@ -710,6 +728,7 @@ func generate_groom() -> bool:
 	identity.groom.curves = candidate
 	editor.bind(candidate)
 	brush.selected.clear()
+	backend.clear_guide_tints()
 	backend.set_selection(brush.selected)
 	return _refresh("Nouvelle coiffure · %d guides persistants · %s."%[candidate.count(),"anatomique expérimentale · %d trajectoires ajustées"%corrected_count if anatomical else "référence"])
 
@@ -731,6 +750,11 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	anatomical_toggle.tooltip_text = "Échantillonnage direct des triangles du cuir chevelu; aperçu expérimental."
 	anatomical_toggle.toggled.connect(_anatomical_mode_changed)
 	controls.add_child(anatomical_toggle)
+	undercoat.text = "Sous-couche · rubans GPU"
+	undercoat.tooltip_text = "Répartit les fibres internes sans déplacer les racines ni les pointes. Hors attaches."
+	undercoat.toggled.connect(func(_value: bool) -> void:
+		if fiber_toggle.button_pressed and anatomical_toggle.button_pressed:
+			_toggle_fibers(true))
 	flow_row = HBoxContainer.new()
 	controls.add_child(flow_row)
 	flow_toggle = CheckBox.new()
@@ -802,6 +826,7 @@ func _build_fiber_controls(controls: VBoxContainer) -> void:
 	hair_panel = HairPanel.new()
 	controls.add_child(hair_panel)
 	hair_panel.build()
+	controls.add_child(undercoat)
 	hair_panel.shader_requested.connect(_toggle_hair_shader)
 	hair_panel.settings_requested.connect(_update_hair_settings)
 	hair_panel.model_requested.connect(_change_hair_model)
@@ -1121,6 +1146,8 @@ func _volume_options() -> Dictionary:
 		return {}
 	var options: Dictionary = {"spread_m":volume_spread.value*0.001,"clump":volume_clump.value*0.01,
 		"variation":volume_variation.value*0.01}
+	if anatomical_toggle.button_pressed and undercoat.button_pressed and fiber_lod_menu.get_selected_id()==11:
+		options.studio_undercoat = true
 	if anatomical_toggle.button_pressed and fiber_count_menu.get_selected_id()>=64:
 		options.max_vertices = ScalpLimits.MASTER_VERTICES if fiber_count_menu.get_selected_id()==128 else ScalpLimits.HIGH_DENSITY_VERTICES
 		options.max_samples = 16
@@ -1131,7 +1158,7 @@ func _volume_options() -> Dictionary:
 ## The O(N) source hash is calculated only on explicit bake/load; periodic
 ## validation is a small appearance snapshot and identity/token checks.
 func _impostor_eligible() -> bool:
-	return ready_for_review and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
+	return ready_for_review and not backend.portrait_enabled and fiber_toggle.button_pressed and anatomical_toggle.button_pressed and fiber_lod_menu.get_selected_id() in [11,14,15] and not backend.simulating() and not backend._expansion_suspended and not backend._fiber_dirty and backend.fiber_node.visible and is_instance_valid(backend._ribbon_node) and not backend._ribbon_shadows_enabled and not backend._ribbon_coverage_enabled and RenderingServer.get_current_rendering_method()=="forward_plus"
 
 func _impostor_appearance_key() -> String:
 	var data: Array = ["studio-atlas-v1",identity.morphs,backend._lod_level,backend._volume_options.get("variation",0.5),backend._occlusion_strength,backend._hdr_tau,backend._optical_status.get("strands",0)]
@@ -1792,7 +1819,11 @@ func _start_stroke(position: Vector2) -> void:
 	braid_view.ids.clear()
 	braid_view.clear()
 	brush.texture_profile = texture_menu.selected
-	if not brush.begin(position,radius_slider.value,tool):
+	var selection_only: bool = workspace_panel.selection_only.button_pressed
+	if selection_only and tool!=Tool.SELECT and brush.selected.is_empty():
+		_set_status("Sélectionnez des mèches dans Groupes ou désactivez la limite de sélection.")
+		return
+	if not brush.begin(position,radius_slider.value,tool,selection_only):
 		return
 	if tool!=Tool.SELECT and ((blend_toggle.button_pressed and dense_toggle.button_pressed) or fiber_toggle.button_pressed):
 		backend.suspend_blend_preview(true)
@@ -1915,11 +1946,9 @@ func load_groom() -> bool:
 	_stop_physics()
 	identity.groom = candidate
 	editor.bind(candidate.curves)
-	var parameters: Dictionary = candidate.curves.parameters()
-	profile_menu.select(parameters.profile)
-	for key: String in _physical_sliders:
-		_physical_sliders[key].set_value_no_signal(parameters[key])
+	_sync_loaded_groom_controls()
 	brush.selected.clear()
+	backend.clear_guide_tints()
 	return _refresh("Coiffure rechargée · %d guides. Historique local réinitialisé."%candidate.curves.count())
 
 func _unhandled_key_input(event: InputEvent) -> void:

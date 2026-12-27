@@ -150,6 +150,7 @@ func _full_density(fitted: Dictionary, sparse: Dictionary) -> void:
 	for id: int in Roots.CANONICAL_COUNT:
 		ids.append(id)
 	var started: int = Time.get_ticks_usec()
+	_short_cuts(fitted,ids)
 	var curves: Dictionary = Generator.generate(fitted,ids,0.12,0)
 	print("Generate 768 straight guides ms=",float(Time.get_ticks_usec()-started)/1000.0)
 	if not _verify(curves,ids,0.12,"Full canonical density"):
@@ -211,6 +212,22 @@ func _morph(appearance: Appearance, canonical: Roots, body: MeshInstance3D, ids:
 	var curves: Dictionary = Generator.generate(fitted,ids,0.12,0)
 	if _verify(curves,ids,0.12,"Morphed scalp"):
 		_measure(fitted,ids,curves)
+
+func _short_cuts(fitted: Dictionary, ids: Array[int]) -> void:
+	const Cuts = preload("res://systems/character/groom/curves/humanoit_short_cuts.gd")
+	var subset: Array[int] = [ids[5],ids[0]]
+	for cut in Cuts.NAMES.size():
+		var length: float = Cuts.LENGTHS[cut]
+		var curves := Cuts.generate(fitted,ids,cut,length)
+		var sample := Cuts.generate(fitted,subset,cut,length)
+		var document := Set.new()
+		if not expect(curves.size()==ids.size() and document.replace_batch(curves),"Short cut has valid rooted curves"):
+			continue
+		for id in subset:
+			expect(sample.get(id)==curves[id],"Short cut independent of generation order")
+		var restored := Set.new()
+		expect(restored.decode(document.encode()) and restored.to_dictionary()==document.to_dictionary(),"Short cut survives save and reload")
+	expect(Cuts.generate(fitted,ids,0,NAN).is_empty(),"Reject invalid short cut length")
 
 func _run() -> void:
 	var model: Node3D = MODEL.instantiate()

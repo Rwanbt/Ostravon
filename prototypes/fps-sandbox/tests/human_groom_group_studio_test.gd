@@ -201,6 +201,40 @@ func _test_blend(lab: Control) -> void:
 	lab.blend_toggle.button_pressed = false
 	lab.dense_toggle.button_pressed = false
 
+func _test_masked_cut(lab: Control) -> void:
+	lab.select_tool(lab.Tool.CUT)
+	lab.workspace_panel.selection_only.button_pressed = true
+	lab.brush.selected.clear()
+	lab._start_stroke(Vector2.ZERO)
+	expect(not lab.brush.active,"Empty mask cannot start a global cut")
+	var contact := _contact(lab,[])
+	if not contact.is_finite():
+		expect(false,"Visible guides for masked cut")
+		return
+	var hits: Dictionary = lab._hits(contact)
+	var target: int = -1
+	for id: int in hits:
+		if hits[id].falloff>0.5 and hits[id].t<1.0:
+			target = id
+			break
+	expect(target>=0 and hits.size()>1,"Brush covers multiple guides")
+	if target>=0:
+		var document = lab.editor.document
+		var before: Dictionary = lab.identity.groom.to_dictionary()
+		var sources := {}
+		for id: int in hits:
+			sources[id] = document.points(id)
+		lab.brush.selected.append(target)
+		lab._start_stroke(contact)
+		lab._finish_stroke(true)
+		expect(lab.brush.selected==[target],"Mask survives cut")
+		for id: int in hits:
+			expect((document.points(id)!=sources[id])==(id==target),"Cut only the selected guide")
+		lab.undo()
+		expect(lab.identity.groom.to_dictionary()==before,"Undo restores the masked cut")
+	lab.workspace_panel.selection_only.button_pressed = false
+	lab.brush.selected.clear()
+
 func _run() -> void:
 	_test_gather()
 	root.size = Vector2i(1280,720)
@@ -211,6 +245,7 @@ func _run() -> void:
 	if not lab.ready_for_review:
 		quit(1)
 		return
+	_test_masked_cut(lab)
 	_group_selection(lab)
 	await _test_actual_attachment(lab)
 	_test_blend(lab)

@@ -9,6 +9,7 @@ var scrolls: Array[ScrollContainer] = []
 var buttons: Array[Button] = []
 var active: int = -1
 var brush_controls: VBoxContainer
+var selection_only := CheckBox.new()
 var document_summary: Label
 
 func build() -> void:
@@ -33,6 +34,9 @@ func build() -> void:
 	brush_controls = VBoxContainer.new()
 	brush_controls.add_theme_constant_override("separation",2)
 	add_child(brush_controls)
+	selection_only.text = "Limiter à la sélection"
+	selection_only.tooltip_text = "Sélectionnez des mèches dans Groupes, puis coiffez uniquement ces guides."
+	brush_controls.add_child(selection_only)
 	for index: int in LABELS.size():
 		var scroll := ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

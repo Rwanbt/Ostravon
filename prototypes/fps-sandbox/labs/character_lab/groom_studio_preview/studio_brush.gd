@@ -23,6 +23,7 @@ var subtract_selection: bool = false
 var free_only: bool = true
 var _stroke_origin: Vector2 = Vector2.ZERO
 var _selection_before: Array[int] = []
+var _mask: Dictionary[int,bool] = {}
 var _grab_hits: Dictionary = {}
 var _grab_sources: Dictionary = {}
 var _touched: Dictionary[int,bool] = {}
@@ -44,7 +45,17 @@ func hits(position: Vector2, screen_radius: float) -> Dictionary:
 	var radius: float = screen_radius*float(preview.viewport.size.y)/maxf(1.0,preview.container.size.y)
 	return ScreenBrush.pick(preview.camera,backend.body,pick_surface,backend.posed_curves,position,radius)
 
-func begin(position: Vector2, screen_radius: float, chosen_tool: int) -> bool:
+func _stroke_hits(position: Vector2, radius: float) -> Dictionary:
+	var contacts := hits(position,radius)
+	if not _mask.is_empty():
+		for id: int in contacts.keys():
+			if not _mask.has(id):
+				contacts.erase(id)
+	return contacts
+
+func begin(position: Vector2, screen_radius: float, chosen_tool: int, selection_only: bool = false) -> bool:
+	if selection_only and chosen_tool!=Tool.SELECT and selected.is_empty():
+		return false
 	if active or not editor.begin():
 		return false
 	active = true
@@ -57,12 +68,15 @@ func begin(position: Vector2, screen_radius: float, chosen_tool: int) -> bool:
 	growth_max_m = 0.0
 	growth_blocked = 0
 	texture_blocked = 0
-	_grab_hits = hits(position,screen_radius)
+	if selection_only and tool!=Tool.SELECT:
+		for id: int in selected:
+			_mask[id] = true
+	_grab_hits = _stroke_hits(position,screen_radius)
 	_grab_sources.clear()
 	_selection_before = selected.duplicate()
 	if tool==Tool.SELECT:
 		_add_selection(_grab_hits)
-	else:
+	elif _mask.is_empty():
 		selected.assign(_grab_hits.keys())
 	if tool==Tool.GRAB:
 		for id: int in _grab_hits:
@@ -72,12 +86,13 @@ func begin(position: Vector2, screen_radius: float, chosen_tool: int) -> bool:
 func update(position: Vector2, relative: Vector2, screen_radius: float, brush_strength: float) -> bool:
 	if not active or tool==Tool.GROW:
 		return false
-	var contacts: Dictionary = _grab_hits if tool==Tool.GRAB else hits(position,screen_radius)
+	var contacts: Dictionary = _grab_hits if tool==Tool.GRAB else _stroke_hits(position,screen_radius)
 	if tool==Tool.SELECT:
 		_add_selection(contacts)
 		return false
 	var changes: Dictionary = {}
-	selected.assign(contacts.keys())
+	if _mask.is_empty():
+		selected.assign(contacts.keys())
 	var profiles: Dictionary = {}
 	for id: int in contacts:
 		var profile: int = editor.document.profile_for(id)
@@ -183,8 +198,9 @@ func _resize(id: int, source: PackedVector3Array, hit: Dictionary, strength: flo
 func grow(position: Vector2, screen_radius: float, strength: float, rate_m_s: float, dt: float) -> bool:
 	if not active or tool!=Tool.GROW or not is_finite(rate_m_s) or rate_m_s<=0.0 or not is_finite(dt) or dt<=0.0 or not is_finite(strength) or strength<0.0 or strength>1.0:
 		return false
-	var contacts: Dictionary = hits(position,screen_radius)
-	selected.assign(contacts.keys())
+	var contacts: Dictionary = _stroke_hits(position,screen_radius)
+	if _mask.is_empty():
+		selected.assign(contacts.keys())
 	var changes: Dictionary = {}
 	growth_blocked = 0
 	for id: int in contacts:
@@ -219,6 +235,7 @@ func finish(commit: bool) -> bool:
 		selected = _selection_before.duplicate()
 	_selection_before.clear()
 	var ok: bool = editor.commit() if commit else editor.cancel()
+	_mask.clear()
 	_grab_hits.clear()
 	_grab_sources.clear()
 	_touched.clear()
