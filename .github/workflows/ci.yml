@@ -48,8 +48,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/ansible"
           "$RUNNER_TEMP/ansible/bin/pip" install --quiet ansible-core==2.21.7 ansible-lint==26.11.1
           export PATH="$RUNNER_TEMP/ansible/bin:$PATH"
-          ansible-galaxy collection install -r requirements.yml -p .collections
-          ansible-lint --profile production
+          # Use the pinned PyPI bundle so lint and render checks do not depend on Galaxy uptime.
+          pip download --quiet --only-binary=:all: --no-deps ansible==12.3.0 -d "$RUNNER_TEMP"
+          unzip -qo "$RUNNER_TEMP/ansible-12.3.0-py3-none-any.whl" \
+            'ansible_collections/ansible/posix/*' 'ansible_collections/community/general/*' -d .collections
+          ansible-lint --offline --profile production
           ansible-playbook --syntax-check playbooks/site.yml
           ansible-playbook tests/render.yml
       - name: Shell scripts pass shellcheck
