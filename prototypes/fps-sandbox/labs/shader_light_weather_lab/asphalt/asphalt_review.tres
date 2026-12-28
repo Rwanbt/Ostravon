@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://labs/shader_light_weather_lab/asphalt/asphalt_review.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://labs/shader_light_weather_lab/asphalt/diff_neutral.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://labs/shader_light_weather_lab/asphalt/nor_gl.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://labs/shader_light_weather_lab/asphalt/rough.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://labs/shader_light_weather_lab/asphalt/disp.jpg" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/normal_map = ExtResource("3")
+shader_parameter/rough_map = ExtResource("4")
+shader_parameter/height_map = ExtResource("5")
+shader_parameter/albedo_gain = 0.82
+shader_parameter/normal_strength = 2.4
+shader_parameter/detail_sharpness = 0.72
+shader_parameter/age = 0.0
