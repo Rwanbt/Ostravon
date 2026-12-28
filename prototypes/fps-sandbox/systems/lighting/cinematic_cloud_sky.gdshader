@@ -25,6 +25,13 @@ uniform bool cloud_cinematic_scatter = false;
 uniform sampler3D cloud_volume : repeat_enable, filter_linear;
 uniform bool cloud_sculpted_volume = false;
 #include "res://systems/lighting/cinematic_cloud_density.gdshaderinc"
+// Optional solar transmission cache, published by cinematic_cloud_solar_atlas.gd.
+uniform bool cloud_solar_atlas_enabled = false;
+uniform sampler2D solar_atlas : filter_linear, repeat_disable;
+uniform vec2 solar_atlas_size = vec2(1.0);
+uniform float solar_page_resolution = 256.0;
+uniform float solar_slices = 17.0;
+uniform float solar_columns = 5.0;
 
 const float COVERAGE_FEATHER = 0.12;
 const float MAX_CLOUD_DISTANCE = 3000.0;
@@ -105,31 +112,44 @@ vec3 clear_atmosphere(vec3 ray, vec3 sun, vec3 sun_color, float sun_energy) {
 	return sky_color;
 }
 
-float sunlight_transmission(vec3 position, vec3 sun, float thickness, float local_density) {
+float sunlight_transmission_exact(vec3 position, vec3 sun, float thickness, float local_density) {
+	if (cloud_sculpted_volume) {
+		return cloud_sculpted_sun_transmission(position, sun, thickness, cloud_strength);
+	}
 	// Two directional optical-depth samples attenuate light inside the
 	// volume. The march ends at the slab top and stays bounded at low sun.
 	float light_distance = clamp((cloud_base_m + thickness - position.y)
 		/ max(sun.y, cloud_atmospheric_volume ? 0.05 : 0.12), 0.0, thickness * (cloud_atmospheric_volume ? 6.0 : 3.0));
-	if (cloud_sculpted_volume) {
-		// Four midpoint samples of the same volume, integrated in metres.
-		// The bounded path avoids the near-horizon singularity; this is a
-		// single-scattering approximation, not a multiple-scattering solve.
-		if (sun.y <= 0.0) { return 0.0; }
-		float depth = 0.0;
-		int count = cloud_atmospheric_volume ? 6 : 4;
-		for (int i=0; i<6; i++) {
-			if (i>=count) { break; }
-			float a = float(i)/float(count);
-			float b = float(i+1)/float(count);
-			if (cloud_atmospheric_volume) { a*=a; b*=b; }
-			depth += volume_density(position+sun*(light_distance*(a+b)*0.5),thickness)*light_distance*(b-a);
-		}
-		return exp(-cloud_extinction(thickness)*cloud_strength*depth);
-	}
 	float density_near = volume_density(position + sun * light_distance * 0.18, thickness);
 	float density_far = volume_density(position + sun * light_distance * 0.57, thickness);
 	return exp(-EXTINCTION_PER_METER * cloud_strength
 		* light_distance * (local_density * 0.18 + density_near * 0.42 + density_far * 0.40));
+}
+
+vec2 solar_atlas_uv(vec2 uv, float slice) {
+	vec2 tile = vec2(mod(slice, solar_columns), floor(slice / solar_columns));
+	return (tile * (solar_page_resolution + 2.0) + uv * solar_page_resolution + 1.0) / solar_atlas_size;
+}
+
+// Pre-baked phase-independent optical depth (R) with its neighbourhood range
+// (G = min, B = max). Smooth regions read the cache; varying regions blend to
+// the exact integral. The range is an empirical estimate, not a bound.
+// See CINEMATIC_LIGHTING_ROADMAP.md C8.5i-C8.6.
+float sunlight_transmission(vec3 position, vec3 sun, float thickness, float local_density) {
+	if (!cloud_solar_atlas_enabled || !cloud_atmospheric_volume || !cloud_sculpted_volume || sun.y <= 0.0) {
+		return sunlight_transmission_exact(position, sun, thickness, local_density);
+	}
+	vec2 uv = fract(position.xz / cloud_period_m + cloud_phase);
+	float layer = clamp((position.y - cloud_base_m) / thickness, 0.0, 1.0) * (solar_slices - 1.0);
+	float low = floor(layer);
+	float high = min(low + 1.0, solar_slices - 1.0);
+	vec3 a = textureLod(solar_atlas, solar_atlas_uv(uv, low), 0.0).rgb;
+	vec3 b = textureLod(solar_atlas, solar_atlas_uv(uv, high), 0.0).rgb;
+	float cached = exp(-mix(a.r, b.r, fract(layer)));
+	float spread = exp(-0.45 * min(a.g, b.g)) - exp(-0.45 * max(a.b, b.b));
+	float refine = smoothstep(0.015, 0.060, spread);
+	if (refine <= 0.0) { return cached; }
+	return mix(cached, sunlight_transmission_exact(position, sun, thickness, local_density), refine);
 }
 
 // Henyey-Greenstein phase relative to isotropic scattering; a bounded

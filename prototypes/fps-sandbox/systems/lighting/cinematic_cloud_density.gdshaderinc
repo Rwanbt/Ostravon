@@ -47,6 +47,26 @@ float cloud_density_3d(vec3 position, float thickness) {
 	return smoothstep(-0.02,0.15,density)*cap*smoothstep(-0.07,0.02,macro);
 }
 
+// Visible-sky single scattering toward the sun for sculpted volumes. Shared by
+// the sky and the solar atlas bake so the cache reproduces this exact model.
+// The bounded path avoids the near-horizon singularity; this is a
+// single-scattering approximation, not a multiple-scattering solve.
+float cloud_sculpted_sun_transmission(vec3 position, vec3 sun, float thickness, float strength) {
+	if (sun.y <= 0.0) { return 0.0; }
+	float light_distance = clamp((cloud_base_m + thickness - position.y)
+		/ max(sun.y, cloud_atmospheric_volume ? 0.05 : 0.12), 0.0, thickness * (cloud_atmospheric_volume ? 6.0 : 3.0));
+	float depth = 0.0;
+	int count = cloud_atmospheric_volume ? 6 : 4;
+	for (int i=0; i<6; i++) {
+		if (i>=count) { break; }
+		float a = float(i)/float(count);
+		float b = float(i+1)/float(count);
+		if (cloud_atmospheric_volume) { a*=a; b*=b; }
+		depth += cloud_density_3d(position+sun*(light_distance*(a+b)*0.5),thickness)*light_distance*(b-a);
+	}
+	return exp(-cloud_extinction(thickness)*strength*depth);
+}
+
 // Midpoint integration over the complete slab along the actual sun ray.
 // Native shadow maps consume a binary silhouette derived from optical depth.
 float cloud_solar_optical_depth(vec3 position, vec3 sun, float stop_depth) {

@@ -105,9 +105,21 @@ func _refresh_notice()->void:
 		_notice.text+="   Maj+F11 : HDR "+("ACTIF" if hdr.get("enabled",false) else ("SDR (repli)" if hdr_output.active() else "RÉF"))
 		_notice.text+="   Ctrl+Maj+F12 : projection "+("CACHE" if cinematic.clouds.cached_projection else "DIRECTE")
 		_notice.text+="   Ctrl+Maj+F11 : récepteur "+("NATIF" if native_cloud_shadows else ("PBR CONTINU" if extended_cloud_receivers else "TERRAIN CONTINU"))
+		_notice.text+="   Alt+F11 : nuages "+("1/4 RÉSOLUTION" if cinematic.clouds.quarter_resolution else "1/2 RÉSOLUTION")
+		_notice.text+="   Alt+F12 : atlas solaire "+("ON" if cinematic.clouds.solar_atlas_enabled else "OFF")
 		_notice.text+="   Ctrl+F5 : lumière "+("MODELÉ" if cinematic.key_fill_profile else "RÉF")
 
 func _unhandled_key_input(event:InputEvent)->void:
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.alt_pressed and event.physical_keycode==KEY_F11:
+		cinematic.clouds.set_quarter_resolution(not cinematic.clouds.quarter_resolution)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
+	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.alt_pressed and event.physical_keycode==KEY_F12:
+		cinematic.clouds.set_solar_atlas(not cinematic.clouds.solar_atlas_enabled)
+		_refresh_notice()
+		get_viewport().set_input_as_handled()
+		return
 	if landscape_ready and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.physical_keycode==KEY_F5:
 		cinematic.set_key_fill_profile(not cinematic.key_fill_profile)
 		_refresh_notice()

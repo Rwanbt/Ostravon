@@ -7,11 +7,32 @@ const EXIT:=26.0
 const INTERVAL:=0.2
 const BUDGET:=16
 const Lod=preload("res://systems/lighting/cinematic_vegetation_lod.gd")
-var entries:Array[Dictionary]=[]
+## Typed entries: the 0.2 s scan touches every batch, and Dictionary lookups
+## dominated its CPU cost (C8.8).
+class Entry:
+	var node:MultiMeshInstance3D
+	var proxy:MultiMeshInstance3D
+	var bounds:AABB
+	## World-space bounds, cached: transforms are immutable in this fixture.
+	var world_bounds:AABB
+	var low:=false
+	var original:GeometryInstance3D.ShadowCastingSetting
+	var species:=0
+	var mesh:Mesh
+	var source:MultiMesh
+	## Visible mesh -> shadow-only proxy built from it.
+	var proxies:Dictionary
+	var distance:=0.0
+var entries:Array[Entry]=[]
 var cache:Dictionary={}
 var elapsed:=0.0
 var enabled:=false
 var allocated_bytes:=0
+## Last update() split, microseconds: batch scan vs caster switches.
+var last_scan_usec:=0
+var last_switch_usec:=0
+var last_retargets:=0
+var last_retarget_usec:=0
 
 ## The generator's ribbon topology is explicit. Preserve the actual root,
 ## outer middle row and tip of every blade; keep seed heads verbatim.
@@ -42,48 +63,88 @@ static func simplify(mesh:ArrayMesh,species:int,fine:bool)->ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
+func _make_proxy(node:MultiMeshInstance3D,mm:MultiMesh,buffer:PackedFloat32Array,mesh:Mesh,bounds:AABB,label:String)->MultiMeshInstance3D:
+	var copy:=MultiMesh.new()
+	copy.transform_format=mm.transform_format
+	copy.use_colors=mm.use_colors
+	copy.use_custom_data=mm.use_custom_data
+	copy.mesh=mesh
+	copy.instance_count=mm.instance_count
+	copy.buffer=buffer
+	copy.visible_instance_count=mm.visible_instance_count
+	copy.custom_aabb=bounds
+	var proxy:=MultiMeshInstance3D.new()
+	proxy.name=label
+	proxy.multimesh=copy
+	proxy.material_override=node.material_override
+	proxy.layers=node.layers
+	proxy.extra_cull_margin=node.extra_cull_margin
+	proxy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	proxy.visible=false
+	# Child transform identity: follows source visibility and transform.
+	node.add_child(proxy)
+	return proxy
+
+func _eligible(node:Node)->int:
+	if not node is MultiMeshInstance3D or not node.has_meta("grass_shadow_bounds") or node.multimesh==null: return -1
+	var parts:=String(node.name).split("_")
+	if parts.size()!=4 or not parts[3].is_valid_int(): return -1
+	var species:=int(parts[3])
+	if species<0 or species>2 or node.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON: return -1
+	return species
+
+## One prebuilt proxy per visible tier. Assigning MultiMesh.mesh while moving
+## cost 1-5 ms per retarget on RTX3060/Linux (C8.8); visibility switches do not.
 func attach(details:Node3D)->bool:
 	if not entries.is_empty() or not is_instance_valid(details): return false
+	# The fine tier of a batch already reduced by the visible LOD is shared
+	# with fine batches of the same species.
+	var fine_by_species:={}
 	for node in details.get_children():
-		if not node is MultiMeshInstance3D or not node.has_meta("grass_shadow_bounds") or node.multimesh==null: continue
-		var parts:=String(node.name).split("_")
-		if parts.size()!=4 or not parts[3].is_valid_int(): continue
-		var species:=int(parts[3])
-		if species<0 or species>2 or node.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON: continue
+		var species:=_eligible(node)
+		if species<0 or not node.has_meta("lod_reduced"): continue
+		if node.multimesh.mesh!=node.get_meta("lod_reduced"): fine_by_species[species]=node.multimesh.mesh
+	for node in details.get_children():
+		var species:=_eligible(node)
+		if species<0: continue
 		var mm:MultiMesh=node.multimesh
-		var fine:bool=node.has_meta("lod_reduced") and mm.mesh!=node.get_meta("lod_reduced")
 		var source_mesh:=mm.mesh as ArrayMesh
-		if source_mesh==null: continue
-		# All geometry variants use the exact same instance transform buffer.
-		if not cache.has(source_mesh): cache[source_mesh]=simplify(source_mesh,species,fine)
-		if cache[source_mesh]==null: continue
 		var buffer:=mm.buffer
-		if buffer.is_empty(): continue
-		var copy:=MultiMesh.new()
-		copy.transform_format=mm.transform_format
-		copy.use_colors=mm.use_colors
-		copy.use_custom_data=mm.use_custom_data
-		copy.mesh=cache[source_mesh]
-		copy.instance_count=mm.instance_count
-		copy.buffer=buffer
-		copy.visible_instance_count=mm.visible_instance_count
+		if source_mesh==null or buffer.is_empty(): continue
+		var tiers:={}
+		if node.has_meta("lod_reduced"):
+			var reduced:=node.get_meta("lod_reduced") as ArrayMesh
+			tiers[reduced]=false
+			var fine_mesh:ArrayMesh=source_mesh if source_mesh!=reduced else fine_by_species.get(species)
+			if fine_mesh!=null: tiers[fine_mesh]=true
+		else:
+			tiers[source_mesh]=false
+		if not tiers.has(source_mesh): continue
+		var proxies:={}
+		for mesh in tiers:
+			if not cache.has(mesh): cache[mesh]=simplify(mesh,species,tiers[mesh])
+			if cache[mesh]!=null: proxies[mesh]=null
+		if not proxies.has(source_mesh): continue
 		var bounds:AABB=node.get_meta("grass_shadow_bounds")
-		copy.custom_aabb=bounds
-		var proxy:=MultiMeshInstance3D.new()
-		proxy.name="ShadowLOD_"+String(node.name)
-		proxy.multimesh=copy
-		proxy.material_override=node.material_override
-		proxy.layers=node.layers
-		proxy.extra_cull_margin=node.extra_cull_margin
-		proxy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		proxy.visible=false
-		# Child transform identity: follows source visibility and transform.
-		node.add_child(proxy)
-		entries.append({"node":node,"proxy":proxy,"bounds":bounds,"low":false,"original":node.cast_shadow,"species":species,"mesh":source_mesh})
-		allocated_bytes+=buffer.size()*4
+		var index:=0
+		for mesh in proxies:
+			proxies[mesh]=_make_proxy(node,mm,buffer,cache[mesh],bounds,"ShadowLOD_%s_%d"%[node.name,index])
+			index+=1
+			allocated_bytes+=buffer.size()*4
+		var entry:=Entry.new()
+		entry.node=node
+		entry.proxies=proxies
+		entry.proxy=proxies[source_mesh]
+		entry.bounds=bounds
+		entry.world_bounds=node.global_transform*bounds
+		entry.original=node.cast_shadow
+		entry.species=species
+		entry.mesh=source_mesh
+		entry.source=mm
+		entries.append(entry)
 	return not entries.is_empty()
 
-func _switch(entry:Dictionary,low:bool)->void:
+func _switch(entry:Entry,low:bool)->void:
 	var node:MultiMeshInstance3D=entry.node
 	var proxy:MultiMeshInstance3D=entry.proxy
 	if not is_instance_valid(node) or not is_instance_valid(proxy) or entry.low==low: return
@@ -95,40 +156,77 @@ func _switch(entry:Dictionary,low:bool)->void:
 		node.cast_shadow=entry.original
 	entry.low=low
 
+# Bring an active (or activating) proxy in line with the visible batch: tier,
+# material and visible count. Inactive proxies may be stale; they are synced
+# here before they cast (C8.8 keeps the scan to distance tests otherwise).
+func _sync(e:Entry)->bool:
+	var mm:=e.source
+	if mm.mesh!=e.mesh:
+		var next:MultiMeshInstance3D=e.proxies.get(mm.mesh)
+		if next==null or not is_instance_valid(next) or not is_instance_valid(e.node): return false
+		var retarget:=Time.get_ticks_usec()
+		if e.low:
+			e.proxy.visible=false
+			next.visible=true
+		e.proxy=next
+		e.mesh=mm.mesh
+		last_retarget_usec+=Time.get_ticks_usec()-retarget
+		last_retargets+=1
+	var material:=e.node.material_override
+	if material!=e.proxy.material_override: e.proxy.material_override=material
+	var count:=mm.visible_instance_count
+	if count!=e.proxy.multimesh.visible_instance_count: e.proxy.multimesh.visible_instance_count=count
+	return true
+
+## Material and visible-count changes are rare (receiver switch, lab apply):
+## audit a quarter of the active proxies per update, so a change is caught
+## within four updates (0.8 s) without reading every batch each time.
+const AUDIT_SLICES:=4
+var _audit_slice:=0
+func _audit()->void:
+	for i in range(_audit_slice,entries.size(),AUDIT_SLICES):
+		var e:=entries[i]
+		if e.low: _sync(e)
+	_audit_slice=(_audit_slice+1)%AUDIT_SLICES
+
+## Immediate resynchronization of every active proxy (e.g. after a receiver
+## or profile change applied by the caller).
+func resync()->void:
+	for e in entries:
+		if e.low: _sync(e)
+
 func update(camera:Vector3,limit:int=BUDGET)->int:
 	if not enabled or not camera.is_finite() or limit<=0: return 0
-	var promotions:Array[Dictionary]=[]
-	var reductions:Array[Dictionary]=[]
+	var began:=Time.get_ticks_usec()
+	var promotions:Array[Entry]=[]
+	var reductions:Array[Entry]=[]
+	last_retargets=0
+	last_retarget_usec=0
+	var enter:=ENTER*ENTER
+	var exit:=EXIT*EXIT
 	for e in entries:
-		var n:MultiMeshInstance3D=e.node
-		if not is_instance_valid(n) or not is_instance_valid(e.proxy): continue
-		var mm:MultiMesh=n.multimesh
-		# Visible LOD may change; select corresponding silhouette without
-		# replacing instance data. Never retain a proxy for the wrong tier.
-		if mm.mesh!=e.mesh:
-			var fine:bool=n.has_meta("lod_reduced") and mm.mesh!=n.get_meta("lod_reduced")
-			if not cache.has(mm.mesh): cache[mm.mesh]=simplify(mm.mesh,e.species,fine)
-			if cache[mm.mesh]==null:
-				_switch(e,false)
-				continue
-			e.proxy.multimesh.mesh=cache[mm.mesh]
-			e.mesh=mm.mesh
-		if e.proxy.material_override!=n.material_override: e.proxy.material_override=n.material_override
-		if e.proxy.multimesh.visible_instance_count!=mm.visible_instance_count: e.proxy.multimesh.visible_instance_count=mm.visible_instance_count
-		var distance:=Lod.distance_squared(n.global_transform*e.bounds,camera)
-		var wanted:=distance>(ENTER*ENTER if e.low else EXIT*EXIT)
+		if e.low and e.source.mesh!=e.mesh and not _sync(e):
+			_switch(e,false)
+			continue
+		var b:=e.world_bounds
+		var distance:=camera.distance_squared_to(camera.clamp(b.position,b.end))
+		var wanted:=distance>(enter if e.low else exit)
 		if wanted==e.low: continue
-		var candidate:Dictionary={"entry":e,"distance":distance}
-		if wanted: reductions.append(candidate)
-		else: promotions.append(candidate)
-	promotions.sort_custom(func(a:Dictionary,b:Dictionary)->bool: return a.distance<b.distance)
-	reductions.sort_custom(func(a:Dictionary,b:Dictionary)->bool: return a.distance>b.distance)
+		e.distance=distance
+		if wanted: reductions.append(e)
+		else: promotions.append(e)
+	if promotions.size()>1: promotions.sort_custom(func(x:Entry,y:Entry)->bool: return x.distance<y.distance)
+	if reductions.size()>1: reductions.sort_custom(func(x:Entry,y:Entry)->bool: return x.distance>y.distance)
+	var switching:=Time.get_ticks_usec()
 	var changed:=0
-	for candidate in promotions+reductions:
+	for e in promotions+reductions:
 		if changed>=limit: break
-		var e:Dictionary=candidate.entry
+		if not e.low and not _sync(e): continue
 		_switch(e,not e.low)
 		changed+=1
+	_audit()
+	last_scan_usec=switching-began
+	last_switch_usec=Time.get_ticks_usec()-switching
 	return changed
 
 func tick(delta:float,camera:Vector3)->int:
@@ -160,7 +258,8 @@ func state()->Dictionary:
 func restore()->void:
 	set_enabled(false)
 	for e in entries:
-		if is_instance_valid(e.proxy): e.proxy.free()
+		for p in e.proxies.values():
+			if is_instance_valid(p): p.free()
 	entries.clear()
 	cache.clear()
 	allocated_bytes=0

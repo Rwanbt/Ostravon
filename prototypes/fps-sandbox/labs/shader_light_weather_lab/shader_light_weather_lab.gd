@@ -7,6 +7,7 @@ var lab_controller:=Controller.new()
 var lab_panel:CanvasLayer
 var editing:=true
 var _last_adaptive_draw_usec:=0
+var _previous_anisotropy:=-1
 
 func _ready()->void:
 	super._ready()
@@ -21,11 +22,42 @@ func _ready()->void:
 			controls.set_capture(false)
 		lab_panel.show_unavailable("Bibliothèque graphique locale absente ou non validée. Utiliser le projet de développement avec ses ressources importées.")
 		return
+	_apply_asphalt_review()
 	_notice.hide()
 	hud.hide()
 	lab_panel.refresh_from_controller()
 	set_editing(true)
 	RenderingServer.frame_post_draw.connect(_observe_adaptive_frame)
+
+func _apply_asphalt_review()->void:
+	var variant:=OS.get_cmdline_user_args()
+	if not ("--asphalt-fresh" in variant or "--asphalt-aged" in variant):
+		return
+	var ground:=stage.get_node_or_null("Ground") as MeshInstance3D
+	var material:=load("res://labs/shader_light_weather_lab/asphalt/asphalt_review.tres") as ShaderMaterial
+	if ground==null or material==null:
+		push_error("Asphalt review ground or material unavailable.")
+		return
+	material=material.duplicate() as ShaderMaterial
+	if "--asphalt-aged" in variant:
+		material.set_shader_parameter("age",0.22)
+		material.set_shader_parameter("crack_amount",0.8)
+		material.set_shader_parameter("wear_amount",0.65)
+	if "--asphalt-wet" in variant:
+		material.set_shader_parameter("wetness",0.8)
+	var bounds:=ground.mesh.get_aabb()
+	var mesh:=PlaneMesh.new()
+	mesh.size=Vector2(bounds.size.x,bounds.size.z)
+	var surface:=MeshInstance3D.new()
+	surface.mesh=mesh
+	surface.material_override=material
+	# Keep the original collision and avoid self-shadowing on the thin review surface.
+	surface.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.position=ground.position+Vector3(0,bounds.end.y,0)
+	ground.hide()
+	stage.add_child(surface)
+	_previous_anisotropy=get_viewport().anisotropic_filtering_level
+	get_viewport().anisotropic_filtering_level=Viewport.ANISOTROPY_16X
 
 func set_editing(enabled:bool)->void:
 	if not landscape_ready: return
@@ -65,6 +97,8 @@ func _observe_adaptive_frame()->void:
 	lab_controller.observe_adaptive(delta,RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),valid)
 
 func _exit_tree()->void:
+	if _previous_anisotropy>=0:
+		get_viewport().anisotropic_filtering_level=_previous_anisotropy
 	if RenderingServer.frame_post_draw.is_connected(_observe_adaptive_frame): RenderingServer.frame_post_draw.disconnect(_observe_adaptive_frame)
 	cloud_receivers.restore()
 	lab_controller.restore()

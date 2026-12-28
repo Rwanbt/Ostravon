@@ -5,6 +5,7 @@ var slices:=17
 var columns:=5
 var atlas_rows:=4
 var hybrid:=false
+var confidence:=false
 const SUN_FUNCTION:="float sunlight_transmission(vec3 position, vec3 sun, float thickness, float local_density) {"
 const CACHE_CODE:="""
 uniform sampler2D solar_atlas : filter_linear,repeat_disable;
@@ -82,14 +83,65 @@ float sunlight_transmission(vec3 position,vec3 sun,float thickness,float local_d
 	return mix(cached,exact,refine);
 }
 """
+# The neighbourhood range is baked once (G = min, B = max optical depth over the
+# texel and its four periodic neighbours), so the runtime blend reads two texels
+# instead of ten. Bilinear filtering of min/max remains an estimate, as before.
+const CONFIDENCE_CODE:="""
+float sunlight_transmission(vec3 position,vec3 sun,float thickness,float local_density) {
+	if (!cloud_atmospheric_volume || !cloud_sculpted_volume || sun.y<=0.0) {
+		return sunlight_transmission_exact(position,sun,thickness,local_density);
+	}
+	vec2 uv=fract(position.xz/cloud_period_m+cloud_phase);
+	float layer=clamp((position.y-cloud_base_m)/thickness,0.0,1.0)*(solar_slices-1.0);
+	float low=floor(layer);
+	float high=min(low+1.0,solar_slices-1.0);
+	vec3 a=textureLod(solar_atlas,solar_atlas_uv(uv,low),0.0).rgb;
+	vec3 b=textureLod(solar_atlas,solar_atlas_uv(uv,high),0.0).rgb;
+	float cached=exp(-mix(a.r,b.r,fract(layer)));
+	float spread=exp(-0.45*min(a.g,b.g))-exp(-0.45*max(a.b,b.b));
+	float refine=smoothstep(0.015,0.060,spread);
+	if (refine<=0.0) { return cached; }
+	float exact=sunlight_transmission_exact(position,sun,thickness,local_density);
+	return mix(cached,exact,refine);
+}
+"""
+const RANGE_CODE:="""
+shader_type canvas_item;
+render_mode unshaded,blend_disabled;
+uniform sampler2D depth_atlas : filter_nearest,repeat_disable;
+uniform float solar_page_resolution=256.0;
+uniform float solar_slices=17.0;
+uniform float solar_columns=5.0;
+float page_depth(vec2 tile,vec2 q) {
+	q=mod(q,solar_page_resolution);
+	return texelFetch(depth_atlas,ivec2(tile*(solar_page_resolution+2.0)+q+1.0),0).r;
+}
+void fragment() {
+	vec2 pixel=floor(FRAGCOORD.xy);
+	float tile_size=solar_page_resolution+2.0;
+	vec2 tile=floor(pixel/tile_size);
+	vec3 result=vec3(0.0);
+	if (tile.x+tile.y*solar_columns<solar_slices) {
+		// Border texels map to their wrapped interior twin, like the depth bake.
+		vec2 q=mod(mod(pixel,tile_size)-1.0,solar_page_resolution);
+		float d=page_depth(tile,q);
+		float a=page_depth(tile,q+vec2(1.0,0.0));
+		float b=page_depth(tile,q-vec2(1.0,0.0));
+		float c=page_depth(tile,q+vec2(0.0,1.0));
+		float e=page_depth(tile,q-vec2(0.0,1.0));
+		result=vec3(d,min(d,min(min(a,b),min(c,e))),max(d,max(max(a,b),max(c,e))));
+	}
+	COLOR=vec4(result,1.0);
+}
+"""
 
 func cached_source(reference:Shader)->String:
 	var source:=reference.code
 	if source.count(SUN_FUNCTION)!=1: return ""
-	if hybrid:
+	if hybrid or confidence:
 		if source.count(PHASE_ANCHOR)!=1: return ""
 		source=source.replace(SUN_FUNCTION,CACHE_CODE+"\n"+SUN_FUNCTION.replace("sunlight_transmission(","sunlight_transmission_exact("))
-		return source.replace(PHASE_ANCHOR,HYBRID_CODE+"\n"+PHASE_ANCHOR)
+		return source.replace(PHASE_ANCHOR,(CONFIDENCE_CODE if confidence else HYBRID_CODE)+"\n"+PHASE_ANCHOR)
 	return source.replace(SUN_FUNCTION,CACHE_CODE+"\n"+SUN_FUNCTION+"\n\tif (cloud_atmospheric_volume && cloud_sculpted_volume && sun.y>0.0) { return cached_solar_transmission(position,thickness); }")
 
 func bake_shader(reference:Shader)->Shader:
@@ -136,7 +188,50 @@ func bake_atlas(reference:ShaderMaterial,shader:Shader)->Dictionary:
 		for x in range(0,image.get_width(),8):
 			range_max=maxf(range_max,image.get_pixel(x,y).r)
 	check(range_max>1.0 and is_finite(range_max),"Atlas optical depth populated")
-	return {"viewport":atlas,"gpu":Stats.summarize(timings,4),"format":image.get_format(),"readback_bytes":image.get_data().size(),"max_depth_sampled":range_max}
+	var range_gpu:={}
+	if confidence:
+		var ranged:=await bake_range(atlas)
+		range_gpu=Stats.summarize(ranged.timings,4)
+		atlas.free()
+		atlas=ranged.viewport
+		image=atlas.get_texture().get_image()
+		var ordered:=true
+		for y in range(0,image.get_height(),8):
+			for x in range(0,image.get_width(),8):
+				var texel:=image.get_pixel(x,y)
+				ordered=ordered and texel.g<=texel.r+0.0001 and texel.r<=texel.b+0.0001
+		check(ordered,"Baked neighbourhood range brackets the depth")
+	return {"viewport":atlas,"gpu":Stats.summarize(timings,4),"range_gpu":range_gpu,"format":image.get_format(),"readback_bytes":image.get_data().size(),"max_depth_sampled":range_max}
+
+# Second pass of the confidence bake: same atlas layout, timed separately so the
+# complete cache build is depth bake + range pass.
+func bake_range(depth:SubViewport)->Dictionary:
+	var atlas:=SubViewport.new()
+	atlas.size=depth.size
+	atlas.disable_3d=true
+	atlas.use_hdr_2d=true
+	root.add_child(atlas)
+	var rect:=ColorRect.new()
+	rect.size=Vector2(atlas.size)
+	var material:=ShaderMaterial.new()
+	material.shader=make_shader(RANGE_CODE)
+	material.set_shader_parameter("depth_atlas",depth.get_texture())
+	material.set_shader_parameter("solar_page_resolution",float(page_resolution))
+	material.set_shader_parameter("solar_slices",float(slices))
+	material.set_shader_parameter("solar_columns",float(columns))
+	rect.material=material
+	atlas.add_child(rect)
+	var rid:=atlas.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid,true)
+	atlas.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	await frames(4)
+	var timings:Array[float]=[]
+	for i in 4:
+		await RenderingServer.frame_post_draw
+		timings.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+	atlas.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	await frames(1)
+	return {"viewport":atlas,"timings":timings}
 
 func node_sampler(source:String)->Shader:
 	var sampler:=optical_sampler(source)
@@ -177,10 +272,11 @@ func compare_atlas_optics(reference:ShaderMaterial,reference_sampler:Shader,cach
 
 func _run()->void:
 	var args:=OS.get_cmdline_user_args()
-	if args.size() not in [1,2] or (args.size()==2 and args[1] not in ["high","hybrid"]) or RegEx.create_from_string("^res://[.]godot/cloud-solar-atlas-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+	if args.size() not in [1,2] or (args.size()==2 and args[1] not in ["high","hybrid","confidence"]) or RegEx.create_from_string("^res://[.]godot/cloud-solar-atlas-[a-zA-Z0-9_-]+$").search(args[0])==null or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
 		quit(1)
 		return
 	hybrid=args.size()==2 and args[1]=="hybrid"
+	confidence=args.size()==2 and args[1]=="confidence"
 	if args.size()==2 and args[1]=="high":
 		page_resolution=512
 		slices=33
@@ -219,6 +315,11 @@ func _run()->void:
 		quit(1)
 		return
 	var reference:ShaderMaterial=clouds._material
+	# C8.6 moved the cache into the production sky; this C8.5i/j bench keeps
+	# injecting its variants into the pre-C8.6 sky, preserved as a fixture.
+	var legacy:=Shader.new()
+	legacy.code=FileAccess.get_file_as_string("res://tests/fixtures/cinematic_cloud_sky_c85j.gdshader")
+	reference.shader=legacy
 	var source:=cached_source(reference.shader)
 	var variant:=make_shader(source)
 	var bake:=bake_shader(reference.shader)
@@ -287,7 +388,7 @@ func _run()->void:
 	if report==null:
 		quit(1)
 		return
-	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"hybrid":hybrid,"device":RenderingServer.get_video_adapter_name(),"output":[1280,720],"nominal_3d":[1920,1080],"page_resolution":page_resolution,"slices":slices,"atlas_size":[columns*(page_resolution+2),atlas_rows*(page_resolution+2)],"rows":rows},"\t"))
+	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"hybrid":hybrid,"confidence":confidence,"device":RenderingServer.get_video_adapter_name(),"output":[1280,720],"nominal_3d":[1920,1080],"page_resolution":page_resolution,"slices":slices,"atlas_size":[columns*(page_resolution+2),atlas_rows*(page_resolution+2)],"rows":rows},"\t"))
 	report.close()
 	clouds.stop()
 	world.queue_free()
