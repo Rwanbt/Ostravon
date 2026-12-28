@@ -56,6 +56,33 @@ float value_noise(vec2 p) {
 		mix(cell_jitter(i + vec2(0.0, 1.0)).x, cell_jitter(i + vec2(1.0)).x, f.x), f.y);
 }
 
+// Rounds the pointed top of both ears at draw time. The canonical mesh cannot be
+// edited: saved grooms are bound to its digest. Entries are (uv, lift in metres)
+// for the rim vertices of the HM08 atlas.
+uniform float ear_rounding = 1.0;
+const int EAR_RIM_COUNT = 10;
+const vec3 EAR_RIM[EAR_RIM_COUNT] = {
+	vec3(0.83113, 0.371852, -0.0012),
+	vec3(0.833894, 0.36814, 0.0004),
+	vec3(0.832748, 0.371941, 0.001),
+	vec3(0.834633, 0.368986, 0.0006),
+	vec3(0.836252, 0.367842, 0.0007),
+	vec3(0.83113, 0.661813, -0.0012),
+	vec3(0.833894, 0.665525, 0.0004),
+	vec3(0.832748, 0.661724, 0.001),
+	vec3(0.834633, 0.664679, 0.0006),
+	vec3(0.836252, 0.665822, 0.0007)
+};
+
+void vertex() {
+	for (int i = 0; i < EAR_RIM_COUNT; i++) {
+		if (distance(UV, EAR_RIM[i].xy) < 0.00005) {
+			VERTEX.y += EAR_RIM[i].z * ear_rounding;
+			break;
+		}
+	}
+}
+
 // HM08 face atlas: UV.x grows from forehead to chin, UV.y across the face.
 float face_zone(vec2 uv, float down, float side, vec2 size) {
 	vec2 offset = vec2(uv.x - down, abs(uv.y - 0.518) - side) / size;
