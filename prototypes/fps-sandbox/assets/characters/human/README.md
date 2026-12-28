@@ -192,8 +192,9 @@ The face part attachment positions were cross-checked against MPFB's neutral
 fitting API, and nonzero fitting buffers are tested, but combined extremes
 can still cause intersections. The current head bone drives all facial parts;
 eye gaze, jaw animation and expressive rigging are not implemented. The iris
-shader uses a calibrated radial mask for the specific grey-eye UV atlas;
-the transparent cornea shell is discarded rather than rendered with refraction.
+shader draws a procedural iris and sclera over the two islands of the grey-eye
+UV atlas, with an approximate view-dependent refraction. The transparent cornea
+shell only adds specular reflections.
 Brows and lashes are single provisional CC0 geometries with tint and opacity,
 not procedural strand generators. The PBR skin shader still relies on one
 reference diffuse map with baked appearance details; normal maps and facial

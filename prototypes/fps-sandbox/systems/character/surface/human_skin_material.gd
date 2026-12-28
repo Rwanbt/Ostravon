@@ -7,6 +7,7 @@ const REGIONS = preload("res://assets/characters/human/skin/skin_regions.png")
 const DETAILS = preload("res://assets/characters/human/skin/skin_details.png")
 const PORES = preload("res://assets/characters/human/skin/skin_pore_normal.png")
 const WRINKLES = preload("res://assets/characters/human/skin/skin_wrinkle_normal.png")
+const FACE_DETAIL = preload("res://assets/characters/human/skin/face_detail.png")
 
 var material: ShaderMaterial
 
@@ -21,6 +22,7 @@ func bind(body: MeshInstance3D, source: StandardMaterial3D) -> bool:
 	material.set_shader_parameter("details", DETAILS)
 	material.set_shader_parameter("pore_normal", PORES)
 	material.set_shader_parameter("wrinkle_normal", WRINKLES)
+	material.set_shader_parameter("face_detail", FACE_DETAIL)
 	material.set_shader_parameter("reference_tone", DNA.DEFAULT_SKIN)
 	body.set_surface_override_material(0, material)
 	return true

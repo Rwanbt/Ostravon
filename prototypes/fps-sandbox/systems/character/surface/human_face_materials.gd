@@ -1,6 +1,7 @@
 extends RefCounted
 
 const IrisShader: Shader = preload("res://systems/character/surface/iris.gdshader")
+const CorneaShader: Shader = preload("res://systems/character/surface/cornea.gdshader")
 const HairShader: Shader = preload("res://systems/character/surface/face_hair.gdshader")
 
 var _irises: Dictionary[String, ShaderMaterial] = {}
@@ -27,6 +28,10 @@ func bind(parts: Dictionary) -> bool:
 		var material := ShaderMaterial.new()
 		material.shader = IrisShader
 		material.set_shader_parameter("eye_texture", source.albedo_texture)
+		var cornea := ShaderMaterial.new()
+		cornea.shader = CorneaShader
+		cornea.set_shader_parameter("eye_texture", source.albedo_texture)
+		material.next_pass = cornea
 		eyes.set_surface_override_material(index, material)
 		_irises[side] = material
 	for pair: Array in [["brow", "HumanBrows"], ["lash", "HumanLashes"]]:
